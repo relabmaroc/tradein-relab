@@ -1,0 +1,144 @@
+Build a full-stack web application based on this specification:
+
+General Overview:
+App name: Trade-In Evaluation Platform
+
+Stack: Python (Flask or FastAPI for backend) + React or Next.js for frontend + PostgreSQL or Firebase for database
+
+Mobile-friendly, responsive design.
+
+Authentication: Email, Phone, Google (OAuth2).
+
+Roles: User, Mid-Level Admin, Full Admin.
+
+Frontend Pages:
+Home Page:
+
+Login button
+
+Reminder of app functionality
+
+Help/Support link
+
+Photo Capture Page:
+
+Button to take/upload photo
+
+Preview photo
+
+"Next" button
+
+Report Analysis Page:
+
+Display photo of report
+
+Summarized conclusions and impact
+
+"Next" button
+
+Feature Test Page:
+
+Checklist for manual validation
+
+Evaluation Page:
+
+Results display
+
+Backend calculation explanation
+
+Buttons: "Accept" | "Reject/Credit/Other"
+
+Confirmation & Document Generation Page:
+
+Offer summary
+
+Automatic PDF document generation
+
+"Download" button
+
+"Return to Home" button
+
+Backend Functionalities:
+User Management (Roles, Login/Signup)
+
+Image Compression & Secure Storage
+
+OCR Processing (use Tesseract or a Vision API)
+
+API Connections for:
+
+Phantombuster
+
+External database queries
+
+ChatGPT for feedback summarization
+
+Pricing Estimation from database matches
+
+Push Notifications and Email Alerts
+
+Support Ticket System + Live Chat
+
+Multilingual UI (Google Translate API)
+
+2FA Security
+
+Dashboard Systems:
+User Dashboard:
+
+Submit new trade-in
+
+View trade-in history
+
+Profile and settings page
+
+Mid-Level Admin Dashboard:
+
+Review trade-ins
+
+Approve/Reject with comment
+
+Generate reports (daily, weekly, monthly)
+
+Full Admin Dashboard:
+
+Full user management (CRUD)
+
+View system metrics
+
+API call/AI monitoring
+
+Business financial insights
+
+Other Features:
+Automatic document generation (PDFKit or Puppeteer)
+
+E-signature (use DocuSign API or Firebase integration)
+
+Secure Data Storage (encryption at rest and in transit)
+
+Real-time Notifications
+
+Database Tables (example):
+Users (Name, Email, UserID, ShopID, Premium, Role)
+
+TradeIns (UserID, TradeInID, Device Info, Status, Photo URLs)
+
+Reports (TradeInID, OCR Results, Estimation)
+
+Notifications
+
+Tickets (Support System)
+
+⚡ If you want even more precise command:
+You can add at the end:
+
+Use TailwindCSS for frontend styling.
+
+Organize code cleanly in MVC architecture.
+
+Comment all code clearly for easy maintenance.
+
+Allow API documentation auto-generation with Swagger.
+
+Use environment variables (.env) for API keys and secrets.

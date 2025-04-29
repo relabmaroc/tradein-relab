@@ -1,0 +1,123 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/components/auth/auth-provider";
+import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useLocation } from "wouter";
+import { FileText, Wallet, Clock, Plus } from "lucide-react";
+import StatsCard from "@/components/dashboard/stats-card";
+import TradeInTable from "@/components/dashboard/trade-in-table";
+import { useEffect } from "react";
+
+export default function Dashboard() {
+  const { isAuthenticated, openLoginModal } = useAuth();
+  const { toast } = useToast();
+  const [location, navigate] = useLocation();
+
+  // Redirect if not authenticated
+  useEffect(() => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication required",
+        description: "Please sign in to view your dashboard.",
+      });
+      openLoginModal();
+      navigate("/");
+    }
+  }, [isAuthenticated]);
+
+  // Fetch trade-ins for the current user
+  const { data: tradeIns, isLoading: isTradeInsLoading } = useQuery({
+    queryKey: ["/api/trade-ins"],
+    enabled: isAuthenticated,
+  });
+
+  // Calculate statistics
+  const calculateStats = () => {
+    if (!tradeIns) return { total: 0, pending: 0, value: 0 };
+
+    const total = tradeIns.length;
+    const pending = tradeIns.filter(item => item.status === 'pending').length;
+    const completedItems = tradeIns.filter(item => item.status === 'completed');
+    const totalValue = completedItems.reduce((sum, item) => sum + (item.evaluationValue || 0), 0);
+
+    return { total, pending, value: totalValue };
+  };
+
+  const stats = calculateStats();
+
+  return (
+    <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <h1 className="text-2xl font-bold text-gray-900">Your Dashboard</h1>
+      
+      <div className="mt-6">
+        <Card>
+          <CardHeader className="px-4 py-5 sm:px-6 flex justify-between items-center">
+            <div>
+              <CardTitle className="text-lg leading-6 font-medium text-gray-900">Trade-In Summary</CardTitle>
+              <p className="mt-1 max-w-2xl text-sm text-gray-500">Your recent and pending trade-in activities.</p>
+            </div>
+            <Link href="/evaluation">
+              <Button className="inline-flex items-center">
+                <Plus className="mr-2 h-4 w-4" />
+                New Trade-In
+              </Button>
+            </Link>
+          </CardHeader>
+          
+          <CardContent className="border-t border-gray-200 px-4 py-5 sm:p-6">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {/* Stats Card 1 */}
+              <StatsCard
+                title="Total Trade-Ins"
+                value={stats.total}
+                icon={FileText}
+                iconBgColor="bg-primary-500"
+                footerText="View all"
+                footerLink="/history"
+              />
+              
+              {/* Stats Card 2 */}
+              <StatsCard
+                title="Pending"
+                value={stats.pending}
+                icon={Clock}
+                iconBgColor="bg-yellow-500"
+                footerText="View all"
+                footerLink="/history"
+              />
+              
+              {/* Stats Card 3 */}
+              <StatsCard
+                title="Value Received"
+                value={`$${stats.value.toFixed(2)}`}
+                icon={Wallet}
+                iconBgColor="bg-green-500"
+                footerText="View details"
+                footerLink="/history"
+              />
+            </div>
+            
+            <div className="mt-8">
+              <h4 className="text-lg font-medium text-gray-900">Recent Trade-Ins</h4>
+              <TradeInTable 
+                tradeIns={tradeIns?.slice(0, 5) || []} 
+                isLoading={isTradeInsLoading} 
+              />
+              
+              {tradeIns && tradeIns.length > 5 && (
+                <div className="mt-4 text-right">
+                  <Link href="/history">
+                    <Button variant="outline">
+                      View All Trade-Ins
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

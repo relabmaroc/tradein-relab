@@ -8,6 +8,8 @@ import { apiRequest } from "@/lib/queryClient";
 
 import ProgressTracker from "@/components/evaluation/progress-tracker";
 import PhotoCapture from "@/components/evaluation/photo-capture";
+import GuidedPhotoCapture from "@/components/evaluation/guided-photo-capture";
+import PhotoReportGeneration from "@/components/evaluation/photo-report-generation";
 import ReportAnalysis from "@/components/evaluation/report-analysis";
 import FeatureTest from "@/components/evaluation/feature-test";
 import EvaluationResults from "@/components/evaluation/evaluation-results";
@@ -37,6 +39,9 @@ interface TradeInData {
   checklist?: Record<string, boolean>;
   evaluationValue?: number;
   tradeInId?: number;
+  // For guided photo capture
+  multiplePhotos?: { label: string; file: File; preview: string }[];
+  useGuidedCapture?: boolean;
 }
 
 export default function Evaluation() {
@@ -205,15 +210,40 @@ export default function Evaluation() {
     }
   }, [isAuthenticated]);
 
-  // Handle photo capture
+  // Handle photo capture (single photo method)
   const handlePhotoCapture = (file: File) => {
     setTradeInData(prev => ({
       ...prev,
-      photoFile: file
+      photoFile: file,
+      useGuidedCapture: false
     }));
     
     // Upload and process the photo
     uploadMutation.mutate(file);
+  };
+  
+  // Handle multiple photos capture
+  const handleMultiplePhotoCapture = (photos: { label: string; file: File; preview: string }[]) => {
+    setTradeInData(prev => ({
+      ...prev,
+      multiplePhotos: photos,
+      useGuidedCapture: true
+    }));
+    
+    // Get the main photo (first one) for OCR and device detection
+    if (photos.length > 0) {
+      // Use the first photo (screen photo) for device detection
+      uploadMutation.mutate(photos[0].file);
+    }
+    
+    // Move to photo report generation
+    setCurrentStep(0.5);
+  };
+  
+  // Handle photo report completion
+  const handlePhotoReportComplete = () => {
+    // Move to regular flow
+    setCurrentStep(1);
   };
 
   // Handle feature checklist submission

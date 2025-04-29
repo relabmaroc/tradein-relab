@@ -330,53 +330,11 @@ export default function Evaluation() {
 
       <Card className="shadow overflow-hidden">
         <CardContent className="px-4 py-5 sm:p-6">
-          {/* Step 1: Photo Capture Options */}
+          {/* Guided Photo Capture */}
           {currentStep === 0 && (
-            <div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">Choisissez votre méthode de capture</h3>
-              
-              <div className="grid md:grid-cols-2 gap-6">
-                <div 
-                  className="border border-gray-200 rounded-lg p-5 hover:border-blue-400 hover:bg-blue-50 transition-colors cursor-pointer"
-                  onClick={() => setCurrentStep(0.1)}
-                >
-                  <h4 className="text-lg font-medium mb-2">Photo unique</h4>
-                  <p className="text-gray-500 mb-4">Prenez une seule photo de votre appareil pour une évaluation rapide.</p>
-                  <div className="bg-blue-100 p-3 rounded-lg text-sm">
-                    Recommandé pour une estimation rapide
-                  </div>
-                </div>
-                
-                <div 
-                  className="border border-blue-400 rounded-lg p-5 bg-blue-50 shadow-sm hover:shadow-md transition-all cursor-pointer"
-                  onClick={() => setCurrentStep(0.2)}
-                >
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="text-lg font-medium">Guide photo complet</h4>
-                    <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Recommandé</span>
-                  </div>
-                  <p className="text-gray-500 mb-4">Suivez un guide détaillé pour prendre 10 photos de votre appareil, permettant une évaluation précise.</p>
-                  <div className="bg-blue-100 p-3 rounded-lg text-sm">
-                    Recommandé pour une évaluation complète et précise
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-          
-          {/* Option 1: Standard Photo Capture */}
-          {currentStep === 0.1 && (
-            <PhotoCapture
-              onPhotoCapture={handlePhotoCapture}
-              onContinue={() => setCurrentStep(1)}
-            />
-          )}
-          
-          {/* Option 2: Guided Photo Capture */}
-          {currentStep === 0.2 && (
             <GuidedPhotoCapture
               onComplete={handleMultiplePhotoCapture}
-              onBack={() => setCurrentStep(0)}
+              onBack={() => setLocation('/')}
             />
           )}
           
@@ -385,7 +343,7 @@ export default function Evaluation() {
             <PhotoReportGeneration
               photos={tradeInData.multiplePhotos || []}
               deviceInfo={tradeInData.deviceInfo}
-              onBack={() => setCurrentStep(0.2)}
+              onBack={() => setCurrentStep(0)}
               onComplete={handlePhotoReportComplete}
             />
           )}
@@ -403,7 +361,7 @@ export default function Evaluation() {
               }}
               valueRange={tradeInData.valueRange || { min: 0, max: 0 }}
               description={tradeInData.description || ''}
-              onBack={() => setCurrentStep(tradeInData.useGuidedCapture ? 0.5 : 0.1)}
+              onBack={() => setCurrentStep(0.5)}
               onContinue={() => setCurrentStep(2)}
             />
           )}

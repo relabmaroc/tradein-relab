@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Animation personnalisée pour l'effet de flash */
+@keyframes flash {
+  0% { opacity: 0; }
+  50% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+
+.animate-flash {
+  animation: flash 0.15s ease-out;
+}
+
 :root {
   --background: 0 0% 100%;
   --foreground: 222 14% 10%;

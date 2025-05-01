@@ -1359,6 +1359,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             ) : isCameraActive ? (
               <div className="relative w-full h-full flex flex-col">
                 <div className="relative flex-1 bg-black rounded overflow-hidden">
+                  {/* Flash visuel de scan */}
+                  {showScanFlash && (
+                    <div className="absolute inset-0 bg-white opacity-40 z-10 animate-pulse">
+                      <div className="w-full h-full bg-blue-400 opacity-30"></div>
+                    </div>
+                  )}
                   <video
                     ref={videoRef}
                     autoPlay={true}

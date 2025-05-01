@@ -9,8 +9,10 @@ import Evaluation from "@/pages/evaluation";
 import Dashboard from "@/pages/dashboard";
 import History from "@/pages/history";
 import Support from "@/pages/support";
+import Credits from "@/pages/credits";
 import AdminDashboard from "@/pages/admin/admin-dashboard";
 import ManagerDashboard from "@/pages/admin/manager-dashboard";
+import CreditReport from "@/pages/admin/credit-report";
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
 import MainLayout from "@/components/layout/main-layout";
@@ -24,7 +26,9 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/history" component={History} />
       <Route path="/support" component={Support} />
+      <Route path="/credits" component={Credits} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/credit-report" component={CreditReport} />
       <Route path="/manager" component={ManagerDashboard} />
       <Route path="/select-role" component={SelectUserRole} />
       <Route path="/demo-images" component={DemoImages} />

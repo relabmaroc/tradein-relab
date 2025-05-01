@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogIn, UserCircle, Users, ChevronsUpDown } from "lucide-react";
+import { Menu, X, LogIn, UserCircle, Users, ChevronsUpDown, CreditCard, Coins } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
   DropdownMenu,
@@ -71,6 +71,10 @@ export default function Header() {
                 <>
                   <NavLink href="/dashboard" currentPath={location}>Summary</NavLink>
                   <NavLink href="/history" currentPath={location}>History</NavLink>
+                  <NavLink href="/credits" currentPath={location}>
+                    <Coins className="h-4 w-4 mr-1" />
+                    Crédits
+                  </NavLink>
                   {user?.role === 'admin' && (
                     <NavLink href="/admin" currentPath={location}>Admin</NavLink>
                   )}
@@ -175,6 +179,19 @@ export default function Header() {
                     } block pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
                   >
                     History
+                  </a>
+                </Link>
+                <Link href="/credits">
+                  <a
+                    onClick={closeMobileMenu}
+                    className={`${
+                      location === "/credits"
+                        ? "bg-primary-50 border-primary-600 text-primary-600"
+                        : "border-transparent text-gray-700"
+                    } flex items-center pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
+                  >
+                    <Coins className="h-4 w-4 mr-2" />
+                    Crédits
                   </a>
                 </Link>
                 {user?.role === 'admin' && (

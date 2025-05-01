@@ -1,7 +1,7 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect } from "wouter";
-import Layout from "@/components/layout/layout";
+import MainLayout from "@/components/layout/main-layout";
 import CreditSection from "@/components/dashboard/credit-section";
 
 export default function CreditsPage() {
@@ -20,11 +20,11 @@ export default function CreditsPage() {
   }
 
   return (
-    <Layout>
+    <MainLayout>
       <div className="container mx-auto py-6 max-w-7xl">
         <h1 className="text-3xl font-bold mb-6">Gestion de Crédits</h1>
         <CreditSection />
       </div>
-    </Layout>
+    </MainLayout>
   );
 }

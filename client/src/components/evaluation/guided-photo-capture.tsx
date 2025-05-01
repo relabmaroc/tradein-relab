@@ -224,24 +224,6 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       return;
     }
     
-    // S'assurer que videoRef est bien initialisé
-    if (!videoRef.current) {
-      // Réessayer après un court délai (parfois le DOM n'est pas encore prêt)
-      setTimeout(() => {
-        if (videoRef.current) {
-          startCamera();
-        } else {
-          console.error("Élément vidéo non disponible, même après délai");
-          toast({
-            title: "Problème d'initialisation",
-            description: "Impossible d'initialiser la caméra. Utilisez le sélecteur de fichiers à la place.",
-            variant: "destructive"
-          });
-        }
-      }, 500);
-      return;
-    }
-    
     try {
       
       console.log("Demande d'accès à la caméra...");
@@ -287,8 +269,27 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       
       console.log("Accès à la caméra accordé, flux reçu:", stream.id);
       
-      // Lier le flux à l'élément vidéo
-      videoRef.current.srcObject = stream;
+      // Chercher l'élément vidéo par ID d'abord (plus fiable)
+      const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+      
+      console.log("Attribution du flux : ", videoElement ? "Élément trouvé par ID" : "Élément non trouvé par ID");
+      
+      if (videoElement) {
+        videoElement.srcObject = stream;
+      } else if (videoRef.current) {
+        console.log("Utilisation de la référence React comme fallback");
+        videoRef.current.srcObject = stream;
+      } else {
+        // Aucun élément vidéo trouvé
+        console.error("Aucun élément vidéo disponible pour l'attribution du flux");
+        stopCamera(); // Arrêter proprement le flux
+        toast({
+          title: "Problème d'initialisation",
+          description: "Impossible d'initialiser la caméra. Veuillez essayer à nouveau.",
+          variant: "destructive"
+        });
+        return;
+      }
       setIsCameraActive(true);
       
       // Attendre que la caméra soit bien initialisée avant de commencer l'analyse
@@ -346,11 +347,20 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       analyzeIntervalRef.current = null;
     }
     
-    // Arrêter le flux vidéo
-    if (videoRef.current && videoRef.current.srcObject) {
+    // Essayer de trouver l'élément vidéo par ID d'abord
+    const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+    
+    // Arrêter le flux vidéo - vérifier les deux possibilités d'élément vidéo
+    if (videoElement && videoElement.srcObject) {
+      const stream = videoElement.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoElement.srcObject = null;
+      console.log("Flux vidéo arrêté via l'élément DOM");
+    } else if (videoRef.current && videoRef.current.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getTracks().forEach(track => track.stop());
       videoRef.current.srcObject = null;
+      console.log("Flux vidéo arrêté via la référence React");
     }
     
     setIsCameraActive(false);
@@ -404,10 +414,19 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Analyser l'image du flux vidéo
   const analyzeVideoFrame = () => {
-    if (!videoRef.current || !canvasRef.current) return;
+    // Essayer d'abord avec l'élément DOM direct
+    const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+    
+    // Si aucun élément vidéo n'est disponible (ni par DOM ni par ref), abandonner
+    if (!videoElement && (!videoRef.current || !canvasRef.current)) {
+      console.log("Aucun élément vidéo ou canvas disponible pour l'analyse");
+      return;
+    }
+    
+    const videoSource = videoElement || videoRef.current;
     
     // Vérification supplémentaire pour s'assurer que la vidéo est bien initialisée
-    if (!videoRef.current.videoWidth || !videoRef.current.videoHeight) {
+    if (!videoSource.videoWidth || !videoSource.videoHeight) {
       console.log("Vidéo pas encore prête pour l'analyse");
       return;
     }
@@ -872,15 +891,22 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 <div className="relative flex-1 bg-black rounded overflow-hidden">
                   <video
                     ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
+                    autoPlay={true}
+                    playsInline={true}
+                    muted={true}
+                    id="camera-stream"
+                    width="640"
+                    height="480"
                     onCanPlay={() => {
-                      if (videoRef.current) {
-                        videoRef.current.play().catch(err => console.error("Erreur de lecture vidéo:", err));
+                      console.log("Video can play event triggered");
+                      const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+                      if (videoElement) {
+                        videoElement.play().catch(err => console.error("Erreur de lecture vidéo:", err));
+                      } else if (videoRef.current) {
+                        videoRef.current.play().catch(err => console.error("Erreur de lecture vidéo avec ref:", err));
                       }
                     }}
-                    className="w-full h-full object-cover"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                   
                   {/* Indicateurs de qualité en overlay */}

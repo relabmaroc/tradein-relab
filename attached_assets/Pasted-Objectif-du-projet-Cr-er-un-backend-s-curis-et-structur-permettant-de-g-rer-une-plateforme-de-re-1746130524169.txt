@@ -1,0 +1,156 @@
+Objectif du projet : Créer un backend sécurisé et structuré permettant de gérer une plateforme de reprise d’appareils (type smartphone), avec 3 types d’utilisateurs :
+
+Clients/Partenaires Trade-In
+
+Administrateurs intermédiaires (Reviewers / Managers)
+
+Administrateurs complets (Super Admin)
+
+Utiliser un backend en Node.js avec Express, une base de données MongoDB (ou PostgreSQL), et une API REST sécurisée avec authentification par JWT.
+
+Toutes les fonctionnalités doivent être accessibles selon le rôle de l’utilisateur (ACL : access control logic).
+
+👤 1. Tableau de bord Utilisateur (Clients / Partenaires)
+Créer les routes API et modèles nécessaires pour :
+
+Accueil / Tableau de bord utilisateur
+
+Voir la liste des demandes de reprise soumises
+
+Suivre l’état de chaque demande : "En attente", "Approuvée", "Rejetée"
+
+Voir les notifications associées : ex. "Votre reprise est en cours d’analyse"
+
+✅ Bouton : Démarrer une nouvelle reprise
+
+Endpoint pour créer une nouvelle demande avec informations produit, photos, remarques
+
+Option d’analyse IA simulée (placeholder)
+
+✅ Historique des reprises
+
+Liste filtrable des reprises passées (par date, statut, etc.)
+
+Possibilité de télécharger un reçu (PDF ou JSON)
+
+✅ Profil & Paramètres
+
+Modifier les informations personnelles
+
+Gérer les préférences de paiement (IBAN, PayPal, etc.)
+
+Activer/Désactiver les notifications
+
+🧑‍💼 2. Tableau de bord Admin intermédiaire (Reviewers / Managers)
+Créer les routes API nécessaires pour les utilisateurs ayant des droits de validation :
+
+✅ Vue d’ensemble
+
+Voir le nombre de nouvelles demandes
+
+Filtrer par boutique / utilisateur / date
+
+Synthèse rapide des décisions IA récentes
+
+✅ Panel de validation
+
+Liste des demandes à valider
+
+Boutons Approuver / Rejeter, possibilité d’ajouter un commentaire
+
+Champ d’ajustement manuel du prix ou de l’état
+
+Historique des validations par utilisateur
+
+✅ Rapports & Statistiques
+
+Volume de demandes par jour/semaine/mois
+
+Valeur moyenne des reprises
+
+Problèmes fréquents identifiés par IA (ex. écran cassé, batterie faible)
+
+✅ Gestion des utilisateurs (accès limité)
+
+Voir les utilisateurs et leurs demandes
+
+Assigner des demandes à d'autres validateurs
+
+👑 3. Tableau de bord Admin complet (Super Admin)
+Doit regrouper toutes les fonctions de l’admin intermédiaire, plus :
+
+✅ Gestion complète des utilisateurs
+
+Ajouter / modifier / supprimer des comptes
+
+Définir les rôles : client, reviewer, admin
+
+✅ Suivi des API et IA
+
+Logs des analyses IA (input/output)
+
+Logs des appels API, erreurs, taux de succès
+
+Comparatif entre décision IA et décision humaine (taux de précision)
+
+✅ Statistiques business et financières
+
+Revenu total issu des reprises (si applicable)
+
+Tendances de prix par modèle ou par période
+
+Taux de conversion (propositions acceptées vs soumises)
+
+✅ Paramètres du système
+
+Modifier les règles de notation IA
+
+Ajuster les critères de reprise (ex. poids du test caméra)
+
+Gérer les intégrations : Shopify, systèmes de paiement, partenaires logistiques
+
+🔐 Authentification et rôles
+JWT pour les sessions utilisateurs
+
+Middleware d’autorisation par rôle (isCustomer, isReviewer, isAdmin)
+
+Flux de connexion, déconnexion, réinitialisation de mot de passe
+
+Option refresh token (sécurité renforcée)
+
+💾 Schémas de base de données (MongoDB ou SQL)
+
+Modèle	Champs clés
+User	nom, email, rôle, préférences, historique
+TradeIn	produit, état, images, statut, commentaire admin, résultat IA
+Notification	message, type, utilisateur, lu/non lu
+Report	valeurs, statistiques, dates
+SystemConfig	règles IA, intégrations externes, logs API
+🛠️ Notes techniques
+Structure modulaire (routes/, controllers/, models/)
+
+Variables sensibles via .env
+
+Fichier de documentation Postman ou Swagger
+
+Prévoir hébergement possible sur Replit, Render ou Railway
+
+✅ Bonus si possible
+Générateur de reçu en PDF avec infos + statut final
+
+Dashboard HTML de test (admin et utilisateur)
+
+Simulateur de retour IA avec note aléatoire (pour test sans modèle réel)
+
+✅ Livraison attendue
+Code complet (Node.js + Express)
+
+API REST documentée
+
+MongoDB intégré
+
+Exemple de données (seed.js)
+
+Script de démarrage local (npm run dev)
+
+README clair

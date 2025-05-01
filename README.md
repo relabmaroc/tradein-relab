@@ -98,7 +98,7 @@ Pour chaque image analysée, l'application génère un fichier JSON contenant :
 - Un score global sur 100
 - Un message de feedback détaillé
 
-Si l'option d'analyse AI est activée (`--use-ai`), le JSON contiendra également :
+Le JSON contiendra également :
 - Une section `ai_analysis` avec l'analyse détaillée de l'image par GPT-4
 - Une évaluation complète de l'état du téléphone
 - Des informations précises sur les défauts détectés

@@ -45,61 +45,131 @@ export function PriceSettingsPanel() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("device-pricing");
   
-  // Queries pour récupérer les données
+  // DEMO MODE: Données de démo pour les prix
+  const demoDevicePricing: DevicePricing[] = [
+    {
+      id: 1,
+      deviceType: "phone",
+      brand: "Apple",
+      model: "iPhone 14",
+      basePrice: 650,
+      storageUpcharges: {"128GB": 50, "256GB": 150, "512GB": 250},
+      colorUpcharges: {"Noir": 0, "Blanc": 0, "Or": 20}
+    },
+    {
+      id: 2,
+      deviceType: "phone",
+      brand: "Samsung",
+      model: "Galaxy S23",
+      basePrice: 600,
+      storageUpcharges: {"128GB": 0, "256GB": 100, "512GB": 200},
+      colorUpcharges: {"Noir": 0, "Blanc": 0, "Bleu": 10}
+    },
+    {
+      id: 3,
+      deviceType: "phone",
+      brand: "Google",
+      model: "Pixel 7",
+      basePrice: 500,
+      storageUpcharges: {"128GB": 0, "256GB": 80},
+      colorUpcharges: {"Noir": 0, "Blanc": 0}
+    }
+  ];
+
+  const demoRepairCosts: RepairCost[] = [
+    {
+      id: 1,
+      deviceType: "phone",
+      brand: "Apple",
+      model: "iPhone 14",
+      screenReplacement: 200,
+      batteryReplacement: 80,
+      backGlassReplacement: 100,
+      otherRepairs: {"Port de charge": 60, "Caméra": 90}
+    },
+    {
+      id: 2,
+      deviceType: "phone",
+      brand: "Samsung",
+      model: "Galaxy S23",
+      screenReplacement: 180,
+      batteryReplacement: 70,
+      backGlassReplacement: 90,
+      otherRepairs: {"Port de charge": 50, "Caméra": 80}
+    },
+    {
+      id: 3,
+      deviceType: "phone",
+      brand: "Google",
+      model: "Pixel 7",
+      screenReplacement: 160,
+      batteryReplacement: 65,
+      backGlassReplacement: 80,
+      otherRepairs: {"Port de charge": 45, "Caméra": 70}
+    }
+  ];
+
+  const demoGradeDiscounts: GradeDiscount[] = [
+    {
+      id: 1,
+      grade: "A+",
+      discountPercentage: 0,
+      description: "État neuf, aucun défaut"
+    },
+    {
+      id: 2,
+      grade: "A",
+      discountPercentage: 10,
+      description: "Excellent état, défauts mineurs non visibles"
+    },
+    {
+      id: 3,
+      grade: "B",
+      discountPercentage: 20,
+      description: "Bon état, quelques rayures visibles"
+    },
+    {
+      id: 4,
+      grade: "C",
+      discountPercentage: 35,
+      description: "État moyen, rayures visibles et signes d'usure"
+    },
+    {
+      id: 5,
+      grade: "D",
+      discountPercentage: 50,
+      description: "État médiocre, dommages visibles"
+    }
+  ];
+
+  // DEMO MODE: Simulation des requêtes API
   const { data: devicePricing, isLoading: isPricingLoading } = useQuery({
     queryKey: ['/api/pricing/devices'],
     queryFn: async () => {
-      try {
-        const res = await fetch('/api/pricing/devices');
-        if (!res.ok) throw new Error('Failed to fetch device pricing');
-        return await res.json();
-      } catch (error) {
-        console.error('Error fetching device pricing:', error);
-        toast({
-          title: "Erreur de chargement",
-          description: "Impossible de charger les données de prix des appareils",
-          variant: "destructive",
-        });
-        return [];
-      }
+      // Simuler un délai réseau
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      console.log("Chargement des prix des appareils (mode démo)");
+      return demoDevicePricing;
     }
   });
   
   const { data: repairCosts, isLoading: isRepairCostsLoading } = useQuery({
     queryKey: ['/api/pricing/repairs'],
     queryFn: async () => {
-      try {
-        const res = await fetch('/api/pricing/repairs');
-        if (!res.ok) throw new Error('Failed to fetch repair costs');
-        return await res.json();
-      } catch (error) {
-        console.error('Error fetching repair costs:', error);
-        toast({
-          title: "Erreur de chargement",
-          description: "Impossible de charger les données de coûts de réparation",
-          variant: "destructive",
-        });
-        return [];
-      }
+      // Simuler un délai réseau
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      console.log("Chargement des coûts de réparation (mode démo)");
+      return demoRepairCosts;
     }
   });
   
   const { data: gradeDiscounts, isLoading: isGradeDiscountsLoading } = useQuery({
     queryKey: ['/api/pricing/grades'],
     queryFn: async () => {
-      try {
-        const res = await fetch('/api/pricing/grades');
-        if (!res.ok) throw new Error('Failed to fetch grade discounts');
-        return await res.json();
-      } catch (error) {
-        console.error('Error fetching grade discounts:', error);
-        toast({
-          title: "Erreur de chargement",
-          description: "Impossible de charger les données de décotes par grade",
-          variant: "destructive",
-        });
-        return [];
-      }
+      // Simuler un délai réseau
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      console.log("Chargement des décotes par grade (mode démo)");
+      return demoGradeDiscounts;
     }
   });
   
@@ -362,18 +432,22 @@ export function PriceSettingsPanel() {
     document.body.removeChild(link);
   };
   
-  // Mutations pour sauvegarder les données
+  // DEMO MODE: Mutations simulées pour sauvegarder les données
   const updatePricingMutation = useMutation({
     mutationFn: async (data: DevicePricing[]) => {
-      const res = await apiRequest("PUT", "/api/pricing/devices", data);
-      return res.json();
+      // Simuler un délai réseau
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      console.log("Mise à jour des prix des appareils (mode démo)", data);
+      return data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // Mettre à jour manuellement le cache de react-query
+      queryClient.setQueryData(['/api/pricing/devices'], data);
+      
       toast({
         title: "Prix sauvegardés",
-        description: "Les prix des appareils ont été mis à jour avec succès",
+        description: "Les prix des appareils ont été mis à jour avec succès (mode démo)",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/pricing/devices'] });
     },
     onError: (error: Error) => {
       toast({
@@ -386,15 +460,19 @@ export function PriceSettingsPanel() {
   
   const updateRepairCostsMutation = useMutation({
     mutationFn: async (data: RepairCost[]) => {
-      const res = await apiRequest("PUT", "/api/pricing/repairs", data);
-      return res.json();
+      // Simuler un délai réseau
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      console.log("Mise à jour des coûts de réparation (mode démo)", data);
+      return data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // Mettre à jour manuellement le cache de react-query
+      queryClient.setQueryData(['/api/pricing/repairs'], data);
+      
       toast({
         title: "Coûts de réparation sauvegardés",
-        description: "Les coûts de réparation ont été mis à jour avec succès",
+        description: "Les coûts de réparation ont été mis à jour avec succès (mode démo)",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/pricing/repairs'] });
     },
     onError: (error: Error) => {
       toast({
@@ -407,15 +485,19 @@ export function PriceSettingsPanel() {
   
   const updateGradeDiscountsMutation = useMutation({
     mutationFn: async (data: GradeDiscount[]) => {
-      const res = await apiRequest("PUT", "/api/pricing/grades", data);
-      return res.json();
+      // Simuler un délai réseau
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      console.log("Mise à jour des décotes par grade (mode démo)", data);
+      return data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // Mettre à jour manuellement le cache de react-query
+      queryClient.setQueryData(['/api/pricing/grades'], data);
+      
       toast({
         title: "Décotes sauvegardées",
-        description: "Les décotes par grade ont été mises à jour avec succès",
+        description: "Les décotes par grade ont été mises à jour avec succès (mode démo)",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/pricing/grades'] });
     },
     onError: (error: Error) => {
       toast({

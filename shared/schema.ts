@@ -31,6 +31,11 @@ export const tradeIns = pgTable("trade_ins", {
   signature: text("signature"), // Signature électronique au format base64
   processingMode: text("processing_mode").notNull().default("admin_validation"), // admin_validation, real_time_diagnostic
   adminComment: text("admin_comment"),
+  // Champs pour les diagnostics via l'app DeviceDiagnostics
+  diagnosticVideoUrl: text("diagnostic_video_url"), // URL de la vidéo de test enregistrée
+  diagnosticScore: integer("diagnostic_score"), // Score global de 0 à 100
+  diagnosticCode: text("diagnostic_code"), // Code temporaire pour connexion avec DeviceDiagnostics
+  diagnosticCodeExpiry: timestamp("diagnostic_code_expiry"), // Date d'expiration du code
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

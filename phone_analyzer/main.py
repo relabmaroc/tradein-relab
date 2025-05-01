@@ -19,8 +19,6 @@ def main():
     parser.add_argument("--output", "-o", help="Répertoire où enregistrer les résultats")
     parser.add_argument("--generate-samples", "-g", action="store_true", 
                       help="Générer des images d'exemple et les analyser")
-    parser.add_argument("--use-ai", "-a", action="store_true",
-                      help="Utiliser l'API OpenAI pour analyser les images")
     parser.add_argument("--api-key", "-k", help="Clé API OpenAI (si non définie dans OPENAI_API_KEY)")
     
     args = parser.parse_args()
@@ -42,21 +40,17 @@ def main():
         print(f"Erreur: Le répertoire d'entrée '{args.input}' n'existe pas.")
         sys.exit(1)
     
-    # Si l'option --use-ai est activée mais pas de clé API
-    if args.use_ai and not args.api_key and not os.environ.get("OPENAI_API_KEY"):
-        print("Attention: L'option --use-ai est activée mais aucune clé API OpenAI n'a été fournie.")
+    # Vérifier si une clé API OpenAI est disponible
+    if not args.api_key and not os.environ.get("OPENAI_API_KEY"):
+        print("Erreur: Une clé API OpenAI est requise pour l'analyse des images.")
         print("Vous pouvez définir la variable d'environnement OPENAI_API_KEY ou utiliser l'option --api-key.")
-        user_input = input("Voulez-vous continuer sans analyse AI? (o/n): ")
-        if user_input.lower() != 'o' and user_input.lower() != 'oui':
-            print("Annulation de l'analyse.")
-            sys.exit(0)
-        args.use_ai = False
+        sys.exit(1)
     
-    # Analyser les images
+    # Analyser les images (l'analyse AI est maintenant obligatoire)
     results = analyze_directory(
         args.input,
         args.output,
-        use_ai=args.use_ai,
+        use_ai=True,  # Toujours utiliser l'AI
         openai_api_key=args.api_key
     )
     

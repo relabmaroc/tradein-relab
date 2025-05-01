@@ -14,14 +14,14 @@ L'application analyse les images selon 5 critères principaux :
 
 ### Analyse par Intelligence Artificielle (OpenAI)
 
-En plus de l'analyse technique, l'application peut utiliser l'API OpenAI (GPT-4) pour analyser chaque image et fournir :
+En plus de l'analyse technique, l'application utilise obligatoirement l'API OpenAI (GPT-4) pour analyser chaque image et fournir :
 
 - Une évaluation détaillée de l'état du téléphone
 - La détection de défauts (rayures, bosses, fissures)
 - Des observations sur les problèmes potentiels
 - Une analyse de la qualité de l'image
 
-Pour utiliser cette fonctionnalité, vous devez disposer d'une clé API OpenAI et activer l'option `--use-ai`.
+Cette fonctionnalité nécessite une clé API OpenAI qui peut être fournie via la variable d'environnement `OPENAI_API_KEY` ou via l'option `--api-key`.
 
 ## Installation
 
@@ -64,7 +64,6 @@ python analyze_phone_photos.py --generate-samples
 - `--input`, `-i` : Répertoire contenant les images à analyser (par défaut: phone_analyzer/input)
 - `--output`, `-o` : Répertoire où enregistrer les résultats (par défaut: phone_analyzer/output)
 - `--generate-samples`, `-g` : Générer des images d'exemple et les analyser
-- `--use-ai`, `-a` : Utiliser l'API OpenAI pour analyser les images avec ChatGPT
 - `--api-key`, `-k` : Clé API OpenAI (si non définie dans la variable d'environnement OPENAI_API_KEY)
 
 ## Structure des fichiers

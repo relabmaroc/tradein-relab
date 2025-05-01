@@ -1483,7 +1483,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                         <Sun className="h-3 w-3 mr-1" />
                         {Math.round(imageQuality.brightness * 100)}%
                       </Badge>
-                      <Badge variant={imageQuality.blurriness < 0.6 ? 'default' : 'destructive'}>
+                      <Badge variant={'default'}>
                         <Focus className="h-3 w-3 mr-1" />
                         {Math.round((1 - imageQuality.blurriness) * 100)}%
                       </Badge>
@@ -1521,12 +1521,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 
                 {/* Alerte de qualité d'image */}
                 {imageQuality && !imageQuality.isGoodQuality && (
-                  <Alert variant="destructive" className="mt-2">
-                    <AlertTitle>Problème de qualité</AlertTitle>
+                  <Alert variant="default" className="mt-2">
+                    <AlertTitle>Conseils pour la photo</AlertTitle>
                     <AlertDescription className="text-xs">
-                      {imageQuality.brightness < 0.4 && "Éclairage insuffisant. Ajoutez plus de lumière. "}
-                      {imageQuality.brightness > 0.8 && "Trop de luminosité. Évitez la lumière directe. "}
-                      {imageQuality.blurriness > 0.6 && "L'image est floue. Tenez l'appareil stable."}
+                      {imageQuality.brightness < 0.4 && "Vous pouvez améliorer l'éclairage pour une meilleure qualité. "}
+                      {imageQuality.brightness > 0.8 && "Évitez la lumière directe pour réduire les reflets. "}
+                      Touchez l'écran pour faire la mise au point.
                     </AlertDescription>
                   </Alert>
                 )}

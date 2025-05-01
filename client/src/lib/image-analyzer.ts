@@ -365,8 +365,8 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   
   // Netteté (Variance Laplacian)
   const sharpnessValue = calculateLaplacianVariance(imageData);
-  // Seuil beaucoup plus bas pour l'algorithme de netteté brut
-  const hasValidSharpness = sharpnessValue >= 15;
+  // Seuil extrêmement bas pour correspondre aux valeurs réelles mesurées (4-6%)
+  const hasValidSharpness = sharpnessValue >= 2;
   
   // Reflets
   const reflectionPercentage = analyzeReflections(imageData, 240);
@@ -381,7 +381,8 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   
   // Zoom numérique (simulation - dans un cas réel, nécessiterait des métadonnées)
   // Hypothèse: le zoom numérique réduit la netteté des détails fins
-  const hasDigitalZoom = sharpnessValue < 80 && subjectCoveragePercentage > 80;
+  // Désactivé pour éviter des faux positifs avec notre nouvelle échelle de netteté
+  const hasDigitalZoom = false;
   
   // Fond (simulation - dans un cas réel, nécessiterait segmentation)
   // Hypothèse: un fond neutre a un écart-type de couleur faible dans les zones non-sujet

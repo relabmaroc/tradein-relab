@@ -58,6 +58,9 @@ export default function Header() {
                 <>
                   <NavLink href="/dashboard" currentPath={location}>Dashboard</NavLink>
                   <NavLink href="/history" currentPath={location}>History</NavLink>
+                  {(user?.role === 'admin' || user?.role === 'mid_admin') && (
+                    <NavLink href="/admin" currentPath={location}>Admin</NavLink>
+                  )}
                 </>
               )}
               <NavLink href="/support" currentPath={location}>Support</NavLink>
@@ -139,6 +142,20 @@ export default function Header() {
                     History
                   </a>
                 </Link>
+                {(user?.role === 'admin' || user?.role === 'mid_admin') && (
+                  <Link href="/admin">
+                    <a
+                      onClick={closeMobileMenu}
+                      className={`${
+                        location === "/admin"
+                          ? "bg-primary-50 border-primary-600 text-primary-600"
+                          : "border-transparent text-gray-700"
+                      } block pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
+                    >
+                      Admin Dashboard
+                    </a>
+                  </Link>
+                )}
               </>
             )}
             <Link href="/support">

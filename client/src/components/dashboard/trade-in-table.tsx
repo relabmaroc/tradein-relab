@@ -20,6 +20,8 @@ import { TradeIn } from "@shared/schema";
 interface TradeInTableProps {
   tradeIns: TradeIn[];
   isLoading?: boolean;
+  isAdmin?: boolean;
+  showActions?: boolean;
 }
 
 // Helper to determine the device icon
@@ -70,7 +72,12 @@ const formatDate = (dateString: string | Date) => {
   });
 };
 
-export default function TradeInTable({ tradeIns, isLoading = false }: TradeInTableProps) {
+export default function TradeInTable({ 
+  tradeIns, 
+  isLoading = false, 
+  isAdmin = false, 
+  showActions = false 
+}: TradeInTableProps) {
   if (isLoading) {
     return (
       <div className="flex justify-center py-8">
@@ -132,11 +139,22 @@ export default function TradeInTable({ tradeIns, isLoading = false }: TradeInTab
                       {formatDate(tradeIn.createdAt)}
                     </TableCell>
                     <TableCell className="text-right text-sm font-medium">
-                      <Link href={`/trade-in/${tradeIn.id}`}>
-                        <Button variant="link" size="sm" className="text-primary-600 hover:text-primary-900">
-                          View
+                      {showActions && isAdmin && tradeIn.status === 'pending' ? (
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="mr-2"
+                          onClick={() => window.location.href = `/admin?validate=${tradeIn.id}`}
+                        >
+                          Validate
                         </Button>
-                      </Link>
+                      ) : (
+                        <Link href={`/trade-in/${tradeIn.id}`}>
+                          <Button variant="link" size="sm" className="text-primary-600 hover:text-primary-900">
+                            View
+                          </Button>
+                        </Link>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

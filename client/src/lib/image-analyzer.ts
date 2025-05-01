@@ -364,8 +364,8 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   
   // Netteté (Variance Laplacian)
   const sharpnessValue = calculateLaplacianVariance(imageData);
-  // Seuil réduit pour accepter des images en environnement réel (après calibration)
-  const hasValidSharpness = sharpnessValue >= 4;
+  // Seuil augmenté selon les retours utilisateur (après calibration)
+  const hasValidSharpness = sharpnessValue >= 20;
   
   // Reflets
   const reflectionPercentage = analyzeReflections(imageData, 240);

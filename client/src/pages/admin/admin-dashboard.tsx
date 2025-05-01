@@ -389,7 +389,7 @@ export default function AdminDashboard() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">All Pending</SelectItem>
-                        <SelectItem value="pending">Standard Validation</SelectItem>
+                        <SelectItem value="pending">Done Estimations</SelectItem>
                         <SelectItem value="pending_review">Admin Review Required</SelectItem>
                       </SelectContent>
                     </Select>

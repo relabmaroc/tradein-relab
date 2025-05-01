@@ -14,15 +14,15 @@ interface ProcessingModeSelectorProps {
 }
 
 export function ProcessingModeSelector({ tradeInId, onProcessed }: ProcessingModeSelectorProps) {
-  const [selectedMode, setSelectedMode] = useState<string>("real_time_diagnostic");
+  const [selectedMode, setSelectedMode] = useState<string>("done_estimations");
   const { toast } = useToast();
   
   const processMutation = useMutation({
     mutationFn: async () => {
-      if (selectedMode === "real_time_diagnostic") {
+      if (selectedMode === "done_estimations") {
         const res = await apiRequest("POST", `/api/trade-ins/${tradeInId}/process-real-time`);
         return res.json();
-      } else if (selectedMode === "admin_validation") {
+      } else if (selectedMode === "admin_review") {
         // Update the trade-in status to pending for admin review
         const res = await apiRequest("PATCH", `/api/trade-ins/${tradeInId}`, {
           status: "pending_review"
@@ -33,10 +33,10 @@ export function ProcessingModeSelector({ tradeInId, onProcessed }: ProcessingMod
     },
     onSuccess: (data) => {
       if (data) {
-        if (selectedMode === "real_time_diagnostic") {
+        if (selectedMode === "done_estimations") {
           toast({
             title: "Processing complete",
-            description: "Your trade-in has been processed successfully.",
+            description: "Your trade-in has been evaluated with automatic estimations.",
           });
         } else {
           toast({
@@ -65,18 +65,18 @@ export function ProcessingModeSelector({ tradeInId, onProcessed }: ProcessingMod
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="real_time_diagnostic" onValueChange={setSelectedMode}>
+        <Tabs defaultValue="done_estimations" onValueChange={setSelectedMode}>
           <TabsList className="grid grid-cols-2 mb-8">
-            <TabsTrigger value="real_time_diagnostic">Real-Time Diagnostic</TabsTrigger>
-            <TabsTrigger value="admin_validation">Admin Validation</TabsTrigger>
+            <TabsTrigger value="done_estimations">Done Estimations</TabsTrigger>
+            <TabsTrigger value="admin_review">Admin Review</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="real_time_diagnostic">
+          <TabsContent value="done_estimations">
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-2">
                   <Zap className="h-5 w-5 text-primary" />
-                  <CardTitle className="text-lg">Real-Time Diagnostic</CardTitle>
+                  <CardTitle className="text-lg">Done Estimations</CardTitle>
                 </div>
                 <CardDescription>
                   Get instant evaluation of your device based on AI analysis of photos and specifications.
@@ -93,12 +93,12 @@ export function ProcessingModeSelector({ tradeInId, onProcessed }: ProcessingMod
             </Card>
           </TabsContent>
           
-          <TabsContent value="admin_validation">
+          <TabsContent value="admin_review">
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-2">
                   <BadgeCheck className="h-5 w-5 text-primary" />
-                  <CardTitle className="text-lg">Admin Validation</CardTitle>
+                  <CardTitle className="text-lg">Admin Review</CardTitle>
                 </div>
                 <CardDescription>
                   Submit your trade-in for expert review by our administrator team.
@@ -120,7 +120,7 @@ export function ProcessingModeSelector({ tradeInId, onProcessed }: ProcessingMod
         <Button 
           className={cn(
             "w-full max-w-xs transition-all",
-            selectedMode === "real_time_diagnostic" ? "bg-gradient-to-r from-blue-600 to-indigo-600" : ""
+            selectedMode === "done_estimations" ? "bg-gradient-to-r from-blue-600 to-indigo-600" : ""
           )}
           onClick={() => processMutation.mutate()}
           disabled={processMutation.isPending}
@@ -130,15 +130,15 @@ export function ProcessingModeSelector({ tradeInId, onProcessed }: ProcessingMod
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               Processing...
             </>
-          ) : selectedMode === "real_time_diagnostic" ? (
+          ) : selectedMode === "done_estimations" ? (
             <>
               <Zap className="h-4 w-4 mr-2" />
-              Process Now
+              Process with Auto Estimation
             </>
           ) : (
             <>
               <Clock className="h-4 w-4 mr-2" />
-              Submit for Review
+              Send for Admin Review
             </>
           )}
         </Button>

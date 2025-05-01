@@ -1,15 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Separator } from "@/components/ui/separator";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Download, Upload, Plus, Trash, Save } from "lucide-react";
+import { Loader2, Download, Save, Plus, Trash } from "lucide-react";
 
 // Types pour les données de prix
 interface DevicePricing {
@@ -18,12 +16,8 @@ interface DevicePricing {
   brand: string;
   model: string;
   basePrice: number;
-  storageUpcharges: {
-    [key: string]: number;
-  };
-  colorUpcharges: {
-    [key: string]: number;
-  };
+  storageUpcharges: Record<string, number>;
+  colorUpcharges: Record<string, number>;
 }
 
 interface RepairCost {
@@ -34,9 +28,7 @@ interface RepairCost {
   screenReplacement: number;
   batteryReplacement: number;
   backGlassReplacement: number;
-  otherRepairs: {
-    [key: string]: number;
-  };
+  otherRepairs: Record<string, number>;
 }
 
 interface GradeDiscount {
@@ -51,7 +43,7 @@ export function PriceSettingsPanel() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("device-pricing");
   
-  // Requêtes pour récupérer les données
+  // Queries pour récupérer les données
   const { data: devicePricing, isLoading: isPricingLoading } = useQuery({
     queryKey: ['/api/pricing/devices'],
     queryFn: async () => {
@@ -105,10 +97,33 @@ export function PriceSettingsPanel() {
           variant: "destructive",
         });
         return [];
-        ];
       }
     }
   });
+  
+  // États pour la modification des données
+  const [editingPricing, setEditingPricing] = useState<DevicePricing[]>([]);
+  const [editingRepairs, setEditingRepairs] = useState<RepairCost[]>([]);
+  const [editingGrades, setEditingGrades] = useState<GradeDiscount[]>([]);
+  
+  // Initialiser les états d'édition lorsque les données sont chargées
+  useEffect(() => {
+    if (devicePricing && devicePricing.length > 0) {
+      setEditingPricing([...devicePricing]);
+    }
+  }, [devicePricing]);
+  
+  useEffect(() => {
+    if (repairCosts && repairCosts.length > 0) {
+      setEditingRepairs([...repairCosts]);
+    }
+  }, [repairCosts]);
+  
+  useEffect(() => {
+    if (gradeDiscounts && gradeDiscounts.length > 0) {
+      setEditingGrades([...gradeDiscounts]);
+    }
+  }, [gradeDiscounts]);
   
   // Fonction pour télécharger les données au format CSV
   const downloadCSV = (data: any[], filename: string) => {
@@ -232,18 +247,6 @@ export function PriceSettingsPanel() {
       });
     },
   });
-  
-  // États pour la modification des données
-  const [editingPricing, setEditingPricing] = useState<DevicePricing[]>([]);
-  const [editingRepairs, setEditingRepairs] = useState<RepairCost[]>([]);
-  const [editingGrades, setEditingGrades] = useState<GradeDiscount[]>([]);
-  
-  // Initialiser les états d'édition lorsque les données sont chargées
-  useState(() => {
-    if (devicePricing) setEditingPricing([...devicePricing]);
-    if (repairCosts) setEditingRepairs([...repairCosts]);
-    if (gradeDiscounts) setEditingGrades([...gradeDiscounts]);
-  });
 
   return (
     <div className="container mx-auto py-4">
@@ -271,7 +274,7 @@ export function PriceSettingsPanel() {
                   variant="outline" 
                   size="sm" 
                   onClick={() => downloadCSV(devicePricing || [], 'device-pricing.csv')}
-                  disabled={isPricingLoading || !devicePricing}
+                  disabled={isPricingLoading || !devicePricing || devicePricing.length === 0}
                 >
                   <Download className="mr-2 h-4 w-4" />
                   Télécharger CSV
@@ -280,7 +283,7 @@ export function PriceSettingsPanel() {
                   variant="default" 
                   size="sm" 
                   onClick={() => updatePricingMutation.mutate(editingPricing)}
-                  disabled={updatePricingMutation.isPending}
+                  disabled={updatePricingMutation.isPending || editingPricing.length === 0}
                 >
                   {updatePricingMutation.isPending ? (
                     <>
@@ -309,9 +312,9 @@ export function PriceSettingsPanel() {
                         <TableHead>Marque</TableHead>
                         <TableHead>Modèle</TableHead>
                         <TableHead>Prix de base</TableHead>
-                        <TableHead>Stockage (suppl.)</TableHead>
-                        <TableHead>Couleur (suppl.)</TableHead>
-                        <TableHead className="w-[100px]">Actions</TableHead>
+                        <TableHead>Stockage</TableHead>
+                        <TableHead>Couleur</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -322,12 +325,12 @@ export function PriceSettingsPanel() {
                           <TableCell>
                             <Input
                               type="number"
-                              value={editingPricing[index]?.basePrice || device.basePrice}
+                              value={editingPricing[index]?.basePrice || 0}
                               onChange={(e) => {
                                 const newPricing = [...editingPricing];
                                 newPricing[index] = {
                                   ...newPricing[index],
-                                  basePrice: parseInt(e.target.value)
+                                  basePrice: parseInt(e.target.value) || 0
                                 };
                                 setEditingPricing(newPricing);
                               }}
@@ -336,24 +339,24 @@ export function PriceSettingsPanel() {
                           </TableCell>
                           <TableCell>
                             <div className="text-xs">
-                              {Object.entries(device.storageUpcharges).map(([key, value]) => (
+                              {Object.entries(device.storageUpcharges || {}).map(([key, value]) => (
                                 <div key={key} className="flex items-center gap-2 mb-1">
                                   <span>{key}:</span>
                                   <Input
                                     type="number"
-                                    value={editingPricing[index]?.storageUpcharges[key] || value}
+                                    value={editingPricing[index]?.storageUpcharges?.[key] || 0}
                                     onChange={(e) => {
                                       const newPricing = [...editingPricing];
                                       newPricing[index] = {
                                         ...newPricing[index],
                                         storageUpcharges: {
                                           ...newPricing[index].storageUpcharges,
-                                          [key]: parseInt(e.target.value)
+                                          [key]: parseInt(e.target.value) || 0
                                         }
                                       };
                                       setEditingPricing(newPricing);
                                     }}
-                                    className="w-16 h-6"
+                                    className="w-16"
                                   />
                                 </div>
                               ))}
@@ -361,32 +364,41 @@ export function PriceSettingsPanel() {
                           </TableCell>
                           <TableCell>
                             <div className="text-xs">
-                              {Object.entries(device.colorUpcharges).map(([key, value]) => (
+                              {Object.entries(device.colorUpcharges || {}).map(([key, value]) => (
                                 <div key={key} className="flex items-center gap-2 mb-1">
                                   <span>{key}:</span>
                                   <Input
                                     type="number"
-                                    value={editingPricing[index]?.colorUpcharges[key] || value}
+                                    value={editingPricing[index]?.colorUpcharges?.[key] || 0}
                                     onChange={(e) => {
                                       const newPricing = [...editingPricing];
                                       newPricing[index] = {
                                         ...newPricing[index],
                                         colorUpcharges: {
                                           ...newPricing[index].colorUpcharges,
-                                          [key]: parseInt(e.target.value)
+                                          [key]: parseInt(e.target.value) || 0
                                         }
                                       };
                                       setEditingPricing(newPricing);
                                     }}
-                                    className="w-16 h-6"
+                                    className="w-16"
                                   />
                                 </div>
                               ))}
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                              <Trash className="h-4 w-4 text-red-500" />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => {
+                                const newPricing = [...editingPricing];
+                                newPricing.splice(index, 1);
+                                setEditingPricing(newPricing);
+                              }}
+                            >
+                              <Trash className="h-4 w-4" />
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -395,17 +407,31 @@ export function PriceSettingsPanel() {
                   </Table>
                 </div>
               ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  Aucun prix d'appareil défini
+                <div className="flex flex-col items-center justify-center py-8">
+                  <p className="text-muted-foreground mb-4">Aucun prix d'appareil configuré</p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => {
+                      setEditingPricing([
+                        ...editingPricing,
+                        {
+                          id: Date.now(),
+                          deviceType: "phone",
+                          brand: "Marque",
+                          model: "Modèle",
+                          basePrice: 0,
+                          storageUpcharges: { "32GB": 0, "64GB": 0, "128GB": 0 },
+                          colorUpcharges: { "Noir": 0, "Blanc": 0 }
+                        }
+                      ]);
+                    }}
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Ajouter un appareil
+                  </Button>
                 </div>
               )}
             </CardContent>
-            <CardFooter className="flex justify-end">
-              <Button variant="outline" size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                Ajouter un modèle
-              </Button>
-            </CardFooter>
           </Card>
         </TabsContent>
         
@@ -415,14 +441,14 @@ export function PriceSettingsPanel() {
             <CardHeader>
               <CardTitle>Coûts de réparation</CardTitle>
               <CardDescription>
-                Définissez les coûts de réparation estimés pour les appareils
+                Définissez les coûts de réparation pour chaque modèle d'appareil
               </CardDescription>
               <div className="flex justify-end space-x-2">
                 <Button 
                   variant="outline" 
                   size="sm" 
                   onClick={() => downloadCSV(repairCosts || [], 'repair-costs.csv')}
-                  disabled={isRepairCostsLoading || !repairCosts}
+                  disabled={isRepairCostsLoading || !repairCosts || repairCosts.length === 0}
                 >
                   <Download className="mr-2 h-4 w-4" />
                   Télécharger CSV
@@ -431,7 +457,7 @@ export function PriceSettingsPanel() {
                   variant="default" 
                   size="sm" 
                   onClick={() => updateRepairCostsMutation.mutate(editingRepairs)}
-                  disabled={updateRepairCostsMutation.isPending}
+                  disabled={updateRepairCostsMutation.isPending || editingRepairs.length === 0}
                 >
                   {updateRepairCostsMutation.isPending ? (
                     <>
@@ -463,7 +489,7 @@ export function PriceSettingsPanel() {
                         <TableHead>Batterie</TableHead>
                         <TableHead>Vitre arrière</TableHead>
                         <TableHead>Autres réparations</TableHead>
-                        <TableHead className="w-[100px]">Actions</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -474,76 +500,85 @@ export function PriceSettingsPanel() {
                           <TableCell>
                             <Input
                               type="number"
-                              value={editingRepairs[index]?.screenReplacement || repair.screenReplacement}
+                              value={editingRepairs[index]?.screenReplacement || 0}
                               onChange={(e) => {
                                 const newRepairs = [...editingRepairs];
                                 newRepairs[index] = {
                                   ...newRepairs[index],
-                                  screenReplacement: parseInt(e.target.value)
+                                  screenReplacement: parseInt(e.target.value) || 0
                                 };
                                 setEditingRepairs(newRepairs);
                               }}
-                              className="w-20"
+                              className="w-24"
                             />
                           </TableCell>
                           <TableCell>
                             <Input
                               type="number"
-                              value={editingRepairs[index]?.batteryReplacement || repair.batteryReplacement}
+                              value={editingRepairs[index]?.batteryReplacement || 0}
                               onChange={(e) => {
                                 const newRepairs = [...editingRepairs];
                                 newRepairs[index] = {
                                   ...newRepairs[index],
-                                  batteryReplacement: parseInt(e.target.value)
+                                  batteryReplacement: parseInt(e.target.value) || 0
                                 };
                                 setEditingRepairs(newRepairs);
                               }}
-                              className="w-20"
+                              className="w-24"
                             />
                           </TableCell>
                           <TableCell>
                             <Input
                               type="number"
-                              value={editingRepairs[index]?.backGlassReplacement || repair.backGlassReplacement}
+                              value={editingRepairs[index]?.backGlassReplacement || 0}
                               onChange={(e) => {
                                 const newRepairs = [...editingRepairs];
                                 newRepairs[index] = {
                                   ...newRepairs[index],
-                                  backGlassReplacement: parseInt(e.target.value)
+                                  backGlassReplacement: parseInt(e.target.value) || 0
                                 };
                                 setEditingRepairs(newRepairs);
                               }}
-                              className="w-20"
+                              className="w-24"
                             />
                           </TableCell>
                           <TableCell>
                             <div className="text-xs">
-                              {Object.entries(repair.otherRepairs).map(([key, value]) => (
+                              {Object.entries(repair.otherRepairs || {}).map(([key, value]) => (
                                 <div key={key} className="flex items-center gap-2 mb-1">
                                   <span>{key}:</span>
                                   <Input
                                     type="number"
-                                    value={editingRepairs[index]?.otherRepairs[key] || value}
+                                    value={editingRepairs[index]?.otherRepairs?.[key] || 0}
                                     onChange={(e) => {
                                       const newRepairs = [...editingRepairs];
                                       newRepairs[index] = {
                                         ...newRepairs[index],
                                         otherRepairs: {
                                           ...newRepairs[index].otherRepairs,
-                                          [key]: parseInt(e.target.value)
+                                          [key]: parseInt(e.target.value) || 0
                                         }
                                       };
                                       setEditingRepairs(newRepairs);
                                     }}
-                                    className="w-16 h-6"
+                                    className="w-16"
                                   />
                                 </div>
                               ))}
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                              <Trash className="h-4 w-4 text-red-500" />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => {
+                                const newRepairs = [...editingRepairs];
+                                newRepairs.splice(index, 1);
+                                setEditingRepairs(newRepairs);
+                              }}
+                            >
+                              <Trash className="h-4 w-4" />
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -552,17 +587,32 @@ export function PriceSettingsPanel() {
                   </Table>
                 </div>
               ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  Aucun coût de réparation défini
+                <div className="flex flex-col items-center justify-center py-8">
+                  <p className="text-muted-foreground mb-4">Aucun coût de réparation configuré</p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => {
+                      setEditingRepairs([
+                        ...editingRepairs,
+                        {
+                          id: Date.now(),
+                          deviceType: "phone",
+                          brand: "Marque",
+                          model: "Modèle",
+                          screenReplacement: 0,
+                          batteryReplacement: 0,
+                          backGlassReplacement: 0,
+                          otherRepairs: { "Camera": 0, "Charging Port": 0 }
+                        }
+                      ]);
+                    }}
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Ajouter un appareil
+                  </Button>
                 </div>
               )}
             </CardContent>
-            <CardFooter className="flex justify-end">
-              <Button variant="outline" size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                Ajouter un modèle
-              </Button>
-            </CardFooter>
           </Card>
         </TabsContent>
         
@@ -572,14 +622,14 @@ export function PriceSettingsPanel() {
             <CardHeader>
               <CardTitle>Décotes par grade</CardTitle>
               <CardDescription>
-                Définissez les pourcentages de décote selon l'état de l'appareil
+                Définissez les pourcentages de décote pour chaque grade d'appareil
               </CardDescription>
               <div className="flex justify-end space-x-2">
                 <Button 
                   variant="outline" 
                   size="sm" 
                   onClick={() => downloadCSV(gradeDiscounts || [], 'grade-discounts.csv')}
-                  disabled={isGradeDiscountsLoading || !gradeDiscounts}
+                  disabled={isGradeDiscountsLoading || !gradeDiscounts || gradeDiscounts.length === 0}
                 >
                   <Download className="mr-2 h-4 w-4" />
                   Télécharger CSV
@@ -588,7 +638,7 @@ export function PriceSettingsPanel() {
                   variant="default" 
                   size="sm" 
                   onClick={() => updateGradeDiscountsMutation.mutate(editingGrades)}
-                  disabled={updateGradeDiscountsMutation.isPending}
+                  disabled={updateGradeDiscountsMutation.isPending || editingGrades.length === 0}
                 >
                   {updateGradeDiscountsMutation.isPending ? (
                     <>
@@ -617,7 +667,7 @@ export function PriceSettingsPanel() {
                         <TableHead>Grade</TableHead>
                         <TableHead>Décote (%)</TableHead>
                         <TableHead>Description</TableHead>
-                        <TableHead className="w-[100px]">Actions</TableHead>
+                        <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -625,7 +675,7 @@ export function PriceSettingsPanel() {
                         <TableRow key={grade.id}>
                           <TableCell>
                             <Input
-                              value={editingGrades[index]?.grade || grade.grade}
+                              value={editingGrades[index]?.grade || ""}
                               onChange={(e) => {
                                 const newGrades = [...editingGrades];
                                 newGrades[index] = {
@@ -634,27 +684,27 @@ export function PriceSettingsPanel() {
                                 };
                                 setEditingGrades(newGrades);
                               }}
-                              className="w-16"
+                              className="w-24"
                             />
                           </TableCell>
                           <TableCell>
                             <Input
                               type="number"
-                              value={editingGrades[index]?.discountPercentage || grade.discountPercentage}
+                              value={editingGrades[index]?.discountPercentage || 0}
                               onChange={(e) => {
                                 const newGrades = [...editingGrades];
                                 newGrades[index] = {
                                   ...newGrades[index],
-                                  discountPercentage: parseInt(e.target.value)
+                                  discountPercentage: parseInt(e.target.value) || 0
                                 };
                                 setEditingGrades(newGrades);
                               }}
-                              className="w-20"
+                              className="w-24"
                             />
                           </TableCell>
                           <TableCell>
                             <Input
-                              value={editingGrades[index]?.description || grade.description}
+                              value={editingGrades[index]?.description || ""}
                               onChange={(e) => {
                                 const newGrades = [...editingGrades];
                                 newGrades[index] = {
@@ -667,27 +717,78 @@ export function PriceSettingsPanel() {
                             />
                           </TableCell>
                           <TableCell>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                              <Trash className="h-4 w-4 text-red-500" />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => {
+                                const newGrades = [...editingGrades];
+                                newGrades.splice(index, 1);
+                                setEditingGrades(newGrades);
+                              }}
+                            >
+                              <Trash className="h-4 w-4" />
                             </Button>
                           </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
+                  <div className="mt-4">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => {
+                        setEditingGrades([
+                          ...editingGrades,
+                          {
+                            id: Date.now(),
+                            grade: "Nouveau grade",
+                            discountPercentage: 0,
+                            description: "Description du grade"
+                          }
+                        ]);
+                      }}
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Ajouter un grade
+                    </Button>
+                  </div>
                 </div>
               ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  Aucune décote par grade définie
+                <div className="flex flex-col items-center justify-center py-8">
+                  <p className="text-muted-foreground mb-4">Aucune décote par grade configurée</p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => {
+                      setEditingGrades([
+                        {
+                          id: Date.now(),
+                          grade: "A+",
+                          discountPercentage: 0,
+                          description: "Comme neuf, aucun défaut"
+                        },
+                        {
+                          id: Date.now() + 1,
+                          grade: "B",
+                          discountPercentage: 20,
+                          description: "Bon état, légères rayures visibles"
+                        },
+                        {
+                          id: Date.now() + 2,
+                          grade: "C",
+                          discountPercentage: 40,
+                          description: "État moyen, marques visibles d'usure"
+                        }
+                      ]);
+                    }}
+                  >
+                    <Plus className="mr-2 h-4 w-4" />
+                    Ajouter les grades par défaut
+                  </Button>
                 </div>
               )}
             </CardContent>
-            <CardFooter className="flex justify-end">
-              <Button variant="outline" size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                Ajouter un grade
-              </Button>
-            </CardFooter>
           </Card>
         </TabsContent>
       </Tabs>

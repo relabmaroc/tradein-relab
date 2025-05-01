@@ -1363,7 +1363,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               )}
               
               <div className="mt-3 border border-gray-200 rounded p-3 text-center">
-                <p className="text-xs text-gray-600 font-medium">Résultat d'analyse (API)</p>
+                <p className="text-xs text-gray-600 font-medium">Résultat d'analyse</p>
                 <div className="mt-2 text-xs text-gray-500">
                   <div className="flex justify-between mb-1">
                     <span>État général:</span>

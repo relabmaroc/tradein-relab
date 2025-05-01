@@ -12,8 +12,16 @@ import { authenticate, authorize, loginUser, registerUser, currentUser } from ".
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
 import { generateTradeInDocument } from "./pdf-generator";
 import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription } from "./openai";
-import { insertTradeInSchema, insertSupportTicketSchema, insertNotificationSchema } from "@shared/schema";
+import { 
+  insertTradeInSchema, 
+  insertSupportTicketSchema, 
+  insertNotificationSchema,
+  insertDevicePricingSchema,
+  insertRepairCostsSchema,
+  insertGradeDiscountSchema 
+} from "@shared/schema";
 import { notificationService } from "./notification-service";
+import { pricingService } from "./pricing-service";
 import { WebSocketServer } from "ws";
 import { ZodError } from "zod";
 

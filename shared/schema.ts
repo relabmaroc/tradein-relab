@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json, real } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json, real, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -53,6 +53,43 @@ export const supportTickets = pgTable("support_tickets", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Device Pricing model
+export const devicePricing = pgTable("device_pricing", {
+  id: serial("id").primaryKey(),
+  deviceType: text("device_type").notNull(), // phone, laptop, tablet, etc.
+  brand: text("brand").notNull(),
+  model: text("model").notNull(),
+  basePrice: integer("base_price").notNull(),
+  storageUpcharges: jsonb("storage_upcharges").notNull(),
+  colorUpcharges: jsonb("color_upcharges").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Repair Costs model
+export const repairCosts = pgTable("repair_costs", {
+  id: serial("id").primaryKey(),
+  deviceType: text("device_type").notNull(),
+  brand: text("brand").notNull(),
+  model: text("model").notNull(),
+  screenReplacement: integer("screen_replacement").notNull(),
+  batteryReplacement: integer("battery_replacement").notNull(),
+  backGlassReplacement: integer("back_glass_replacement").notNull(),
+  otherRepairs: jsonb("other_repairs").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Grade Discounts model
+export const gradeDiscounts = pgTable("grade_discounts", {
+  id: serial("id").primaryKey(),
+  grade: text("grade").notNull().unique(),
+  discountPercentage: integer("discount_percentage").notNull(),
+  description: text("description").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Define Zod schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -89,6 +126,31 @@ export const insertSupportTicketSchema = createInsertSchema(supportTickets).pick
   message: true,
 });
 
+export const insertDevicePricingSchema = createInsertSchema(devicePricing).pick({
+  deviceType: true,
+  brand: true,
+  model: true,
+  basePrice: true,
+  storageUpcharges: true,
+  colorUpcharges: true,
+});
+
+export const insertRepairCostsSchema = createInsertSchema(repairCosts).pick({
+  deviceType: true,
+  brand: true,
+  model: true,
+  screenReplacement: true,
+  batteryReplacement: true,
+  backGlassReplacement: true,
+  otherRepairs: true,
+});
+
+export const insertGradeDiscountSchema = createInsertSchema(gradeDiscounts).pick({
+  grade: true,
+  discountPercentage: true,
+  description: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -98,6 +160,12 @@ export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type SupportTicket = typeof supportTickets.$inferSelect;
 export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
+export type DevicePricing = typeof devicePricing.$inferSelect;
+export type InsertDevicePricing = z.infer<typeof insertDevicePricingSchema>;
+export type RepairCost = typeof repairCosts.$inferSelect;
+export type InsertRepairCost = z.infer<typeof insertRepairCostsSchema>;
+export type GradeDiscount = typeof gradeDiscounts.$inferSelect;
+export type InsertGradeDiscount = z.infer<typeof insertGradeDiscountSchema>;
 
 // Auth types
 export type RegisterUserInput = {

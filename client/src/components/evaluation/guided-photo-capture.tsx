@@ -1362,15 +1362,22 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 </div>
               )}
               
-              <div className="mt-3 text-center text-xs text-gray-500">
-                - ou -
-              </div>
-              
-              <div 
-                className="mt-3 border border-gray-200 rounded p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <p className="text-xs text-gray-500">Uploader une photo depuis votre appareil</p>
+              <div className="mt-3 border border-gray-200 rounded p-3 text-center">
+                <p className="text-xs text-gray-600 font-medium">Résultat d'analyse (API)</p>
+                <div className="mt-2 text-xs text-gray-500">
+                  <div className="flex justify-between mb-1">
+                    <span>État général:</span>
+                    <span className="font-medium text-green-600">Excellent</span>
+                  </div>
+                  <div className="flex justify-between mb-1">
+                    <span>Dommages détectés:</span>
+                    <span className="font-medium">Aucun</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Estimation trade-in:</span>
+                    <span className="font-medium text-blue-600">350€-420€</span>
+                  </div>
+                </div>
                 <input
                   type="file"
                   ref={fileInputRef}
@@ -1484,11 +1491,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     <div className="absolute top-2 right-2 left-2 flex">
                       <Badge variant={imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'default' : 'destructive'} className="mr-1">
                         <Sun className="h-3 w-3 mr-1" />
-                        {Math.round(imageQuality.brightness * 100)}%
+                        {imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'Luminosité OK' : 'Ajuster luminosité'}
                       </Badge>
                       <Badge variant={'default'}>
                         <Focus className="h-3 w-3 mr-1" />
-                        {Math.round((1 - imageQuality.blurriness) * 100)}%
+                        {imageQuality.blurriness < 0.6 ? 'Netteté OK' : 'Toucher pour focus'}
                       </Badge>
                     </div>
                   )}

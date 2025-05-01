@@ -834,15 +834,18 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         qualityCheckPassed = true;
       } 
       
-      // Si l'analyse avancée n'est pas possible, utiliser la vérification simple
-      if (!qualityCheckPassed && imageQuality && !imageQuality.isGoodQuality) {
+      // À 7% et plus, on autorise la capture même avec la vérification simple
+      // (désactivé pour laisser passer toutes les images)
+      /*if (!qualityCheckPassed && imageQuality && !imageQuality.isGoodQuality) {
         toast({
           title: 'Qualité d\'image insuffisante',
           description: 'Veuillez améliorer l\'éclairage ou stabiliser l\'appareil avant de prendre la photo.',
           variant: 'destructive'
         });
         return;
-      }
+      }*/
+      
+      // On accepte toutes les images pour éviter de bloquer le processus
       
       // Sons désactivés, mais on ajoute un effet visuel pour l'obturateur
       setShowScanFlash(true);

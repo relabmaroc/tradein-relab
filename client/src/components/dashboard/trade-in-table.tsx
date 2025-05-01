@@ -119,7 +119,11 @@ export default function TradeInTable({
               </TableHeader>
               <TableBody>
                 {tradeIns.map((tradeIn) => (
-                  <TableRow key={tradeIn.id}>
+                  <TableRow 
+                    key={tradeIn.id} 
+                    className={onRowClick ? "cursor-pointer hover:bg-gray-50" : ""}
+                    onClick={() => onRowClick ? onRowClick(tradeIn.id) : null}
+                  >
                     <TableCell>
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10 bg-gray-200 rounded-full flex items-center justify-center">

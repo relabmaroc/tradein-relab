@@ -34,14 +34,16 @@ import TradeInValidation from "./trade-in-validation";
 
 interface TradeInDetailModalProps {
   tradeInId: number | null;
-  isOpen: boolean;
+  isOpen?: boolean;
   onClose: () => void;
+  onSave?: () => void;
 }
 
 export default function TradeInDetailModal({
   tradeInId,
-  isOpen,
+  isOpen = true,
   onClose,
+  onSave,
 }: TradeInDetailModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -472,6 +474,21 @@ export default function TradeInDetailModal({
           <Button variant="outline" onClick={onClose}>
             Close
           </Button>
+          {onSave && (
+            <Button 
+              variant="default" 
+              onClick={() => {
+                // Call onSave callback if provided
+                onSave();
+                toast({
+                  title: "Changes saved",
+                  description: "The trade-in details have been updated successfully."
+                });
+              }}
+            >
+              Save Changes
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

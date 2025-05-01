@@ -280,7 +280,7 @@ export default function AdminDashboard() {
           onValueChange={setActiveTab}
           className="mt-6"
         >
-          <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-5">
+          <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:grid-cols-4">
             <TabsTrigger value="overview" className="flex items-center space-x-2">
               <BarChart className="h-4 w-4" />
               <span>Overview</span>
@@ -292,10 +292,6 @@ export default function AdminDashboard() {
             <TabsTrigger value="reports" className="flex items-center space-x-2">
               <PieChart className="h-4 w-4" />
               <span>Reports</span>
-            </TabsTrigger>
-            <TabsTrigger value="pricing" className="flex items-center space-x-2">
-              <DollarSign className="h-4 w-4" />
-              <span>Pricing</span>
             </TabsTrigger>
             {user?.role === "admin" && (
               <TabsTrigger value="users" className="flex items-center space-x-2">
@@ -518,21 +514,7 @@ export default function AdminDashboard() {
             </Card>
           </TabsContent>
           
-          {/* Pricing Tab */}
-          <TabsContent value="pricing" className="space-y-4 mt-4">
-            <Card>
-              <CardHeader className="px-6">
-                <CardTitle className="flex items-center">
-                  <DollarSign className="h-5 w-5 mr-2" />
-                  Gestion des prix
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PriceSettingsPanel />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          
+
           {/* User Management Tab (Admin Only) */}
           {user?.role === "admin" && (
             <TabsContent value="users" className="space-y-4 mt-4">

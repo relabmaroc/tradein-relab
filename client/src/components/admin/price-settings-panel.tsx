@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -7,7 +7,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Download, Save, Plus, Trash } from "lucide-react";
+import { Loader2, Download, Save, Plus, Trash, Upload, HelpCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 // Types pour les données de prix
 interface DevicePricing {
@@ -184,6 +186,182 @@ export function PriceSettingsPanel() {
     document.body.removeChild(link);
   };
   
+  // Fonctions pour gérer l'importation CSV
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importDataType, setImportDataType] = useState<"device-pricing" | "repair-costs" | "grade-discounts" | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [showImportHelp, setShowImportHelp] = useState(false);
+  const [importConfirmData, setImportConfirmData] = useState<any[] | null>(null);
+  
+  // Fonction pour déclencher le sélecteur de fichier
+  const triggerFileInput = (dataType: "device-pricing" | "repair-costs" | "grade-discounts") => {
+    setImportDataType(dataType);
+    setImportError(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+  
+  // Fonction pour parser le CSV et valider son contenu
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      setImportError("Aucun fichier sélectionné");
+      return;
+    }
+    
+    // Réinitialiser le champ de fichier pour permettre la sélection du même fichier
+    event.target.value = '';
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const csvContent = e.target?.result as string;
+        const rows = csvContent.split('\n').map(row => row.split(','));
+        
+        // Extraire les en-têtes et les données
+        const headers = rows[0];
+        const dataRows = rows.slice(1).filter(row => row.length === headers.length);
+        
+        let parsedData: any[] = [];
+        
+        if (importDataType === "device-pricing") {
+          parsedData = dataRows.map(row => {
+            try {
+              return {
+                id: parseInt(row[0]) || Date.now() + Math.floor(Math.random() * 1000),
+                deviceType: row[1],
+                brand: row[2],
+                model: row[3],
+                basePrice: parseFloat(row[4]),
+                storageUpcharges: JSON.parse(row[5]),
+                colorUpcharges: JSON.parse(row[6])
+              };
+            } catch (e) {
+              throw new Error(`Erreur de format sur la ligne: ${row.join(',')}`);
+            }
+          });
+        } else if (importDataType === "repair-costs") {
+          parsedData = dataRows.map(row => {
+            try {
+              return {
+                id: parseInt(row[0]) || Date.now() + Math.floor(Math.random() * 1000),
+                deviceType: row[1],
+                brand: row[2],
+                model: row[3],
+                screenReplacement: parseFloat(row[4]),
+                batteryReplacement: parseFloat(row[5]),
+                backGlassReplacement: parseFloat(row[6]),
+                otherRepairs: JSON.parse(row[7])
+              };
+            } catch (e) {
+              throw new Error(`Erreur de format sur la ligne: ${row.join(',')}`);
+            }
+          });
+        } else if (importDataType === "grade-discounts") {
+          parsedData = dataRows.map(row => {
+            try {
+              return {
+                id: parseInt(row[0]) || Date.now() + Math.floor(Math.random() * 1000),
+                grade: row[1],
+                discountPercentage: parseFloat(row[2]),
+                description: row[3]
+              };
+            } catch (e) {
+              throw new Error(`Erreur de format sur la ligne: ${row.join(',')}`);
+            }
+          });
+        }
+        
+        // Vérifier que les données sont valides
+        if (parsedData.length === 0) {
+          setImportError("Le fichier CSV ne contient pas de données valides");
+          return;
+        }
+        
+        // Afficher la confirmation avant d'importer
+        setImportConfirmData(parsedData);
+        
+      } catch (error: any) {
+        setImportError(`Erreur lors de l'analyse du fichier: ${error.message}`);
+      }
+    };
+    
+    reader.onerror = () => {
+      setImportError("Erreur lors de la lecture du fichier");
+    };
+    
+    reader.readAsText(file);
+  };
+  
+  // Fonction pour confirmer l'importation
+  const confirmImport = () => {
+    if (!importConfirmData || !importDataType) return;
+    
+    try {
+      // Mettre à jour les données selon le type
+      if (importDataType === "device-pricing") {
+        setEditingPricing(importConfirmData);
+        updatePricingMutation.mutate(importConfirmData);
+      } else if (importDataType === "repair-costs") {
+        setEditingRepairs(importConfirmData);
+        updateRepairCostsMutation.mutate(importConfirmData);
+      } else if (importDataType === "grade-discounts") {
+        setEditingGrades(importConfirmData);
+        updateGradeDiscountsMutation.mutate(importConfirmData);
+      }
+      
+      // Réinitialiser l'état
+      setImportConfirmData(null);
+      setImportDataType(null);
+      
+      toast({
+        title: "Importation réussie",
+        description: "Les données ont été importées et sauvegardées avec succès",
+      });
+    } catch (error: any) {
+      setImportError(`Erreur lors de l'importation: ${error.message}`);
+    }
+  };
+  
+  // Fonction pour annuler l'importation
+  const cancelImport = () => {
+    setImportConfirmData(null);
+    setImportDataType(null);
+  };
+  
+  // Fonction pour télécharger un modèle CSV vide
+  const downloadTemplateCSV = (type: "device-pricing" | "repair-costs" | "grade-discounts") => {
+    let headers: string[] = [];
+    let sampleData: string[] = [];
+    
+    if (type === "device-pricing") {
+      headers = ['ID', 'Type', 'Marque', 'Modèle', 'Prix de base', 'Options de stockage', 'Options de couleur'];
+      sampleData = ['123', 'phone', 'Apple', 'iPhone 15', '800', '{"64GB":0,"128GB":100,"256GB":200}', '{"Noir":0,"Blanc":0,"Or":50}'];
+    } else if (type === "repair-costs") {
+      headers = ['ID', 'Type', 'Marque', 'Modèle', 'Écran', 'Batterie', 'Vitre arrière', 'Autres réparations'];
+      sampleData = ['123', 'phone', 'Apple', 'iPhone 15', '250', '80', '150', '{"Port de charge":60,"Caméra":100}'];
+    } else if (type === "grade-discounts") {
+      headers = ['ID', 'Grade', 'Décote (%)', 'Description'];
+      sampleData = ['123', 'A+', '0', 'État neuf, aucun défaut'];
+    }
+    
+    const csvContent = [
+      headers.join(','),
+      sampleData.join(',')
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `modele-${type}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+  
   // Mutations pour sauvegarder les données
   const updatePricingMutation = useMutation({
     mutationFn: async (data: DevicePricing[]) => {
@@ -250,8 +428,91 @@ export function PriceSettingsPanel() {
 
   return (
     <div className="container mx-auto py-4">
+      {/* Input de fichier caché pour l'importation */}
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        style={{ display: 'none' }} 
+        accept=".csv" 
+        onChange={handleFileUpload}
+      />
+      
+      {/* Dialog d'aide sur l'importation CSV */}
+      <Dialog open={showImportHelp} onOpenChange={setShowImportHelp}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Comment importer des données CSV</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p>Pour importer correctement vos données, veuillez suivre ces instructions:</p>
+            
+            <div className="space-y-2">
+              <h3 className="font-semibold">1. Téléchargez un modèle</h3>
+              <p>Commencez par télécharger un modèle CSV pour le type de données que vous souhaitez importer:</p>
+              <div className="flex space-x-2 mt-2">
+                <Button variant="outline" size="sm" onClick={() => downloadTemplateCSV("device-pricing")}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Modèle Prix Appareils
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => downloadTemplateCSV("repair-costs")}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Modèle Coûts Réparation
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => downloadTemplateCSV("grade-discounts")}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Modèle Décotes
+                </Button>
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <h3 className="font-semibold">2. Complétez le modèle</h3>
+              <p>Remplissez le modèle CSV avec vos données en respectant le format.</p>
+              <ul className="list-disc pl-6 space-y-1">
+                <li>Respectez les types de données (nombres, texte, JSON)</li>
+                <li>Pour les champs JSON (options de stockage, couleurs, autres réparations), utilisez un format valide: {`{"cle1":valeur1,"cle2":valeur2}`}</li>
+                <li>Vous pouvez laisser la colonne ID vide pour les nouvelles entrées</li>
+              </ul>
+            </div>
+            
+            <div className="space-y-2">
+              <h3 className="font-semibold">3. Importez votre fichier</h3>
+              <p>Cliquez sur le bouton "Importer CSV" dans l'onglet correspondant aux données que vous souhaitez importer.</p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setShowImportHelp(false)}>Fermer</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* AlertDialog de confirmation d'importation */}
+      <AlertDialog open={importConfirmData !== null}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmer l'importation</AlertDialogTitle>
+            <AlertDialogDescription>
+              Vous êtes sur le point d'importer {importConfirmData?.length || 0} entrées. 
+              Cette action remplacera les données existantes. Voulez-vous continuer?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={cancelImport}>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmImport}>Confirmer</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Paramètres de prix et coûts</h2>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={() => setShowImportHelp(true)}
+        >
+          <HelpCircle className="mr-2 h-4 w-4" />
+          Aide à l'importation
+        </Button>
       </div>
       
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -278,6 +539,14 @@ export function PriceSettingsPanel() {
                 >
                   <Download className="mr-2 h-4 w-4" />
                   Télécharger CSV
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => triggerFileInput("device-pricing")}
+                >
+                  <Upload className="mr-2 h-4 w-4" />
+                  Importer CSV
                 </Button>
                 <Button 
                   variant="default" 
@@ -452,6 +721,14 @@ export function PriceSettingsPanel() {
                 >
                   <Download className="mr-2 h-4 w-4" />
                   Télécharger CSV
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => triggerFileInput("repair-costs")}
+                >
+                  <Upload className="mr-2 h-4 w-4" />
+                  Importer CSV
                 </Button>
                 <Button 
                   variant="default" 
@@ -633,6 +910,14 @@ export function PriceSettingsPanel() {
                 >
                   <Download className="mr-2 h-4 w-4" />
                   Télécharger CSV
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => triggerFileInput("grade-discounts")}
+                >
+                  <Upload className="mr-2 h-4 w-4" />
+                  Importer CSV
                 </Button>
                 <Button 
                   variant="default" 

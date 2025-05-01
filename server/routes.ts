@@ -12,12 +12,18 @@ import { authenticate, authorize, loginUser, registerUser, currentUser } from ".
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
 import { generateTradeInDocument } from "./pdf-generator";
 import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription } from "./openai";
+import { creditService } from "./credit-service";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 import { 
   insertTradeInSchema, 
   insertSupportTicketSchema, 
   insertNotificationSchema,
   insertDevicePricingSchema,
   insertRepairCostsSchema,
+  insertCreditPackageSchema,
+  insertCreditTransactionSchema,
+  creditPackages,
   insertGradeDiscountSchema 
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
@@ -583,6 +589,177 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const result = await pricingService.updateGradeDiscounts(gradeData);
       res.status(200).json(result);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Données invalides', errors: error.errors });
+      } else {
+        res.status(500).json({ message: error.message });
+      }
+    }
+  });
+  
+  // Vérifier les crédits disponibles pour l'utilisateur
+  app.get('/api/credits/balance', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const hasCredits = await creditService.hasEnoughCredits(userId);
+      res.status(200).json({ hasCredits });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Obtenir l'historique des transactions de crédits
+  app.get('/api/credits/transactions', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const transactions = await creditService.getUserTransactions(userId);
+      res.status(200).json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Obtenir les forfaits de crédits disponibles
+  app.get('/api/credits/packages', authenticate, async (req: Request, res: Response) => {
+    try {
+      const packages = await creditService.getAvailablePackages();
+      res.status(200).json(packages);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Créer une intention de paiement pour l'achat de crédits
+  app.post('/api/credits/create-payment-intent', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const { packageId } = req.body;
+      
+      if (!packageId) {
+        return res.status(400).json({ message: 'Le packageId est requis' });
+      }
+      
+      const paymentIntent = await creditService.createPaymentIntent(userId, packageId);
+      
+      if (!paymentIntent) {
+        return res.status(500).json({ message: 'Erreur lors de la création de l\'intention de paiement' });
+      }
+      
+      res.status(200).json(paymentIntent);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Utiliser des crédits pour une évaluation
+  app.post('/api/credits/use-for-evaluation', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const { tradeInId } = req.body;
+      
+      if (!tradeInId) {
+        return res.status(400).json({ message: 'Le tradeInId est requis' });
+      }
+      
+      // Vérifier si l'utilisateur a suffisamment de crédits
+      const hasEnoughCredits = await creditService.hasEnoughCredits(userId);
+      
+      if (!hasEnoughCredits) {
+        return res.status(403).json({ 
+          message: 'Crédits insuffisants',
+          error: 'INSUFFICIENT_CREDITS'
+        });
+      }
+      
+      // Consommer les crédits
+      const success = await creditService.useCreditsForEvaluation(userId, tradeInId);
+      
+      if (!success) {
+        return res.status(500).json({ message: 'Erreur lors de l\'utilisation des crédits' });
+      }
+      
+      res.status(200).json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Webhook Stripe pour les paiements réussis
+  app.post('/api/webhook/stripe', async (req: Request, res: Response) => {
+    // Note: Dans un environnement de production, il faudrait vérifier la signature
+    // du webhook avec stripe.webhooks.constructEvent()
+    try {
+      const event = req.body;
+      
+      // Handle the event
+      switch (event.type) {
+        case 'payment_intent.succeeded':
+          const paymentIntent = event.data.object;
+          await creditService.handleSuccessfulPayment(paymentIntent);
+          break;
+        default:
+          console.log(`Unhandled event type ${event.type}`);
+      }
+      
+      res.status(200).json({ received: true });
+    } catch (error) {
+      console.error('Webhook error:', error);
+      res.status(400).json({ message: error.message });
+    }
+  });
+  
+  // Admin: Rapports sur l'utilisation des crédits
+  app.get('/api/admin/reports/credit-usage', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const report = await creditService.generateCreditUsageReport();
+      res.status(200).json(report);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Admin: Statistiques d'utilisation par évaluation
+  app.get('/api/admin/reports/trade-in-credits', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const stats = await creditService.getTradeInCreditStats();
+      res.status(200).json(stats);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Admin: Gestion des forfaits de crédits
+  app.post('/api/admin/credit-packages', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const packageData = insertCreditPackageSchema.parse(req.body);
+      const creditPackage = await db.insert(creditPackages).values(packageData).returning();
+      res.status(201).json(creditPackage[0]);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Données invalides', errors: error.errors });
+      } else {
+        res.status(500).json({ message: error.message });
+      }
+    }
+  });
+  
+  // Admin: Mettre à jour un forfait de crédits
+  app.put('/api/admin/credit-packages/:id', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const packageId = parseInt(req.params.id);
+      const packageData = insertCreditPackageSchema.parse(req.body);
+      
+      const updatedPackage = await db.update(creditPackages)
+        .set(packageData)
+        .where(eq(creditPackages.id, packageId))
+        .returning();
+        
+      if (updatedPackage.length === 0) {
+        return res.status(404).json({ message: 'Forfait non trouvé' });
+      }
+      
+      res.status(200).json(updatedPackage[0]);
     } catch (error) {
       if (error instanceof ZodError) {
         res.status(400).json({ message: 'Données invalides', errors: error.errors });

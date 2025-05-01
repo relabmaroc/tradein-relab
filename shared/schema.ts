@@ -10,6 +10,8 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   phone: text("phone"),
   role: text("role").notNull().default("user"), // user, mid_admin, admin
+  credits: integer("credits").notNull().default(0), // Nombre de crédits disponibles
+  stripeCustomerId: text("stripe_customer_id"), // ID client dans Stripe
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -91,6 +93,30 @@ export const gradeDiscounts = pgTable("grade_discounts", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Credit Packages model
+export const creditPackages = pgTable("credit_packages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  amount: integer("amount").notNull(), // Nombre de crédits
+  price: integer("price").notNull(), // Prix en centimes (ex: 2500 = 25€)
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Credit Transactions model
+export const creditTransactions = pgTable("credit_transactions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(), 
+  amount: integer("amount").notNull(), // Positif pour achat, négatif pour utilisation
+  type: text("type").notNull(), // purchase, usage, refund, admin_adjustment
+  description: text("description"),
+  stripePaymentIntentId: text("stripe_payment_intent_id"), // Pour les achats via Stripe
+  tradeInId: integer("trade_in_id"), // Pour les utilisations de crédits
+  balanceAfter: integer("balance_after").notNull(), // Solde après la transaction
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Define Zod schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -153,6 +179,23 @@ export const insertGradeDiscountSchema = createInsertSchema(gradeDiscounts).pick
   description: true,
 });
 
+export const insertCreditPackageSchema = createInsertSchema(creditPackages).pick({
+  name: true,
+  amount: true,
+  price: true,
+  isActive: true,
+});
+
+export const insertCreditTransactionSchema = createInsertSchema(creditTransactions).pick({
+  userId: true,
+  amount: true,
+  type: true,
+  description: true,
+  stripePaymentIntentId: true,
+  tradeInId: true,
+  balanceAfter: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -168,6 +211,10 @@ export type RepairCost = typeof repairCosts.$inferSelect;
 export type InsertRepairCost = z.infer<typeof insertRepairCostsSchema>;
 export type GradeDiscount = typeof gradeDiscounts.$inferSelect;
 export type InsertGradeDiscount = z.infer<typeof insertGradeDiscountSchema>;
+export type CreditPackage = typeof creditPackages.$inferSelect;
+export type InsertCreditPackage = z.infer<typeof insertCreditPackageSchema>;
+export type CreditTransaction = typeof creditTransactions.$inferSelect;
+export type InsertCreditTransaction = z.infer<typeof insertCreditTransactionSchema>;
 
 // Auth types
 export type RegisterUserInput = {

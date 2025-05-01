@@ -344,6 +344,64 @@ export default function Evaluation() {
           currentStep={currentStep}
           totalSteps={5}
           labels={["Photo", "Analysis", "Features", "Valuation", "Document"]}
+          onStepClick={(step) => {
+            // En mode démo, on permet d'accéder directement à n'importe quelle étape
+            console.log(`Navigation directe vers l'étape ${step}`);
+            
+            // Si l'étape 0.5 (rapport de photos) est active, on doit gérer ce cas spécial
+            const adjustedStep = step >= 1 ? step : (step === 0 ? 0 : 0.5);
+            
+            // En mode démo, on précharge des données fictives si nécessaire pour chaque étape
+            if (adjustedStep >= 1 && !tradeInData.deviceInfo) {
+              setTradeInData(prev => ({
+                ...prev,
+                deviceInfo: {
+                  deviceType: 'Apple',
+                  deviceModel: 'iPhone 13 Pro',
+                  serialNumber: 'DEMO12345XYZ',
+                  specifications: {
+                    RAM: '16GB',
+                    Storage: '256GB',
+                    Processor: 'A15 Bionic'
+                  },
+                  condition: 'Good'
+                },
+                valueRange: { min: 450, max: 650 },
+                description: "Apple iPhone 13 Pro en très bon état général. Quelques micro-rayures sur l'écran visibles uniquement sous certains angles.",
+                photoUrl: '/demo-assets/iphone-demo.svg'
+              }));
+            }
+            
+            // Si on accède à l'étape 3 (évaluation) ou plus, on précharge le checklist
+            if (adjustedStep >= 3 && !tradeInData.checklist) {
+              const checklist = {
+                'screen-working': true,
+                'touchscreen-working': true,
+                'buttons-working': true,
+                'case-good': true,
+                'camera-working': true,
+                'holds-charge': true,
+                'powers-on': true,
+                'resets-completed': true
+              };
+              
+              setTradeInData(prev => ({
+                ...prev,
+                checklist,
+                evaluationValue: 545
+              }));
+            }
+            
+            // Si on accède à l'étape 4 (document), on précharge un ID fictif
+            if (adjustedStep >= 4 && !tradeInData.tradeInId) {
+              setTradeInData(prev => ({
+                ...prev,
+                tradeInId: 99999
+              }));
+            }
+            
+            setCurrentStep(adjustedStep);
+          }}
         />
       </div>
 

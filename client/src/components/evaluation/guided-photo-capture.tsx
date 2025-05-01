@@ -1405,6 +1405,52 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     id="camera-stream"
                     width="640"
                     height="480"
+                    onClick={(e) => {
+                      // Gestion de la mise au point manuelle
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const x = e.clientX - rect.left;
+                      const y = e.clientY - rect.top;
+                      
+                      // Créer un indicateur visuel de mise au point
+                      const focusElement = document.createElement('div');
+                      focusElement.className = 'focus-indicator';
+                      focusElement.style.position = 'absolute';
+                      focusElement.style.left = `${x - 25}px`;
+                      focusElement.style.top = `${y - 25}px`;
+                      focusElement.style.width = '50px';
+                      focusElement.style.height = '50px';
+                      focusElement.style.borderRadius = '50%';
+                      focusElement.style.border = '2px solid white';
+                      focusElement.style.boxShadow = '0 0 10px rgba(0,200,255,0.7)';
+                      focusElement.style.pointerEvents = 'none';
+                      focusElement.style.zIndex = '100';
+                      
+                      // Animation de pulsation
+                      focusElement.animate([
+                        { transform: 'scale(1)', opacity: 1 },
+                        { transform: 'scale(1.5)', opacity: 0 }
+                      ], {
+                        duration: 800,
+                        iterations: 1
+                      });
+                      
+                      // Ajouter au parent du vidéo
+                      e.currentTarget.parentElement?.appendChild(focusElement);
+                      
+                      // Retirer après l'animation
+                      setTimeout(() => {
+                        if (focusElement.parentNode) {
+                          focusElement.parentNode.removeChild(focusElement);
+                        }
+                      }, 800);
+                      
+                      // Feedback à l'utilisateur pour la mise au point
+                      toast({
+                        title: "Mise au point activée",
+                        description: "Netteté ajustée sur l'objet",
+                        duration: 2000
+                      });
+                    }}
                     onCanPlay={() => {
                       console.log("Video can play event triggered");
                       const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;

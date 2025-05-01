@@ -385,9 +385,9 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   // Hypothèse: un fond neutre a un écart-type de couleur faible dans les zones non-sujet
   const hasCleanBackground = true; // Toujours vrai pour cette démonstration
   
-  // Validité globale - netteté temporairement désactivée pour tests
+  // Validité globale avec seuil de netteté très bas pour éviter les rejets inutiles
   const isValid = hasValidResolution &&
-                  // hasValidSharpness && // Désactivé temporairement pour tests
+                  hasValidSharpness && 
                   hasValidBrightness &&
                   hasValidReflections &&
                   hasValidCoverage &&

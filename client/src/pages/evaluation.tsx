@@ -1,15 +1,17 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import ProgressTracker from "@/components/evaluation/progress-tracker";
 import PhotoCapture from "@/components/evaluation/photo-capture";
 import GuidedPhotoCapture from "@/components/evaluation/guided-photo-capture";
-import PhotoReportGeneration from "@/components/evaluation/photo-report-generation";
+import PhotoReport from "@/components/evaluation/photo-report-generation";
 import ReportAnalysis from "@/components/evaluation/report-analysis";
 import FeatureTest from "@/components/evaluation/feature-test";
 import EvaluationResults from "@/components/evaluation/evaluation-results";
@@ -357,28 +359,58 @@ export default function Evaluation() {
           
           {/* Photo Report Generation (after guided capture) */}
           {currentStep === 0.5 && (
-            <PhotoReport
-              photos={tradeInData.multiplePhotos || []}
-              deviceInfo={{
-                manufacturer: tradeInData.deviceInfo?.deviceType,
-                model: tradeInData.deviceInfo?.deviceModel,
-                serialNumber: tradeInData.deviceInfo?.serialNumber,
-                condition: tradeInData.deviceInfo?.condition
-              }}
-              mode={tradeInData.captureMode || 'photo'}
-              testResults={tradeInData.captureMode === 'sequential' ? 
-                tradeInData.multiplePhotos?.reduce((acc, photo, idx) => {
-                  acc[photo.label] = {
-                    passed: true,
-                    confidence: 0.8,
-                    elementName: photo.label.split(' ').pop() || 'élément'
-                  };
-                  return acc;
-                }, {} as Record<string, any>) : 
-                {}
-              }
-              tradeInId={tradeInData.tradeInId}
-            />
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold">Récapitulatif des photos et tests</h2>
+                <Button
+                  onClick={handlePhotoReportComplete}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  Continuer vers l'analyse
+                </Button>
+              </div>
+              
+              <PhotoReport
+                photos={tradeInData.multiplePhotos || []}
+                deviceInfo={{
+                  manufacturer: tradeInData.deviceInfo?.deviceType,
+                  model: tradeInData.deviceInfo?.deviceModel,
+                  serialNumber: tradeInData.deviceInfo?.serialNumber,
+                  condition: tradeInData.deviceInfo?.condition
+                }}
+                mode={tradeInData.captureMode || 'photo'}
+                testResults={tradeInData.captureMode === 'sequential' ? 
+                  tradeInData.multiplePhotos?.reduce((acc, photo, idx) => {
+                    acc[photo.label] = {
+                      passed: true,
+                      confidence: 0.8,
+                      elementName: photo.label.split(' ').pop() || 'élément'
+                    };
+                    return acc;
+                  }, {} as Record<string, any>) : 
+                  {}
+                }
+                tradeInId={tradeInData.tradeInId}
+              />
+              
+              <div className="flex justify-between mt-6">
+                <Button
+                  variant="outline"
+                  onClick={() => setCurrentStep(0)}
+                  className="flex items-center"
+                >
+                  <ChevronLeft className="mr-2 h-4 w-4" />
+                  Revenir à la capture
+                </Button>
+                <Button
+                  onClick={handlePhotoReportComplete}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  Continuer
+                  <ChevronRight className="ml-2 h-4 w-4" />
+                </Button>
+              </div>
+            </div>
           )}
 
           {/* Step 2: Report Analysis */}

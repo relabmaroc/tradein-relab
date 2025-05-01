@@ -1,70 +1,42 @@
-import { useState, useEffect } from "react";
-import { Redirect } from "wouter";
-import { z } from "zod";
-import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useAuth, loginSchema, registerSchema } from "@/components/auth/auth-provider";
+import { Link, useLocation } from "wouter";
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
+import { 
+  Form, 
+  FormControl, 
+  FormField, 
+  FormItem, 
+  FormLabel, 
+  FormMessage 
 } from "@/components/ui/form";
-import { Loader2 } from "lucide-react";
-
-// Schéma de validation pour le formulaire de connexion
-const loginSchema = z.object({
-  username: z
-    .string()
-    .min(3, { message: "Le nom d'utilisateur doit contenir au moins 3 caractères" }),
-  password: z
-    .string()
-    .min(6, { message: "Le mot de passe doit contenir au moins 6 caractères" }),
-});
-
-// Schéma de validation pour le formulaire d'inscription
-const registerSchema = z
-  .object({
-    username: z
-      .string()
-      .min(3, { message: "Le nom d'utilisateur doit contenir au moins 3 caractères" }),
-    email: z.string().email({ message: "Email invalide" }),
-    password: z
-      .string()
-      .min(6, { message: "Le mot de passe doit contenir au moins 6 caractères" }),
-    confirmPassword: z.string(),
-    role: z.string().optional(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Les mots de passe ne correspondent pas",
-    path: ["confirmPassword"],
-  });
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Smartphone, CreditCard, Shield, Mail, User, LockKeyhole } from "lucide-react";
 
 export default function Auth() {
   const [activeTab, setActiveTab] = useState("login");
-  const { user, loginMutation, registerMutation } = useAuth();
+  const [location, navigate] = useLocation();
+  const { loginMutation, registerMutation, user, isAuthenticated } = useAuth();
+
+  // Rediriger si l'utilisateur est déjà connecté
+  if (user && isAuthenticated) {
+    navigate("/dashboard");
+    return null;
+  }
 
   // Formulaire de connexion
-  const loginForm = useForm<z.infer<typeof loginSchema>>({
+  const loginForm = useForm({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       username: "",
@@ -73,344 +45,337 @@ export default function Auth() {
   });
 
   // Formulaire d'inscription
-  const registerForm = useForm<z.infer<typeof registerSchema>>({
-    resolver: zodResolver(registerSchema),
+  const registerForm = useForm({
+    resolver: zodResolver(
+      registerSchema.extend({
+        confirmPassword: registerSchema.shape.password,
+      }).refine(
+        (data) => data.password === data.confirmPassword,
+        {
+          message: "Les mots de passe ne correspondent pas",
+          path: ["confirmPassword"],
+        }
+      )
+    ),
     defaultValues: {
       username: "",
       email: "",
       password: "",
       confirmPassword: "",
-      role: "client", // Par défaut, le rôle est "client"
+      role: "client",
+      phone: "",
     },
   });
 
   // Gérer la soumission du formulaire de connexion
-  const onLoginSubmit = (values: z.infer<typeof loginSchema>) => {
-    loginMutation.mutate(values);
+  const handleLoginSubmit = (data: any) => {
+    loginMutation.mutate(data);
   };
 
   // Gérer la soumission du formulaire d'inscription
-  const onRegisterSubmit = (values: z.infer<typeof registerSchema>) => {
-    // On enlève confirmPassword qui n'est pas attendu par l'API
-    const { confirmPassword, ...registerData } = values;
+  const handleRegisterSubmit = (data: any) => {
+    // Enlever confirmPassword du payload
+    const { confirmPassword, ...registerData } = data;
     registerMutation.mutate(registerData);
   };
 
-  // Si l'utilisateur est déjà connecté, rediriger vers le tableau de bord
-  if (user) {
-    return <Redirect to="/dashboard" />;
-  }
-
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <div className="flex flex-col justify-center flex-1 px-4 py-12 sm:px-6 lg:flex-none lg:px-20 xl:px-24">
-        <div className="w-full max-w-sm mx-auto lg:w-96">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-primary-600">Trade-In Evaluation</h1>
-            <p className="mt-2 text-sm text-gray-600">
-              Évaluez vos appareils et obtenez le meilleur prix
-            </p>
+    <div className="bg-gray-50 min-h-screen py-12">
+      <div className="container px-4 md:px-6">
+        <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 items-start max-w-6xl mx-auto">
+          {/* Formulaires */}
+          <div className="space-y-4">
+            <div className="space-y-2 text-center">
+              <h1 className="text-3xl font-bold">Bienvenue</h1>
+              <p className="text-gray-500 dark:text-gray-400">
+                Connectez-vous ou créez un compte pour accéder à la plateforme
+              </p>
+            </div>
+            
+            <Tabs 
+              defaultValue="login" 
+              value={activeTab} 
+              onValueChange={setActiveTab}
+              className="w-full"
+            >
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="login">Connexion</TabsTrigger>
+                <TabsTrigger value="register">Inscription</TabsTrigger>
+              </TabsList>
+              
+              {/* Onglet de connexion */}
+              <TabsContent value="login">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Connexion</CardTitle>
+                    <CardDescription>
+                      Connectez-vous à votre compte pour accéder à vos trade-ins
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Form {...loginForm}>
+                      <form onSubmit={loginForm.handleSubmit(handleLoginSubmit)} className="space-y-4">
+                        <FormField
+                          control={loginForm.control}
+                          name="username"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Nom d'utilisateur</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                  <Input 
+                                    placeholder="Entrez votre nom d'utilisateur" 
+                                    className="pl-10" 
+                                    {...field} 
+                                  />
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={loginForm.control}
+                          name="password"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Mot de passe</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                  <Input 
+                                    placeholder="Entrez votre mot de passe" 
+                                    type="password" 
+                                    className="pl-10" 
+                                    {...field} 
+                                  />
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <Button 
+                          type="submit" 
+                          className="w-full" 
+                          disabled={loginMutation.isPending}
+                        >
+                          {loginMutation.isPending ? "Connexion en cours..." : "Se connecter"}
+                        </Button>
+                      </form>
+                    </Form>
+                  </CardContent>
+                  <CardFooter className="flex flex-col">
+                    <div className="text-sm text-gray-500 mt-2">
+                      Pas encore de compte ?{" "}
+                      <button 
+                        onClick={() => setActiveTab("register")}
+                        className="text-primary underline cursor-pointer"
+                      >
+                        Créer un compte
+                      </button>
+                    </div>
+                  </CardFooter>
+                </Card>
+              </TabsContent>
+              
+              {/* Onglet d'inscription */}
+              <TabsContent value="register">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Inscription</CardTitle>
+                    <CardDescription>
+                      Créez un compte pour commencer à utiliser la plateforme
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Form {...registerForm}>
+                      <form onSubmit={registerForm.handleSubmit(handleRegisterSubmit)} className="space-y-4">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <FormField
+                            control={registerForm.control}
+                            name="username"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Nom d'utilisateur</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                    <Input 
+                                      placeholder="Choisir un nom d'utilisateur" 
+                                      className="pl-10" 
+                                      {...field} 
+                                    />
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={registerForm.control}
+                            name="email"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Email</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                    <Input 
+                                      placeholder="votre@email.com" 
+                                      type="email" 
+                                      className="pl-10" 
+                                      {...field} 
+                                    />
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <FormField
+                            control={registerForm.control}
+                            name="password"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Mot de passe</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                    <Input 
+                                      placeholder="Choisir un mot de passe" 
+                                      type="password" 
+                                      className="pl-10" 
+                                      {...field} 
+                                    />
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={registerForm.control}
+                            name="confirmPassword"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Confirmer le mot de passe</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                    <Input 
+                                      placeholder="Confirmer votre mot de passe" 
+                                      type="password" 
+                                      className="pl-10" 
+                                      {...field} 
+                                    />
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        <FormField
+                          control={registerForm.control}
+                          name="phone"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Téléphone (optionnel)</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <Smartphone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                                  <Input 
+                                    placeholder="Numéro de téléphone" 
+                                    className="pl-10" 
+                                    {...field} 
+                                  />
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <Button 
+                          type="submit" 
+                          className="w-full" 
+                          disabled={registerMutation.isPending}
+                        >
+                          {registerMutation.isPending ? "Inscription en cours..." : "Créer un compte"}
+                        </Button>
+                      </form>
+                    </Form>
+                  </CardContent>
+                  <CardFooter className="flex flex-col">
+                    <div className="text-sm text-gray-500 mt-2">
+                      Déjà un compte ?{" "}
+                      <button 
+                        onClick={() => setActiveTab("login")}
+                        className="text-primary underline cursor-pointer"
+                      >
+                        Se connecter
+                      </button>
+                    </div>
+                  </CardFooter>
+                </Card>
+              </TabsContent>
+            </Tabs>
           </div>
-
-          <Tabs
-            defaultValue="login"
-            value={activeTab}
-            onValueChange={setActiveTab}
-            className="w-full"
-          >
-            <TabsList className="grid w-full grid-cols-2 mb-8">
-              <TabsTrigger value="login">Connexion</TabsTrigger>
-              <TabsTrigger value="register">Inscription</TabsTrigger>
-            </TabsList>
-
-            {/* Formulaire de connexion */}
-            <TabsContent value="login">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Connexion</CardTitle>
-                  <CardDescription>
-                    Connectez-vous à votre compte pour accéder à votre tableau de bord
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...loginForm}>
-                    <form
-                      onSubmit={loginForm.handleSubmit(onLoginSubmit)}
-                      className="space-y-4"
-                    >
-                      <FormField
-                        control={loginForm.control}
-                        name="username"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nom d'utilisateur</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="johndoe"
-                                autoComplete="username"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={loginForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Mot de passe</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="password"
-                                placeholder="******"
-                                autoComplete="current-password"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <Button
-                        type="submit"
-                        className="w-full mt-2"
-                        disabled={loginMutation.isPending}
-                      >
-                        {loginMutation.isPending ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Connexion en cours...
-                          </>
-                        ) : (
-                          "Se connecter"
-                        )}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-                <CardFooter className="justify-center flex-col space-y-2">
-                  <div className="text-center text-sm">
-                    <span className="text-gray-500">
-                      Vous n'avez pas de compte ?{" "}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("register")}
-                      className="font-medium text-primary-600 hover:text-primary-500"
-                    >
-                      Inscrivez-vous
-                    </button>
+          
+          {/* Bannière explicative */}
+          <div className="hidden lg:flex flex-col justify-center p-6 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl">
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold">
+                  Évaluez vos appareils en quelques clics
+                </h2>
+                <p className="text-gray-600">
+                  Notre plateforme d'évaluation de trade-in utilise l'IA pour analyser vos
+                  appareils et vous proposer une estimation précise de leur valeur.
+                </p>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="flex gap-2">
+                  <div className="bg-primary rounded-full p-2 text-white">
+                    <Smartphone className="h-5 w-5" />
                   </div>
-                </CardFooter>
-              </Card>
-            </TabsContent>
-
-            {/* Formulaire d'inscription */}
-            <TabsContent value="register">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Inscription</CardTitle>
-                  <CardDescription>
-                    Créez un compte pour commencer à évaluer vos appareils
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...registerForm}>
-                    <form
-                      onSubmit={registerForm.handleSubmit(onRegisterSubmit)}
-                      className="space-y-4"
-                    >
-                      <FormField
-                        control={registerForm.control}
-                        name="username"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nom d'utilisateur</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="johndoe"
-                                autoComplete="username"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="email"
-                                placeholder="john.doe@example.com"
-                                autoComplete="email"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Mot de passe</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="password"
-                                placeholder="******"
-                                autoComplete="new-password"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="confirmPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Confirmer le mot de passe</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="password"
-                                placeholder="******"
-                                autoComplete="new-password"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <Button
-                        type="submit"
-                        className="w-full mt-2"
-                        disabled={registerMutation.isPending}
-                      >
-                        {registerMutation.isPending ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                            Inscription en cours...
-                          </>
-                        ) : (
-                          "S'inscrire"
-                        )}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-                <CardFooter className="justify-center flex-col space-y-2">
-                  <div className="text-center text-sm">
-                    <span className="text-gray-500">
-                      Vous avez déjà un compte ?{" "}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("login")}
-                      className="font-medium text-primary-600 hover:text-primary-500"
-                    >
-                      Connectez-vous
-                    </button>
+                  <div>
+                    <h3 className="font-medium">Photos intelligentes</h3>
+                    <p className="text-sm text-gray-600">
+                      Prenez des photos de votre appareil et laissez notre IA analyser son état
+                    </p>
                   </div>
-                </CardFooter>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </div>
-      </div>
-
-      {/* Côté droit avec l'image et la description */}
-      <div className="relative hidden w-0 flex-1 lg:block">
-        <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-br from-primary-600 to-primary-800 p-12">
-          <div className="mt-4 max-w-xl">
-            <h2 className="text-4xl font-bold text-white mb-6">
-              Reprise d'appareils intelligente et efficace
-            </h2>
-            <ul className="space-y-4 text-white/90">
-              <li className="flex items-start">
-                <svg
-                  className="h-6 w-6 mr-2 text-primary-300 flex-shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-                <span>
-                  Évaluation rapide et précise grâce à l'intelligence artificielle
-                </span>
-              </li>
-              <li className="flex items-start">
-                <svg
-                  className="h-6 w-6 mr-2 text-primary-300 flex-shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-                <span>
-                  Diagnostic automatisé de l'état de votre appareil
-                </span>
-              </li>
-              <li className="flex items-start">
-                <svg
-                  className="h-6 w-6 mr-2 text-primary-300 flex-shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-                <span>
-                  Obtenez le meilleur prix basé sur les données du marché
-                </span>
-              </li>
-              <li className="flex items-start">
-                <svg
-                  className="h-6 w-6 mr-2 text-primary-300 flex-shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-                <span>
-                  Interface facile à utiliser pour tous les utilisateurs
-                </span>
-              </li>
-            </ul>
+                </div>
+                
+                <div className="flex gap-2">
+                  <div className="bg-primary rounded-full p-2 text-white">
+                    <Shield className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium">Diagnostic complet</h3>
+                    <p className="text-sm text-gray-600">
+                      Test automatique des fonctionnalités pour une évaluation précise
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex gap-2">
+                  <div className="bg-primary rounded-full p-2 text-white">
+                    <CreditCard className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium">Système de crédits</h3>
+                    <p className="text-sm text-gray-600">
+                      Rechargez votre compte pour effectuer des évaluations quand vous le souhaitez
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

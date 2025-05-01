@@ -361,7 +361,7 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   
   // Netteté (Variance Laplacian)
   const sharpnessValue = calculateLaplacianVariance(imageData);
-  const hasValidSharpness = sharpnessValue >= 100;
+  const hasValidSharpness = sharpnessValue >= 15; // Seuil réduit de 100 à 15 pour être plus réaliste
   
   // Reflets
   const reflectionPercentage = analyzeReflections(imageData, 240);
@@ -395,7 +395,7 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   // Générer le feedback
   let feedback = "";
   if (!hasValidResolution) feedback += "Résolution insuffisante. ";
-  if (!hasValidSharpness) feedback += "Image pas assez nette. ";
+  if (!hasValidSharpness) feedback += `Image pas assez nette (${Math.round(sharpnessValue)}/15). `;
   if (!hasValidBrightness) {
     if (brightnessValue < 100) feedback += "Image trop sombre. ";
     else feedback += "Image trop lumineuse. ";

@@ -27,7 +27,7 @@ const NavLink = ({ href, children, currentPath, onClick }: NavLinkProps) => {
     <Link href={href}>
       <span
         onClick={onClick}
-        className={`border-transparent hover:text-primary-600 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
+        className={`border-transparent hover:text-primary-600 inline-flex items-center px-1 py-2 border-b-2 text-sm font-medium ${
           isActive ? "border-primary-600 text-primary-600" : "text-gray-700"
         } cursor-pointer`}
       >
@@ -62,17 +62,17 @@ export default function Header() {
                 </span>
               </Link>
             </div>
-            <nav className="hidden sm:ml-6 sm:flex sm:space-x-8" aria-label="Main Navigation">
+            <nav className="hidden sm:ml-6 sm:flex sm:space-x-8 sm:items-center h-full" aria-label="Main Navigation">
               <NavLink href="/" currentPath={location}>Home</NavLink>
+              {user?.role === 'mid_admin' && (
+                <NavLink href="/manager" currentPath={location}>Dashboard</NavLink>
+              )}
               {isAuthenticated && (
                 <>
-                  <NavLink href="/dashboard" currentPath={location}>Dashboard</NavLink>
+                  <NavLink href="/dashboard" currentPath={location}>Summary</NavLink>
                   <NavLink href="/history" currentPath={location}>History</NavLink>
                   {user?.role === 'admin' && (
                     <NavLink href="/admin" currentPath={location}>Admin</NavLink>
-                  )}
-                  {user?.role === 'mid_admin' && (
-                    <NavLink href="/manager" currentPath={location}>Manager</NavLink>
                   )}
                 </>
               )}
@@ -137,6 +137,20 @@ export default function Header() {
                 Home
               </a>
             </Link>
+            {user?.role === 'mid_admin' && (
+              <Link href="/manager">
+                <a
+                  onClick={closeMobileMenu}
+                  className={`${
+                    location === "/manager"
+                      ? "bg-primary-50 border-primary-600 text-primary-600"
+                      : "border-transparent text-gray-700"
+                  } block pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
+                >
+                  Dashboard
+                </a>
+              </Link>
+            )}
             {isAuthenticated && (
               <>
                 <Link href="/dashboard">
@@ -148,7 +162,7 @@ export default function Header() {
                         : "border-transparent text-gray-700"
                     } block pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
                   >
-                    Dashboard
+                    Summary
                   </a>
                 </Link>
                 <Link href="/history">
@@ -163,7 +177,7 @@ export default function Header() {
                     History
                   </a>
                 </Link>
-                {(user?.role === 'admin' || user?.role === 'mid_admin') && (
+                {user?.role === 'admin' && (
                   <Link href="/admin">
                     <a
                       onClick={closeMobileMenu}
@@ -173,7 +187,7 @@ export default function Header() {
                           : "border-transparent text-gray-700"
                       } block pl-3 pr-4 py-2 border-l-4 text-base font-medium`}
                     >
-                      Admin Dashboard
+                      Admin
                     </a>
                   </Link>
                 )}

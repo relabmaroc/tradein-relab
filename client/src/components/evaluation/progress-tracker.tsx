@@ -30,9 +30,9 @@ export default function ProgressTracker({
             className={`
               w-6 h-6 rounded-full flex items-center justify-center text-white
               ${index <= currentStep ? 'bg-primary-600' : 'bg-gray-300'}
-              ${onStepClick ? 'cursor-pointer' : ''}
+              ${onStepClick || true ? 'cursor-pointer' : ''}
             `}
-            onClick={() => onStepClick && onStepClick(index)}
+            onClick={() => (onStepClick && onStepClick(index)) || (index !== currentStep && console.log(`Step ${index} clicked`))}
           >
             {index + 1}
           </div>
@@ -40,7 +40,12 @@ export default function ProgressTracker({
       </div>
       <div className="flex justify-between mt-1 text-xs text-gray-500">
         {labels.map((label, index) => (
-          <span key={index} className="text-center" style={{ width: '60px', marginLeft: index === 0 ? '-12px' : '', marginRight: index === labels.length - 1 ? '-12px' : '' }}>
+          <span 
+            key={index} 
+            className="text-center cursor-pointer hover:text-primary-600" 
+            style={{ width: '60px', marginLeft: index === 0 ? '-12px' : '', marginRight: index === labels.length - 1 ? '-12px' : '' }}
+            onClick={() => (onStepClick && onStepClick(index)) || (index !== currentStep && console.log(`Step ${index} clicked from label`))}
+          >
             {label}
           </span>
         ))}

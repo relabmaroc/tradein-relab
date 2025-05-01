@@ -149,10 +149,10 @@ export default function TradeInValidation({ tradeIn, onClose }: TradeInValidatio
     <>
       {/* Image modal */}
       <Dialog open={!!fullImageUrl} onOpenChange={() => fullImageUrl && closeImageModal()}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto" aria-describedby="image-view-description">
           <DialogHeader>
             <DialogTitle>{imageTitle}</DialogTitle>
-            <DialogDescription>
+            <DialogDescription id="image-view-description">
               Photo en taille réelle pour une meilleure inspection
             </DialogDescription>
           </DialogHeader>
@@ -171,9 +171,12 @@ export default function TradeInValidation({ tradeIn, onClose }: TradeInValidatio
     
       {/* Main dialog */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl" aria-describedby="trade-in-validation-description">
           <DialogHeader>
             <DialogTitle>Trade-In Validation</DialogTitle>
+            <DialogDescription id="trade-in-validation-description">
+              Examinez les détails et les photos de ce trade-in pour l'approuver ou le rejeter
+            </DialogDescription>
           </DialogHeader>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

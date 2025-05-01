@@ -275,6 +275,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const [showScanFlash, setShowScanFlash] = useState(false);
   const [imageQuality, setImageQuality] = useState<{
     isGoodQuality: boolean;
     brightness: number;
@@ -656,6 +657,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         if (isScreenRelatedStep && (currentTime - lastScanTime) > MIN_SCAN_INTERVAL) {
           playScanSound();
           setLastScanTime(currentTime);
+          
+          // Afficher le flash visuel pour indiquer le scan
+          setShowScanFlash(true);
+          // Cacher le flash après un court délai
+          setTimeout(() => setShowScanFlash(false), 150);
+          
           console.log("Son de scan joué - étape liée à l'écran");
         }
         

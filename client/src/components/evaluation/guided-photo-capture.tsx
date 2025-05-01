@@ -14,13 +14,21 @@ import {
   Mic,
   Wifi,
   Sun,
-  Focus
+  Focus,
+  Volume2
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { preprocessImage } from '@/lib/ocr';
 import { analyzeImageQuality } from '@/lib/image-analyzer';
+import { 
+  initAudioContext, 
+  playScanSound, 
+  playSuccessSound, 
+  playErrorSound, 
+  playShutterSound
+} from '@/lib/sound-effects';
 
 interface GuidedPhotoCaptureProps {
   onComplete: (photos: { label: string; file: File; preview: string }[]) => void;
@@ -106,6 +114,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   const [isLoading, setIsLoading] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [imageQuality, setImageQuality] = useState<{
     isGoodQuality: boolean;
     brightness: number;
@@ -120,6 +129,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   const analyzeIntervalRef = useRef<number | null>(null);
   
   const { toast } = useToast();
+  
+  // Initialiser le contexte audio dès le chargement
+  useEffect(() => {
+    initAudioContext();
+  }, []);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -191,20 +205,41 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
   // Activation et désactivation de la caméra
   const startCamera = async () => {
+    console.log("Tentative d'activation de la caméra...");
+    
+    // Vérifier d'abord si l'API est disponible
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      console.error("L'API MediaDevices n'est pas disponible dans ce navigateur");
+      toast({
+        title: "Caméra non supportée",
+        description: "Votre navigateur ne prend pas en charge l'accès à la caméra. Essayez un autre navigateur.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     try {
-      if (!videoRef.current) return;
+      if (!videoRef.current) {
+        console.error("Élément vidéo non disponible");
+        return;
+      }
       
-      // Demander l'accès à la caméra
+      console.log("Demande d'accès à la caméra...");
+      
+      // Demander l'accès à la caméra avec options simples d'abord
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' }, // Utiliser la caméra arrière si disponible
+        video: true,
         audio: false
       });
+      
+      console.log("Accès à la caméra accordé, flux reçu:", stream.id);
       
       // Lier le flux à l'élément vidéo
       videoRef.current.srcObject = stream;
       setIsCameraActive(true);
       
       // Attendre que la caméra soit bien initialisée avant de commencer l'analyse
+      console.log("Initialisation de l'analyse...");
       setTimeout(() => {
         // Lancer l'analyse d'image à intervalles réguliers
         analyzeIntervalRef.current = window.setInterval(() => {
@@ -286,6 +321,26 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       
       // Analyser la qualité
       const quality = analyzeImageQuality(imageData);
+      
+      // Jouer des sons de scan en fonction de la qualité d'image détectée
+      if (quality && soundEnabled) {
+        // Initialiser le contexte audio si ce n'est pas déjà fait
+        initAudioContext();
+        
+        // Jouer un son de scan "normal" par défaut
+        playScanSound();
+        
+        // Si la qualité vient de passer de mauvaise à bonne, jouer un son de succès
+        if (quality.isGoodQuality && imageQuality && !imageQuality.isGoodQuality) {
+          playSuccessSound();
+        }
+        
+        // Si la qualité vient de passer de bonne à mauvaise, jouer un son d'erreur
+        if (!quality.isGoodQuality && imageQuality && imageQuality.isGoodQuality) {
+          playErrorSound();
+        }
+      }
+      
       setImageQuality(quality);
     } catch (error) {
       console.error("Erreur lors de l'analyse vidéo:", error);
@@ -311,6 +366,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         variant: 'destructive'
       });
       return;
+    }
+    
+    // Jouer le son d'obturateur si activé
+    if (soundEnabled) {
+      initAudioContext();
+      playShutterSound();
     }
     
     setIsLoading(true);
@@ -549,19 +610,30 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               {!isCameraActive ? (
                 <div 
                   className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-50 transition-colors"
-                  onClick={startCamera}
+                  onClick={() => fileInputRef.current?.click()}
                 >
                   <Camera className="h-10 w-10 text-blue-500 mx-auto mb-2" />
-                  <p className="text-sm text-gray-600 font-medium mb-1">Démarrer le scanner photo</p>
-                  <p className="text-xs text-gray-500 mb-2">Votre caméra sera activée</p>
+                  <p className="text-sm text-gray-600 font-medium mb-1">Choisir une photo pour l'analyse</p>
+                  <p className="text-xs text-gray-500 mb-2">Sélectionnez une image pour analyse de qualité</p>
                   <Button 
                     variant="outline" 
                     size="sm" 
                     className="mx-auto"
-                    onClick={startCamera}
+                    onClick={(e) => {
+                      e.stopPropagation(); // Empêcher la propagation du clic
+                      fileInputRef.current?.click();
+                    }}
                   >
-                    Scanner maintenant
+                    Sélectionner une image
                   </Button>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    className="hidden"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    disabled={isLoading}
+                  />
                 </div>
               ) : (
                 <div className="space-y-4">

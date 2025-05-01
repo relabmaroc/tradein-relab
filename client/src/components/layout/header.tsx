@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
-import { Menu, X, LogIn, UserCircle, Users, ChevronsUpDown, CreditCard, Coins } from "lucide-react";
+import { Menu, X, LogIn, UserCircle, Users, ChevronsUpDown, CreditCard, Coins, ShieldCheck, Settings } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
   DropdownMenu,
@@ -64,19 +64,29 @@ export default function Header() {
             </div>
             <nav className="hidden sm:ml-6 sm:flex sm:space-x-8 sm:items-center h-full" aria-label="Main Navigation">
               <NavLink href="/" currentPath={location}>Home</NavLink>
-              {user?.role === 'mid_admin' && (
-                <NavLink href="/manager" currentPath={location}>Dashboard</NavLink>
-              )}
               {isAuthenticated && (
                 <>
-                  <NavLink href="/dashboard" currentPath={location}>Summary</NavLink>
-                  <NavLink href="/history" currentPath={location}>History</NavLink>
+                  <NavLink href="/dashboard" currentPath={location}>Tableau de bord</NavLink>
+                  <NavLink href="/history" currentPath={location}>Historique</NavLink>
                   <NavLink href="/credits" currentPath={location}>
                     <Coins className="h-4 w-4 mr-1" />
                     Crédits
                   </NavLink>
+                  
+                  {/* Menu pour les validateurs (mid-admin) */}
+                  {(user?.role === 'mid_admin' || user?.role === 'admin') && (
+                    <NavLink href="/admin/mid" currentPath={location}>
+                      <ShieldCheck className="h-4 w-4 mr-1" />
+                      Validateur
+                    </NavLink>
+                  )}
+                  
+                  {/* Menu pour les administrateurs */}
                   {user?.role === 'admin' && (
-                    <NavLink href="/admin" currentPath={location}>Admin</NavLink>
+                    <NavLink href="/admin" currentPath={location}>
+                      <Settings className="h-4 w-4 mr-1" />
+                      Administration
+                    </NavLink>
                   )}
                 </>
               )}

@@ -11,27 +11,60 @@ import History from "@/pages/history";
 import Support from "@/pages/support";
 import Credits from "@/pages/credits";
 import AdminDashboard from "@/pages/admin/admin-dashboard";
+import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";
 import ManagerDashboard from "@/pages/admin/manager-dashboard";
 import CreditReport from "@/pages/admin/credit-report";
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { ProtectedRoute } from "@/components/auth/protected-route";
+import { RoleProtectedRoute } from "@/components/auth/role-protected-route";
+import Auth from "@/pages/auth";
 
 function Router() {
   return (
     <Switch>
+      {/* Routes publiques */}
       <Route path="/" component={Home} />
-      <Route path="/evaluation" component={Evaluation} />
-      <Route path="/dashboard" component={Dashboard} />
-      <Route path="/history" component={History} />
-      <Route path="/support" component={Support} />
-      <Route path="/credits" component={Credits} />
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/credit-report" component={CreditReport} />
-      <Route path="/manager" component={ManagerDashboard} />
-      <Route path="/select-role" component={SelectUserRole} />
-      <Route path="/demo-images" component={DemoImages} />
+      <Route path="/auth" component={Auth} />
+      
+      {/* Routes protégées (utilisateur connecté) */}
+      <ProtectedRoute path="/evaluation" component={Evaluation} />
+      <ProtectedRoute path="/dashboard" component={Dashboard} />
+      <ProtectedRoute path="/history" component={History} />
+      <ProtectedRoute path="/support" component={Support} />
+      <ProtectedRoute path="/credits" component={Credits} />
+      <ProtectedRoute path="/select-role" component={SelectUserRole} />
+      <ProtectedRoute path="/demo-images" component={DemoImages} />
+      
+      {/* Routes administrateurs (admin complet) */}
+      <RoleProtectedRoute 
+        path="/admin" 
+        component={AdminDashboard} 
+        allowedRoles={["admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/credit-report" 
+        component={CreditReport} 
+        allowedRoles={["admin"]} 
+      />
+      
+      {/* Routes administrateurs intermédiaires */}
+      <RoleProtectedRoute 
+        path="/admin/mid" 
+        component={MidAdminDashboard} 
+        allowedRoles={["admin", "mid_admin"]} 
+      />
+      
+      {/* Routes managers */}
+      <RoleProtectedRoute 
+        path="/manager" 
+        component={ManagerDashboard} 
+        allowedRoles={["admin", "mid_admin"]} 
+      />
+      
+      {/* Route par défaut */}
       <Route component={NotFound} />
     </Switch>
   );

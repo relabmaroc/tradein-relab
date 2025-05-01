@@ -636,27 +636,18 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Obtenir les données de l'image
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       
-      // Forcer la qualité à être bonne pour contourner les problèmes de détection
-      const quality = {
-        isGoodQuality: true,
-        brightness: 0.6, // Valeur optimale fixée
-        blurriness: 0.2, // Peu flou, valeur fixée
-        brightnessFeedback: "Luminosité optimale",
-        blurrinessFeedback: "Netteté correcte"
-      };
-      
-      // Logs de debug
-      console.log("DEBUG QUALITÉ: Photos toujours considérées comme bonnes", quality);
+      // Analyser la qualité de l'image en utilisant nos algorithmes
+      const quality = analyzeImageQuality(imageData);
       
       // Tous les sons sont désactivés, on ne garde que le feedback visuel
       // Vérifier si l'étape actuelle concerne un écran de smartphone
       const isScreenRelatedStep = currentStepData.id.includes('screen') || 
                                   ['connectivity', 'audio', 'battery-test', 'storage-test', 'touch-screen'].includes(currentStepData.id);
       
-      // Forcer les conditions à être toujours validées
-      const isBrightEnough = true; 
-      const isSharpEnough = true;
-      const meetsScanConditions = isScreenRelatedStep;
+      // Vérifier les conditions de qualité de l'image
+      const isBrightEnough = quality.brightness > 0.4; // Luminosité suffisante
+      const isSharpEnough = quality.blurriness < 0.5; // Netteté suffisante
+      const meetsScanConditions = isScreenRelatedStep && isBrightEnough && isSharpEnough && quality.isGoodQuality;
       
       // Afficher un flash visuel pour indiquer le scan uniquement si toutes les conditions sont remplies
       const currentTime = Date.now();
@@ -812,18 +803,33 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         tempCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
         const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
         
-        // CONTOURNEMENT: Force l'acceptation de toutes les images
-        console.log("DEBUG: Contournement de la vérification de qualité d'image lors de la capture");
+        // Analyser l'image avec nos critères avancés
+        const analysisResult = performAdvancedImageAnalysis(imageData);
         
-        // Forcer l'acceptation
-        qualityCheckPassed = true;
+        // Si l'image ne satisfait pas tous les critères, afficher un message d'erreur
+        if (!analysisResult.isValid) {
+          toast({
+            title: 'Qualité d\'image insuffisante',
+            description: analysisResult.feedback,
+            variant: 'destructive'
+          });
+          console.log('Analyse détaillée:', JSON.stringify(analysisResult, null, 2));
+          return;
+        } else {
+          qualityCheckPassed = true;
+          console.log('Image valide:', JSON.stringify(analysisResult, null, 2));
+        }
       } 
       
-      // CONTOURNEMENT FINAL: Forcer la qualité à être acceptée même si la vérification échoue
-      // Commentaire éducatif sur l'algorithme qui ne fonctionne pas comme prévu
-      console.log("DEBUG: Bypass final de la vérification simple");
-      
-      // Aucun retour, on continue toujours
+      // Si l'analyse avancée n'est pas possible, utiliser la vérification simple
+      if (!qualityCheckPassed && imageQuality && !imageQuality.isGoodQuality) {
+        toast({
+          title: 'Qualité d\'image insuffisante',
+          description: 'Veuillez améliorer l\'éclairage ou stabiliser l\'appareil avant de prendre la photo.',
+          variant: 'destructive'
+        });
+        return;
+      }
       
       // Sons désactivés, mais on ajoute un effet visuel pour l'obturateur
       setShowScanFlash(true);

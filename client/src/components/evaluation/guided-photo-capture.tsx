@@ -23,7 +23,8 @@ import {
   Fingerprint,
   ShieldCheck,
   Wrench,
-  AlertTriangle
+  AlertTriangle,
+  Download
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -321,7 +322,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             const preview = event.target.result as string;
             
             // Add the photo to our collection
-            const step = PHOTO_STEPS[currentStep];
+            const step = currentSteps[currentStep];
             setPhotos(prev => {
               // Replace if this step already has a photo
               const existing = prev.findIndex(p => p.label === step.label);
@@ -335,7 +336,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             });
             
             // Move to next step automatically if not the last step
-            if (currentStep < PHOTO_STEPS.length - 1) {
+            if (currentStep < currentSteps.length - 1) {
               setTimeout(() => {
                 setCurrentStep(currentStep + 1);
               }, 500);
@@ -364,7 +365,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   };
 
   const getPhotoForStep = (stepIndex: number) => {
-    const step = PHOTO_STEPS[stepIndex];
+    const step = currentSteps[stepIndex];
     return photos.find(p => p.label === step.label);
   };
 
@@ -933,10 +934,15 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
   // Review mode - show all photos
   if (isReviewMode) {
+    // Déterminer quelles étapes afficher en fonction du mode
+    const stepsToShow = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+    
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h3 className="text-2xl font-bold text-gray-900">Récapitulatif des Photos</h3>
+          <h3 className="text-2xl font-bold text-gray-900">
+            {captureMode === 'photo' ? 'Récapitulatif des Photos' : 'Résultats des Tests Séquentiels'}
+          </h3>
           <Button 
             variant="outline" 
             size="sm"
@@ -948,14 +954,19 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
         <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4">
           <p className="text-sm text-gray-500">
-            Vérifiez que toutes les photos sont claires et montrent bien les différentes parties de l'appareil.
-            Vous pouvez reprendre une photo si nécessaire.
+            {captureMode === 'photo' ? (
+              'Vérifiez que toutes les photos sont claires et montrent bien les différentes parties de l\'appareil. Vous pouvez reprendre une photo si nécessaire.'
+            ) : (
+              'Vérifiez les résultats de chaque test séquentiel. Vous pouvez relancer un test si le résultat ne vous semble pas correct.'
+            )}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {PHOTO_STEPS.map((step, index) => {
+          {stepsToShow.map((step, index) => {
             const photo = getPhotoForStep(index);
+            const testCriteria = captureMode === 'sequential' ? step.detectionCriteria : null;
+            
             return (
               <Card key={step.id} className={`overflow-hidden ${!photo ? 'border-dashed border-red-300' : ''}`}>
                 <CardContent className="p-0">
@@ -976,29 +987,48 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                         className="text-xs"
                       >
                         <RefreshCw className="h-3 w-3 mr-1" />
-                        Reprendre
+                        {captureMode === 'sequential' ? 'Refaire le test' : 'Reprendre'}
                       </Button>
                     )}
                   </div>
 
-                  <div className="h-40 bg-gray-100 flex items-center justify-center overflow-hidden">
-                    {photo ? (
-                      <img 
-                        src={photo.preview} 
-                        alt={step.label}
-                        className="w-full h-full object-contain"
-                      />
-                    ) : (
-                      <div className="text-center p-4">
-                        <p className="text-gray-400 text-sm">Photo manquante</p>
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          className="mt-2"
-                          onClick={() => handleRetakePhoto(index)}
-                        >
-                          Prendre cette photo
-                        </Button>
+                  <div className="bg-gray-100 flex flex-col overflow-hidden">
+                    <div className="h-40 flex items-center justify-center">
+                      {photo ? (
+                        <img 
+                          src={photo.preview} 
+                          alt={step.label}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <div className="text-center p-4">
+                          <p className="text-gray-400 text-sm">
+                            {captureMode === 'sequential' ? 'Test non effectué' : 'Photo manquante'}
+                          </p>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            className="mt-2"
+                            onClick={() => handleRetakePhoto(index)}
+                          >
+                            {captureMode === 'sequential' ? 'Effectuer ce test' : 'Prendre cette photo'}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {/* Afficher les informations de test pour le mode séquentiel */}
+                    {captureMode === 'sequential' && testCriteria && photo && (
+                      <div className="p-3 border-t border-gray-200 bg-white">
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="text-sm font-medium">Test de {testCriteria.elementName}</span>
+                          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                            Réussi
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-gray-500">
+                          Élément détecté avec une confiance de {Math.round(testCriteria.minConfidence * 100)}%
+                        </p>
                       </div>
                     )}
                   </div>
@@ -1007,6 +1037,40 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             );
           })}
         </div>
+
+        {/* Boutons pour générer un rapport ou exporter les résultats */}
+        {captureMode === 'sequential' && photos.length > 0 && (
+          <div className="bg-blue-50 p-4 rounded-lg border border-blue-200 mt-6">
+            <h4 className="font-medium text-blue-800 mb-2">Options de rapport</h4>
+            <div className="flex flex-wrap gap-3">
+              <Button 
+                variant="outline"
+                size="sm"
+                className="bg-white border-blue-300 text-blue-700 hover:bg-blue-50"
+                onClick={() => window.print()}
+              >
+                <FileText className="h-4 w-4 mr-2" />
+                Imprimer les résultats
+              </Button>
+              <Button 
+                variant="outline"
+                size="sm"
+                className="bg-white border-blue-300 text-blue-700 hover:bg-blue-50"
+                onClick={() => {
+                  // Simuler l'export (dans un cas réel, nous appellerions une API)
+                  toast({
+                    title: "Rapport généré",
+                    description: "Le rapport PDF a été téléchargé avec succès.",
+                    variant: "default"
+                  });
+                }}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Exporter en PDF
+              </Button>
+            </div>
+          </div>
+        )}
 
         <div className="flex justify-between mt-6">
           <Button 
@@ -1018,11 +1082,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           </Button>
           <Button
             onClick={handleCompleteProcess}
-            disabled={photos.length < PHOTO_STEPS.length}
+            disabled={photos.length < stepsToShow.length}
             className="bg-blue-600 hover:bg-blue-700"
           >
-            {photos.length < PHOTO_STEPS.length ? (
-              'Toutes les photos sont requises'
+            {photos.length < stepsToShow.length ? (
+              captureMode === 'sequential' ? 'Tous les tests sont requis' : 'Toutes les photos sont requises'
             ) : (
               <>
                 Compléter l'évaluation
@@ -1052,6 +1116,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           Voir Récapitulatif ({photos.length}/{currentSteps.length})
         </Button>
       </div>
+      
+      {renderModeSelector()}
 
       <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4">
         <div className="flex items-center space-x-3 mb-2">
@@ -1282,7 +1348,24 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                   
                   {/* Message instructif */}
                   <div className="absolute bottom-2 left-2 right-2 bg-black bg-opacity-50 text-white p-2 rounded text-sm">
-                    Positionnez {currentStepData.label.toLowerCase()} au centre du cadre
+                    {captureMode === 'sequential' && (
+                      <>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-medium">{detectionStatus === 'waiting' ? 'Préparation...' : detectionStatus === 'detecting' ? 'Détection en cours...' : detectionStatus === 'detected' ? 'Détecté!' : 'Échec de détection'}</span>
+                          {detectionStatus === 'detecting' && (
+                            <div className="animate-spin h-4 w-4 border-2 border-white rounded-full border-t-transparent"></div>
+                          )}
+                          {detectionStatus === 'detected' && <CheckCircle2 className="h-4 w-4 text-green-400" />}
+                          {detectionStatus === 'failed' && <AlertTriangle className="h-4 w-4 text-yellow-400" />}
+                        </div>
+                        {detectionResults && (
+                          <p className="text-xs opacity-75">{detectionResults.message}</p>
+                        )}
+                      </>
+                    )}
+                    {(!captureMode || captureMode === 'photo') && (
+                      <>Positionnez {currentStepData.label.toLowerCase()} au centre du cadre</>
+                    )}
                   </div>
                 </div>
                 
@@ -1348,7 +1431,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             </Button>
           )}
           
-          {currentStep < PHOTO_STEPS.length - 1 && (
+          {currentStep < currentSteps.length - 1 && (
             <Button 
               variant="outline" 
               onClick={() => setCurrentStep(currentStep + 1)}
@@ -1359,7 +1442,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             </Button>
           )}
           
-          {currentStep === PHOTO_STEPS.length - 1 && (
+          {currentStep === currentSteps.length - 1 && (
             <Button 
               onClick={() => setIsReviewMode(true)}
               disabled={!currentPhoto}

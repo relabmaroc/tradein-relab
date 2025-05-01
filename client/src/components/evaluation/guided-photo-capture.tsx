@@ -75,14 +75,14 @@ const PHOTO_STEPS: TestStep[] = [
     label: 'Écran Blanc',
     description: 'Prenez une photo de l\'écran blanc de l\'appareil',
     icon: <Smartphone className="h-8 w-8" />,
-    instruction: 'Allumez l\'appareil et affichez un écran blanc ou la page d\'accueil'
+    instruction: 'Allumez l\'appareil et affichez un écran blanc ou la page d\'accueil. Touchez l\'écran sur la prévisualisation pour faire la mise au point.'
   },
   {
     id: 'back',
     label: 'Coque Arrière',
     description: 'Prenez une photo du dos de l\'appareil',
     icon: <Smartphone className="h-8 w-8" />,
-    instruction: 'Photographiez toute la face arrière pour montrer l\'état de la coque'
+    instruction: 'Photographiez toute la face arrière pour montrer l\'état de la coque. Touchez le téléphone sur la prévisualisation pour faire la mise au point.'
   },
   {
     id: 'bottom',

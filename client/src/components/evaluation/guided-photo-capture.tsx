@@ -509,10 +509,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         variant: 'destructive'
       });
       
-      // Jouer un son d'erreur si le son est activé
-      if (soundEnabled) {
-        playErrorSound();
-      }
+      // Sons désactivés à la demande de l'utilisateur
     }
   };
   
@@ -641,40 +638,27 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Analyser la qualité
       const quality = analyzeImageQuality(imageData);
       
-      // Jouer des sons de scan en fonction de la qualité d'image détectée
-      // et seulement si on détecte un écran de smartphone
-      if (quality && soundEnabled) {
-        // Initialiser le contexte audio si ce n'est pas déjà fait
-        initAudioContext();
+      // Tous les sons sont désactivés, on ne garde que le feedback visuel
+      // Vérifier si l'étape actuelle concerne un écran de smartphone
+      const isScreenRelatedStep = currentStepData.id.includes('screen') || 
+                                  ['connectivity', 'audio', 'battery-test', 'storage-test', 'touch-screen'].includes(currentStepData.id);
+      
+      // Vérifier si les conditions de scan sont remplies
+      const isBrightEnough = quality.brightness > 0.4; // Luminosité suffisante
+      const isSharpEnough = quality.blurriness < 0.5; // Netteté suffisante
+      const meetsScanConditions = isScreenRelatedStep && isBrightEnough && isSharpEnough && quality.isGoodQuality;
+      
+      // Afficher un flash visuel pour indiquer le scan uniquement si toutes les conditions sont remplies
+      const currentTime = Date.now();
+      if (meetsScanConditions && (currentTime - lastScanTime) > MIN_SCAN_INTERVAL) {
+        setLastScanTime(currentTime);
         
-        // Vérifier si l'étape actuelle concerne un écran de smartphone
-        const isScreenRelatedStep = currentStepData.id.includes('screen') || 
-                                    ['connectivity', 'audio', 'battery-test', 'storage-test', 'touch-screen'].includes(currentStepData.id);
+        // Afficher le flash visuel pour indiquer le scan
+        setShowScanFlash(true);
+        // Cacher le flash après un court délai
+        setTimeout(() => setShowScanFlash(false), 150);
         
-        // Jouer un son de scan uniquement si c'est une étape liée à un écran
-        // et que suffisamment de temps s'est écoulé depuis le dernier scan
-        const currentTime = Date.now();
-        if (isScreenRelatedStep && (currentTime - lastScanTime) > MIN_SCAN_INTERVAL) {
-          playScanSound();
-          setLastScanTime(currentTime);
-          
-          // Afficher le flash visuel pour indiquer le scan
-          setShowScanFlash(true);
-          // Cacher le flash après un court délai
-          setTimeout(() => setShowScanFlash(false), 150);
-          
-          console.log("Son de scan joué - étape liée à l'écran");
-        }
-        
-        // Si la qualité vient de passer de mauvaise à bonne, jouer un son de succès
-        if (quality.isGoodQuality && imageQuality && !imageQuality.isGoodQuality) {
-          playSuccessSound();
-        }
-        
-        // Si la qualité vient de passer de bonne à mauvaise, jouer un son d'erreur
-        if (!quality.isGoodQuality && imageQuality && imageQuality.isGoodQuality) {
-          playErrorSound();
-        }
+        console.log("Scan d'écran effectué - conditions remplies");
       }
       
       setImageQuality(quality);
@@ -1359,10 +1343,10 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             ) : isCameraActive ? (
               <div className="relative w-full h-full flex flex-col">
                 <div className="relative flex-1 bg-black rounded overflow-hidden">
-                  {/* Flash visuel de scan */}
+                  {/* Flash visuel de scan - avec style amélioré */}
                   {showScanFlash && (
-                    <div className="absolute inset-0 bg-white opacity-40 z-10 animate-pulse">
-                      <div className="w-full h-full bg-blue-400 opacity-30"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-400/50 to-white/50 opacity-70 z-10 animate-pulse transition-opacity duration-150 ease-out">
+                      <div className="w-full h-full bg-white opacity-30"></div>
                     </div>
                   )}
                   <video

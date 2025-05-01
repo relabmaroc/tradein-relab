@@ -224,6 +224,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       return;
     }
     
+    // Passer à l'état actif de la caméra pour rendre l'élément vidéo dans le DOM
+    setIsCameraActive(true);
+    
+    // Donner un peu de temps au DOM pour se mettre à jour et créer l'élément vidéo
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
     try {
       
       console.log("Demande d'accès à la caméra...");
@@ -290,7 +296,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         });
         return;
       }
-      setIsCameraActive(true);
+      // L'état a déjà été mis à jour au début de la fonction
+      // setIsCameraActive(true);
       
       // Attendre que la caméra soit bien initialisée avant de commencer l'analyse
       console.log("Initialisation de l'analyse...");
@@ -326,6 +333,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       } else {
         errorMessage += 'Une erreur technique est survenue. Utilisez le sélecteur de fichiers.';
       }
+      
+      // Réinitialiser l'état de la caméra 
+      setIsCameraActive(false);
       
       toast({
         title: 'Erreur de caméra',
@@ -964,18 +974,36 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                   
                   {/* Guide de cadrage */}
                   <div className="absolute inset-0 border-2 border-dashed border-white opacity-50 m-6 pointer-events-none"></div>
+                  
+                  {/* Message instructif */}
+                  <div className="absolute bottom-2 left-2 right-2 bg-black bg-opacity-50 text-white p-2 rounded text-sm">
+                    Positionnez {currentStepData.label.toLowerCase()} au centre du cadre
+                  </div>
                 </div>
                 
                 {/* Canvas caché pour l'analyse */}
-                <canvas ref={canvasRef} className="hidden" />
+                <canvas ref={canvasRef} className="hidden" id="analysis-canvas" />
                 
+                {/* Alerte de qualité d'image */}
                 {imageQuality && !imageQuality.isGoodQuality && (
                   <Alert variant="destructive" className="mt-2">
                     <AlertTitle>Problème de qualité</AlertTitle>
                     <AlertDescription className="text-xs">
-                      {imageQuality.brightness < 0.4 && "Éclairage insuffisant. "}
-                      {imageQuality.brightness > 0.8 && "Trop de luminosité. "}
+                      {imageQuality.brightness < 0.4 && "Éclairage insuffisant. Ajoutez plus de lumière. "}
+                      {imageQuality.brightness > 0.8 && "Trop de luminosité. Évitez la lumière directe. "}
                       {imageQuality.blurriness > 0.6 && "L'image est floue. Tenez l'appareil stable."}
+                    </AlertDescription>
+                  </Alert>
+                )}
+                
+                {/* Message de qualité positive */}
+                {imageQuality && imageQuality.isGoodQuality && (
+                  <Alert variant="default" className="mt-2 bg-green-50 border-green-200">
+                    <AlertTitle className="text-green-800 flex items-center">
+                      <Check className="h-4 w-4 mr-1" /> Qualité optimale
+                    </AlertTitle>
+                    <AlertDescription className="text-xs text-green-700">
+                      La photo est prête à être capturée. Cliquez sur "Capturer" quand vous êtes prêt.
                     </AlertDescription>
                   </Alert>
                 )}

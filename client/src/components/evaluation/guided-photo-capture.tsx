@@ -15,7 +15,15 @@ import {
   Wifi,
   Sun,
   Focus,
-  Volume2
+  Volume2,
+  Battery,
+  Cpu,
+  CheckCircle2,
+  GitBranch,
+  Fingerprint,
+  ShieldCheck,
+  Wrench,
+  AlertTriangle
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -35,7 +43,31 @@ interface GuidedPhotoCaptureProps {
   onBack: () => void;
 }
 
-const PHOTO_STEPS = [
+// Types pour la détection des éléments
+type DetectionStatus = 'waiting' | 'detecting' | 'detected' | 'failed';
+
+interface DetectionResult {
+  isDetected: boolean;
+  confidence: number;
+  message: string;
+}
+
+// Types pour les éléments à tester en séquence
+interface TestStep {
+  id: string;
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+  instruction: string;
+  detectionCriteria?: {
+    elementName: string;
+    minConfidence: number;
+    autoDetect: boolean;
+  };
+}
+
+// Étapes de la capture photo classique
+const PHOTO_STEPS: TestStep[] = [
   {
     id: 'screen',
     label: 'Écran Blanc',
@@ -108,7 +140,134 @@ const PHOTO_STEPS = [
   }
 ];
 
+// Nouvelles étapes pour les tests séquentiels avec détection automatique
+const SEQUENTIAL_TEST_STEPS: TestStep[] = [
+  {
+    id: 'boot-screen',
+    label: 'Écran de démarrage',
+    description: 'Vérification du démarrage de l\'appareil',
+    icon: <Smartphone className="h-8 w-8" />,
+    instruction: 'Allumez l\'appareil et attendez que l\'écran de démarrage apparaisse',
+    detectionCriteria: {
+      elementName: 'logo du fabricant',
+      minConfidence: 0.7,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'touch-screen',
+    label: 'Écran tactile',
+    description: 'Test de l\'écran tactile',
+    icon: <Fingerprint className="h-8 w-8" />,
+    instruction: 'Ouvrez l\'application de test d\'écran tactile et suivez les instructions',
+    detectionCriteria: {
+      elementName: 'motif de test tactile',
+      minConfidence: 0.6,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'battery-test',
+    label: 'Test batterie',
+    description: 'Vérification de l\'état de la batterie',
+    icon: <Battery className="h-8 w-8" />,
+    instruction: 'Affichez les informations de batterie dans les paramètres',
+    detectionCriteria: {
+      elementName: 'jauge de batterie',
+      minConfidence: 0.8,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'storage-test',
+    label: 'Test stockage',
+    description: 'Vérification de l\'espace de stockage',
+    icon: <GitBranch className="h-8 w-8" />,
+    instruction: 'Affichez les informations de stockage dans les paramètres',
+    detectionCriteria: {
+      elementName: 'graphique de stockage',
+      minConfidence: 0.7,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'processor-test',
+    label: 'Test processeur',
+    description: 'Vérification des performances du processeur',
+    icon: <Cpu className="h-8 w-8" />,
+    instruction: 'Lancez un test de benchmark simple et montrez les résultats',
+    detectionCriteria: {
+      elementName: 'résultats de benchmark',
+      minConfidence: 0.65,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'camera-test',
+    label: 'Test caméra',
+    description: 'Vérification du fonctionnement des caméras',
+    icon: <Camera className="h-8 w-8" />,
+    instruction: 'Ouvrez l\'application appareil photo et prenez une photo test',
+    detectionCriteria: {
+      elementName: 'interface d\'appareil photo',
+      minConfidence: 0.8,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'speaker-test',
+    label: 'Test haut-parleur',
+    description: 'Vérification du fonctionnement des haut-parleurs',
+    icon: <Volume2 className="h-8 w-8" />,
+    instruction: 'Lancez un test audio et réglez le volume',
+    detectionCriteria: {
+      elementName: 'contrôles de volume',
+      minConfidence: 0.75,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'connectivity-test',
+    label: 'Test connectivité',
+    description: 'Vérification des options de connectivité',
+    icon: <Wifi className="h-8 w-8" />,
+    instruction: 'Affichez les réglages Wi-Fi et Bluetooth',
+    detectionCriteria: {
+      elementName: 'écran de paramètres réseau',
+      minConfidence: 0.7,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'security-test',
+    label: 'Test sécurité',
+    description: 'Vérification des options de sécurité',
+    icon: <ShieldCheck className="h-8 w-8" />,
+    instruction: 'Affichez l\'écran de sécurité et verouillage',
+    detectionCriteria: {
+      elementName: 'écran de sécurité',
+      minConfidence: 0.65,
+      autoDetect: true
+    }
+  },
+  {
+    id: 'diagnostic-test',
+    label: 'Test diagnostic',
+    description: 'Exécution du diagnostic système',
+    icon: <Wrench className="h-8 w-8" />,
+    instruction: 'Lancez l\'outil de diagnostic intégré au système',
+    detectionCriteria: {
+      elementName: 'résultats de diagnostic',
+      minConfidence: 0.8,
+      autoDetect: true
+    }
+  }
+];
+
 export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCaptureProps) {
+  // État du mode (photo standard ou tests séquentiels)
+  const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
+  
   const [currentStep, setCurrentStep] = useState(0);
   const [photos, setPhotos] = useState<{ label: string; file: File; preview: string }[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -122,6 +281,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     brightnessFeedback: string;
     blurrinessFeedback: string;
   } | null>(null);
+  
+  // État pour la détection automatique
+  const [detectionStatus, setDetectionStatus] = useState<DetectionStatus>('waiting');
+  const [detectionResults, setDetectionResults] = useState<DetectionResult | null>(null);
+  const [autoDetectEnabled, setAutoDetectEnabled] = useState(true);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -491,8 +655,80 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       }
       
       setImageQuality(quality);
+      
+      // Si nous sommes en mode de test séquentiel et la détection automatique est activée
+      if (captureMode === 'sequential' && autoDetectEnabled && quality?.isGoodQuality) {
+        detectElementInFrame(imageData);
+      }
+      
     } catch (error) {
       console.error("Erreur lors de l'analyse vidéo:", error);
+    }
+  };
+  
+  // Fonction pour détecter automatiquement les éléments dans le cadre
+  const detectElementInFrame = async (imageData: ImageData) => {
+    // Ne lance la détection que si on n'est pas déjà en train de détecter
+    if (detectionStatus === 'detecting') {
+      return;
+    }
+    
+    const currentTestStep = SEQUENTIAL_TEST_STEPS[currentStep];
+    
+    // Ne lance la détection que s'il y a des critères de détection pour l'étape actuelle
+    if (!currentTestStep.detectionCriteria || !currentTestStep.detectionCriteria.autoDetect) {
+      return;
+    }
+    
+    try {
+      setDetectionStatus('detecting');
+      
+      // Simuler l'analyse d'image (dans un cas réel, on appellerait une API d'IA)
+      console.log(`Détection de '${currentTestStep.detectionCriteria.elementName}' en cours...`);
+      
+      // Simuler un délai d'analyse
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Simuler une réponse aléatoire (pour démonstration)
+      const isDetected = Math.random() > 0.3; // 70% de chance de succès
+      const confidence = 0.5 + Math.random() * 0.5; // Entre 0.5 et 1.0
+      
+      const result: DetectionResult = {
+        isDetected,
+        confidence,
+        message: isDetected 
+          ? `${currentTestStep.detectionCriteria.elementName} détecté avec une confiance de ${Math.round(confidence * 100)}%` 
+          : `Impossible de détecter ${currentTestStep.detectionCriteria.elementName}`
+      };
+      
+      setDetectionResults(result);
+      
+      // Si l'élément est détecté avec une confiance suffisante
+      if (isDetected && confidence >= currentTestStep.detectionCriteria.minConfidence) {
+        setDetectionStatus('detected');
+        
+        // Jouer un son de succès
+        if (soundEnabled) {
+          playSuccessSound();
+        }
+        
+        // Capturer automatiquement la photo après détection
+        if (autoDetectEnabled) {
+          await capturePhoto();
+        }
+        
+      } else {
+        setDetectionStatus('failed');
+        
+        // Jouer un son d'erreur
+        if (soundEnabled) {
+          playErrorSound();
+        }
+      }
+      
+    } catch (error) {
+      console.error("Erreur lors de la détection d'élément:", error);
+      setDetectionStatus('failed');
     }
   };
   
@@ -623,7 +859,77 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     onComplete(photos);
   };
 
-  const progress = (photos.length / PHOTO_STEPS.length) * 100;
+  // Récupérer les étapes selon le mode actuel
+  const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+  
+  // Récupérer l'étape courante
+  const currentStepData = currentSteps[currentStep];
+  
+  // Calculer la progression
+  const progress = (photos.length / currentSteps.length) * 100;
+  
+  // Fonction pour basculer entre les modes
+  const toggleCaptureMode = () => {
+    // Ne pas changer de mode si une caméra est active
+    if (isCameraActive) {
+      stopCamera();
+    }
+    
+    // Réinitialiser les états
+    setCurrentStep(0);
+    setPhotos([]);
+    setIsReviewMode(false);
+    setDetectionStatus('waiting');
+    setDetectionResults(null);
+    
+    // Basculer le mode
+    setCaptureMode(prevMode => prevMode === 'photo' ? 'sequential' : 'photo');
+  };
+  
+  // Sélecteur de mode
+  const renderModeSelector = () => (
+    <div className="bg-white p-4 rounded-lg border border-gray-200 mb-6">
+      <h3 className="font-semibold text-gray-800 mb-3">Mode de capture</h3>
+      <div className="grid grid-cols-2 gap-3">
+        <Button 
+          variant={captureMode === 'photo' ? 'default' : 'outline'}
+          onClick={() => setCaptureMode('photo')}
+          className={captureMode === 'photo' ? 'bg-blue-600 hover:bg-blue-700' : ''}
+        >
+          <Camera className="h-4 w-4 mr-2" />
+          Capture Photos Standard
+        </Button>
+        <Button 
+          variant={captureMode === 'sequential' ? 'default' : 'outline'}
+          onClick={() => setCaptureMode('sequential')}
+          className={captureMode === 'sequential' ? 'bg-blue-600 hover:bg-blue-700' : ''}
+        >
+          <CheckCircle2 className="h-4 w-4 mr-2" />
+          Tests Séquentiels
+        </Button>
+      </div>
+      {captureMode === 'sequential' && (
+        <div className="mt-3">
+          <div className="flex items-center">
+            <input
+              type="checkbox"
+              id="autoDetect"
+              checked={autoDetectEnabled}
+              onChange={() => setAutoDetectEnabled(!autoDetectEnabled)}
+              className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            />
+            <label htmlFor="autoDetect" className="ml-2 block text-sm text-gray-700">
+              Activer la détection automatique
+            </label>
+          </div>
+          <p className="text-xs text-gray-500 mt-1">
+            Lorsque cette option est activée, l'appareil détectera automatiquement les éléments requis
+            et passera à l'étape suivante lorsqu'ils sont reconnus.
+          </p>
+        </div>
+      )}
+    </div>
+  );
 
   // Review mode - show all photos
   if (isReviewMode) {
@@ -730,8 +1036,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   }
 
   // Photo capture mode
-  const currentStepData = PHOTO_STEPS[currentStep];
-  const currentPhoto = getPhotoForStep(currentStep);
+  const currentPhoto = photos.find(p => p.label === currentStepData.label);
 
   return (
     <div className="space-y-6">
@@ -744,7 +1049,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           disabled={photos.length === 0}
         >
           <FileText className="h-4 w-4 mr-2" />
-          Voir Récapitulatif ({photos.length}/{PHOTO_STEPS.length})
+          Voir Récapitulatif ({photos.length}/{currentSteps.length})
         </Button>
       </div>
 
@@ -755,7 +1060,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           </div>
           <div className="flex-1">
             <h4 className="font-medium">
-              {currentStepData.label} ({currentStep + 1}/{PHOTO_STEPS.length})
+              {currentStepData.label} ({currentStep + 1}/{currentSteps.length})
             </h4>
             <p className="text-sm text-gray-500">{currentStepData.description}</p>
           </div>

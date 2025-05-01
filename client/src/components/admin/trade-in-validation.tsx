@@ -21,7 +21,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, CheckCircle, XCircle, EyeIcon, SmartphoneIcon } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Loader2, 
+  CheckCircle, 
+  XCircle, 
+  EyeIcon, 
+  SmartphoneIcon, 
+  ImageIcon, 
+  PhoneIcon,
+  ScreenShare,
+  CameraIcon
+} from "lucide-react";
 
 type TradeInValidationProps = {
   tradeIn: any;
@@ -162,29 +173,142 @@ export default function TradeInValidation({ tradeIn, onClose }: TradeInValidatio
           <Card>
             <CardHeader>
               <CardTitle>Device Photos</CardTitle>
-              <CardDescription>Photos submitted by the user</CardDescription>
+              <CardDescription>Photos for device inspection</CardDescription>
             </CardHeader>
-            <CardContent className="flex justify-center">
-              {tradeIn.photoUrl ? (
-                <div className="relative">
-                  <img
-                    src={`/uploads/${tradeIn.photoUrl}`}
-                    alt="Device"
-                    className="w-full h-auto max-h-40 object-cover rounded"
-                  />
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="absolute bottom-2 right-2"
-                  >
-                    <EyeIcon className="h-4 w-4 mr-1" /> Expand
-                  </Button>
-                </div>
-              ) : (
-                <div className="text-muted text-center p-4 border rounded">
-                  No photos available
-                </div>
-              )}
+            <CardContent>
+              {/* DEMO DATA: Using mock photos */}
+              <Tabs defaultValue="screen" className="w-full">
+                <TabsList className="grid grid-cols-4 mb-4">
+                  <TabsTrigger value="screen" className="text-xs">
+                    <ScreenShare className="h-3 w-3 mr-1" />
+                    Screen
+                  </TabsTrigger>
+                  <TabsTrigger value="back" className="text-xs">
+                    <PhoneIcon className="h-3 w-3 mr-1" />
+                    Back
+                  </TabsTrigger>
+                  <TabsTrigger value="sides" className="text-xs">
+                    <SmartphoneIcon className="h-3 w-3 mr-1" />
+                    Sides
+                  </TabsTrigger>
+                  <TabsTrigger value="details" className="text-xs">
+                    <CameraIcon className="h-3 w-3 mr-1" />
+                    Details
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="screen" className="mt-0">
+                  <div className="relative">
+                    <img
+                      src="https://images.unsplash.com/photo-1601784551169-ac25c3369a3d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
+                      alt="Device Screen"
+                      className="w-full h-auto object-cover rounded"
+                    />
+                    <div className="absolute top-2 right-2 flex space-x-1">
+                      <Button size="sm" variant="secondary">
+                        <EyeIcon className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="mt-2 text-xs bg-gray-50 p-2 rounded">
+                      <p className="font-medium">AI Analysis:</p>
+                      <p>Screen condition: <span className="text-green-600 font-medium">Good</span></p>
+                      <p>No visible cracks, minor scratches in top right corner</p>
+                    </div>
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="back" className="mt-0">
+                  <div className="relative">
+                    <img
+                      src="https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
+                      alt="Device Back"
+                      className="w-full h-auto object-cover rounded"
+                    />
+                    <div className="absolute top-2 right-2 flex space-x-1">
+                      <Button size="sm" variant="secondary">
+                        <EyeIcon className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <div className="mt-2 text-xs bg-gray-50 p-2 rounded">
+                      <p className="font-medium">AI Analysis:</p>
+                      <p>Back panel condition: <span className="text-green-600 font-medium">Excellent</span></p>
+                      <p>No visible damage, slight wear around camera module</p>
+                    </div>
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="sides" className="mt-0">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="relative">
+                      <img
+                        src="https://images.unsplash.com/photo-1605236453806-6ff36851218e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80"
+                        alt="Left Side"
+                        className="w-full h-32 object-cover rounded"
+                      />
+                      <div className="absolute top-2 right-2">
+                        <Button size="sm" variant="secondary" className="h-7 w-7 p-0">
+                          <EyeIcon className="h-3 w-3" />
+                        </Button>
+                      </div>
+                      <p className="text-xs mt-1 text-center">Left Side</p>
+                    </div>
+                    <div className="relative">
+                      <img
+                        src="https://images.unsplash.com/photo-1605236453806-6ff36851218e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80"
+                        alt="Right Side"
+                        className="w-full h-32 object-cover rounded"
+                      />
+                      <div className="absolute top-2 right-2">
+                        <Button size="sm" variant="secondary" className="h-7 w-7 p-0">
+                          <EyeIcon className="h-3 w-3" />
+                        </Button>
+                      </div>
+                      <p className="text-xs mt-1 text-center">Right Side</p>
+                    </div>
+                  </div>
+                  <div className="mt-2 text-xs bg-gray-50 p-2 rounded">
+                    <p className="font-medium">AI Analysis:</p>
+                    <p>Side condition: <span className="text-amber-600 font-medium">Fair</span></p>
+                    <p>Minor dents on right side, buttons all functional</p>
+                  </div>
+                </TabsContent>
+                
+                <TabsContent value="details" className="mt-0">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="relative">
+                      <img
+                        src="https://images.unsplash.com/photo-1612096536103-c8f175e42ac5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80"
+                        alt="Charging Port"
+                        className="w-full h-32 object-cover rounded"
+                      />
+                      <div className="absolute top-2 right-2">
+                        <Button size="sm" variant="secondary" className="h-7 w-7 p-0">
+                          <EyeIcon className="h-3 w-3" />
+                        </Button>
+                      </div>
+                      <p className="text-xs mt-1 text-center">Charging Port</p>
+                    </div>
+                    <div className="relative">
+                      <img
+                        src="https://images.unsplash.com/photo-1586953208448-b95a79798f07?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&q=80"
+                        alt="Camera Module"
+                        className="w-full h-32 object-cover rounded"
+                      />
+                      <div className="absolute top-2 right-2">
+                        <Button size="sm" variant="secondary" className="h-7 w-7 p-0">
+                          <EyeIcon className="h-3 w-3" />
+                        </Button>
+                      </div>
+                      <p className="text-xs mt-1 text-center">Camera Module</p>
+                    </div>
+                  </div>
+                  <div className="mt-2 text-xs bg-gray-50 p-2 rounded">
+                    <p className="font-medium">AI Analysis:</p>
+                    <p>Ports condition: <span className="text-green-600 font-medium">Good</span></p>
+                    <p>Camera lens clean, charging port shows normal wear</p>
+                  </div>
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
         </div>

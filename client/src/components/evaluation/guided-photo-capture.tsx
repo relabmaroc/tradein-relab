@@ -806,18 +806,34 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         // Analyser l'image avec nos critères avancés
         const analysisResult = performAdvancedImageAnalysis(imageData);
         
-        // Si l'image ne satisfait pas tous les critères, afficher un message d'erreur
+        // LOG IMPORTANT: Afficher la valeur de netteté réelle et le seuil
+        console.log("NETTETÉ DÉTECTÉE:", analysisResult.sharpness.value);
+        console.log("SEUIL DE NETTETÉ:", 1000);
+        console.log("CRITÈRES DE VALIDITÉ:", {
+          resolution: analysisResult.resolution.valid,
+          sharpness: analysisResult.sharpness.valid,
+          brightness: analysisResult.brightness.valid,
+          reflections: analysisResult.reflections.valid,
+          coverage: analysisResult.subjectCoverage.valid,
+          motionBlur: !analysisResult.motionBlur.detected,
+          digitalZoom: !analysisResult.digitalZoom.detected,
+          isValid: analysisResult.isValid
+        });
+        
+        // Toujours afficher le message, valide ou pas
+        toast({
+          title: analysisResult.isValid ? 'Qualité d\'image bonne' : 'Qualité d\'image insuffisante',
+          description: analysisResult.feedback,
+          variant: analysisResult.isValid ? 'default' : 'destructive'
+        });
+        
+        // Si l'image ne satisfait pas tous les critères, arrêter la capture
         if (!analysisResult.isValid) {
-          toast({
-            title: 'Qualité d\'image insuffisante',
-            description: analysisResult.feedback,
-            variant: 'destructive'
-          });
-          console.log('Analyse détaillée:', JSON.stringify(analysisResult, null, 2));
+          console.log('Analyse détaillée (image rejetée):', JSON.stringify(analysisResult, null, 2));
           return;
         } else {
           qualityCheckPassed = true;
-          console.log('Image valide:', JSON.stringify(analysisResult, null, 2));
+          console.log('Image acceptée:', JSON.stringify(analysisResult, null, 2));
         }
       } 
       

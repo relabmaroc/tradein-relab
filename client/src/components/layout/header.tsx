@@ -24,14 +24,14 @@ const NavLink = ({ href, children, currentPath, onClick }: NavLinkProps) => {
   const isActive = currentPath === href;
   return (
     <Link href={href}>
-      <a
+      <span
         onClick={onClick}
         className={`border-transparent hover:text-primary-600 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium ${
           isActive ? "border-primary-600 text-primary-600" : "text-gray-700"
-        }`}
+        } cursor-pointer`}
       >
         {children}
-      </a>
+      </span>
     </Link>
   );
 };
@@ -56,9 +56,9 @@ export default function Header() {
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
               <Link href="/">
-                <a className="text-primary-600 font-display font-bold text-xl">
+                <span className="text-primary-600 font-display font-bold text-xl cursor-pointer">
                   Trade-In Evaluation
-                </a>
+                </span>
               </Link>
             </div>
             <nav className="hidden sm:ml-6 sm:flex sm:space-x-8" aria-label="Main Navigation">

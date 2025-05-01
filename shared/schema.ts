@@ -26,6 +26,8 @@ export const tradeIns = pgTable("trade_ins", {
   featureChecklist: json("feature_checklist"),
   evaluationValue: real("evaluation_value"),
   documentUrl: text("document_url"),
+  processingMode: text("processing_mode").notNull().default("admin_validation"), // admin_validation, real_time_diagnostic
+  adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

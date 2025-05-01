@@ -19,11 +19,14 @@ export interface IStorage {
   createTradeIn(tradeIn: InsertTradeIn): Promise<TradeIn>;
   updateTradeIn(id: number, data: Partial<TradeIn>): Promise<TradeIn | undefined>;
   getAllTradeIns(): Promise<TradeIn[]>;
+  processRealTimeDiagnostic(tradeInId: number): Promise<TradeIn | undefined>;
   
   // Notification operations
   getNotificationsByUserId(userId: number): Promise<Notification[]>;
+  getUnreadNotificationsByUserId(userId: number): Promise<Notification[]>;
   createNotification(notification: InsertNotification): Promise<Notification>;
   markNotificationAsRead(id: number): Promise<Notification | undefined>;
+  markAllNotificationsAsRead(userId: number): Promise<number>;
   
   // Support Ticket operations
   getSupportTicket(id: number): Promise<SupportTicket | undefined>;

@@ -110,19 +110,34 @@ export function SignaturePad({
       </CardHeader>
       <CardContent>
         <div className="border rounded-md overflow-hidden">
-          <SignatureCanvas
-            ref={sigCanvas}
-            penColor="black"
-            canvasProps={{
-              width: width,
-              height: height,
-              className: "signature-canvas bg-white",
-              style: { width: "100%", height: "100%" },
-            }}
-            onEnd={handleEnd}
-            backgroundColor="white"
-            readOnly={readOnly}
-          />
+          {/* Enveloppe conditionnelle autour du SignatureCanvas pour gérer le mode lecture seule */}
+          <div style={{ position: 'relative' }}>
+            <SignatureCanvas
+              ref={sigCanvas}
+              penColor="black"
+              canvasProps={{
+                width: width,
+                height: height,
+                className: "signature-canvas bg-white",
+                style: { width: "100%", height: "100%" },
+              }}
+              onEnd={handleEnd}
+              backgroundColor="white"
+            />
+            {/* Overlay transparent pour empêcher l'édition en mode lecture seule */}
+            {readOnly && (
+              <div 
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  cursor: 'not-allowed'
+                }}
+              />
+            )}
+          </div>
         </div>
       </CardContent>
       <CardFooter className="flex justify-between">

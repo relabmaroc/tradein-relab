@@ -17,7 +17,7 @@ export const users = pgTable("users", {
 export const tradeIns = pgTable("trade_ins", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
-  status: text("status").notNull().default("pending"), // pending, approved, rejected, completed
+  status: text("status").notNull().default("pending"), // pending, approved, rejected, completed, signed
   deviceType: text("device_type").notNull(), // phone, laptop, tablet, etc.
   deviceModel: text("device_model").notNull(),
   serialNumber: text("serial_number"),
@@ -26,6 +26,7 @@ export const tradeIns = pgTable("trade_ins", {
   featureChecklist: json("feature_checklist"),
   evaluationValue: real("evaluation_value"),
   documentUrl: text("document_url"),
+  signature: text("signature"), // Signature électronique au format base64
   processingMode: text("processing_mode").notNull().default("admin_validation"), // admin_validation, real_time_diagnostic
   adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -112,6 +113,7 @@ export const insertTradeInSchema = createInsertSchema(tradeIns).pick({
   processingMode: true,
   adminComment: true,
   documentUrl: true,
+  signature: true,
 });
 
 export const insertNotificationSchema = createInsertSchema(notifications).pick({

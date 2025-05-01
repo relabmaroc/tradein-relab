@@ -224,11 +224,25 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       return;
     }
     
+    // S'assurer que videoRef est bien initialisé
+    if (!videoRef.current) {
+      // Réessayer après un court délai (parfois le DOM n'est pas encore prêt)
+      setTimeout(() => {
+        if (videoRef.current) {
+          startCamera();
+        } else {
+          console.error("Élément vidéo non disponible, même après délai");
+          toast({
+            title: "Problème d'initialisation",
+            description: "Impossible d'initialiser la caméra. Utilisez le sélecteur de fichiers à la place.",
+            variant: "destructive"
+          });
+        }
+      }, 500);
+      return;
+    }
+    
     try {
-      if (!videoRef.current) {
-        console.error("Élément vidéo non disponible");
-        return;
-      }
       
       console.log("Demande d'accès à la caméra...");
       
@@ -342,6 +356,19 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     setIsCameraActive(false);
     setImageQuality(null);
   };
+  
+  // Initialisation de l'élément vidéo
+  const [videoElementReady, setVideoElementReady] = useState(false);
+  
+  useEffect(() => {
+    // Vérifier que l'élément vidéo est correctement monté dans le DOM
+    if (videoRef.current) {
+      console.log("Élément vidéo initialisé avec succès");
+      setVideoElementReady(true);
+    } else {
+      console.log("Élément vidéo pas encore disponible");
+    }
+  }, []);
   
   // Nettoyer lorsque le composant est démonté
   useEffect(() => {
@@ -701,11 +728,17 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     <Button 
                       variant="outline"
                       size="sm"
-                      onClick={startCamera}
+                      onClick={videoElementReady ? startCamera : () => {
+                        toast({
+                          title: "Accès caméra indisponible",
+                          description: "L'accès à la caméra est indisponible dans cet environnement. Veuillez utiliser le sélecteur de fichiers.",
+                          variant: "destructive"
+                        });
+                      }}
                       className="flex items-center justify-center"
                     >
                       <Camera className="h-4 w-4 mr-2" />
-                      Utiliser la caméra
+                      {videoElementReady ? "Utiliser la caméra" : "Caméra (indisponible)"}
                     </Button>
                     
                     <Button 

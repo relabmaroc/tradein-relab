@@ -26,7 +26,7 @@ export function UserEditModal({ userId, isOpen, onClose }: UserEditModalProps) {
   });
 
   // Fetch user data when the modal opens
-  useState(() => {
+  useEffect(() => {
     if (userId && isOpen) {
       const fetchUserData = async () => {
         try {
@@ -51,7 +51,7 @@ export function UserEditModal({ userId, isOpen, onClose }: UserEditModalProps) {
       
       fetchUserData();
     }
-  }, [userId, isOpen]);
+  }, [userId, isOpen, toast]);
 
   // Update user mutation
   const updateUserMutation = useMutation({

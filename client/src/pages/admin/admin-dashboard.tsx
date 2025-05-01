@@ -536,6 +536,7 @@ export default function AdminDashboard() {
                             <th className="p-2 font-medium">Username</th>
                             <th className="p-2 font-medium">Email</th>
                             <th className="p-2 font-medium">Role</th>
+                            <th className="p-2 font-medium">Needs Validation</th>
                             <th className="p-2 font-medium">Created</th>
                             <th className="p-2 font-medium">Actions</th>
                           </tr>
@@ -558,12 +559,38 @@ export default function AdminDashboard() {
                                 </span>
                               </td>
                               <td className="p-2">
+                                {user.needsValidation ? (
+                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-800">
+                                    <BadgeCheck className="h-3 w-3 mr-1" />
+                                    Oui
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">
+                                    <X className="h-3 w-3 mr-1" />
+                                    Non
+                                  </span>
+                                )}
+                              </td>
+                              <td className="p-2">
                                 {new Date(user.createdAt).toLocaleDateString()}
                               </td>
                               <td className="p-2">
                                 <div className="flex space-x-2">
-                                  <Button variant="outline" size="sm">Edit</Button>
-                                  <Button variant="destructive" size="sm">Delete</Button>
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={() => {
+                                      setSelectedUserId(user.id);
+                                      setIsUserModalOpen(true);
+                                    }}
+                                  >
+                                    <Edit className="h-3 w-3 mr-1" />
+                                    Edit
+                                  </Button>
+                                  <Button variant="destructive" size="sm">
+                                    <Trash className="h-3 w-3 mr-1" />
+                                    Delete
+                                  </Button>
                                 </div>
                               </td>
                             </tr>

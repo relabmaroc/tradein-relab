@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import History from "@/pages/history";
 import Support from "@/pages/support";
 import AdminDashboard from "@/pages/admin/admin-dashboard";
+import SelectUserRole from "@/pages/select-user-role";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/history" component={History} />
       <Route path="/support" component={Support} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/select-role" component={SelectUserRole} />
       <Route component={NotFound} />
     </Switch>
   );

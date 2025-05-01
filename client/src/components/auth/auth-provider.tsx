@@ -40,16 +40,35 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  // DEMO MODE: Set a mock admin user for testing purposes
-  const defaultUser: User = {
-    id: 1,
-    username: 'admin',
-    email: 'admin@example.com',
-    role: 'admin',
-    phone: '+33123456789'
+  // Function to get user from localStorage (demo mode)
+  const getDemoUser = (): User | null => {
+    const roleFromStorage = localStorage.getItem('demoUserRole');
+    
+    if (roleFromStorage) {
+      const roleId = roleFromStorage === 'admin' ? 1 : (roleFromStorage === 'mid_admin' ? 2 : 3);
+      const roleName = roleFromStorage === 'admin' ? 'Administrateur' : 
+                       (roleFromStorage === 'mid_admin' ? 'Gestionnaire' : 'Client');
+      
+      return {
+        id: roleId,
+        username: localStorage.getItem('demoUserName') || `demo_${roleFromStorage}`,
+        email: `${roleFromStorage}@example.com`,
+        role: roleFromStorage,
+        phone: '+33123456789'
+      };
+    }
+    
+    // Default user is admin if no role selected
+    return {
+      id: 1,
+      username: 'admin',
+      email: 'admin@example.com',
+      role: 'admin',
+      phone: '+33123456789'
+    };
   };
 
-  const [user, setUser] = useState<User | null>(defaultUser);
+  const [user, setUser] = useState<User | null>(getDemoUser());
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const { toast } = useToast();
@@ -157,9 +176,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // DEMO MODE: Simplified logout without API calls
   const logout = async () => {
+    // Clear user role from localStorage
+    localStorage.removeItem('demoUserRole');
+    localStorage.removeItem('demoUserName');
+    
+    // Set default admin user
+    setUser({
+      id: 1,
+      username: 'admin',
+      email: 'admin@example.com',
+      role: 'admin',
+      phone: '+33123456789'
+    });
+    
     toast({
-      title: "Demo Mode",
-      description: "Logout would happen here in production.",
+      title: "Mode Démo",
+      description: "Déconnexion effectuée. Vous êtes à nouveau l'utilisateur par défaut (admin).",
     });
   };
 

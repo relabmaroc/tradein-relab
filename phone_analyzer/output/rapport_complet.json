@@ -1,0 +1,463 @@
+{
+  "date_analyse": "2025-05-01 20:05:38",
+  "nombre_images": 13,
+  "resultats_detailles": [
+    {
+      "nom_fichier": "u123_ecran_blanc.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 223.99,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.32,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.14,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.32). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_coque_dos.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 224.13,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.33,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.14,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.33). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_cote_bas.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 218.95,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.36,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.13,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.36). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_cote_gauche.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 228.88,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.3,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.14,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.3). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_cote_droit.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 221.56,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.35,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.13,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.35). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_cote_haut.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 221.27,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.35,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.13,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.35). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_audio_etat.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 224.37,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.33,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.13,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.33). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_connectivite_etat.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 238.42,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.23,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.17,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.23). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_basse_resolution.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "Problème",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 15.23,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.2,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.17,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.42%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image pas assez nette (score: 15.23). Touchez l'écran pour faire la mise au point et évitez de bouger. Image trop lumineuse (luminosité: 208.2). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 60.0
+    },
+    {
+      "nom_fichier": "u123_flou.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "Problème",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 33.11,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.37,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.06,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "61.73%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image pas assez nette (score: 33.11). Touchez l'écran pour faire la mise au point et évitez de bouger. Image trop lumineuse (luminosité: 208.37). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 60.0
+    },
+    {
+      "nom_fichier": "u123_sombre.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "Problème",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 25.05,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 53.87,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.0,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image pas assez nette (score: 25.05). Touchez l'écran pour faire la mise au point et évitez de bouger. Image trop sombre (luminosité: 53.87). Améliorez l'éclairage.",
+      "score": 60.0
+    },
+    {
+      "nom_fichier": "u123_reflets.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "OK"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 229.28,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 208.69,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.81,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "62.4%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 208.69). Évitez la lumière directe ou les sources trop intenses.",
+      "score": 80.0
+    },
+    {
+      "nom_fichier": "u123_mauvais_cadrage.jpg",
+      "resultats": {
+        "resolution": "OK",
+        "netteté": "OK",
+        "luminosité": "Problème",
+        "reflets": "OK",
+        "cadrage": "Problème"
+      },
+      "details": {
+        "resolution": {
+          "largeur": 1920,
+          "hauteur": 2560,
+          "minimum_requis": "1080x1920"
+        },
+        "netteté": {
+          "valeur": 157.46,
+          "minimum_requis": 100
+        },
+        "luminosité": {
+          "valeur": 231.75,
+          "plage_acceptable": "100-200"
+        },
+        "reflets": {
+          "pourcentage": 0.15,
+          "maximum_acceptable": "10%"
+        },
+        "cadrage": {
+          "couverture_estimée": "15.6%",
+          "minimum_requis": "60%"
+        }
+      },
+      "feedback": "Image trop lumineuse (luminosité: 231.75). Évitez la lumière directe ou les sources trop intenses. Le téléphone n'occupe pas assez d'espace dans l'image (15.6%). Rapprochez-vous du sujet pour qu'il occupe au moins 60% de l'image.",
+      "score": 60.0
+    }
+  ],
+  "score_moyen": 73.84615384615384,
+  "statut_global": "Problème"
+}

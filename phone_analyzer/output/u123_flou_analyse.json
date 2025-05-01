@@ -1,0 +1,35 @@
+{
+  "nom_fichier": "u123_flou.jpg",
+  "resultats": {
+    "resolution": "OK",
+    "netteté": "Problème",
+    "luminosité": "Problème",
+    "reflets": "OK",
+    "cadrage": "OK"
+  },
+  "details": {
+    "resolution": {
+      "largeur": 1920,
+      "hauteur": 2560,
+      "minimum_requis": "1080x1920"
+    },
+    "netteté": {
+      "valeur": 33.11,
+      "minimum_requis": 100
+    },
+    "luminosité": {
+      "valeur": 208.37,
+      "plage_acceptable": "100-200"
+    },
+    "reflets": {
+      "pourcentage": 0.06,
+      "maximum_acceptable": "10%"
+    },
+    "cadrage": {
+      "couverture_estimée": "61.73%",
+      "minimum_requis": "60%"
+    }
+  },
+  "feedback": "Image pas assez nette (score: 33.11). Touchez l'écran pour faire la mise au point et évitez de bouger. Image trop lumineuse (luminosité: 208.37). Évitez la lumière directe ou les sources trop intenses.",
+  "score": 60.0
+}

@@ -378,13 +378,15 @@ class ImageAnalyzer:
         return " ".join(feedback)
 
 
-def analyze_directory(input_dir, output_dir=None):
+def analyze_directory(input_dir, output_dir=None, use_ai=False, openai_api_key=None):
     """
     Analyse toutes les images dans un répertoire
     
     Args:
         input_dir (str): Chemin vers le répertoire contenant les images
         output_dir (str, optional): Répertoire où sauvegarder les résultats
+        use_ai (bool, optional): Utiliser l'analyse par intelligence artificielle
+        openai_api_key (str, optional): Clé API OpenAI pour l'analyse AI
             
     Returns:
         dict: Résultats d'analyse pour toutes les images
@@ -395,7 +397,25 @@ def analyze_directory(input_dir, output_dir=None):
     # Créer le répertoire de sortie s'il n'existe pas
     os.makedirs(output_dir, exist_ok=True)
     
+    # Initialiser l'analyseur d'image
     analyzer = ImageAnalyzer()
+    
+    # Initialiser l'analyseur AI si demandé
+    ai_analyzer = None
+    if use_ai:
+        try:
+            from phone_analyzer.ai_analyzer import AIImageAnalyzer, parse_image_type_from_filename
+            ai_analyzer = AIImageAnalyzer(api_key=openai_api_key)
+            if ai_analyzer.is_available():
+                logger.info("Analyseur AI initialisé avec succès")
+            else:
+                logger.warning("Analyseur AI initialisé mais pas disponible (clé API manquante)")
+        except ImportError as e:
+            logger.error(f"Impossible d'importer l'analyseur AI: {str(e)}")
+            logger.warning("L'analyse AI ne sera pas utilisée")
+            use_ai = False
+    
+    # Récupérer la liste des images
     image_paths = list(paths.list_images(input_dir))
     
     if not image_paths:
@@ -415,7 +435,30 @@ def analyze_directory(input_dir, output_dir=None):
     total_score = 0
     
     for image_path in image_paths:
+        # Analyse standard
         result = analyzer.analyze_image(image_path)
+        
+        # Ajouter l'analyse AI si demandée et disponible
+        if use_ai and ai_analyzer and ai_analyzer.is_available():
+            try:
+                # Extraire le type d'image à partir du nom de fichier
+                image_type = parse_image_type_from_filename(image_path)
+                
+                # Effectuer l'analyse AI
+                logger.info(f"Analyse AI de {image_path} (type: {image_type})")
+                ai_result = ai_analyzer.analyze_image(image_path, image_type)
+                
+                # Ajouter le résultat AI à l'analyse standard
+                result["ai_analysis"] = ai_result.get("ai_analysis")
+                
+                # Si l'analyse a échoué, enregistrer l'erreur
+                if "error" in ai_result:
+                    result["ai_error"] = ai_result["error"]
+                    logger.warning(f"Erreur lors de l'analyse AI: {ai_result['error']}")
+            except Exception as e:
+                logger.exception(f"Erreur lors de l'analyse AI de {image_path}: {str(e)}")
+                result["ai_error"] = f"Exception: {str(e)}"
+        
         all_results.append(result)
         
         # Ajouter le résultat au résumé
@@ -441,6 +484,9 @@ def analyze_directory(input_dir, output_dir=None):
     
     # Déterminer le statut global
     summary["statut_global"] = "OK" if summary["score_moyen"] >= 80 else "Problème"
+    
+    # Ajouter des informations sur l'utilisation de l'AI
+    summary["analyse_ai_utilisee"] = use_ai and ai_analyzer and ai_analyzer.is_available()
     
     # Enregistrer le résumé
     summary_path = os.path.join(output_dir, "rapport_complet.json")

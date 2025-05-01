@@ -6,6 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
     "imutils>=0.5.4",
     "numpy>=2.2.5",
+    "openai>=1.76.2",
     "opencv-python-headless>=4.11.0.86",
     "pillow>=11.2.1",
     "scikit-image>=0.25.2",

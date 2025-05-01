@@ -1,0 +1,35 @@
+{
+  "nom_fichier": "u123_mauvais_cadrage.jpg",
+  "resultats": {
+    "resolution": "OK",
+    "netteté": "OK",
+    "luminosité": "Problème",
+    "reflets": "OK",
+    "cadrage": "Problème"
+  },
+  "details": {
+    "resolution": {
+      "largeur": 1920,
+      "hauteur": 2560,
+      "minimum_requis": "1080x1920"
+    },
+    "netteté": {
+      "valeur": 157.46,
+      "minimum_requis": 100
+    },
+    "luminosité": {
+      "valeur": 231.75,
+      "plage_acceptable": "100-200"
+    },
+    "reflets": {
+      "pourcentage": 0.15,
+      "maximum_acceptable": "10%"
+    },
+    "cadrage": {
+      "couverture_estimée": "15.6%",
+      "minimum_requis": "60%"
+    }
+  },
+  "feedback": "Image trop lumineuse (luminosité: 231.75). Évitez la lumière directe ou les sources trop intenses. Le téléphone n'occupe pas assez d'espace dans l'image (15.6%). Rapprochez-vous du sujet pour qu'il occupe au moins 60% de l'image.",
+  "score": 60.0
+}

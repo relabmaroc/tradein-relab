@@ -1,0 +1,35 @@
+{
+  "nom_fichier": "u123_cote_droit.jpg",
+  "resultats": {
+    "resolution": "OK",
+    "netteté": "OK",
+    "luminosité": "Problème",
+    "reflets": "OK",
+    "cadrage": "OK"
+  },
+  "details": {
+    "resolution": {
+      "largeur": 1920,
+      "hauteur": 2560,
+      "minimum_requis": "1080x1920"
+    },
+    "netteté": {
+      "valeur": 221.56,
+      "minimum_requis": 100
+    },
+    "luminosité": {
+      "valeur": 208.35,
+      "plage_acceptable": "100-200"
+    },
+    "reflets": {
+      "pourcentage": 0.13,
+      "maximum_acceptable": "10%"
+    },
+    "cadrage": {
+      "couverture_estimée": "62.4%",
+      "minimum_requis": "60%"
+    }
+  },
+  "feedback": "Image trop lumineuse (luminosité: 208.35). Évitez la lumière directe ou les sources trop intenses.",
+  "score": 80.0
+}

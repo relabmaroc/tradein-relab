@@ -68,8 +68,11 @@ export default function Header() {
                 <>
                   <NavLink href="/dashboard" currentPath={location}>Dashboard</NavLink>
                   <NavLink href="/history" currentPath={location}>History</NavLink>
-                  {(user?.role === 'admin' || user?.role === 'mid_admin') && (
+                  {user?.role === 'admin' && (
                     <NavLink href="/admin" currentPath={location}>Admin</NavLink>
+                  )}
+                  {user?.role === 'mid_admin' && (
+                    <NavLink href="/manager" currentPath={location}>Manager</NavLink>
                   )}
                 </>
               )}

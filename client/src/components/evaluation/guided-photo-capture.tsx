@@ -218,7 +218,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       console.error("L'API MediaDevices n'est pas disponible dans ce navigateur");
       toast({
         title: "Caméra non supportée",
-        description: "Votre navigateur ne prend pas en charge l'accès à la caméra. Essayez un autre navigateur.",
+        description: "Votre navigateur ne prend pas en charge l'accès à la caméra. Utilisez le sélecteur de fichiers à la place.",
         variant: "destructive"
       });
       return;
@@ -232,11 +232,44 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       
       console.log("Demande d'accès à la caméra...");
       
-      // Demander l'accès à la caméra avec options simples d'abord
-      const stream = await navigator.mediaDevices.getUserMedia({
+      // Détection du navigateur et de l'OS
+      const isMacOS = /Mac/.test(navigator.platform);
+      const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+      const isChrome = /Chrome/.test(navigator.userAgent);
+      
+      console.log(`Environnement détecté: macOS=${isMacOS}, Safari=${isSafari}, Chrome=${isChrome}`);
+      
+      // Options spécifiques selon la plateforme
+      let constraints: MediaStreamConstraints = {
         video: true,
         audio: false
-      });
+      };
+      
+      // Options plus spécifiques pour macOS
+      if (isMacOS) {
+        const videoConstraints: MediaTrackConstraints = {
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          frameRate: { ideal: 30 },
+          facingMode: 'user'  // Sur macOS, utiliser la caméra frontale est souvent plus fiable
+        };
+        
+        constraints = {
+          video: videoConstraints,
+          audio: false
+        };
+        
+        // Safari a besoin de contraintes simplifiées pour mieux fonctionner
+        if (isSafari) {
+          constraints = {
+            video: true,
+            audio: false
+          };
+        }
+      }
+      
+      // Demander l'accès à la caméra avec options adaptées à macOS
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       
       console.log("Accès à la caméra accordé, flux reçu:", stream.id);
       
@@ -251,15 +284,44 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         analyzeIntervalRef.current = window.setInterval(() => {
           analyzeVideoFrame();
         }, 500); // Analyser toutes les 500ms
-      }, 1000); // Attendre 1 seconde pour l'initialisation
+      }, 1500); // Attendre 1.5 secondes pour l'initialisation sur macOS
       
-    } catch (error) {
+      // Jouer un son pour indiquer que la caméra est activée
+      if (soundEnabled) {
+        playSuccessSound();
+      }
+      
+    } catch (err) {
+      const error = err as { name?: string, message?: string };
       console.error('Erreur lors de l\'accès à la caméra:', error);
+      
+      // Messages personnalisés selon le type d'erreur
+      let errorMessage = 'Impossible d\'accéder à la caméra. ';
+      
+      if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+        errorMessage += 'L\'accès à la caméra a été refusé. Vérifiez les permissions dans les paramètres de votre navigateur.';
+      } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+        errorMessage += 'Aucune caméra n\'a été détectée sur votre appareil.';
+      } else if (error.name === 'NotReadableError' || error.name === 'TrackStartError') {
+        errorMessage += 'Votre caméra est peut-être utilisée par une autre application.';
+      } else if (error.name === 'OverconstrainedError') {
+        errorMessage += 'Les contraintes demandées ne sont pas supportées par votre caméra.';
+      } else if (error.name === 'TypeError') {
+        errorMessage += 'Paramètres invalides pour l\'accès à la caméra.';
+      } else {
+        errorMessage += 'Une erreur technique est survenue. Utilisez le sélecteur de fichiers.';
+      }
+      
       toast({
         title: 'Erreur de caméra',
-        description: 'Impossible d\'accéder à la caméra. Vérifiez les permissions.',
+        description: errorMessage,
         variant: 'destructive'
       });
+      
+      // Jouer un son d'erreur si le son est activé
+      if (soundEnabled) {
+        playErrorSound();
+      }
     }
   };
   
@@ -630,24 +692,33 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               </div>
               
               {!isCameraActive ? (
-                <div 
-                  className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-50 transition-colors"
-                  onClick={() => fileInputRef.current?.click()}
-                >
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:bg-gray-50 transition-colors">
                   <Camera className="h-10 w-10 text-blue-500 mx-auto mb-2" />
-                  <p className="text-sm text-gray-600 font-medium mb-1">Choisir une photo pour l'analyse</p>
-                  <p className="text-xs text-gray-500 mb-2">Sélectionnez une image pour analyse de qualité</p>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="mx-auto"
-                    onClick={(e) => {
-                      e.stopPropagation(); // Empêcher la propagation du clic
-                      fileInputRef.current?.click();
-                    }}
-                  >
-                    Sélectionner une image
-                  </Button>
+                  <p className="text-sm text-gray-600 font-medium mb-1">Comment souhaitez-vous procéder ?</p>
+                  <p className="text-xs text-gray-500 mb-2">Choisissez une option pour prendre une photo</p>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                    <Button 
+                      variant="outline"
+                      size="sm"
+                      onClick={startCamera}
+                      className="flex items-center justify-center"
+                    >
+                      <Camera className="h-4 w-4 mr-2" />
+                      Utiliser la caméra
+                    </Button>
+                    
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex items-center justify-center"
+                    >
+                      <FileText className="h-4 w-4 mr-2" />
+                      Choisir un fichier
+                    </Button>
+                  </div>
+                  
                   <input
                     type="file"
                     ref={fileInputRef}

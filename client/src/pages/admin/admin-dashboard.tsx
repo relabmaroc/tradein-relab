@@ -20,7 +20,8 @@ import {
   Edit,
   Trash,
   UserCheck,
-  UserPlus
+  UserPlus,
+  BadgeCheck
 } from "lucide-react";
 import {
   Select,

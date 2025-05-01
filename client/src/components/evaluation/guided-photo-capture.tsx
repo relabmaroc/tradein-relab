@@ -473,10 +473,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         }, 500); // Analyser toutes les 500ms
       }, 1500); // Attendre 1.5 secondes pour l'initialisation sur macOS
       
-      // Jouer un son pour indiquer que la caméra est activée
-      if (soundEnabled) {
-        playSuccessSound();
-      }
+      // Suppression du son lors de l'activation de la caméra
+      // Le son sera joué uniquement lors de la prise de photo
       
     } catch (err) {
       const error = err as { name?: string, message?: string };
@@ -641,8 +639,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         // Initialiser le contexte audio si ce n'est pas déjà fait
         initAudioContext();
         
-        // Jouer un son de scan "normal" par défaut
-        playScanSound();
+        // Ne jouons plus le son de scan par défaut à chaque analyse
+        // Évitons les sons constants pendant le scan
         
         // Si la qualité vient de passer de mauvaise à bonne, jouer un son de succès
         if (quality.isGoodQuality && imageQuality && !imageQuality.isGoodQuality) {

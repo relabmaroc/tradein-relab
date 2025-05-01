@@ -454,6 +454,7 @@ export default function Evaluation() {
               onBack={() => setCurrentStep(2)}
               onAccept={handleAcceptOffer}
               onDecline={handleDeclineOffer}
+              tradeInId={tradeInData.tradeInId}
             />
           )}
 

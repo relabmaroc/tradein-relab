@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Menu, X, LogIn, UserCircle, Users, ChevronsUpDown } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -78,6 +79,7 @@ export default function Header() {
           <div className="hidden sm:ml-6 sm:flex sm:items-center">
             {isAuthenticated ? (
               <div className="flex items-center space-x-4">
+                <NotificationBell />
                 <Link href="/select-role">
                   <Button variant="outline" size="sm" className="flex items-center">
                     <UserCircle className="h-4 w-4 mr-2" />
@@ -190,16 +192,19 @@ export default function Header() {
           <div className="pt-4 pb-3 border-t border-gray-200">
             {isAuthenticated ? (
               <div className="flex-col space-y-3 px-4">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <div className="h-10 w-10 rounded-full bg-primary-600 flex items-center justify-center text-white font-medium">
-                      {user?.username.charAt(0).toUpperCase()}
+                <div className="flex items-center justify-between w-full">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0">
+                      <div className="h-10 w-10 rounded-full bg-primary-600 flex items-center justify-center text-white font-medium">
+                        {user?.username.charAt(0).toUpperCase()}
+                      </div>
+                    </div>
+                    <div className="ml-3">
+                      <div className="text-base font-medium text-gray-800">{user?.username}</div>
+                      <div className="text-sm font-medium text-gray-500">{user?.email}</div>
                     </div>
                   </div>
-                  <div className="ml-3">
-                    <div className="text-base font-medium text-gray-800">{user?.username}</div>
-                    <div className="text-sm font-medium text-gray-500">{user?.email}</div>
-                  </div>
+                  <NotificationBell />
                 </div>
                 
                 <Link href="/select-role" onClick={closeMobileMenu}>

@@ -1,7 +1,7 @@
-import { storage } from './storage';
-import { InsertNotification, Notification } from '@shared/schema';
-import { WebSocketServer } from 'ws';
+import { WebSocket, WebSocketServer } from 'ws';
 import { Server } from 'http';
+import { storage } from './storage';
+import { Notification, InsertNotification } from '@shared/schema';
 
 /**
  * NotificationService
@@ -16,102 +16,103 @@ class NotificationService {
    */
   initialize(server: Server, path: string = '/ws/notifications') {
     this.wss = new WebSocketServer({ server, path });
-    
+
     this.wss.on('connection', (ws: WebSocket, req) => {
-      // Extract user ID from query params
+      console.log('WebSocket client connected');
+      
+      // Extract userId from query params
       const userId = this.extractUserIdFromRequest(req);
-      if (!userId) {
-        ws.close(1008, 'Missing or invalid user ID');
-        return;
-      }
       
-      // Add connection to user's connections
-      if (!this.userConnections.has(userId)) {
-        this.userConnections.set(userId, new Set());
-      }
-      this.userConnections.get(userId)?.add(ws);
-      
-      // Remove connection when closed
-      ws.addEventListener('close', () => {
-        const connections = this.userConnections.get(userId);
-        if (connections) {
-          connections.delete(ws);
-          if (connections.size === 0) {
-            this.userConnections.delete(userId);
-          }
+      if (userId) {
+        // Add connection to the user's connection pool
+        if (!this.userConnections.has(userId)) {
+          this.userConnections.set(userId, new Set());
         }
-      });
-      
-      // Send unread notifications on connection
-      this.sendUnreadNotifications(userId);
+        this.userConnections.get(userId)?.add(ws);
+        
+        // Send unread notifications to the user
+        this.sendUnreadNotifications(userId);
+        
+        // Handle disconnection
+        ws.on('close', () => {
+          console.log('WebSocket client disconnected');
+          const userConnections = this.userConnections.get(userId);
+          if (userConnections) {
+            userConnections.delete(ws);
+            if (userConnections.size === 0) {
+              this.userConnections.delete(userId);
+            }
+          }
+        });
+      }
     });
+    
+    return this;
   }
-  
+
   /**
    * Create a notification and broadcast to the user if connected
    */
   async createNotification(notification: InsertNotification): Promise<Notification> {
-    // Save notification to database
     const newNotification = await storage.createNotification(notification);
     
-    // Send to user's active connections if they exist
+    // Send notification to connected clients for this user
     const userConnections = this.userConnections.get(notification.userId);
-    if (userConnections && userConnections.size > 0) {
+    if (userConnections) {
       const message = JSON.stringify({
         type: 'notification',
-        data: newNotification
+        notification: newNotification
       });
       
-      userConnections.forEach(connection => {
-        if (this.isSocketOpen(connection)) {
-          connection.send(message);
+      userConnections.forEach(ws => {
+        if (this.isSocketOpen(ws)) {
+          ws.send(message);
         }
       });
     }
     
     return newNotification;
   }
-  
+
   /**
    * Send unread notifications to a user
    */
   private async sendUnreadNotifications(userId: number) {
-    const unreadNotifications = await storage.getUnreadNotificationsByUserId(userId);
-    if (unreadNotifications.length === 0) return;
-    
+    const notifications = await storage.getUnreadNotificationsByUserId(userId);
     const userConnections = this.userConnections.get(userId);
-    if (!userConnections || userConnections.size === 0) return;
     
-    const message = JSON.stringify({
-      type: 'unread_notifications',
-      data: unreadNotifications
-    });
-    
-    userConnections.forEach(connection => {
-      if (this.isSocketOpen(connection)) {
-        connection.send(message);
-      }
-    });
+    if (userConnections && notifications.length > 0) {
+      const message = JSON.stringify({
+        type: 'unread_notifications',
+        notifications
+      });
+      
+      userConnections.forEach(ws => {
+        if (this.isSocketOpen(ws)) {
+          ws.send(message);
+        }
+      });
+    }
   }
-  
+
   /**
    * Create notifications for trade-in status updates
    */
   async notifyTradeInStatusChange(tradeInId: number, userId: number, newStatus: string): Promise<void> {
-    let message = '';
+    let message = "";
     
     switch (newStatus) {
-      case 'approved':
-        message = 'Your trade-in has been approved! Check your dashboard for details.';
+      case "approved":
+        message = "Your trade-in has been approved. Check your dashboard for details.";
         break;
-      case 'rejected':
-        message = 'Your trade-in has been rejected. Please check your dashboard for more information.';
+      case "rejected":
+        message = "Your trade-in has been rejected. Check your dashboard for details.";
         break;
-      case 'completed':
-        message = 'Your trade-in process has been completed!';
+      case "pending":
+        message = "Your trade-in is now pending review. We'll notify you when it's evaluated.";
         break;
       default:
-        message = `Your trade-in status has been updated to: ${newStatus}`;
+        message = `Your trade-in status has been updated to ${newStatus}.`;
     }
     
     await this.createNotification({
@@ -120,21 +121,54 @@ class NotificationService {
       message
     });
   }
-  
+
   /**
    * Mark a notification as read
    */
   async markAsRead(notificationId: number, userId: number): Promise<Notification | undefined> {
-    return storage.markNotificationAsRead(notificationId);
+    const notification = await storage.markNotificationAsRead(notificationId);
+    
+    // Notify clients that notification was read
+    const userConnections = this.userConnections.get(userId);
+    if (userConnections && notification) {
+      const message = JSON.stringify({
+        type: 'notification_read',
+        notificationId
+      });
+      
+      userConnections.forEach(ws => {
+        if (this.isSocketOpen(ws)) {
+          ws.send(message);
+        }
+      });
+    }
+    
+    return notification;
   }
-  
+
   /**
    * Mark all notifications as read for a user
    */
   async markAllAsRead(userId: number): Promise<number> {
-    return storage.markAllNotificationsAsRead(userId);
+    const count = await storage.markAllNotificationsAsRead(userId);
+    
+    // Notify clients that all notifications were read
+    const userConnections = this.userConnections.get(userId);
+    if (userConnections) {
+      const message = JSON.stringify({
+        type: 'all_notifications_read'
+      });
+      
+      userConnections.forEach(ws => {
+        if (this.isSocketOpen(ws)) {
+          ws.send(message);
+        }
+      });
+    }
+    
+    return count;
   }
-  
+
   /**
    * Helper to extract user ID from request
    */
@@ -142,12 +176,13 @@ class NotificationService {
     try {
       const url = new URL(req.url, `http://${req.headers.host}`);
       const userId = url.searchParams.get('userId');
-      return userId ? parseInt(userId, 10) : null;
+      return userId ? parseInt(userId) : null;
     } catch (error) {
+      console.error('Error extracting userId from request:', error);
       return null;
     }
   }
-  
+
   /**
    * Check if WebSocket connection is open
    */

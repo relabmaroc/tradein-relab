@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Check } from 'lucide-react';
+import { ProcessingModeSelector } from '@/components/trade-in/processing-mode-selector';
 
 interface EvaluationResultsProps {
   deviceInfo: {
@@ -21,6 +22,7 @@ interface EvaluationResultsProps {
   onBack: () => void;
   onAccept: () => void;
   onDecline: () => void;
+  tradeInId?: number;
 }
 
 export default function EvaluationResults({
@@ -29,8 +31,15 @@ export default function EvaluationResults({
   valuationFactors,
   onBack,
   onAccept,
-  onDecline
+  onDecline,
+  tradeInId
 }: EvaluationResultsProps) {
+  const handleProcessed = (result: any) => {
+    // After processing is complete through either real-time diagnostics or admin validation
+    // Call the onAccept function to proceed
+    onAccept();
+  };
+
   return (
     <div>
       <h3 className="text-lg leading-6 font-medium text-gray-900">Trade-In Evaluation Results</h3>
@@ -90,16 +99,31 @@ export default function EvaluationResults({
           </div>
           
           <div className="mt-6 border-t border-gray-200 pt-4">
-            <div className="sm:flex sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-500">This offer is valid for the next 7 days. Accepting the offer will generate official documentation.</p>
-              <div className="mt-4 sm:mt-0 flex space-x-3">
-                <Button variant="outline" onClick={onDecline}>
-                  Decline
-                </Button>
-                <Button onClick={onAccept}>
-                  Accept Offer
-                </Button>
+            <div className="flex flex-col space-y-4">
+              <div className="sm:flex sm:items-center sm:justify-between">
+                <p className="text-sm text-gray-500">This offer is valid for the next 7 days. Accepting the offer will generate official documentation.</p>
+                <div className="mt-4 sm:mt-0 flex space-x-3">
+                  <Button variant="outline" onClick={onDecline}>
+                    Decline
+                  </Button>
+                  <Button onClick={onAccept}>
+                    Accept Offer
+                  </Button>
+                </div>
               </div>
+              
+              {tradeInId && (
+                <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4">
+                  <h4 className="text-sm font-medium text-gray-900 mb-2">Processing Options</h4>
+                  <p className="text-xs text-gray-500 mb-4">
+                    Choose how you would like your trade-in to be processed.
+                  </p>
+                  <ProcessingModeSelector 
+                    tradeInId={tradeInId} 
+                    onProcessed={handleProcessed} 
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

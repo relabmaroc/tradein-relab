@@ -8,7 +8,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
-  DropdownMenuFooter,
 } from "@/components/ui/dropdown-menu";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Notification } from "@shared/schema";
@@ -173,13 +172,11 @@ export function NotificationBell() {
           )}
         </div>
         
-        <DropdownMenuFooter>
-          <div className="flex items-center justify-center py-2">
-            <Button variant="link" size="sm" className="text-xs">
-              View all notifications
-            </Button>
-          </div>
-        </DropdownMenuFooter>
+        <div className="flex items-center justify-center p-2 border-t">
+          <Button variant="link" size="sm" className="text-xs">
+            View all notifications
+          </Button>
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );

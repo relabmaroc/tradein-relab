@@ -133,11 +133,61 @@ export class MemStorage implements IStorage {
   async getAllTradeIns(): Promise<TradeIn[]> {
     return Array.from(this.tradeIns.values());
   }
+  
+  async processRealTimeDiagnostic(tradeInId: number): Promise<TradeIn | undefined> {
+    const tradeIn = this.tradeIns.get(tradeInId);
+    if (!tradeIn) return undefined;
+    
+    // This would typically involve analyzing photos and other data
+    // But for this implementation, we'll simulate it
+    
+    // Calculate an evaluation value based on simple logic
+    let evaluationValue = Math.floor(Math.random() * 300) + 100; // Random value between 100-400
+    
+    // Get OCR results from tradeIn if available, or create default
+    const ocrResults = tradeIn.ocrResults || {};
+    const conditionScore = ocrResults.conditionScore || (Math.floor(Math.random() * 3) + 7); // 7-10 score
+    
+    if (typeof conditionScore === 'number') {
+      // Adjust evaluation value based on condition score
+      evaluationValue = Math.round(evaluationValue * (conditionScore / 10));
+    }
+    
+    // Update OCR results with condition details if not present
+    const enhancedOcrResults = {
+      ...ocrResults,
+      conditionScore: conditionScore,
+      description: ocrResults.description || "Device appears to be in good condition based on automated analysis.",
+      components: ocrResults.components || {
+        screen: { status: "good", details: "No visible damage" },
+        battery: { status: "good", details: "Battery health appears normal" },
+        camera: { status: "good", details: "Camera functions properly" },
+        body: { status: "good", details: "Minor wear typical for device age" }
+      }
+    };
+    
+    // Set status to approved since this is automatic
+    const updatedTradeIn = await this.updateTradeIn(tradeInId, {
+      status: "approved",
+      evaluationValue,
+      ocrResults: enhancedOcrResults,
+      processingMode: "real_time_diagnostic",
+      updatedAt: new Date()
+    });
+    
+    return updatedTradeIn;
+  }
 
   // Notification operations
   async getNotificationsByUserId(userId: number): Promise<Notification[]> {
     return Array.from(this.notifications.values()).filter(
       (notification) => notification.userId === userId
+    );
+  }
+  
+  async getUnreadNotificationsByUserId(userId: number): Promise<Notification[]> {
+    return Array.from(this.notifications.values()).filter(
+      (notification) => notification.userId === userId && !notification.read
     );
   }
   
@@ -160,6 +210,17 @@ export class MemStorage implements IStorage {
     
     this.notifications.set(id, updatedNotification);
     return updatedNotification;
+  }
+  
+  async markAllNotificationsAsRead(userId: number): Promise<number> {
+    let count = 0;
+    for (const notification of this.notifications.values()) {
+      if (notification.userId === userId && !notification.read) {
+        notification.read = true;
+        count++;
+      }
+    }
+    return count;
   }
 
   // Support Ticket operations

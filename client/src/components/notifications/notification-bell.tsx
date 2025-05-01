@@ -1,0 +1,186 @@
+import { useState, useEffect } from "react";
+import { Bell, BellRing } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuFooter,
+} from "@/components/ui/dropdown-menu";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Notification } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import { Loader2 } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
+
+export function NotificationBell() {
+  const [open, setOpen] = useState(false);
+  const queryClient = useQueryClient();
+  
+  // Get notifications
+  const { data: notifications = [], isLoading } = useQuery<Notification[]>({
+    queryKey: ['/api/notifications'],
+    queryFn: async () => {
+      const res = await fetch('/api/notifications');
+      if (!res.ok) throw new Error('Failed to fetch notifications');
+      return res.json();
+    },
+  });
+  
+  // Unread count
+  const unreadCount = notifications.filter(notification => !notification.read).length;
+  
+  // Mark a notification as read
+  const markAsReadMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest('PATCH', `/api/notifications/${id}/read`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+    },
+  });
+  
+  // Mark all notifications as read
+  const markAllAsReadMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest('POST', '/api/notifications/read-all');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+    },
+  });
+  
+  // Handle notification click
+  const handleNotificationClick = (notification: Notification) => {
+    if (!notification.read) {
+      markAsReadMutation.mutate(notification.id);
+    }
+    // Handle navigation based on notification type if needed
+  };
+  
+  // Format notification time
+  const formatTime = (date: Date | null) => {
+    if (!date) return '';
+    return format(new Date(date), 'MMM d, h:mm a');
+  };
+  
+  // Setup WebSocket for real-time notifications
+  useEffect(() => {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws/notifications?userId=${localStorage.getItem('userId')}`;
+    
+    const socket = new WebSocket(wsUrl);
+    
+    socket.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'notification' || data.type === 'unread_notifications') {
+          queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+        }
+      } catch (error) {
+        console.error('Error parsing WebSocket message:', error);
+      }
+    };
+    
+    return () => {
+      socket.close();
+    };
+  }, [queryClient]);
+  
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
+        <Button 
+          variant="ghost" 
+          className="relative rounded-full h-9 w-9 p-0"
+          aria-label="Notifications"
+        >
+          {unreadCount > 0 ? (
+            <>
+              <BellRing className="h-5 w-5" />
+              <Badge 
+                variant="destructive" 
+                className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
+              >
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </Badge>
+            </>
+          ) : (
+            <Bell className="h-5 w-5" />
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      
+      <DropdownMenuContent align="end" className="w-80">
+        <div className="flex items-center justify-between p-4">
+          <h3 className="font-semibold">Notifications</h3>
+          {unreadCount > 0 && (
+            <Button 
+              variant="ghost" 
+              size="sm"
+              className="text-xs"
+              onClick={() => markAllAsReadMutation.mutate()}
+              disabled={markAllAsReadMutation.isPending}
+            >
+              {markAllAsReadMutation.isPending ? (
+                <Loader2 className="h-3 w-3 animate-spin mr-1" />
+              ) : null}
+              Mark all as read
+            </Button>
+          )}
+        </div>
+        
+        <DropdownMenuSeparator />
+        
+        <div className="max-h-80 overflow-y-auto">
+          {isLoading ? (
+            <div className="flex justify-center py-4">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : notifications.length === 0 ? (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              No notifications yet
+            </div>
+          ) : (
+            <div className="space-y-0.5 p-1">
+              {notifications.map((notification) => (
+                <DropdownMenuItem
+                  key={notification.id}
+                  className={cn(
+                    "flex flex-col items-start p-3 cursor-pointer",
+                    !notification.read && "bg-muted/50"
+                  )}
+                  onClick={() => handleNotificationClick(notification)}
+                >
+                  <div className="w-full">
+                    <div className="flex items-start justify-between mb-1 gap-2">
+                      <p className={cn("text-sm", !notification.read && "font-medium")}>
+                        {notification.message}
+                      </p>
+                      {!notification.read && <div className="h-2 w-2 rounded-full bg-primary flex-shrink-0 mt-1" />}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {formatTime(notification.createdAt)}
+                    </div>
+                  </div>
+                </DropdownMenuItem>
+              ))}
+            </div>
+          )}
+        </div>
+        
+        <DropdownMenuFooter>
+          <div className="flex items-center justify-center py-2">
+            <Button variant="link" size="sm" className="text-xs">
+              View all notifications
+            </Button>
+          </div>
+        </DropdownMenuFooter>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

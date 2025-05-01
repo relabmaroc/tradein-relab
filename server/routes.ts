@@ -12,7 +12,9 @@ import { authenticate, authorize, loginUser, registerUser, currentUser } from ".
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
 import { generateTradeInDocument } from "./pdf-generator";
 import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription } from "./openai";
-import { insertTradeInSchema, insertSupportTicketSchema } from "@shared/schema";
+import { insertTradeInSchema, insertSupportTicketSchema, insertNotificationSchema } from "@shared/schema";
+import { notificationService } from "./notification-service";
+import { WebSocketServer } from "ws";
 import { ZodError } from "zod";
 
 // Setup storage for file uploads
@@ -357,6 +359,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Real-time diagnostic API endpoint
+  app.post('/api/trade-ins/:id/process-real-time', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+      
+      // Only owner can process their trade-in
+      const userId = req.session.user.id;
+      if (tradeIn.userId !== userId) {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      // Process the trade-in with real-time diagnostic
+      const processedTradeIn = await storage.processRealTimeDiagnostic(tradeInId);
+      
+      if (!processedTradeIn) {
+        return res.status(500).json({ message: 'Error processing trade-in' });
+      }
+      
+      // Create notification for the user
+      await notificationService.createNotification({
+        userId,
+        tradeInId,
+        message: 'Your trade-in has been automatically approved. Check your dashboard for details.'
+      });
+      
+      res.status(200).json(processedTradeIn);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Notification Routes
+  app.get('/api/notifications', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const notifications = await storage.getNotificationsByUserId(userId);
+      res.status(200).json(notifications);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.get('/api/notifications/unread', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const notifications = await storage.getUnreadNotificationsByUserId(userId);
+      res.status(200).json(notifications);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.patch('/api/notifications/:id/read', authenticate, async (req: Request, res: Response) => {
+    try {
+      const notificationId = parseInt(req.params.id);
+      const updatedNotification = await storage.markNotificationAsRead(notificationId);
+      
+      if (!updatedNotification) {
+        return res.status(404).json({ message: 'Notification not found' });
+      }
+      
+      res.status(200).json(updatedNotification);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.post('/api/notifications/read-all', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const count = await storage.markAllNotificationsAsRead(userId);
+      res.status(200).json({ message: `Marked ${count} notifications as read` });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Create HTTP server and setup WebSockets
   const httpServer = createServer(app);
+  
+  // Initialize the notification service
+  notificationService.initialize(httpServer);
+  
   return httpServer;
 }

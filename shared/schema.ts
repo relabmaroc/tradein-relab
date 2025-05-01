@@ -72,6 +72,9 @@ export const insertTradeInSchema = createInsertSchema(tradeIns).pick({
   featureChecklist: true,
   evaluationValue: true,
   status: true,
+  processingMode: true,
+  adminComment: true,
+  documentUrl: true,
 });
 
 export const insertNotificationSchema = createInsertSchema(notifications).pick({

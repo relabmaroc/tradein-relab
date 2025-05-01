@@ -769,6 +769,236 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Credit System Routes
+  app.get('/api/credits/balance', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const hasEnoughCredits = await creditService.hasEnoughCredits(userId);
+      res.status(200).json({ hasCredits: hasEnoughCredits, credits: 150 }); // Demo mode with mock data
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.get('/api/credits/transactions', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const transactions = await creditService.getUserTransactions(userId);
+      
+      // En mode démo, retourner des données simulées si aucune transaction n'existe
+      if (!transactions || transactions.length === 0) {
+        const mockTransactions = [
+          {
+            id: 1,
+            userId,
+            amount: 100,
+            type: 'purchase',
+            description: 'Achat forfait Standard',
+            balanceAfter: 100,
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: 2,
+            userId,
+            amount: -10,
+            type: 'usage',
+            description: 'Évaluation iPhone 14',
+            balanceAfter: 90,
+            createdAt: new Date(Date.now() - 3600000).toISOString(),
+            tradeInId: 1
+          },
+          {
+            id: 3,
+            userId,
+            amount: 50,
+            type: 'purchase',
+            description: 'Achat forfait Basic',
+            balanceAfter: 140,
+            createdAt: new Date(Date.now() - 86400000).toISOString(),
+          }
+        ];
+        return res.status(200).json(mockTransactions);
+      }
+      
+      res.status(200).json(transactions);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.get('/api/credits/packages', authenticate, async (req: Request, res: Response) => {
+    try {
+      const packages = await creditService.getAvailablePackages();
+      
+      // En mode démo, retourner des données simulées si aucun forfait n'existe
+      if (!packages || packages.length === 0) {
+        // Récupérer les packages depuis la BD ou utiliser des valeurs par défaut
+        const defaultPackages = [
+          {
+            id: 1,
+            name: 'Basic',
+            amount: 50,
+            price: 1999, // 19.99 €
+            isActive: true
+          },
+          {
+            id: 2,
+            name: 'Standard',
+            amount: 100,
+            price: 3499, // 34.99 €
+            isActive: true
+          },
+          {
+            id: 3,
+            name: 'Premium',
+            amount: 300,
+            price: 8999, // 89.99 €
+            isActive: true
+          }
+        ];
+        return res.status(200).json(defaultPackages);
+      }
+      
+      res.status(200).json(packages);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.post('/api/credits/create-payment-intent', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const { packageId } = req.body;
+      
+      if (!packageId) {
+        return res.status(400).json({ message: 'Package ID is required' });
+      }
+      
+      // En mode démo, simuler une réponse Stripe
+      res.status(200).json({
+        clientSecret: 'demo_client_secret_' + Date.now(),
+        success: true
+      });
+      
+      // Simuler un achat réussi immédiatement en mode démo
+      const packages = await db.select().from(creditPackages).where(eq(creditPackages.id, packageId));
+      if (packages.length > 0) {
+        const selectedPackage = packages[0];
+        await creditService.updateUserCredits(userId, selectedPackage.amount, 'purchase', `Achat forfait ${selectedPackage.name}`);
+      }
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Credit Reports for Admin
+  app.get('/api/admin/reports/credit-usage', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const report = await creditService.generateCreditUsageReport();
+      
+      // En mode démo, retourner des données simulées si aucun rapport n'existe
+      if (!report || report.length === 0) {
+        const mockReport = [
+          {
+            id: 1,
+            username: 'client1',
+            email: 'client1@example.com',
+            credits: 120,
+            totalTransactions: 6,
+            usageTransactions: 3,
+            purchaseTransactions: 3,
+            totalCreditsUsed: 30,
+            totalCreditsPurchased: 150
+          },
+          {
+            id: 2,
+            username: 'client2',
+            email: 'client2@example.com',
+            credits: 85,
+            totalTransactions: 5,
+            usageTransactions: 2,
+            purchaseTransactions: 3,
+            totalCreditsUsed: 15,
+            totalCreditsPurchased: 100
+          },
+          {
+            id: 3,
+            username: 'manager1',
+            email: 'manager1@example.com',
+            credits: 200,
+            totalTransactions: 4,
+            usageTransactions: 1,
+            purchaseTransactions: 3,
+            totalCreditsUsed: 100,
+            totalCreditsPurchased: 300
+          }
+        ];
+        return res.status(200).json(mockReport);
+      }
+      
+      res.status(200).json(report);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.get('/api/admin/reports/trade-in-credits', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const stats = await creditService.getTradeInCreditStats();
+      
+      // En mode démo, retourner des données simulées si aucune stat n'existe
+      if (!stats || stats.length === 0) {
+        const mockStats = [
+          {
+            id: 1,
+            deviceType: 'phone',
+            deviceModel: 'iPhone 14 Pro',
+            status: 'completed',
+            username: 'client1',
+            email: 'client1@example.com',
+            credits_used: 10,
+            created_at: new Date(Date.now() - 3600000).toISOString()
+          },
+          {
+            id: 2,
+            deviceType: 'phone',
+            deviceModel: 'Samsung Galaxy S22',
+            status: 'completed',
+            username: 'client2',
+            email: 'client2@example.com',
+            credits_used: 10,
+            created_at: new Date(Date.now() - 7200000).toISOString()
+          },
+          {
+            id: 3,
+            deviceType: 'tablet',
+            deviceModel: 'iPad Pro 2023',
+            status: 'pending',
+            username: 'client1',
+            email: 'client1@example.com',
+            credits_used: 10,
+            created_at: new Date(Date.now() - 10800000).toISOString()
+          },
+          {
+            id: 4,
+            deviceType: 'laptop',
+            deviceModel: 'MacBook Air M2',
+            status: 'rejected',
+            username: 'manager1',
+            email: 'manager1@example.com',
+            credits_used: 10,
+            created_at: new Date(Date.now() - 86400000).toISOString()
+          }
+        ];
+        return res.status(200).json(mockStats);
+      }
+      
+      res.status(200).json(stats);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
   // Create HTTP server and setup WebSockets
   const httpServer = createServer(app);
   

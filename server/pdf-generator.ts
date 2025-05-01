@@ -130,12 +130,32 @@ export async function generateTradeInDocument(tradeIn: TradeIn, userData: any): 
       
       doc.text('4. By accepting this trade-in offer, you confirm that you are the legal owner of the device and have removed all personal data.');
       
-      // Add signature line
+      // Add signature area
       doc.moveDown(4);
-      doc.fontSize(10)
-         .text('Customer Signature: _______________________________', { align: 'left' });
       
-      doc.text('Date: _________________', { align: 'left' });
+      if (tradeIn.signature) {
+        // Si la signature électronique existe, l'ajouter au document
+        doc.fontSize(10)
+          .text('Customer Signature:', { align: 'left' });
+        
+        // Convertir la signature base64 en image
+        // Supprimer le préfixe data:image/png;base64, si présent
+        const signatureData = tradeIn.signature.split(',')[1] || tradeIn.signature;
+        
+        // Dessiner l'image de la signature
+        doc.image(Buffer.from(signatureData, 'base64'), {
+          fit: [200, 100],
+          align: 'left'
+        });
+        
+        doc.text(`Date: ${new Date().toLocaleDateString()}`, { align: 'left' });
+      } else {
+        // Si pas de signature électronique, afficher une ligne pour signature manuelle
+        doc.fontSize(10)
+          .text('Customer Signature: _______________________________', { align: 'left' });
+        
+        doc.text('Date: _________________', { align: 'left' });
+      }
       
       doc.moveDown();
       

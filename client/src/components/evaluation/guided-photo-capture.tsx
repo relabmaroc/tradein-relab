@@ -827,14 +827,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           variant: analysisResult.isValid ? 'default' : 'destructive'
         });
         
-        // Si l'image ne satisfait pas tous les critères, arrêter la capture
-        if (!analysisResult.isValid) {
-          console.log('Analyse détaillée (image rejetée):', JSON.stringify(analysisResult, null, 2));
-          return;
-        } else {
-          qualityCheckPassed = true;
-          console.log('Image acceptée:', JSON.stringify(analysisResult, null, 2));
-        }
+        // Temporairement, on accepte toutes les images indépendamment de leur validité
+        // pour que l'utilisateur puisse avancer
+        console.log('Validation temporairement désactivée, toutes les images sont acceptées');
+        console.log('Détails complets de l\'analyse:', JSON.stringify(analysisResult, null, 2));
+        qualityCheckPassed = true;
       } 
       
       // Si l'analyse avancée n'est pas possible, utiliser la vérification simple

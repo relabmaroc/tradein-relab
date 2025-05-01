@@ -467,10 +467,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Attendre que la caméra soit bien initialisée avant de commencer l'analyse
       console.log("Initialisation de l'analyse...");
       setTimeout(() => {
+        // Réinitialiser le compteur de temps pour le son
+        setLastScanTime(0);
         // Lancer l'analyse d'image à intervalles réguliers
         analyzeIntervalRef.current = window.setInterval(() => {
           analyzeVideoFrame();
-        }, 500); // Analyser toutes les 500ms
+        }, 900); // Analyser moins fréquemment (900ms au lieu de 500ms) pour éviter trop d'analyses
       }, 1500); // Attendre 1.5 secondes pour l'initialisation sur macOS
       
       // Suppression du son lors de l'activation de la caméra
@@ -585,6 +587,10 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     }
   }, [currentStep]);
   
+  // Contrôle de fréquence pour les sons de scan
+  const [lastScanTime, setLastScanTime] = useState<number>(0);
+  const MIN_SCAN_INTERVAL = 1500; // Intervalle minimum en ms entre deux sons de scan
+
   // Analyser l'image du flux vidéo
   const analyzeVideoFrame = () => {
     // Essayer d'abord avec l'élément DOM direct
@@ -645,8 +651,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                                     ['connectivity', 'audio', 'battery-test', 'storage-test', 'touch-screen'].includes(currentStepData.id);
         
         // Jouer un son de scan uniquement si c'est une étape liée à un écran
-        if (isScreenRelatedStep) {
+        // et que suffisamment de temps s'est écoulé depuis le dernier scan
+        const currentTime = Date.now();
+        if (isScreenRelatedStep && (currentTime - lastScanTime) > MIN_SCAN_INTERVAL) {
           playScanSound();
+          setLastScanTime(currentTime);
+          console.log("Son de scan joué - étape liée à l'écran");
         }
         
         // Si la qualité vient de passer de mauvaise à bonne, jouer un son de succès

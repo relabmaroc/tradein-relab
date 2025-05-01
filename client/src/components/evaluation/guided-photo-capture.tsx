@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -12,10 +12,15 @@ import {
   RefreshCw,
   Smartphone,
   Mic,
-  Wifi
+  Wifi,
+  Sun,
+  Focus
 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { preprocessImage } from '@/lib/ocr';
+import { analyzeImageQuality } from '@/lib/image-analyzer';
 
 interface GuidedPhotoCaptureProps {
   onComplete: (photos: { label: string; file: File; preview: string }[]) => void;
@@ -100,7 +105,20 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   const [photos, setPhotos] = useState<{ label: string; file: File; preview: string }[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [imageQuality, setImageQuality] = useState<{
+    isGoodQuality: boolean;
+    brightness: number;
+    blurriness: number;
+    brightnessFeedback: string;
+    blurrinessFeedback: string;
+  } | null>(null);
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const analyzeIntervalRef = useRef<number | null>(null);
+  
   const { toast } = useToast();
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -171,6 +189,185 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     setIsReviewMode(false);
   };
 
+  // Activation et désactivation de la caméra
+  const startCamera = async () => {
+    try {
+      if (!videoRef.current) return;
+      
+      // Demander l'accès à la caméra
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' }, // Utiliser la caméra arrière si disponible
+        audio: false
+      });
+      
+      // Lier le flux à l'élément vidéo
+      videoRef.current.srcObject = stream;
+      setIsCameraActive(true);
+      
+      // Lancer l'analyse d'image à intervalles réguliers
+      analyzeIntervalRef.current = window.setInterval(() => {
+        analyzeVideoFrame();
+      }, 500); // Analyser toutes les 500ms
+      
+    } catch (error) {
+      console.error('Erreur lors de l\'accès à la caméra:', error);
+      toast({
+        title: 'Erreur de caméra',
+        description: 'Impossible d\'accéder à la caméra. Vérifiez les permissions.',
+        variant: 'destructive'
+      });
+    }
+  };
+  
+  const stopCamera = () => {
+    // Arrêter l'analyse
+    if (analyzeIntervalRef.current) {
+      clearInterval(analyzeIntervalRef.current);
+      analyzeIntervalRef.current = null;
+    }
+    
+    // Arrêter le flux vidéo
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+    }
+    
+    setIsCameraActive(false);
+    setImageQuality(null);
+  };
+  
+  // Nettoyer lorsque le composant est démonté
+  useEffect(() => {
+    return () => {
+      stopCamera();
+    };
+  }, []);
+  
+  // Changer d'étape
+  useEffect(() => {
+    // Réinitialiser l'analyse quand on change d'étape
+    setImageQuality(null);
+    
+    // Arrêter la caméra si elle est active
+    if (isCameraActive) {
+      stopCamera();
+    }
+  }, [currentStep]);
+  
+  // Analyser l'image du flux vidéo
+  const analyzeVideoFrame = () => {
+    if (!videoRef.current || !canvasRef.current || !videoRef.current.videoWidth) return;
+    
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    
+    // Définir les dimensions du canvas pour correspondre à la vidéo
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    // Dessiner la frame actuelle sur le canvas
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    // Obtenir les données de l'image
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    
+    // Analyser la qualité
+    const quality = analyzeImageQuality(imageData);
+    setImageQuality(quality);
+  };
+  
+  // Capturer une photo depuis le flux vidéo
+  const capturePhoto = async () => {
+    if (!videoRef.current || !canvasRef.current || !videoRef.current.videoWidth) {
+      toast({
+        title: 'Erreur de capture',
+        description: 'La caméra n\'est pas prête. Veuillez réessayer.',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    // Vérifier que la qualité est acceptable
+    if (imageQuality && !imageQuality.isGoodQuality) {
+      toast({
+        title: 'Qualité d\'image insuffisante',
+        description: 'Veuillez améliorer l\'éclairage ou stabiliser l\'appareil avant de prendre la photo.',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    setIsLoading(true);
+    
+    try {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Impossible d\'obtenir le contexte du canvas');
+      
+      // Dessiner la frame actuelle sur le canvas
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      // Convertir le canvas en blob
+      const blob = await new Promise<Blob>((resolve) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else throw new Error('Échec de conversion en blob');
+        }, 'image/jpeg', 0.9);
+      });
+      
+      // Créer un fichier à partir du blob
+      const file = new File([blob], `photo_${currentStepData.id}.jpg`, { type: 'image/jpeg' });
+      
+      // Prétraiter l'image
+      const processedFile = await preprocessImage(file);
+      
+      // Créer une URL de prévisualisation
+      const preview = URL.createObjectURL(processedFile);
+      
+      // Ajouter la photo à notre collection
+      setPhotos(prev => {
+        // Remplacer si cette étape a déjà une photo
+        const existing = prev.findIndex(p => p.label === currentStepData.label);
+        if (existing >= 0) {
+          const newPhotos = [...prev];
+          newPhotos[existing] = { label: currentStepData.label, file: processedFile, preview };
+          return newPhotos;
+        }
+        // Sinon ajouter une nouvelle
+        return [...prev, { label: currentStepData.label, file: processedFile, preview }];
+      });
+      
+      // Arrêter la caméra
+      stopCamera();
+      
+      // Passer à l'étape suivante automatiquement si ce n'est pas la dernière étape
+      if (currentStep < PHOTO_STEPS.length - 1) {
+        setTimeout(() => {
+          setCurrentStep(currentStep + 1);
+        }, 500);
+      } else {
+        // Si c'est la dernière étape, passer en mode révision
+        setIsReviewMode(true);
+      }
+      
+    } catch (error) {
+      console.error('Erreur lors de la capture de la photo:', error);
+      toast({
+        title: 'Erreur de capture',
+        description: 'Impossible de capturer la photo. Veuillez réessayer.',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
   const handleCompleteProcess = () => {
     onComplete(photos);
   };
@@ -336,19 +533,88 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 </p>
               </div>
               
+              {!isCameraActive ? (
+                <div 
+                  className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-50 transition-colors"
+                  onClick={startCamera}
+                >
+                  <Camera className="h-10 w-10 text-blue-500 mx-auto mb-2" />
+                  <p className="text-sm text-gray-600 font-medium mb-1">Démarrer le scanner photo</p>
+                  <p className="text-xs text-gray-500 mb-2">Votre caméra sera activée</p>
+                  <Button variant="outline" size="sm" className="mx-auto">
+                    Scanner maintenant
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Indicateurs de qualité */}
+                  {imageQuality && (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-medium flex items-center">
+                          <Sun className="h-4 w-4 mr-1" /> Luminosité
+                        </span>
+                        <Badge variant={imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'default' : 'destructive'}>
+                          {Math.round(imageQuality.brightness * 100)}%
+                        </Badge>
+                      </div>
+                      <Progress 
+                        value={imageQuality.brightness * 100} 
+                        className={`h-2 ${imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'bg-green-500' : 'bg-red-500'}`}
+                      />
+                      <p className="text-xs text-gray-500">{imageQuality.brightnessFeedback}</p>
+                      
+                      <div className="flex items-center justify-between mt-2">
+                        <span className="text-sm font-medium flex items-center">
+                          <Focus className="h-4 w-4 mr-1" /> Netteté
+                        </span>
+                        <Badge variant={imageQuality.blurriness < 0.6 ? 'default' : 'destructive'}>
+                          {Math.round((1 - imageQuality.blurriness) * 100)}%
+                        </Badge>
+                      </div>
+                      <Progress 
+                        value={(1 - imageQuality.blurriness) * 100} 
+                        className={`h-2 ${imageQuality.blurriness < 0.6 ? 'bg-green-500' : 'bg-red-500'}`}
+                      />
+                      <p className="text-xs text-gray-500">{imageQuality.blurrinessFeedback}</p>
+                    </div>
+                  )}
+                  
+                  <div className="flex space-x-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={stopCamera}
+                      className="flex-1"
+                    >
+                      Annuler
+                    </Button>
+                    <Button 
+                      size="sm"
+                      onClick={capturePhoto}
+                      disabled={!imageQuality || !imageQuality.isGoodQuality}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700"
+                    >
+                      Capturer
+                    </Button>
+                  </div>
+                </div>
+              )}
+              
+              <div className="mt-3 text-center text-xs text-gray-500">
+                - ou -
+              </div>
+              
               <div 
-                className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center cursor-pointer hover:bg-gray-50 transition-colors"
+                className="mt-3 border border-gray-200 rounded p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Camera className="h-10 w-10 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-600 font-medium mb-1">Cliquez pour prendre une photo</p>
-                <p className="text-xs text-gray-500">ou déposez une image ici</p>
+                <p className="text-xs text-gray-500">Uploader une photo depuis votre appareil</p>
                 <input
                   type="file"
                   ref={fileInputRef}
                   className="hidden"
                   accept="image/*"
-                  capture="environment"
                   onChange={handleFileChange}
                   disabled={isLoading}
                 />
@@ -358,11 +624,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         </div>
         
         <div>
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-2 h-full flex items-center justify-center">
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-2 h-full flex flex-col">
             {isLoading ? (
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                <p className="text-gray-500">Traitement de l'image...</p>
+              <div className="text-center py-12 flex-1 flex items-center justify-center">
+                <div>
+                  <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                  <p className="text-gray-500">Traitement de l'image...</p>
+                </div>
               </div>
             ) : currentPhoto ? (
               <div className="relative w-full h-full">
@@ -375,12 +643,57 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                   <Check className="h-3 w-3 inline mr-1" /> Photo prise
                 </div>
               </div>
-            ) : (
-              <div className="text-center px-8 py-12">
-                <div className="bg-gray-200 w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Camera className="h-12 w-12 text-gray-400" />
+            ) : isCameraActive ? (
+              <div className="relative w-full h-full flex flex-col">
+                <div className="relative flex-1 bg-black rounded overflow-hidden">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full h-full object-cover"
+                  />
+                  
+                  {/* Indicateurs de qualité en overlay */}
+                  {imageQuality && (
+                    <div className="absolute top-2 right-2 left-2 flex">
+                      <Badge variant={imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'default' : 'destructive'} className="mr-1">
+                        <Sun className="h-3 w-3 mr-1" />
+                        {Math.round(imageQuality.brightness * 100)}%
+                      </Badge>
+                      <Badge variant={imageQuality.blurriness < 0.6 ? 'default' : 'destructive'}>
+                        <Focus className="h-3 w-3 mr-1" />
+                        {Math.round((1 - imageQuality.blurriness) * 100)}%
+                      </Badge>
+                    </div>
+                  )}
+                  
+                  {/* Guide de cadrage */}
+                  <div className="absolute inset-0 border-2 border-dashed border-white opacity-50 m-6 pointer-events-none"></div>
                 </div>
-                <p className="text-gray-500">L'aperçu de la photo apparaîtra ici</p>
+                
+                {/* Canvas caché pour l'analyse */}
+                <canvas ref={canvasRef} className="hidden" />
+                
+                {imageQuality && !imageQuality.isGoodQuality && (
+                  <Alert variant="destructive" className="mt-2">
+                    <AlertTitle>Problème de qualité</AlertTitle>
+                    <AlertDescription className="text-xs">
+                      {imageQuality.brightness < 0.4 && "Éclairage insuffisant. "}
+                      {imageQuality.brightness > 0.8 && "Trop de luminosité. "}
+                      {imageQuality.blurriness > 0.6 && "L'image est floue. Tenez l'appareil stable."}
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            ) : (
+              <div className="text-center px-8 py-12 flex-1 flex items-center justify-center">
+                <div>
+                  <div className="bg-gray-200 w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Camera className="h-12 w-12 text-gray-400" />
+                  </div>
+                  <p className="text-gray-500">Démarrez le scanner photo pour commencer</p>
+                </div>
               </div>
             )}
           </div>

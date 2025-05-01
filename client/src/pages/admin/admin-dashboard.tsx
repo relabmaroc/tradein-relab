@@ -15,7 +15,16 @@ import {
   DollarSign,
   CheckCircle,
   XCircle,
+  X,
+  Filter
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import StatsCard from "@/components/dashboard/stats-card";
 import TradeInTable from "@/components/dashboard/trade-in-table";
 import TradeInDetailModal from "@/components/admin/trade-in-detail-modal";

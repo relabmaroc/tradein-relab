@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { performAdvancedImageAnalysis } from '@/lib/image-analyzer';
 import {
   Camera,
   ChevronLeft,
@@ -687,6 +688,34 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       return;
     }
     
+    // Vérifications supplémentaires pour des conditions spécifiques
+    // Vérifier si l'étape est liée à un écran de smartphone
+    const isScreenRelatedStep = currentTestStep.id.includes('screen') || 
+                               ['connectivity', 'audio', 'battery-test', 'storage-test', 'touch-screen'].includes(currentTestStep.id);
+    
+    // Vérifier la qualité de l'image
+    const quality = analyzeImageQuality(imageData);
+    const isBrightEnough = quality.brightness > 0.4;
+    const isSharpEnough = quality.blurriness < 0.5;
+    
+    // Analyse avancée pour vérifier si l'image est de qualité suffisante
+    try {
+      const advancedAnalysisResult = performAdvancedImageAnalysis(imageData);
+      if (!advancedAnalysisResult.isValid) {
+        console.log("Analyse avancée : image de qualité insuffisante", advancedAnalysisResult.feedback);
+        return;
+      }
+    } catch (error) {
+      console.error("Erreur lors de l'analyse avancée:", error);
+      // On continue avec la vérification simple en cas d'erreur
+    }
+    
+    // Si c'est une étape liée à l'écran, on a des conditions plus strictes
+    if (isScreenRelatedStep && (!isBrightEnough || !isSharpEnough)) {
+      console.log("Conditions de qualité d'image non remplies pour la détection d'écran");
+      return;
+    }
+    
     try {
       setDetectionStatus('detecting');
       
@@ -714,10 +743,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       if (isDetected && confidence >= currentTestStep.detectionCriteria.minConfidence) {
         setDetectionStatus('detected');
         
-        // Jouer un son de succès
-        if (soundEnabled) {
-          playSuccessSound();
-        }
+        // Sons désactivés, mais on garde l'effet visuel
+        setShowScanFlash(true);
+        setTimeout(() => setShowScanFlash(false), 200);
         
         // Capturer automatiquement la photo après détection
         if (autoDetectEnabled) {
@@ -727,10 +755,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       } else {
         setDetectionStatus('failed');
         
-        // Jouer un son d'erreur
-        if (soundEnabled) {
-          playErrorSound();
-        }
+        // Sons désactivés à la demande de l'utilisateur
       }
       
     } catch (error) {
@@ -741,58 +766,81 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Capturer une photo depuis le flux vidéo
   const capturePhoto = async () => {
-    // Essayer d'abord de récupérer l'élément vidéo par ID (approche plus fiable)
-    const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
-    
-    // Vérifier si l'un des éléments nécessaires est disponible
-    if ((!videoElement && !videoRef.current) || !canvasRef.current) {
-      console.error("Éléments vidéo ou canvas non disponibles pour la capture");
-      toast({
-        title: 'Erreur de capture',
-        description: 'La caméra n\'est pas prête. Veuillez réessayer.',
-        variant: 'destructive'
-      });
-      return;
-    }
-    
-    // Utiliser l'élément vidéo DOM ou la référence React comme fallback
-    const videoSource = videoElement || videoRef.current;
-    
-    // Vérifier que la vidéo est initialisée
-    if (!videoSource.videoWidth || !videoSource.videoHeight) {
-      console.error("Flux vidéo non initialisé (dimensions non disponibles)");
-      toast({
-        title: 'Erreur de capture',
-        description: 'Le flux vidéo n\'est pas prêt. Veuillez réessayer.',
-        variant: 'destructive'
-      });
-      return;
-    }
-    
-    // Vérifier que la qualité est acceptable
-    if (imageQuality && !imageQuality.isGoodQuality) {
-      toast({
-        title: 'Qualité d\'image insuffisante',
-        description: 'Veuillez améliorer l\'éclairage ou stabiliser l\'appareil avant de prendre la photo.',
-        variant: 'destructive'
-      });
-      return;
-    }
-    
-    // Jouer le son d'obturateur si activé
-    if (soundEnabled) {
-      initAudioContext();
-      playShutterSound();
-    }
-    
-    setIsLoading(true);
-    
     try {
-      // Obtenir l'élément vidéo (par DOM ou par ref)
-      const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
-      const video = videoElement || videoRef.current;
+      // Vérifier si les éléments nécessaires sont disponibles
+      if (!videoRef.current || !canvasRef.current) {
+        toast({
+          title: 'Erreur de capture',
+          description: 'La caméra n\'est pas prête. Veuillez réessayer.',
+          variant: 'destructive'
+        });
+        return;
+      }
+      
+      // Utiliser la référence React pour la vidéo
+      const video = videoRef.current;
+      
+      // Vérifier que la vidéo est initialisée
+      if (!video.videoWidth || !video.videoHeight) {
+        toast({
+          title: 'Erreur de capture',
+          description: 'Le flux vidéo n\'est pas prêt. Veuillez réessayer.',
+          variant: 'destructive'
+        });
+        return;
+      }
+      
+      // Analyse de la qualité d'image
+      let qualityCheckPassed = false;
+      
+      // Créer un canvas temporaire pour analyser la qualité
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = video.videoWidth;
+      tempCanvas.height = video.videoHeight;
+      const tempCtx = tempCanvas.getContext('2d');
+      
+      if (tempCtx) {
+        tempCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+        const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+        
+        // Analyser l'image avec nos critères avancés
+        const analysisResult = performAdvancedImageAnalysis(imageData);
+        
+        // Si l'image ne satisfait pas tous les critères, afficher un message d'erreur
+        if (!analysisResult.isValid) {
+          toast({
+            title: 'Qualité d\'image insuffisante',
+            description: analysisResult.feedback,
+            variant: 'destructive'
+          });
+          console.log('Analyse détaillée:', JSON.stringify(analysisResult, null, 2));
+          return;
+        } else {
+          qualityCheckPassed = true;
+          console.log('Image valide:', JSON.stringify(analysisResult, null, 2));
+        }
+      } 
+      
+      // Si l'analyse avancée n'est pas possible, utiliser la vérification simple
+      if (!qualityCheckPassed && imageQuality && !imageQuality.isGoodQuality) {
+        toast({
+          title: 'Qualité d\'image insuffisante',
+          description: 'Veuillez améliorer l\'éclairage ou stabiliser l\'appareil avant de prendre la photo.',
+          variant: 'destructive'
+        });
+        return;
+      }
+      
+      // Sons désactivés, mais on ajoute un effet visuel pour l'obturateur
+      setShowScanFlash(true);
+      setTimeout(() => setShowScanFlash(false), 200);
+      
+      setIsLoading(true);
+      
+      // Obtenir le canvas pour la capture finale
       const canvas = canvasRef.current;
       
+      // Nouveau test pour s'assurer que tout est disponible
       if (!video || !canvas) {
         throw new Error('Vidéo ou canvas non disponible pour la capture');
       }
@@ -808,10 +856,10 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       
       // Convertir le canvas en blob
-      const blob = await new Promise<Blob>((resolve) => {
+      const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((blob) => {
           if (blob) resolve(blob);
-          else throw new Error('Échec de conversion en blob');
+          else reject(new Error('Échec de conversion en blob'));
         }, 'image/jpeg', 0.9);
       });
       

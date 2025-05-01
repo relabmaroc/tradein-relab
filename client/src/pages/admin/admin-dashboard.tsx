@@ -16,7 +16,11 @@ import {
   CheckCircle,
   XCircle,
   X,
-  Filter
+  Filter,
+  Edit,
+  Trash,
+  UserCheck,
+  UserPlus
 } from "lucide-react";
 import {
   Select,
@@ -28,6 +32,7 @@ import {
 import StatsCard from "@/components/dashboard/stats-card";
 import TradeInTable from "@/components/dashboard/trade-in-table";
 import TradeInDetailModal from "@/components/admin/trade-in-detail-modal";
+import { UserEditModal } from "@/components/admin/user-edit-modal";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
 
@@ -38,6 +43,10 @@ export default function AdminDashboard() {
   // For trade-in validation modal
   const [selectedTradeInId, setSelectedTradeInId] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  // For user edit modal
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [, params] = useLocation();
   
   // For status filtering
@@ -148,6 +157,7 @@ export default function AdminDashboard() {
       username: 'admin',
       email: 'admin@example.com',
       role: 'admin',
+      needsValidation: false,
       createdAt: new Date('2025-01-01T00:00:00Z')
     },
     {
@@ -155,6 +165,7 @@ export default function AdminDashboard() {
       username: 'reviewer',
       email: 'reviewer@example.com',
       role: 'mid_admin',
+      needsValidation: false,
       createdAt: new Date('2025-01-10T00:00:00Z')
     },
     {
@@ -162,6 +173,7 @@ export default function AdminDashboard() {
       username: 'john.doe',
       email: 'john.doe@example.com',
       role: 'user',
+      needsValidation: true,
       createdAt: new Date('2025-02-05T00:00:00Z')
     },
     {
@@ -169,6 +181,7 @@ export default function AdminDashboard() {
       username: 'jane.smith',
       email: 'jane.smith@example.com',
       role: 'user',
+      needsValidation: false,
       createdAt: new Date('2025-03-12T00:00:00Z')
     }
   ];
@@ -251,6 +264,13 @@ export default function AdminDashboard() {
           tradeInId={selectedTradeInId}
           isOpen={isModalOpen}
           onClose={handleCloseModal}
+        />
+        
+        {/* User Edit Modal */}
+        <UserEditModal
+          userId={selectedUserId}
+          isOpen={isUserModalOpen}
+          onClose={() => setIsUserModalOpen(false)}
         />
         
         <Tabs 

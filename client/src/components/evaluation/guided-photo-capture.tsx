@@ -1353,7 +1353,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     <Button 
                       size="sm"
                       onClick={capturePhoto}
-                      disabled={!imageQuality || !imageQuality.isGoodQuality}
+                      disabled={false} 
                       className="flex-1 bg-blue-600 hover:bg-blue-700"
                     >
                       Capturer

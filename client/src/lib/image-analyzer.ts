@@ -136,9 +136,9 @@ export function analyzeImageQuality(imageData: ImageData): {
   
   let blurrinessFeedback = '';
   if (blurriness > 0.8) {
-    blurrinessFeedback = 'Image très floue. Tenez l\'appareil stable.';
+    blurrinessFeedback = 'Touchez l\'écran pour faire la mise au point.';
   } else if (blurriness > 0.6) {
-    blurrinessFeedback = 'Image légèrement floue. Stabilisez votre prise.';
+    blurrinessFeedback = 'Touchez l\'écran pour faire la mise au point.';
   } else {
     blurrinessFeedback = 'Netteté satisfaisante.';
   }

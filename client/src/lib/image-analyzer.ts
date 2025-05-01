@@ -229,10 +229,11 @@ export function calculateLaplacianVariance(imageData: ImageData): number {
     }
   }
   
-  // Correction majeure de l'algorithme pour correspondre à la perception humaine
-  // Nous utilisons une valeur minimale de 70 pour les images capturées via l'appareil photo
-  // et nous appliquons un facteur multiplicatif important
-  return Math.max(70, Math.sqrt(variance / count) * 100);
+  // Calcul de la valeur de netteté brute (non modifiée)
+  const rawSharpnessValue = Math.sqrt(variance / count);
+  
+  // Nous retournons la valeur brute sans modification pour avoir une mesure fiable
+  return rawSharpnessValue;
 }
 
 /**
@@ -399,7 +400,7 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   // Générer le feedback
   let feedback = "";
   if (!hasValidResolution) feedback += "Résolution insuffisante. ";
-  if (!hasValidSharpness) feedback += `Image pas assez nette (${Math.round(sharpnessValue)}%). `;
+  if (!hasValidSharpness) feedback += `Image pas assez nette (valeur: ${sharpnessValue.toFixed(2)}). `;
   if (!hasValidBrightness) {
     if (brightnessValue < 100) feedback += "Image trop sombre. ";
     else feedback += "Image trop lumineuse. ";

@@ -137,6 +137,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
+      // Jouer le son d'obturateur si activé
+      if (soundEnabled) {
+        initAudioContext();
+        playShutterSound();
+      }
+      
       setIsLoading(true);
       try {
         const selectedFile = e.target.files[0];
@@ -581,6 +587,22 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               {currentStepData.label} ({currentStep + 1}/{PHOTO_STEPS.length})
             </h4>
             <p className="text-sm text-gray-500">{currentStepData.description}</p>
+          </div>
+          {/* Contrôle du son */}
+          <div 
+            className="cursor-pointer p-2 rounded-full hover:bg-gray-200 transition-colors"
+            onClick={() => setSoundEnabled(!soundEnabled)}
+            title={soundEnabled ? "Désactiver les sons" : "Activer les sons"}
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-5 w-5 text-blue-600" />
+            ) : (
+              <svg className="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M23 9L17 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M17 9L23 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            )}
           </div>
         </div>
         <Progress value={progress} className="h-2 mb-2" />

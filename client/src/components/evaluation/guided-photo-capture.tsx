@@ -635,12 +635,19 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       const quality = analyzeImageQuality(imageData);
       
       // Jouer des sons de scan en fonction de la qualité d'image détectée
+      // et seulement si on détecte un écran de smartphone
       if (quality && soundEnabled) {
         // Initialiser le contexte audio si ce n'est pas déjà fait
         initAudioContext();
         
-        // Ne jouons plus le son de scan par défaut à chaque analyse
-        // Évitons les sons constants pendant le scan
+        // Vérifier si l'étape actuelle concerne un écran de smartphone
+        const isScreenRelatedStep = currentStepData.id.includes('screen') || 
+                                    ['connectivity', 'audio', 'battery-test', 'storage-test', 'touch-screen'].includes(currentStepData.id);
+        
+        // Jouer un son de scan uniquement si c'est une étape liée à un écran
+        if (isScreenRelatedStep) {
+          playScanSound();
+        }
         
         // Si la qualité vient de passer de mauvaise à bonne, jouer un son de succès
         if (quality.isGoodQuality && imageQuality && !imageQuality.isGoodQuality) {

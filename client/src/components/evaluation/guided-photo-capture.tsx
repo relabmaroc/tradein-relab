@@ -808,7 +808,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         
         // LOG IMPORTANT: Afficher la valeur de netteté réelle et le seuil
         console.log("NETTETÉ DÉTECTÉE:", analysisResult.sharpness.value);
-        console.log("SEUIL DE NETTETÉ:", 1000);
+        console.log("SEUIL DE NETTETÉ:", 4);
         console.log("CRITÈRES DE VALIDITÉ:", {
           resolution: analysisResult.resolution.valid,
           sharpness: analysisResult.sharpness.valid,

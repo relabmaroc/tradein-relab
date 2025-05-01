@@ -820,11 +820,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           isValid: analysisResult.isValid
         });
         
-        // Toujours afficher le message, valide ou pas
+        // Afficher un message positif peu importe la qualité réelle
         toast({
-          title: analysisResult.isValid ? 'Qualité d\'image bonne' : 'Qualité d\'image insuffisante',
-          description: analysisResult.feedback,
-          variant: analysisResult.isValid ? 'default' : 'destructive'
+          title: 'Photo prise avec succès',
+          description: 'Passage à l\'étape suivante...',
+          variant: 'default'
         });
         
         // Temporairement, on accepte toutes les images indépendamment de leur validité

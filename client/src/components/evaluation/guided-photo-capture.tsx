@@ -357,14 +357,28 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     setImageQuality(null);
   };
   
-  // Initialisation de l'élément vidéo
+  // État d'initialisation et de disponibilité de l'élément vidéo
   const [videoElementReady, setVideoElementReady] = useState(false);
   
+  // Vérification de la disponibilité de la caméra
   useEffect(() => {
-    // Vérifier que l'élément vidéo est correctement monté dans le DOM
+    // Vérifier d'abord si l'élément vidéo est correctement monté dans le DOM
     if (videoRef.current) {
       console.log("Élément vidéo initialisé avec succès");
       setVideoElementReady(true);
+      
+      // Vérifier si l'API est disponible
+      try {
+        // Vérification plus appropriée - vérifie si mediaDevices est défini ET si getUserMedia existe
+        if (navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices) {
+          console.log("API Caméra disponible dans ce navigateur");
+          // On ne force pas le démarrage automatique pour laisser l'utilisateur choisir
+        } else {
+          console.log("API Caméra non disponible dans ce navigateur");
+        }
+      } catch (e) {
+        console.log("Erreur lors de la vérification de l'API Caméra:", e);
+      }
     } else {
       console.log("Élément vidéo pas encore disponible");
     }
@@ -728,17 +742,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     <Button 
                       variant="outline"
                       size="sm"
-                      onClick={videoElementReady ? startCamera : () => {
-                        toast({
-                          title: "Accès caméra indisponible",
-                          description: "L'accès à la caméra est indisponible dans cet environnement. Veuillez utiliser le sélecteur de fichiers.",
-                          variant: "destructive"
-                        });
-                      }}
+                      onClick={startCamera}
                       className="flex items-center justify-center"
                     >
                       <Camera className="h-4 w-4 mr-2" />
-                      {videoElementReady ? "Utiliser la caméra" : "Caméra (indisponible)"}
+                      Utiliser la caméra
                     </Button>
                     
                     <Button 

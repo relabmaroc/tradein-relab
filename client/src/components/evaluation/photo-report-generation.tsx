@@ -1,184 +1,246 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { ArrowLeft, Download, FileText, Check } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { FileText, Download, Printer, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Link } from 'wouter';
+import { downloadTradeInDocument } from '@/lib/pdf';
 
-interface PhotoReportGenerationProps {
+interface PhotoReportProps {
   photos: { label: string; file: File; preview: string }[];
   deviceInfo?: {
-    deviceType: string;
-    deviceModel: string;
+    manufacturer?: string;
+    model?: string;
     serialNumber?: string;
+    condition?: string;
   };
-  onBack: () => void;
-  onComplete: () => void;
+  mode: 'photo' | 'sequential';
+  testResults?: Record<string, {
+    passed: boolean;
+    confidence: number;
+    elementName: string;
+  }>;
+  tradeInId?: number;
 }
 
-export default function PhotoReportGeneration({
-  photos,
-  deviceInfo,
-  onBack,
-  onComplete
-}: PhotoReportGenerationProps) {
-  const [isGenerating, setIsGenerating] = useState(false);
-  const { toast } = useToast();
+const formatDate = (date: Date) => {
+  return new Intl.DateTimeFormat('fr-FR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(date);
+};
 
-  const handleGenerateReport = async () => {
-    setIsGenerating(true);
+export default function PhotoReport({ 
+  photos, 
+  deviceInfo = {}, 
+  mode, 
+  testResults = {},
+  tradeInId
+}: PhotoReportProps) {
+  const { toast } = useToast();
+  const timestamp = formatDate(new Date());
+
+  const handlePrintReport = () => {
+    window.print();
+  };
+
+  const handleDownloadPdf = async () => {
     try {
-      // Here you would normally send the photos to the server to generate a PDF
-      // For now, we'll simulate a delay and success
-      
-      // Create a FormData object to send to the server
-      const formData = new FormData();
-      
-      // Add device info
-      formData.append('deviceType', deviceInfo?.deviceType || 'Smartphone');
-      formData.append('deviceModel', deviceInfo?.deviceModel || 'Appareil inconnu');
-      formData.append('serialNumber', deviceInfo?.serialNumber || 'Non spécifié');
-      
-      // Add all photos with their labels
-      photos.forEach((photo, index) => {
-        formData.append(`photo_${index}`, photo.file);
-        formData.append(`photoLabel_${index}`, photo.label);
-      });
-      
-      // Simulate server request delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // In a real implementation, you would:
-      // 1. Send formData to server
-      // 2. Wait for server to generate PDF
-      // 3. Receive PDF blob or URL from server
-      // 4. Trigger download
-      
-      toast({
-        title: "Rapport généré avec succès",
-        description: "Votre rapport de diagnostic a été généré et téléchargé.",
-      });
-      
-      // For now, we'll just complete the flow
-      onComplete();
+      if (tradeInId) {
+        await downloadTradeInDocument(tradeInId);
+        toast({
+          title: "Rapport téléchargé",
+          description: "Le document PDF a été généré avec succès.",
+          variant: "default"
+        });
+      } else {
+        // Simuler le téléchargement si pas d'ID
+        toast({
+          title: "Génération simulée",
+          description: "En mode démo, le PDF n'est pas généré.",
+          variant: "default"
+        });
+      }
     } catch (error) {
-      console.error("Error generating report:", error);
       toast({
         title: "Erreur de génération",
-        description: "Une erreur est survenue lors de la génération du rapport. Veuillez réessayer.",
-        variant: "destructive",
+        description: "Impossible de générer le document PDF.",
+        variant: "destructive"
       });
-    } finally {
-      setIsGenerating(false);
+    }
+  };
+
+  const handleShareReport = () => {
+    // Implémentation future avec l'API Web Share si disponible
+    if (navigator.share) {
+      // Partage natif sur les appareils mobiles qui le supportent
+      navigator.share({
+        title: 'Rapport d\'évaluation',
+        text: `Rapport d'évaluation de l'appareil ${deviceInfo.model || 'inconnu'}`
+      })
+      .then(() => {
+        toast({
+          title: "Rapport partagé",
+          description: "Le rapport a été partagé avec succès.",
+        });
+      })
+      .catch(error => {
+        console.error('Erreur lors du partage:', error);
+      });
+    } else {
+      // Fallback pour les navigateurs qui ne supportent pas l'API Web Share
+      toast({
+        title: "Partage non supporté",
+        description: "Votre navigateur ne supporte pas le partage direct.",
+        variant: "default"
+      });
     }
   };
 
   return (
-    <div className="space-y-6">
-      <h3 className="text-2xl font-bold text-gray-900">Génération du Rapport Photo</h3>
-      <div className="mt-2 max-w-xl text-sm text-gray-500">
-        <p>Votre série de photos a été complétée. Vous pouvez maintenant générer un rapport PDF complet.</p>
+    <div className="space-y-6 report-container print:p-0">
+      {/* En-tête du rapport */}
+      <div className="mb-6 print:mb-4">
+        <h2 className="text-2xl font-bold tracking-tight text-gray-900 print:text-xl">
+          Rapport d'évaluation
+        </h2>
+        <p className="text-sm text-gray-500 print:text-xs">
+          {mode === 'photo' ? 'Rapport photographique' : 'Rapport de test séquentiel'} • {timestamp}
+        </p>
       </div>
-      
-      <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-        <div className="text-center mb-6">
-          <div className="bg-blue-100 inline-flex items-center justify-center rounded-full p-3 mb-3">
-            <FileText className="h-8 w-8 text-blue-600" />
-          </div>
-          <h4 className="text-xl font-bold text-gray-900">Rapport de Diagnostic Photo</h4>
-          <p className="text-gray-500 mt-1">
-            {deviceInfo?.deviceModel || 'Appareil'} • {photos.length} photos
-          </p>
-        </div>
+
+      {/* Informations sur l'appareil */}
+      {deviceInfo && Object.keys(deviceInfo).length > 0 && (
+        <Card className="mb-6 print:border print:border-gray-200 print:shadow-none">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg">Informations sur l'appareil</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              {deviceInfo.manufacturer && (
+                <div>
+                  <dt className="font-medium text-gray-500">Fabricant</dt>
+                  <dd>{deviceInfo.manufacturer}</dd>
+                </div>
+              )}
+              {deviceInfo.model && (
+                <div>
+                  <dt className="font-medium text-gray-500">Modèle</dt>
+                  <dd>{deviceInfo.model}</dd>
+                </div>
+              )}
+              {deviceInfo.serialNumber && (
+                <div>
+                  <dt className="font-medium text-gray-500">Numéro de série</dt>
+                  <dd className="font-mono text-xs">{deviceInfo.serialNumber}</dd>
+                </div>
+              )}
+              {deviceInfo.condition && (
+                <div>
+                  <dt className="font-medium text-gray-500">État général</dt>
+                  <dd>
+                    <Badge variant="outline" className={
+                      deviceInfo.condition === 'Excellent' ? 'bg-green-50 text-green-700 border-green-200' :
+                      deviceInfo.condition === 'Bon' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                      deviceInfo.condition === 'Moyen' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                      'bg-red-50 text-red-700 border-red-200'
+                    }>
+                      {deviceInfo.condition}
+                    </Badge>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Grille de photos */}
+      <div className="mb-6">
+        <h3 className="text-lg font-medium mb-3 print:text-base">
+          {mode === 'photo' ? 'Photos de l\'appareil' : 'Résultats des tests séquentiels'}
+        </h3>
         
-        <div className="bg-white rounded-lg p-5 border border-gray-200 mb-6">
-          <h5 className="font-medium text-gray-900 mb-3">Le rapport PDF contiendra :</h5>
-          <ul className="space-y-2">
-            <li className="flex items-start">
-              <Check className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
-              <span>
-                <span className="font-medium">Informations de l'appareil :</span>
-                <br />
-                <span className="text-sm text-gray-600">
-                  Type : {deviceInfo?.deviceType || 'Non spécifié'}<br />
-                  Modèle : {deviceInfo?.deviceModel || 'Non spécifié'}<br />
-                  {deviceInfo?.serialNumber && `N° de série : ${deviceInfo.serialNumber}`}
-                </span>
-              </span>
-            </li>
-            <li className="flex items-start">
-              <Check className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
-              <span>
-                <span className="font-medium">Toutes les photos prises :</span>
-                <br />
-                <span className="text-sm text-gray-600">
-                  {photos.map(p => p.label).join(', ')}
-                </span>
-              </span>
-            </li>
-            <li className="flex items-start">
-              <Check className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
-              <span>
-                <span className="font-medium">Date et heure de l'évaluation</span>
-              </span>
-            </li>
-          </ul>
-        </div>
-        
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-          {photos.slice(0, 4).map((photo, index) => (
-            <div key={index} className="aspect-square bg-white rounded border border-gray-200 overflow-hidden">
-              <img
-                src={photo.preview}
-                alt={photo.label}
-                className="w-full h-full object-cover"
-              />
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 print:grid-cols-2 print:gap-2">
+          {photos.map((photo, index) => (
+            <Card key={index} className="overflow-hidden print:border print:border-gray-200 print:shadow-none">
+              <CardContent className="p-0">
+                <div className="p-2 border-b border-gray-100 bg-gray-50 flex justify-between items-center print:p-1">
+                  <span className="font-medium text-sm print:text-xs">{photo.label}</span>
+                  {mode === 'sequential' && testResults[photo.label] && (
+                    <Badge variant="outline" className={
+                      testResults[photo.label].passed 
+                        ? 'bg-green-50 text-green-700 border-green-200' 
+                        : 'bg-red-50 text-red-700 border-red-200'
+                    }>
+                      {testResults[photo.label].passed ? 'Réussi' : 'Échec'}
+                    </Badge>
+                  )}
+                </div>
+                
+                <div className="h-36 sm:h-40 overflow-hidden print:h-28">
+                  <img 
+                    src={photo.preview} 
+                    alt={photo.label}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                
+                {mode === 'sequential' && testResults[photo.label] && (
+                  <div className="p-2 border-t border-gray-100 text-xs print:p-1">
+                    <p className="text-gray-600">
+                      {testResults[photo.label].elementName} détecté avec une confiance de 
+                      {' '}{Math.round(testResults[photo.label].confidence * 100)}%
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           ))}
-          {photos.length > 4 && (
-            <div className="col-span-2 md:col-span-4 text-center text-sm text-gray-500 mt-1">
-              + {photos.length - 4} autres photos
-            </div>
-          )}
-        </div>
-        
-        <div className="text-center">
-          <Button
-            onClick={handleGenerateReport}
-            disabled={isGenerating}
-            className="bg-blue-600 hover:bg-blue-700 inline-flex items-center px-6"
-            size="lg"
-          >
-            {isGenerating ? (
-              <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                Génération en cours...
-              </>
-            ) : (
-              <>
-                <Download className="h-5 w-5 mr-2" />
-                Générer et Télécharger le PDF
-              </>
-            )}
-          </Button>
         </div>
       </div>
-      
-      <div className="flex justify-between mt-6">
+
+      {/* Actions du rapport - Non visibles à l'impression */}
+      <div className="flex flex-wrap gap-3 mt-6 print:hidden">
         <Button 
-          variant="outline" 
-          onClick={onBack}
+          variant="outline"
+          size="sm"
+          onClick={handlePrintReport}
+          className="flex items-center"
         >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Retourner aux Photos
+          <Printer className="h-4 w-4 mr-2" />
+          Imprimer le rapport
         </Button>
         
-        <Button
-          variant="ghost"
-          onClick={onComplete}
+        <Button 
+          variant="outline"
+          size="sm"
+          onClick={handleDownloadPdf}
+          className="flex items-center"
         >
-          Terminer sans générer de rapport
+          <Download className="h-4 w-4 mr-2" />
+          Télécharger en PDF
         </Button>
+        
+        <Button 
+          variant="outline"
+          size="sm"
+          onClick={handleShareReport}
+          className="flex items-center"
+        >
+          <Share2 className="h-4 w-4 mr-2" />
+          Partager
+        </Button>
+      </div>
+
+      {/* Pied de page pour impression */}
+      <div className="hidden print:block print:mt-4 print:pt-4 print:border-t print:border-gray-200">
+        <p className="text-xs text-gray-400 text-center">
+          Rapport généré le {timestamp} • Trade-In Evaluation Platform
+        </p>
       </div>
     </div>
   );

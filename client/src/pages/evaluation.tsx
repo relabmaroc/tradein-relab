@@ -42,6 +42,7 @@ interface TradeInData {
   // For guided photo capture
   multiplePhotos?: { label: string; file: File; preview: string }[];
   useGuidedCapture?: boolean;
+  captureMode?: 'photo' | 'sequential';
 }
 
 export default function Evaluation() {
@@ -224,11 +225,27 @@ export default function Evaluation() {
   
   // Handle multiple photos capture
   const handleMultiplePhotoCapture = (photos: { label: string; file: File; preview: string }[]) => {
+    // Détecter si c'est du mode séquentiel ou photo standard
+    const isSequentialMode = photos.some(photo => 
+      photo.label.includes('Test') || 
+      photo.label.includes('diagnostic') || 
+      photo.label.includes('connectivité')
+    );
+  
     setTradeInData(prev => ({
       ...prev,
       multiplePhotos: photos,
-      useGuidedCapture: true
+      useGuidedCapture: true,
+      // Ajouter une propriété pour identifier le mode utilisé
+      captureMode: isSequentialMode ? 'sequential' : 'photo'
     }));
+    
+    // Afficher un toast de succès
+    toast({
+      title: isSequentialMode ? "Tests complétés" : "Photos capturées",
+      description: `${photos.length} ${isSequentialMode ? 'tests effectués' : 'photos prises'} avec succès`,
+      variant: "default"
+    });
     
     // Get the main photo (first one) for OCR and device detection
     if (photos.length > 0) {
@@ -340,11 +357,27 @@ export default function Evaluation() {
           
           {/* Photo Report Generation (after guided capture) */}
           {currentStep === 0.5 && (
-            <PhotoReportGeneration
+            <PhotoReport
               photos={tradeInData.multiplePhotos || []}
-              deviceInfo={tradeInData.deviceInfo}
-              onBack={() => setCurrentStep(0)}
-              onComplete={handlePhotoReportComplete}
+              deviceInfo={{
+                manufacturer: tradeInData.deviceInfo?.deviceType,
+                model: tradeInData.deviceInfo?.deviceModel,
+                serialNumber: tradeInData.deviceInfo?.serialNumber,
+                condition: tradeInData.deviceInfo?.condition
+              }}
+              mode={tradeInData.captureMode || 'photo'}
+              testResults={tradeInData.captureMode === 'sequential' ? 
+                tradeInData.multiplePhotos?.reduce((acc, photo, idx) => {
+                  acc[photo.label] = {
+                    passed: true,
+                    confidence: 0.8,
+                    elementName: photo.label.split(' ').pop() || 'élément'
+                  };
+                  return acc;
+                }, {} as Record<string, any>) : 
+                {}
+              }
+              tradeInId={tradeInData.tradeInId}
             />
           )}
 

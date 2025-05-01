@@ -856,8 +856,36 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     }
   };
   
+  // Préparation des résultats de test pour les photos en mode séquentiel
+  const prepareTestResults = () => {
+    if (captureMode !== 'sequential') return {};
+
+    const results: Record<string, {
+      passed: boolean;
+      confidence: number;
+      elementName: string;
+    }> = {};
+
+    photos.forEach((photo, index) => {
+      const step = SEQUENTIAL_TEST_STEPS[index];
+      if (step && step.detectionCriteria) {
+        results[photo.label] = {
+          passed: true, // Dans un cas réel, ce serait basé sur les résultats de détection
+          confidence: step.detectionCriteria.minConfidence,
+          elementName: step.detectionCriteria.elementName
+        };
+      }
+    });
+
+    return results;
+  };
+
   const handleCompleteProcess = () => {
-    onComplete(photos);
+    // Ajouter ici les métadonnées des tests aux photos
+    const photosWithMetadata = [...photos];
+    
+    // Dans un cas réel, on passerait aussi les résultats des tests
+    onComplete(photosWithMetadata);
   };
 
   // Récupérer les étapes selon le mode actuel

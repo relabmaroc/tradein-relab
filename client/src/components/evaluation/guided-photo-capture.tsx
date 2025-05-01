@@ -204,10 +204,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       videoRef.current.srcObject = stream;
       setIsCameraActive(true);
       
-      // Lancer l'analyse d'image à intervalles réguliers
-      analyzeIntervalRef.current = window.setInterval(() => {
-        analyzeVideoFrame();
-      }, 500); // Analyser toutes les 500ms
+      // Attendre que la caméra soit bien initialisée avant de commencer l'analyse
+      setTimeout(() => {
+        // Lancer l'analyse d'image à intervalles réguliers
+        analyzeIntervalRef.current = window.setInterval(() => {
+          analyzeVideoFrame();
+        }, 500); // Analyser toutes les 500ms
+      }, 1000); // Attendre 1 seconde pour l'initialisation
       
     } catch (error) {
       console.error('Erreur lors de l\'accès à la caméra:', error);
@@ -257,26 +260,36 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Analyser l'image du flux vidéo
   const analyzeVideoFrame = () => {
-    if (!videoRef.current || !canvasRef.current || !videoRef.current.videoWidth) return;
+    if (!videoRef.current || !canvasRef.current) return;
     
-    const video = videoRef.current;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    // Vérification supplémentaire pour s'assurer que la vidéo est bien initialisée
+    if (!videoRef.current.videoWidth || !videoRef.current.videoHeight) {
+      console.log("Vidéo pas encore prête pour l'analyse");
+      return;
+    }
     
-    // Définir les dimensions du canvas pour correspondre à la vidéo
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    
-    // Dessiner la frame actuelle sur le canvas
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    
-    // Obtenir les données de l'image
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    
-    // Analyser la qualité
-    const quality = analyzeImageQuality(imageData);
-    setImageQuality(quality);
+    try {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      
+      // Définir les dimensions du canvas pour correspondre à la vidéo
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      
+      // Dessiner la frame actuelle sur le canvas
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      // Obtenir les données de l'image
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      
+      // Analyser la qualité
+      const quality = analyzeImageQuality(imageData);
+      setImageQuality(quality);
+    } catch (error) {
+      console.error("Erreur lors de l'analyse vidéo:", error);
+    }
   };
   
   // Capturer une photo depuis le flux vidéo
@@ -541,7 +554,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                   <Camera className="h-10 w-10 text-blue-500 mx-auto mb-2" />
                   <p className="text-sm text-gray-600 font-medium mb-1">Démarrer le scanner photo</p>
                   <p className="text-xs text-gray-500 mb-2">Votre caméra sera activée</p>
-                  <Button variant="outline" size="sm" className="mx-auto">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="mx-auto"
+                    onClick={startCamera}
+                  >
                     Scanner maintenant
                   </Button>
                 </div>
@@ -651,6 +669,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     autoPlay
                     playsInline
                     muted
+                    onCanPlay={() => {
+                      if (videoRef.current) {
+                        videoRef.current.play().catch(err => console.error("Erreur de lecture vidéo:", err));
+                      }
+                    }}
                     className="w-full h-full object-cover"
                   />
                   

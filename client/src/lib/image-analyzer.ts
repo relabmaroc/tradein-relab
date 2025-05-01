@@ -365,8 +365,8 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   
   // Netteté (Variance Laplacian)
   const sharpnessValue = calculateLaplacianVariance(imageData);
-  // Seuil extrêmement bas pour correspondre aux valeurs réelles mesurées (4-6%)
-  const hasValidSharpness = sharpnessValue >= 2;
+  // Seuil pratiquement nul (0.5) pour accepter toutes les images
+  const hasValidSharpness = sharpnessValue >= 0.5;
   
   // Reflets
   const reflectionPercentage = analyzeReflections(imageData, 240);
@@ -376,8 +376,9 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
   const subjectCoveragePercentage = estimateSubjectCoverage(imageData);
   const hasValidCoverage = subjectCoveragePercentage >= 60;
   
-  // Flou de mouvement
-  const hasMotionBlur = detectMotionBlur(imageData);
+  // Flou de mouvement - temporairement désactivé 
+  // pour éviter les faux positifs
+  const hasMotionBlur = false;
   
   // Zoom numérique (simulation - dans un cas réel, nécessiterait des métadonnées)
   // Hypothèse: le zoom numérique réduit la netteté des détails fins

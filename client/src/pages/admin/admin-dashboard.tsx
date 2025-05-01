@@ -31,6 +31,9 @@ export default function AdminDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [, params] = useLocation();
   
+  // For status filtering
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  
   // Get current user
   const { user } = useAuth();
   
@@ -45,7 +48,7 @@ export default function AdminDashboard() {
       deviceCondition: 'Good',
       deviceStorage: '256GB',
       photos: ['screen.jpg', 'back.jpg', 'side_left.jpg', 'side_right.jpg'],
-      status: 'pending',
+      status: 'pending_review',
       evaluationValue: null,
       evaluationNotes: null,
       deviceDescription: 'iPhone 13 Pro in good condition with minimal scratches on the screen.',
@@ -189,6 +192,7 @@ export default function AdminDashboard() {
     if (!tradeIns) return {
       total: 0,
       pending: 0,
+      pendingReview: 0,
       approved: 0,
       rejected: 0,
       totalValue: 0,
@@ -196,6 +200,7 @@ export default function AdminDashboard() {
     
     const total = tradeIns.length;
     const pending = tradeIns.filter(item => item.status === 'pending').length;
+    const pendingReview = tradeIns.filter(item => item.status === 'pending_review').length;
     const approved = tradeIns.filter(item => item.status === 'approved').length;
     const rejected = tradeIns.filter(item => item.status === 'rejected').length;
     const completed = tradeIns.filter(item => item.status === 'completed').length;
@@ -203,7 +208,7 @@ export default function AdminDashboard() {
       .filter(item => item.status === 'completed')
       .reduce((sum, item) => sum + (item.evaluationValue || 0), 0);
     
-    return { total, pending, approved, rejected, completed, totalValue };
+    return { total, pending, pendingReview, approved, rejected, completed, totalValue };
   };
   
   const stats = tradeInStats();
@@ -280,10 +285,10 @@ export default function AdminDashboard() {
               
               <StatsCard
                 title="Pending Review"
-                value={stats.pending}
+                value={stats.pending + stats.pendingReview}
                 icon={Clock}
                 iconBgColor="bg-yellow-500"
-                footerText="Needs attention"
+                footerText={`${stats.pendingReview} awaiting admin review`}
               />
               
               <StatsCard
@@ -364,17 +369,63 @@ export default function AdminDashboard() {
           {/* Validation Panel Tab */}
           <TabsContent value="validation" className="space-y-4 mt-4">
             <Card>
-              <CardHeader className="px-6">
+              <CardHeader className="px-6 flex flex-row items-center justify-between">
                 <CardTitle>Pending Trade-In Validations</CardTitle>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium">Status:</p>
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Filter by status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Pending</SelectItem>
+                        <SelectItem value="pending">Standard Validation</SelectItem>
+                        <SelectItem value="pending_review">Admin Review Required</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {statusFilter !== "all" && (
+                    <Button variant="outline" size="sm" onClick={() => setStatusFilter("all")}>
+                      <X className="h-4 w-4 mr-2" />
+                      Clear Filter
+                    </Button>
+                  )}
+                </div>
               </CardHeader>
               <CardContent>
-                <TradeInTable 
-                  tradeIns={tradeIns?.filter(item => item.status === 'pending') || []} 
-                  isLoading={isTradeInsLoading}
-                  isAdmin={true}
-                  showActions={true}
-                  onValidateClick={handleTradeInClick}
-                />
+                {statusFilter === "all" ? (
+                  <TradeInTable 
+                    tradeIns={tradeIns?.filter(item => item.status === 'pending' || item.status === 'pending_review') || []} 
+                    isLoading={isTradeInsLoading}
+                    isAdmin={true}
+                    showActions={true}
+                    onValidateClick={handleTradeInClick}
+                  />
+                ) : (
+                  <TradeInTable 
+                    tradeIns={tradeIns?.filter(item => item.status === statusFilter) || []} 
+                    isLoading={isTradeInsLoading}
+                    isAdmin={true}
+                    showActions={true}
+                    onValidateClick={handleTradeInClick}
+                  />
+                )}
+                
+                {statusFilter === "pending_review" && tradeIns?.filter(item => item.status === 'pending_review').length > 0 && (
+                  <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-md">
+                    <div className="flex items-start">
+                      <AlertCircle className="h-5 w-5 text-amber-500 mt-0.5 mr-2" />
+                      <div>
+                        <h4 className="text-sm font-medium text-amber-800">Admin Review Required</h4>
+                        <p className="text-sm text-amber-700 mt-1">
+                          These trade-ins were submitted with the admin validation option and require your review.
+                          Please carefully validate the device information and photos before approving.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

@@ -47,6 +47,8 @@ const StatusBadge = ({ status }: { status: string }) => {
         return "bg-green-100 text-green-800";
       case 'pending':
         return "bg-yellow-100 text-yellow-800";
+      case 'pending_review':
+        return "bg-amber-100 text-amber-800";
       case 'rejected':
         return "bg-red-100 text-red-800";
       case 'approved':
@@ -141,14 +143,14 @@ export default function TradeInTable({
                       {formatDate(tradeIn.createdAt)}
                     </TableCell>
                     <TableCell className="text-right text-sm font-medium">
-                      {showActions && isAdmin && tradeIn.status === 'pending' ? (
+                      {showActions && isAdmin && (tradeIn.status === 'pending' || tradeIn.status === 'pending_review') ? (
                         <Button 
                           variant="outline" 
                           size="sm" 
-                          className="mr-2"
+                          className={tradeIn.status === 'pending_review' ? "bg-amber-50 border-amber-200 text-amber-700 mr-2" : "mr-2"}
                           onClick={() => onValidateClick ? onValidateClick(tradeIn.id) : null}
                         >
-                          Validate
+                          {tradeIn.status === 'pending_review' ? "Review" : "Validate"}
                         </Button>
                       ) : (
                         <Link href={`/trade-in/${tradeIn.id}`}>

@@ -61,46 +61,12 @@ export function PriceSettingsPanel() {
         return await res.json();
       } catch (error) {
         console.error('Error fetching device pricing:', error);
-        // Utiliser des données fictives pour le développement
-        return [
-          {
-            id: 1,
-            deviceType: "phone",
-            brand: "Apple",
-            model: "iPhone 13 Pro",
-            basePrice: 599,
-            storageUpcharges: {
-              "128GB": 0,
-              "256GB": 100,
-              "512GB": 300,
-              "1TB": 500
-            },
-            colorUpcharges: {
-              "Graphite": 0,
-              "Silver": 0,
-              "Gold": 20,
-              "Sierra Blue": 30
-            }
-          },
-          {
-            id: 2,
-            deviceType: "phone",
-            brand: "Samsung",
-            model: "Galaxy S22",
-            basePrice: 499,
-            storageUpcharges: {
-              "128GB": 0,
-              "256GB": 80,
-              "512GB": 250
-            },
-            colorUpcharges: {
-              "Phantom Black": 0,
-              "Phantom White": 0,
-              "Green": 15,
-              "Burgundy": 25
-            }
-          }
-        ];
+        toast({
+          title: "Erreur de chargement",
+          description: "Impossible de charger les données de prix des appareils",
+          variant: "destructive",
+        });
+        return [];
       }
     }
   });
@@ -114,35 +80,12 @@ export function PriceSettingsPanel() {
         return await res.json();
       } catch (error) {
         console.error('Error fetching repair costs:', error);
-        // Utiliser des données fictives pour le développement
-        return [
-          {
-            id: 1,
-            deviceType: "phone",
-            brand: "Apple",
-            model: "iPhone 13 Pro",
-            screenReplacement: 279,
-            batteryReplacement: 99,
-            backGlassReplacement: 169,
-            otherRepairs: {
-              "Camera": 149,
-              "Charging Port": 79
-            }
-          },
-          {
-            id: 2,
-            deviceType: "phone",
-            brand: "Samsung",
-            model: "Galaxy S22",
-            screenReplacement: 249,
-            batteryReplacement: 89,
-            backGlassReplacement: 149,
-            otherRepairs: {
-              "Camera": 129,
-              "Charging Port": 69
-            }
-          }
-        ];
+        toast({
+          title: "Erreur de chargement",
+          description: "Impossible de charger les données de coûts de réparation",
+          variant: "destructive",
+        });
+        return [];
       }
     }
   });
@@ -156,38 +99,12 @@ export function PriceSettingsPanel() {
         return await res.json();
       } catch (error) {
         console.error('Error fetching grade discounts:', error);
-        // Utiliser des données fictives pour le développement
-        return [
-          {
-            id: 1,
-            grade: "A+",
-            discountPercentage: 0,
-            description: "Excellent - comme neuf, aucun défaut"
-          },
-          {
-            id: 2,
-            grade: "A",
-            discountPercentage: 10,
-            description: "Très bon - signes d'usure minimes"
-          },
-          {
-            id: 3,
-            grade: "B",
-            discountPercentage: 25,
-            description: "Bon - légères rayures visibles, fonctionnel"
-          },
-          {
-            id: 4,
-            grade: "C",
-            discountPercentage: 40,
-            description: "Acceptable - usure modérée, entièrement fonctionnel"
-          },
-          {
-            id: 5,
-            grade: "D",
-            discountPercentage: 60,
-            description: "Mauvais - dommages visibles, fonctionnalité affectée"
-          }
+        toast({
+          title: "Erreur de chargement",
+          description: "Impossible de charger les données de décotes par grade",
+          variant: "destructive",
+        });
+        return [];
         ];
       }
     }

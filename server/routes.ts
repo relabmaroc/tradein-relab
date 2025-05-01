@@ -448,6 +448,149 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error.message });
     }
   });
+
+  // Routes pour la gestion des prix (pour les utilisateurs medium/admin)
+  
+  // Récupérer tous les prix des appareils
+  app.get('/api/pricing/devices', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const pricing = await pricingService.getAllDevicePricing();
+      res.status(200).json(pricing);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Obtenir un prix d'appareil spécifique
+  app.get('/api/pricing/devices/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const pricing = await pricingService.getDevicePricingById(id);
+      
+      if (!pricing) {
+        return res.status(404).json({ message: 'Prix non trouvé' });
+      }
+      
+      res.status(200).json(pricing);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Mettre à jour les prix des appareils
+  app.put('/api/pricing/devices', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const pricingData = req.body;
+      
+      // Validation des données
+      pricingData.forEach((item: any) => {
+        insertDevicePricingSchema.parse(item);
+      });
+      
+      const result = await pricingService.updateDevicePricing(pricingData);
+      res.status(200).json(result);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Données invalides', errors: error.errors });
+      } else {
+        res.status(500).json({ message: error.message });
+      }
+    }
+  });
+  
+  // Récupérer tous les coûts de réparation
+  app.get('/api/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const repairs = await pricingService.getAllRepairCosts();
+      res.status(200).json(repairs);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Obtenir un coût de réparation spécifique
+  app.get('/api/pricing/repairs/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const repair = await pricingService.getRepairCostsById(id);
+      
+      if (!repair) {
+        return res.status(404).json({ message: 'Coût de réparation non trouvé' });
+      }
+      
+      res.status(200).json(repair);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Mettre à jour les coûts de réparation
+  app.put('/api/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const repairData = req.body;
+      
+      // Validation des données
+      repairData.forEach((item: any) => {
+        insertRepairCostsSchema.parse(item);
+      });
+      
+      const result = await pricingService.updateRepairCosts(repairData);
+      res.status(200).json(result);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Données invalides', errors: error.errors });
+      } else {
+        res.status(500).json({ message: error.message });
+      }
+    }
+  });
+  
+  // Récupérer toutes les décotes par grade
+  app.get('/api/pricing/grades', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const grades = await pricingService.getAllGradeDiscounts();
+      res.status(200).json(grades);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Obtenir une décote par grade spécifique
+  app.get('/api/pricing/grades/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const grade = await pricingService.getGradeDiscountById(id);
+      
+      if (!grade) {
+        return res.status(404).json({ message: 'Décote par grade non trouvée' });
+      }
+      
+      res.status(200).json(grade);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Mettre à jour les décotes par grade
+  app.put('/api/pricing/grades', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const gradeData = req.body;
+      
+      // Validation des données
+      gradeData.forEach((item: any) => {
+        insertGradeDiscountSchema.parse(item);
+      });
+      
+      const result = await pricingService.updateGradeDiscounts(gradeData);
+      res.status(200).json(result);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Données invalides', errors: error.errors });
+      } else {
+        res.status(500).json({ message: error.message });
+      }
+    }
+  });
   
   // Create HTTP server and setup WebSockets
   const httpServer = createServer(app);

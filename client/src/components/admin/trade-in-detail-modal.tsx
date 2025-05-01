@@ -47,20 +47,109 @@ export default function TradeInDetailModal({
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("details");
 
-  // Fetch trade-in details
-  const {
-    data: tradeIn,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ["/api/trade-ins", tradeInId],
-    queryFn: async () => {
-      if (!tradeInId) return null;
-      const res = await apiRequest("GET", `/api/trade-ins/${tradeInId}`);
-      return res.json();
+  // DEMO MODE: Mock data for trade-in
+  const mockTradeIns = [
+    {
+      id: 1,
+      userId: 1,
+      deviceType: 'phone',
+      deviceModel: 'iPhone 13 Pro',
+      deviceCondition: 'Good',
+      deviceStorage: '256GB',
+      status: 'pending',
+      evaluationValue: null,
+      evaluationNotes: null,
+      deviceDescription: 'iPhone 13 Pro in good condition with minimal scratches on the screen.',
+      createdAt: new Date('2025-04-20T10:30:00Z').toISOString(),
+      updatedAt: new Date('2025-04-20T10:30:00Z').toISOString(),
+      serialNumber: 'IMEI35902205123456',
+      photoUrl: null,
+      ocrResults: {
+        conditionScore: 8.7,
+        description: "Device in good condition with minor wear. Screen has minimal scratches that don't affect usability. Back panel shows minor scuffs near the camera module. All ports and buttons are functional. Battery health at approximately 92%."
+      },
+      featureChecklist: {
+        "Powers On": true,
+        "Working Display": true,
+        "Touch Screen Responsive": true,
+        "Camera Functional": true,
+        "Battery Holds Charge": true,
+        "No Water Damage": true,
+        "No Major Dents": true,
+        "Original Parts": true
+      },
+      adminComment: null
     },
-    enabled: !!tradeInId && isOpen,
-  });
+    {
+      id: 4,
+      userId: 1,
+      deviceType: 'laptop',
+      deviceModel: 'MacBook Air M2',
+      deviceCondition: 'Good',
+      deviceStorage: '512GB',
+      status: 'pending',
+      evaluationValue: null,
+      evaluationNotes: null,
+      deviceDescription: 'MacBook Air M2 with minimal use, purchased 8 months ago.',
+      createdAt: new Date('2025-04-25T09:10:00Z').toISOString(),
+      updatedAt: new Date('2025-04-25T09:10:00Z').toISOString(),
+      serialNumber: 'C02XL2YVPGFM',
+      photoUrl: null,
+      ocrResults: {
+        conditionScore: 9.5,
+        description: "Device in excellent condition with virtually no signs of wear. Screen is pristine with no dead pixels or scratches. Keyboard shows minimal usage signs. Body has no dents or scratches. All ports are clean and functional. Battery cycle count is low at approximately 56 cycles."
+      },
+      featureChecklist: {
+        "Powers On": true,
+        "Working Display": true,
+        "Keyboard Functional": true,
+        "Trackpad Responsive": true,
+        "Battery Holds Charge": true,
+        "No Water Damage": true,
+        "No Major Dents": true,
+        "Original Parts": true
+      },
+      adminComment: null
+    },
+    {
+      id: 6,
+      userId: 2,
+      deviceType: 'phone',
+      deviceModel: 'iPhone 12 Mini',
+      deviceCondition: 'Good',
+      deviceStorage: '64GB',
+      status: 'pending',
+      evaluationValue: null,
+      evaluationNotes: null,
+      deviceDescription: 'iPhone 12 Mini in good condition with screen protector since purchase.',
+      createdAt: new Date('2025-04-28T15:20:00Z').toISOString(),
+      updatedAt: new Date('2025-04-28T15:20:00Z').toISOString(),
+      serialNumber: 'IMEI35907654321098',
+      photoUrl: null,
+      ocrResults: {
+        conditionScore: 9.0,
+        description: "Device in very good condition with screen protector intact since purchase. No visible scratches on screen. Back glass has minor micro-abrasions typical of normal use. Frame shows slight signs of wear at the corners. All buttons and ports function normally. Battery health reported at 88%."
+      },
+      featureChecklist: {
+        "Powers On": true,
+        "Working Display": true,
+        "Touch Screen Responsive": true,
+        "Camera Functional": true,
+        "Battery Holds Charge": true,
+        "No Water Damage": true,
+        "No Major Dents": true,
+        "Original Parts": true
+      },
+      adminComment: null
+    }
+  ];
+
+  // Mock loading and error states
+  const isLoading = false;
+  const error = null;
+  
+  // Get the specific trade-in based on ID
+  const tradeIn = tradeInId ? mockTradeIns.find(item => item.id === tradeInId) : null;
 
   // Reset tab on new trade-in
   useEffect(() => {

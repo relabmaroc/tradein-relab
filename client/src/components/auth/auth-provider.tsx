@@ -40,7 +40,16 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  // DEMO MODE: Set a mock admin user for testing purposes
+  const defaultUser: User = {
+    id: 1,
+    username: 'admin',
+    email: 'admin@example.com',
+    role: 'admin',
+    phone: '+33123456789'
+  };
+
+  const [user, setUser] = useState<User | null>(defaultUser);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [registerModalOpen, setRegisterModalOpen] = useState(false);
   const { toast } = useToast();
@@ -52,12 +61,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     retry: false,
   });
 
+  // DEMO MODE: Comment out API authentication for demo purposes
   // Update user state when data changes
-  useEffect(() => {
+  /*useEffect(() => {
     if (userData) {
       setUser(userData);
     }
-  }, [userData]);
+  }, [userData]);*/
 
   // Login mutation
   const loginMutation = useMutation({
@@ -109,15 +119,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Logout mutation
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest('POST', '/api/auth/logout', {});
-      return res.json();
+      // DEMO MODE: Simulate successful response
+      return { success: true };
     },
     onSuccess: () => {
-      setUser(null);
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+      // DEMO MODE: Don't actually log out in demo mode
+      // setUser(null);
       toast({
-        title: "Logged out",
-        description: "You have been successfully logged out.",
+        title: "Demo Mode",
+        description: "Logout would happen here in production.",
       });
     },
     onError: () => {
@@ -129,16 +139,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },
   });
 
+  // DEMO MODE: Simplified login without API calls
   const login = async (credentials: LoginCredentials) => {
-    await loginMutation.mutateAsync(credentials);
+    toast({
+      title: "Demo Mode",
+      description: "Login would happen here in production.",
+    });
   };
 
+  // DEMO MODE: Simplified register without API calls
   const register = async (data: RegisterData) => {
-    await registerMutation.mutateAsync(data);
+    toast({
+      title: "Demo Mode",
+      description: "Registration would happen here in production.",
+    });
   };
 
+  // DEMO MODE: Simplified logout without API calls
   const logout = async () => {
-    await logoutMutation.mutateAsync();
+    toast({
+      title: "Demo Mode",
+      description: "Logout would happen here in production.",
+    });
   };
 
   const openLoginModal = () => setLoginModalOpen(true);

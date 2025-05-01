@@ -34,17 +34,140 @@ export default function AdminDashboard() {
   // Get current user
   const { user } = useAuth();
   
-  // Fetch trade-ins
-  const { data: tradeIns, isLoading: isTradeInsLoading } = useQuery({
-    queryKey: ["/api/trade-ins"],
-    enabled: !!user,
-  });
+  // DEMO MODE: Use mock data instead of API calls
+  // Define mock trade-ins data
+  const mockTradeIns = [
+    {
+      id: 1,
+      userId: 1,
+      deviceType: 'phone',
+      deviceModel: 'iPhone 13 Pro',
+      deviceCondition: 'Good',
+      deviceStorage: '256GB',
+      photos: ['screen.jpg', 'back.jpg', 'side_left.jpg', 'side_right.jpg'],
+      status: 'pending',
+      evaluationValue: null,
+      evaluationNotes: null,
+      deviceDescription: 'iPhone 13 Pro in good condition with minimal scratches on the screen.',
+      createdAt: new Date('2025-04-20T10:30:00Z'),
+      updatedAt: new Date('2025-04-20T10:30:00Z')
+    },
+    {
+      id: 2,
+      userId: 2,
+      deviceType: 'phone',
+      deviceModel: 'Samsung Galaxy S22',
+      deviceCondition: 'Fair',
+      deviceStorage: '128GB',
+      photos: ['screen.jpg', 'back.jpg', 'side_left.jpg', 'side_right.jpg'],
+      status: 'approved',
+      evaluationValue: 350,
+      evaluationNotes: 'Minor screen damage but fully functional.',
+      deviceDescription: 'Samsung Galaxy S22 with some wear and a small crack in the corner of the screen.',
+      createdAt: new Date('2025-04-18T14:15:00Z'),
+      updatedAt: new Date('2025-04-19T09:45:00Z')
+    },
+    {
+      id: 3,
+      userId: 3,
+      deviceType: 'tablet',
+      deviceModel: 'iPad Pro 12.9 (2021)',
+      deviceCondition: 'Excellent',
+      deviceStorage: '512GB',
+      photos: ['screen.jpg', 'back.jpg', 'side_left.jpg', 'side_right.jpg'],
+      status: 'completed',
+      evaluationValue: 850,
+      evaluationNotes: 'Like new condition. All accessories included.',
+      deviceDescription: 'iPad Pro 12.9 inch almost new, with Apple Pencil 2 and Magic Keyboard included.',
+      createdAt: new Date('2025-04-15T11:20:00Z'),
+      updatedAt: new Date('2025-04-17T16:30:00Z')
+    },
+    {
+      id: 4,
+      userId: 1,
+      deviceType: 'laptop',
+      deviceModel: 'MacBook Air M2',
+      deviceCondition: 'Good',
+      deviceStorage: '512GB',
+      photos: ['screen.jpg', 'keyboard.jpg', 'bottom.jpg', 'side.jpg'],
+      status: 'pending',
+      evaluationValue: null,
+      evaluationNotes: null,
+      deviceDescription: 'MacBook Air M2 with minimal use, purchased 8 months ago.',
+      createdAt: new Date('2025-04-25T09:10:00Z'),
+      updatedAt: new Date('2025-04-25T09:10:00Z')
+    },
+    {
+      id: 5,
+      userId: 4,
+      deviceType: 'phone',
+      deviceModel: 'Google Pixel 7',
+      deviceCondition: 'Poor',
+      deviceStorage: '128GB',
+      photos: ['screen.jpg', 'back.jpg', 'side_left.jpg', 'side_right.jpg'],
+      status: 'rejected',
+      evaluationValue: 0,
+      evaluationNotes: 'Severe screen damage and non-functional camera.',
+      deviceDescription: 'Google Pixel 7 with cracked screen and water damage.',
+      createdAt: new Date('2025-04-12T17:40:00Z'),
+      updatedAt: new Date('2025-04-14T11:25:00Z')
+    },
+    {
+      id: 6,
+      userId: 2,
+      deviceType: 'phone',
+      deviceModel: 'iPhone 12 Mini',
+      deviceCondition: 'Good',
+      deviceStorage: '64GB',
+      photos: ['screen.jpg', 'back.jpg', 'side_left.jpg', 'side_right.jpg'],
+      status: 'pending',
+      evaluationValue: null,
+      evaluationNotes: null,
+      deviceDescription: 'iPhone 12 Mini in good condition with screen protector since purchase.',
+      createdAt: new Date('2025-04-28T15:20:00Z'),
+      updatedAt: new Date('2025-04-28T15:20:00Z')
+    }
+  ];
+
+  // Define mock users data
+  const mockUsers = [
+    {
+      id: 1,
+      username: 'admin',
+      email: 'admin@example.com',
+      role: 'admin',
+      createdAt: new Date('2025-01-01T00:00:00Z')
+    },
+    {
+      id: 2,
+      username: 'reviewer',
+      email: 'reviewer@example.com',
+      role: 'mid_admin',
+      createdAt: new Date('2025-01-10T00:00:00Z')
+    },
+    {
+      id: 3,
+      username: 'john.doe',
+      email: 'john.doe@example.com',
+      role: 'user',
+      createdAt: new Date('2025-02-05T00:00:00Z')
+    },
+    {
+      id: 4,
+      username: 'jane.smith',
+      email: 'jane.smith@example.com',
+      role: 'user',
+      createdAt: new Date('2025-03-12T00:00:00Z')
+    }
+  ];
+
+  // Mock loading states
+  const isTradeInsLoading = false;
+  const isUsersLoading = false;
   
-  // Fetch users (admin only)
-  const { data: users, isLoading: isUsersLoading } = useQuery({
-    queryKey: ["/api/users"],
-    enabled: !!user && user.role === "admin",
-  });
+  // Use mock data instead of API queries
+  const tradeIns = mockTradeIns;
+  const users = mockUsers;
   
   // Handle URL query parameters to open validation modal
   useEffect(() => {

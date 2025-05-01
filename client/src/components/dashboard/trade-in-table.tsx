@@ -22,6 +22,7 @@ interface TradeInTableProps {
   isLoading?: boolean;
   isAdmin?: boolean;
   showActions?: boolean;
+  onValidateClick?: (tradeInId: number) => void;
 }
 
 // Helper to determine the device icon
@@ -76,7 +77,8 @@ export default function TradeInTable({
   tradeIns, 
   isLoading = false, 
   isAdmin = false, 
-  showActions = false 
+  showActions = false,
+  onValidateClick
 }: TradeInTableProps) {
   if (isLoading) {
     return (
@@ -144,7 +146,7 @@ export default function TradeInTable({
                           variant="outline" 
                           size="sm" 
                           className="mr-2"
-                          onClick={() => window.location.href = `/admin?validate=${tradeIn.id}`}
+                          onClick={() => onValidateClick ? onValidateClick(tradeIn.id) : null}
                         >
                           Validate
                         </Button>

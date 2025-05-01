@@ -18,12 +18,18 @@ import {
 } from "lucide-react";
 import StatsCard from "@/components/dashboard/stats-card";
 import TradeInTable from "@/components/dashboard/trade-in-table";
+import TradeInDetailModal from "@/components/admin/trade-in-detail-modal";
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function AdminDashboard() {
   // Default tab
   const [activeTab, setActiveTab] = useState("overview");
+  
+  // For trade-in validation modal
+  const [selectedTradeInId, setSelectedTradeInId] = useState<number | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [, params] = useLocation();
   
   // Get current user
   const { user } = useAuth();
@@ -39,6 +45,21 @@ export default function AdminDashboard() {
     queryKey: ["/api/users"],
     enabled: !!user && user.role === "admin",
   });
+  
+  // Handle URL query parameters to open validation modal
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const validateParam = urlParams.get('validate');
+    
+    if (validateParam) {
+      const tradeInId = parseInt(validateParam);
+      if (!isNaN(tradeInId)) {
+        setSelectedTradeInId(tradeInId);
+        setIsModalOpen(true);
+        setActiveTab('validation');
+      }
+    }
+  }, []);
   
   // Calculate trade-in statistics
   const tradeInStats = () => {
@@ -64,12 +85,36 @@ export default function AdminDashboard() {
   
   const stats = tradeInStats();
   
+  // Function to handle table row click for validation
+  const handleTradeInClick = (tradeInId: number) => {
+    setSelectedTradeInId(tradeInId);
+    setIsModalOpen(true);
+  };
+  
+  // Function to close the modal
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedTradeInId(null);
+    
+    // Remove the query parameter from URL
+    const url = new URL(window.location.href);
+    url.searchParams.delete('validate');
+    window.history.replaceState({}, document.title, url.pathname);
+  };
+
   return (
     <AdminProtectedRoute>
       <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <h1 className="text-2xl font-bold text-gray-900">
           {user?.role === "admin" ? "Admin Dashboard" : "Reviewer Dashboard"}
         </h1>
+        
+        {/* Trade-In Detail/Validation Modal */}
+        <TradeInDetailModal
+          tradeInId={selectedTradeInId}
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+        />
         
         <Tabs 
           defaultValue="overview" 
@@ -205,6 +250,7 @@ export default function AdminDashboard() {
                   isLoading={isTradeInsLoading}
                   isAdmin={true}
                   showActions={true}
+                  onValidateClick={handleTradeInClick}
                 />
               </CardContent>
             </Card>

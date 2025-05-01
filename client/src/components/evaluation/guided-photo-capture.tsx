@@ -1374,8 +1374,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     <span className="font-medium">Aucun</span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Estimation trade-in:</span>
-                    <span className="font-medium text-blue-600">350€-420€</span>
+                    <span>Évaluation qualité:</span>
+                    <span className="font-medium text-blue-600">9/10</span>
                   </div>
                 </div>
                 <input

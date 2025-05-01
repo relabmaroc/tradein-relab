@@ -432,10 +432,21 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     }
     
     try {
-      const video = videoRef.current;
+      // Obtenir l'élément vidéo (par DOM ou par ref)
+      const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+      const video = videoElement || videoRef.current;
       const canvas = canvasRef.current;
+      
+      if (!video || !canvas) {
+        console.error("Vidéo ou canvas non disponible pour l'analyse");
+        return;
+      }
+      
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) {
+        console.error("Impossible d'obtenir le contexte du canvas");
+        return;
+      }
       
       // Définir les dimensions du canvas pour correspondre à la vidéo
       canvas.width = video.videoWidth;
@@ -477,10 +488,29 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Capturer une photo depuis le flux vidéo
   const capturePhoto = async () => {
-    if (!videoRef.current || !canvasRef.current || !videoRef.current.videoWidth) {
+    // Essayer d'abord de récupérer l'élément vidéo par ID (approche plus fiable)
+    const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+    
+    // Vérifier si l'un des éléments nécessaires est disponible
+    if ((!videoElement && !videoRef.current) || !canvasRef.current) {
+      console.error("Éléments vidéo ou canvas non disponibles pour la capture");
       toast({
         title: 'Erreur de capture',
         description: 'La caméra n\'est pas prête. Veuillez réessayer.',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    // Utiliser l'élément vidéo DOM ou la référence React comme fallback
+    const videoSource = videoElement || videoRef.current;
+    
+    // Vérifier que la vidéo est initialisée
+    if (!videoSource.videoWidth || !videoSource.videoHeight) {
+      console.error("Flux vidéo non initialisé (dimensions non disponibles)");
+      toast({
+        title: 'Erreur de capture',
+        description: 'Le flux vidéo n\'est pas prêt. Veuillez réessayer.',
         variant: 'destructive'
       });
       return;
@@ -505,10 +535,19 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     setIsLoading(true);
     
     try {
-      const video = videoRef.current;
+      // Obtenir l'élément vidéo (par DOM ou par ref)
+      const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+      const video = videoElement || videoRef.current;
       const canvas = canvasRef.current;
+      
+      if (!video || !canvas) {
+        throw new Error('Vidéo ou canvas non disponible pour la capture');
+      }
+      
       const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Impossible d\'obtenir le contexte du canvas');
+      if (!ctx) {
+        throw new Error('Impossible d\'obtenir le contexte du canvas');
+      }
       
       // Dessiner la frame actuelle sur le canvas
       canvas.width = video.videoWidth;

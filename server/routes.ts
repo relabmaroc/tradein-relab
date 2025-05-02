@@ -62,6 +62,12 @@ const upload = multer({
   }
 });
 
+// Variable pour stocker les tests sélectionnés (visible uniquement dans ce module)
+let selectedTests = [
+  "battery", "usb", "network", "wifi", "microphone", 
+  "speaker", "touchscreen", "display", "cameras", "biometric"
+];
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup session middleware
   const SessionStore = MemoryStore(session);
@@ -714,6 +720,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Configuration des tests fonctionnels
+  app.get("/api/admin/test-configuration", authenticate, async (req: Request, res: Response) => {
+    try {
+      // Retourner les tests sélectionnés
+      res.json({ selectedTests });
+    } catch (error) {
+      console.error("Error getting test configuration:", error);
+      res.status(500).json({ message: "Erreur lors de la récupération de la configuration des tests" });
+    }
+  });
+  
+  app.post("/api/admin/test-configuration", authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const { testIds } = req.body;
+      
+      if (!testIds || !Array.isArray(testIds)) {
+        return res.status(400).json({ message: "Les données de configuration des tests sont invalides" });
+      }
+      
+      // Mettre à jour la liste des tests sélectionnés
+      selectedTests = testIds;
+      
+      console.log("Saving test configuration:", testIds);
+      
+      res.json({ success: true, selectedTests });
+    } catch (error) {
+      console.error("Error saving test configuration:", error);
+      res.status(500).json({ message: "Erreur lors de la sauvegarde de la configuration des tests" });
+    }
+  });
+
+  // API pour récupérer les tests activés pour les évaluations
+  app.get("/api/evaluation/enabled-tests", async (req: Request, res: Response) => {
+    try {
+      // Convertir la liste des IDs de tests en objets complets avec noms, descriptions, etc.
+      const enabledTests = selectedTests.map(testId => {
+        // Associer chaque ID à son information complète
+        // Ces informations devraient idéalement venir d'une base de données
+        const testInfo = {
+          id: testId,
+          name: getTestName(testId),
+          description: getTestDescription(testId),
+          icon: getTestIcon(testId)
+        };
+        return testInfo;
+      });
+      
+      res.json({ enabledTests });
+    } catch (error) {
+      console.error("Error getting enabled tests:", error);
+      res.status(500).json({ message: "Erreur lors de la récupération des tests activés" });
+    }
+  });
+
+  // Fonction utilitaire pour obtenir le nom d'un test à partir de son ID
+  function getTestName(testId: string): string {
+    const testNames: Record<string, string> = {
+      'battery': 'Batterie',
+      'usb': 'Port USB / Charge',
+      'network': 'Réseau mobile',
+      'wifi': 'Wi-Fi et Bluetooth',
+      'microphone': 'Microphone',
+      'speaker': 'Haut-parleur',
+      'touchscreen': 'Écran tactile',
+      'display': 'Affichage',
+      'cameras': 'Caméras',
+      'flash': 'Flash LED',
+      'rotation': 'Rotation auto',
+      'biometric': 'Capteurs biométriques',
+      'call': 'Appel test',
+      'gps': 'GPS',
+      'proximity': 'Capteur de proximité',
+      'vibration': 'Vibration'
+    };
+    
+    return testNames[testId] || 'Test inconnu';
+  }
+  
+  // Fonction utilitaire pour obtenir la description d'un test à partir de son ID
+  function getTestDescription(testId: string): string {
+    const testDescriptions: Record<string, string> = {
+      'battery': 'État de la batterie, niveau, tenue et cycles de charge',
+      'usb': 'Fonctionnement du port de charge et connexion USB',
+      'network': 'Détection SIM et connectivité réseau mobile',
+      'wifi': 'Connectivité sans fil Wi-Fi et Bluetooth',
+      'microphone': 'Qualité d\'enregistrement et fonctionnement du microphone',
+      'speaker': 'Clarté audio et puissance du haut-parleur',
+      'touchscreen': 'Sensibilité et précision de l\'écran tactile',
+      'display': 'Pixels défectueux, luminosité et couleurs de l\'écran',
+      'cameras': 'Fonctionnement des caméras avant et arrière',
+      'flash': 'Intensité et fonctionnement du flash',
+      'rotation': 'Capteur de rotation et fonctionnement du gyroscope',
+      'biometric': 'Fonctionnement de Face ID / Touch ID / Empreinte digitale',
+      'call': 'Qualité audio des appels entrants et sortants',
+      'gps': 'Précision et rapidité de la localisation GPS',
+      'proximity': 'Extinction de l\'écran lors des appels',
+      'vibration': 'Intensité et fonctionnement du moteur de vibration'
+    };
+    
+    return testDescriptions[testId] || 'Aucune description disponible';
+  }
+  
+  // Fonction utilitaire pour obtenir l'icône d'un test à partir de son ID
+  function getTestIcon(testId: string): string {
+    const testIcons: Record<string, string> = {
+      'battery': 'battery',
+      'usb': 'zap',
+      'network': 'radio',
+      'wifi': 'wifi',
+      'microphone': 'mic',
+      'speaker': 'volume-2',
+      'touchscreen': 'smartphone',
+      'display': 'monitor',
+      'cameras': 'camera',
+      'flash': 'zap',
+      'rotation': 'rotate-ccw',
+      'biometric': 'fingerprint',
+      'call': 'phone',
+      'gps': 'map-pin',
+      'proximity': 'gauge',
+      'vibration': 'vibrate'
+    };
+    
+    return testIcons[testId] || 'help-circle';
+  }
+
   // API endpoint pour détecter automatiquement le type de test à partir d'une image
   app.post('/api/detect-test-type', authenticate, upload.single('image'), async (req: Request, res: Response) => {
     try {

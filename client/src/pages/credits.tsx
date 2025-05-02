@@ -20,11 +20,9 @@ export default function CreditsPage() {
   }
 
   return (
-    <MainLayout>
-      <div className="container mx-auto py-6 max-w-7xl">
-        <h1 className="text-3xl font-bold mb-6">Gestion de Crédits</h1>
-        <CreditSection />
-      </div>
-    </MainLayout>
+    <div className="container mx-auto py-6 max-w-7xl">
+      <h1 className="text-3xl font-bold mb-6">Gestion de Crédits</h1>
+      <CreditSection />
+    </div>
   );
 }

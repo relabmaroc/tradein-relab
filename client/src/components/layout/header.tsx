@@ -116,6 +116,17 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
+      // Lien de configuration des tests
+      links.push(
+        <NavigationMenuItem key="test-config">
+          <Link href="/admin/mid?tab=tests">
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              Config. Tests
+            </NavigationMenuLink>
+          </Link>
+        </NavigationMenuItem>
+      );
+      
       // La tarification est accessible aux administrateurs et aux gestionnaires
       links.push(
         <NavigationMenuItem key="admin-pricing">
@@ -253,6 +264,17 @@ export default function Header() {
                           <div className="flex items-center">
                             <PanelLeft className="mr-2 h-4 w-4" />
                             Validations
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start" asChild>
+                        <Link href="/admin/mid?tab=tests">
+                          <div className="flex items-center">
+                            <Settings className="mr-2 h-4 w-4" />
+                            Configuration des tests
                           </div>
                         </Link>
                       </Button>

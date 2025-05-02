@@ -173,8 +173,8 @@ export default function CameraSmart() {
       }
       
       const now = Date.now();
-      // Limiter la détection à une fois toutes les 500ms
-      if (now - lastDetectionTime > 500) {
+      // Limiter la détection à une fois toutes les 1.5 secondes pour éviter les captures trop rapides
+      if (now - lastDetectionTime > 1500) {
         const video = videoRef.current;
         const canvas = detectionCanvasRef.current;
         
@@ -201,10 +201,19 @@ export default function CameraSmart() {
               setLastDetectionTime(now);
               
               // Si nous avons une détection positive avec une confiance suffisante
-              if (detection.detected && detection.confidence > 0.75) {
-                // Capturer automatiquement la photo
-                capturePhoto(true);
-                setDetectionFeedback(null);
+              // Exiger un niveau de confiance plus élevé (0.85) pour éviter les faux positifs
+              if (detection.detected && detection.confidence > 0.85) {
+                // Afficher un message de confirmation
+                setDetectionFeedback("Appareil détecté ! Capture dans 1 seconde...");
+                
+                // Retarder la capture de 1 seconde pour donner à l'utilisateur le temps de se préparer
+                setTimeout(() => {
+                  capturePhoto(true);
+                  setDetectionFeedback(null);
+                }, 1000);
+                
+                // Mettre à jour le temps de détection pour éviter les captures multiples
+                setLastDetectionTime(now + 2500);
               } else if (detection.feedback) {
                 setDetectionFeedback(detection.feedback);
               }

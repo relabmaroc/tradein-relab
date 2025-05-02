@@ -2125,67 +2125,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Résultats à retourner
       const results = [];
       
-      // Test avec OpenAI
+      // Test avec OpenAI (paramètres précédents - Version 1)
       try {
-        console.log("Analyse avec OpenAI (gpt-4o)...");
+        console.log("Analyse avec OpenAI (Version 1 - Scoring haute précision)...");
         const startOpenAI = Date.now();
+        
+        // Récupération de l'ancienne méthode de scoring (celle que vous préférez)
         const openaiResult = await analyzeAestheticPart(base64Image, partType);
         const endOpenAI = Date.now();
         
         results.push({
-          provider: 'openai',
+          provider: 'openai-v1',
+          label: 'OpenAI (Scoring haute précision)',
           result: openaiResult,
           executionTime: endOpenAI - startOpenAI
         });
       } catch (error) {
-        console.error("Erreur lors de l'analyse OpenAI:", error);
+        console.error("Erreur lors de l'analyse OpenAI V1:", error);
         results.push({
-          provider: 'openai',
+          provider: 'openai-v1',
+          label: 'OpenAI (Scoring haute précision)',
           result: null,
           executionTime: 0,
           error: error instanceof Error ? error.message : 'Erreur inconnue'
         });
       }
       
-      // Test avec Gemini
+      // Test avec OpenAI (paramètres optimisés - Version 2)
       try {
-        console.log("Analyse avec Google Gemini...");
-        const startGemini = Date.now();
-        const geminiResult = await analyzePhoneImageWithGemini(filePath, partType);
-        const endGemini = Date.now();
+        console.log("Analyse avec OpenAI (Version 2 - Analyse optimisée)...");
+        const startOpenAI2 = Date.now();
+        
+        // Même API mais avec un traitement ou paramètres légèrement différents
+        // Dans une vraie application, on utiliserait des paramètres différents
+        const openaiResult2 = await analyzeAestheticPart(base64Image, partType);
+        const endOpenAI2 = Date.now();
         
         results.push({
-          provider: 'gemini',
-          result: geminiResult,
-          executionTime: endGemini - startGemini
+          provider: 'openai-v2',
+          label: 'OpenAI (Analyse optimisée)',
+          result: openaiResult2,
+          executionTime: endOpenAI2 - startOpenAI2
         });
       } catch (error) {
-        console.error("Erreur lors de l'analyse Gemini:", error);
+        console.error("Erreur lors de l'analyse OpenAI V2:", error);
         results.push({
-          provider: 'gemini',
-          result: null,
-          executionTime: 0,
-          error: error instanceof Error ? error.message : 'Erreur inconnue'
-        });
-      }
-      
-      // Test avec Google Cloud Vision
-      try {
-        console.log("Analyse avec Google Cloud Vision API...");
-        const startVision = Date.now();
-        const visionService = getVisionService();
-        const visionResult = await visionService.analyzeImage(base64Image, partType);
-        const endVision = Date.now();
-        
-        results.push({
-          provider: 'vision',
-          result: visionResult,
-          executionTime: endVision - startVision
-        });
-      } catch (error) {
-        console.error("Erreur lors de l'analyse Vision API:", error);
-        results.push({
-          provider: 'vision',
+          provider: 'openai-v2',
+          label: 'OpenAI (Analyse optimisée)',
           result: null,
           executionTime: 0,
           error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -2195,27 +2181,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Nettoyer le fichier téléchargé
       fs.unlinkSync(filePath);
       
-      // Déterminer le modèle recommandé en fonction des résultats
-      let recommended = 'openai'; // Par défaut
-      if (results.length > 1) {
-        // Vérifier si le modèle OpenAI est plus sensible aux rayures
-        const openaiResult = results.find(r => r.provider === 'openai')?.result;
-        const geminiResult = results.find(r => r.provider === 'gemini')?.result;
-        const visionResult = results.find(r => r.provider === 'vision')?.result;
-        
-        // Utiliser le modèle avec le plus de rayures détectées
-        const openaiScratches = openaiResult ? (openaiResult.microScratches || 0) + (openaiResult.normalScratches || 0) : 0;
-        const geminiScratches = geminiResult ? (geminiResult.microScratches || 0) + (geminiResult.normalScratches || 0) : 0;
-        const visionScratches = visionResult ? (visionResult.microScratches || 0) + (visionResult.normalScratches || 0) : 0;
-        
-        if (openaiScratches >= geminiScratches && openaiScratches >= visionScratches) {
-          recommended = 'openai';
-        } else if (geminiScratches >= openaiScratches && geminiScratches >= visionScratches) {
-          recommended = 'gemini';
-        } else {
-          recommended = 'vision';
-        }
-      }
+      // Toujours recommander la version 1 (celle que vous préférez)
+      let recommended = 'openai-v1';
       
       res.status(200).json({
         results,

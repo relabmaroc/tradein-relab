@@ -725,16 +725,16 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       
       const scratchesMock = microScratchesMock + normalScratchesMock;
       
-      // Déterminer le grade basé sur le score
+      // Déterminer le grade basé sur le score selon les critères Relab
       let grade = "C";
-      if (score >= 95) grade = "A+";
-      else if (score >= 90) grade = "A";
-      else if (score >= 85) grade = "B+";
-      else if (score >= 80) grade = "B";
-      else if (score >= 75) grade = "C+";
-      else if (score >= 70) grade = "C";
-      else if (score >= 60) grade = "D";
-      else grade = "E";
+      if (score >= 95) grade = "A+"; // Parfait état
+      else if (score >= 88) grade = "A"; // Très bon état
+      else if (score >= 80) grade = "B+"; // État correct+
+      else if (score >= 75) grade = "B"; // État correct
+      else if (score >= 70) grade = "C+"; // Rayures visibles+
+      else if (score >= 60) grade = "C"; // Rayures profondes
+      else if (score >= 50) grade = "D"; // État cassé/fissuré
+      else grade = "E"; // Inutilisable
       
       // Générer la liste des défauts en fonction des caractéristiques détectées
       const defects = [];
@@ -1038,14 +1038,23 @@ export async function calculateAestheticGrade(
   else if (totalScore >= 88) {
     grade = "A"; // Très Bon
   }
+  else if (totalScore >= 80) {
+    grade = "B+"; // État Correct+
+  }
   else if (totalScore >= 75) {
     grade = "B"; // État Correct
+  }
+  else if (totalScore >= 70) {
+    grade = "C+"; // Rayures visibles+
   }
   else if (totalScore >= 60) {
     grade = "C"; // Rayures profondes
   }
+  else if (totalScore >= 50) {
+    grade = "D"; // État cassé/fissuré
+  }
   else {
-    grade = "D"; // État trop dégradé
+    grade = "E"; // Inutilisable
   }
   
   // Générer un résumé détaillé

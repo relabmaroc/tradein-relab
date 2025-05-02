@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import fs from "fs";
 
 // Check if the API key is available
 const hasApiKey = !!process.env.OPENAI_API_KEY;
@@ -300,7 +301,6 @@ export class OpenAIAnalyzer {
       // Lire et convertir l'image en base64
       let base64Image: string;
       try {
-        const fs = require('fs');
         const imageBuffer = fs.readFileSync(imagePath);
         base64Image = imageBuffer.toString('base64');
       } catch (error) {

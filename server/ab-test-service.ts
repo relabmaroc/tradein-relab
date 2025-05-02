@@ -61,13 +61,22 @@ class ABTestService {
     const openaiEnd = Date.now();
     const openaiExecutionTime = openaiEnd - openaiStart;
     
-    // Tester avec Gemini (ou utiliser un mode simulé si la clé n'est pas disponible)
+    // Tester avec Gemini 
     const geminiStart = Date.now();
     let geminiResult;
     let geminiError;
     
     try {
-      geminiResult = await analyzePhoneImageWithGemini(imagePath, partType);
+      // Obtenir la clé API Gemini depuis les variables d'environnement
+      const geminiApiKey = process.env.GEMINI_API_KEY;
+      
+      // Appeler l'analyse avec la clé API
+      geminiResult = await analyzePhoneImageWithGemini(imagePath, partType, geminiApiKey);
+      
+      // Si le résultat indique une erreur (pas d'exception mais un message d'erreur)
+      if (geminiResult.error) {
+        geminiError = geminiResult.error;
+      }
     } catch (error) {
       console.error("Erreur lors de l'analyse Gemini:", error);
       geminiError = error.message;

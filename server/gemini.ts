@@ -2,13 +2,13 @@ import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from "@google/ge
 import fs from "fs";
 import path from "path";
 
-// Initialiser l'API Google Generative AI avec la clé
-const apiKey = process.env.GEMINI_API_KEY;
-if (!apiKey) {
-  throw new Error("GEMINI_API_KEY n'est pas définie dans les variables d'environnement");
+// Fonction pour initialiser l'API Google Generative AI avec une clé
+function initializeGeminiAPI(apiKey: string) {
+  if (!apiKey) {
+    throw new Error("Clé API Gemini non fournie");
+  }
+  return new GoogleGenerativeAI(apiKey);
 }
-
-const genAI = new GoogleGenerativeAI(apiKey);
 
 // Configuration de sécurité pour Gemini
 const safetySettings = [
@@ -48,9 +48,22 @@ function convertImageToBase64(imagePath: string): string {
  */
 export async function analyzePhoneImageWithGemini(
   imagePath: string,
-  partType: string
+  partType: string,
+  apiKey?: string
 ): Promise<any> {
+  // Vérifier si une clé API est fournie
+  if (!apiKey) {
+    return {
+      partType,
+      success: false,
+      error: "Clé API Gemini non fournie"
+    };
+  }
+
   try {
+    // Initialiser l'API Gemini avec la clé fournie
+    const genAI = initializeGeminiAPI(apiKey);
+    
     // Convertir l'image en format base64
     const base64Image = convertImageToBase64(imagePath);
     

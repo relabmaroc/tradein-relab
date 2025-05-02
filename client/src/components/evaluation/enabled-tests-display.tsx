@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ListChecks, Check, AlertCircle } from "lucide-react";
+import { 
+  ListChecks, Check, AlertCircle, Battery, Zap, Radio, Wifi, Mic, 
+  Volume2, Smartphone, Monitor, Camera, RotateCcw, Fingerprint, 
+  Phone, MapPin, Gauge, Vibrate, HelpCircle
+} from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 export interface EnabledTestItemProps {
@@ -24,15 +28,34 @@ export default function EnabledTestsDisplay({
   compact = false
 }: EnabledTestsDisplayProps) {
   // Récupérer les tests activés depuis l'API
-  const { data: enabledTestsData, isLoading } = useQuery({
+  const { data: enabledTestsData, isLoading } = useQuery<{
+    tests: string[],
+    testDetails: EnabledTestItemProps[]
+  }>({
     queryKey: ["/api/evaluation/enabled-tests"],
   });
 
   // Icônes dynamiques selon le type de test
   const getIconComponent = (iconName: string) => {
-    // Ici on pourrait utiliser un Map pour convertir les noms d'icônes en composants
-    // Pour simplifier, on utilise ListChecks comme icône par défaut
-    return <ListChecks className="h-4 w-4" />;
+    const iconMap: Record<string, JSX.Element> = {
+      'battery': <Battery className="h-4 w-4" />,
+      'zap': <Zap className="h-4 w-4" />,
+      'radio': <Radio className="h-4 w-4" />,
+      'wifi': <Wifi className="h-4 w-4" />,
+      'mic': <Mic className="h-4 w-4" />,
+      'volume-2': <Volume2 className="h-4 w-4" />,
+      'smartphone': <Smartphone className="h-4 w-4" />,
+      'monitor': <Monitor className="h-4 w-4" />,
+      'camera': <Camera className="h-4 w-4" />,
+      'rotate-ccw': <RotateCcw className="h-4 w-4" />,
+      'fingerprint': <Fingerprint className="h-4 w-4" />,
+      'phone': <Phone className="h-4 w-4" />,
+      'map-pin': <MapPin className="h-4 w-4" />,
+      'gauge': <Gauge className="h-4 w-4" />,
+      'vibrate': <Vibrate className="h-4 w-4" />
+    };
+    
+    return iconMap[iconName] || <HelpCircle className="h-4 w-4" />;
   };
 
   if (isLoading) {

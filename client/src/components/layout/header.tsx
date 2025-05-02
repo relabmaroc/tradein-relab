@@ -117,40 +117,50 @@ export default function Header() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <Link href="/admin/trade-ins">
-                <DropdownMenuItem>
-                  <PanelLeft className="mr-2 h-4 w-4" />
-                  Validations
-                </DropdownMenuItem>
-              </Link>
+              <DropdownMenuItem asChild>
+                <Link href="/admin/trade-ins">
+                  <div className="flex items-center">
+                    <PanelLeft className="mr-2 h-4 w-4" />
+                    Validations
+                  </div>
+                </Link>
+              </DropdownMenuItem>
               {user?.role === "admin" && (
                 <>
-                  <Link href="/admin/pricing">
-                    <DropdownMenuItem>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Tarification
-                    </DropdownMenuItem>
-                  </Link>
-                  <Link href="/admin/users">
-                    <DropdownMenuItem>
-                      <Users className="mr-2 h-4 w-4" />
-                      Utilisateurs
-                    </DropdownMenuItem>
-                  </Link>
-                  <Link href="/admin/reports">
-                    <DropdownMenuItem>
-                      <BarChart className="mr-2 h-4 w-4" />
-                      Rapports
-                    </DropdownMenuItem>
-                  </Link>
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin/pricing">
+                      <div className="flex items-center">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Tarification
+                      </div>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin/users">
+                      <div className="flex items-center">
+                        <Users className="mr-2 h-4 w-4" />
+                        Utilisateurs
+                      </div>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin/reports">
+                      <div className="flex items-center">
+                        <BarChart className="mr-2 h-4 w-4" />
+                        Rapports
+                      </div>
+                    </Link>
+                  </DropdownMenuItem>
                 </>
               )}
-              <Link href="/admin/credits">
-                <DropdownMenuItem>
-                  <CreditCard className="mr-2 h-4 w-4" />
-                  Crédits
-                </DropdownMenuItem>
-              </Link>
+              <DropdownMenuItem asChild>
+                <Link href="/admin/credits">
+                  <div className="flex items-center">
+                    <CreditCard className="mr-2 h-4 w-4" />
+                    Crédits
+                  </div>
+                </Link>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </NavigationMenuItem>
@@ -183,11 +193,11 @@ export default function Header() {
           <div className="flex flex-col space-y-4">
             {!isAuthenticated ? (
               <>
-                <Link href="/auth">
-                  <SheetClose asChild>
-                    <Button className="w-full" variant="default">Se connecter</Button>
-                  </SheetClose>
-                </Link>
+                <SheetClose asChild>
+                  <Button className="w-full" variant="default" asChild>
+                    <Link href="/auth">Se connecter</Link>
+                  </Button>
+                </SheetClose>
               </>
             ) : (
               <>
@@ -201,35 +211,41 @@ export default function Header() {
                   </div>
                 </div>
                 
-                <Link href="/dashboard">
-                  <SheetClose asChild>
-                    <Button variant="ghost" className="w-full justify-start">
-                      <BarChart className="mr-2 h-4 w-4" />
-                      Tableau de bord
-                    </Button>
-                  </SheetClose>
-                </Link>
+                <SheetClose asChild>
+                  <Button variant="ghost" className="w-full justify-start" asChild>
+                    <Link href="/dashboard">
+                      <div className="flex items-center">
+                        <BarChart className="mr-2 h-4 w-4" />
+                        Tableau de bord
+                      </div>
+                    </Link>
+                  </Button>
+                </SheetClose>
                 
-                <Link href="/trade-ins">
-                  <SheetClose asChild>
-                    <Button variant="ghost" className="w-full justify-start">
-                      <Smartphone className="mr-2 h-4 w-4" />
-                      Mes trade-ins
-                    </Button>
-                  </SheetClose>
-                </Link>
+                <SheetClose asChild>
+                  <Button variant="ghost" className="w-full justify-start" asChild>
+                    <Link href="/trade-ins">
+                      <div className="flex items-center">
+                        <Smartphone className="mr-2 h-4 w-4" />
+                        Mes trade-ins
+                      </div>
+                    </Link>
+                  </Button>
+                </SheetClose>
                 
-                <Link href="/notifications">
-                  <SheetClose asChild>
-                    <Button variant="ghost" className="w-full justify-start">
-                      <Bell className="mr-2 h-4 w-4" />
-                      Notifications
-                      {unreadNotifications > 0 && (
-                        <Badge variant="secondary" className="ml-2">{unreadNotifications}</Badge>
-                      )}
-                    </Button>
-                  </SheetClose>
-                </Link>
+                <SheetClose asChild>
+                  <Button variant="ghost" className="w-full justify-start" asChild>
+                    <Link href="/notifications">
+                      <div className="flex items-center">
+                        <Bell className="mr-2 h-4 w-4" />
+                        Notifications
+                        {unreadNotifications > 0 && (
+                          <Badge variant="secondary" className="ml-2">{unreadNotifications}</Badge>
+                        )}
+                      </div>
+                    </Link>
+                  </Button>
+                </SheetClose>
                 
                 {(user?.role === "admin" || user?.role === "mid_admin") && (
                   <>
@@ -237,54 +253,64 @@ export default function Header() {
                       <div className="text-sm font-medium text-muted-foreground pl-1">Administration</div>
                     </div>
                     
-                    <Link href="/admin/trade-ins">
-                      <SheetClose asChild>
-                        <Button variant="ghost" className="w-full justify-start">
-                          <PanelLeft className="mr-2 h-4 w-4" />
-                          Validations
-                        </Button>
-                      </SheetClose>
-                    </Link>
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start" asChild>
+                        <Link href="/admin/trade-ins">
+                          <div className="flex items-center">
+                            <PanelLeft className="mr-2 h-4 w-4" />
+                            Validations
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
                     
                     {user?.role === "admin" && (
                       <>
-                        <Link href="/admin/pricing">
-                          <SheetClose asChild>
-                            <Button variant="ghost" className="w-full justify-start">
-                              <Settings className="mr-2 h-4 w-4" />
-                              Tarification
-                            </Button>
-                          </SheetClose>
-                        </Link>
+                        <SheetClose asChild>
+                          <Button variant="ghost" className="w-full justify-start" asChild>
+                            <Link href="/admin/pricing">
+                              <div className="flex items-center">
+                                <Settings className="mr-2 h-4 w-4" />
+                                Tarification
+                              </div>
+                            </Link>
+                          </Button>
+                        </SheetClose>
                         
-                        <Link href="/admin/users">
-                          <SheetClose asChild>
-                            <Button variant="ghost" className="w-full justify-start">
-                              <Users className="mr-2 h-4 w-4" />
-                              Utilisateurs
-                            </Button>
-                          </SheetClose>
-                        </Link>
+                        <SheetClose asChild>
+                          <Button variant="ghost" className="w-full justify-start" asChild>
+                            <Link href="/admin/users">
+                              <div className="flex items-center">
+                                <Users className="mr-2 h-4 w-4" />
+                                Utilisateurs
+                              </div>
+                            </Link>
+                          </Button>
+                        </SheetClose>
                         
-                        <Link href="/admin/reports">
-                          <SheetClose asChild>
-                            <Button variant="ghost" className="w-full justify-start">
-                              <FileText className="mr-2 h-4 w-4" />
-                              Rapports
-                            </Button>
-                          </SheetClose>
-                        </Link>
+                        <SheetClose asChild>
+                          <Button variant="ghost" className="w-full justify-start" asChild>
+                            <Link href="/admin/reports">
+                              <div className="flex items-center">
+                                <FileText className="mr-2 h-4 w-4" />
+                                Rapports
+                              </div>
+                            </Link>
+                          </Button>
+                        </SheetClose>
                       </>
                     )}
                     
-                    <Link href="/admin/credits">
-                      <SheetClose asChild>
-                        <Button variant="ghost" className="w-full justify-start">
-                          <CreditCard className="mr-2 h-4 w-4" />
-                          Crédits
-                        </Button>
-                      </SheetClose>
-                    </Link>
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start" asChild>
+                        <Link href="/admin/credits">
+                          <div className="flex items-center">
+                            <CreditCard className="mr-2 h-4 w-4" />
+                            Crédits
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
                   </>
                 )}
                 
@@ -333,12 +359,14 @@ export default function Header() {
           <span>Crédits: {user?.credits}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <Link href="/profile">
-          <DropdownMenuItem>
-            <User className="mr-2 h-4 w-4" />
-            Profil
-          </DropdownMenuItem>
-        </Link>
+        <DropdownMenuItem asChild>
+          <Link href="/profile">
+            <div className="flex items-center">
+              <User className="mr-2 h-4 w-4" />
+              Profil
+            </div>
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={logout}>
           <LogOut className="mr-2 h-4 w-4" />
@@ -388,11 +416,11 @@ export default function Header() {
         </div>
         <DropdownMenuSeparator />
         <div className="p-2">
-          <Link href="/notifications">
-            <Button variant="outline" size="sm" className="w-full">
+          <Button variant="outline" size="sm" className="w-full" asChild>
+            <Link href="/notifications">
               Voir toutes les notifications
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -427,9 +455,9 @@ export default function Header() {
           <div className="flex items-center gap-1 md:gap-2">
             {!isAuthenticated ? (
               <div className="flex items-center space-x-2">
-                <Link href="/auth">
-                  <Button>Se connecter</Button>
-                </Link>
+                <Button asChild>
+                  <Link href="/auth">Se connecter</Link>
+                </Button>
               </div>
             ) : (
               <>

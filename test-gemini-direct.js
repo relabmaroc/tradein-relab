@@ -26,9 +26,9 @@ async function testGeminiAPIWithKey(apiKey) {
     // Initialiser l'API Gemini
     const genAI = new GoogleGenerativeAI(apiKey);
     
-    // Test avec le modèle de texte - Essai avec le modèle actualisé "gemini-1.0-pro"
-    console.log("1. Test du modèle de texte gemini-1.0-pro...");
-    const textModel = genAI.getGenerativeModel({ model: "gemini-1.0-pro" });
+    // Test avec le modèle de texte - Utilisation du modèle compatible avec l'API v1
+    console.log("1. Test du modèle de texte gemini-1.5-pro...");
+    const textModel = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
     const prompt = "Décris les caractéristiques d'un iPhone 14 Pro en 3 points.";
     
     const result = await textModel.generateContent(prompt);
@@ -39,9 +39,9 @@ async function testGeminiAPIWithKey(apiKey) {
     console.log("Réponse:");
     console.log(text);
     
-    // Test avec le modèle de vision - Essai avec le modèle actualisé "gemini-1.0-pro-vision"
-    console.log("\n2. Test du modèle de vision gemini-1.0-pro-vision...");
-    const visionModel = genAI.getGenerativeModel({ model: "gemini-1.0-pro-vision" });
+    // Test avec le modèle de vision - Utilisation du modèle compatible avec l'API v1
+    console.log("\n2. Test du modèle de vision gemini-1.5-flash-vision...");
+    const visionModel = genAI.getGenerativeModel({ model: "gemini-1.5-flash-vision" });
     
     // Chemin vers une image de test
     const imagePath = './test_images/u123_ecran_blanc.jpg';
@@ -66,7 +66,7 @@ async function testGeminiAPIWithKey(apiKey) {
     
     console.log("\n=== Résultats du test ===");
     console.log("✅ Votre clé API Gemini est valide et fonctionne correctement!");
-    console.log("✅ Tous les modèles requis (gemini-1.0-pro et gemini-1.0-pro-vision) sont accessibles.");
+    console.log("✅ Tous les modèles requis (gemini-1.5-pro et gemini-1.5-flash-vision) sont accessibles.");
     console.log("\nVous pouvez utiliser cette clé comme valeur pour GEMINI_API_KEY dans les secrets Replit.");
     
   } catch (error) {

@@ -31,11 +31,13 @@ import {
   Package,
   MapPin,
   RotateCw,
+  ListChecks,
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import TradeInValidationPanel from "@/components/admin/trade-in-validation-panel";
 import { PriceSettingsPanel } from "@/components/admin/price-settings-panel";
+import TestConfigurationPanel from "@/components/admin/test-configuration-panel";
 
 const COLORS = ["#3b82f6", "#10b981", "#f97316", "#ef4444"];
 
@@ -135,10 +137,11 @@ export default function MidAdminDashboard() {
 
       {/* Onglets principaux */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full md:w-auto grid-cols-3 h-auto p-1">
+        <TabsList className="grid w-full md:w-auto grid-cols-4 h-auto p-1">
           <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
           <TabsTrigger value="validation">Validation</TabsTrigger>
           <TabsTrigger value="prices">Configuration des prix</TabsTrigger>
+          <TabsTrigger value="tests">Configuration des tests</TabsTrigger>
         </TabsList>
 
         {/* Vue d'ensemble */}
@@ -394,6 +397,11 @@ export default function MidAdminDashboard() {
         {/* Configuration des prix */}
         <TabsContent value="prices">
           <PriceSettingsPanel />
+        </TabsContent>
+        
+        {/* Configuration des tests */}
+        <TabsContent value="tests">
+          <TestConfigurationPanel />
         </TabsContent>
       </Tabs>
     </div>

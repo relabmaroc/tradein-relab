@@ -545,6 +545,54 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {/* Informations sur les tests qui seront effectués */}
+          <div className="mb-6 p-4 bg-amber-50 border border-amber-100 rounded-lg">
+            <h3 className="font-medium text-amber-800 mb-2 flex items-center">
+              <Info className="mr-2 h-4 w-4" />
+              Tests qui seront effectués
+            </h3>
+            <div className="space-y-3">
+              <div className="flex items-start">
+                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center mr-3 flex-shrink-0">
+                  <span className="font-medium text-amber-800">1</span>
+                </div>
+                <div>
+                  <h4 className="font-medium text-amber-900">Qualité de l'écran</h4>
+                  <p className="text-sm text-amber-700">Vérification des rayures, éclats et pixels morts</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start">
+                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center mr-3 flex-shrink-0">
+                  <span className="font-medium text-amber-800">2</span>
+                </div>
+                <div>
+                  <h4 className="font-medium text-amber-900">Fonctionnalité des boutons</h4>
+                  <p className="text-sm text-amber-700">Vérification de l'état et de l'usure des boutons latéraux</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start">
+                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center mr-3 flex-shrink-0">
+                  <span className="font-medium text-amber-800">3</span>
+                </div>
+                <div>
+                  <h4 className="font-medium text-amber-900">État du boîtier</h4>
+                  <p className="text-sm text-amber-700">Analyse des rayures, bosses et dommages sur la coque</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start">
+                <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center mr-3 flex-shrink-0">
+                  <span className="font-medium text-amber-800">4</span>
+                </div>
+                <div>
+                  <h4 className="font-medium text-amber-900">Qualité générale</h4>
+                  <p className="text-sm text-amber-700">Évaluation globale de l'état et attribution d'un score</p>
+                </div>
+              </div>
+            </div>
+          </div>
           {/* Indicateur de progression */}
           <div className="mb-6">
             <div className="flex justify-between mb-2 text-xs text-muted-foreground">

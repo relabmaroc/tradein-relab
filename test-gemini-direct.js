@@ -26,9 +26,9 @@ async function testGeminiAPIWithKey(apiKey) {
     // Initialiser l'API Gemini
     const genAI = new GoogleGenerativeAI(apiKey);
     
-    // Test avec le modèle de texte
-    console.log("1. Test du modèle de texte gemini-pro...");
-    const textModel = genAI.getGenerativeModel({ model: "gemini-pro" });
+    // Test avec le modèle de texte - Essai avec le modèle actualisé "gemini-1.0-pro"
+    console.log("1. Test du modèle de texte gemini-1.0-pro...");
+    const textModel = genAI.getGenerativeModel({ model: "gemini-1.0-pro" });
     const prompt = "Décris les caractéristiques d'un iPhone 14 Pro en 3 points.";
     
     const result = await textModel.generateContent(prompt);
@@ -39,9 +39,9 @@ async function testGeminiAPIWithKey(apiKey) {
     console.log("Réponse:");
     console.log(text);
     
-    // Test avec le modèle de vision
-    console.log("\n2. Test du modèle de vision gemini-pro-vision...");
-    const visionModel = genAI.getGenerativeModel({ model: "gemini-pro-vision" });
+    // Test avec le modèle de vision - Essai avec le modèle actualisé "gemini-1.0-pro-vision"
+    console.log("\n2. Test du modèle de vision gemini-1.0-pro-vision...");
+    const visionModel = genAI.getGenerativeModel({ model: "gemini-1.0-pro-vision" });
     
     // Chemin vers une image de test
     const imagePath = './test_images/u123_ecran_blanc.jpg';
@@ -66,7 +66,7 @@ async function testGeminiAPIWithKey(apiKey) {
     
     console.log("\n=== Résultats du test ===");
     console.log("✅ Votre clé API Gemini est valide et fonctionne correctement!");
-    console.log("✅ Tous les modèles requis (gemini-pro et gemini-pro-vision) sont accessibles.");
+    console.log("✅ Tous les modèles requis (gemini-1.0-pro et gemini-1.0-pro-vision) sont accessibles.");
     console.log("\nVous pouvez utiliser cette clé comme valeur pour GEMINI_API_KEY dans les secrets Replit.");
     
   } catch (error) {
@@ -76,7 +76,7 @@ async function testGeminiAPIWithKey(apiKey) {
     if (error.message.includes("API key not valid")) {
       console.log("\n❌ La clé API n'est pas valide. Vérifiez que :");
       console.log("  - Vous avez correctement copié la clé depuis Google AI Studio");
-      console.log("  - La clé a bien les permissions pour les modèles gemini-pro et gemini-pro-vision");
+      console.log("  - La clé a bien les permissions pour les modèles gemini-1.0-pro et gemini-1.0-pro-vision");
       console.log("  - Il n'y a pas d'espaces ou de caractères invisibles autour de la clé");
     }
   }

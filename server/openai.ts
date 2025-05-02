@@ -85,6 +85,9 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
         },
       ],
       response_format: { type: "json_object" },
+      temperature: 0.3,     // Température basse pour des résultats plus stables
+      max_tokens: 1000,     // Suffisant pour un rapport détaillé
+      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
     const result = JSON.parse(response.choices[0].message.content || "{}");
@@ -275,6 +278,9 @@ export async function generateDeviceDescription(ocrText: string): Promise<string
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
+      temperature: 0.3,     // Température basse pour des résultats plus stables
+      max_tokens: 500,      // Suffisant pour un résumé concis
+      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
     return response.choices[0].message.content || "No summary available";
@@ -343,6 +349,9 @@ export class OpenAIAnalyzer {
           }
         ],
         response_format: { type: "json_object" },
+        temperature: 0.3,     // Température basse pour des résultats plus stables
+        max_tokens: 1000,     // Suffisant pour un rapport détaillé
+        seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
       });
       
       // Extraire et parser la réponse
@@ -1136,6 +1145,9 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         },
       ],
       response_format: { type: "json_object" },
+      temperature: 0.3,     // Température basse pour des résultats plus stables et cohérents
+      max_tokens: 1000,     // Suffisant pour un rapport détaillé
+      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
     const result = JSON.parse(response.choices[0].message.content || "{}");

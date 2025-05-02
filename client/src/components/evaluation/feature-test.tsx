@@ -1,106 +1,99 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-
-interface ChecklistItem {
-  id: string;
-  label: string;
-  description: string;
-  category: 'basic' | 'hardware';
-}
+import { ArrowLeft, ArrowRight, Camera } from 'lucide-react';
+import DiagnosticVideoCapture from '@/components/device-verification/diagnostic-video-capture';
+import { useToast } from '@/hooks/use-toast';
 
 interface FeatureTestProps {
   onBack: () => void;
   onContinue: (checklist: Record<string, boolean>) => void;
 }
 
-const CHECKLIST_ITEMS: ChecklistItem[] = [
-  {
-    id: 'powers-on',
-    label: 'Device powers on',
-    description: 'Device turns on and boots to operating system',
-    category: 'basic',
-  },
-  {
-    id: 'holds-charge',
-    label: 'Battery holds charge',
-    description: 'Battery charges and maintains power when unplugged',
-    category: 'basic',
-  },
-  {
-    id: 'screen-working',
-    label: 'Screen works properly',
-    description: 'Display has no dead pixels, severe scratches or cracks',
-    category: 'basic',
-  },
-  {
-    id: 'buttons-working',
-    label: 'All buttons work',
-    description: 'Power, volume, and other hardware buttons function',
-    category: 'basic',
-  },
-  {
-    id: 'case-good',
-    label: 'Case condition',
-    description: 'No severe dents, cracks or damage to exterior',
-    category: 'hardware',
-  },
-  {
-    id: 'ports-working',
-    label: 'Ports function properly',
-    description: 'All USB, charging and other ports work correctly',
-    category: 'hardware',
-  },
-  {
-    id: 'keyboard-working',
-    label: 'Keyboard works properly',
-    description: 'All keys function without sticking or issues',
-    category: 'hardware',
-  },
-  {
-    id: 'trackpad-working',
-    label: 'Trackpad works properly',
-    description: 'Trackpad responds correctly to gestures',
-    category: 'hardware',
-  },
-];
+// Liste des tests disponibles convertis en format checklist
+const TEST_TO_CHECKLIST_MAP: Record<string, string> = {
+  'Écran': 'screen-working',
+  'Audio': 'audio-working',
+  'Tactile': 'touchscreen-working',
+  'WiFi': 'wifi-working',
+  'Bluetooth': 'bluetooth-working',
+  'Vibration': 'vibration-working',
+  'Batterie': 'holds-charge',
+  'Boutons': 'buttons-working',
+  'Ports': 'ports-working'
+};
 
 export default function FeatureTest({ onBack, onContinue }: FeatureTestProps) {
   const [checklist, setChecklist] = useState<Record<string, boolean>>({});
   const [progress, setProgress] = useState(0);
+  const [diagnosticCompleted, setDiagnosticCompleted] = useState(false);
+  const { toast } = useToast();
+  
+  // ID fictif pour la démonstration
+  const demoTradeInId = 12345;
 
   useEffect(() => {
-    // Initialize checklist with all items unchecked
+    // Initialiser la checklist avec tous les éléments non cochés
     const initialChecklist: Record<string, boolean> = {};
-    CHECKLIST_ITEMS.forEach(item => {
-      initialChecklist[item.id] = false;
+    Object.values(TEST_TO_CHECKLIST_MAP).forEach(id => {
+      initialChecklist[id] = false;
     });
+    
+    // Ajouter des éléments qui pourraient ne pas être dans la carte
+    ['powers-on', 'case-good', 'keyboard-working', 'trackpad-working'].forEach(id => {
+      initialChecklist[id] = false;
+    });
+    
     setChecklist(initialChecklist);
   }, []);
 
   useEffect(() => {
-    // Calculate progress percentage
+    // Calculer le pourcentage de progression
     const checkedCount = Object.values(checklist).filter(Boolean).length;
-    const totalCount = CHECKLIST_ITEMS.length;
+    const totalCount = Object.keys(checklist).length;
     setProgress(totalCount > 0 ? (checkedCount / totalCount) * 100 : 0);
   }, [checklist]);
 
-  const handleCheckChange = (id: string, checked: boolean) => {
-    setChecklist(prev => ({
-      ...prev,
-      [id]: checked
-    }));
+  // Gérer les résultats de diagnostic
+  const handleDiagnosticComplete = (diagnosticData: any) => {
+    // Convertir les résultats de test en format checklist
+    const newChecklist = { ...checklist };
+    
+    diagnosticData.testResults.forEach((test: any) => {
+      const checklistKey = TEST_TO_CHECKLIST_MAP[test.name];
+      if (checklistKey) {
+        newChecklist[checklistKey] = test.status === 'success';
+      }
+    });
+    
+    // Par défaut, marquer l'appareil comme étant allumé s'il a complété les tests
+    newChecklist['powers-on'] = true;
+    
+    // Mettre à jour la checklist
+    setChecklist(newChecklist);
+    setDiagnosticCompleted(true);
+    
+    toast({
+      title: "Tests complétés",
+      description: "Les résultats des tests ont été enregistrés avec succès."
+    });
   };
 
   const handleContinue = () => {
+    // Vérifier si au moins un test a été effectué
+    const anyTestCompleted = Object.values(checklist).some(Boolean);
+    
+    if (!anyTestCompleted && !diagnosticCompleted) {
+      toast({
+        title: "Tests incomplets",
+        description: "Veuillez effectuer les tests de diagnostic avant de continuer.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     onContinue(checklist);
   };
-
-  const basicItems = CHECKLIST_ITEMS.filter(item => item.category === 'basic');
-  const hardwareItems = CHECKLIST_ITEMS.filter(item => item.category === 'hardware');
 
   return (
     <div>
@@ -122,61 +115,19 @@ export default function FeatureTest({ onBack, onContinue }: FeatureTestProps) {
           Completed: <span id="progress-percentage">{Math.round(progress)}%</span>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-            <h4 className="font-medium text-gray-900 mb-3">Basic Functionality</h4>
-            <div className="space-y-3">
-              {basicItems.map(item => (
-                <div key={item.id} className="flex items-start">
-                  <div className="flex items-center h-5">
-                    <Checkbox
-                      id={item.id}
-                      checked={checklist[item.id] || false}
-                      onCheckedChange={(checked) => handleCheckChange(item.id, checked === true)}
-                      className="focus:ring-primary-500 h-4 w-4 text-primary-600 border-gray-300 rounded"
-                    />
-                  </div>
-                  <div className="ml-3 text-sm">
-                    <Label htmlFor={item.id} className="font-medium text-gray-700">
-                      {item.label}
-                    </Label>
-                    <p className="text-gray-500">{item.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-            <h4 className="font-medium text-gray-900 mb-3">Hardware Condition</h4>
-            <div className="space-y-3">
-              {hardwareItems.map(item => (
-                <div key={item.id} className="flex items-start">
-                  <div className="flex items-center h-5">
-                    <Checkbox
-                      id={item.id}
-                      checked={checklist[item.id] || false}
-                      onCheckedChange={(checked) => handleCheckChange(item.id, checked === true)}
-                      className="focus:ring-primary-500 h-4 w-4 text-primary-600 border-gray-300 rounded"
-                    />
-                  </div>
-                  <div className="ml-3 text-sm">
-                    <Label htmlFor={item.id} className="font-medium text-gray-700">
-                      {item.label}
-                    </Label>
-                    <p className="text-gray-500">{item.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* Composant de diagnostic vidéo */}
+        <div className="mb-6">
+          <DiagnosticVideoCapture
+            tradeInId={demoTradeInId}
+            onComplete={handleDiagnosticComplete}
+          />
         </div>
         
-        <div className="mt-6 text-right">
+        <div className="mt-6 flex justify-between">
           <Button 
             variant="outline" 
-            onClick={onBack} 
-            className="mr-3 inline-flex items-center"
+            onClick={onBack}
+            className="inline-flex items-center"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back

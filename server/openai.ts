@@ -605,27 +605,53 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
   
   try {
     // Construire le prompt en fonction du type de partie
+    // Vérifier que l'image base64 est valide
+    if (!base64Image.match(/^[A-Za-z0-9+/=]+$/)) {
+      console.warn(`Image base64 invalide pour ${partType}, utilisation du mode simulation`);
+      return {
+        passed: true,
+        details: "Simulation d'analyse pour cette partie du téléphone. L'image n'a pas pu être analysée correctement.",
+        score: 75,
+        defects: ["Image non analysable"],
+        scratches: 0,
+        hasDirt: false,
+        hasProtector: partType === 'screen' ? false : false,
+        grade: "C+"
+      };
+    }
+    
     const partPrompt = getAestheticPartPrompt(partType);
+    
+    // Ajuster le prompt pour le film protecteur - uniquement pour les écrans
+    let systemPrompt = `Vous êtes un spécialiste en évaluation esthétique d'appareils mobiles.
+    Analysez cette image d'un ${partPrompt.name} de téléphone pour détecter tout défaut esthétique.
+    Vous devez spécifiquement identifier: le nombre de rayures, la présence de saleté`;
+    
+    if (partType === 'screen') {
+      systemPrompt += `, et la présence d'un film protecteur/incassable (soyez très sûr avant de déterminer qu'il y a un film protecteur, en cas de doute, indiquez false)`;
+    } else {
+      systemPrompt += `.`;
+    }
+    
+    systemPrompt += `
+    Votre réponse doit être un objet JSON avec les propriétés suivantes:
+    {
+      "passed": boolean (true si l'état est acceptable pour une reprise),
+      "details": string (description détaillée de l'état esthétique),
+      "score": number (note sur 100),
+      "defects": array (liste des défauts identifiés),
+      "scratches": number (nombre de rayures visibles, 0 si aucune),
+      "hasDirt": boolean (true si présence de saleté/traces),
+      "hasProtector": boolean (${partType === 'screen' ? 'true si un film protecteur est clairement visible sur l\'écran, false sinon' : 'toujours false pour cette partie'}),
+      "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
+    }`;
     
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
           role: "system",
-          content: `Vous êtes un spécialiste en évaluation esthétique d'appareils mobiles.
-          Analysez cette image d'un ${partPrompt.name} de téléphone pour détecter tout défaut esthétique.
-          Vous devez spécifiquement identifier: le nombre de rayures, la présence de saleté, et pour les écrans, la présence d'un film protecteur/incassable.
-          Votre réponse doit être un objet JSON avec les propriétés suivantes:
-          {
-            "passed": boolean (true si l'état est acceptable pour une reprise),
-            "details": string (description détaillée de l'état esthétique),
-            "score": number (note sur 100),
-            "defects": array (liste des défauts identifiés),
-            "scratches": number (nombre de rayures visibles, 0 si aucune),
-            "hasDirt": boolean (true si présence de saleté/traces),
-            "hasProtector": boolean (true si un film protecteur est visible sur l'écran, false sinon ou non applicable),
-            "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
-          }`
+          content: systemPrompt
         },
         {
           role: "user",

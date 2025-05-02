@@ -131,70 +131,76 @@ export class VisionService {
             return (rgb.red + rgb.green + rgb.blue) / 3 < 50 && color.score > 0.3;
           });
           
-          // Déterminer si l'image est de basse qualité
-          const isBlurry = !result.faceAnnotations?.some(face => face.detectionConfidence > 0.8);
+          // Concentrons-nous uniquement sur les critères requis, sans analyser la qualité de l'image
           
           // Analyser pour des défauts spécifiques au type de partie
           const hasScratches = labels.some(label => 
-            label.includes('scratch') || label.includes('damage') || label.includes('broken')
+            label.includes('scratch') || label.includes('damage') || label.includes('mark')
+          );
+          
+          // Analyse plus fine pour les micro-rayures vs rayures normales
+          const hasMicroScratches = labels.some(label => 
+            label.includes('micro scratch') || label.includes('small scratch') || label.includes('minor scratch')
+          );
+          
+          const hasNormalScratches = labels.some(label => 
+            label.includes('deep scratch') || label.includes('major scratch') || label.includes('significant scratch')
           );
           
           const hasCracks = labels.some(label => 
-            label.includes('crack') || label.includes('broken') || label.includes('shattered')
+            label.includes('crack') || label.includes('broken') || label.includes('shattered') || 
+            label.includes('fracture') || label.includes('split')
           );
           
           const hasDirt = labels.some(label => 
-            label.includes('dirt') || label.includes('dust') || label.includes('stain')
+            label.includes('dirt') || label.includes('dust') || label.includes('stain') || 
+            label.includes('smudge') || label.includes('fingerprint')
           );
           
           const hasProtector = partType === 'screen' && labels.some(label => 
-            label.includes('protector') || label.includes('protection') || label.includes('film')
+            label.includes('protector') || label.includes('protection') || label.includes('film') || 
+            label.includes('glass') || label.includes('cover') || label.includes('screen protector')
           );
           
-          // Analyser la présence de réflexions
-          const hasReflections = labels.some(label => 
-            label.includes('reflection') || label.includes('glare') || label.includes('shine')
-          );
+          // Nous n'utiliserons pas ces variables dans l'analyse
+          const isBlurry = false;
+          const hasReflections = false;
           
           // Calculer un score basé sur les défauts détectés
           let score = 95; // Commencer avec un score parfait
           const defects: string[] = [];
           
           // Ajuster le score en fonction des défauts détectés
-          if (hasScratches) {
-            score -= 15;
+          if (hasMicroScratches) {
+            score -= 8;  // Micro-rayures moins impactantes
+            defects.push('Micro-rayures détectées');
+          }
+          
+          if (hasNormalScratches) {
+            score -= 18;  // Rayures plus impactantes
+            defects.push('Rayures importantes détectées');
+          } else if (hasScratches && !hasMicroScratches) {
+            score -= 12;  // Rayures génériques
             defects.push('Rayures détectées');
           }
           
           if (hasCracks) {
-            score -= 40;
+            score -= 40;  // Les fissures sont très impactantes
             defects.push(partType === 'screen' ? 'Écran fissuré' : 'Surface fissurée');
           }
           
           if (hasDirt) {
-            score -= 5;
+            score -= 5;  // La saleté a un impact mineur
             defects.push('Saleté/poussière détectée');
           }
           
-          if (isDark) {
-            score -= 10;
-            defects.push('Image trop sombre');
+          if (hasProtector && partType === 'screen') {
+            // Pas de pénalité, c'est positif
+            defects.push('Film protecteur détecté');
           }
           
-          if (isBlurry) {
-            score -= 10;
-            defects.push('Image floue');
-          }
-          
-          if (hasReflections) {
-            score -= 8;
-            defects.push('Réflexions détectées');
-          }
-          
-          if (partType === 'screen' && hasFaces) {
-            score -= 5;
-            defects.push('Reflet détecté sur l\'écran');
-          }
+          // Nous ignorons volontairement les critères de qualité d'image
+          // comme isDark, isBlurry et hasReflections
           
           // Ajuster le score en fonction du type de partie
           const partFactor = {
@@ -233,9 +239,14 @@ export class VisionService {
             }
           }
           
-          // Estimer le nombre de rayures
-          const microScratches = hasScratches ? Math.floor(Math.random() * 4) + 1 : 0;
-          const normalScratches = hasCracks ? Math.floor(Math.random() * 2) + 1 : 0;
+          // Déterminer le nombre de rayures en fonction de la détection
+          const microScratches = hasMicroScratches ? 
+            (hasNormalScratches ? 2 : 4) : // Moins de micro-rayures si des rayures normales sont présentes
+            (hasScratches ? 2 : 0);        // Quelques micro-rayures si des rayures génériques sont détectées
+            
+          const normalScratches = hasNormalScratches ? 
+            (hasCracks ? 2 : 1) :          // Plus de rayures normales si des fissures sont présentes
+            (hasScratches ? 1 : 0);        // Une rayure normale si des rayures génériques sont détectées
           
           // Construire le résultat final
           return {

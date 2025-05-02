@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
 import {
   Camera,
   CheckCircle,
@@ -107,6 +108,11 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [collectedImages, setCollectedImages] = useState<Record<string, File>>({});
   const [allPhotosCollected, setAllPhotosCollected] = useState(false);
+  
+  // Récupérer les tests activés depuis la configuration
+  const { data: enabledTestsData } = useQuery({
+    queryKey: ["/api/evaluation/enabled-tests"],
+  });
 
   // Démarrer la caméra
   const startCamera = async () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -203,19 +203,20 @@ export default function TestConfigurationPanel() {
   // Requête pour charger la configuration actuelle
   const { data: configData, isLoading } = useQuery({
     queryKey: ["/api/admin/test-configuration"],
-    enabled: false, // Désactivé temporairement car l'API n'existe pas encore
   });
+  
+  // Met à jour l'état local lorsque les données sont chargées
+  useEffect(() => {
+    if (configData && configData.selectedTests) {
+      setSelectedTests(configData.selectedTests);
+    }
+  }, [configData]);
   
   // Mutation pour sauvegarder la configuration
   const saveConfigMutation = useMutation({
     mutationFn: async (testIds: string[]) => {
-      // Simulation en attendant que l'API soit implémentée
-      console.log("Tests sélectionnés à sauvegarder:", testIds);
-      return new Promise(resolve => setTimeout(() => resolve({ success: true }), 500));
-      
-      // Version réelle (à décommenter plus tard)
-      // const response = await apiRequest("POST", "/api/admin/test-configuration", { testIds });
-      // return await response.json();
+      const response = await apiRequest("POST", "/api/admin/test-configuration", { testIds });
+      return await response.json();
     },
     onSuccess: () => {
       toast({

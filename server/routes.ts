@@ -1722,7 +1722,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.get('/api/inventory/stats', authenticate, authorize(['admin', 'mid_admin']), async (req, res) => {
     try {
-      // Statistiques factices pour l'inventaire
+      // Statistiques factices pour l'inventaire - Format modifié pour correspondre exactement aux attentes du client
       const inventoryStats = {
         total: 10,
         needsRepair: 5,
@@ -1730,6 +1730,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         sold: 2,
         totalRepairCost: 960
       };
+      
+      // Vérifiez cette sortie dans les logs
+      console.log("Sending inventory stats:", inventoryStats);
       
       res.json(inventoryStats);
     } catch (error) {

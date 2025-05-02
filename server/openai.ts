@@ -408,7 +408,34 @@ export class OpenAIAnalyzer {
     // Ajouter des instructions spécifiques selon le type de partie
     switch (partType) {
       case "screen":
-        return basePrompt + `\n\nAttention particulière: Vérifie si l'écran présente des rayures dans les coins, notamment le coin inférieur droit. Ajoute "hasProtector": true si un film protecteur est présent (false sinon). Ajoute "isScreenOn": true si l'écran est allumé (false sinon).`;
+        return basePrompt + `\n\nAttention particulière: Effectue une analyse MÉTHODIQUE et COMPLÈTE de TOUTE la surface de l'écran.
+        
+        1. Divise mentalement l'écran en 9 zones (grille 3x3) et examine soigneusement chaque zone pour détecter:
+           - Zone supérieure gauche
+           - Zone supérieure centre
+           - Zone supérieure droite
+           - Zone milieu gauche
+           - Zone centrale
+           - Zone milieu droite  
+           - Zone inférieure gauche
+           - Zone inférieure centre
+           - Zone inférieure droite
+        
+        2. Pour chaque zone, recherche spécifiquement:
+           - Micro-rayures (fines lignes visibles sous certains angles)
+           - Rayures normales (lignes clairement visibles)
+           - Fissures ou éclats (dommages structurels)
+           - Traces de doigts ou saleté
+        
+        3. Ne néglige AUCUNE partie de l'écran, même les bords.
+        
+        4. Si une zone présente des défauts, mentionne-la spécifiquement dans ta description.
+        
+        5. Ajoute "hasProtector": true si un film protecteur est présent (false sinon).
+        
+        6. Ajoute "isScreenOn": true si l'écran est allumé (false sinon).
+        
+        IMPORTANT: Une évaluation précise et complète de tout l'écran est ESSENTIELLE pour une estimation correcte.`;
       
       case "back":
         return basePrompt + `\n\nAttention particulière: Examine l'état des caméras et vérifie la présence d'oxydation. Ajoute "hasCameraScratches": true si des rayures sont présentes sur les objectifs des caméras (false sinon). Ajoute "hasOxidation": true en cas de traces d'oxydation (false sinon).`;
@@ -1486,6 +1513,9 @@ export async function calculateTradeInValue(deviceInfo: any, conditionScore: num
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
+      temperature: 0.3,     // Température basse pour des résultats plus stables
+      max_tokens: 100,      // Suffisant pour une valeur numérique
+      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
     // Extract numeric value from response

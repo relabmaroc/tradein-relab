@@ -617,14 +617,56 @@ export class VisionService {
           score = Math.max(0, Math.min(100, score));
           const grade = calculateGrade(score);
           
+          // Pour les écrans, générer une description détaillée des défauts par zone
+          let detailedDescription = '';
+          if (partType === 'screen' && typeof screenZones !== 'undefined') {
+            const zoneDefects = [];
+            
+            // Parcourir chaque zone et noter les défauts spécifiques
+            Object.entries(screenZones).forEach(([zoneName, zoneState]) => {
+              if (zoneState.hasMicroScratches || zoneState.hasNormalScratches) {
+                let zoneFrenchName = '';
+                switch(zoneName) {
+                  case 'topLeft': zoneFrenchName = 'coin supérieur gauche'; break;
+                  case 'topCenter': zoneFrenchName = 'partie supérieure centrale'; break;
+                  case 'topRight': zoneFrenchName = 'coin supérieur droit'; break;
+                  case 'midLeft': zoneFrenchName = 'partie gauche centrale'; break;
+                  case 'midCenter': zoneFrenchName = 'centre de l\'écran'; break;
+                  case 'midRight': zoneFrenchName = 'partie droite centrale'; break;
+                  case 'bottomLeft': zoneFrenchName = 'coin inférieur gauche'; break;
+                  case 'bottomCenter': zoneFrenchName = 'partie inférieure centrale'; break;
+                  case 'bottomRight': zoneFrenchName = 'coin inférieur droit'; break;
+                }
+                
+                let zoneDefectText = `${zoneFrenchName}: `;
+                const zoneIssues = [];
+                
+                if (zoneState.hasMicroScratches) zoneIssues.push('micro-rayures');
+                if (zoneState.hasNormalScratches) zoneIssues.push('rayures importantes');
+                
+                zoneDefectText += zoneIssues.join(' et ');
+                zoneDefects.push(zoneDefectText);
+              }
+            });
+            
+            if (zoneDefects.length > 0) {
+              detailedDescription = `Analyse par zones - ${zoneDefects.join('; ')}. `;
+              
+              // Ajouter des informations sur les autres défauts
+              if (hasDirt) detailedDescription += 'Traces de saleté détectées. ';
+              if (hasCracks) detailedDescription += 'Fissures détectées sur l\'écran. ';
+              if (hasProtector) detailedDescription += 'Film protecteur présent. ';
+            }
+          }
+          
           // Générer le résultat final
           const result: VisionAnalysisResult = {
             partType,
             score,
             grade,
-            details: defects.length > 0 
+            details: detailedDescription || (defects.length > 0 
               ? `Défauts détectés: ${defects.join(', ')}` 
-              : 'Aucun défaut majeur détecté',
+              : 'Aucun défaut majeur détecté'),
             microScratches: microScratchCount,
             normalScratches: normalScratchCount,
             hasDirt,

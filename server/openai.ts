@@ -582,6 +582,9 @@ export async function analyzeDeviceCondition(base64Image: string): Promise<{
         },
       ],
       response_format: { type: "json_object" },
+      temperature: 0.3,     // Température basse pour des résultats plus stables
+      max_tokens: 800,      // Suffisant pour une évaluation de condition
+      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
     const result = JSON.parse(response.choices[0].message.content || "{}");
@@ -649,7 +652,10 @@ export async function detectTestType(base64Image: string): Promise<string | null
             }
           ],
         },
-      ]
+      ],
+      temperature: 0.3,     // Température basse pour des résultats plus stables
+      max_tokens: 50,       // Seulement besoin d'un mot pour le type de test
+      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
     // Récupérer uniquement le type de test mentionné dans la réponse

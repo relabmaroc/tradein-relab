@@ -377,7 +377,9 @@ export class OpenAIAnalyzer {
     const basePrompt = `Examine attentivement cette image d'un téléphone mobile et évalue son état esthétique.
     
     Concentre-toi sur la partie "${partType}" et analyse-la selon ces critères:
-    1. Rayures (distingue les micro-rayures et les rayures normales/visibles)
+    1. Rayures - IMPORTANT: Fais une distinction claire entre:
+       a. Micro-rayures: visibles uniquement sous certains angles/lumières et NE SE SENTENT PAS au toucher
+       b. Rayures normales: plus profondes, visibles facilement et PEUVENT SE SENTIR au toucher
     2. Présence de saleté ou poussière
     3. Présence de fissures ou impacts
     4. État général et apparence
@@ -408,7 +410,17 @@ export class OpenAIAnalyzer {
     // Ajouter des instructions spécifiques selon le type de partie
     switch (partType) {
       case "screen":
-        return basePrompt + `\n\nAttention particulière: Vérifie si l'écran présente des rayures dans les coins, notamment le coin inférieur droit. Ajoute "hasProtector": true si un film protecteur est présent (false sinon). Ajoute "isScreenOn": true si l'écran est allumé (false sinon).`;
+        return basePrompt + `\n\nAttention particulière: 
+        1. Examine minutieusement la surface de l'écran, utilise différents angles pour détecter les micro-rayures.
+        2. Vérifie particulièrement les coins, notamment le coin inférieur droit où les rayures sont fréquentes.
+        3. Pour la détection des rayures:
+           - Examine chaque région de l'écran (divise-le mentalement en 9 sections comme une grille 3x3)
+           - Micro-rayures: superficielles, souvent multiples et fines, visibles uniquement sous certains angles
+           - Rayures normales: plus marquées, créent une interruption visible dans la surface et peuvent être senties au toucher
+        4. Ajoute "hasProtector": true si un film protecteur est présent (false sinon).
+        5. Ajoute "isScreenOn": true si l'écran est allumé (false sinon).
+        
+        IMPORTANT: Un écran en parfait état (grade A+) ne doit avoir aucune rayure normale et très peu ou pas de micro-rayures.`;
       
       case "back":
         return basePrompt + `\n\nAttention particulière: Examine l'état des caméras et vérifie la présence d'oxydation. Ajoute "hasCameraScratches": true si des rayures sont présentes sur les objectifs des caméras (false sinon). Ajoute "hasOxidation": true en cas de traces d'oxydation (false sinon).`;

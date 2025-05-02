@@ -112,37 +112,139 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
   }
 }
 
+interface PromptData {
+  prompt: string;
+  checkpoints: string[];
+}
+
 /**
  * Renvoie le prompt adapté au type de test fonctionnel
  * @param testType Type de test fonctionnel
- * @returns Prompt pour l'analyse GPT-4 Vision
+ * @returns Données de prompt pour l'analyse GPT-4 Vision
  */
-function getPromptForTestType(testType: string): string {
-  const prompts: Record<string, string> = {
-    'Écran': "Analysez cette image d'un test d'écran de téléphone. L'écran affiche-t-il correctement du contenu sans lignes, pixels morts ou distorsions ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+function getPromptForTestType(testType: string): PromptData {
+  const testPrompts: Record<string, PromptData> = {
+    'Écran': {
+      prompt: "Analysez cette image d'un test d'écran de téléphone. Examinez attentivement la qualité d'affichage, les couleurs, la luminosité et détectez tout défaut visuel potentiel.",
+      checkpoints: [
+        "Absence de lignes ou pixels morts",
+        "Affichage des couleurs correct",
+        "Luminosité uniforme",
+        "Pas de distorsions visibles"
+      ]
+    },
     
-    'Boutons': "Analysez cette image d'un test des boutons d'un téléphone. Les boutons semblent-ils fonctionner correctement (pressés, allumés, réactifs) ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'Boutons': {
+      prompt: "Analysez cette image d'un test des boutons du téléphone. Déterminez si les boutons physiques répondent correctement aux interactions.",
+      checkpoints: [
+        "Boutons correctement éclairés/mis en évidence",
+        "Position des boutons normale",
+        "Interface indiquant une réponse aux pressions",
+        "Pas de boutons manquants ou endommagés"
+      ]
+    },
     
-    'Touch': "Analysez cette image d'un test tactile d'un téléphone. L'écran tactile répond-il correctement aux interactions ? Voyez-vous des points tactiles qui s'affichent correctement ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'Touch': {
+      prompt: "Analysez cette image d'un test tactile d'un téléphone. Évaluez si l'écran répond correctement aux interactions tactiles.",
+      checkpoints: [
+        "Points de toucher correctement détectés",
+        "Réponse tactile sur toute la surface",
+        "Précision du suivi tactile",
+        "Pas de zones mortes/non réactives"
+      ]
+    },
     
-    'Caméra': "Analysez cette image d'un test de caméra de téléphone. La caméra fonctionne-t-elle correctement ? L'image est-elle claire et non déformée ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'Caméra': {
+      prompt: "Analysez cette image d'un test de caméra de téléphone. Évaluez la qualité de l'image capturée par la caméra.",
+      checkpoints: [
+        "Image nette et claire",
+        "Couleurs précises",
+        "Pas de déformations/artefacts",
+        "Exposition correcte"
+      ]
+    },
     
-    'Haut-parleur': "Analysez cette image d'un test de haut-parleur de téléphone. Pouvez-vous voir une visualisation sonore qui indique que le haut-parleur fonctionne ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'Haut-parleur': {
+      prompt: "Analysez cette image d'un test de haut-parleur de téléphone. Examinez la visualisation sonore qui indique si le haut-parleur fonctionne.",
+      checkpoints: [
+        "Visualisation d'ondes sonores visible",
+        "Indicateurs de volume actifs",
+        "Interface montrant une réponse au son",
+        "Pas d'erreurs ou dysfonctionnements affichés"
+      ]
+    },
     
-    'Microphone': "Analysez cette image d'un test de microphone de téléphone. Pouvez-vous voir une visualisation qui montre que le microphone capte du son ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'Microphone': {
+      prompt: "Analysez cette image d'un test de microphone de téléphone. Examinez la visualisation qui montre si le microphone capte correctement le son.",
+      checkpoints: [
+        "Visualisation de la captation audio visible",
+        "Niveaux d'entrée audio détectables",
+        "Interface montrant une réponse à la voix/au son",
+        "Pas d'erreurs ou dysfonctionnements affichés"
+      ]
+    },
     
-    'Batterie': "Analysez cette image d'un test de batterie de téléphone. L'état de la batterie semble-t-il bon (niveau de charge, santé) ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'Batterie': {
+      prompt: "Analysez cette image d'un test de batterie de téléphone. Évaluez l'état de santé de la batterie.",
+      checkpoints: [
+        "Niveau de charge visible",
+        "Santé de la batterie indiquée",
+        "Pas d'avertissements de batterie",
+        "Information de charge/décharge normale"
+      ]
+    },
     
-    'Wifi': "Analysez cette image d'un test Wi-Fi de téléphone. Le Wi-Fi semble-t-il fonctionner correctement (connecté, bonne force de signal) ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'Wifi': {
+      prompt: "Analysez cette image d'un test Wi-Fi de téléphone. Déterminez si la connectivité Wi-Fi fonctionne correctement.",
+      checkpoints: [
+        "Symbole Wi-Fi actif/connecté",
+        "Force du signal suffisante",
+        "Absence de messages d'erreur",
+        "Connexion établie"
+      ]
+    },
     
-    'Bluetooth': "Analysez cette image d'un test Bluetooth de téléphone. Le Bluetooth semble-t-il fonctionner correctement (activé, appareil détecté) ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'Bluetooth': {
+      prompt: "Analysez cette image d'un test Bluetooth de téléphone. Déterminez si la connectivité Bluetooth fonctionne correctement.",
+      checkpoints: [
+        "Bluetooth activé",
+        "Appareil(s) détecté(s)",
+        "Absence de messages d'erreur",
+        "Interface montrant une connexion possible"
+      ]
+    },
     
-    'GPS': "Analysez cette image d'un test GPS de téléphone. Le GPS semble-t-il fonctionner correctement (localisation affichée, précision) ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}",
+    'GPS': {
+      prompt: "Analysez cette image d'un test GPS de téléphone. Déterminez si le GPS fonctionne correctement.",
+      checkpoints: [
+        "Localisation affichée",
+        "Précision acceptable",
+        "Satellites détectés",
+        "Pas d'erreurs de positionnement"
+      ]
+    },
     
-    'Capteurs': "Analysez cette image d'un test des capteurs de téléphone. Les capteurs (accéléromètre, gyroscope, etc.) semblent-ils fonctionner correctement ? Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}"
+    'Capteurs': {
+      prompt: "Analysez cette image d'un test des capteurs de téléphone. Évaluez si les capteurs (accéléromètre, gyroscope, etc.) fonctionnent correctement.",
+      checkpoints: [
+        "Données des capteurs visibles",
+        "Réponse aux mouvements/rotations",
+        "Calibration correcte",
+        "Pas d'erreurs de capteurs affichées"
+      ]
+    }
   };
   
-  return prompts[testType] || "Analysez cette image de test d'un téléphone et déterminez si le test est réussi. Répondez avec un JSON contenant {passed: boolean, confidence: number entre 0 et 1, details: string}";
+  // Si le type de test est inconnu, retourner un prompt par défaut
+  return testPrompts[testType] || {
+    prompt: "Analysez cette image de test d'un téléphone et déterminez si le test est réussi.",
+    checkpoints: [
+      "Fonctionnalité correcte",
+      "Absence d'erreurs",
+      "Interface réactive",
+      "Valeurs normales affichées"
+    ]
+  };
 }
 
 // Generate device description from OCR results

@@ -20,6 +20,7 @@ import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
 import DemoGrading from "@/pages/demo-grading";
 import CameraGrading from "@/pages/camera-grading";
+import CameraGradingSimple from "@/pages/camera-grading-simple";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -44,6 +45,8 @@ function Router() {
       <ProtectedRoute path="/demo-images" component={DemoImages} />
       <ProtectedRoute path="/demo-grading" component={DemoGrading} />
       <ProtectedRoute path="/camera-grading" component={CameraGrading} />
+      <ProtectedRoute path="/camera-grading-simple" component={CameraGradingSimple} />
+      <Route path="/camera-simple" component={CameraGradingSimple} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />
       

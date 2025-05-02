@@ -36,20 +36,26 @@ const getGradeColor = (grade: string) => {
   return grades[grade] || "bg-gray-500 text-white";
 };
 
+// Configurations OpenAI à comparer
+const configurations = [
+  { id: "standard", name: "Standard", description: "GPT-4o avec paramètres standards" },
+  { id: "optimized", name: "Optimisé", description: "GPT-4o avec paramètres température=0, seed=42" }
+];
+
 // Composant pour l'affichage des résultats d'analyse
 const AnalysisResults = ({ result }: { result: any }) => {
   if (!result) return null;
 
-  // Extraire les résultats de chaque fournisseur
-  const openaiResult = result.testResults.results.openai;
-  const geminiResult = result.testResults.results.gemini;
+  // Extraire les résultats de chaque configuration
+  const standardResult = result.testResults.results.standard;
+  const optimizedResult = result.testResults.results.optimized;
   const comparison = result.testResults.comparison;
   const recommended = result.testResults.recommended;
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Résultats du test A/B</h2>
+        <h2 className="text-2xl font-bold">Résultats de l'analyse comparative</h2>
         <Badge variant="outline" className="text-sm px-3 py-1 border-2 border-primary">
           Partie analysée: {result.partType}
         </Badge>
@@ -58,10 +64,10 @@ const AnalysisResults = ({ result }: { result: any }) => {
       <div className="bg-muted/50 p-4 rounded-lg">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-lg font-medium">Modèle recommandé:</h3>
+            <h3 className="text-lg font-medium">Configuration recommandée:</h3>
             <div className="flex items-center mt-1">
               <BrainCircuitIcon className="h-5 w-5 mr-2 text-primary" />
-              <span className="font-bold text-xl">{recommended === 'openai' ? 'OpenAI (GPT-4o)' : 'Google Gemini'}</span>
+              <span className="font-bold text-xl">{recommended === 'optimized' ? 'OpenAI Optimisé' : 'OpenAI Standard'}</span>
             </div>
           </div>
           <div>
@@ -77,9 +83,9 @@ const AnalysisResults = ({ result }: { result: any }) => {
           </div>
           <div className="space-y-2">
             <h4 className="font-medium">Temps d'exécution</h4>
-            <p className="text-sm">OpenAI: <span className="font-bold">{comparison.executionTimes.openai} ms</span></p>
-            <p className="text-sm">Gemini: <span className="font-bold">{comparison.executionTimes.gemini} ms</span></p>
-            <p className="text-sm">Différence: <span className="font-bold">{Math.abs(comparison.executionTimes.openai - comparison.executionTimes.gemini)} ms</span></p>
+            <p className="text-sm">Standard: <span className="font-bold">{comparison.executionTimes.standard} ms</span></p>
+            <p className="text-sm">Optimisé: <span className="font-bold">{comparison.executionTimes.optimized} ms</span></p>
+            <p className="text-sm">Différence: <span className="font-bold">{Math.abs(comparison.executionTimes.standard - comparison.executionTimes.optimized)} ms</span></p>
           </div>
         </div>
 
@@ -98,47 +104,47 @@ const AnalysisResults = ({ result }: { result: any }) => {
       <Tabs defaultValue="comparison">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="comparison">Comparaison</TabsTrigger>
-          <TabsTrigger value="openai">Résultats OpenAI</TabsTrigger>
-          <TabsTrigger value="gemini">Résultats Gemini</TabsTrigger>
+          <TabsTrigger value="standard">Résultats Standard</TabsTrigger>
+          <TabsTrigger value="optimized">Résultats Optimisés</TabsTrigger>
         </TabsList>
 
         <TabsContent value="comparison" className="space-y-4 mt-4">
           <div className="grid grid-cols-2 gap-4">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg">OpenAI (GPT-4o)</CardTitle>
+                <CardTitle className="text-lg">OpenAI Standard</CardTitle>
                 <CardDescription>Score et grade attribués</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-3xl font-bold">{openaiResult.score}/100</p>
+                    <p className="text-3xl font-bold">{standardResult.score}/100</p>
                     <p className="text-sm text-muted-foreground">Score esthétique</p>
                   </div>
-                  <Badge className={`text-2xl px-3 py-1 ${getGradeColor(openaiResult.grade)}`}>
-                    {openaiResult.grade}
+                  <Badge className={`text-2xl px-3 py-1 ${getGradeColor(standardResult.grade)}`}>
+                    {standardResult.grade}
                   </Badge>
                 </div>
-                <Progress value={openaiResult.score} className="mt-2" />
+                <Progress value={standardResult.score} className="mt-2" />
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Google Gemini</CardTitle>
+                <CardTitle className="text-lg">OpenAI Optimisé</CardTitle>
                 <CardDescription>Score et grade attribués</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-3xl font-bold">{geminiResult.score}/100</p>
+                    <p className="text-3xl font-bold">{optimizedResult.score}/100</p>
                     <p className="text-sm text-muted-foreground">Score esthétique</p>
                   </div>
-                  <Badge className={`text-2xl px-3 py-1 ${getGradeColor(geminiResult.grade)}`}>
-                    {geminiResult.grade}
+                  <Badge className={`text-2xl px-3 py-1 ${getGradeColor(optimizedResult.grade)}`}>
+                    {optimizedResult.grade}
                   </Badge>
                 </div>
-                <Progress value={geminiResult.score} className="mt-2" />
+                <Progress value={optimizedResult.score} className="mt-2" />
               </CardContent>
             </Card>
           </div>
@@ -146,26 +152,26 @@ const AnalysisResults = ({ result }: { result: any }) => {
           <div className="grid grid-cols-2 gap-4 mt-4">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Défauts détectés (OpenAI)</CardTitle>
+                <CardTitle className="text-lg">Défauts détectés (Standard)</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
-                  {openaiResult.defects?.map((defect: string, i: number) => (
+                  {standardResult.defects?.map((defect: string, i: number) => (
                     <Badge key={i} variant="secondary">{defect}</Badge>
                   )) || <p className="text-sm text-muted-foreground">Aucun défaut détecté</p>}
                 </div>
                 <div className="mt-4 space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm">Micro-rayures</span>
-                    <span className="text-sm font-medium">{openaiResult.microScratches || 0}</span>
+                    <span className="text-sm font-medium">{standardResult.microScratches || 0}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm">Rayures visibles</span>
-                    <span className="text-sm font-medium">{openaiResult.normalScratches || 0}</span>
+                    <span className="text-sm font-medium">{standardResult.normalScratches || 0}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm">Fissuré</span>
-                    <span className="text-sm font-medium">{openaiResult.isCracked ? 'Oui' : 'Non'}</span>
+                    <span className="text-sm font-medium">{standardResult.isCracked ? 'Oui' : 'Non'}</span>
                   </div>
                 </div>
               </CardContent>
@@ -173,26 +179,26 @@ const AnalysisResults = ({ result }: { result: any }) => {
 
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg">Défauts détectés (Gemini)</CardTitle>
+                <CardTitle className="text-lg">Défauts détectés (Optimisé)</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
-                  {geminiResult.defects?.map((defect: string, i: number) => (
+                  {optimizedResult.defects?.map((defect: string, i: number) => (
                     <Badge key={i} variant="secondary">{defect}</Badge>
                   )) || <p className="text-sm text-muted-foreground">Aucun défaut détecté</p>}
                 </div>
                 <div className="mt-4 space-y-2">
                   <div className="flex justify-between">
                     <span className="text-sm">Micro-rayures</span>
-                    <span className="text-sm font-medium">{geminiResult.microScratches || 0}</span>
+                    <span className="text-sm font-medium">{optimizedResult.microScratches || 0}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm">Rayures visibles</span>
-                    <span className="text-sm font-medium">{geminiResult.normalScratches || 0}</span>
+                    <span className="text-sm font-medium">{optimizedResult.normalScratches || 0}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-sm">Fissuré</span>
-                    <span className="text-sm font-medium">{geminiResult.isCracked ? 'Oui' : 'Non'}</span>
+                    <span className="text-sm font-medium">{optimizedResult.isCracked ? 'Oui' : 'Non'}</span>
                   </div>
                 </div>
               </CardContent>
@@ -200,19 +206,19 @@ const AnalysisResults = ({ result }: { result: any }) => {
           </div>
         </TabsContent>
 
-        <TabsContent value="openai" className="space-y-4 mt-4">
+        <TabsContent value="standard" className="space-y-4 mt-4">
           <Card>
             <CardHeader>
-              <CardTitle>Détails de l'analyse OpenAI</CardTitle>
+              <CardTitle>Détails de l'analyse standard</CardTitle>
               <CardDescription>
-                Analyse complète générée par GPT-4o Vision
+                Analyse complète générée par GPT-4o Vision (paramètres standard)
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div>
                   <h3 className="font-medium">Description détaillée</h3>
-                  <p className="text-sm mt-1">{openaiResult.details}</p>
+                  <p className="text-sm mt-1">{standardResult.details}</p>
                 </div>
                 
                 <Separator />
@@ -223,27 +229,27 @@ const AnalysisResults = ({ result }: { result: any }) => {
                     <div className="mt-2 space-y-2">
                       <div className="flex justify-between">
                         <span className="text-sm">Score</span>
-                        <span className="text-sm font-medium">{openaiResult.score}/100</span>
+                        <span className="text-sm font-medium">{standardResult.score}/100</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Grade</span>
-                        <Badge className={getGradeColor(openaiResult.grade)}>{openaiResult.grade}</Badge>
+                        <Badge className={getGradeColor(standardResult.grade)}>{standardResult.grade}</Badge>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Micro-rayures</span>
-                        <span className="text-sm font-medium">{openaiResult.microScratches || 0}</span>
+                        <span className="text-sm font-medium">{standardResult.microScratches || 0}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Rayures visibles</span>
-                        <span className="text-sm font-medium">{openaiResult.normalScratches || 0}</span>
+                        <span className="text-sm font-medium">{standardResult.normalScratches || 0}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Présence de saleté</span>
-                        <span className="text-sm font-medium">{openaiResult.hasDirt ? 'Oui' : 'Non'}</span>
+                        <span className="text-sm font-medium">{standardResult.hasDirt ? 'Oui' : 'Non'}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Fissuré</span>
-                        <span className="text-sm font-medium">{openaiResult.isCracked ? 'Oui' : 'Non'}</span>
+                        <span className="text-sm font-medium">{standardResult.isCracked ? 'Oui' : 'Non'}</span>
                       </div>
                     </div>
                   </div>
@@ -252,7 +258,7 @@ const AnalysisResults = ({ result }: { result: any }) => {
                     <h3 className="font-medium">Défauts détectés</h3>
                     <div className="mt-2">
                       <div className="flex flex-wrap gap-2">
-                        {openaiResult.defects?.map((defect: string, i: number) => (
+                        {standardResult.defects?.map((defect: string, i: number) => (
                           <Badge key={i} variant="secondary">{defect}</Badge>
                         )) || <p className="text-sm text-muted-foreground">Aucun défaut détecté</p>}
                       </div>
@@ -264,19 +270,19 @@ const AnalysisResults = ({ result }: { result: any }) => {
           </Card>
         </TabsContent>
 
-        <TabsContent value="gemini" className="space-y-4 mt-4">
+        <TabsContent value="optimized" className="space-y-4 mt-4">
           <Card>
             <CardHeader>
-              <CardTitle>Détails de l'analyse Gemini</CardTitle>
+              <CardTitle>Détails de l'analyse optimisée</CardTitle>
               <CardDescription>
-                Analyse complète générée par Google Gemini
+                Analyse complète générée par GPT-4o Vision (température=0, seed=42)
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div>
                   <h3 className="font-medium">Description détaillée</h3>
-                  <p className="text-sm mt-1">{geminiResult.details}</p>
+                  <p className="text-sm mt-1">{optimizedResult.details}</p>
                 </div>
                 
                 <Separator />
@@ -287,27 +293,27 @@ const AnalysisResults = ({ result }: { result: any }) => {
                     <div className="mt-2 space-y-2">
                       <div className="flex justify-between">
                         <span className="text-sm">Score</span>
-                        <span className="text-sm font-medium">{geminiResult.score}/100</span>
+                        <span className="text-sm font-medium">{optimizedResult.score}/100</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Grade</span>
-                        <Badge className={getGradeColor(geminiResult.grade)}>{geminiResult.grade}</Badge>
+                        <Badge className={getGradeColor(optimizedResult.grade)}>{optimizedResult.grade}</Badge>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Micro-rayures</span>
-                        <span className="text-sm font-medium">{geminiResult.microScratches || 0}</span>
+                        <span className="text-sm font-medium">{optimizedResult.microScratches || 0}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Rayures visibles</span>
-                        <span className="text-sm font-medium">{geminiResult.normalScratches || 0}</span>
+                        <span className="text-sm font-medium">{optimizedResult.normalScratches || 0}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Présence de saleté</span>
-                        <span className="text-sm font-medium">{geminiResult.hasDirt ? 'Oui' : 'Non'}</span>
+                        <span className="text-sm font-medium">{optimizedResult.hasDirt ? 'Oui' : 'Non'}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-sm">Fissuré</span>
-                        <span className="text-sm font-medium">{geminiResult.isCracked ? 'Oui' : 'Non'}</span>
+                        <span className="text-sm font-medium">{optimizedResult.isCracked ? 'Oui' : 'Non'}</span>
                       </div>
                     </div>
                   </div>
@@ -316,7 +322,7 @@ const AnalysisResults = ({ result }: { result: any }) => {
                     <h3 className="font-medium">Défauts détectés</h3>
                     <div className="mt-2">
                       <div className="flex flex-wrap gap-2">
-                        {geminiResult.defects?.map((defect: string, i: number) => (
+                        {optimizedResult.defects?.map((defect: string, i: number) => (
                           <Badge key={i} variant="secondary">{defect}</Badge>
                         )) || <p className="text-sm text-muted-foreground">Aucun défaut détecté</p>}
                       </div>
@@ -353,7 +359,7 @@ export default function ABTestPage() {
     setSelectedPartType(value);
   };
   
-  // Gérer l'envoi du formulaire pour le test A/B
+  // Gérer l'envoi du formulaire pour le test comparatif
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -374,8 +380,8 @@ export default function ABTestPage() {
       formData.append('photos', selectedFile);
       formData.append('partType', selectedPartType);
       
-      // Envoyer à notre API de test A/B
-      const response = await fetch("/api-test/ab-test", {
+      // Envoyer à notre API de test comparatif
+      const response = await fetch("/api/compare-analysis", {
         method: "POST",
         body: formData,
       });
@@ -389,10 +395,10 @@ export default function ABTestPage() {
       
       toast({
         title: "Analyse terminée",
-        description: `Le test A/B entre OpenAI et Gemini a été effectué avec succès pour la partie "${selectedPartType}"`,
+        description: `L'analyse comparative des configurations OpenAI a été effectuée avec succès pour la partie "${selectedPartType}"`,
       });
     } catch (error) {
-      console.error("Erreur lors du test A/B:", error);
+      console.error("Erreur lors de l'analyse comparative:", error);
       toast({
         title: "Erreur",
         description: `Une erreur est survenue: ${error instanceof Error ? error.message : "Erreur inconnue"}`,
@@ -407,10 +413,10 @@ export default function ABTestPage() {
     <div className="container mx-auto py-8 px-4">
       <h1 className="text-3xl font-bold mb-6 flex items-center">
         <GitCompareIcon className="mr-2 h-7 w-7" />
-        Test A/B: OpenAI vs Gemini
+        Analyse comparative OpenAI
       </h1>
       <p className="text-muted-foreground mb-8">
-        Comparez les performances et la précision entre OpenAI (GPT-4o) et Google Gemini pour l'analyse esthétique des appareils.
+        Comparez les performances et la précision entre différentes configurations d'OpenAI GPT-4o pour l'analyse esthétique des appareils.
       </p>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -468,7 +474,7 @@ export default function ABTestPage() {
                   ) : (
                     <>
                       <GitCompareIcon className="mr-2 h-4 w-4" />
-                      Lancer le test A/B
+                      Lancer l'analyse comparative
                     </>
                   )}
                 </Button>
@@ -477,7 +483,7 @@ export default function ABTestPage() {
           </CardContent>
           <CardFooter className="flex flex-col items-start">
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium">Note:</span> Cette analyse compare la précision et les performances des modèles d'IA pour l'évaluation esthétique de téléphones.
+              <span className="font-medium">Note:</span> Cette analyse compare la précision et les performances des différentes configurations d'OpenAI GPT-4o pour l'évaluation esthétique de téléphones.
             </p>
           </CardFooter>
         </Card>
@@ -489,7 +495,7 @@ export default function ABTestPage() {
                 <Loader2Icon className="h-12 w-12 animate-spin text-primary mb-4" />
                 <h3 className="text-xl font-medium mb-2">Analyse en cours...</h3>
                 <p className="text-sm text-center text-muted-foreground max-w-md">
-                  Comparaison des analyses d'OpenAI et Gemini en cours. Cette opération peut prendre jusqu'à 30 secondes selon la complexité de l'image.
+                  Comparaison des analyses avec différentes configurations d'OpenAI GPT-4o. Cette opération peut prendre jusqu'à 30 secondes selon la complexité de l'image.
                 </p>
               </CardContent>
             </Card>
@@ -499,9 +505,9 @@ export default function ABTestPage() {
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-10">
                 <GitCompareIcon className="h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="text-xl font-medium mb-2">Test A/B</h3>
+                <h3 className="text-xl font-medium mb-2">Analyse comparative</h3>
                 <p className="text-sm text-center text-muted-foreground max-w-md">
-                  Téléchargez une image et lancez le test pour comparer les résultats d'analyse entre OpenAI (GPT-4o) et Google Gemini.
+                  Téléchargez une image et lancez l'analyse pour comparer les résultats entre différentes configurations d'OpenAI GPT-4o.
                 </p>
               </CardContent>
             </Card>

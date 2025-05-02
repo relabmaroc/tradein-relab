@@ -21,6 +21,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 
 export default function ScoreComparisonPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -56,7 +57,7 @@ export default function ScoreComparisonPage() {
       formData.append('image', file);
       formData.append('partType', partType);
       
-      const response = await fetch('/api/compare-scores', {
+      const response = await fetch('/api/analyze-image', {
         method: 'POST',
         body: formData,
       });
@@ -85,19 +86,27 @@ export default function ScoreComparisonPage() {
     return "text-red-600";
   };
   
-  const getModelBadgeColor = (model: string) => {
-    return "bg-green-100 text-green-800";
-  };
+  // Couleurs pour les grades
+  const getGradeColor = (grade: string) => {
+    const grades: Record<string, string> = {
+      "A+": "bg-emerald-500 text-white",
+      "A": "bg-green-500 text-white",
+      "B+": "bg-lime-500 text-white",
+      "B": "bg-yellow-500 text-white",
+      "C+": "bg-amber-500 text-white",
+      "C": "bg-orange-500 text-white",
+      "D": "bg-red-500 text-white",
+      "E": "bg-red-700 text-white",
+    };
   
-  const getModelDisplayName = (model: string) => {
-    return "OpenAI (GPT-4o)";
+    return grades[grade] || "bg-gray-500 text-white";
   };
   
   return (
     <div className="container max-w-5xl py-10">
       <h1 className="text-3xl font-bold mb-6">Analyse d'image avec OpenAI</h1>
       <p className="text-lg text-muted-foreground mb-8">
-        Visualisez les résultats d'analyse d'images avec OpenAI GPT-4o
+        Analysez la condition esthétique d'un appareil avec OpenAI GPT-4o
       </p>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -188,87 +197,97 @@ export default function ScoreComparisonPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <div className="bg-muted p-2 rounded-md">
-                  <h3 className="font-medium mb-1">🏆 Modèle recommandé :</h3>
-                  <span className={`px-2 py-1 rounded text-sm font-medium ${getModelBadgeColor(results.recommended)}`}>
-                    {getModelDisplayName(results.recommended)}
-                  </span>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <p className="text-3xl font-bold">{results.score}/100</p>
+                    <p className="text-sm text-muted-foreground">Score esthétique</p>
+                  </div>
+                  <Badge className={`text-2xl px-3 py-1 ${getGradeColor(results.grade)}`}>
+                    {results.grade}
+                  </Badge>
+                </div>
+                <Progress value={results.score} className="mt-2" />
+                
+                <div className="bg-muted p-4 rounded-md mt-4">
+                  <h3 className="font-medium mb-3">Détails de l'analyse :</h3>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span>Micro-rayures:</span>
+                      <span className="font-medium">{results.microScratches || 0}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Rayures normales:</span>
+                      <span className="font-medium">{results.normalScratches || 0}</span>
+                    </div>
+                    {results.isCracked !== undefined && (
+                      <div className="flex justify-between">
+                        <span>Fissuré:</span>
+                        <span className="font-medium">{results.isCracked ? "Oui" : "Non"}</span>
+                      </div>
+                    )}
+                    {results.hasDirt !== undefined && (
+                      <div className="flex justify-between">
+                        <span>Saleté:</span>
+                        <span className="font-medium">{results.hasDirt ? "Oui" : "Non"}</span>
+                      </div>
+                    )}
+                    {results.hasProtector !== undefined && (
+                      <div className="flex justify-between">
+                        <span>Protecteur d'écran:</span>
+                        <span className="font-medium">{results.hasProtector ? "Oui" : "Non"}</span>
+                      </div>
+                    )}
+                    {results.hasNearCameraScratch !== undefined && (
+                      <div className="flex justify-between">
+                        <span>Rayures sur caméra:</span>
+                        <span className="font-medium">{results.hasNearCameraScratch ? "Oui" : "Non"}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 
                 <div>
-                  <h3 className="font-medium mb-2">Résultats par modèle :</h3>
-                  <div className="space-y-3">
-                    {results.results.map((result: any, index: number) => (
-                      <div key={index} className="bg-muted p-3 rounded-md">
-                        <div className="flex justify-between mb-2">
-                          <span className={`px-2 py-1 rounded text-xs font-medium ${getModelBadgeColor(result.provider)}`}>
-                            {getModelDisplayName(result.provider)}
-                          </span>
-                          <span className={`text-xs ${getExecutionTimeColor(result.executionTime)}`}>
-                            Temps: {(result.executionTime / 1000).toFixed(2)}s
-                          </span>
-                        </div>
-                        
-                        {result.error ? (
-                          <div className="text-red-500 text-sm">{result.error}</div>
-                        ) : (
-                          <div className="space-y-1 text-sm">
-                            <div className="flex justify-between">
-                              <span>Score:</span>
-                              <span className="font-medium">{formatScore(result.result?.score)}/100</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span>Micro-rayures:</span>
-                              <span className="font-medium">{result.result?.microScratches || 0}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span>Rayures normales:</span>
-                              <span className="font-medium">{result.result?.normalScratches || 0}</span>
-                            </div>
-                            {result.result?.isCracked !== undefined && (
-                              <div className="flex justify-between">
-                                <span>Fissuré:</span>
-                                <span className="font-medium">{result.result.isCracked ? "Oui" : "Non"}</span>
-                              </div>
-                            )}
-                            {result.result?.hasDirt !== undefined && (
-                              <div className="flex justify-between">
-                                <span>Saleté:</span>
-                                <span className="font-medium">{result.result.hasDirt ? "Oui" : "Non"}</span>
-                              </div>
-                            )}
-                            {result.result?.hasProtector !== undefined && (
-                              <div className="flex justify-between">
-                                <span>Protecteur d'écran:</span>
-                                <span className="font-medium">{result.result.hasProtector ? "Oui" : "Non"}</span>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    ))}
+                  <h3 className="font-medium mb-2">Défauts détectés :</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {results.defects?.map((defect: string, i: number) => (
+                      <Badge key={i} variant="secondary">{defect}</Badge>
+                    )) || <p className="text-sm text-muted-foreground">Aucun défaut détecté</p>}
                   </div>
+                </div>
+                
+                <div>
+                  <h3 className="font-medium mb-2">Description détaillée :</h3>
+                  <p className="text-sm whitespace-pre-wrap">{results.details}</p>
+                </div>
+                
+                <div className="mt-4 text-xs text-muted-foreground">
+                  <p>Analyse effectuée avec OpenAI GPT-4o (température=0, seed=42)</p>
+                  <p>Temps d'exécution : {(results.executionTime / 1000).toFixed(2)}s</p>
                 </div>
               </div>
             </CardContent>
             <CardFooter>
-              <Tabs defaultValue="openai" className="w-full">
-                <TabsList className="grid grid-cols-1 mb-2">
-                  <TabsTrigger value="openai">Détails de l'analyse</TabsTrigger>
+              <Tabs defaultValue="details" className="w-full">
+                <TabsList className="grid grid-cols-2 mb-2">
+                  <TabsTrigger value="details">Détails</TabsTrigger>
+                  <TabsTrigger value="json">JSON</TabsTrigger>
                 </TabsList>
-                {results.results.map((result: any) => (
-                  <TabsContent key={result.provider} value={result.provider} className="border p-3 rounded-md">
-                    <ScrollArea className="h-[150px]">
-                      <div className="text-xs font-mono whitespace-pre-wrap">
-                        {result.error ? (
-                          <span className="text-red-500">{result.error}</span>
-                        ) : (
-                          JSON.stringify(result.result, null, 2)
-                        )}
-                      </div>
-                    </ScrollArea>
-                  </TabsContent>
-                ))}
+                <TabsContent value="details" className="border p-3 rounded-md">
+                  <div className="text-sm">
+                    <p><span className="font-medium">Type de partie :</span> {partType}</p>
+                    <p><span className="font-medium">Score esthétique :</span> {results.score}/100</p>
+                    <p><span className="font-medium">Grade :</span> {results.grade}</p>
+                    <p><span className="font-medium">Modèle :</span> OpenAI GPT-4o</p>
+                    <p><span className="font-medium">Paramètres :</span> température=0, seed=42</p>
+                  </div>
+                </TabsContent>
+                <TabsContent value="json" className="border p-3 rounded-md">
+                  <ScrollArea className="h-[150px]">
+                    <div className="text-xs font-mono whitespace-pre-wrap">
+                      {JSON.stringify(results, null, 2)}
+                    </div>
+                  </ScrollArea>
+                </TabsContent>
               </Tabs>
             </CardFooter>
           </Card>

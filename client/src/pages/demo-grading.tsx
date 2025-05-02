@@ -358,6 +358,17 @@ export default function DemoGrading() {
                       <Progress value={result.score} className="h-2 mb-3" />
                       <p className="text-sm text-gray-700">{result.details}</p>
                       
+                      {/* Affichage des défauts détectés */}
+                      {result.defects && result.defects.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {result.defects.map((defect: string, idx: number) => (
+                            <Badge key={idx} variant="secondary" className="text-xs">
+                              {defect}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      
                       {/* Affichage des informations spécifiques */}
                       <div className="mt-4 space-y-2 pt-3 border-t border-gray-200">
                         <div className="grid grid-cols-2 gap-2 text-sm">

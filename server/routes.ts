@@ -16,6 +16,7 @@ import { creditService } from "./credit-service";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { abTestService } from "./ab-test-service";
+import { getVisionService } from "./vision-service";
 import { 
   insertTradeInSchema, 
   insertSupportTicketSchema, 

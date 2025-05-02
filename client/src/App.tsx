@@ -27,7 +27,6 @@ import UploadTest from "@/pages/upload-test";
 import ABTest from "@/pages/ab-test";
 import VisionTest from "@/pages/vision-test";
 import ScoreComparison from "@/pages/score-comparison";
-import TestOpenAIPage from "@/pages/test-openai-page";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -60,7 +59,6 @@ function Router() {
       <Route path="/ab-test" component={ABTest} />
       <Route path="/vision-test" component={VisionTest} />
       <Route path="/score-comparison" component={ScoreComparison} />
-      <Route path="/test-openai" component={TestOpenAIPage} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />
       

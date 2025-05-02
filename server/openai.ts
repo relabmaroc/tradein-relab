@@ -90,33 +90,7 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
-    // Extraire et parser la réponse
-    // Gérer le cas où la réponse contient des délimiteurs markdown pour le JSON
-    let content = response.choices[0].message.content || "{}";
-    
-    // Enlever les délimiteurs markdown ```json et ``` si présents
-    if (content.includes("```json")) {
-      content = content.replace(/```json\n/, "").replace(/```$/, "");
-    } else if (content.includes("```")) {
-      content = content.replace(/```\n/, "").replace(/```$/, "");
-    }
-    
-    // Essayer de parser le JSON nettoyé
-    let result;
-    try {
-      result = JSON.parse(content);
-    } catch (parseError) {
-      console.error("Erreur lors du parsing JSON dans analyzeFunctionalTest:", parseError);
-      console.log("Contenu brut reçu:", content);
-      
-      // Résultat par défaut en cas d'échec
-      result = {
-        passed: false,
-        score: 0,
-        details: "Erreur lors de l'analyse du format de réponse. Une vérification manuelle est recommandée.",
-        checkpoints: {}
-      };
-    }
+    const result = JSON.parse(response.choices[0].message.content || "{}");
     
     // Récupérer les détails des checkpoints spécifiques validés ou non
     const checkpointDetails = result.checkpoints 
@@ -134,13 +108,12 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
       confidence: result.confidence || 0.7,
       details: detailsWithCheckpoints
     };
-  } catch (err) {
-    const error = err as Error;
+  } catch (error) {
     console.error("Erreur lors de l'analyse du test fonctionnel:", error);
     return {
       status: 'pending',
       confidence: 0,
-      details: `Erreur d'analyse: ${error.message || "Erreur inconnue"}. Veuillez réessayer.`
+      details: "Erreur d'analyse. Veuillez réessayer."
     };
   }
 }
@@ -326,17 +299,11 @@ export class OpenAIAnalyzer {
    * @returns Résultats de l'analyse esthétique
    */
   async analyzeImage(imagePath: string, partType: string): Promise<any> {
-    console.log("=== AUDIT: analyzeImage DÉBUT ===");
-    console.log(`AUDIT: Analyse de l'image: ${imagePath}, type: ${partType}`);
-    
     try {
       // Si l'API OpenAI n'est pas disponible, utiliser un mode démo
       if (!hasApiKey || !openai) {
-        console.log(`AUDIT: OpenAI API not available, using demo mode for ${partType} analysis`);
-        const demoResult = this.generateDemoResult(partType);
-        console.log("AUDIT: Résultat démo:", JSON.stringify(demoResult, null, 2));
-        console.log("=== AUDIT: analyzeImage FIN (mode démo) ===");
-        return demoResult;
+        console.log(`OpenAI API not available, using demo mode for ${partType} analysis`);
+        return this.generateDemoResult(partType);
       }
       
       // Lire et convertir l'image en base64
@@ -344,156 +311,60 @@ export class OpenAIAnalyzer {
       try {
         const imageBuffer = fs.readFileSync(imagePath);
         base64Image = imageBuffer.toString('base64');
-        console.log(`AUDIT: Image lue et convertie en base64 (${base64Image.length} caractères)`);
       } catch (error) {
-        console.error("AUDIT: Erreur lors de la lecture de l'image:", error);
-        const errorResult = {
+        console.error("Erreur lors de la lecture de l'image:", error);
+        return {
           success: false,
           error: "Impossible de lire l'image",
           partType
         };
-        console.log("AUDIT: Résultat d'erreur de lecture:", JSON.stringify(errorResult, null, 2));
-        console.log("=== AUDIT: analyzeImage FIN (erreur lecture) ===");
-        return errorResult;
       }
       
       // Créer un prompt spécifique au type de partie
       const prompt = this.createPromptForPartType(partType);
-      console.log(`AUDIT: Prompt généré pour le type ${partType}`);
       
-      console.log("AUDIT: Appel de l'API OpenAI avec le modèle gpt-4o...");
-      console.log(`AUDIT: Vérification de l'API key: ${hasApiKey ? "présente" : "absente"}`);
-            
       // Faire la requête à l'API OpenAI
-      try {
-        console.log("AUDIT: Préparation de la requête API avec prompt type:", partType);
-        
-        // Ajout d'un prompt spécifique utilisé directement (l'ancien prompt marchait bien)
-        const userContent = prompt.length > 100 ? prompt : `Analyse cette image de téléphone ${partType}. Détaille:
-- Rayures (micro et normales)
-- Fissures
-- Bosses ou déformations
-- État général
-
-Donne ton évaluation au format JSON avec:
-- Un score de 0 à 100
-- Un grade (A+, A, B+, B, C+, C, D, E)
-- Une description détaillée
-- Le nombre de micro-rayures
-- Le nombre de rayures normales
-- Présence de saleté (true/false)
-- Présence de fissures (true/false)`;
-
-        console.log("AUDIT: User prompt:", userContent);
-        
-        // Modification de la requête API pour revenir à la version précédente qui fonctionnait
-        const response = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [
-            {
-              role: "system",
-              content: "Tu es un expert en évaluation de téléphones mobiles. " +
-                       "Ton rôle est d'évaluer l'état esthétique des téléphones d'après des photos. " +
-                       "Fournis une note de 0 à 100 et un grade de A+ à E, avec une explication technique détaillée."
-            },
-            {
-              role: "user",
-              content: [
-                {
-                  type: "text",
-                  text: userContent
-                },
-                {
-                  type: "image_url",
-                  image_url: {
-                    url: `data:image/jpeg;base64,${base64Image}`
-                  }
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `Tu es un expert en grading esthétique de téléphones mobiles. Utilise ton expertise pour évaluer l'état de la partie du téléphone montrée dans l'image.
+            Tu dois produire une analyse détaillée et structurée en format JSON.`
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: prompt
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:image/jpeg;base64,${base64Image}`
                 }
-              ],
-            }
-          ],
-          response_format: { type: "json_object" },
-          temperature: 0,      
-          max_tokens: 1000     
-        });
-        
-        console.log("AUDIT: Réponse API reçue");
-        
-        // Extraire et parser la réponse
-        let content = response.choices[0].message.content || "{}";
-        console.log("AUDIT: Contenu brut reçu:", content);
-        
-        // Enlever les délimiteurs markdown ```json et ``` si présents
-        if (content.includes("```json")) {
-          console.log("AUDIT: Détection de délimiteurs ```json dans la réponse");
-          content = content.replace(/```json\n/, "").replace(/```$/, "");
-        } else if (content.includes("```")) {
-          console.log("AUDIT: Détection de délimiteurs ``` dans la réponse");
-          content = content.replace(/```\n/, "").replace(/```$/, "");
-        }
-        
-        console.log("AUDIT: Contenu après nettoyage des délimiteurs:", content);
-        
-        // Essayer de parser le JSON nettoyé
-        try {
-          const result = JSON.parse(content);
-          console.log("AUDIT: Parsing JSON réussi:", JSON.stringify(result, null, 2));
-          
-          // Vérification des résultats
-          if (!result.score && result.score !== 0) {
-            console.warn("AUDIT: Score absent dans le résultat");
+              }
+            ],
           }
-          if (!result.grade) {
-            console.warn("AUDIT: Grade absent dans le résultat");
-          }
-          
-          console.log("=== AUDIT: analyzeImage FIN (succès) ===");
-          return result;
-        } catch (parseError) {
-          console.error("AUDIT: Erreur lors du parsing JSON:", parseError);
-          console.log("AUDIT: Contenu brut impossible à parser:", content);
-          
-          // Retourner un objet de base en cas d'échec de parsing
-          const fallbackResult = {
-            partType: partType,
-            score: 75,
-            grade: "B",
-            details: "Analyse effectuée mais le format de la réponse n'est pas standard. Une revue manuelle est recommandée.",
-            defects: ["Format de réponse non standard"]
-          };
-          
-          console.log("AUDIT: Résultat par défaut pour échec de parsing:", JSON.stringify(fallbackResult, null, 2));
-          console.log("=== AUDIT: analyzeImage FIN (échec parsing) ===");
-          return fallbackResult;
-        }
-      } catch (apiError) {
-        console.error("AUDIT: Erreur lors de l'appel API OpenAI:", apiError);
-        throw apiError; // Relancer l'erreur pour qu'elle soit traitée par le bloc catch parent
-      }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3,     // Température basse pour des résultats plus stables
+        max_tokens: 1000,     // Suffisant pour un rapport détaillé
+        seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
+      });
       
-    } catch (err) {
-      const error = err as Error;
-      console.error(`AUDIT: Erreur lors de l'analyse OpenAI pour ${partType}:`, error);
-      console.log("AUDIT: Stack trace:", error.stack);
+      // Extraire et parser la réponse
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      return result;
       
-      // Création d'un résultat d'erreur avec un score de défaut plutôt que 0
-      const errorResult = {
+    } catch (error) {
+      console.error(`Erreur lors de l'analyse OpenAI pour ${partType}:`, error);
+      return {
         success: false,
-        error: `Erreur lors de l'analyse: ${error.message || "Erreur inconnue"}`,
-        partType,
-        score: 70,  // Ajout d'un score par défaut
-        grade: "C", // Ajout d'un grade par défaut
-        details: "Une erreur est survenue lors de l'analyse. Un score par défaut est fourni.",
-        microScratches: 3,
-        normalScratches: 1,
-        hasDirt: true,
-        isCracked: false,
-        defects: ["Analyse automatique non concluante"]
+        error: `Erreur lors de l'analyse: ${error.message}`,
+        partType
       };
-      
-      console.log("AUDIT: Résultat d'erreur:", JSON.stringify(errorResult, null, 2));
-      console.log("=== AUDIT: analyzeImage FIN (erreur) ===");
-      return errorResult;
     }
   }
   
@@ -506,9 +377,7 @@ Donne ton évaluation au format JSON avec:
     const basePrompt = `Examine attentivement cette image d'un téléphone mobile et évalue son état esthétique.
     
     Concentre-toi sur la partie "${partType}" et analyse-la selon ces critères:
-    1. Rayures - IMPORTANT: Fais une distinction claire entre:
-       a. Micro-rayures: visibles uniquement sous certains angles/lumières et NE SE SENTENT PAS au toucher
-       b. Rayures normales: plus profondes, visibles facilement et PEUVENT SE SENTIR au toucher
+    1. Rayures (distingue les micro-rayures et les rayures normales/visibles)
     2. Présence de saleté ou poussière
     3. Présence de fissures ou impacts
     4. État général et apparence
@@ -539,33 +408,7 @@ Donne ton évaluation au format JSON avec:
     // Ajouter des instructions spécifiques selon le type de partie
     switch (partType) {
       case "screen":
-        return basePrompt + `\n\nAttention particulière: Effectue une analyse MÉTHODIQUE et COMPLÈTE de TOUTE la surface de l'écran.
-        
-        1. Divise mentalement l'écran en 9 zones (grille 3x3) et examine soigneusement chaque zone pour détecter:
-           - Zone supérieure gauche
-           - Zone supérieure centre (où se trouve généralement la caméra frontale)
-           - Zone supérieure droite
-           - Zone milieu gauche
-           - Zone centrale
-           - Zone milieu droite  
-           - Zone inférieure gauche
-           - Zone inférieure centre
-           - Zone inférieure droite
-        
-        2. Pour chaque zone, recherche spécifiquement:
-           - Micro-rayures (fines lignes visibles sous certains angles)
-           - Rayures normales (lignes clairement visibles)
-           - Fissures ou éclats (dommages structurels)
-           - Traces de doigts ou saleté
-        
-        3. Ne néglige AUCUNE partie de l'écran, même les bords.
-        
-        4. Si une zone présente des défauts, mentionne-la spécifiquement dans ta description.
-        
-        5. IMPORTANT: Vérifie attentivement la zone autour de la caméra frontale (généralement en haut au centre ou en haut à droite). Ajoute "hasNearCameraScratch": true s'il y a des rayures à proximité de la caméra frontale qui pourraient obstruer son fonctionnement (false sinon).
-        
-        6. Ajoute "hasProtector": true si un film protecteur est présent (false sinon).
-        7. Ajoute "isScreenOn": true si l'écran est allumé (false sinon).`;
+        return basePrompt + `\n\nAttention particulière: Vérifie si l'écran présente des rayures dans les coins, notamment le coin inférieur droit. Ajoute "hasProtector": true si un film protecteur est présent (false sinon). Ajoute "isScreenOn": true si l'écran est allumé (false sinon).`;
       
       case "back":
         return basePrompt + `\n\nAttention particulière: Examine l'état des caméras et vérifie la présence d'oxydation. Ajoute "hasCameraScratches": true si des rayures sont présentes sur les objectifs des caméras (false sinon). Ajoute "hasOxidation": true en cas de traces d'oxydation (false sinon).`;
@@ -587,138 +430,6 @@ Donne ton évaluation au format JSON avec:
    * @param partType Type de partie du téléphone
    * @returns Résultat simulé
    */
-  /**
-   * Analyse une image pour la page de test OpenAI
-   * Cette méthode est spécifiquement conçue pour l'interface de test simple
-   * @param imagePath Chemin vers l'image à analyser
-   * @param partType Type de partie à analyser (screen, back, etc.)
-   * @returns Résultat formaté de l'analyse pour l'affichage
-   */
-  async analyzeAestheticImage(imagePath: string, partType: string): Promise<any> {
-    console.log("=== AUDIT: analyzeAestheticImage DÉBUT ===");
-    console.log(`Image à analyser: ${imagePath}, type: ${partType}`);
-    
-    try {
-      // Vérifier si l'image existe
-      if (!fs.existsSync(imagePath)) {
-        console.error(`AUDIT: L'image ${imagePath} n'existe pas!`);
-        throw new Error(`L'image ${imagePath} n'existe pas`);
-      } else {
-        const stats = fs.statSync(imagePath);
-        console.log(`AUDIT: Taille du fichier: ${stats.size} bytes`);
-      }
-      
-      // Utiliser la méthode d'analyse existante
-      console.log("AUDIT: Appel de analyzeImage...");
-      const result = await this.analyzeImage(imagePath, partType);
-      
-      console.log("AUDIT: Résultat d'analyse brut:", JSON.stringify(result, null, 2));
-      
-      // Si nous avons un résultat d'erreur (peut arriver avec certaines API calls)
-      if (result && result.error) {
-        console.warn("AUDIT: Analyse avec erreur:", result.error);
-        console.log("AUDIT: Utilisation du résultat de démo comme fallback");
-        
-        // Utiliser le résultat de démo comme fallback en cas d'erreur
-        const demoResult = this.generateDemoResult(partType);
-        console.log("AUDIT: Résultat de démo généré:", JSON.stringify(demoResult, null, 2));
-        
-        const fallbackResult = {
-          partType: partType,
-          score: demoResult.score || 75,
-          grade: demoResult.grade || "B",
-          details: `Analyse automatique non concluante: ${result.error}. Résultat approximatif généré.`,
-          microScratches: demoResult.microScratches || 0,
-          normalScratches: demoResult.normalScratches || 0,
-          hasDirt: demoResult.hasDirt || false,
-          isCracked: demoResult.isCracked || false,
-          hasProtector: demoResult.hasProtector || false,
-          isScreenOn: demoResult.isScreenOn || false,
-          defects: ["Analyse automatique non concluante"],
-        };
-        
-        console.log("AUDIT: Résultat fallback final:", JSON.stringify(fallbackResult, null, 2));
-        console.log("=== AUDIT: analyzeAestheticImage FIN (avec fallback) ===");
-        
-        return fallbackResult;
-      }
-      
-      // Définir des valeurs par défaut basées sur le type de partie si les scores sont manquants
-      let defaultScore = 75;
-      let defaultGrade = "B";
-      
-      if (!result.score && !result.grade) {
-        console.warn("AUDIT: Score et grade manquants dans le résultat d'analyse");
-        // Assigner des valeurs par défaut selon le type
-        if (partType === "screen") {
-          defaultScore = 82;
-          defaultGrade = "B+";
-        } else if (partType === "back") {
-          defaultScore = 78;
-          defaultGrade = "B";
-        } else if (partType === "sideRight" || partType === "sideLeft") {
-          defaultScore = 85;
-          defaultGrade = "B+";
-        } else if (partType === "bottom") {
-          defaultScore = 80;
-          defaultGrade = "B";
-        }
-        console.log(`AUDIT: Valeurs par défaut assignées: score=${defaultScore}, grade=${defaultGrade}`);
-      }
-      
-      // Vérifier si result.score est un nombre valide ou s'il faut utiliser la valeur par défaut
-      const finalScore = (result.score !== undefined && !isNaN(Number(result.score))) 
-        ? Number(result.score) 
-        : defaultScore;
-      
-      console.log(`AUDIT: Score final: ${finalScore} (de résultat: ${result.score}, par défaut: ${defaultScore})`);
-      
-      // Retourner les résultats au format requis par l'interface
-      const finalResult = {
-        partType: result.partType || partType,
-        score: finalScore,
-        grade: result.grade || defaultGrade,
-        details: result.details || "Analyse effectuée avec succès, mais peu de détails disponibles.",
-        microScratches: result.microScratches || 0,
-        normalScratches: result.normalScratches || 0,
-        hasDirt: result.hasDirt || false,
-        isCracked: result.isCracked || false,
-        hasProtector: result.hasProtector || false,
-        isScreenOn: result.isScreenOn || false,
-        defects: result.defects || [],
-      };
-      
-      console.log("AUDIT: Résultat final:", JSON.stringify(finalResult, null, 2));
-      console.log("=== AUDIT: analyzeAestheticImage FIN (succès) ===");
-      
-      return finalResult;
-    } catch (err) {
-      const error = err as Error;
-      console.error("AUDIT: Erreur lors de l'analyse esthétique:", error);
-      console.log("AUDIT: Stack trace:", error.stack);
-      
-      // En cas d'erreur, retourner un résultat par défaut
-      const errorResult = {
-        partType: partType,
-        score: 70, // Changement de 0 à 70 pour éviter un score de zéro en cas d'erreur
-        grade: "C",
-        details: `Erreur lors de l'analyse: ${error.message || "Erreur inconnue"}. Résultat généré automatiquement.`,
-        microScratches: 2,
-        normalScratches: 1,
-        hasDirt: true,
-        isCracked: false,
-        hasProtector: false,
-        isScreenOn: false,
-        defects: ["Erreur d'analyse", "Résultat généré automatiquement"]
-      };
-      
-      console.log("AUDIT: Résultat d'erreur:", JSON.stringify(errorResult, null, 2));
-      console.log("=== AUDIT: analyzeAestheticImage FIN (erreur) ===");
-      
-      return errorResult;
-    }
-  }
-  
   private generateDemoResult(partType: string): any {
     // Créer des résultats simulés pour chaque type de partie
     const demoResults: Record<string, any> = {
@@ -876,32 +587,7 @@ export async function analyzeDeviceCondition(base64Image: string): Promise<{
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
-    // Gérer le cas où la réponse contient des délimiteurs markdown pour le JSON
-    let content = response.choices[0].message.content || "{}";
-    
-    // Enlever les délimiteurs markdown ```json et ``` si présents
-    if (content.includes("```json")) {
-      content = content.replace(/```json\n/, "").replace(/```$/, "");
-    } else if (content.includes("```")) {
-      content = content.replace(/```\n/, "").replace(/```$/, "");
-    }
-    
-    // Essayer de parser le JSON nettoyé
-    let result;
-    try {
-      result = JSON.parse(content);
-    } catch (parseError) {
-      console.error("Erreur lors du parsing JSON dans analyzeDeviceCondition:", parseError);
-      console.log("Contenu brut reçu:", content);
-      
-      // Résultat par défaut en cas d'échec
-      result = {
-        condition: "Good",
-        issues: ["Format de réponse non standard"],
-        score: 7
-      };
-    }
-    
+    const result = JSON.parse(response.choices[0].message.content || "{}");
     return {
       condition: result.condition || "Good",
       issues: result.issues || [],
@@ -1425,25 +1111,35 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       systemPrompt += `.`;
     }
     
-    // Utiliser le prompt standard pour l'analyse des téléphones, selon l'exemple Python fourni
+    systemPrompt += `
+    Votre réponse doit être un objet JSON avec les propriétés suivantes:
+    {
+      "passed": boolean (true si l'état est acceptable pour une reprise),
+      "details": string (description détaillée de l'état esthétique),
+      "score": number (note sur 100),
+      "defects": array (liste des défauts identifiés),
+      "scratches": number (nombre total de rayures visibles, incluant micro-rayures et rayures normales, 0 si aucune),
+      "microScratches": number (nombre de micro-rayures fines visibles sous certains angles, 0 si aucune),
+      "normalScratches": number (nombre de rayures normales clairement visibles, 0 si aucune),
+      "hasDirt": boolean (true si présence de saleté/traces),
+      "hasProtector": boolean (${partType === 'screen' ? 'true si un film protecteur est clairement visible sur l\'écran, false sinon' : 'toujours false pour cette partie'}),
+      "isCracked": boolean (true si présence de fissures, éclats ou impacts, false sinon),
+      "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
+    }`;
+    
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
           role: "system",
-          content: "Tu es un expert professionnel en inspection de téléphones. " +
-                  "Ton rôle est de détecter tout dommage visuel (rayures, fissures, bosses) sur des photos. " +
-                  "Fournis une note de A à D, avec explication technique claire, dans un format JSON structuré."
+          content: systemPrompt
         },
         {
           role: "user",
           content: [
             {
               type: "text",
-              text: "Analyse cette image de téléphone. Détaille :\n" +
-                    "- Rayures\n- Fissures\n- Bosses\n" +
-                    "Puis donne une note A à D.\n" +
-                    "Format de réponse : JSON."
+              text: partPrompt.prompt
             },
             {
               type: "image_url",
@@ -1452,41 +1148,16 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
               }
             }
           ],
-        }
+        },
       ],
-      temperature: 0,      // Valeur exacte de l'exemple Python
-      max_tokens: 1000     // Valeur exacte de l'exemple Python
+      response_format: { type: "json_object" },
+      temperature: 0.3,     // Température basse pour des résultats plus stables et cohérents
+      max_tokens: 1000,     // Suffisant pour un rapport détaillé
+      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
-    // Extraire et parser la réponse
-    // Gérer le cas où la réponse contient des délimiteurs markdown pour le JSON
-    let content = response.choices[0].message.content || "{}";
+    const result = JSON.parse(response.choices[0].message.content || "{}");
     
-    // Enlever les délimiteurs markdown ```json et ``` si présents
-    if (content.includes("```json")) {
-      content = content.replace(/```json\n/, "").replace(/```$/, "");
-    } else if (content.includes("```")) {
-      content = content.replace(/```\n/, "").replace(/```$/, "");
-    }
-    
-    // Essayer de parser le JSON nettoyé
-    let result;
-    try {
-      result = JSON.parse(content);
-    } catch (parseError) {
-      console.error("Erreur lors du parsing JSON dans analyzeAestheticPart:", parseError);
-      console.log("Contenu brut reçu:", content);
-      
-      // Fournir un résultat par défaut en cas d'échec
-      result = {
-        score: 75,
-        grade: "B",
-        details: "Format de réponse non standard. Une revue manuelle est recommandée.",
-        defects: ["Format de réponse non standard"]
-      };
-    }
-    
-    // Retourner le résultat formaté
     return {
       passed: result.passed !== undefined ? result.passed : (result.score >= 70),
       details: result.details || "Analyse détaillée non disponible.",

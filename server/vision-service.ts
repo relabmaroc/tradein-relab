@@ -253,8 +253,9 @@ export class VisionService {
           }
           
           if (hasNormalScratches) {
-            // Google AI Studio semble plus sévère sur les rayures visibles normales
-            score -= 20;  // Était 18 précédemment
+            // Google AI Studio est beaucoup plus sévère sur les rayures visibles normales
+            // Pour les écrans avec rayures profondes, on veut être en état "correct" (75-79)
+            score -= 25;  // Pénalité plus forte pour garantir qu'on tombe en état "correct"
             defects.push('Rayures importantes détectées');
           } else if (hasScratches && !hasMicroScratches) {
             // Rayures génériques aussi plus impactantes selon Google AI Studio
@@ -319,9 +320,14 @@ export class VisionService {
           // IMPORTANT: Pour les écrans, Google AI Studio est plus sévère dans la notation
           if (partType === 'screen') {
             // Force the score for screens to better match Google AI Studio - especially important
-            if (hasMicroScratches) {
-              console.log("Forçage de score pour écran selon Google AI Studio: 88");
-              score = 88; // Force le score pour les écrans avec micro-rayures exactement comme Google AI Studio
+            if (hasNormalScratches) {
+              // Si l'écran a des rayures profondes/normales, l'état est "correct" (75-79)
+              console.log("Forçage de score pour écran avec rayures profondes selon Google AI Studio: 76");
+              score = 76; // État correct pour écrans avec rayures normales
+            } else if (hasMicroScratches) {
+              // Si l'écran a seulement des micro-rayures, l'état est "très bon" (88-94)
+              console.log("Forçage de score pour écran avec micro-rayures selon Google AI Studio: 88");
+              score = 88; // Très bon état pour écrans avec micro-rayures
             }
           }
           

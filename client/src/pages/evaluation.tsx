@@ -16,7 +16,7 @@ import ReportAnalysis from "@/components/evaluation/report-analysis";
 import FeatureTest from "@/components/evaluation/feature-test";
 import EvaluationResults from "@/components/evaluation/evaluation-results";
 import DocumentGeneration from "@/components/evaluation/document-generation";
-import DiagnosticVideoCapture from "@/components/device-verification/diagnostic-video-capture";
+import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
 
 // Define types for our evaluation flow
 interface DeviceInfo {
@@ -611,9 +611,9 @@ export default function Evaluation() {
             </div>
           )}
           
-          {/* Diagnostic Video Capture as an intermediate step */}
+          {/* Diagnostic par scan d'image comme étape intermédiaire */}
           {currentStep === 3.5 && tradeInData.tradeInId && (
-            <DiagnosticVideoCapture
+            <DeviceScanAnalysis
               tradeInId={tradeInData.tradeInId}
               onComplete={handleDiagnosticComplete}
             />

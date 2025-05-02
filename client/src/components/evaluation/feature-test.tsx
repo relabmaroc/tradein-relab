@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight, Camera } from 'lucide-react';
-import DiagnosticVideoCapture from '@/components/device-verification/diagnostic-video-capture';
+import DeviceScanAnalysis from '@/components/device-verification/device-scan-analysis';
 import { useToast } from '@/hooks/use-toast';
 
 interface FeatureTestProps {
@@ -115,9 +115,9 @@ export default function FeatureTest({ onBack, onContinue }: FeatureTestProps) {
           Completed: <span id="progress-percentage">{Math.round(progress)}%</span>
         </div>
         
-        {/* Composant de diagnostic vidéo */}
+        {/* Composant de diagnostic par scan */}
         <div className="mb-6">
-          <DiagnosticVideoCapture
+          <DeviceScanAnalysis
             tradeInId={demoTradeInId}
             onComplete={handleDiagnosticComplete}
           />

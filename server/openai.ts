@@ -774,7 +774,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         if (isCrackedMock) {
           details = "Le côté droit présente un impact visible avec un éclat manquant près du bouton d'alimentation, ainsi qu'une rayure et quelques zones d'usure. Les boutons fonctionnent mais le cadre est endommagé.";
         } else {
-          details = "Le côté droit présente 1 rayure visible près du bouton d'alimentation et quelques zones d'usure. Les boutons sont en bon état de fonctionnement.";
+          details = "Le côté droit est en très bon état, sans rayures visibles. Les boutons sont en parfait état de fonctionnement avec un bon alignement et aucun signe d'usure excessive.";
         }
       } else if (partType === 'sideLeft') {
         if (isCrackedMock) {
@@ -920,7 +920,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       hasCameraScratchesMock = Math.random() > 0.8; // 20% de chance de rayures sur les vitres des caméras
     } else if (partType === 'sideRight') {
       microScratchesMock = 0;
-      normalScratchesMock = 1;
+      normalScratchesMock = 0; // Aucune rayure visible sur le côté droit
       hasDirtMock = false;
       isCrackedMock = false; // Pas de fissure en mode simulation
     } else if (partType === 'sideLeft') {
@@ -1125,7 +1125,9 @@ Classification Relab des défauts de tranche:
 - Rayures profondes (C): Tranches présentant des coups montrant que le téléphone est tombé.
 - État cassé/fissuré (D): Tranches cassées, fissurations visibles.
 
-Recherchez minutieusement toutes les rayures sur la surface métallique ou en plastique, y compris les micro-rayures. Notez tout impact, bosselure ou déformation du cadre. Examinez l'état des boutons (volume, alimentation), leur alignement et leur apparence. Vérifiez les traces d'usure, décoloration ou abrasion sur les bords et joints.`
+IMPORTANT - PRÉCISION DE DÉTECTION: Soyez très précis dans le comptage des rayures. Ne comptabilisez que les rayures clairement visibles sur l'image. Évitez de surestimer le nombre de rayures. Les micro-rayures doivent être comptées uniquement si elles sont réellement perceptibles sur l'image.
+
+Examinez l'état des boutons (volume, alimentation), leur alignement et leur apparence. Vérifiez les traces d'usure, décoloration ou abrasion sur les bords et joints.`
     },
     'sideLeft': {
       name: "le côté gauche",

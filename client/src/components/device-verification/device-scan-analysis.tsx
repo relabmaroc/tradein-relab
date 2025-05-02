@@ -31,9 +31,10 @@ const scanSteps = [
     title: "Face Avant",
     description: "Photographiez la face avant de l'appareil avec l'écran visible",
     instructions: [
-      "Placez l'appareil sur une surface plane",
-      "Assurez-vous que l'écran soit bien visible et propre",
-      "Évitez les reflets"
+      "Placez l'appareil sur une surface plane bien éclairée",
+      "Assurez-vous que l'écran soit bien visible, propre et sans reflets",
+      "Vérifiez que la photo est nette avec une résolution minimale de 1080x1920 px",
+      "Le téléphone doit occuper au moins 60% de l'image"
     ],
     icon: <Smartphone className="h-full w-full" />,
     value: "écran"
@@ -43,9 +44,10 @@ const scanSteps = [
     title: "Face Arrière",
     description: "Photographiez l'arrière de l'appareil",
     instructions: [
-      "Montrez toute la coque arrière",
+      "Maintenir une bonne luminosité (100-200 sur échelle de luminosité)",
+      "Assurez-vous que la photo est nette (seuil de netteté > 4%)",
       "Capturez clairement le logo et les informations",
-      "Mettez en évidence les éventuels dommages"
+      "Évitez les reflets qui pourraient masquer les dommages (< 10% de l'image)"
     ],
     icon: <div className="relative w-full h-full">
       <Smartphone className="h-full w-full transform rotate-180" />
@@ -57,8 +59,9 @@ const scanSteps = [
     title: "Côté Droit",
     description: "Photographiez le côté droit de l'appareil",
     instructions: [
-      "Montrez les boutons latéraux",
-      "Capturez les éventuelles rayures ou bosses",
+      "Maintenez une luminosité constante par rapport aux autres photos",
+      "Montrez clairement les boutons latéraux sans flou",
+      "Le téléphone doit occuper au moins 60% de l'image",
       "Maintenez l'appareil à la verticale"
     ],
     icon: <div className="relative w-full h-full">
@@ -71,9 +74,10 @@ const scanSteps = [
     title: "Côté Gauche",
     description: "Photographiez le côté gauche de l'appareil",
     instructions: [
-      "Montrez les ports et connecteurs",
-      "Capturez les éventuelles rayures ou bosses",
-      "Maintenez l'appareil à la verticale"
+      "Maintenez une luminosité constante et évitez les zones d'ombre",
+      "Assurez-vous que la photo est nette avec les même conditions de qualité",
+      "Montrez clairement les ports et connecteurs",
+      "Évitez tout reflet qui pourrait masquer les détails"
     ],
     icon: <div className="relative w-full h-full">
       <Smartphone className="h-full w-full transform -rotate-90" />

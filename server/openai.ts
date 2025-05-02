@@ -547,6 +547,8 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
   score: number;
   defects: string[];
   scratches?: number;
+  microScratches?: number;
+  normalScratches?: number;
   hasDirt?: boolean;
   hasProtector?: boolean;
   grade?: string;
@@ -576,7 +578,10 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     const score = mockScores[partType] || 75;
     const details = mockDescriptions[partType] || "Partie en état satisfaisant avec une usure normale.";
     const hasScratchesMock = Math.random() > 0.6;
-    const scratchesMock = hasScratchesMock ? Math.floor(Math.random() * 5) + 1 : 0;
+    const hasMicroScratchesMock = Math.random() > 0.5;
+    const microScratchesMock = hasMicroScratchesMock ? Math.floor(Math.random() * 4) + 1 : 0;
+    const normalScratchesMock = hasScratchesMock ? Math.floor(Math.random() * 3) + 1 : 0;
+    const scratchesMock = microScratchesMock + normalScratchesMock;
     const hasDirtMock = Math.random() > 0.7;
     const hasProtectorMock = partType === 'screen' && Math.random() > 0.5;
     
@@ -597,6 +602,8 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       score: score,
       defects: scratchesMock > 0 || hasDirtMock ? ["Rayures mineures", "Signes d'usure normaux"] : [],
       scratches: scratchesMock,
+      microScratches: microScratchesMock,
+      normalScratches: normalScratchesMock,
       hasDirt: hasDirtMock,
       hasProtector: hasProtectorMock,
       grade: grade
@@ -614,6 +621,8 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         score: 75,
         defects: ["Image non analysable"],
         scratches: 0,
+        microScratches: 0,
+        normalScratches: 0,
         hasDirt: false,
         hasProtector: partType === 'screen' ? false : false,
         grade: "C+"
@@ -622,13 +631,20 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     
     const partPrompt = getAestheticPartPrompt(partType);
     
-    // Ajuster le prompt pour le film protecteur - uniquement pour les écrans
+    // Ajuster le prompt pour être plus précis sur la détection des rayures et du film protecteur
     let systemPrompt = `Vous êtes un spécialiste en évaluation esthétique d'appareils mobiles.
     Analysez cette image d'un ${partPrompt.name} de téléphone pour détecter tout défaut esthétique.
-    Vous devez spécifiquement identifier: le nombre de rayures, la présence de saleté`;
+    
+    IMPORTANT - Détection des rayures:
+    - Identifiez avec précision à la fois les micro-rayures (très fines, visibles sous certains angles de lumière) et les rayures normales (clairement visibles)
+    - Comptez séparément les micro-rayures et les rayures normales. Le champ "scratches" doit inclure la somme des deux types
+    - Mentionnez explicitement dans "details" si vous détectez des micro-rayures et leur localisation
+    - N'ignorez pas les rayures même légères ou petites
+    
+    Vous devez également identifier: la présence de saleté, de traces, d'usure`;
     
     if (partType === 'screen') {
-      systemPrompt += `, et la présence d'un film protecteur/incassable (soyez très sûr avant de déterminer qu'il y a un film protecteur, en cas de doute, indiquez false)`;
+      systemPrompt += `, et la présence d'un film protecteur/incassable (soyez très strict avant de déterminer qu'il y a un film protecteur, en cas de doute, indiquez false)`;
     } else {
       systemPrompt += `.`;
     }
@@ -640,7 +656,9 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       "details": string (description détaillée de l'état esthétique),
       "score": number (note sur 100),
       "defects": array (liste des défauts identifiés),
-      "scratches": number (nombre de rayures visibles, 0 si aucune),
+      "scratches": number (nombre total de rayures visibles, incluant micro-rayures et rayures normales, 0 si aucune),
+      "microScratches": number (nombre de micro-rayures fines visibles sous certains angles, 0 si aucune),
+      "normalScratches": number (nombre de rayures normales clairement visibles, 0 si aucune),
       "hasDirt": boolean (true si présence de saleté/traces),
       "hasProtector": boolean (${partType === 'screen' ? 'true si un film protecteur est clairement visible sur l\'écran, false sinon' : 'toujours false pour cette partie'}),
       "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
@@ -680,6 +698,8 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       score: typeof result.score === 'number' ? result.score : 75,
       defects: Array.isArray(result.defects) ? result.defects : [],
       scratches: typeof result.scratches === 'number' ? result.scratches : 0,
+      microScratches: typeof result.microScratches === 'number' ? result.microScratches : 0,
+      normalScratches: typeof result.normalScratches === 'number' ? result.normalScratches : 0,
       hasDirt: !!result.hasDirt,
       hasProtector: !!result.hasProtector,
       grade: result.grade || "B"
@@ -692,6 +712,8 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       score: 75,
       defects: ["Analyse automatique échouée"],
       scratches: 0,
+      microScratches: 0,
+      normalScratches: 0,
       hasDirt: false,
       hasProtector: false,
       grade: "C+"
@@ -764,23 +786,23 @@ function getAestheticPartPrompt(partType: string): { name: string, prompt: strin
   const prompts: {[key: string]: { name: string, prompt: string }} = {
     'screen': {
       name: "l'écran",
-      prompt: "Analysez l'écran de ce téléphone et évaluez son état esthétique. Recherchez et identifiez toute rayure, fissure, impact ou défaut visuel. Examinez également l'homogénéité de l'affichage, la présence de pixels morts, et l'état général du verre protecteur."
+      prompt: "Analysez l'écran de ce téléphone et évaluez son état esthétique. Portez une attention particulière aux micro-rayures (fines lignes visibles sous un angle spécifique) et aux rayures normales sur la surface. Recherchez également toute fissure, impact, bulle ou décollement de la surface. Examinez l'homogénéité de l'affichage, la présence de pixels morts, et l'état général du verre. IMPORTANT: Soyez précis dans le comptage et la description des rayures. L'écran DOIT être éteint pour une analyse correcte des rayures."
     },
     'back': {
       name: "la coque arrière",
-      prompt: "Analysez la coque arrière de ce téléphone et évaluez son état esthétique. Recherchez et identifiez toute rayure, fissure, impact, décoloration ou signe d'usure. Examinez également l'état des caméras et des lentilles, ainsi que l'état général de la surface arrière."
+      prompt: "Analysez la coque arrière de ce téléphone et évaluez son état esthétique. Recherchez attentivement toutes les micro-rayures et rayures visibles, même légères, sur la surface. Notez également toute fissure, impact, décoloration ou signe d'usure. Examinez avec précision l'état des caméras et des lentilles, en vérifiant s'il y a des rayures sur les lentilles, ainsi que l'état général de la surface arrière. Comptez séparément les micro-rayures et les rayures visibles."
     },
     'sideRight': {
       name: "le côté droit",
-      prompt: "Analysez le côté droit de ce téléphone et évaluez son état esthétique. Recherchez et identifiez toute rayure, impact ou dommage. Examinez également l'état des boutons situés sur ce côté, leur alignement et leur apparence."
+      prompt: "Analysez le côté droit de ce téléphone et évaluez son état esthétique. Recherchez minutieusement toutes les rayures sur la surface métallique ou en plastique, y compris les micro-rayures. Notez tout impact, bosselure ou déformation du cadre. Examinez également l'état des boutons situés sur ce côté (volume, alimentation), leur alignement et leur apparence. Vérifiez s'il y a des traces d'usure, de décoloration ou d'abrasion sur les bords et les joints."
     },
     'sideLeft': {
       name: "le côté gauche",
-      prompt: "Analysez le côté gauche de ce téléphone et évaluez son état esthétique. Recherchez et identifiez toute rayure, impact ou dommage. Examinez également l'état des boutons ou ports situés sur ce côté, leur alignement et leur apparence."
+      prompt: "Analysez le côté gauche de ce téléphone et évaluez son état esthétique. Recherchez avec soin toutes les rayures sur la surface, y compris les micro-rayures difficiles à voir. Notez tout impact, bosselure ou déformation du cadre. Examinez également l'état des boutons ou ports situés sur ce côté, leur alignement et leur apparence. Vérifiez les signes d'usure autour des ports, les traces d'oxydation ou de corrosion, et l'intégrité des joints."
     },
     'bottom': {
       name: "le bas",
-      prompt: "Analysez le bas de ce téléphone et évaluez son état esthétique. Recherchez et identifiez toute rayure, impact ou dommage. Examinez particulièrement l'état du port de charge, des haut-parleurs et des grilles de protection, en recherchant toute accumulation de débris ou signe d'usure."
+      prompt: "Analysez le bas de ce téléphone et évaluez son état esthétique. Recherchez méticuleusement toutes les rayures et micro-rayures sur la surface. Examinez particulièrement l'état du port de charge pour détecter tout dommage, déformation ou débris. Vérifiez l'état des haut-parleurs et des grilles de protection, en recherchant toute accumulation de débris, signe d'usure ou déformation. Notez les traces d'oxydation, de corrosion ou d'humidité autour des ports et ouvertures."
     }
   };
   

@@ -323,9 +323,9 @@ export class OpenAIAnalyzer {
       // Créer un prompt spécifique au type de partie
       const prompt = this.createPromptForPartType(partType);
       
-      // Faire la requête à l'API OpenAI
+      // Faire la requête à l'API OpenAI avec gpt-4-vision-preview
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4-vision-preview",
         messages: [
           {
             role: "system",
@@ -348,8 +348,7 @@ export class OpenAIAnalyzer {
             ],
           }
         ],
-        response_format: { type: "json_object" },
-        temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
+        temperature: 0.3,     // Température optimale pour le scoring haute précision
         max_tokens: 1000,     // Suffisant pour un rapport détaillé
         seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
       });

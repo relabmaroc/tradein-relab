@@ -182,7 +182,20 @@ export default function ManagerDashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <PriceSettingsPanel />
+              <div className="space-y-4">
+                <PriceSettingsPanel />
+                <div className="border-t pt-4 mt-4">
+                  <div className="text-sm font-medium mb-2">Options avancées</div>
+                  <Button 
+                    className="w-full" 
+                    variant="outline" 
+                    onClick={() => window.location.href = '/manager/pricing'}
+                  >
+                    <BarChart className="mr-2 h-4 w-4" />
+                    Accéder à l'outil complet d'import/export de prix
+                  </Button>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

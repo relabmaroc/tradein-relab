@@ -16,6 +16,7 @@ import ReportAnalysis from "@/components/evaluation/report-analysis";
 import FeatureTest from "@/components/evaluation/feature-test";
 import EvaluationResults from "@/components/evaluation/evaluation-results";
 import DocumentGeneration from "@/components/evaluation/document-generation";
+import DiagnosticVideoCapture from "@/components/device-verification/diagnostic-video-capture";
 
 // Define types for our evaluation flow
 interface DeviceInfo {
@@ -45,6 +46,15 @@ interface TradeInData {
   multiplePhotos?: { label: string; file: File; preview: string }[];
   useGuidedCapture?: boolean;
   captureMode?: 'photo' | 'sequential';
+  // For diagnostic video
+  diagnosticData?: {
+    testResults: Array<{
+      name: string;
+      status: 'pending' | 'success' | 'failure';
+      details?: string;
+    }>;
+    score?: number;
+  };
 }
 
 export default function Evaluation() {
@@ -263,6 +273,31 @@ export default function Evaluation() {
   const handlePhotoReportComplete = () => {
     // Move to regular flow
     setCurrentStep(1);
+  };
+  
+  // Handle diagnostic video capture completion
+  const handleDiagnosticComplete = (diagnosticData: any) => {
+    setTradeInData(prev => ({
+      ...prev,
+      diagnosticData
+    }));
+    
+    toast({
+      title: "Diagnostic terminé",
+      description: `Score de diagnostic: ${diagnosticData.score}/100`,
+      variant: "default"
+    });
+    
+    // Si le diagnostic est bon, ajoutez un bonus à l'évaluation
+    if (diagnosticData.score && diagnosticData.score > 80) {
+      setTradeInData(prev => ({
+        ...prev,
+        evaluationValue: (prev.evaluationValue || 0) + 50
+      }));
+    }
+    
+    // Continuez au prochain step
+    setCurrentStep(tradeInData.tradeInId ? 4 : 3);
   };
 
   // Handle feature checklist submission
@@ -499,20 +534,88 @@ export default function Evaluation() {
 
           {/* Step 4: Evaluation */}
           {currentStep === 3 && (
-            <EvaluationResults
-              deviceInfo={tradeInData.deviceInfo || {
-                deviceType: '',
-                deviceModel: '',
-                serialNumber: '',
-                specifications: {},
-                condition: ''
-              }}
-              evaluationValue={tradeInData.evaluationValue || 0}
-              valuationFactors={calculateValuationFactors()}
-              onBack={() => setCurrentStep(2)}
-              onAccept={handleAcceptOffer}
-              onDecline={handleDeclineOffer}
+            <div className="space-y-6">
+              <EvaluationResults
+                deviceInfo={tradeInData.deviceInfo || {
+                  deviceType: '',
+                  deviceModel: '',
+                  serialNumber: '',
+                  specifications: {},
+                  condition: ''
+                }}
+                evaluationValue={tradeInData.evaluationValue || 0}
+                valuationFactors={calculateValuationFactors()}
+                onBack={() => setCurrentStep(2)}
+                onAccept={handleAcceptOffer}
+                onDecline={handleDeclineOffer}
+                tradeInId={tradeInData.tradeInId}
+              />
+              
+              {/* Afficher le bouton de diagnostic si on a un trade-in ID */}
+              {tradeInData.tradeInId && !tradeInData.diagnosticData && (
+                <div className="mt-8 border-t pt-6">
+                  <div className="text-center">
+                    <h3 className="text-lg font-medium mb-2">Test de diagnostic avancé</h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Améliorez votre évaluation en effectuant un test de diagnostic vidéo complet de votre appareil.
+                      Cela peut augmenter la valeur de reprise proposée.
+                    </p>
+                    <Button 
+                      variant="outline"
+                      className="mt-2"
+                      onClick={() => {
+                        // Ouvrir le composant de diagnostic dans une modal ou directement dans la page
+                        toast({
+                          title: "Préparation du diagnostic",
+                          description: "Veuillez patienter pendant que nous préparons l'outil de diagnostic vidéo..."
+                        });
+                        setCurrentStep(3.5);
+                      }}
+                    >
+                      Commencer le diagnostic vidéo
+                    </Button>
+                  </div>
+                </div>
+              )}
+              
+              {/* Afficher le résultat du diagnostic s'il a été réalisé */}
+              {tradeInData.diagnosticData && (
+                <div className="mt-8 border-t pt-6">
+                  <h3 className="text-lg font-medium mb-2">Résultats du diagnostic vidéo</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div className="bg-gray-50 p-4 rounded-md">
+                      <div className="text-2xl font-bold text-center">
+                        {tradeInData.diagnosticData.score} / 100
+                      </div>
+                      <div className="text-center text-sm text-gray-600">Score de diagnostic</div>
+                    </div>
+                    <div className="bg-gray-50 p-4 rounded-md">
+                      <ul className="space-y-2">
+                        {tradeInData.diagnosticData.testResults.map((test, idx) => (
+                          <li key={idx} className="flex items-center text-sm">
+                            {test.status === 'success' ? (
+                              <span className="h-4 w-4 bg-green-500 rounded-full mr-2"></span>
+                            ) : test.status === 'failure' ? (
+                              <span className="h-4 w-4 bg-red-500 rounded-full mr-2"></span>
+                            ) : (
+                              <span className="h-4 w-4 bg-gray-300 rounded-full mr-2"></span>
+                            )}
+                            {test.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          
+          {/* Diagnostic Video Capture as an intermediate step */}
+          {currentStep === 3.5 && tradeInData.tradeInId && (
+            <DiagnosticVideoCapture
               tradeInId={tradeInData.tradeInId}
+              onComplete={handleDiagnosticComplete}
             />
           )}
 

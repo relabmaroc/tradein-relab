@@ -549,182 +549,58 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
           </CardTitle>
         </CardHeader>
         <CardContent>
-          {/* Informations sur les tests qui seront effectués */}
-          <div className="mb-6 p-4 bg-amber-50 border border-amber-100 rounded-lg">
-            <h3 className="font-medium text-amber-800 mb-3 flex items-center">
-              <Info className="mr-2 h-4 w-4" />
-              Tests qui seront effectués
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  🔌
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Charge et port USB</h4>
-                </div>
+          {/* Interface gamifiée pour les étapes de scan */}
+          <div className="mb-6">
+            <div className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg p-4 text-white shadow-lg">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-bold text-lg flex items-center">
+                  <Star className="mr-2 h-5 w-5" />
+                  Mission: Scan Complet
+                </h3>
+                <Badge variant="secondary" className="bg-white/20 text-white">
+                  {completedSteps.length}/{scanSteps.length} Complété
+                </Badge>
               </div>
               
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  🔋
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">État batterie</h4>
-                  <p className="text-xs text-amber-700">niveau, tenue, cycles si disponible</p>
-                </div>
+              <div className="grid grid-cols-4 gap-2 mb-3">
+                {scanSteps.map((step, idx) => (
+                  <div 
+                    key={step.id}
+                    className={`text-center p-2 rounded-lg flex flex-col items-center ${
+                      completedSteps.includes(step.id) 
+                        ? 'bg-green-500/20 border border-green-400'
+                        : idx === currentStep
+                          ? 'bg-white/20 border border-white/50 animate-pulse'
+                          : 'bg-white/10 border border-white/20'
+                    }`}
+                  >
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center mb-1">
+                      {step.icon}
+                    </div>
+                    <span className="text-xs font-medium">{step.title}</span>
+                    {completedSteps.includes(step.id) && (
+                      <CheckCircle className="h-4 w-4 text-green-300 mt-1" />
+                    )}
+                  </div>
+                ))}
               </div>
               
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  📶
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-white/10 rounded p-2">
+                  <div className="flex items-center mb-1">
+                    <Trophy className="h-4 w-4 mr-1 text-yellow-300" />
+                    <span className="text-xs font-bold">Récompense</span>
+                  </div>
+                  <p className="text-xs">Évaluation précise + meilleur prix d'échange!</p>
                 </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Réseau mobile</h4>
-                  <p className="text-xs text-amber-700">détection SIM et signal</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  📡
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Wi-Fi et Bluetooth</h4>
-                  <p className="text-xs text-amber-700">connexion OK</p>
+                <div className="bg-white/10 rounded p-2">
+                  <div className="flex items-center mb-1">
+                    <Camera className="h-4 w-4 mr-1 text-blue-300" />
+                    <span className="text-xs font-bold">Astuce photo</span>
+                  </div>
+                  <p className="text-xs">Bonne lumière, appareil stable, pas de reflets</p>
                 </div>
               </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  🎤
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Microphone</h4>
-                  <p className="text-xs text-amber-700">enregistrement clair</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  🔊
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Haut-parleur</h4>
-                  <p className="text-xs text-amber-700">son fort, sans grésillement</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  📱
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Écran tactile</h4>
-                  <p className="text-xs text-amber-700">test de toutes les zones</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  🖼️
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Affichage</h4>
-                  <p className="text-xs text-amber-700">pas de pixels morts ou taches</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  📷
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Caméras avant/arrière</h4>
-                  <p className="text-xs text-amber-700">image nette</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  💡
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Flash LED</h4>
-                  <p className="text-xs text-amber-700">fonctionne ou pas</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  🔄
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Rotation auto</h4>
-                  <p className="text-xs text-amber-700">gyroscope</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  👁️
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Face ID/Empreinte</h4>
-                  <p className="text-xs text-amber-700">détection OK</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  📞
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Appel test</h4>
-                  <p className="text-xs text-amber-700">voix claire des deux côtés</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  📍
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">GPS actif</h4>
-                  <p className="text-xs text-amber-700">position rapide et précise</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  🧲
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Capteur proximité</h4>
-                  <p className="text-xs text-amber-700">écran s'éteint à l'oreille</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start">
-                <div className="w-8 h-8 flex items-center justify-center mr-2 flex-shrink-0 text-amber-800">
-                  📲
-                </div>
-                <div>
-                  <h4 className="font-medium text-amber-900">Vibration</h4>
-                  <p className="text-xs text-amber-700">fonctionne bien à la réception</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="mt-4 pt-3 border-t border-amber-200">
-              <h4 className="text-sm font-medium text-amber-900 mb-1">Qualité des photos requise :</h4>
-              <ul className="text-xs text-amber-700 space-y-1 list-disc pl-4">
-                <li>Résolution minimale : 1080x1920 pixels</li>
-                <li>Luminosité optimale : entre 100-200 (sur échelle standard)</li>
-                <li>L'appareil doit occuper au moins 60% de l'image</li>
-                <li>Limiter les reflets à moins de 10% de la surface</li>
-                <li>Netteté : niveau supérieur à 4% (test de variance)</li>
-              </ul>
             </div>
           </div>
           {/* Indicateur de progression */}

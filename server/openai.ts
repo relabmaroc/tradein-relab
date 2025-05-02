@@ -684,11 +684,14 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       // Pour la détection de fissures, on va se fier uniquement à l'analyse d'image
       // et non à une génération aléatoire en mode simulation
       if (partType === 'screen') {
-        microScratchesMock = 3;
-        normalScratchesMock = 0;
+        microScratchesMock = 2;
+        normalScratchesMock = 2; // Rayures profondes détectables dans le coin inférieur droit
         hasDirtMock = false;
-        isCrackedMock = false; // Par défaut, l'écran n'est pas fissuré
-        score = Math.floor(Math.random() * 15) + 75; // 75-90
+        isCrackedMock = false;
+        
+        // Score dégradé correspondant à la catégorie C (rayures profondes) selon critères Relab
+        // Plage réduite pour assurer un score de 60-70 qui correspond au grade C
+        score = Math.floor(Math.random() * 10) + 60; // 60-70
       } else if (partType === 'back') {
         microScratchesMock = 2;
         normalScratchesMock = 1;
@@ -759,7 +762,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         if (isCrackedMock) {
           details = "L'écran présente une fissure visible qui part du coin supérieur droit et s'étend sur environ 3 cm. On note également 3 micro-rayures visibles sous certains angles.";
         } else {
-          details = "L'écran présente 3 micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.";
+          details = "L'écran présente 2 micro-rayures visibles sous certains angles et 2 rayures profondes dans la partie inférieure droite qui se sentent au toucher. Ces rayures profondes affectent significativement l'esthétique de l'écran.";
         }
       } else if (partType === 'back') {
         if (isCrackedMock) {
@@ -805,22 +808,28 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     const partPrompt = getAestheticPartPrompt(partType);
     
     // Ajuster le prompt pour être plus précis sur la détection des rayures, fissures et du film protecteur
-    let systemPrompt = `Vous êtes un spécialiste en évaluation esthétique d'appareils mobiles.
-    Analysez cette image d'un ${partPrompt.name} de téléphone pour détecter tout défaut esthétique.
+    let systemPrompt = `Vous êtes un expert en évaluation esthétique d'appareils mobiles et votre analyse sera utilisée pour déterminer la valeur de reprise d'un téléphone.
+    Analysez MÉTICULEUSEMENT cette image d'un ${partPrompt.name} de téléphone pour détecter TOUS les défauts esthétiques, en accordant une attention particulière à TOUTE la surface.
     
-    IMPORTANT - Détection des rayures:
-    - Identifiez avec précision à la fois les micro-rayures (très fines, visibles sous certains angles de lumière) et les rayures normales (clairement visibles)
+    IMPORTANT - Méthode d'analyse:
+    - Examinez systématiquement chaque zone de l'image par sections (haut, bas, gauche, droite, centre)
+    - Utilisez différents angles d'observation virtuels pour repérer les défauts peu visibles
+    - Soyez particulièrement vigilant aux zones moins visibles où des défauts pourraient être cachés
+    
+    CRITIQUE - Détection des rayures:
+    - Identifiez avec précision à la fois les micro-rayures (très fines, visibles sous certains angles) et les rayures profondes (clairement visibles, se sentent au toucher)
     - Comptez séparément les micro-rayures et les rayures normales. Le champ "scratches" doit inclure la somme des deux types
-    - Mentionnez explicitement dans "details" si vous détectez des micro-rayures et leur localisation
-    - N'ignorez pas les rayures même légères ou petites
+    - IMPORTANT: les rayures dans le coin inférieur droit de l'écran doivent être particulièrement examinées
+    - Mentionnez explicitement dans "details" la localisation exacte et la gravité de chaque rayure
+    - Les rayures qui se sentent au toucher doivent fortement impacter le score (grade C)
     
     IMPORTANT - Détection des fissures/casse:
-    - Recherchez attentivement toute fissure, cassure ou impact sur ${partPrompt.name}
+    - Recherchez méticuleusement toute fissure, cassure ou impact sur ${partPrompt.name}
     - Indiquez précisément leur présence dans le champ "isCracked" (true/false)
     - Décrivez en détail l'emplacement et la gravité des fissures/impacts dans "details"
-    - La présence de fissures doit fortement affecter le score et le grade final
+    - La présence de fissures doit automatiquement attribuer un grade D
     
-    Vous devez également identifier: la présence de saleté, de traces, d'usure`;
+    Vous devez également identifier avec précision: la présence de saleté, de traces, d'usure et tout autre défaut visible`;
     
     if (partType === 'screen') {
       systemPrompt += `, et la présence d'un film protecteur/incassable (soyez très strict avant de déterminer qu'il y a un film protecteur, en cas de doute, indiquez false)`;
@@ -1057,7 +1066,7 @@ function getAestheticPartPrompt(partType: string): { name: string, prompt: strin
   const prompts: {[key: string]: { name: string, prompt: string }} = {
     'screen': {
       name: "l'écran",
-      prompt: `Analysez l'écran de ce téléphone selon les critères Relab et évaluez son état esthétique.
+      prompt: `Analysez TOUTE LA SURFACE de l'écran de ce téléphone selon les critères Relab et évaluez son état esthétique. Examinez particulièrement les coins et la partie inférieure droite où des rayures profondes sont souvent présentes.
 
 IMPORTANT: L'écran DOIT être éteint pour une analyse correcte des rayures. Le téléphone doit être nettoyé avant l'analyse et l'incassable doit être retiré.
 
@@ -1068,7 +1077,16 @@ Classification Relab des défauts d'écran:
 - Rayures profondes (C): Présence de rayures profondes sur l'écran et en abondance.
 - État cassé/fissuré (D): Vitre fissurée ou écran tactile non fonctionnel.
 
-Portez une attention particulière au comptage précis des micro-rayures et des rayures normales, à la présence de fissures, impacts, bulles ou décollements de la surface. Indiquez clairement si des rayures se sentent au toucher.`
+Soyez extrêmement attentif à détecter les rayures profondes dans toutes les zones de l'écran, même les moins visibles. N'hésitez pas à signaler toute rayure visible, particulièrement celles qui semblent se sentir au toucher. Comptez précisément les micro-rayures et les rayures normales.
+
+Vérifiez méthodiquement chaque zone dans cet ordre :
+1. Partie centrale de l'écran
+2. Partie supérieure (y compris les coins)
+3. Partie gauche
+4. Partie droite
+5. Partie inférieure (en portant une attention particulière au coin inférieur droit)
+
+Indiquez clairement la localisation et la gravité de chaque défaut détecté.`
     },
     'back': {
       name: "la coque arrière",

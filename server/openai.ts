@@ -8,7 +8,9 @@ const hasApiKey = !!process.env.OPENAI_API_KEY;
 let openai: OpenAI | null = null;
 try {
   if (hasApiKey) {
-    // Nous utilisons GPT-4 Turbo with Vision pour l'analyse d'images
+    // Nous utilisons GPT-4o pour l'analyse d'images (après la dépréciation de gpt-4-vision-preview)
+    // Note: Le modèle `gpt-4o` a des capacités de vision mais peut être moins performant pour l'analyse précise
+    // d'images que l'ancien modèle `gpt-4-vision-preview`
     openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   } else {
     console.warn("OpenAI API key is not provided. AI features will be disabled.");

@@ -1062,11 +1062,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route API de test pour Google Cloud Vision
   app.post('/api-test/vision-analysis', upload.single('photos'), async (req: Request, res: Response) => {
     try {
+      console.log('Requête reçue pour Vision API:', req.body);
+      console.log('Fichiers reçus:', req.file ? 'Oui' : 'Non');
+      
       if (!req.file) {
         return res.status(400).json({ message: 'Aucune image téléchargée' });
       }
       
-      console.log(`Analyse Vision API pour l'image ${req.file.originalname}`);
+      console.log(`Analyse Vision API pour l'image ${req.file.originalname}, taille: ${req.file.size} octets`);
       
       // Vérifier si GOOGLE_APPLICATION_CREDENTIALS est défini
       if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {

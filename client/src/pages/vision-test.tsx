@@ -70,6 +70,8 @@ export default function VisionTest() {
       const formData = new FormData();
       formData.append("photos", selectedFile);
       formData.append("partType", selectedPartType);
+      
+      console.log("Envoi de l'image:", selectedFile.name, "Type:", selectedPartType);
 
       // Appel à l'API Vision
       const response = await apiRequest("POST", "/api-test/vision-analysis", formData);

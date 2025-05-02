@@ -680,40 +680,39 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       let isCrackedMock = false;
       let score = 75;
       
-      // Probabilité aléatoire de fissure/casse (10% de chance)
-      const randomCrack = Math.random() < 0.1;
-      
       // Définir des nombres spécifiques de rayures basés sur les descriptions
+      // Pour la détection de fissures, on va se fier uniquement à l'analyse d'image
+      // et non à une génération aléatoire en mode simulation
       if (partType === 'screen') {
         microScratchesMock = 3;
         normalScratchesMock = 0;
         hasDirtMock = false;
-        isCrackedMock = randomCrack; // Une chance sur 10 que l'écran soit fissuré
-        score = Math.floor(Math.random() * 15) + (isCrackedMock ? 45 : 75); // 45-60 si fissuré, 75-90 sinon
+        isCrackedMock = false; // Par défaut, l'écran n'est pas fissuré
+        score = Math.floor(Math.random() * 15) + 75; // 75-90
       } else if (partType === 'back') {
         microScratchesMock = 2;
         normalScratchesMock = 1;
         hasDirtMock = false;
-        isCrackedMock = randomCrack; // Une chance sur 10 que le dos soit fissuré
-        score = Math.floor(Math.random() * 15) + (isCrackedMock ? 40 : 75); // 40-55 si fissuré, 75-90 sinon
+        isCrackedMock = false; // Par défaut, le dos n'est pas fissuré
+        score = Math.floor(Math.random() * 15) + 75; // 75-90
       } else if (partType === 'sideRight') {
         microScratchesMock = 0;
         normalScratchesMock = 1;
         hasDirtMock = false;
-        isCrackedMock = randomCrack; // Une chance sur 10 que le côté droit soit fissuré
-        score = Math.floor(Math.random() * 15) + (isCrackedMock ? 45 : 80); // 45-60 si fissuré, 80-95 sinon
+        isCrackedMock = false; // Par défaut, le côté droit n'est pas fissuré
+        score = Math.floor(Math.random() * 15) + 80; // 80-95
       } else if (partType === 'sideLeft') {
         microScratchesMock = 2;
         normalScratchesMock = 1;
         hasDirtMock = true; // Présence de saleté
-        isCrackedMock = randomCrack; // Une chance sur 10 que le côté gauche soit fissuré
-        score = Math.floor(Math.random() * 20) + (isCrackedMock ? 40 : 70); // 40-60 si fissuré, 70-90 sinon
+        isCrackedMock = false; // Par défaut, le côté gauche n'est pas fissuré
+        score = Math.floor(Math.random() * 20) + 70; // 70-90
       } else if (partType === 'bottom') {
         microScratchesMock = 0;
         normalScratchesMock = 2;
         hasDirtMock = true; // Présence de saleté
-        isCrackedMock = randomCrack; // Une chance sur 10 que le bas soit fissuré
-        score = Math.floor(Math.random() * 15) + (isCrackedMock ? 40 : 70); // 40-55 si fissuré, 70-85 sinon
+        isCrackedMock = false; // Par défaut, le bas n'est pas fissuré
+        score = Math.floor(Math.random() * 15) + 70; // 70-85
       }
       
       // Réduire le score si fissuré

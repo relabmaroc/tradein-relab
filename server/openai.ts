@@ -85,7 +85,7 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
+      temperature: 0.3,     // Température basse pour des résultats plus stables
       max_tokens: 1000,     // Suffisant pour un rapport détaillé
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -278,7 +278,7 @@ export async function generateDeviceDescription(ocrText: string): Promise<string
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
-      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
+      temperature: 0.3,     // Température basse pour des résultats plus stables
       max_tokens: 500,      // Suffisant pour un résumé concis
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -323,9 +323,9 @@ export class OpenAIAnalyzer {
       // Créer un prompt spécifique au type de partie
       const prompt = this.createPromptForPartType(partType);
       
-      // Faire la requête à l'API OpenAI avec gpt-4-vision-preview
+      // Faire la requête à l'API OpenAI
       const response = await openai.chat.completions.create({
-        model: "gpt-4-vision-preview",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -348,7 +348,8 @@ export class OpenAIAnalyzer {
             ],
           }
         ],
-        temperature: 0.3,     // Température optimale pour le scoring haute précision
+        response_format: { type: "json_object" },
+        temperature: 0.3,     // Température basse pour des résultats plus stables
         max_tokens: 1000,     // Suffisant pour un rapport détaillé
         seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
       });
@@ -407,36 +408,7 @@ export class OpenAIAnalyzer {
     // Ajouter des instructions spécifiques selon le type de partie
     switch (partType) {
       case "screen":
-        return basePrompt + `\n\nAttention particulière: Effectue une analyse MÉTHODIQUE et COMPLÈTE de TOUTE la surface de l'écran.
-        
-        1. Divise mentalement l'écran en 9 zones (grille 3x3) et examine soigneusement chaque zone pour détecter:
-           - Zone supérieure gauche
-           - Zone supérieure centre (où se trouve généralement la caméra frontale)
-           - Zone supérieure droite
-           - Zone milieu gauche
-           - Zone centrale
-           - Zone milieu droite  
-           - Zone inférieure gauche
-           - Zone inférieure centre
-           - Zone inférieure droite
-        
-        2. Pour chaque zone, recherche spécifiquement:
-           - Micro-rayures (fines lignes visibles sous certains angles)
-           - Rayures normales (lignes clairement visibles)
-           - Fissures ou éclats (dommages structurels)
-           - Traces de doigts ou saleté
-        
-        3. Ne néglige AUCUNE partie de l'écran, même les bords.
-        
-        4. Si une zone présente des défauts, mentionne-la spécifiquement dans ta description.
-        
-        5. IMPORTANT: Vérifie attentivement la zone autour de la caméra frontale (généralement en haut au centre ou en haut à droite). Ajoute "hasNearCameraScratch": true s'il y a des rayures à proximité de la caméra frontale qui pourraient obstruer son fonctionnement (false sinon).
-        
-        6. Ajoute "hasProtector": true si un film protecteur est présent (false sinon).
-        
-        7. Ajoute "isScreenOn": true si l'écran est allumé (false sinon).
-        
-        IMPORTANT: Une évaluation précise et complète de tout l'écran est ESSENTIELLE pour une estimation correcte.`;
+        return basePrompt + `\n\nAttention particulière: Vérifie si l'écran présente des rayures dans les coins, notamment le coin inférieur droit. Ajoute "hasProtector": true si un film protecteur est présent (false sinon). Ajoute "isScreenOn": true si l'écran est allumé (false sinon).`;
       
       case "back":
         return basePrompt + `\n\nAttention particulière: Examine l'état des caméras et vérifie la présence d'oxydation. Ajoute "hasCameraScratches": true si des rayures sont présentes sur les objectifs des caméras (false sinon). Ajoute "hasOxidation": true en cas de traces d'oxydation (false sinon).`;
@@ -610,7 +582,7 @@ export async function analyzeDeviceCondition(base64Image: string): Promise<{
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
+      temperature: 0.3,     // Température basse pour des résultats plus stables
       max_tokens: 800,      // Suffisant pour une évaluation de condition
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -645,7 +617,7 @@ export async function detectTestType(base64Image: string): Promise<string | null
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4-vision-preview",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",
@@ -681,7 +653,7 @@ export async function detectTestType(base64Image: string): Promise<string | null
           ],
         },
       ],
-      temperature: 0.3,     // Température optimale pour le scoring haute précision
+      temperature: 0.3,     // Température basse pour des résultats plus stables
       max_tokens: 50,       // Seulement besoin d'un mot pour le type de test
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -844,7 +816,6 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
   normalScratches?: number;
   hasDirt?: boolean;
   hasProtector?: boolean;
-  hasNearCameraScratch?: boolean; // Indique si des rayures sont présentes près de la caméra frontale
   isCracked?: boolean; // Indique si l'écran ou la partie est fissurée
   grade?: string;
 }> {
@@ -954,7 +925,6 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       normalScratches: normalScratchesMock,
       hasDirt: hasDirtMock,
       hasProtector: hasProtectorMock,
-      hasNearCameraScratch: partType === 'screen' && Math.random() > 0.8, // 20% de chance d'avoir des rayures près de la caméra pour l'écran
       grade: grade
     };
   }
@@ -1095,7 +1065,6 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         normalScratches: normalScratchesMock,
         hasDirt: hasDirtMock,
         hasProtector: partType === 'screen' && score > 85, // Film protecteur seulement si l'écran est en bon état
-        hasNearCameraScratch: partType === 'screen' && Math.random() > 0.8, // 20% de chance d'avoir des rayures près de la caméra
         isCracked: isCrackedMock,
         grade: grade
       };
@@ -1120,11 +1089,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     - IMPORTANT: les zones où les rayures sont souvent présentes:
       * Coin inférieur droit de l'écran (zone critique)
       * Centre de l'écran (zone d'utilisation fréquente)
-      * Partie supérieure près de la caméra frontale (zone critique)
       * Bords de l'appareil (zones de prise en main)
-    - ATTENTION SPÉCIALE: vérifiez la présence de rayures directement SUR la caméra frontale (généralement en haut de l'écran)
-      * Définissez hasNearCameraScratch=true UNIQUEMENT si vous détectez des rayures DIRECTEMENT SUR la caméra frontale elle-même (pas juste à proximité)
-      * Ces rayures sur la caméra frontale vont obstruer les futures photos prises, ce qui est critique
     - Recherchez attentivement les formes linéaires qui contrastent avec le reste de la surface
     - Si l'image montre un écran éteint (sombre), les rayures apparaîtront souvent comme des lignes plus claires
     - Sur l'écran, toute ligne visible qui n'est pas un élément d'interface est probablement une rayure
@@ -1158,13 +1123,12 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       "normalScratches": number (nombre de rayures normales clairement visibles, 0 si aucune),
       "hasDirt": boolean (true si présence de saleté/traces),
       "hasProtector": boolean (${partType === 'screen' ? 'true si un film protecteur est clairement visible sur l\'écran, false sinon' : 'toujours false pour cette partie'}),
-      "hasNearCameraScratch": boolean (${partType === 'screen' ? 'true UNIQUEMENT si des rayures sont présentes DIRECTEMENT SUR la caméra frontale (pas juste à proximité), false sinon' : 'toujours false pour cette partie'}),
       "isCracked": boolean (true si présence de fissures, éclats ou impacts, false sinon),
       "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
     }`;
     
     const response = await openai.chat.completions.create({
-      model: "gpt-4-vision-preview",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",
@@ -1187,7 +1151,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0.3,     // Température optimale pour le scoring haute précision
+      temperature: 0.3,     // Température basse pour des résultats plus stables et cohérents
       max_tokens: 1000,     // Suffisant pour un rapport détaillé
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -1204,7 +1168,6 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       normalScratches: typeof result.normalScratches === 'number' ? result.normalScratches : 0,
       hasDirt: !!result.hasDirt,
       hasProtector: !!result.hasProtector,
-      hasNearCameraScratch: !!result.hasNearCameraScratch,
       isCracked: !!result.isCracked,
       grade: result.grade || "B"
     };
@@ -1294,7 +1257,6 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       normalScratches: normalScratchesMock,
       hasDirt: hasDirtMock,
       hasProtector: partType === 'screen' && Math.random() > 0.5,
-      hasNearCameraScratch: partType === 'screen' && Math.random() > 0.8, // 20% de chance d'avoir des rayures près de la caméra
       isCracked: isCrackedMock,
       grade: isCrackedMock ? "D" : (scoreMock >= 70 ? "C+" : "C")
       // Note: Les champs hasOxidation et hasCameraScratches ne sont pas inclus dans le type de retour standard
@@ -1407,13 +1369,11 @@ Soyez extrêmement attentif à détecter les rayures profondes dans toutes les z
 Vérifiez méthodiquement chaque zone dans cet ordre :
 1. Partie centrale de l'écran
 2. Partie supérieure (y compris les coins)
-   - Vérifiez ATTENTIVEMENT la caméra frontale
-   - Si des rayures sont présentes DIRECTEMENT SUR la caméra frontale (pas juste à proximité), définissez hasNearCameraScratch=true
 3. Partie gauche
 4. Partie droite
 5. Partie inférieure (en portant une attention particulière au coin inférieur droit)
 
-Indiquez clairement la localisation et la gravité de chaque défaut détecté. Mentionnez explicitement dans votre analyse si vous observez des rayures près de la caméra frontale, car cela est particulièrement important pour déterminer si la caméra pourrait être obstruée.`
+Indiquez clairement la localisation et la gravité de chaque défaut détecté.`
     },
     'back': {
       name: "la coque arrière",
@@ -1526,9 +1486,6 @@ export async function calculateTradeInValue(deviceInfo: any, conditionScore: num
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
-      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
-      max_tokens: 100,      // Suffisant pour une valeur numérique
-      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
     // Extract numeric value from response

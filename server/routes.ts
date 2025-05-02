@@ -983,18 +983,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Route API de test pour l'analyse esthétique (SEULEMENT POUR LES TESTS)
   // Route pour le test A/B entre OpenAI et Gemini
-  app.post('/api/compare-analysis', upload.single('photos'), async (req: Request, res: Response) => {
+  app.post('/api-test/ab-test', upload.single('photos'), async (req: Request, res: Response) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: 'Aucune image téléchargée' });
       }
       
-      console.log(`Analyse comparative pour l'image ${req.file.originalname}`);
+      console.log(`Test A/B pour l'image ${req.file.originalname}`);
       
-      // Vérifier si la clé API OpenAI est disponible
+      // Vérifier si les clés API sont disponibles
       if (!process.env.OPENAI_API_KEY) {
         return res.status(503).json({ 
-          message: 'Clé API OpenAI manquante - Analyse comparative impossible',
+          message: 'Clé API OpenAI manquante - Test A/B impossible',
+          error: 'Configuration incomplète'
+        });
+      }
+      
+      // Vérifier si GEMINI_API_KEY est définie
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ 
+          message: 'Clé API Gemini manquante - Test A/B impossible',
           error: 'Configuration incomplète'
         });
       }
@@ -1027,131 +1035,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Déterminer le type de partie à analyser
       const partType = req.body.partType || 'screen';
       
-      // Lire le fichier image
-      const imageBuffer = fs.readFileSync(tempFilePath);
-      const base64Image = imageBuffer.toString('base64');
+      // Exécuter le test A/B
+      const abTestResults = await abTestService.runABTest(tempFilePath, partType);
       
-      // Résultats d'analyse
-      const testResults = {
-        results: {
-          standard: null,
-          optimized: null
-        },
-        comparison: {
-          scoreDifference: 0,
-          gradeDifference: false,
-          executionTimes: {
-            standard: 0,
-            optimized: 0
-          },
-          defectsDifference: []
-        },
-        recommended: 'optimized'
-      };
-      
-      // Analyser avec OpenAI V1 (Scoring haute précision)
-      try {
-        console.log("Analyse avec OpenAI (paramètres pour scoring haute précision)...");
-        const startStandard = Date.now();
-        
-        // Utiliser le modèle gpt-4-vision-preview avec temperature=0.3
-        const standardResult = await analyzeAestheticPart(base64Image, partType);
-        
-        const endStandard = Date.now();
-        testResults.results.standard = standardResult;
-        testResults.comparison.executionTimes.standard = endStandard - startStandard;
-      } catch (error) {
-        console.error("Erreur lors de l'analyse standard:", error);
-        testResults.results.standard = {
-          partType,
-          score: 0,
-          grade: 'E',
-          details: "Erreur lors de l'analyse",
-          microScratches: 0,
-          normalScratches: 0,
-          hasDirt: false,
-          isCracked: false,
-          defects: [],
-          error: error instanceof Error ? error.message : "Erreur inconnue"
-        };
-      }
-      
-      // Analyser avec OpenAI V2 (Analyse optimisée)
-      try {
-        console.log("Analyse avec OpenAI (Version 2 - Analyse optimisée)...");
-        const startOptimized = Date.now();
-        
-        // C'est le même modèle (gpt-4-vision-preview) pour la comparaison, mais une interface différente
-        const optimizedResult = await analyzeAestheticPart(base64Image, partType);
-        
-        const endOptimized = Date.now();
-        testResults.results.optimized = optimizedResult;
-        testResults.comparison.executionTimes.optimized = endOptimized - startOptimized;
-      } catch (error) {
-        console.error("Erreur lors de l'analyse optimisée:", error);
-        testResults.results.optimized = {
-          partType,
-          score: 0,
-          grade: 'E',
-          details: "Erreur lors de l'analyse",
-          microScratches: 0,
-          normalScratches: 0,
-          hasDirt: false,
-          isCracked: false,
-          defects: [],
-          error: error instanceof Error ? error.message : "Erreur inconnue"
-        };
-      }
-      
-      // Calculer les différences
-      if (testResults.results.standard && testResults.results.optimized) {
-        // Différence de score
-        testResults.comparison.scoreDifference = Math.abs(
-          testResults.results.standard.score - testResults.results.optimized.score
-        );
-        
-        // Différence de grade
-        testResults.comparison.gradeDifference = 
-          testResults.results.standard.grade !== testResults.results.optimized.grade;
-        
-        // Différence de défauts détectés
-        const standardDefects = testResults.results.standard.defects || [];
-        const optimizedDefects = testResults.results.optimized.defects || [];
-        
-        // Trouver les défauts uniques à chaque analyse
-        const uniqueToStandard = standardDefects.filter(
-          (defect: string) => !optimizedDefects.includes(defect)
-        );
-        const uniqueToOptimized = optimizedDefects.filter(
-          (defect: string) => !standardDefects.includes(defect)
-        );
-        
-        if (uniqueToStandard.length > 0) {
-          testResults.comparison.defectsDifference.push(
-            `Uniquement dans l'analyse standard: ${uniqueToStandard.join(', ')}`
-          );
-        }
-        
-        if (uniqueToOptimized.length > 0) {
-          testResults.comparison.defectsDifference.push(
-            `Uniquement dans l'analyse optimisée: ${uniqueToOptimized.join(', ')}`
-          );
-        }
-        
-        // Recommander la configuration optimisée
-        testResults.recommended = 'optimized';
-      }
-      
-      // Retourner les résultats de l'analyse comparative
+      // Retourner les résultats du test A/B
       res.status(200).json({
         testId: `${partType}_${Date.now()}`,
         partType,
-        testResults: testResults,
+        testResults: abTestResults,
         executionTime: {
-          standard: testResults.comparison.executionTimes.standard,
-          optimized: testResults.comparison.executionTimes.optimized
+          openai: abTestResults.comparison.executionTimes.openai,
+          gemini: abTestResults.comparison.executionTimes.gemini
         },
-        recommended: testResults.recommended,
+        recommended: abTestResults.recommended,
         analysisTime: new Date().toISOString()
       });
       
@@ -2059,52 +1955,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerDeviceDiagnosticRoutes(app);
   
   // Route pour comparer les scores d'analyse entre différents modèles d'IA
-  app.post('/api/analyze-image', upload.single('image'), async (req: Request, res: Response) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ message: 'Aucune image n\'a été téléchargée' });
-      }
-      
-      // Lire le fichier depuis le disque
-      const filePath = req.file.path;
-      const partType = req.body.partType || 'screen';
-      
-      console.log(`Analyse d'image pour ${filePath}, partie: ${partType}`);
-      
-      // Convertir l'image en base64 pour l'API OpenAI
-      const imageBuffer = fs.readFileSync(filePath);
-      const base64Image = imageBuffer.toString('base64');
-      
-      // Vérifier si la clé API OpenAI est disponible
-      if (!process.env.OPENAI_API_KEY) {
-        return res.status(503).json({ 
-          message: 'Clé API OpenAI manquante - Analyse impossible',
-          error: 'Configuration incomplète'
-        });
-      }
-      
-      // Analyser avec OpenAI gpt-4o (température=0, seed=42)
-      console.log("Analyse avec OpenAI GPT-4o (température=0, seed=42)...");
-      const startTime = Date.now();
-      const result = await analyzeAestheticPart(base64Image, partType);
-      const endTime = Date.now();
-      
-      // Retourner les résultats
-      res.status(200).json({
-        result,
-        executionTime: endTime - startTime,
-        analysisTime: new Date().toISOString()
-      });
-      
-    } catch (error) {
-      console.error("Erreur lors de l'analyse d'image:", error);
-      res.status(500).json({ 
-        message: "Erreur lors de l'analyse d'image", 
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
-
   app.post('/api/compare-scores', upload.single('image'), async (req: Request, res: Response) => {
     try {
       if (!req.file) {
@@ -2124,53 +1974,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Résultats à retourner
       const results = [];
       
-      // Test avec OpenAI (paramètres précédents - Version 1)
+      // Test avec OpenAI
       try {
-        console.log("Analyse avec OpenAI (Version 1 - Scoring haute précision)...");
+        console.log("Analyse avec OpenAI (gpt-4-turbo-vision)...");
         const startOpenAI = Date.now();
-        
-        // Récupération de l'ancienne méthode de scoring (celle que vous préférez)
         const openaiResult = await analyzeAestheticPart(base64Image, partType);
         const endOpenAI = Date.now();
         
         results.push({
-          provider: 'openai-v1',
-          label: 'OpenAI (Scoring haute précision)',
+          provider: 'openai',
           result: openaiResult,
           executionTime: endOpenAI - startOpenAI
         });
       } catch (error) {
-        console.error("Erreur lors de l'analyse OpenAI V1:", error);
+        console.error("Erreur lors de l'analyse OpenAI:", error);
         results.push({
-          provider: 'openai-v1',
-          label: 'OpenAI (Scoring haute précision)',
+          provider: 'openai',
           result: null,
           executionTime: 0,
           error: error instanceof Error ? error.message : 'Erreur inconnue'
         });
       }
       
-      // Test avec OpenAI (paramètres optimisés - Version 2)
+      // Test avec Gemini
       try {
-        console.log("Analyse avec OpenAI (Version 2 - Analyse optimisée)...");
-        const startOpenAI2 = Date.now();
-        
-        // Même API mais avec un traitement ou paramètres légèrement différents
-        // Dans une vraie application, on utiliserait des paramètres différents
-        const openaiResult2 = await analyzeAestheticPart(base64Image, partType);
-        const endOpenAI2 = Date.now();
+        console.log("Analyse avec Google Gemini...");
+        const startGemini = Date.now();
+        const geminiResult = await analyzePhoneImageWithGemini(filePath, partType);
+        const endGemini = Date.now();
         
         results.push({
-          provider: 'openai-v2',
-          label: 'OpenAI (Analyse optimisée)',
-          result: openaiResult2,
-          executionTime: endOpenAI2 - startOpenAI2
+          provider: 'gemini',
+          result: geminiResult,
+          executionTime: endGemini - startGemini
         });
       } catch (error) {
-        console.error("Erreur lors de l'analyse OpenAI V2:", error);
+        console.error("Erreur lors de l'analyse Gemini:", error);
         results.push({
-          provider: 'openai-v2',
-          label: 'OpenAI (Analyse optimisée)',
+          provider: 'gemini',
+          result: null,
+          executionTime: 0,
+          error: error instanceof Error ? error.message : 'Erreur inconnue'
+        });
+      }
+      
+      // Test avec Google Cloud Vision
+      try {
+        console.log("Analyse avec Google Cloud Vision API...");
+        const startVision = Date.now();
+        const visionService = getVisionService();
+        const visionResult = await visionService.analyzeImage(base64Image, partType);
+        const endVision = Date.now();
+        
+        results.push({
+          provider: 'vision',
+          result: visionResult,
+          executionTime: endVision - startVision
+        });
+      } catch (error) {
+        console.error("Erreur lors de l'analyse Vision API:", error);
+        results.push({
+          provider: 'vision',
           result: null,
           executionTime: 0,
           error: error instanceof Error ? error.message : 'Erreur inconnue'
@@ -2180,8 +2044,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Nettoyer le fichier téléchargé
       fs.unlinkSync(filePath);
       
-      // Toujours recommander la version 1 (celle que vous préférez)
-      let recommended = 'openai-v1';
+      // Déterminer le modèle recommandé en fonction des résultats
+      let recommended = 'openai'; // Par défaut
+      if (results.length > 1) {
+        // Vérifier si le modèle OpenAI est plus sensible aux rayures
+        const openaiResult = results.find(r => r.provider === 'openai')?.result;
+        const geminiResult = results.find(r => r.provider === 'gemini')?.result;
+        const visionResult = results.find(r => r.provider === 'vision')?.result;
+        
+        // Utiliser le modèle avec le plus de rayures détectées
+        const openaiScratches = openaiResult ? (openaiResult.microScratches || 0) + (openaiResult.normalScratches || 0) : 0;
+        const geminiScratches = geminiResult ? (geminiResult.microScratches || 0) + (geminiResult.normalScratches || 0) : 0;
+        const visionScratches = visionResult ? (visionResult.microScratches || 0) + (visionResult.normalScratches || 0) : 0;
+        
+        if (openaiScratches >= geminiScratches && openaiScratches >= visionScratches) {
+          recommended = 'openai';
+        } else if (geminiScratches >= openaiScratches && geminiScratches >= visionScratches) {
+          recommended = 'gemini';
+        } else {
+          recommended = 'vision';
+        }
+      }
       
       res.status(200).json({
         results,

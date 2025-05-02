@@ -430,6 +430,57 @@ export class OpenAIAnalyzer {
    * @param partType Type de partie du téléphone
    * @returns Résultat simulé
    */
+  /**
+   * Analyse une image pour la page de test OpenAI
+   * Cette méthode est spécifiquement conçue pour l'interface de test simple
+   * @param imagePath Chemin vers l'image à analyser
+   * @param partType Type de partie à analyser (screen, back, etc.)
+   * @returns Résultat formaté de l'analyse pour l'affichage
+   */
+  async analyzeAestheticImage(imagePath: string, partType: string): Promise<any> {
+    try {
+      // Utiliser la méthode d'analyse existante
+      const result = await this.analyzeImage(imagePath, partType);
+      
+      // Vérifier si l'analyse a échoué
+      if (!result.score && !result.grade) {
+        throw new Error("L'analyse n'a pas produit de résultats valides");
+      }
+      
+      // Retourner les résultats au format requis par l'interface
+      return {
+        partType: result.partType || partType,
+        score: result.score || 0,
+        grade: result.grade || "N/A",
+        details: result.details || "Aucun détail disponible",
+        microScratches: result.microScratches || 0,
+        normalScratches: result.normalScratches || 0,
+        hasDirt: result.hasDirt || false,
+        isCracked: result.isCracked || false,
+        hasProtector: result.hasProtector || false,
+        isScreenOn: result.isScreenOn || false,
+        defects: result.defects || [],
+      };
+    } catch (error) {
+      console.error("Erreur lors de l'analyse esthétique:", error);
+      
+      // En cas d'erreur, retourner un résultat par défaut
+      return {
+        partType: partType,
+        score: 0,
+        grade: "E",
+        details: `Erreur lors de l'analyse: ${error.message}`,
+        microScratches: 0,
+        normalScratches: 0,
+        hasDirt: false,
+        isCracked: false,
+        hasProtector: false,
+        isScreenOn: false,
+        defects: ["Erreur d'analyse"]
+      };
+    }
+  }
+  
   private generateDemoResult(partType: string): any {
     // Créer des résultats simulés pour chaque type de partie
     const demoResults: Record<string, any> = {

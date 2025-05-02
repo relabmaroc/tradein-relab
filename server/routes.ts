@@ -1118,6 +1118,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Simple endpoint pour analyser une image avec OpenAI
+  app.post('/api/analyze-image', upload.single('image'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucune image téléchargée' });
+      }
+      
+      const partType = req.body.partType || 'screen';
+      console.log(`Analyse de l'image ${req.file.originalname}, type: ${partType}`);
+      
+      // Analyser l'image avec OpenAI
+      const result = await openAIAnalyzer.analyzeAestheticImage(req.file.path, partType);
+      
+      // Générer le résultat final
+      res.status(200).json({
+        partType: partType,
+        score: result.score,
+        grade: result.grade,
+        details: result.details,
+        microScratches: result.microScratches || 0,
+        normalScratches: result.normalScratches || 0,
+        hasDirt: result.hasDirt || false,
+        isCracked: result.isCracked || false,
+        hasProtector: result.hasProtector || false,
+        isScreenOn: result.isScreenOn || false,
+        defects: result.defects || [],
+      });
+      
+    } catch (error: any) {
+      console.error("Erreur lors de l'analyse d'image:", error);
+      res.status(500).json({ 
+        message: "Erreur lors de l'analyse d'image", 
+        error: error.message || "Erreur inconnue",
+      });
+    }
+  });
+  
   app.post('/api-test/aesthetic-grading', upload.single('photos'), async (req: Request, res: Response) => {
     try {
       if (!req.file) {

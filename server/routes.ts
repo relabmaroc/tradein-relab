@@ -1059,6 +1059,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Route API de test pour Google Cloud Vision
+  app.post('/api-test/vision-analysis', upload.single('photos'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucune image téléchargée' });
+      }
+      
+      console.log(`Analyse Vision API pour l'image ${req.file.originalname}`);
+      
+      // Vérifier si GOOGLE_APPLICATION_CREDENTIALS est défini
+      if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+        return res.status(503).json({ 
+          message: 'Variable d\'environnement GOOGLE_APPLICATION_CREDENTIALS non définie',
+          error: 'Configuration incomplète'
+        });
+      }
+      
+      // Déterminer le type de partie à analyser
+      const partType = req.body.partType || 'screen';
+      
+      // Obtenir le service Vision API
+      const visionService = getVisionService();
+      
+      // Analyser l'image avec Vision API
+      const result = await visionService.analyzePhoneImage(req.file.path, partType);
+      
+      // Renvoyer les résultats
+      res.status(200).json({
+        result,
+        success: true,
+        analysisTime: new Date().toISOString()
+      });
+      
+    } catch (error: any) {
+      console.error("Erreur lors de l'analyse avec Vision API:", error);
+      res.status(500).json({ 
+        message: "Erreur lors de l'analyse avec Vision API", 
+        error: error.message || "Erreur inconnue",
+        success: false
+      });
+    }
+  });
+
   app.post('/api-test/aesthetic-grading', upload.single('photos'), async (req: Request, res: Response) => {
     try {
       if (!req.file) {

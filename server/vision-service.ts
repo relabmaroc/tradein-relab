@@ -67,11 +67,11 @@ export class VisionService {
         objectResults,
         imagePropertiesResults
       ] = await Promise.all([
-        this.client.labelDetection(imageFile),
-        this.client.textDetection(imageFile),
-        this.client.safeSearchDetection(imageFile),
-        this.client.objectLocalization(imageFile),
-        this.client.imageProperties(imageFile)
+        this.client.labelDetection(imageFile).catch(err => [{ labelAnnotations: [] }]),
+        this.client.textDetection(imageFile).catch(err => [{ textAnnotations: [] }]),
+        this.client.safeSearchDetection(imageFile).catch(err => [{}]),
+        this.client.objectLocalization(imageFile).catch(err => [{ localizedObjectAnnotations: [] }]),
+        this.client.imageProperties(imageFile).catch(err => [{ imagePropertiesAnnotation: { dominantColors: { colors: [] } } }])
       ]);
       
       // Extract label annotations
@@ -156,11 +156,13 @@ export class VisionService {
         // Check for dark/uniform colors which may indicate screen is off
         const isDark = colors.length > 0 && 
           colors.some(color => {
-            const rgb = color.color?.rgb;
+            const rgb = color.color?.red !== undefined 
+              && color.color?.green !== undefined 
+              && color.color?.blue !== undefined;
             return rgb && 
-              rgb.red < 50 && 
-              rgb.green < 50 && 
-              rgb.blue < 50 && 
+              (color.color?.red || 0) < 50 && 
+              (color.color?.green || 0) < 50 && 
+              (color.color?.blue || 0) < 50 && 
               (color.pixelFraction || 0) > 0.5;
           });
         

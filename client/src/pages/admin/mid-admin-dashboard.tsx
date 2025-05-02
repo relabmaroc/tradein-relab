@@ -44,10 +44,42 @@ import TestConfigurationPanel from "@/components/admin/test-configuration-panel"
 import EnabledTestsDisplay from "@/components/evaluation/enabled-tests-display";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SelectValue, SelectTrigger, SelectItem, SelectContent, Select } from "@/components/ui/select";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const COLORS = ["#3b82f6", "#10b981", "#f97316", "#ef4444"];
 
+// Composant simple pour gérer les erreurs dans les composants enfants
+function ErrorBoundary({ children, onError }: { children: React.ReactNode, onError: (error: Error) => void }) {
+  const [hasError, setHasError] = useState(false);
+  
+  // Utilisation d'un effet pour simuler un ErrorBoundary dans un composant fonctionnel
+  useEffect(() => {
+    const errorHandler = (event: ErrorEvent) => {
+      event.preventDefault();
+      setHasError(true);
+      if (onError) onError(event.error);
+    };
+    
+    window.addEventListener('error', errorHandler);
+    return () => window.removeEventListener('error', errorHandler);
+  }, [onError]);
+  
+  if (hasError) {
+    return (
+      <div className="p-4 border border-red-200 rounded-md bg-red-50">
+        <h3 className="text-lg font-medium text-red-800">Un problème est survenu</h3>
+        <p className="text-red-600">Nous essayons de résoudre ce problème. Essayez de rafraîchir la page.</p>
+      </div>
+    );
+  }
+  
+  return <>{children}</>;
+}
+
 export default function MidAdminDashboard() {
+  // État pour gérer les erreurs
+  const [error, setError] = useState<string | null>(null);
+  
   // Récupérer les paramètres d'URL pour le tab
   const search = useSearch();
   const searchParams = new URLSearchParams(search);
@@ -145,8 +177,35 @@ export default function MidAdminDashboard() {
     );
   }
 
+  // Gestionnaire d'erreur
+  const handleError = (error: Error) => {
+    console.error("Erreur dans le tableau de bord:", error);
+    setError(`Une erreur est survenue: ${error.message}`);
+  };
+
   return (
     <div className="container mx-auto py-6">
+      {error && (
+        <Alert variant="destructive" className="mb-6">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Erreur</AlertTitle>
+          <AlertDescription>
+            {error}
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="ml-4" 
+              onClick={() => {
+                setError(null);
+                window.location.reload();
+              }}
+            >
+              Réessayer
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+      
       <div className="mb-8 flex flex-col space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">Tableau de bord Validateur</h1>
         <p className="text-gray-500">
@@ -166,20 +225,21 @@ export default function MidAdminDashboard() {
 
         {/* Vue d'ensemble */}
         <TabsContent value="overview" className="space-y-6">
-          {/* Statistiques */}
-          <div className="grid gap-4 md:grid-cols-3">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Trade-ins en attente</CardTitle>
-                <Clock className="h-4 w-4 text-primary-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{dashboardStats.pendingTradeIns}</div>
-                <p className="text-xs text-muted-foreground">
-                  À traiter dans les 48 heures
-                </p>
-              </CardContent>
-            </Card>
+          <ErrorBoundary onError={handleError}>
+            {/* Statistiques */}
+            <div className="grid gap-4 md:grid-cols-3">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Trade-ins en attente</CardTitle>
+                  <Clock className="h-4 w-4 text-primary-500" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{dashboardStats.pendingTradeIns}</div>
+                  <p className="text-xs text-muted-foreground">
+                    À traiter dans les 48 heures
+                  </p>
+                </CardContent>
+              </Card>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Temps moyen de traitement</CardTitle>
@@ -407,39 +467,48 @@ export default function MidAdminDashboard() {
               </CardContent>
             </Card>
           </div>
+          </ErrorBoundary>
         </TabsContent>
 
         {/* Validation */}
         <TabsContent value="validation">
-          <TradeInValidationPanel />
+          <ErrorBoundary onError={handleError}>
+            <TradeInValidationPanel />
+          </ErrorBoundary>
         </TabsContent>
 
         {/* Configuration des prix */}
         <TabsContent value="prices">
-          <PriceSettingsPanel />
+          <ErrorBoundary onError={handleError}>
+            <PriceSettingsPanel />
+          </ErrorBoundary>
         </TabsContent>
         
         {/* Inventaire */}
         <TabsContent value="inventory">
-          <InventoryPanel />
+          <ErrorBoundary onError={handleError}>
+            <InventoryPanel />
+          </ErrorBoundary>
         </TabsContent>
 
         {/* Configuration des tests */}
         <TabsContent value="tests">
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-2">
-                <TestConfigurationPanel />
-              </div>
-              <div className="md:col-span-1">
-                <EnabledTestsDisplay 
-                  title="Tests actuellement activés" 
-                  description="Ces tests seront visibles par les clients"
-                  compact={true}
-                />
+          <ErrorBoundary onError={handleError}>
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="md:col-span-2">
+                  <TestConfigurationPanel />
+                </div>
+                <div className="md:col-span-1">
+                  <EnabledTestsDisplay 
+                    title="Tests actuellement activés" 
+                    description="Ces tests seront visibles par les clients"
+                    compact={true}
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          </ErrorBoundary>
         </TabsContent>
       </Tabs>
     </div>
@@ -452,18 +521,38 @@ function InventoryPanel() {
   const [locationFilter, setLocationFilter] = useState<string>("");
   const [needsRepairFilter, setNeedsRepairFilter] = useState<string>("");
 
-  const { data: inventoryItems, isLoading } = useQuery({
-    queryKey: [
-      "/api/inventory", 
-      statusFilter ? { status: statusFilter } : null,
-      locationFilter ? { location: locationFilter } : null,
-      needsRepairFilter !== "" ? { needsRepair: needsRepairFilter } : null,
-    ].filter(Boolean),
+  // Utilisez un tableau pour les QueryKey pour faciliter l'invalidation du cache
+  const inventoryQueryKey = ["/api/inventory"];
+  if (statusFilter) inventoryQueryKey.push(`status=${statusFilter}`);
+  if (locationFilter) inventoryQueryKey.push(`location=${locationFilter}`);
+  if (needsRepairFilter !== "") inventoryQueryKey.push(`needsRepair=${needsRepairFilter}`);
+
+  const { data: inventoryItems = [], isLoading: isLoadingItems } = useQuery({
+    queryKey: inventoryQueryKey,
+    retry: 1,
+    onError: (error) => {
+      console.error("Erreur lors du chargement des données d'inventaire:", error);
+    }
   });
 
-  const { data: inventoryStats } = useQuery({
+  // Valeurs par défaut pour éviter les erreurs
+  const defaultStats = {
+    total: 0,
+    needsRepair: 0,
+    repaired: 0,
+    sold: 0,
+    totalRepairCost: 0
+  };
+
+  const { data: inventoryStats = defaultStats, isLoading: isLoadingStats } = useQuery({
     queryKey: ["/api/inventory/stats"],
+    retry: 1,
+    onError: (error) => {
+      console.error("Erreur lors du chargement des statistiques d'inventaire:", error);
+    }
   });
+  
+  const isLoading = isLoadingItems || isLoadingStats;
 
   const getStatusBadge = (status: string) => {
     switch (status) {

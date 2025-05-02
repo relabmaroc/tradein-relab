@@ -341,6 +341,199 @@ export async function analyzeDeviceCondition(base64Image: string): Promise<{
   }
 }
 
+/**
+ * Détecte automatiquement le type de test à partir d'une image
+ * @param base64Image Image encodée en base64
+ * @returns Type de test détecté, correspondant à une clé dans l'objet testPrompts (ou null si échec)
+ */
+export async function detectTestType(base64Image: string): Promise<string | null> {
+  // Si l'API OpenAI n'est pas disponible, retourner null
+  if (!hasApiKey || !openai) {
+    console.log("OpenAI API not available, cannot detect test type");
+    return null;
+  }
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `Vous êtes un expert en analyse d'images de tests fonctionnels pour appareils mobiles.
+          Analysez l'image et déterminez de quel type de test il s'agit parmi les options suivantes :
+          - Écran (test d'affichage ou de couleurs)
+          - Boutons (test des boutons physiques)
+          - Touch (test de l'écran tactile)
+          - Caméra (test de la caméra avant ou arrière)
+          - Haut-parleur (test du son)
+          - Microphone (test de la captation audio)
+          - Batterie (test de l'état de la batterie)
+          - Wifi (test de la connectivité wifi)
+          - Bluetooth (test de la connectivité bluetooth)
+          - GPS (test de géolocalisation)
+          - Capteurs (test d'accéléromètre, gyroscope, etc.)
+          
+          Répondez avec uniquement le nom du test, sans explications supplémentaires.`
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "Quel type de test montre cette image ?"
+            },
+            {
+              type: "image_url",
+              image_url: {
+                url: `data:image/jpeg;base64,${base64Image}`
+              }
+            }
+          ],
+        },
+      ]
+    });
+
+    // Récupérer uniquement le type de test mentionné dans la réponse
+    const detectedType = response.choices[0].message.content?.trim() || "";
+    
+    // Vérifier que le type détecté correspond à un des types connus
+    const knownTypes = Object.keys(getTestTypePrompts());
+    for (const type of knownTypes) {
+      if (detectedType.includes(type)) {
+        return type;
+      }
+    }
+    
+    // Si le type n'est pas reconnu mais qu'on a une réponse
+    if (detectedType) {
+      console.log(`Type de test non reconnu: ${detectedType}`);
+      return detectedType;
+    }
+    
+    return null;
+  } catch (error) {
+    console.error("Erreur lors de la détection du type de test:", error);
+    return null;
+  }
+}
+
+/**
+ * Renvoie l'objet contenant tous les types de tests et leurs prompts
+ */
+function getTestTypePrompts(): Record<string, PromptData> {
+  return {
+    'Écran': {
+      prompt: "Analysez cette image d'un test d'écran de téléphone. Examinez attentivement la qualité d'affichage, les couleurs, la luminosité et détectez tout défaut visuel potentiel.",
+      checkpoints: [
+        "Absence de lignes ou pixels morts",
+        "Affichage des couleurs correct",
+        "Luminosité uniforme",
+        "Pas de distorsions visibles"
+      ]
+    },
+    
+    'Boutons': {
+      prompt: "Analysez cette image d'un test des boutons du téléphone. Déterminez si les boutons physiques répondent correctement aux interactions.",
+      checkpoints: [
+        "Boutons correctement éclairés/mis en évidence",
+        "Position des boutons normale",
+        "Interface indiquant une réponse aux pressions",
+        "Pas de boutons manquants ou endommagés"
+      ]
+    },
+    
+    'Touch': {
+      prompt: "Analysez cette image d'un test tactile d'un téléphone. Évaluez si l'écran répond correctement aux interactions tactiles.",
+      checkpoints: [
+        "Points de toucher correctement détectés",
+        "Réponse tactile sur toute la surface",
+        "Précision du suivi tactile",
+        "Pas de zones mortes/non réactives"
+      ]
+    },
+    
+    'Caméra': {
+      prompt: "Analysez cette image d'un test de caméra de téléphone. Évaluez la qualité de l'image capturée par la caméra.",
+      checkpoints: [
+        "Image nette et claire",
+        "Couleurs précises",
+        "Pas de déformations/artefacts",
+        "Exposition correcte"
+      ]
+    },
+    
+    'Haut-parleur': {
+      prompt: "Analysez cette image d'un test de haut-parleur de téléphone. Examinez la visualisation sonore qui indique si le haut-parleur fonctionne.",
+      checkpoints: [
+        "Visualisation d'ondes sonores visible",
+        "Indicateurs de volume actifs",
+        "Interface montrant une réponse au son",
+        "Pas d'erreurs ou dysfonctionnements affichés"
+      ]
+    },
+    
+    'Microphone': {
+      prompt: "Analysez cette image d'un test de microphone de téléphone. Examinez la visualisation qui montre si le microphone capte correctement le son.",
+      checkpoints: [
+        "Visualisation de la captation audio visible",
+        "Niveaux d'entrée audio détectables",
+        "Interface montrant une réponse à la voix/au son",
+        "Pas d'erreurs ou dysfonctionnements affichés"
+      ]
+    },
+    
+    'Batterie': {
+      prompt: "Analysez cette image d'un test de batterie de téléphone. Évaluez l'état de santé de la batterie.",
+      checkpoints: [
+        "Niveau de charge visible",
+        "Santé de la batterie indiquée",
+        "Pas d'avertissements de batterie",
+        "Information de charge/décharge normale"
+      ]
+    },
+    
+    'Wifi': {
+      prompt: "Analysez cette image d'un test Wi-Fi de téléphone. Déterminez si la connectivité Wi-Fi fonctionne correctement.",
+      checkpoints: [
+        "Symbole Wi-Fi actif/connecté",
+        "Force du signal suffisante",
+        "Absence de messages d'erreur",
+        "Connexion établie"
+      ]
+    },
+    
+    'Bluetooth': {
+      prompt: "Analysez cette image d'un test Bluetooth de téléphone. Déterminez si la connectivité Bluetooth fonctionne correctement.",
+      checkpoints: [
+        "Bluetooth activé",
+        "Appareil(s) détecté(s)",
+        "Absence de messages d'erreur",
+        "Interface montrant une connexion possible"
+      ]
+    },
+    
+    'GPS': {
+      prompt: "Analysez cette image d'un test GPS de téléphone. Déterminez si le GPS fonctionne correctement.",
+      checkpoints: [
+        "Localisation affichée",
+        "Précision acceptable",
+        "Satellites détectés",
+        "Pas d'erreurs de positionnement"
+      ]
+    },
+    
+    'Capteurs': {
+      prompt: "Analysez cette image d'un test des capteurs de téléphone. Évaluez si les capteurs (accéléromètre, gyroscope, etc.) fonctionnent correctement.",
+      checkpoints: [
+        "Données des capteurs visibles",
+        "Réponse aux mouvements/rotations",
+        "Calibration correcte",
+        "Pas d'erreurs de capteurs affichées"
+      ]
+    }
+  };
+}
+
 // Calculate trade-in value using AI or fallback to estimation
 export async function calculateTradeInValue(deviceInfo: any, conditionScore: number): Promise<number> {
   // If OpenAI is not available, use a simple estimation formula

@@ -989,6 +989,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`Test A/B pour l'image ${req.file.originalname}`);
       
+      // Vérifier si les clés API sont disponibles
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(503).json({ 
+          message: 'Clé API OpenAI manquante - Test A/B impossible',
+          error: 'Configuration incomplète'
+        });
+      }
+      
+      // Vérifier si GEMINI_API_KEY est définie
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({ 
+          message: 'Clé API Gemini manquante - Test A/B impossible',
+          error: 'Configuration incomplète'
+        });
+      }
+      
       // Vérifier si un crédit doit être déduit pour cette analyse
       let useCredit = true;
       let userId = null;

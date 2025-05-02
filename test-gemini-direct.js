@@ -1,4 +1,4 @@
-// Script pour tester directement une clé API Gemini saisie manuellement
+// Script pour tester l'API Gemini directement avec une clé API fournie
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import fs from 'fs';
 
@@ -14,59 +14,74 @@ function fileToGenerativePart(path) {
 }
 
 async function testGeminiAPIWithKey(apiKey) {
-  console.log("Test de la clé API Gemini saisie manuellement...");
+  if (!apiKey) {
+    console.error("❌ Aucune clé API fournie. Utilisez : node test-gemini-direct.js VOTRE_CLE_API");
+    process.exit(1);
+  }
   
   try {
+    console.log("=== Test de l'API Gemini ===");
+    console.log("Test de la clé API...");
+    
     // Initialiser l'API Gemini
     const genAI = new GoogleGenerativeAI(apiKey);
     
-    // Utiliser le modèle de texte d'abord (plus simple pour le test)
-    console.log("Test du modèle gemini-pro (texte)...");
+    // Test avec le modèle de texte
+    console.log("1. Test du modèle de texte gemini-pro...");
     const textModel = genAI.getGenerativeModel({ model: "gemini-pro" });
-    const textResult = await textModel.generateContent("Bonjour, comment ça va?");
-    const textResponse = await textResult.response;
-    console.log("Réponse du modèle de texte:", textResponse.text());
+    const prompt = "Décris les caractéristiques d'un iPhone 14 Pro en 3 points.";
     
-    // Si le test de texte réussit, essayer le modèle multimodal avec une image
-    console.log("Test du modèle gemini-pro-vision (image)...");
+    const result = await textModel.generateContent(prompt);
+    const response = await result.response;
+    const text = response.text();
+    
+    console.log("✅ Le modèle de texte fonctionne!");
+    console.log("Réponse:");
+    console.log(text);
+    
+    // Test avec le modèle de vision
+    console.log("\n2. Test du modèle de vision gemini-pro-vision...");
     const visionModel = genAI.getGenerativeModel({ model: "gemini-pro-vision" });
+    
+    // Chemin vers une image de test
     const imagePath = './test_images/u123_ecran_blanc.jpg';
     if (!fs.existsSync(imagePath)) {
-      console.error(`Image de test non trouvée: ${imagePath}`);
-      return false;
+      console.error(`❌ Image de test non trouvée: ${imagePath}`);
+      console.log("Création du répertoire test_images...");
+      fs.mkdirSync('./test_images', { recursive: true });
+      return;
     }
     
     // Créer la partie de l'image
     const imageParts = [fileToGenerativePart(imagePath)];
+    const visionPrompt = "Décris cette image d'un téléphone en détail.";
     
-    // Créer le prompt
-    const prompt = "Décris cette image d'un téléphone en détail.";
+    const visionResult = await visionModel.generateContent([visionPrompt, ...imageParts]);
+    const visionResponse = await visionResult.response;
+    const visionText = visionResponse.text();
     
-    // Faire la requête à l'API
-    const result = await visionModel.generateContent([prompt, ...imageParts]);
-    const response = await result.response;
-    const text = response.text();
+    console.log("✅ Le modèle de vision fonctionne!");
+    console.log("Réponse (extrait):");
+    console.log(visionText.substring(0, 300) + "...");
     
-    console.log("Réponse de Gemini Vision:");
-    console.log(text);
+    console.log("\n=== Résultats du test ===");
+    console.log("✅ Votre clé API Gemini est valide et fonctionne correctement!");
+    console.log("✅ Tous les modèles requis (gemini-pro et gemini-pro-vision) sont accessibles.");
+    console.log("\nVous pouvez utiliser cette clé comme valeur pour GEMINI_API_KEY dans les secrets Replit.");
     
-    console.log("Tests réussis! La clé API Gemini fonctionne correctement.");
-    return true;
   } catch (error) {
-    console.error("Erreur lors du test de l'API Gemini:");
+    console.error("❌ Erreur lors du test de l'API Gemini:");
     console.error(error.message);
-    return false;
+    
+    if (error.message.includes("API key not valid")) {
+      console.log("\n❌ La clé API n'est pas valide. Vérifiez que :");
+      console.log("  - Vous avez correctement copié la clé depuis Google AI Studio");
+      console.log("  - La clé a bien les permissions pour les modèles gemini-pro et gemini-pro-vision");
+      console.log("  - Il n'y a pas d'espaces ou de caractères invisibles autour de la clé");
+    }
   }
 }
 
-// Vous pouvez utiliser ce script en le lançant avec Node.js et en passant la clé API en argument
-// Par exemple: node test-gemini-direct.js VOTRE_CLE_API
+// Obtenir la clé API depuis la ligne de commande
 const apiKey = process.argv[2];
-if (!apiKey) {
-  console.error("Erreur: Veuillez fournir une clé API en argument.");
-  console.error("Exemple: node test-gemini-direct.js VOTRE_CLE_API");
-  process.exit(1);
-}
-
-// Exécuter le test
 testGeminiAPIWithKey(apiKey);

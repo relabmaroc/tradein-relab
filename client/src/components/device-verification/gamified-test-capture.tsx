@@ -185,6 +185,11 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
         setIsCameraActive(true);
+        
+        // Avancer à l'étape suivante des instructions
+        if (currentInstructionStep < 1) {
+          setCurrentInstructionStep(1);
+        }
       }
     } catch (error) {
       console.error("Erreur d'accès à la caméra:", error);
@@ -225,7 +230,62 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
         // Afficher l'animation de célébration pour chaque photo prise
         setShowCelebration(true);
         setTimeout(() => setShowCelebration(false), 1000);
+        
+        // Avancer à l'étape suivante des instructions
+        if (currentInstructionStep < 2) {
+          setCurrentInstructionStep(2);
+        }
+        
+        // Si l'auto-détection est activée, analyser le type de test automatiquement
+        if (detectedTestType === null) {
+          detectTestType(photoURL);
+        }
       }
+    }
+  };
+  
+  // Détecter automatiquement le type de test à partir de l'image
+  const detectTestType = async (imageData: string) => {
+    if (!imageData) return;
+    
+    setIsAnalyzingTestType(true);
+    
+    try {
+      // Convertir data URL en blob
+      const res = await fetch(imageData);
+      const blob = await res.blob();
+      
+      // Créer le FormData pour l'envoi
+      const formData = new FormData();
+      formData.append('image', blob, `test-detection-${Date.now()}.jpg`);
+      
+      // Appel à l'API pour détecter le type de test
+      const response = await apiRequest("POST", `/api/trade-ins/${tradeInId}/detect-test-type`, formData, true);
+      const data = await response.json();
+      
+      if (data.detectedType) {
+        // Afficher le type détecté
+        toast({
+          title: "Test détecté",
+          description: `Type de test détecté: ${data.detectedType}`,
+        });
+        
+        setDetectedTestType(data.detectedType);
+        
+        // Trouver l'index du test détecté
+        const testTypeIndex = TEST_TYPES.findIndex(test => test.id === data.detectedType);
+        if (testTypeIndex !== -1 && testTypeIndex !== currentTestIndex) {
+          setCurrentTestIndex(testTypeIndex);
+          toast({
+            title: "Suggestion",
+            description: `Nous avons automatiquement sélectionné le test "${TEST_TYPES[testTypeIndex].title}"`,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Erreur de détection du type de test:", error);
+    } finally {
+      setIsAnalyzingTestType(false);
     }
   };
   
@@ -249,6 +309,9 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
       // Appel à l'API
       const response = await apiRequest("POST", `/api/trade-ins/${tradeInId}/analyze-test`, formData, true);
       const data = await response.json();
+      
+      // Avancer à l'étape suivante des instructions (dernière étape)
+      setCurrentInstructionStep(3);
       
       // Attribuer des points selon le résultat
       let testScore = 0;
@@ -299,6 +362,9 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
   const goToNextTest = () => {
     setCapturedImage(null);
     setShowNextTestPrompt(false);
+    setDetectedTestType(null);
+    setCurrentInstructionStep(0); // Réinitialiser les étapes d'instruction
+    
     if (currentTestIndex < TEST_TYPES.length - 1) {
       setCurrentTestIndex(prev => prev + 1);
     } else {
@@ -311,6 +377,7 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
   const retryCurrentTest = () => {
     setCapturedImage(null);
     setShowNextTestPrompt(false);
+    setCurrentInstructionStep(0); // Réinitialiser les étapes d'instruction
   };
   
   // Terminer tous les tests
@@ -363,6 +430,58 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
           
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">{currentTest.description}</p>
+            
+            {/* Guide d'instructions étape par étape */}
+            <div className="p-4 bg-muted/30 rounded-lg">
+              <h4 className="font-medium mb-3">Comment procéder :</h4>
+              <ol className="space-y-2 ml-5 list-decimal">
+                {currentTest.instructions.map((instruction, idx) => (
+                  <li 
+                    key={idx} 
+                    className={`text-sm ${
+                      idx === currentInstructionStep 
+                        ? "text-primary font-medium" 
+                        : idx < currentInstructionStep 
+                          ? "text-muted-foreground line-through" 
+                          : "text-muted-foreground"
+                    }`}
+                  >
+                    {instruction}
+                  </li>
+                ))}
+              </ol>
+              
+              <div className="mt-4 pt-3 border-t border-border/50">
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <div>
+                    <span className="font-medium">Visuel attendu:</span> {currentTest.expectedVisual}
+                  </div>
+                  <div className="flex items-center">
+                    <span className="inline-flex items-center bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-0.5 rounded">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      Astuce
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs mt-1">{currentTest.tip}</p>
+              </div>
+              
+              {isAnalyzingTestType && (
+                <div className="mt-4 flex items-center justify-center text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Détection automatique du type de test...
+                </div>
+              )}
+              
+              {detectedTestType && (
+                <div className="mt-4 p-2 bg-green-50 border border-green-200 rounded text-sm text-green-700">
+                  <div className="flex items-center">
+                    <CheckCircle className="h-4 w-4 mr-2" />
+                    Test détecté: <span className="font-medium ml-1">{detectedTestType}</span>
+                  </div>
+                </div>
+              )}
+            </div>
             
             <div className="relative mt-4">
               {!capturedImage ? (

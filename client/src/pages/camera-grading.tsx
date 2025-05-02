@@ -485,6 +485,18 @@ export default function CameraGrading() {
                                 <span className="font-semibold">{result.score}/100</span>
                               </div>
                               <Progress value={result.score} className="h-1.5 mb-3" />
+                              <p className="text-sm text-gray-700">{result.details}</p>
+                              
+                              {/* Affichage des défauts détectés */}
+                              {result.defects && result.defects.length > 0 && (
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                  {result.defects.map((defect: string, idx: number) => (
+                                    <Badge key={idx} variant="secondary" className="text-xs">
+                                      {defect}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
                               
                               <div className="grid grid-cols-2 gap-x-3 gap-y-2 mt-3 text-sm">
                                 <div className="flex flex-col">

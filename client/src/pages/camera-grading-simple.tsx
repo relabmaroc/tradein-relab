@@ -69,9 +69,39 @@ export default function CameraGradingSimple() {
         overallGrade: "A",
         overallScore: 92,
         details: [
-          { part: "screen", grade: "A+", score: 98, scratches: 0, hasDirt: false, hasProtector: true },
-          { part: "back", grade: "A", score: 90, scratches: 1, hasDirt: false, hasProtector: false },
-          { part: "side", grade: "B+", score: 88, scratches: 2, hasDirt: true, hasProtector: false }
+          { 
+            part: "screen", 
+            grade: "A+", 
+            score: 98, 
+            scratches: 0, 
+            hasDirt: false, 
+            hasProtector: true,
+            microScratches: 0,
+            normalScratches: 0,
+            defects: []
+          },
+          { 
+            part: "back", 
+            grade: "A", 
+            score: 90, 
+            scratches: 1, 
+            hasDirt: false, 
+            hasProtector: false,
+            microScratches: 1,
+            normalScratches: 0,
+            defects: ["Micro-rayures légères"]
+          },
+          { 
+            part: "side", 
+            grade: "B+", 
+            score: 88, 
+            scratches: 2, 
+            hasDirt: true, 
+            hasProtector: false,
+            microScratches: 1,
+            normalScratches: 1,
+            defects: ["Usure normale", "Trace de saleté"]
+          }
         ]
       };
       
@@ -223,6 +253,17 @@ export default function CameraGradingSimple() {
                           <span className="font-semibold">{detail.score}/100</span>
                         </div>
                         <Progress value={detail.score} className="h-1.5 mb-3" />
+                        
+                        {/* Affichage des défauts détectés */}
+                        {detail.defects && detail.defects.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-2 mb-3">
+                            {detail.defects.map((defect: string, idx: number) => (
+                              <Badge key={idx} variant="secondary" className="text-xs">
+                                {defect}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
                         
                         <div className="grid grid-cols-2 gap-x-3 gap-y-2 mt-3 text-sm">
                           <div>

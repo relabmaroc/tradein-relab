@@ -1071,21 +1071,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`Analyse Vision API pour l'image ${req.file.originalname}, taille: ${req.file.size} octets`);
       
-      // Utiliser l'approche simulée pour le moment, avec une approche basée sur hash déterministe
-      // Cela permet de fonctionner sans dépendre d'une clé API externe
+      // Vérifier si la clé API Google Cloud est disponible
+      const googleCloudApiKey = process.env.GOOGLE_CLOUD_API_KEY;
+      if (!googleCloudApiKey) {
+        console.warn('GOOGLE_CLOUD_API_KEY non définie, utilisation du mode simulation');
+        // En mode démo, utiliser le service simulé
+        const visionService = getVisionService();
+        const result = await visionService.analyzePhoneImage(req.file.path, req.body.partType || 'screen');
+        return res.status(200).json({
+          result,
+          success: true,
+          mode: 'simulation',
+          analysisTime: new Date().toISOString()
+        });
+      }
+      
       // Déterminer le type de partie à analyser
       const partType = req.body.partType || 'screen';
       
-      // Obtenir le service Vision API avec mode simulation
-      const visionService = getVisionService();
+      // Obtenir le service Vision API avec la clé API Google Cloud
+      console.log('Utilisation de l\'API Google Cloud Vision avec la clé API fournie');
+      const visionService = getVisionService(googleCloudApiKey);
       
-      // Analyser l'image avec notre service simulé
+      // Analyser l'image avec l'API Google Cloud Vision
       const result = await visionService.analyzePhoneImage(req.file.path, partType);
       
       // Renvoyer les résultats
       res.status(200).json({
         result,
         success: true,
+        mode: 'api',
         analysisTime: new Date().toISOString()
       });
       

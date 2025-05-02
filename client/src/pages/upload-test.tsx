@@ -188,7 +188,7 @@ export default function UploadTest() {
         // Analyser les défauts detectés pour générer une liste d'issues
         const issues = partResult.defects || [];
         if (partResult.scratches > 0) {
-          issues.push(`${partResult.scratches} rayure(s) détectée(s)`);
+          issues.push(`${partResult.scratches} rayure${partResult.scratches > 1 ? 's' : ''} détectée${partResult.scratches > 1 ? 's' : ''}`);
         }
         if (partResult.hasDirt) {
           issues.push("Traces ou saleté détectées");
@@ -338,7 +338,7 @@ export default function UploadTest() {
                         <div>
                           <span className="font-medium text-gray-700">Rayures: </span>
                           <Badge variant={detail.scratches > 0 ? "destructive" : "outline"} className="text-xs">
-                            {detail.scratches > 0 ? `${detail.scratches} détectées` : 'Aucune'}
+                            {detail.scratches > 0 ? `${detail.scratches} ${detail.scratches === 1 ? 'détectée' : 'détectées'}` : 'Aucune'}
                           </Badge>
                         </div>
                         <div>

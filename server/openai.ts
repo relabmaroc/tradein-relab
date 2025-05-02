@@ -90,7 +90,33 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    // Extraire et parser la réponse
+    // Gérer le cas où la réponse contient des délimiteurs markdown pour le JSON
+    let content = response.choices[0].message.content || "{}";
+    
+    // Enlever les délimiteurs markdown ```json et ``` si présents
+    if (content.includes("```json")) {
+      content = content.replace(/```json\n/, "").replace(/```$/, "");
+    } else if (content.includes("```")) {
+      content = content.replace(/```\n/, "").replace(/```$/, "");
+    }
+    
+    // Essayer de parser le JSON nettoyé
+    let result;
+    try {
+      result = JSON.parse(content);
+    } catch (parseError) {
+      console.error("Erreur lors du parsing JSON dans analyzeFunctionalTest:", parseError);
+      console.log("Contenu brut reçu:", content);
+      
+      // Résultat par défaut en cas d'échec
+      result = {
+        passed: false,
+        score: 0,
+        details: "Erreur lors de l'analyse du format de réponse. Une vérification manuelle est recommandée.",
+        checkpoints: {}
+      };
+    }
     
     // Récupérer les détails des checkpoints spécifiques validés ou non
     const checkpointDetails = result.checkpoints 

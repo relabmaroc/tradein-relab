@@ -323,21 +323,25 @@ export class OpenAIAnalyzer {
       // Créer un prompt spécifique au type de partie
       const prompt = this.createPromptForPartType(partType);
       
-      // Faire la requête à l'API OpenAI
+      // Faire la requête à l'API OpenAI en suivant exactement le format spécifié dans l'exemple Python
       const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Utiliser le modèle le plus récent avec capacités multimodales (comme dans l'exemple Python)
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: `Tu es un expert en grading esthétique de téléphones mobiles. Utilise ton expertise pour évaluer l'état de la partie du téléphone montrée dans l'image.
-            Tu dois produire une analyse détaillée et structurée en format JSON.`
+            content: "Tu es un expert professionnel en inspection de téléphones. " +
+                     "Ton rôle est de détecter tout dommage visuel (rayures, fissures, bosses) sur des photos. " +
+                     "Fournis une note de A à D, avec explication technique claire, dans un format JSON structuré."
           },
           {
             role: "user",
             content: [
               {
                 type: "text",
-                text: prompt
+                text: "Analyse cette image de téléphone. Détaille :\n" +
+                      "- Rayures\n- Fissures\n- Bosses\n" +
+                      "Puis donne une note A à D.\n" +
+                      "Format de réponse : JSON."
               },
               {
                 type: "image_url",
@@ -348,10 +352,8 @@ export class OpenAIAnalyzer {
             ],
           }
         ],
-        response_format: { type: "json_object" },
-        temperature: 0.3,     // Température basse pour des résultats plus stables
-        max_tokens: 1000,     // Suffisant pour un rapport détaillé
-        seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
+        temperature: 0,      // Valeur exacte de l'exemple Python
+        max_tokens: 1000     // Valeur exacte de l'exemple Python
       });
       
       // Extraire et parser la réponse

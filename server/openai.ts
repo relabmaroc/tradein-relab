@@ -1062,19 +1062,28 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     Analysez MÉTICULEUSEMENT cette image d'un ${partPrompt.name} de téléphone pour détecter TOUS les défauts esthétiques, en accordant une attention particulière à TOUTE la surface.
     
     IMPORTANT - Méthode d'analyse:
-    - Examinez systématiquement chaque zone de l'image par sections (haut, bas, gauche, droite, centre)
-    - Utilisez différents angles d'observation virtuels pour repérer les défauts peu visibles
-    - Soyez particulièrement vigilant aux zones moins visibles où des défauts pourraient être cachés
+    - Divisez virtuellement l'image en 9 zones (grille 3×3) et examinez chaque zone séparément
+    - Pour chaque zone, variez virtuellement les angles d'observation et l'éclairage pour repérer les défauts peu visibles
+    - Soyez particulièrement vigilant aux reflets et contrastes qui pourraient indiquer des défauts
     
-    CRITIQUE - Détection des rayures:
-    - Identifiez avec précision à la fois les micro-rayures (très fines, visibles sous certains angles) et les rayures profondes (clairement visibles, se sentent au toucher)
+    CRITIQUE - Détection des rayures (extrêmement important):
+    - Identifiez avec précision:
+      * Micro-rayures: très fines, visibles sous certains angles, superficielles
+      * Rayures normales: clairement visibles, plus profondes, se sentiraient au toucher
     - Comptez séparément les micro-rayures et les rayures normales. Le champ "scratches" doit inclure la somme des deux types
-    - IMPORTANT: les rayures dans le coin inférieur droit de l'écran doivent être particulièrement examinées
+    - IMPORTANT: les zones où les rayures sont souvent présentes:
+      * Coin inférieur droit de l'écran (zone critique)
+      * Centre de l'écran (zone d'utilisation fréquente)
+      * Bords de l'appareil (zones de prise en main)
+    - Recherchez attentivement les formes linéaires qui contrastent avec le reste de la surface
+    - Si l'image montre un écran éteint (sombre), les rayures apparaîtront souvent comme des lignes plus claires
+    - Sur l'écran, toute ligne visible qui n'est pas un élément d'interface est probablement une rayure
     - Mentionnez explicitement dans "details" la localisation exacte et la gravité de chaque rayure
-    - Les rayures qui se sentent au toucher doivent fortement impacter le score (grade C)
+    - Les rayures normales doivent fortement impacter le score (grade C pour plusieurs rayures normales)
     
     IMPORTANT - Détection des fissures/casse:
     - Recherchez méticuleusement toute fissure, cassure ou impact sur ${partPrompt.name}
+    - Les fissures apparaissent généralement comme des lignes irrégulières/ramifiées, contrairement aux rayures plus droites
     - Indiquez précisément leur présence dans le champ "isCracked" (true/false)
     - Décrivez en détail l'emplacement et la gravité des fissures/impacts dans "details"
     - La présence de fissures doit automatiquement attribuer un grade D
@@ -1219,6 +1228,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     if (hasOxidationMock) scoreMock -= 10;
     if (hasCameraScratchesMock) scoreMock -= 8;
     
+    // Pour le mode simulation, on retourne un résultat qui correspond au même format que l'API
     return {
       passed: !isCrackedMock, // Un téléphone fissuré ne passe pas l'inspection
       details: "Erreur lors de l'analyse. Une inspection manuelle est recommandée.",
@@ -1230,9 +1240,9 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       hasDirt: hasDirtMock,
       hasProtector: partType === 'screen' && Math.random() > 0.5,
       isCracked: isCrackedMock,
-      hasOxidation: hasOxidationMock,
-      hasCameraScratches: hasCameraScratchesMock,
       grade: isCrackedMock ? "D" : (scoreMock >= 70 ? "C+" : "C")
+      // Note: Les champs hasOxidation et hasCameraScratches ne sont pas inclus dans le type de retour standard
+      // mais sont utilisés pour générer des défauts dans le tableau defects ci-dessus
     };
   }
 }
@@ -1244,7 +1254,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
  * @returns Grade global et score avec détails
  */
 export async function calculateAestheticGrade(
-  aestheticResults: {[key: string]: {passed: boolean, details: string, score: number, defects: string[]}},
+  aestheticResults: {[key: string]: {passed: boolean, details: string, score: number, defects: string[], isCracked?: boolean}},
   technicalResults?: {[key: string]: {passed: boolean, value: number, maxValue: number}}
 ): Promise<{
   totalScore: number;

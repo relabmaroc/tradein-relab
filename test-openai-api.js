@@ -1,7 +1,11 @@
 // Script de test pour vérifier l'API OpenAI
-const OpenAI = require('openai');
-const fs = require('fs');
-const path = require('path');
+import OpenAI from 'openai';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Créer une instance de l'API OpenAI avec la clé d'API
 const openai = new OpenAI({

@@ -116,6 +116,14 @@ export default function FeatureTest({ onBack, onContinue }: FeatureTestProps) {
           Completed: <span id="progress-percentage">{Math.round(progress)}%</span>
         </div>
         
+        {/* Affichage des tests activés */}
+        <div className="mb-6">
+          <EnabledTestsDisplay 
+            title="Tests qui seront effectués" 
+            description="Ces tests seront exécutés lors de l'analyse de votre appareil"
+          />
+        </div>
+        
         {/* Composant de diagnostic par scan */}
         <div className="mb-6">
           <DeviceScanAnalysis

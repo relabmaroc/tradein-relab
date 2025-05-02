@@ -38,6 +38,7 @@ import { fr } from "date-fns/locale";
 import TradeInValidationPanel from "@/components/admin/trade-in-validation-panel";
 import { PriceSettingsPanel } from "@/components/admin/price-settings-panel";
 import TestConfigurationPanel from "@/components/admin/test-configuration-panel";
+import EnabledTestsDisplay from "@/components/evaluation/enabled-tests-display";
 
 const COLORS = ["#3b82f6", "#10b981", "#f97316", "#ef4444"];
 
@@ -401,7 +402,20 @@ export default function MidAdminDashboard() {
         
         {/* Configuration des tests */}
         <TabsContent value="tests">
-          <TestConfigurationPanel />
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="md:col-span-2">
+                <TestConfigurationPanel />
+              </div>
+              <div className="md:col-span-1">
+                <EnabledTestsDisplay 
+                  title="Tests actuellement activés" 
+                  description="Ces tests seront visibles par les clients"
+                  compact={true}
+                />
+              </div>
+            </div>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

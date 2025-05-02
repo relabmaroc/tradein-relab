@@ -4,7 +4,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
-import { FileText, Wallet, Clock, Plus } from "lucide-react";
+import { FileText, Wallet, Clock, Plus, Upload, Camera } from "lucide-react";
 import StatsCard from "@/components/dashboard/stats-card";
 import TradeInTable from "@/components/dashboard/trade-in-table";
 import { useEffect } from "react";
@@ -96,6 +96,36 @@ export default function Dashboard() {
                 footerText="View details"
                 footerLink="/history"
               />
+            </div>
+            
+            {/* Outils de test et démo */}
+            <div className="mt-6 border-t border-gray-200 pt-6">
+              <h4 className="text-lg font-medium text-gray-900 mb-4">Outils de test</h4>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Link href="/upload-test">
+                  <div className="border rounded-lg p-4 hover:bg-gray-50 transition-colors flex items-center cursor-pointer">
+                    <div className="bg-blue-100 p-3 rounded-full mr-4">
+                      <Upload className="h-5 w-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <h5 className="font-medium">Test d'upload</h5>
+                      <p className="text-sm text-gray-500">Tester l'analyse de photos par upload</p>
+                    </div>
+                  </div>
+                </Link>
+                
+                <Link href="/demo-grading">
+                  <div className="border rounded-lg p-4 hover:bg-gray-50 transition-colors flex items-center cursor-pointer">
+                    <div className="bg-purple-100 p-3 rounded-full mr-4">
+                      <Camera className="h-5 w-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <h5 className="font-medium">Démo de gradation</h5>
+                      <p className="text-sm text-gray-500">Tester le système de gradation esthétique</p>
+                    </div>
+                  </div>
+                </Link>
+              </div>
             </div>
             
             <div className="mt-8">

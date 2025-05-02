@@ -218,36 +218,119 @@ export class VisionService {
           score = Math.max(0, Math.min(100, score));
           const grade = calculateGrade(score);
           
-          // Générer la description détaillée
-          let details = '';
-          if (defects.length === 0) {
-            details = `${partType === 'screen' ? "L'écran" : "La partie"} est en excellent état, `;
-            details += hasProtector && partType === 'screen' ? "avec un film protecteur intact." : "sans défauts visibles.";
+          // Générer un rapport détaillé, structuré comme le modèle Google AI Studio
+          let note = '';
+          let justification = '';
+          
+          // Système de notation exact comme celui de Google AI Studio
+          if (score >= 95) {
+            note = "État excellent";
+          } else if (score >= 88) {
+            note = "Très bon état";
+          } else if (score >= 80) {
+            note = "Bon état";
+          } else if (score >= 75) {
+            note = "État correct";
+          } else if (score >= 70) {
+            note = "État correct";
+          } else if (score >= 60) {
+            note = "État moyen";
+          } else if (score >= 50) {
+            note = "État médiocre";
           } else {
-            details = `${partType === 'screen' ? "L'écran" : "La partie"} présente ${defects.length} problème(s): ${defects.join(', ')}. `;
-            details += hasProtector && partType === 'screen' ? "Un film protecteur est présent." : "";
+            note = "Mauvais état";
           }
           
-          // Si nous avons des détections spécifiques de l'API, les ajouter
+          // Construire la justification par points
+          justification = "Justification :\n\n";
+          
+          // Point 1: Rayures
+          if (hasMicroScratches || hasNormalScratches || hasScratches) {
+            justification += `1. Rayures sur ${partType === 'screen' ? "l'écran" : "la surface"} : Il y a des rayures visibles`;
+            
+            if (hasNormalScratches) {
+              justification += ", particulièrement apparentes";
+              if (normalScratches > 1) {
+                justification += " à plusieurs endroits";
+              }
+              justification += ". ";
+            } else if (hasMicroScratches) {
+              justification += ", mais elles sont légères et superficielles. ";
+            } else {
+              justification += ". ";
+            }
+            
+            justification += `Il ${hasMicroScratches && (hasNormalScratches || hasScratches) ? "y a également" : "semble y avoir"} quelques rayures plus légères ailleurs sur la surface.\n\n`;
+          } else {
+            justification += `1. Rayures sur ${partType === 'screen' ? "l'écran" : "la surface"} : Aucune rayure significative n'est visible.\n\n`;
+          }
+          
+          // Point 2: Fissures
+          if (hasCracks) {
+            justification += `2. Présence de fissures : ${partType === 'screen' ? "L'écran présente" : "La surface présente"} des fissures ou entailles profondes qui affectent son intégrité.\n\n`;
+          } else {
+            justification += `2. Absence de fissures : Aucune fissure ou entaille profonde n'est visible sur ${partType === 'screen' ? "la vitre de l'écran" : "la surface"}.\n\n`;
+          }
+          
+          // Point 3: Saleté/Propreté
+          if (hasDirt) {
+            justification += `3. Propreté : ${partType === 'screen' ? "L'écran" : "La surface"} présente des traces de saleté ou de poussière qui pourraient être nettoyées.\n\n`;
+          } else {
+            justification += `3. Propreté : ${partType === 'screen' ? "L'écran" : "La surface"} semble propre, sans traces visibles de saleté ou de poussière.\n\n`;
+          }
+          
+          // Point 4: Cadre/Structure (spécifique au type de partie)
+          if (partType === 'screen') {
+            justification += `4. Cadre/Bordure : D'après ce qui est visible, le cadre métallique autour de l'écran semble être en ${hasScratches || hasNormalScratches ? "état moyen" : "assez bon état"}, ${hasScratches || hasNormalScratches ? "avec quelques" : "sans"} éraflures majeures immédiatement apparentes.\n\n`;
+          } else if (partType === 'back') {
+            justification += `4. Coque arrière : La coque arrière semble être en ${hasScratches || hasNormalScratches ? "état moyen" : "assez bon état"}, ${hasScratches || hasNormalScratches ? "avec quelques" : "sans"} éraflures majeures visibles.\n\n`;
+          } else if (partType.includes('side')) {
+            justification += `4. Bord ${partType === 'sideLeft' ? "gauche" : "droit"} : Le bord ${partType === 'sideLeft' ? "gauche" : "droit"} du téléphone est en ${hasScratches || hasNormalScratches ? "état moyen" : "assez bon état"}, ${hasScratches || hasNormalScratches ? "avec quelques" : "sans"} bosses ou éraflures notables.\n\n`;
+          } else if (partType === 'bottom') {
+            justification += `4. Partie inférieure : La partie inférieure du téléphone est en ${hasScratches || hasNormalScratches ? "état moyen" : "assez bon état"}, ${hasScratches || hasNormalScratches ? "avec quelques" : "sans"} marques d'usure au niveau des ports.\n\n`;
+          }
+          
+          // Point 5: Évaluation globale
+          justification += `5. Globalement : `;
+          if (hasCracks) {
+            justification += `La présence de fissures est un défaut majeur qui affecte significativement la note. `;
+          } else if (hasNormalScratches || (hasScratches && !hasMicroScratches)) {
+            justification += `Bien que le téléphone ne présente pas de dommages graves comme des fissures, la présence de plusieurs rayures notables l'empêche d'être classé comme "Bon état" ou "Excellent état". `;
+          } else if (hasMicroScratches) {
+            justification += `La note "${note}" indique généralement une usure cosmétique, comme des micro-rayures, qui sont visibles mais n'entravent pas nécessairement le fonctionnement (bien qu'elles puissent être visibles lorsque l'écran est allumé). `;
+          } else {
+            justification += `L'appareil est en très bon état général avec peu ou pas de défauts visibles. `;
+          }
+          
+          if (hasProtector && partType === 'screen') {
+            justification += `La présence d'un film protecteur est un point positif qui contribue à préserver l'état de l'écran.`;
+          }
+          
+          // Combiner note et justification
+          const details = `Note : ${note}\n\n${justification}`;
+          
+          // Si nous avons des détections spécifiques de l'API, les ajouter dans un commentaire technique
+          let techDetails = '';
           if (result.labelAnnotations && result.labelAnnotations.length > 0) {
             const topLabels = result.labelAnnotations
               .filter(label => label.score && label.score > 0.7)
-              .slice(0, 3)
+              .slice(0, 5)
               .map(label => label.description);
             
             if (topLabels.length > 0) {
-              details += ` Éléments détectés: ${topLabels.join(', ')}.`;
+              techDetails = `\n\nDétails techniques (détections API): ${topLabels.join(', ')}.`;
             }
           }
           
-          // Déterminer le nombre de rayures en fonction de la détection
-          const microScratches = hasMicroScratches ? 
-            (hasNormalScratches ? 2 : 4) : // Moins de micro-rayures si des rayures normales sont présentes
-            (hasScratches ? 2 : 0);        // Quelques micro-rayures si des rayures génériques sont détectées
-            
+          // Déterminer d'abord le nombre de rayures normales
           const normalScratches = hasNormalScratches ? 
             (hasCracks ? 2 : 1) :          // Plus de rayures normales si des fissures sont présentes
             (hasScratches ? 1 : 0);        // Une rayure normale si des rayures génériques sont détectées
+            
+          // Puis déterminer le nombre de micro-rayures
+          const microScratches = hasMicroScratches ? 
+            (hasNormalScratches ? 2 : 4) : // Moins de micro-rayures si des rayures normales sont présentes
+            (hasScratches ? 2 : 0);        // Quelques micro-rayures si des rayures génériques sont détectées
           
           // Construire le résultat final
           return {
@@ -340,15 +423,87 @@ export class VisionService {
         score = Math.max(0, Math.min(100, score));
         const grade = calculateGrade(score);
         
-        // Générer la description détaillée
-        let details = '';
-        if (defects.length === 0) {
-          details = `${partType === 'screen' ? "L'écran" : "La partie"} est en excellent état, `;
-          details += hasProtector && partType === 'screen' ? "avec un film protecteur intact." : "sans défauts visibles.";
+        // Générer un rapport détaillé, structuré comme le modèle Google AI Studio
+        // Déterminer la note globale en fonction du score
+        let note = '';
+        if (score >= 95) {
+          note = "État excellent";
+        } else if (score >= 88) {
+          note = "Très bon état";
+        } else if (score >= 80) {
+          note = "Bon état";
+        } else if (score >= 70) {
+          note = "État correct";
+        } else if (score >= 60) {
+          note = "État moyen";
+        } else if (score >= 50) {
+          note = "État médiocre";
         } else {
-          details = `${partType === 'screen' ? "L'écran" : "La partie"} présente ${defects.length} problème(s): ${defects.join(', ')}. `;
-          details += hasProtector && partType === 'screen' ? "Un film protecteur est présent." : "";
+          note = "Mauvais état";
         }
+        
+        // Construire la justification par points comme dans la réponse AI Studio
+        let justification = "Justification :\n\n";
+        
+        // Point 1: Rayures
+        if (microScratches > 0 || normalScratches > 0) {
+          justification += `1. Rayures sur ${partType === 'screen' ? "l'écran" : "la surface"} : Il y a des rayures visibles sur ${partType === 'screen' ? "l'écran" : "la surface"}`;
+          
+          if (normalScratches > 0) {
+            justification += ", particulièrement apparentes dans ";
+            justification += normalScratches > 1 ? "plusieurs zones" : "une zone";
+          } else {
+            justification += ", mais elles sont légères et superficielles";
+          }
+          
+          justification += ". Il semble également y avoir quelques rayures plus légères ailleurs sur la surface.\n\n";
+        } else {
+          justification += `1. Rayures sur ${partType === 'screen' ? "l'écran" : "la surface"} : Aucune rayure significative n'est visible.\n\n`;
+        }
+        
+        // Point 2: Fissures
+        if (isCracked) {
+          justification += `2. Présence de fissures : ${partType === 'screen' ? "L'écran présente" : "La surface présente"} des fissures ou entailles profondes qui affectent son intégrité.\n\n`;
+        } else {
+          justification += `2. Absence de fissures : Aucune fissure ou entaille profonde n'est visible sur ${partType === 'screen' ? "la vitre de l'écran" : "la surface"}.\n\n`;
+        }
+        
+        // Point 3: Saleté/Propreté
+        if (hasDirt) {
+          justification += `3. Propreté : ${partType === 'screen' ? "L'écran" : "La surface"} présente des traces de saleté ou de poussière qui pourraient être nettoyées.\n\n`;
+        } else {
+          justification += `3. Propreté : ${partType === 'screen' ? "L'écran" : "La surface"} semble propre, sans traces visibles de saleté ou de poussière.\n\n`;
+        }
+        
+        // Point 4: État du cadre/bordure (spécifique au type de partie)
+        if (partType === 'screen') {
+          justification += `4. Cadre/Bordure : D'après ce qui est visible, le cadre métallique autour de l'écran semble être en ${microScratches > 0 || normalScratches > 0 ? "état moyen" : "assez bon état"}, ${microScratches > 0 || normalScratches > 0 ? "avec quelques" : "sans"} éraflures majeures immédiatement apparentes.\n\n`;
+        } else if (partType === 'back') {
+          justification += `4. Coque arrière : La coque arrière semble être en ${microScratches > 0 || normalScratches > 0 ? "état moyen" : "assez bon état"}, ${microScratches > 0 || normalScratches > 0 ? "avec quelques" : "sans"} éraflures majeures visibles.\n\n`;
+        } else if (partType.includes('side')) {
+          justification += `4. Bord ${partType === 'sideLeft' ? "gauche" : "droit"} : Le bord ${partType === 'sideLeft' ? "gauche" : "droit"} du téléphone est en ${microScratches > 0 || normalScratches > 0 ? "état moyen" : "assez bon état"}, ${microScratches > 0 || normalScratches > 0 ? "avec quelques" : "sans"} bosses ou éraflures notables.\n\n`;
+        } else if (partType === 'bottom') {
+          justification += `4. Partie inférieure : La partie inférieure du téléphone est en ${microScratches > 0 || normalScratches > 0 ? "état moyen" : "assez bon état"}, ${microScratches > 0 || normalScratches > 0 ? "avec quelques" : "sans"} marques d'usure au niveau des ports.\n\n`;
+        }
+        
+        // Point 5: Évaluation globale
+        justification += `5. Globalement : `;
+        if (isCracked) {
+          justification += `La présence de fissures est un défaut majeur qui affecte significativement la note. `;
+        } else if (normalScratches > 0) {
+          justification += `Bien que le téléphone ne présente pas de dommages graves comme des fissures, la présence de plusieurs rayures notables l'empêche d'être classé comme "Bon état" ou "Excellent état". `;
+        } else if (microScratches > 0) {
+          justification += `La note "${note}" indique généralement une usure cosmétique, comme des micro-rayures, qui sont visibles mais n'entravent pas nécessairement le fonctionnement (bien qu'elles puissent être visibles lorsque l'écran est allumé). `;
+        } else {
+          justification += `L'appareil est en très bon état général avec peu ou pas de défauts visibles. `;
+        }
+        
+        if (hasProtector && partType === 'screen') {
+          justification += `La présence d'un film protecteur est un point positif qui contribue à préserver l'état de l'écran.`;
+        }
+        
+        // Combiner note et justification
+        let details = `Note : ${note}\n\n${justification}`;
         
         // Construire le résultat final
         return {

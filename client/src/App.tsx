@@ -33,11 +33,14 @@ function Router() {
       {/* Routes protégées (utilisateur connecté) */}
       <ProtectedRoute path="/evaluation" component={Evaluation} />
       <ProtectedRoute path="/dashboard" component={Dashboard} />
+      <ProtectedRoute path="/trade-ins" component={History} />
       <ProtectedRoute path="/history" component={History} />
       <ProtectedRoute path="/support" component={Support} />
       <ProtectedRoute path="/credits" component={Credits} />
       <ProtectedRoute path="/select-role" component={SelectUserRole} />
       <ProtectedRoute path="/demo-images" component={DemoImages} />
+      <ProtectedRoute path="/notifications" component={Dashboard} />
+      <ProtectedRoute path="/profile" component={Dashboard} />
       
       {/* Routes administrateurs (admin complet) */}
       <RoleProtectedRoute 
@@ -48,6 +51,31 @@ function Router() {
       <RoleProtectedRoute 
         path="/admin/credit-report" 
         component={CreditReport} 
+        roles={["admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/trade-ins" 
+        component={AdminDashboard} 
+        roles={["admin", "mid_admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/credits" 
+        component={CreditReport} 
+        roles={["admin", "mid_admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/pricing" 
+        component={AdminDashboard} 
+        roles={["admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/users" 
+        component={AdminDashboard} 
+        roles={["admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/reports" 
+        component={AdminDashboard} 
         roles={["admin"]} 
       />
       

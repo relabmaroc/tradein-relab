@@ -334,24 +334,63 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
       setProcessingProgress(100);
       setProcessingStatus("completed");
       
-      // Construire les résultats de test basés sur l'analyse des images
-      const scanResults = [
-        {
+      // Mapper les résultats de l'API aux tests activés
+      let scanResults = [];
+      
+      // Vérifier d'abord quels tests sont activés
+      const enabledTests = enabledTestsData?.tests || [];
+      
+      // Ajouter les tests d'analyse d'images standards
+      if (enabledTests.includes('touchscreen') || enabledTests.includes('display')) {
+        scanResults.push({
           name: "Analyse de l'écran",
           status: data.screenPasses ? "success" : "failure",
-          details: data.screenDetails || ""
-        },
-        {
+          details: data.screenDetails || "",
+          testId: "display"
+        });
+      }
+      
+      if (enabledTests.includes('buttons')) {
+        scanResults.push({
           name: "Analyse des boutons",
           status: data.buttonsPasses ? "success" : "failure",
-          details: data.buttonsDetails || ""
-        },
-        {
+          details: data.buttonsDetails || "",
+          testId: "buttons"
+        });
+      }
+      
+      if (enabledTests.includes('battery')) {
+        scanResults.push({
           name: "Analyse du boîtier",
           status: data.casingPasses ? "success" : "failure",
-          details: data.casingDetails || ""
-        }
-      ];
+          details: data.casingDetails || "",
+          testId: "battery"
+        });
+      }
+      
+      // Si aucun test n'est activé, utiliser les tests par défaut
+      if (scanResults.length === 0) {
+        scanResults = [
+          {
+            name: "Analyse de l'écran",
+            status: data.screenPasses ? "success" : "failure",
+            details: data.screenDetails || "",
+            testId: "display"
+          },
+          {
+            name: "Analyse des boutons",
+            status: data.buttonsPasses ? "success" : "failure",
+            details: data.buttonsDetails || "",
+            testId: "buttons"
+          },
+          {
+            name: "Analyse du boîtier",
+            status: data.casingPasses ? "success" : "failure",
+            details: data.casingDetails || "",
+            testId: "battery"
+          }
+        ];
+      }
       
       setTestResults(scanResults);
       

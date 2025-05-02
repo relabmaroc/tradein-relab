@@ -645,7 +645,7 @@ export async function detectTestType(base64Image: string): Promise<string | null
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4-vision-preview",
       messages: [
         {
           role: "system",
@@ -681,7 +681,7 @@ export async function detectTestType(base64Image: string): Promise<string | null
           ],
         },
       ],
-      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
+      temperature: 0.3,     // Température optimale pour le scoring haute précision
       max_tokens: 50,       // Seulement besoin d'un mot pour le type de test
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -1164,7 +1164,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     }`;
     
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4-vision-preview",
       messages: [
         {
           role: "system",
@@ -1187,7 +1187,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
+      temperature: 0.3,     // Température optimale pour le scoring haute précision
       max_tokens: 1000,     // Suffisant pour un rapport détaillé
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });

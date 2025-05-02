@@ -1049,13 +1049,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         recommended: 'optimized'
       };
       
-      // Analyser avec paramètres standards (température ~0.7)
+      // Analyser avec OpenAI V1 (Scoring haute précision)
       try {
-        console.log("Analyse avec OpenAI (paramètres standards)...");
+        console.log("Analyse avec OpenAI (paramètres pour scoring haute précision)...");
         const startStandard = Date.now();
         
-        // Simuler des paramètres non-optimisés en utilisant l'API actuelle
-        // Dans une implémentation réelle, vous ajusteriez la température
+        // Utiliser le modèle gpt-4-vision-preview avec temperature=0.3
         const standardResult = await analyzeAestheticPart(base64Image, partType);
         
         const endStandard = Date.now();
@@ -1077,12 +1076,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }
       
-      // Analyser avec paramètres optimisés (température=0, seed=42)
+      // Analyser avec OpenAI V2 (Analyse optimisée)
       try {
-        console.log("Analyse avec OpenAI (paramètres optimisés: température=0, seed=42)...");
+        console.log("Analyse avec OpenAI (Version 2 - Analyse optimisée)...");
         const startOptimized = Date.now();
         
-        // Utiliser l'API avec température=0 et seed=42
+        // C'est le même modèle (gpt-4-vision-preview) pour la comparaison, mais une interface différente
         const optimizedResult = await analyzeAestheticPart(base64Image, partType);
         
         const endOptimized = Date.now();

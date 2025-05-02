@@ -517,15 +517,15 @@ export default function MidAdminDashboard() {
 
 // Composant d'affichage de l'inventaire
 function InventoryPanel() {
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [locationFilter, setLocationFilter] = useState<string>("");
-  const [needsRepairFilter, setNeedsRepairFilter] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [locationFilter, setLocationFilter] = useState<string>("all");
+  const [needsRepairFilter, setNeedsRepairFilter] = useState<string>("all");
 
   // Utilisez un tableau pour les QueryKey pour faciliter l'invalidation du cache
   const inventoryQueryKey = ["/api/inventory"];
-  if (statusFilter) inventoryQueryKey.push(`status=${statusFilter}`);
-  if (locationFilter) inventoryQueryKey.push(`location=${locationFilter}`);
-  if (needsRepairFilter !== "") inventoryQueryKey.push(`needsRepair=${needsRepairFilter}`);
+  if (statusFilter && statusFilter !== "all") inventoryQueryKey.push(`status=${statusFilter}`);
+  if (locationFilter && locationFilter !== "all") inventoryQueryKey.push(`location=${locationFilter}`);
+  if (needsRepairFilter !== "all") inventoryQueryKey.push(`needsRepair=${needsRepairFilter}`);
 
   const { data: inventoryItems = [], isLoading: isLoadingItems } = useQuery({
     queryKey: inventoryQueryKey,
@@ -670,7 +670,7 @@ function InventoryPanel() {
                   <SelectValue placeholder="Tous les statuts" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tous les statuts</SelectItem>
+                  <SelectItem value="all">Tous les statuts</SelectItem>
                   <SelectItem value="received">Reçu</SelectItem>
                   <SelectItem value="in_repair">En réparation</SelectItem>
                   <SelectItem value="repaired">Réparé</SelectItem>
@@ -687,7 +687,7 @@ function InventoryPanel() {
                   <SelectValue placeholder="Tous les emplacements" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tous les emplacements</SelectItem>
+                  <SelectItem value="all">Tous les emplacements</SelectItem>
                   <SelectItem value="warehouse">Entrepôt</SelectItem>
                   <SelectItem value="repair_shop">Atelier de réparation</SelectItem>
                   <SelectItem value="store">Magasin</SelectItem>
@@ -703,7 +703,7 @@ function InventoryPanel() {
                   <SelectValue placeholder="Tous les appareils" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tous les appareils</SelectItem>
+                  <SelectItem value="all">Tous les appareils</SelectItem>
                   <SelectItem value="true">Nécessite réparation</SelectItem>
                   <SelectItem value="false">Ne nécessite pas de réparation</SelectItem>
                 </SelectContent>

@@ -86,22 +86,18 @@ export default function ScoreComparisonPage() {
   };
   
   const getModelBadgeColor = (model: string) => {
-    if (model === 'openai') return "bg-green-100 text-green-800";
-    if (model === 'gemini') return "bg-blue-100 text-blue-800";
-    return "bg-purple-100 text-purple-800";
+    return "bg-green-100 text-green-800";
   };
   
   const getModelDisplayName = (model: string) => {
-    if (model === 'openai') return "OpenAI (GPT-4-turbo-vision)";
-    if (model === 'gemini') return "Google Gemini";
-    return "Google Cloud Vision";
+    return "OpenAI (GPT-4o)";
   };
   
   return (
     <div className="container max-w-5xl py-10">
-      <h1 className="text-3xl font-bold mb-6">Comparaison des Scores d'IA</h1>
+      <h1 className="text-3xl font-bold mb-6">Analyse d'image avec OpenAI</h1>
       <p className="text-lg text-muted-foreground mb-8">
-        Comparez les résultats d'analyse entre OpenAI, Google Gemini et Google Cloud Vision
+        Visualisez les résultats d'analyse d'images avec OpenAI GPT-4o
       </p>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -176,7 +172,7 @@ export default function ScoreComparisonPage() {
                   Analyse en cours...
                 </>
               ) : (
-                "Comparer les modèles"
+                "Analyser l'image"
               )}
             </Button>
           </CardFooter>

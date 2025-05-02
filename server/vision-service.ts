@@ -1,7 +1,11 @@
-import { ImageAnnotatorClient } from '@google-cloud/vision';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import fetch from 'node-fetch';
+
+// Nous n'utiliserons plus la bibliothèque @google-cloud/vision
+// car elle pose des problèmes de compatibilité avec ESM.
+// À la place, nous allons utiliser directement l'API REST.
 
 interface VisionAnalysisResult {
   partType: string;
@@ -36,7 +40,6 @@ function calculateGrade(score: number): string {
  * Service for analyzing phone images using Google Cloud Vision API or simulation
  */
 export class VisionService {
-  private client: ImageAnnotatorClient | null = null;
   private useSimulation: boolean;
   private apiKey?: string;
   
@@ -67,54 +70,57 @@ export class VisionService {
     try {
       const imageBuffer = fs.readFileSync(imagePath);
       
-      // Si une clé API est disponible, utiliser l'API Google Cloud Vision
+      // Si une clé API est disponible, utiliser l'API Google Cloud Vision REST
       if (this.apiKey && !this.useSimulation) {
         try {
-          console.log('Utilisation de l\'API Google Cloud Vision avec clé directe');
+          console.log('Utilisation de l\'API Google Cloud Vision avec clé directe (API REST)');
           
-          // Initialiser l'API Vision avec la clé API fournie lors de la première utilisation
-          if (!this.client) {
-            const { ImageAnnotatorClient } = require('@google-cloud/vision');
-            
-            // Créer un client avec auth directe via clé API
-            this.client = new ImageAnnotatorClient({
-              credentials: JSON.stringify({
-                client_email: 'vision-api@example.com',
-                private_key: 'dummy-key'
-              }),
-              apiEndpoint: 'vision.googleapis.com',
-              headers: {
-                'x-goog-api-key': this.apiKey
+          // Préparer les données pour l'API REST
+          const apiUrl = `https://vision.googleapis.com/v1/images:annotate?key=${this.apiKey}`;
+          
+          // Construire la requête pour l'API REST Vision
+          const requestBody = {
+            requests: [
+              {
+                image: {
+                  content: imageBuffer.toString('base64')
+                },
+                features: [
+                  { type: 'OBJECT_LOCALIZATION' },
+                  { type: 'LABEL_DETECTION', maxResults: 10 },
+                  { type: 'IMAGE_PROPERTIES' },
+                  { type: 'FACE_DETECTION' },
+                  { type: 'TEXT_DETECTION' },
+                  { type: 'SAFE_SEARCH_DETECTION' }
+                ]
               }
-            });
-            
-            console.log('Client Google Cloud Vision créé avec clé API');
-          }
-          
-          // Créer la requête pour l'API Vision
-          const request = {
-            image: {
-              content: imageBuffer.toString('base64')
-            },
-            features: [
-              { type: 'OBJECT_LOCALIZATION' },
-              { type: 'LABEL_DETECTION' },
-              { type: 'IMAGE_PROPERTIES' },
-              { type: 'FACE_DETECTION' },
-              { type: 'TEXT_DETECTION' },
-              { type: 'SAFE_SEARCH_DETECTION' }
             ]
           };
           
-          // Effectuer l'appel à l'API
-          console.log('Envoi de la requête à l\'API Vision...');
-          const [result] = await this.client.annotateImage(request);
+          // Effectuer l'appel à l'API REST
+          console.log('Envoi de la requête à l\'API Vision REST...');
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestBody)
+          });
+          
+          if (!response.ok) {
+            throw new Error(`Erreur API Vision: ${response.status} ${response.statusText}`);
+          }
+          
+          const responseData = await response.json();
           console.log('Réponse de l\'API Vision reçue');
+          
+          // Les résultats sont dans responseData.responses[0]
+          const result = responseData.responses[0];
           
           // Traiter et analyser les résultats de l'API pour déterminer l'état du téléphone
           const hasFaces = result.faceAnnotations && result.faceAnnotations.length > 0;
-          const labels = result.labelAnnotations?.map(label => label.description?.toLowerCase()) || [];
-          const detectedText = result.textAnnotations?.map(text => text.description?.toLowerCase()) || [];
+          const labels = result.labelAnnotations?.map((label: any) => label.description?.toLowerCase()) || [];
+          const detectedText = result.textAnnotations?.map((text: any) => text.description?.toLowerCase()) || [];
           
           // Analyser les propriétés de l'image pour la qualité
           const colors = result.imagePropertiesAnnotation?.dominantColors?.colors || [];

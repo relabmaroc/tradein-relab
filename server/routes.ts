@@ -15,6 +15,7 @@ import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescriptio
 import { creditService } from "./credit-service";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
+import { abTestService } from "./ab-test-service";
 import { 
   insertTradeInSchema, 
   insertSupportTicketSchema, 
@@ -979,6 +980,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Route API de test pour l'analyse esthétique (SEULEMENT POUR LES TESTS)
+  // Route pour le test A/B entre OpenAI et Gemini
+  app.post('/api-test/ab-test', upload.single('photos'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucune image téléchargée' });
+      }
+      
+      console.log(`Test A/B pour l'image ${req.file.originalname}`);
+      
+      // Vérifier si un crédit doit être déduit pour cette analyse
+      let useCredit = true;
+      let userId = null;
+      
+      if (req.session?.user?.id) {
+        userId = req.session.user.id;
+        // Vérifier les crédits disponibles (sauf en mode test/développement)
+        if (useCredit && process.env.NODE_ENV !== 'development') {
+          const hasCredits = await creditService.hasEnoughCredits(userId);
+          
+          if (!hasCredits) {
+            return res.status(402).json({ 
+              message: 'Crédits insuffisants', 
+              error: 'Vous devez acheter des crédits pour effectuer cette analyse.' 
+            });
+          }
+          
+          // Déduire un crédit pour cette analyse (double coût pour le test A/B)
+          await creditService.hasEnoughCredits(userId, 2); // Vérifier pour 2 crédits
+        }
+      }
+      
+      // Sauvegarder l'image temporairement pour le test A/B
+      const tempFilePath = req.file.path;
+      
+      // Déterminer le type de partie à analyser
+      const partType = req.body.partType || 'screen';
+      
+      // Exécuter le test A/B
+      const abTestResults = await abTestService.runABTest(tempFilePath, partType);
+      
+      // Retourner les résultats du test A/B
+      res.status(200).json({
+        testId: `${partType}_${Date.now()}`,
+        partType,
+        testResults: abTestResults,
+        executionTime: {
+          openai: abTestResults.comparison.executionTimes.openai,
+          gemini: abTestResults.comparison.executionTimes.gemini
+        },
+        recommended: abTestResults.recommended,
+        analysisTime: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error("Erreur lors du test A/B:", error);
+      res.status(500).json({ 
+        message: "Erreur lors du test A/B", 
+        error: error.message || "Erreur inconnue" 
+      });
+    }
+  });
+
   app.post('/api-test/aesthetic-grading', upload.single('photos'), async (req: Request, res: Response) => {
     try {
       if (!req.file) {

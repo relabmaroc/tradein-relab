@@ -281,6 +281,254 @@ export async function generateDeviceDescription(ocrText: string): Promise<string
   }
 }
 
+// Classe pour l'analyse esthétique des images de téléphones avec OpenAI
+export class OpenAIAnalyzer {
+  /**
+   * Analyse une image de téléphone avec OpenAI et retourne les résultats d'analyse
+   * @param imagePath Chemin vers l'image à analyser
+   * @param partType Type de partie du téléphone (screen, back, sideRight, sideLeft, bottom)
+   * @returns Résultats de l'analyse esthétique
+   */
+  async analyzeImage(imagePath: string, partType: string): Promise<any> {
+    try {
+      // Si l'API OpenAI n'est pas disponible, utiliser un mode démo
+      if (!hasApiKey || !openai) {
+        console.log(`OpenAI API not available, using demo mode for ${partType} analysis`);
+        return this.generateDemoResult(partType);
+      }
+      
+      // Lire et convertir l'image en base64
+      let base64Image: string;
+      try {
+        const fs = require('fs');
+        const imageBuffer = fs.readFileSync(imagePath);
+        base64Image = imageBuffer.toString('base64');
+      } catch (error) {
+        console.error("Erreur lors de la lecture de l'image:", error);
+        return {
+          success: false,
+          error: "Impossible de lire l'image",
+          partType
+        };
+      }
+      
+      // Créer un prompt spécifique au type de partie
+      const prompt = this.createPromptForPartType(partType);
+      
+      // Faire la requête à l'API OpenAI
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `Tu es un expert en grading esthétique de téléphones mobiles. Utilise ton expertise pour évaluer l'état de la partie du téléphone montrée dans l'image.
+            Tu dois produire une analyse détaillée et structurée en format JSON.`
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: prompt
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:image/jpeg;base64,${base64Image}`
+                }
+              }
+            ],
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+      
+      // Extraire et parser la réponse
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      return result;
+      
+    } catch (error) {
+      console.error(`Erreur lors de l'analyse OpenAI pour ${partType}:`, error);
+      return {
+        success: false,
+        error: `Erreur lors de l'analyse: ${error.message}`,
+        partType
+      };
+    }
+  }
+  
+  /**
+   * Génère un prompt spécifique en fonction du type de partie du téléphone
+   * @param partType Type de partie du téléphone
+   * @returns Prompt pour l'API OpenAI
+   */
+  private createPromptForPartType(partType: string): string {
+    const basePrompt = `Examine attentivement cette image d'un téléphone mobile et évalue son état esthétique.
+    
+    Concentre-toi sur la partie "${partType}" et analyse-la selon ces critères:
+    1. Rayures (distingue les micro-rayures et les rayures normales/visibles)
+    2. Présence de saleté ou poussière
+    3. Présence de fissures ou impacts
+    4. État général et apparence
+    
+    Fournis ton analyse au format JSON avec la structure suivante:
+    {
+      "partType": "${partType}",
+      "score": (note de 0 à 100),
+      "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
+      "details": "description détaillée de l'état",
+      "microScratches": (nombre de micro-rayures, 0 si aucune),
+      "normalScratches": (nombre de rayures normales, 0 si aucune),
+      "hasDirt": (true/false),
+      "isCracked": (true/false),
+      "defects": ["liste", "des", "défauts", "détectés"]
+    }
+    
+    Échelle de notation:
+    - A+ (95-100): Parfait état, comme neuf
+    - A (88-94): Excellent état, usure minimale
+    - B+ (80-87): Très bon état, quelques signes d'usure mineurs
+    - B (75-79): Bon état, signes d'usure visibles mais mineurs
+    - C+ (70-74): État correct, usure modérée
+    - C (60-69): État moyen, signes d'usure évidents
+    - D (50-59): État médiocre, usure importante
+    - E (<50): Mauvais état, dommages significatifs`;
+    
+    // Ajouter des instructions spécifiques selon le type de partie
+    switch (partType) {
+      case "screen":
+        return basePrompt + `\n\nAttention particulière: Vérifie si l'écran présente des rayures dans les coins, notamment le coin inférieur droit. Ajoute "hasProtector": true si un film protecteur est présent (false sinon). Ajoute "isScreenOn": true si l'écran est allumé (false sinon).`;
+      
+      case "back":
+        return basePrompt + `\n\nAttention particulière: Examine l'état des caméras et vérifie la présence d'oxydation. Ajoute "hasCameraScratches": true si des rayures sont présentes sur les objectifs des caméras (false sinon). Ajoute "hasOxidation": true en cas de traces d'oxydation (false sinon).`;
+      
+      case "sideRight":
+      case "sideLeft":
+        return basePrompt + `\n\nAttention particulière: Vérifie l'état des boutons et des ports. Ajoute "buttonWear": true si les boutons présentent une usure excessive (false sinon).`;
+      
+      case "bottom":
+        return basePrompt + `\n\nAttention particulière: Examine l'état du port de charge et des haut-parleurs. Ajoute "portDamage": true si le port semble endommagé ou encrassé (false sinon).`;
+      
+      default:
+        return basePrompt;
+    }
+  }
+  
+  /**
+   * Génère un résultat de démo pour les tests sans API
+   * @param partType Type de partie du téléphone
+   * @returns Résultat simulé
+   */
+  private generateDemoResult(partType: string): any {
+    // Créer des résultats simulés pour chaque type de partie
+    const demoResults: Record<string, any> = {
+      "screen": {
+        partType: "screen",
+        score: 82,
+        grade: "B+",
+        details: "L'écran est en très bon état avec quelques micro-rayures visibles uniquement sous certains angles. Aucune rayure profonde ou fissure n'est présente.",
+        microScratches: 3,
+        normalScratches: 0,
+        hasDirt: false,
+        isCracked: false,
+        hasProtector: false,
+        isScreenOn: false,
+        defects: ["Micro-rayures légères"]
+      },
+      
+      "back": {
+        partType: "back",
+        score: 75,
+        grade: "B",
+        details: "La coque arrière présente quelques signes d'usure attendus avec plusieurs micro-rayures et deux rayures visibles. Les caméras sont en bon état, sans rayures sur les objectifs.",
+        microScratches: 5,
+        normalScratches: 2,
+        hasDirt: true,
+        isCracked: false,
+        hasCameraScratches: false,
+        hasOxidation: false,
+        defects: ["Micro-rayures", "Rayures visibles", "Traces de saleté"]
+      },
+      
+      "sideRight": {
+        partType: "sideRight",
+        score: 88,
+        grade: "A",
+        details: "Le côté droit est en excellent état, avec seulement quelques micro-rayures mineures. Les boutons sont en parfait état de fonctionnement sans usure visible.",
+        microScratches: 2,
+        normalScratches: 0,
+        hasDirt: false,
+        isCracked: false,
+        buttonWear: false,
+        defects: ["Micro-rayures mineures"]
+      },
+      
+      "sideLeft": {
+        partType: "sideLeft",
+        score: 92,
+        grade: "A",
+        details: "Le côté gauche est en excellent état, presque comme neuf. Aucun défaut significatif n'est observable.",
+        microScratches: 1,
+        normalScratches: 0,
+        hasDirt: false,
+        isCracked: false,
+        buttonWear: false,
+        defects: []
+      },
+      
+      "bottom": {
+        partType: "bottom",
+        score: 85,
+        grade: "B+",
+        details: "Le bas du téléphone est en très bon état avec quelques signes mineurs d'usure. Le port de charge présente des traces d'utilisation normales mais reste fonctionnel.",
+        microScratches: 2,
+        normalScratches: 0,
+        hasDirt: true,
+        isCracked: false,
+        portDamage: false,
+        defects: ["Légère saleté dans le port"]
+      }
+    };
+    
+    // Ajouter une légère randomisation pour les démos
+    if (demoResults[partType]) {
+      const result = { ...demoResults[partType] };
+      
+      // Variation aléatoire du score (±5 points)
+      const scoreVariation = Math.floor(Math.random() * 11) - 5;
+      result.score = Math.max(0, Math.min(100, result.score + scoreVariation));
+      
+      // Ajuster le grade en fonction du nouveau score
+      if (result.score >= 95) result.grade = "A+";
+      else if (result.score >= 88) result.grade = "A";
+      else if (result.score >= 80) result.grade = "B+";
+      else if (result.score >= 75) result.grade = "B";
+      else if (result.score >= 70) result.grade = "C+";
+      else if (result.score >= 60) result.grade = "C";
+      else if (result.score >= 50) result.grade = "D";
+      else result.grade = "E";
+      
+      return result;
+    }
+    
+    // Fallback si le type de partie n'est pas reconnu
+    return {
+      partType,
+      score: 80,
+      grade: "B",
+      details: "Résultat de démo générique - type de partie non reconnu",
+      microScratches: 2,
+      normalScratches: 1,
+      hasDirt: false,
+      isCracked: false,
+      defects: ["Usure générale"]
+    };
+  }
+}
+
+// Instancier l'analyseur OpenAI
+export const openAIAnalyzer = new OpenAIAnalyzer();
+
 // Analyze device condition from image
 export async function analyzeDeviceCondition(base64Image: string): Promise<{
   condition: string;

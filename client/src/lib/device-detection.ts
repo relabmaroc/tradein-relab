@@ -99,7 +99,7 @@ export async function detectDeviceInImage(
 function getFeedbackForMissedDetection(expectedType: DetectionType): string {
   switch (expectedType) {
     case 'screen':
-      return "L'écran du téléphone n'est pas clairement visible. Assurez-vous que l'écran est allumé et bien cadré.";
+      return "L'écran du téléphone n'est pas clairement visible. IMPORTANT: Assurez-vous que l'écran est ÉTEINT pour que les rayures soient visibles et que la photo est prise avec un bon éclairage ambiant, sans reflets directs.";
     case 'back':
       return "La coque arrière n'est pas bien visible. Assurez-vous que tout le dos est dans le cadre et bien éclairé.";
     case 'side':
@@ -146,8 +146,9 @@ export function isDeviceInFrame(
   // Appliquer différentes heuristiques selon le type attendu
   switch (expectedType) {
     case 'screen':
-      // Un écran allumé devrait avoir un ratio élevé de pixels lumineux
-      return brightRatio > 0.3;
+      // Un écran éteint devrait être plus sombre et pourrait avoir des reflets
+      // Nous recherchons un mélange de pixels sombres avec une petite quantité de reflets brillants
+      return darkRatio > 0.3 && brightRatio < 0.3;
     case 'back':
       // La coque arrière a généralement un contraste modéré
       return brightRatio > 0.1 && darkRatio < 0.4;

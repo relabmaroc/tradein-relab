@@ -13,8 +13,8 @@ const PHOTO_TYPES = [
   {
     id: "screen",
     title: "Écran",
-    description: "Photo de l'écran allumé",
-    instructions: "Allumez l'appareil et prenez une photo de l'écran bien éclairé. Évitez les reflets.",
+    description: "Photo de l'écran éteint",
+    instructions: "IMPORTANT: Éteignez l'écran pour que les rayures et défauts soient visibles. Prenez la photo dans un lieu bien éclairé mais évitez les reflets directs.",
     overlayGuide: "screen-guide",
     detectionType: "screen" as DetectionType,
     icon: <Smartphone className="h-5 w-5" />

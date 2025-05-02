@@ -108,7 +108,9 @@ export class VisionService {
           });
           
           if (!response.ok) {
-            throw new Error(`Erreur API Vision: ${response.status} ${response.statusText}`);
+            const errorText = await response.text();
+            console.error(`Réponse d'erreur détaillée de l'API Vision:`, errorText);
+            throw new Error(`Erreur API Vision: ${response.status} ${response.statusText} - ${errorText}`);
           }
           
           const responseData = await response.json();

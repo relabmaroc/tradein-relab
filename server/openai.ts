@@ -412,7 +412,7 @@ export class OpenAIAnalyzer {
         
         1. Divise mentalement l'écran en 9 zones (grille 3x3) et examine soigneusement chaque zone pour détecter:
            - Zone supérieure gauche
-           - Zone supérieure centre
+           - Zone supérieure centre (où se trouve généralement la caméra frontale)
            - Zone supérieure droite
            - Zone milieu gauche
            - Zone centrale
@@ -431,9 +431,11 @@ export class OpenAIAnalyzer {
         
         4. Si une zone présente des défauts, mentionne-la spécifiquement dans ta description.
         
-        5. Ajoute "hasProtector": true si un film protecteur est présent (false sinon).
+        5. IMPORTANT: Vérifie attentivement la zone autour de la caméra frontale (généralement en haut au centre ou en haut à droite). Ajoute "hasNearCameraScratch": true s'il y a des rayures à proximité de la caméra frontale qui pourraient obstruer son fonctionnement (false sinon).
         
-        6. Ajoute "isScreenOn": true si l'écran est allumé (false sinon).
+        6. Ajoute "hasProtector": true si un film protecteur est présent (false sinon).
+        
+        7. Ajoute "isScreenOn": true si l'écran est allumé (false sinon).
         
         IMPORTANT: Une évaluation précise et complète de tout l'écran est ESSENTIELLE pour une estimation correcte.`;
       

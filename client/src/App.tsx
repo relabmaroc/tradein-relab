@@ -57,6 +57,11 @@ function Router() {
         component={MidAdminDashboard} 
         allowedRoles={["admin", "mid_admin"]} 
       />
+      <RoleProtectedRoute 
+        path="/admin/inventory" 
+        component={InventoryTracking} 
+        allowedRoles={["admin", "mid_admin"]} 
+      />
       
       {/* Routes managers */}
       <RoleProtectedRoute 

@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Link } from "wouter";
 import {
   BarChart,
   Bar,
@@ -27,6 +28,9 @@ import {
   XCircle,
   CheckCircle,
   AlertCircle,
+  Package,
+  MapPin,
+  RotateCw,
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -237,8 +241,48 @@ export default function MidAdminDashboard() {
             </Card>
           </div>
 
-          {/* Statut actuel */}
+          {/* Accès rapides et statut actuel */}
           <div className="grid gap-4 md:grid-cols-3">
+            <Card className="col-span-2 md:col-span-1">
+              <CardHeader>
+                <CardTitle>Accès rapide</CardTitle>
+                <CardDescription>
+                  Fonctionnalités essentielles
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <Link href="/admin/inventory">
+                    <Button className="w-full flex justify-between items-center" variant="outline">
+                      <div className="flex items-center">
+                        <Package className="h-4 w-4 text-blue-500 mr-2" />
+                        <span>Suivi d'inventaire</span>
+                      </div>
+                      <MapPin className="h-4 w-4 text-blue-500" />
+                    </Button>
+                  </Link>
+                  <Link href="#validation" onClick={() => setActiveTab("validation")}>
+                    <Button className="w-full flex justify-between items-center" variant="outline">
+                      <div className="flex items-center">
+                        <CheckCircle className="h-4 w-4 text-green-500 mr-2" />
+                        <span>Validation des trade-ins</span>
+                      </div>
+                      <Check className="h-4 w-4 text-green-500" />
+                    </Button>
+                  </Link>
+                  <Link href="#prices" onClick={() => setActiveTab("prices")}>
+                    <Button className="w-full flex justify-between items-center" variant="outline">
+                      <div className="flex items-center">
+                        <RotateCw className="h-4 w-4 text-amber-500 mr-2" />
+                        <span>Configuration des prix</span>
+                      </div>
+                      <span className="text-sm text-amber-500">€</span>
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+            
             <Card className="col-span-2 md:col-span-1">
               <CardHeader>
                 <CardTitle>Statut des trade-ins</CardTitle>

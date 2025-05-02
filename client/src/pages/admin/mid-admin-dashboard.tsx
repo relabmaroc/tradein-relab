@@ -18,6 +18,7 @@ import {
   Cell,
 } from "recharts";
 import {
+  Badge,
   Check,
   Clock,
   ChevronsUpDown,
@@ -32,6 +33,8 @@ import {
   MapPin,
   RotateCw,
   ListChecks,
+  Wrench,
+  ShoppingBag
 } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -39,6 +42,8 @@ import TradeInValidationPanel from "@/components/admin/trade-in-validation-panel
 import { PriceSettingsPanel } from "@/components/admin/price-settings-panel";
 import TestConfigurationPanel from "@/components/admin/test-configuration-panel";
 import EnabledTestsDisplay from "@/components/evaluation/enabled-tests-display";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SelectValue, SelectTrigger, SelectItem, SelectContent, Select } from "@/components/ui/select";
 
 const COLORS = ["#3b82f6", "#10b981", "#f97316", "#ef4444"];
 
@@ -151,9 +156,10 @@ export default function MidAdminDashboard() {
 
       {/* Onglets principaux */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full md:w-auto grid-cols-4 h-auto p-1">
+        <TabsList className="grid w-full md:w-auto grid-cols-5 h-auto p-1">
           <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
           <TabsTrigger value="validation">Validation</TabsTrigger>
+          <TabsTrigger value="inventory">Inventaire</TabsTrigger>
           <TabsTrigger value="prices">Configuration des prix</TabsTrigger>
           <TabsTrigger value="tests">Configuration des tests</TabsTrigger>
         </TabsList>
@@ -413,6 +419,11 @@ export default function MidAdminDashboard() {
           <PriceSettingsPanel />
         </TabsContent>
         
+        {/* Inventaire */}
+        <TabsContent value="inventory">
+          <InventoryPanel />
+        </TabsContent>
+
         {/* Configuration des tests */}
         <TabsContent value="tests">
           <div className="space-y-6">
@@ -431,6 +442,246 @@ export default function MidAdminDashboard() {
           </div>
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+// Composant d'affichage de l'inventaire
+function InventoryPanel() {
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [locationFilter, setLocationFilter] = useState<string>("");
+  const [needsRepairFilter, setNeedsRepairFilter] = useState<string>("");
+
+  const { data: inventoryItems, isLoading } = useQuery({
+    queryKey: [
+      "/api/inventory", 
+      statusFilter ? { status: statusFilter } : null,
+      locationFilter ? { location: locationFilter } : null,
+      needsRepairFilter !== "" ? { needsRepair: needsRepairFilter } : null,
+    ].filter(Boolean),
+  });
+
+  const { data: inventoryStats } = useQuery({
+    queryKey: ["/api/inventory/stats"],
+  });
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'received':
+        return <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100">Reçu</Badge>;
+      case 'in_repair':
+        return <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100">En réparation</Badge>;
+      case 'repaired':
+        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Réparé</Badge>;
+      case 'sold':
+        return <Badge className="bg-purple-100 text-purple-800 hover:bg-purple-100">Vendu</Badge>;
+      case 'recycled':
+        return <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100">Recyclé</Badge>;
+      default:
+        return <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-100">{status}</Badge>;
+    }
+  };
+
+  const getLocationIcon = (location: string) => {
+    switch (location) {
+      case 'warehouse':
+        return <Package className="h-4 w-4" />;
+      case 'repair_shop':
+        return <Wrench className="h-4 w-4" />;
+      case 'store':
+        return <ShoppingBag className="h-4 w-4" />;
+      case 'recycling':
+        return <RotateCw className="h-4 w-4" />;
+      default:
+        return <MapPin className="h-4 w-4" />;
+    }
+  };
+  
+  const getLocationLabel = (location: string) => {
+    switch (location) {
+      case 'warehouse':
+        return "Entrepôt";
+      case 'repair_shop':
+        return "Atelier de réparation";
+      case 'store':
+        return "Magasin";
+      case 'recycling':
+        return "Centre de recyclage";
+      default:
+        return location;
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col space-y-2">
+        <h2 className="text-2xl font-bold tracking-tight">Suivi d'inventaire</h2>
+        <p className="text-gray-500">
+          Suivez l'emplacement et le statut des appareils dans l'inventaire
+        </p>
+      </div>
+
+      {/* Statistiques d'inventaire */}
+      {inventoryStats && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Total des appareils</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{inventoryStats.total}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">À réparer</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{inventoryStats.needsRepair}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Réparés</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{inventoryStats.repaired}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Coût des réparations</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{inventoryStats.totalRepairCost}€</div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Filtres */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Filtres</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Statut</label>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tous les statuts" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Tous les statuts</SelectItem>
+                  <SelectItem value="received">Reçu</SelectItem>
+                  <SelectItem value="in_repair">En réparation</SelectItem>
+                  <SelectItem value="repaired">Réparé</SelectItem>
+                  <SelectItem value="sold">Vendu</SelectItem>
+                  <SelectItem value="recycled">Recyclé</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Emplacement</label>
+              <Select value={locationFilter} onValueChange={setLocationFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tous les emplacements" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Tous les emplacements</SelectItem>
+                  <SelectItem value="warehouse">Entrepôt</SelectItem>
+                  <SelectItem value="repair_shop">Atelier de réparation</SelectItem>
+                  <SelectItem value="store">Magasin</SelectItem>
+                  <SelectItem value="recycling">Centre de recyclage</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Réparation</label>
+              <Select value={needsRepairFilter} onValueChange={setNeedsRepairFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Tous les appareils" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Tous les appareils</SelectItem>
+                  <SelectItem value="true">Nécessite réparation</SelectItem>
+                  <SelectItem value="false">Ne nécessite pas de réparation</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Tableau d'inventaire */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Appareils en inventaire</CardTitle>
+          <CardDescription>
+            {inventoryItems?.length || 0} appareils trouvés
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>ID</TableHead>
+                <TableHead>Appareil</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead>Emplacement</TableHead>
+                <TableHead>Réparation</TableHead>
+                <TableHead>Coût</TableHead>
+                <TableHead>Date d'entrée</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {inventoryItems && inventoryItems.length > 0 ? (
+                inventoryItems.map((item: any) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium">{item.id}</TableCell>
+                    <TableCell>{item.deviceModel}</TableCell>
+                    <TableCell>{getStatusBadge(item.inventoryStatus)}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-2">
+                        {getLocationIcon(item.inventoryLocation)}
+                        <span>{getLocationLabel(item.inventoryLocation)}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {item.needsRepair ? (
+                        <span className="text-red-500">Oui</span>
+                      ) : (
+                        <span className="text-green-500">Non</span>
+                      )}
+                    </TableCell>
+                    <TableCell>{item.repairCost ? `${item.repairCost}€` : "-"}</TableCell>
+                    <TableCell>
+                      {format(new Date(item.createdAt), "dd/MM/yyyy", { locale: fr })}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-4">
+                    Aucun appareil trouvé
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -1568,6 +1568,176 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Routes pour l'inventaire
+  app.get('/api/inventory', authenticate, authorize(['admin', 'mid_admin']), async (req, res) => {
+    try {
+      const { status, location, needsRepair } = req.query;
+      
+      // Créer des données factices d'inventaire
+      const inventoryItems = [
+        {
+          id: 1,
+          deviceModel: "iPhone 13 Pro",
+          deviceType: "smartphone",
+          serialNumber: "IMEI39478392834",
+          inventoryStatus: "received",
+          inventoryLocation: "warehouse",
+          needsRepair: true,
+          repairCost: 120,
+          createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 2,
+          deviceModel: "Samsung Galaxy S22",
+          deviceType: "smartphone",
+          serialNumber: "IMEI74839274839",
+          inventoryStatus: "in_repair",
+          inventoryLocation: "repair_shop",
+          needsRepair: true,
+          repairCost: 85,
+          createdAt: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 3,
+          deviceModel: "iPad Pro 11",
+          deviceType: "tablet",
+          serialNumber: "SRZX879283492",
+          inventoryStatus: "repaired",
+          inventoryLocation: "warehouse",
+          needsRepair: false,
+          repairCost: 150,
+          createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 4,
+          deviceModel: "MacBook Air M2",
+          deviceType: "laptop",
+          serialNumber: "C02ZR123Q6N1",
+          inventoryStatus: "sold",
+          inventoryLocation: "store",
+          needsRepair: false,
+          repairCost: 0,
+          createdAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 5,
+          deviceModel: "Google Pixel 7",
+          deviceType: "smartphone",
+          serialNumber: "IMEI98273492834",
+          inventoryStatus: "received",
+          inventoryLocation: "warehouse",
+          needsRepair: true,
+          repairCost: 95,
+          createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 6,
+          deviceModel: "iPhone 12",
+          deviceType: "smartphone",
+          serialNumber: "IMEI32984732984",
+          inventoryStatus: "received",
+          inventoryLocation: "warehouse",
+          needsRepair: false,
+          repairCost: 0,
+          createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 7,
+          deviceModel: "Lenovo ThinkPad X1",
+          deviceType: "laptop",
+          serialNumber: "PF2DYZCV",
+          inventoryStatus: "in_repair",
+          inventoryLocation: "repair_shop",
+          needsRepair: true,
+          repairCost: 220,
+          createdAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 8,
+          deviceModel: "Samsung Tab S8",
+          deviceType: "tablet",
+          serialNumber: "R52NB0F27MZ",
+          inventoryStatus: "repaired",
+          inventoryLocation: "warehouse",
+          needsRepair: false,
+          repairCost: 110,
+          createdAt: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 9,
+          deviceModel: "iPhone SE 2022",
+          deviceType: "smartphone",
+          serialNumber: "IMEI39874392874",
+          inventoryStatus: "recycled",
+          inventoryLocation: "recycling",
+          needsRepair: true,
+          repairCost: 0,
+          createdAt: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        },
+        {
+          id: 10,
+          deviceModel: "Dell XPS 13",
+          deviceType: "laptop",
+          serialNumber: "CN0C350N664820D2004A00",
+          inventoryStatus: "sold",
+          inventoryLocation: "store",
+          needsRepair: false,
+          repairCost: 180,
+          createdAt: new Date(Date.now() - 40 * 24 * 60 * 60 * 1000),
+          updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        }
+      ];
+      
+      // Filtrer les données selon les paramètres de requête
+      let filteredItems = [...inventoryItems];
+      
+      if (status) {
+        filteredItems = filteredItems.filter(item => item.inventoryStatus === status);
+      }
+      
+      if (location) {
+        filteredItems = filteredItems.filter(item => item.inventoryLocation === location);
+      }
+      
+      if (needsRepair !== undefined) {
+        const needsRepairBool = needsRepair === 'true';
+        filteredItems = filteredItems.filter(item => item.needsRepair === needsRepairBool);
+      }
+      
+      res.json(filteredItems);
+    } catch (error) {
+      console.error('Error fetching inventory:', error);
+      res.status(500).json({ error: 'Failed to fetch inventory data' });
+    }
+  });
+  
+  app.get('/api/inventory/stats', authenticate, authorize(['admin', 'mid_admin']), async (req, res) => {
+    try {
+      // Statistiques factices pour l'inventaire
+      const inventoryStats = {
+        total: 10,
+        needsRepair: 5,
+        repaired: 3,
+        sold: 2,
+        totalRepairCost: 960
+      };
+      
+      res.json(inventoryStats);
+    } catch (error) {
+      console.error('Error fetching inventory stats:', error);
+      res.status(500).json({ error: 'Failed to fetch inventory statistics' });
+    }
+  });
+
   // Enregistrer les routes de diagnostic d'appareils
   registerDeviceDiagnosticRoutes(app);
   

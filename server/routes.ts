@@ -11,11 +11,12 @@ import MemoryStore from "memorystore";
 import { authenticate, authorize, loginUser, registerUser, currentUser } from "./auth";
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
 import { generateTradeInDocument } from "./pdf-generator";
-import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription, analyzeFunctionalTest, detectTestType, analyzeAestheticPart, calculateAestheticGrade } from "./openai";
+import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription, analyzeFunctionalTest, detectTestType, analyzeAestheticPart, calculateAestheticGrade, openAIAnalyzer } from "./openai";
 import { creditService } from "./credit-service";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { abTestService } from "./ab-test-service";
+import { analyzePhoneImageWithGemini } from "./gemini";
 import { getVisionService } from "./vision-service";
 import { 
   insertTradeInSchema, 

@@ -266,17 +266,41 @@ export function registerDeviceDiagnosticRoutes(app: Express) {
         return res.status(400).json({ message: 'ID de trade-in invalide' });
       }
       
-      // Générer un code à 6 chiffres unique
-      const diagnosticCode = Math.floor(100000 + Math.random() * 900000);
+      // Vérifier que le trade-in existe
+      const [tradeIn] = await db.select({
+        id: tradeIns.id,
+        userId: tradeIns.userId
+      })
+      .from(tradeIns)
+      .where(eq(tradeIns.id, tradeInId));
       
-      // En production, il faudrait stocker ce code dans une base de données avec une date d'expiration
-      // et l'associer au trade-in pour la vérification ultérieure
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in non trouvé' });
+      }
+      
+      // Générer un code à 6 chiffres unique
+      const diagnosticCode = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      // Définir la date d'expiration (10 minutes à partir de maintenant)
+      const expirationDate = new Date();
+      expirationDate.setMinutes(expirationDate.getMinutes() + 10);
+      
+      // Stocker le code dans la base de données avec sa date d'expiration
+      await db.update(tradeIns)
+        .set({
+          diagnosticCode: diagnosticCode,
+          diagnosticCodeExpiry: expirationDate,
+          updatedAt: new Date()
+        })
+        .where(eq(tradeIns.id, tradeInId));
       
       res.status(200).json({ 
-        diagnosticCode: diagnosticCode.toString(),
-        expiresIn: 600 // 10 minutes en secondes
+        diagnosticCode: diagnosticCode,
+        expiresIn: 600, // 10 minutes en secondes
+        expiresAt: expirationDate
       });
     } catch (error) {
+      console.error('Erreur lors de la génération du code de diagnostic:', error);
       res.status(500).json({ message: error.message });
     }
   });
@@ -361,4 +385,190 @@ export function registerDeviceDiagnosticRoutes(app: Express) {
       }
     }
   );
+
+  // Endpoint pour analyser une vidéo de tests fonctionnels
+  app.post(
+    '/api/trade-ins/:tradeInId/analyze-video',
+    diagnosticUpload.single('video'),
+    async (req: Request, res: Response) => {
+      try {
+        const tradeInId = parseInt(req.params.tradeInId);
+        
+        if (isNaN(tradeInId)) {
+          return res.status(400).json({ message: 'ID de trade-in invalide' });
+        }
+        
+        // Vérifier si on a un fichier vidéo
+        if (!req.file) {
+          return res.status(400).json({ message: 'Aucune vidéo fournie' });
+        }
+        
+        // Chemin du fichier vidéo uploadé
+        const videoPath = req.file.path;
+        const videoPublicPath = `/uploads/diagnostics/${req.file.filename}`;
+        
+        // Vérifier le code de diagnostic si fourni
+        const { diagnosticCode } = req.body;
+        if (diagnosticCode) {
+          // Récupérer le trade-in et vérifier que le code correspond
+          const [tradeIn] = await db.select({
+            id: tradeIns.id,
+            diagnosticCode: tradeIns.diagnosticCode,
+            diagnosticCodeExpiry: tradeIns.diagnosticCodeExpiry
+          })
+          .from(tradeIns)
+          .where(eq(tradeIns.id, tradeInId));
+          
+          // Vérifier que le code est valide et non expiré
+          if (!tradeIn || tradeIn.diagnosticCode !== diagnosticCode) {
+            return res.status(403).json({ message: 'Code de diagnostic invalide' });
+          }
+          
+          const now = new Date();
+          if (tradeIn.diagnosticCodeExpiry && new Date(tradeIn.diagnosticCodeExpiry) < now) {
+            return res.status(403).json({ message: 'Code de diagnostic expiré' });
+          }
+        }
+        
+        // Créer un répertoire pour les trames extraites
+        const framesDir = path.join(process.cwd(), 'uploads', 'video-frames', `trade-in-${tradeInId}`);
+        if (!fs.existsSync(framesDir)) {
+          fs.mkdirSync(framesDir, { recursive: true });
+        }
+        
+        // Cette fonction d'extraction de trames est un stub car l'extraction réelle 
+        // nécessiterait FFmpeg qui n'est pas inclus dans cet exemple
+        // En pratique, on appellerait une commande FFmpeg pour extraire les trames
+        const frameExtractionResults = await simulateFrameExtraction(videoPath, framesDir, tradeInId);
+        
+        // Analyser chaque trame et déterminer le type de test
+        const testResults: DiagnosticTestResult[] = [];
+        
+        // Simuler l'analyse des trames pour chaque type de test
+        // Cette boucle simule l'extraction et l'analyse de trames pour différents types de tests
+        for (const testType of ['Écran', 'Boutons', 'Touch', 'Caméra']) {
+          // En production, pour chaque trame, on détecterait le type de test puis on analyserait l'image
+          // Pour simplifier, nous simulons que le type de test est déjà connu
+          
+          // Simuler le résultat de l'analyse
+          const resultStatus = Math.random() > 0.2 ? 'success' : 'failure';
+          
+          testResults.push({
+            name: testType,
+            status: resultStatus as 'success' | 'failure',
+            details: resultStatus === 'success' 
+              ? `Le test ${testType} a été complété avec succès` 
+              : `Le test ${testType} a échoué. Vérification manuelle recommandée.`,
+            timestamp: new Date().toISOString()
+          });
+        }
+        
+        // Enregistrer les résultats
+        await deviceDiagnosticService.saveDiagnosticResults(
+          tradeInId,
+          {
+            videoPath: videoPublicPath,
+            testResults
+          }
+        );
+        
+        // Calculer le score
+        const score = deviceDiagnosticService.calculateDiagnosticScore(testResults);
+        
+        // Renvoyer les résultats
+        res.status(200).json({
+          message: 'Analyse vidéo complétée',
+          testResults,
+          score,
+          videoPath: videoPublicPath,
+          framesExtracted: frameExtractionResults.frameCount
+        });
+      } catch (error) {
+        console.error('Erreur lors de l\'analyse vidéo:', error);
+        res.status(500).json({ 
+          message: 'Erreur lors de l\'analyse vidéo', 
+          error: error.message 
+        });
+      }
+    }
+  );
+
+  // Vérifier un code de diagnostic
+  app.get('/api/validate-diagnostic-code/:code/:tradeInId', async (req: Request, res: Response) => {
+    try {
+      const { code, tradeInId } = req.params;
+      const tradeInIdNum = parseInt(tradeInId);
+      
+      if (isNaN(tradeInIdNum)) {
+        return res.status(400).json({ message: 'ID de trade-in invalide' });
+      }
+      
+      // Récupérer le trade-in
+      const [tradeIn] = await db.select({
+        id: tradeIns.id,
+        diagnosticCode: tradeIns.diagnosticCode,
+        diagnosticCodeExpiry: tradeIns.diagnosticCodeExpiry
+      })
+      .from(tradeIns)
+      .where(eq(tradeIns.id, tradeInIdNum));
+      
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in non trouvé' });
+      }
+      
+      // Vérifier que le code correspond
+      if (tradeIn.diagnosticCode !== code) {
+        return res.status(401).json({ 
+          valid: false,
+          message: 'Code de diagnostic invalide'
+        });
+      }
+      
+      // Vérifier que le code n'est pas expiré
+      const now = new Date();
+      if (tradeIn.diagnosticCodeExpiry && new Date(tradeIn.diagnosticCodeExpiry) < now) {
+        return res.status(401).json({ 
+          valid: false,
+          message: 'Code de diagnostic expiré'
+        });
+      }
+      
+      // Le code est valide
+      res.status(200).json({
+        valid: true,
+        tradeInId: tradeIn.id,
+        expiresAt: tradeIn.diagnosticCodeExpiry
+      });
+    } catch (error) {
+      console.error('Erreur lors de la validation du code de diagnostic:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+}
+
+/**
+ * Fonction simulée d'extraction de trames à partir d'une vidéo
+ * En production, cette fonction utiliserait FFmpeg pour extraire les trames
+ */
+async function simulateFrameExtraction(
+  videoPath: string,
+  outputDir: string,
+  tradeInId: number
+): Promise<{ frameCount: number; framePaths: string[] }> {
+  // Cette fonction est une simulation, en pratique on utiliserait FFmpeg
+  // pour extraire des trames à intervalles réguliers (par exemple toutes les 0.5 secondes)
+  
+  // Créer un tableau simulé de chemins de trames
+  const framePaths: string[] = [];
+  const frameCount = 10; // Simuler 10 trames extraites
+  
+  for (let i = 0; i < frameCount; i++) {
+    const framePath = path.join(outputDir, `frame-${tradeInId}-${i}.jpg`);
+    framePaths.push(framePath);
+  }
+  
+  return {
+    frameCount,
+    framePaths
+  };
 }

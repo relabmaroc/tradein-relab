@@ -511,6 +511,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error.message });
     }
   });
+
+  // API endpoint pour analyser une image de test fonctionnel
+  app.post('/api/analyze-functional-test', authenticate, upload.single('image'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucune image téléchargée' });
+      }
+
+      // Type de test (écran, boutons, caméra, etc.)
+      const { testType } = req.body;
+      
+      if (!testType) {
+        return res.status(400).json({ message: 'Type de test non spécifié' });
+      }
+      
+      // Lire le fichier du disque
+      const filePath = req.file.path;
+      const imageBuffer = fs.readFileSync(filePath);
+      const base64Image = imageBuffer.toString('base64');
+      
+      // Analyser l'image avec OpenAI
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(503).json({ 
+          message: 'Fonctionnalité d\'analyse non disponible - clé API OpenAI manquante',
+          status: 'pending',
+          confidence: 0,
+          details: 'Mode démo actif - analyse AI non disponible'
+        });
+      }
+      
+      const result = await analyzeFunctionalTest(base64Image, testType);
+      
+      res.status(200).json(result);
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse du test fonctionnel:', error);
+      res.status(500).json({ 
+        message: error.message || 'Erreur lors de l\'analyse', 
+        status: 'failure',
+        confidence: 0,
+        details: 'Une erreur est survenue pendant l\'analyse de l\'image'
+      });
+    }
+  });
+  
+  // API endpoint pour détecter automatiquement le type de test à partir d'une image
+  app.post('/api/detect-test-type', authenticate, upload.single('image'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucune image téléchargée' });
+      }
+      
+      // Lire le fichier du disque
+      const filePath = req.file.path;
+      const imageBuffer = fs.readFileSync(filePath);
+      const base64Image = imageBuffer.toString('base64');
+      
+      // Détecter le type de test avec OpenAI
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(503).json({ 
+          message: 'Fonctionnalité de détection non disponible - clé API OpenAI manquante',
+          testType: null
+        });
+      }
+      
+      const testType = await detectTestType(base64Image);
+      
+      res.status(200).json({ 
+        testType,
+        detected: testType !== null 
+      });
+    } catch (error) {
+      console.error('Erreur lors de la détection du type de test:', error);
+      res.status(500).json({ 
+        message: error.message || 'Erreur lors de la détection', 
+        testType: null
+      });
+    }
+  });
   
   // Notification Routes
   app.get('/api/notifications', authenticate, async (req: Request, res: Response) => {

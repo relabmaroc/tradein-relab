@@ -602,14 +602,6 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
                   <Camera className="mr-2 h-4 w-4" />
                   Activer la caméra
                 </Button>
-                <Button 
-                  onClick={triggerFileSelect} 
-                  variant="outline" 
-                  className="flex-1"
-                >
-                  <Upload className="mr-2 h-4 w-4" />
-                  Télécharger une photo
-                </Button>
               </div>
             ) : null}
             

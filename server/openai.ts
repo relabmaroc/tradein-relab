@@ -577,13 +577,37 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     // Score par défaut basé sur le type de composant
     const score = mockScores[partType] || 75;
     const details = mockDescriptions[partType] || "Partie en état satisfaisant avec une usure normale.";
-    const hasScratchesMock = Math.random() > 0.6;
-    const hasMicroScratchesMock = Math.random() > 0.5;
-    const microScratchesMock = hasMicroScratchesMock ? Math.floor(Math.random() * 4) + 1 : 0;
-    const normalScratchesMock = hasScratchesMock ? Math.floor(Math.random() * 3) + 1 : 0;
+    
+    // Valeurs par défaut de rayures pour chaque partie
+    let microScratchesMock = 0;
+    let normalScratchesMock = 0;
+    
+    // Définir des nombres spécifiques de rayures basés sur les descriptions
+    if (partType === 'screen') {
+      // L'écran présente quelques micro-rayures...
+      microScratchesMock = 2;
+      normalScratchesMock = 0;
+    } else if (partType === 'back') {
+      // La coque arrière montre des signes d'usure normale avec quelques rayures superficielles
+      microScratchesMock = 1;
+      normalScratchesMock = 1;
+    } else if (partType === 'sideRight') {
+      // Le côté droit présente... une usure normale. Pas de dommages structurels visibles
+      microScratchesMock = 0;
+      normalScratchesMock = 0;
+    } else if (partType === 'sideLeft') {
+      // Le côté gauche montre quelques marques d'usure... quelques égratignures visibles
+      microScratchesMock = 1;
+      normalScratchesMock = 1;
+    } else if (partType === 'bottom') {
+      // Le bas du téléphone est en bon état
+      microScratchesMock = 0;
+      normalScratchesMock = 0;
+    }
+    
     const scratchesMock = microScratchesMock + normalScratchesMock;
-    const hasDirtMock = Math.random() > 0.7;
-    const hasProtectorMock = partType === 'screen' && Math.random() > 0.5;
+    const hasDirtMock = partType === 'sideLeft' || partType === 'bottom'; // Limitons la saleté à ces zones
+    const hasProtectorMock = partType === 'screen' && score > 85; // Film protecteur seulement si l'écran est en bon état
     
     // Déterminer le grade basé sur le score
     let grade = "C";
@@ -596,11 +620,35 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     else if (score >= 60) grade = "D";
     else grade = "E";
     
+    // Générer la liste des défauts en fonction des caractéristiques détectées
+    const defects = [];
+    
+    if (microScratchesMock > 0) {
+      defects.push(`${microScratchesMock} micro-rayure${microScratchesMock > 1 ? 's' : ''}`);
+    }
+    
+    if (normalScratchesMock > 0) {
+      defects.push(`${normalScratchesMock} rayure${normalScratchesMock > 1 ? 's' : ''} visible${normalScratchesMock > 1 ? 's' : ''}`);
+    }
+    
+    if (hasDirtMock) {
+      defects.push("Traces d'usure et de saleté");
+    }
+    
+    if (hasProtectorMock) {
+      defects.push("Film protecteur présent");
+    }
+    
+    // Si aucun défaut n'est détecté, on peut ajouter une mention positive
+    if (defects.length === 0) {
+      defects.push("Aucun défaut visible");
+    }
+    
     return {
       passed: score >= 70,
       details: details,
       score: score,
-      defects: scratchesMock > 0 || hasDirtMock ? ["Rayures mineures", "Signes d'usure normaux"] : [],
+      defects: defects,
       scratches: scratchesMock,
       microScratches: microScratchesMock,
       normalScratches: normalScratchesMock,

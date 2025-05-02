@@ -325,7 +325,7 @@ export class OpenAIAnalyzer {
       
       // Faire la requête à l'API OpenAI
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4-vision-preview", // Utiliser le modèle spécialisé pour la vision au lieu de gpt-4o
         messages: [
           {
             role: "system",

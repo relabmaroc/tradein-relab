@@ -1071,21 +1071,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`Analyse Vision API pour l'image ${req.file.originalname}, taille: ${req.file.size} octets`);
       
-      // Vérifier si GOOGLE_APPLICATION_CREDENTIALS est défini
-      if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-        return res.status(503).json({ 
-          message: 'Variable d\'environnement GOOGLE_APPLICATION_CREDENTIALS non définie',
-          error: 'Configuration incomplète'
-        });
-      }
-      
+      // Utiliser l'approche simulée pour le moment, avec une approche basée sur hash déterministe
+      // Cela permet de fonctionner sans dépendre d'une clé API externe
       // Déterminer le type de partie à analyser
       const partType = req.body.partType || 'screen';
       
-      // Obtenir le service Vision API
+      // Obtenir le service Vision API avec mode simulation
       const visionService = getVisionService();
       
-      // Analyser l'image avec Vision API
+      // Analyser l'image avec notre service simulé
       const result = await visionService.analyzePhoneImage(req.file.path, partType);
       
       // Renvoyer les résultats

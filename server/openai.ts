@@ -8,7 +8,7 @@ const hasApiKey = !!process.env.OPENAI_API_KEY;
 let openai: OpenAI | null = null;
 try {
   if (hasApiKey) {
-    // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+    // Nous utilisons GPT-4 Turbo with Vision pour l'analyse d'images
     openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   } else {
     console.warn("OpenAI API key is not provided. AI features will be disabled.");
@@ -47,7 +47,7 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
     const promptData = getPromptForTestType(testType);
     
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4-turbo-vision",
       messages: [
         {
           role: "system",
@@ -547,7 +547,7 @@ export async function analyzeDeviceCondition(base64Image: string): Promise<{
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4-turbo-vision",
       messages: [
         {
           role: "system",
@@ -603,7 +603,7 @@ export async function detectTestType(base64Image: string): Promise<string | null
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4-turbo-vision",
       messages: [
         {
           role: "system",

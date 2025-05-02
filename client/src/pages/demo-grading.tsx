@@ -67,16 +67,27 @@ export default function DemoGrading() {
   const handleGradingSubmit = async () => {
     setIsUploading(true);
     try {
-      // Dans un environnement réel, on enverrait les images au serveur
-      // Pour cette démo, nous utilisons des résultats simulés
       const formData = new FormData();
       
-      // Ajouter les fichiers au FormData
-      Object.entries(selectedFiles).forEach(([key, file]) => {
+      // Choisir un fichier à analyser - on utilise le premier disponible
+      let selectedPartType = "";
+      let selectedFile: File | null = null;
+      
+      for (const [partType, file] of Object.entries(selectedFiles)) {
         if (file) {
-          formData.append(`photos`, file);
+          selectedPartType = partType;
+          selectedFile = file;
+          break;
         }
-      });
+      }
+      
+      if (!selectedFile || !selectedPartType) {
+        throw new Error("Aucun fichier sélectionné");
+      }
+      
+      // Ajouter le fichier et le type de partie au FormData
+      formData.append('photos', selectedFile);
+      formData.append('partType', selectedPartType);
 
       // Envoyer à notre API de test
       const response = await fetch("/api-test/aesthetic-grading", {
@@ -84,9 +95,8 @@ export default function DemoGrading() {
         body: formData
       });
 
-      // Dans le cas où la requête est réussie mais ne renvoie pas du JSON
-      // (comme c'est le cas actuellement), nous allons simuler la réponse
-      const mockResults = {
+      // Résultats de secours au cas où l'API échoue
+      const fallbackResults = {
         results: {
           screen: {
             passed: Math.random() > 0.3,
@@ -116,19 +126,30 @@ export default function DemoGrading() {
         },
         totalScore: 83,
         grade: "B",
+        details: "Grade esthétique global: B (83/100)\nScores par composant:\nscreen: 78 (Conforme)\nback: 85 (Conforme)\nsideRight: 89 (Conforme)\nsideLeft: 82 (Conforme)\nbottom: 90 (Conforme)",
         analysisTime: new Date().toISOString(),
         aiAnalysisUsed: false,
         demoMode: true
       };
 
-      try {
-        // Essayer de parser la réponse comme du JSON
-        const jsonResults = await response.json();
-        setGradingResults(jsonResults);
-      } catch (error) {
-        // En cas d'échec, utiliser les résultats simulés
-        console.log("Utilisation de résultats simulés car l'API a retourné:", response.status, response.statusText);
-        setGradingResults(mockResults);
+      if (response.ok) {
+        try {
+          // Essayer de parser la réponse comme du JSON
+          const jsonResults = await response.json();
+          console.log("Résultats de l'analyse esthétique:", jsonResults);
+          setGradingResults(jsonResults);
+        } catch (error) {
+          // En cas d'échec de parsing JSON
+          console.error("Erreur lors du parsing des résultats:", error);
+          console.log("Réponse brute:", await response.text());
+          console.log("Utilisation des résultats de secours");
+          setGradingResults(fallbackResults);
+        }
+      } else {
+        // En cas d'échec de la requête
+        console.error("Erreur API:", response.status, response.statusText);
+        console.log("Réponse d'erreur:", await response.text());
+        setGradingResults(fallbackResults);
       }
 
       toast({

@@ -18,6 +18,7 @@ import InventoryTracking from "@/pages/admin/inventory-tracking";
 import PricingManagement from "@/pages/admin/pricing-management";
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
+import DemoGrading from "@/pages/demo-grading";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -40,6 +41,7 @@ function Router() {
       <ProtectedRoute path="/credits" component={Credits} />
       <ProtectedRoute path="/select-role" component={SelectUserRole} />
       <ProtectedRoute path="/demo-images" component={DemoImages} />
+      <ProtectedRoute path="/demo-grading" component={DemoGrading} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />
       

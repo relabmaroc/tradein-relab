@@ -631,7 +631,7 @@ export default function CameraSmart() {
             )}
             
             {/* Mode auto-détection */}
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex flex-col gap-2 mb-3 border border-amber-200 bg-amber-50 p-2 rounded-md">
               <div className="flex items-center">
                 <input
                   type="checkbox"
@@ -640,11 +640,15 @@ export default function CameraSmart() {
                   onChange={(e) => setAutoDetectionMode(e.target.checked)}
                   className="mr-2 h-4 w-4"
                 />
-                <label htmlFor="autoMode" className="text-sm">Détection automatique</label>
+                <label htmlFor="autoMode" className="text-sm font-medium">Détection automatique</label>
+              </div>
+              <div className="text-xs text-amber-700 mt-1">
+                <AlertCircle className="h-3 w-3 inline-block mr-1" />
+                <span>Mode démo : la détection automatique est désactivée. Dans un environnement de production, cette fonctionnalité utiliserait un modèle d'IA pour détecter l'écran et les composants du téléphone.</span>
               </div>
               {autoDetectionMode && (
-                <span className="text-xs text-gray-500">
-                  Mode automatique activé. Placez l'appareil dans le cadre.
+                <span className="text-xs text-gray-600 bg-gray-100 p-1 rounded">
+                  <b>Note :</b> Veuillez utiliser le bouton "Prendre la photo" manuellement.
                 </span>
               )}
             </div>

@@ -35,8 +35,33 @@ export async function detectDeviceInImage(
       // Dans une application réelle, nous enverrions l'image à un modèle ou une API
       // et recevions les résultats de détection
       
-      // Génération aléatoire pour démo
-      const isDetected = Math.random() > 0.3; // 70% de chance de détection
+      // Obtenir un canvas si nous avons reçu une chaîne base64
+      let canvas: HTMLCanvasElement;
+      if (typeof imageData === 'string') {
+        // Créer un canvas temporaire pour l'analyse
+        canvas = document.createElement('canvas');
+        const img = new Image();
+        img.onload = () => {
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0);
+          }
+        };
+        // Convertir une chaîne base64 en image
+        img.src = imageData.startsWith('data:') ? imageData : `data:image/jpeg;base64,${imageData}`;
+      } else {
+        canvas = imageData;
+      }
+      
+      // Pour la démo, on simule une vraie détection (dans un vrai cas, on utiliserait TensorFlow.js ou une API vision)
+      // En mode démo, on ne fait aucune détection automatique en fait
+      const deviceDetected = false;
+      
+      // Pour cette démonstration, nous désactivons complètement la détection automatique
+      // et exigeons que l'utilisateur prenne des photos manuellement
+      const isDetected = false;
       
       // Calculer une position aléatoire pour la boîte englobante
       const boundingBox = {
@@ -52,10 +77,15 @@ export async function detectDeviceInImage(
         feedback = getFeedbackForMissedDetection(expectedType);
       }
       
+      // Le niveau de confiance est beaucoup plus bas si aucun appareil n'est détecté
+      const confidence = isDetected ? 
+                        Math.random() * 0.15 + 0.85 :  // 85-100% si détecté
+                        Math.random() * 0.2;           // 0-20% sinon
+      
       resolve({
         detected: isDetected,
         type: isDetected ? expectedType : 'unknown',
-        confidence: isDetected ? Math.random() * 0.3 + 0.7 : Math.random() * 0.4, // 70-100% si détecté, 0-40% sinon
+        confidence: confidence, 
         boundingBox: isDetected ? boundingBox : undefined,
         feedback
       });

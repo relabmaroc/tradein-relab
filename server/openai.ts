@@ -465,34 +465,33 @@ export class OpenAIAnalyzer {
     // Ajouter des instructions spécifiques selon le type de partie
     switch (partType) {
       case "screen":
-        return basePrompt + `\n\nAttention particulière: 
-        1. TRÈS IMPORTANT: Examine TOUTE la surface de l'écran de manière systématique et exhaustive, ne te limite pas à des zones spécifiques.
-        2. Procède à un balayage complet et méthodique:
-           - Du haut vers le bas
-           - De gauche à droite
-           - Diagonalement dans les deux sens
-           - Sous différents angles et intensités lumineuses
+        return basePrompt + `\n\nAttention particulière: Effectue une analyse MÉTHODIQUE et COMPLÈTE de TOUTE la surface de l'écran.
         
-        3. Pour une détection précise des rayures, utilise cette méthode:
-           - Divise mentalement l'écran en 9 sections égales (grille 3x3)
-           - Analyse CHAQUE section individuellement et en détail
-           - Recherche dans CHAQUE section les deux types de rayures:
-             * Micro-rayures: superficielles, souvent nombreuses et fines, visibles uniquement sous certains angles, NE SE SENTENT PAS au toucher
-             * Rayures normales: plus marquées et profondes, créent une interruption visible dans la surface et PEUVENT SE SENTIR au toucher
+        1. Divise mentalement l'écran en 9 zones (grille 3x3) et examine soigneusement chaque zone pour détecter:
+           - Zone supérieure gauche
+           - Zone supérieure centre (où se trouve généralement la caméra frontale)
+           - Zone supérieure droite
+           - Zone milieu gauche
+           - Zone centrale
+           - Zone milieu droite  
+           - Zone inférieure gauche
+           - Zone inférieure centre
+           - Zone inférieure droite
         
-        4. Ne néglige aucune zone:
-           - Centre de l'écran
-           - Tous les coins (pas seulement le coin inférieur droit)
-           - Tous les bords
-           - Zones autour des capteurs ou caméras frontaux
+        2. Pour chaque zone, recherche spécifiquement:
+           - Micro-rayures (fines lignes visibles sous certains angles)
+           - Rayures normales (lignes clairement visibles)
+           - Fissures ou éclats (dommages structurels)
+           - Traces de doigts ou saleté
         
-        5. Ajoute "hasProtector": true si un film protecteur est présent (false sinon).
-        6. Ajoute "isScreenOn": true si l'écran est allumé (false sinon).
+        3. Ne néglige AUCUNE partie de l'écran, même les bords.
         
-        IMPORTANT: 
-        - Un écran en parfait état (grade A+) ne doit avoir AUCUNE rayure normale et très peu ou pas de micro-rayures.
-        - Même une seule rayure normale visible doit dégrader significativement le score.
-        - Le nombre total de rayures (micro + normales) doit être comptabilisé avec précision.`;
+        4. Si une zone présente des défauts, mentionne-la spécifiquement dans ta description.
+        
+        5. IMPORTANT: Vérifie attentivement la zone autour de la caméra frontale (généralement en haut au centre ou en haut à droite). Ajoute "hasNearCameraScratch": true s'il y a des rayures à proximité de la caméra frontale qui pourraient obstruer son fonctionnement (false sinon).
+        
+        6. Ajoute "hasProtector": true si un film protecteur est présent (false sinon).
+        7. Ajoute "isScreenOn": true si l'écran est allumé (false sinon).`;
       
       case "back":
         return basePrompt + `\n\nAttention particulière: Examine l'état des caméras et vérifie la présence d'oxydation. Ajoute "hasCameraScratches": true si des rayures sont présentes sur les objectifs des caméras (false sinon). Ajoute "hasOxidation": true en cas de traces d'oxydation (false sinon).`;

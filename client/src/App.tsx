@@ -43,31 +43,31 @@ function Router() {
       <RoleProtectedRoute 
         path="/admin" 
         component={AdminDashboard} 
-        allowedRoles={["admin"]} 
+        roles={["admin"]} 
       />
       <RoleProtectedRoute 
         path="/admin/credit-report" 
         component={CreditReport} 
-        allowedRoles={["admin"]} 
+        roles={["admin"]} 
       />
       
       {/* Routes administrateurs intermédiaires */}
       <RoleProtectedRoute 
         path="/admin/mid" 
         component={MidAdminDashboard} 
-        allowedRoles={["admin", "mid_admin"]} 
+        roles={["admin", "mid_admin"]} 
       />
       <RoleProtectedRoute 
         path="/admin/inventory" 
         component={InventoryTracking} 
-        allowedRoles={["admin", "mid_admin"]} 
+        roles={["admin", "mid_admin"]} 
       />
       
       {/* Routes managers */}
       <RoleProtectedRoute 
         path="/manager" 
         component={ManagerDashboard} 
-        allowedRoles={["admin", "mid_admin"]} 
+        roles={["admin", "mid_admin"]} 
       />
       
       {/* Route par défaut */}

@@ -1954,6 +1954,133 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Enregistrer les routes de diagnostic d'appareils
   registerDeviceDiagnosticRoutes(app);
   
+  // Route pour comparer les scores d'analyse entre différents modèles d'IA
+  app.post('/api/compare-scores', upload.single('image'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucune image n\'a été téléchargée' });
+      }
+      
+      // Lire le fichier depuis le disque
+      const filePath = req.file.path;
+      const partType = req.body.partType || 'screen';
+      
+      console.log(`Comparaison des scores pour l'image ${filePath}, partie: ${partType}`);
+      
+      // Convertir l'image en base64 pour l'API Vision
+      const imageBuffer = fs.readFileSync(filePath);
+      const base64Image = imageBuffer.toString('base64');
+      
+      // Résultats à retourner
+      const results = [];
+      
+      // Test avec OpenAI
+      try {
+        console.log("Analyse avec OpenAI (gpt-4-turbo-vision)...");
+        const startOpenAI = Date.now();
+        const openaiResult = await analyzeAestheticPart(base64Image, partType);
+        const endOpenAI = Date.now();
+        
+        results.push({
+          provider: 'openai',
+          result: openaiResult,
+          executionTime: endOpenAI - startOpenAI
+        });
+      } catch (error) {
+        console.error("Erreur lors de l'analyse OpenAI:", error);
+        results.push({
+          provider: 'openai',
+          result: null,
+          executionTime: 0,
+          error: error instanceof Error ? error.message : 'Erreur inconnue'
+        });
+      }
+      
+      // Test avec Gemini
+      try {
+        console.log("Analyse avec Google Gemini...");
+        const startGemini = Date.now();
+        const geminiResult = await analyzePhoneImageWithGemini(filePath, partType);
+        const endGemini = Date.now();
+        
+        results.push({
+          provider: 'gemini',
+          result: geminiResult,
+          executionTime: endGemini - startGemini
+        });
+      } catch (error) {
+        console.error("Erreur lors de l'analyse Gemini:", error);
+        results.push({
+          provider: 'gemini',
+          result: null,
+          executionTime: 0,
+          error: error instanceof Error ? error.message : 'Erreur inconnue'
+        });
+      }
+      
+      // Test avec Google Cloud Vision
+      try {
+        console.log("Analyse avec Google Cloud Vision API...");
+        const startVision = Date.now();
+        const visionService = getVisionService();
+        const visionResult = await visionService.analyzeImage(base64Image, partType);
+        const endVision = Date.now();
+        
+        results.push({
+          provider: 'vision',
+          result: visionResult,
+          executionTime: endVision - startVision
+        });
+      } catch (error) {
+        console.error("Erreur lors de l'analyse Vision API:", error);
+        results.push({
+          provider: 'vision',
+          result: null,
+          executionTime: 0,
+          error: error instanceof Error ? error.message : 'Erreur inconnue'
+        });
+      }
+      
+      // Nettoyer le fichier téléchargé
+      fs.unlinkSync(filePath);
+      
+      // Déterminer le modèle recommandé en fonction des résultats
+      let recommended = 'openai'; // Par défaut
+      if (results.length > 1) {
+        // Vérifier si le modèle OpenAI est plus sensible aux rayures
+        const openaiResult = results.find(r => r.provider === 'openai')?.result;
+        const geminiResult = results.find(r => r.provider === 'gemini')?.result;
+        const visionResult = results.find(r => r.provider === 'vision')?.result;
+        
+        // Utiliser le modèle avec le plus de rayures détectées
+        const openaiScratches = openaiResult ? (openaiResult.microScratches || 0) + (openaiResult.normalScratches || 0) : 0;
+        const geminiScratches = geminiResult ? (geminiResult.microScratches || 0) + (geminiResult.normalScratches || 0) : 0;
+        const visionScratches = visionResult ? (visionResult.microScratches || 0) + (visionResult.normalScratches || 0) : 0;
+        
+        if (openaiScratches >= geminiScratches && openaiScratches >= visionScratches) {
+          recommended = 'openai';
+        } else if (geminiScratches >= openaiScratches && geminiScratches >= visionScratches) {
+          recommended = 'gemini';
+        } else {
+          recommended = 'vision';
+        }
+      }
+      
+      res.status(200).json({
+        results,
+        recommended,
+        timestamp: new Date().toISOString()
+      });
+      
+    } catch (error) {
+      console.error('Erreur lors de la comparaison des scores:', error);
+      res.status(500).json({ 
+        message: 'Erreur lors de l\'analyse de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+  
   // Create HTTP server and setup WebSockets
   const httpServer = createServer(app);
   

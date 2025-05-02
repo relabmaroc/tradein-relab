@@ -29,6 +29,7 @@ import {
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
 import { WebSocketServer } from "ws";
+import { registerDeviceDiagnosticRoutes } from "./device-diagnostics";
 import { ZodError } from "zod";
 
 // Setup storage for file uploads
@@ -1179,6 +1180,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error.message });
     }
   });
+  
+  // Enregistrer les routes de diagnostic d'appareils
+  registerDeviceDiagnosticRoutes(app);
   
   // Create HTTP server and setup WebSockets
   const httpServer = createServer(app);

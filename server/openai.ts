@@ -271,7 +271,7 @@ export async function generateDeviceDescription(ocrText: string): Promise<string
     `;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4-turbo-vision",
       messages: [{ role: "user", content: prompt }],
     });
 
@@ -1102,7 +1102,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     }`;
     
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4-turbo-vision",
       messages: [
         {
           role: "system",

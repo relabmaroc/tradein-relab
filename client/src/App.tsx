@@ -23,6 +23,7 @@ import CameraGrading from "@/pages/camera-grading";
 import CameraGradingSimple from "@/pages/camera-grading-simple";
 import CameraPreview from "@/pages/camera-preview";
 import CameraSmart from "@/pages/camera-smart";
+import UploadTest from "@/pages/upload-test";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/camera-simple" component={CameraGradingSimple} />
       <Route path="/camera-preview" component={CameraPreview} />
       <Route path="/camera-smart" component={CameraSmart} />
+      <Route path="/upload-test" component={UploadTest} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />
       

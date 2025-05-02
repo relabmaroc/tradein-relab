@@ -15,6 +15,7 @@ import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";
 import ManagerDashboard from "@/pages/admin/manager-dashboard";
 import CreditReport from "@/pages/admin/credit-report";
 import InventoryTracking from "@/pages/admin/inventory-tracking";
+import PricingManagement from "@/pages/admin/pricing-management";
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
 import MainLayout from "@/components/layout/main-layout";
@@ -65,7 +66,7 @@ function Router() {
       />
       <RoleProtectedRoute 
         path="/admin/pricing" 
-        component={AdminDashboard} 
+        component={PricingManagement} 
         roles={["admin", "mid_admin"]} 
       />
       <RoleProtectedRoute 

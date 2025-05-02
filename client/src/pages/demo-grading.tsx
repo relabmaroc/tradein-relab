@@ -23,31 +23,36 @@ export default function DemoGrading() {
       id: "screen",
       title: "Écran",
       description: "Photo de l'écran allumé",
-      icon: <Smartphone className="h-8 w-8" />
+      icon: <Smartphone className="h-8 w-8" />,
+      instructions: "Allumez l'appareil et affichez un écran blanc ou la page d'accueil. Touchez l'écran sur la prévisualisation pour faire la mise au point."
     },
     {
       id: "back",
       title: "Coque arrière",
       description: "Photo du dos de l'appareil",
-      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform rotate-180" /></div>
+      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform rotate-180" /></div>,
+      instructions: "Placez l'appareil face vers le bas sur une surface propre et uniforme. Assurez-vous que tout le dos est visible."
     },
     {
       id: "sideRight",
       title: "Côté droit",
       description: "Photo du côté droit",
-      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform rotate-90" /></div>
+      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform rotate-90" /></div>,
+      instructions: "Tenez l'appareil verticalement et photographiez le côté droit avec les boutons bien visibles."
     },
     {
       id: "sideLeft",
       title: "Côté gauche",
       description: "Photo du côté gauche",
-      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform -rotate-90" /></div>
+      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform -rotate-90" /></div>,
+      instructions: "Tenez l'appareil verticalement et photographiez le côté gauche, y compris les ports."
     },
     {
       id: "bottom",
       title: "Bas",
       description: "Photo du bas de l'appareil",
-      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8" /></div>
+      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8" /></div>,
+      instructions: "Photographiez le bas de l'appareil en montrant clairement le port de charge et les haut-parleurs."
     }
   ];
 
@@ -217,9 +222,10 @@ export default function DemoGrading() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
-              <Upload className="mr-2 h-5 w-5" />
-              Télécharger les photos pour l'analyse
+              <Camera className="mr-2 h-5 w-5" />
+              Prendre des photos pour l'analyse
             </CardTitle>
+            <p className="text-sm text-gray-500 mt-1">Prenez les 5 photos requises avec votre appareil photo pour obtenir une évaluation complète de l'état esthétique.</p>
           </CardHeader>
           <CardContent>
             <div className="flex mb-4 items-center">
@@ -258,21 +264,30 @@ export default function DemoGrading() {
                     </div>
                   ) : (
                     <div className="mt-2">
-                      <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
-                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                          <Camera className="w-8 h-8 mb-2 text-gray-400" />
-                          <p className="text-xs text-gray-500">Cliquez pour sélectionner une image</p>
+                      <div className="border rounded-lg p-3 bg-gray-50">
+                        <p className="text-xs text-gray-600 mb-2">{part.instructions}</p>
+                        <div className="flex items-center justify-center">
+                          <Button 
+                            onClick={() => {
+                              const cameraInput = document.createElement('input');
+                              cameraInput.type = 'file';
+                              cameraInput.accept = 'image/*';
+                              cameraInput.capture = 'environment'; // Utiliser la caméra arrière
+                              cameraInput.addEventListener('change', (e: Event) => {
+                                const target = e.target as HTMLInputElement;
+                                const file = target.files?.[0] || null;
+                                handleFileChange(part.id, file);
+                              });
+                              cameraInput.click();
+                            }}
+                            className="w-full"
+                            variant="outline"
+                          >
+                            <Camera className="mr-2 h-4 w-4" />
+                            Utiliser la caméra
+                          </Button>
                         </div>
-                        <input 
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0] || null;
-                            handleFileChange(part.id, file);
-                          }}
-                        />
-                      </label>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -395,7 +410,7 @@ export default function DemoGrading() {
               </div>
               <h3 className="text-xl font-medium mb-2">Aucun résultat d'analyse</h3>
               <p className="text-gray-500 mb-6">
-                Téléchargez toutes les photos requises et lancez l'analyse pour visualiser les résultats du grading esthétique.
+                Prenez les 5 photos requises avec votre appareil photo et lancez l'analyse pour visualiser les résultats du grading esthétique.
               </p>
             </CardContent>
           </Card>

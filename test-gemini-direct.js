@@ -40,8 +40,8 @@ async function testGeminiAPIWithKey(apiKey) {
     console.log(text);
     
     // Test avec le modèle de vision - Utilisation du modèle compatible avec l'API v1
-    console.log("\n2. Test du modèle de vision gemini-1.5-flash-vision...");
-    const visionModel = genAI.getGenerativeModel({ model: "gemini-1.5-flash-vision" });
+    console.log("\n2. Test du modèle de vision gemini-1.5-pro-vision...");
+    const visionModel = genAI.getGenerativeModel({ model: "gemini-1.5-pro-vision" });
     
     // Chemin vers une image de test
     const imagePath = './test_images/u123_ecran_blanc.jpg';
@@ -66,7 +66,7 @@ async function testGeminiAPIWithKey(apiKey) {
     
     console.log("\n=== Résultats du test ===");
     console.log("✅ Votre clé API Gemini est valide et fonctionne correctement!");
-    console.log("✅ Tous les modèles requis (gemini-1.5-pro et gemini-1.5-flash-vision) sont accessibles.");
+    console.log("✅ Tous les modèles requis (gemini-1.5-pro et gemini-1.5-pro-vision) sont accessibles.");
     console.log("\nVous pouvez utiliser cette clé comme valeur pour GEMINI_API_KEY dans les secrets Replit.");
     
   } catch (error) {
@@ -76,7 +76,7 @@ async function testGeminiAPIWithKey(apiKey) {
     if (error.message.includes("API key not valid")) {
       console.log("\n❌ La clé API n'est pas valide. Vérifiez que :");
       console.log("  - Vous avez correctement copié la clé depuis Google AI Studio");
-      console.log("  - La clé a bien les permissions pour les modèles gemini-1.0-pro et gemini-1.0-pro-vision");
+      console.log("  - La clé a bien les permissions pour les modèles gemini-1.5-pro et gemini-1.5-pro-vision");
       console.log("  - Il n'y a pas d'espaces ou de caractères invisibles autour de la clé");
     }
   }

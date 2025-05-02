@@ -201,7 +201,9 @@ export default function TestConfigurationPanel() {
   );
   
   // Requête pour charger la configuration actuelle
-  const { data: configData, isLoading } = useQuery({
+  const { data: configData, isLoading } = useQuery<{
+    selectedTests: string[]
+  }>({
     queryKey: ["/api/admin/test-configuration"],
   });
   

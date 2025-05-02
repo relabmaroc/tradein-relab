@@ -110,7 +110,10 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
   const [allPhotosCollected, setAllPhotosCollected] = useState(false);
   
   // Récupérer les tests activés depuis la configuration
-  const { data: enabledTestsData } = useQuery({
+  const { data: enabledTestsData } = useQuery<{
+    tests: string[],
+    testDetails: Array<{id: string, name: string, description: string, icon: string}>
+  }>({
     queryKey: ["/api/evaluation/enabled-tests"],
   });
 

@@ -107,62 +107,54 @@ export default function Header() {
     // Liens pour les administrateurs et middle-admins
     if (user?.role === "admin" || user?.role === "mid_admin") {
       links.push(
-        <NavigationMenuItem key="admin">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="link" className="h-auto p-0">
-                <div className={navigationMenuTriggerStyle()}>
-                  Administration <ChevronDown className="h-4 w-4 ml-1" />
-                </div>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link href="/admin/trade-ins">
-                  <div className="flex items-center">
-                    <PanelLeft className="mr-2 h-4 w-4" />
-                    Validations
-                  </div>
-                </Link>
-              </DropdownMenuItem>
-              {user?.role === "admin" && (
-                <>
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin/pricing">
-                      <div className="flex items-center">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Tarification
-                      </div>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin/users">
-                      <div className="flex items-center">
-                        <Users className="mr-2 h-4 w-4" />
-                        Utilisateurs
-                      </div>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/admin/reports">
-                      <div className="flex items-center">
-                        <BarChart className="mr-2 h-4 w-4" />
-                        Rapports
-                      </div>
-                    </Link>
-                  </DropdownMenuItem>
-                </>
-              )}
-              <DropdownMenuItem asChild>
-                <Link href="/admin/credits">
-                  <div className="flex items-center">
-                    <CreditCard className="mr-2 h-4 w-4" />
-                    Crédits
-                  </div>
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <NavigationMenuItem key="admin-validations">
+          <Link href="/admin/trade-ins">
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              Validations
+            </NavigationMenuLink>
+          </Link>
+        </NavigationMenuItem>
+      );
+      
+      if (user?.role === "admin") {
+        links.push(
+          <NavigationMenuItem key="admin-pricing">
+            <Link href="/admin/pricing">
+              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                Tarification
+              </NavigationMenuLink>
+            </Link>
+          </NavigationMenuItem>
+        );
+        
+        links.push(
+          <NavigationMenuItem key="admin-users">
+            <Link href="/admin/users">
+              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                Utilisateurs
+              </NavigationMenuLink>
+            </Link>
+          </NavigationMenuItem>
+        );
+        
+        links.push(
+          <NavigationMenuItem key="admin-reports">
+            <Link href="/admin/reports">
+              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+                Rapports
+              </NavigationMenuLink>
+            </Link>
+          </NavigationMenuItem>
+        );
+      }
+      
+      links.push(
+        <NavigationMenuItem key="admin-credits">
+          <Link href="/admin/credits">
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              Crédits
+            </NavigationMenuLink>
+          </Link>
         </NavigationMenuItem>
       );
     }

@@ -16,7 +16,9 @@ import {
   Upload,
   MoveRight,
   RotateCw,
-  Cog
+  Cog,
+  Star,
+  Trophy
 } from "lucide-react";
 
 interface DeviceScanAnalysisProps {

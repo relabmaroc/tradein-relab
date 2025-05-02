@@ -181,7 +181,7 @@ export default function ScoreComparisonPage() {
         {results && (
           <Card>
             <CardHeader>
-              <CardTitle>Résultats Comparatifs</CardTitle>
+              <CardTitle>Résultat d'Analyse</CardTitle>
               <CardDescription>
                 Analyse du {new Date(results.timestamp).toLocaleString('fr-FR')}
               </CardDescription>
@@ -253,10 +253,8 @@ export default function ScoreComparisonPage() {
             </CardContent>
             <CardFooter>
               <Tabs defaultValue="openai" className="w-full">
-                <TabsList className="grid grid-cols-3 mb-2">
-                  <TabsTrigger value="openai">OpenAI</TabsTrigger>
-                  <TabsTrigger value="gemini">Gemini</TabsTrigger>
-                  <TabsTrigger value="vision">Vision</TabsTrigger>
+                <TabsList className="grid grid-cols-1 mb-2">
+                  <TabsTrigger value="openai">Détails de l'analyse</TabsTrigger>
                 </TabsList>
                 {results.results.map((result: any) => (
                   <TabsContent key={result.provider} value={result.provider} className="border p-3 rounded-md">

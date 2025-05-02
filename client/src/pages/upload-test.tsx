@@ -135,39 +135,113 @@ export default function UploadTest() {
     }
   };
 
-  const analyzePhotos = () => {
+  const analyzePhotos = async () => {
     setIsAnalyzing(true);
     
-    // Simuler une analyse des photos en tenant compte des rayures réelles
-    setTimeout(() => {
-      // Analyse beaucoup plus précise avec des scores qui reflètent l'état réel
-      const simulatedResults = {
-        overallGrade: "B",
-        overallScore: 78,
-        details: [
-          { part: "screen", grade: "C+", score: 75, scratches: 3, hasDirt: false, hasProtector: false, 
-            issues: ["Rayures visibles sur l'écran", "Micro-rayures dans le coin supérieur"] },
-          { part: "back", grade: "B", score: 82, scratches: 2, hasDirt: false, hasProtector: false,
-            issues: ["Quelques marques d'usure", "Rayure légère près de l'appareil photo"] },
-          { part: "sideRight", grade: "B+", score: 86, scratches: 1, hasDirt: false, hasProtector: false,
-            issues: ["Légère usure des boutons"] },
-          { part: "sideLeft", grade: "B-", score: 79, scratches: 2, hasDirt: true, hasProtector: false,
-            issues: ["Poussière dans les ports", "Petites marques d'usure"] },
-          { part: "bottom", grade: "B", score: 80, scratches: 1, hasDirt: true, hasProtector: false,
-            issues: ["Légères marques autour du port de charge"] }
-        ]
+    try {
+      // Tableau pour stocker les résultats de chaque partie
+      const parts = Object.keys(capturedPhotos).filter(key => capturedPhotos[key]);
+      const resultDetails = [];
+      let overall = { totalScore: 0, grade: "?" };
+      
+      // Variables pour suivre la progression
+      let completedParts = 0;
+      const totalParts = parts.length;
+      
+      for (const partType of parts) {
+        if (!capturedPhotos[partType]) continue;
+        
+        // Progression de l'analyse
+        toast({
+          title: "Analyse en cours",
+          description: `Analyse de ${PHOTO_TYPES.find(t => t.id === partType)?.title} (${++completedParts}/${totalParts})`,
+        });
+        
+        // Convertir l'URL de données en Blob
+        const base64Data = capturedPhotos[partType]?.split(',')[1] || '';
+        
+        // Créer un FormData pour l'upload
+        const formData = new FormData();
+        const blob = await (await fetch(`data:image/jpeg;base64,${base64Data}`)).blob();
+        formData.append('photos', blob, `${partType}.jpg`);
+        formData.append('partType', partType);
+        
+        // Envoyer à l'API d'analyse esthétique
+        const response = await fetch('/api-test/aesthetic-grading', {
+          method: 'POST',
+          body: formData
+        });
+        
+        // Vérifier la réponse
+        if (!response.ok) {
+          const error = await response.text();
+          throw new Error(`Erreur API: ${error}`);
+        }
+        
+        // Analyser la réponse
+        const data = await response.json();
+        console.log('Réponse API pour', partType, data);
+        
+        // Obtenir les résultats pour cette partie
+        const partResult = data.results[partType];
+        
+        // Analyser les défauts detectés pour générer une liste d'issues
+        const issues = partResult.defects || [];
+        if (partResult.scratches > 0) {
+          issues.push(`${partResult.scratches} rayure(s) détectée(s)`);
+        }
+        if (partResult.hasDirt) {
+          issues.push("Traces ou saleté détectées");
+        }
+        if (partType === "screen" && partResult.hasProtector) {
+          issues.push("Film protecteur détecté");
+        }
+        
+        // Ajouter les résultats au tableau
+        resultDetails.push({
+          part: partType,
+          grade: partResult.grade,
+          score: partResult.score,
+          scratches: partResult.scratches,
+          hasDirt: partResult.hasDirt,
+          hasProtector: partResult.hasProtector || false,
+          issues: issues.length > 0 ? issues : ["Aucun problème détecté"]
+        });
+        
+        // Récupérer le score global
+        if (data.totalScore && data.grade) {
+          overall = {
+            totalScore: data.totalScore,
+            grade: data.grade
+          };
+        }
+      }
+      
+      // Organiser les résultats finaux
+      const finalResults = {
+        overallGrade: overall.grade,
+        overallScore: overall.totalScore,
+        details: resultDetails
       };
       
-      setResults(simulatedResults);
-      setIsAnalyzing(false);
+      setResults(finalResults);
       setShowResults(true);
       
       toast({
         title: "Analyse terminée",
-        description: "L'évaluation esthétique a été complétée avec succès. Des rayures ont été détectées sur l'écran.",
-        variant: "warning"
+        description: `L'évaluation esthétique a été complétée avec succès. Grade global: ${overall.grade}`,
+        variant: overall.totalScore > 80 ? "default" : "warning"
       });
-    }, 2000);
+    } catch (error) {
+      console.error("Erreur lors de l'analyse:", error);
+      toast({
+        title: "Erreur d'analyse",
+        description: error.message || "Une erreur est survenue lors de l'analyse des photos",
+        variant: "destructive"
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const resetPhotos = () => {

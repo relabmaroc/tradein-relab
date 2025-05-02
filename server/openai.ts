@@ -1014,16 +1014,30 @@ export async function calculateAestheticGrade(
   // Arrondir le score total
   totalScore = Math.round(totalScore);
   
-  // Déterminer le grade
+  // Déterminer le grade selon les critères Relab
   let grade = "C";
-  if (totalScore >= 95) grade = "A+";
-  else if (totalScore >= 90) grade = "A";
-  else if (totalScore >= 85) grade = "B+";
-  else if (totalScore >= 80) grade = "B";
-  else if (totalScore >= 75) grade = "C+";
-  else if (totalScore >= 70) grade = "C";
-  else if (totalScore >= 60) grade = "D";
-  else grade = "E";
+  
+  // Vérifier s'il y a des éléments cassés ou fissurés qui mèneraient à un grade D automatiquement
+  const hasCrackedParts = Object.values(aestheticResults).some(result => result.isCracked === true);
+  
+  if (hasCrackedParts) {
+    grade = "D"; // État Cassé/Fissuré
+  }
+  else if (totalScore >= 95) {
+    grade = "A+"; // Parfait État
+  }
+  else if (totalScore >= 88) {
+    grade = "A"; // Très Bon
+  }
+  else if (totalScore >= 75) {
+    grade = "B"; // État Correct
+  }
+  else if (totalScore >= 60) {
+    grade = "C"; // Rayures profondes
+  }
+  else {
+    grade = "D"; // État trop dégradé
+  }
   
   // Générer un résumé détaillé
   const details = `Grade esthétique global: ${grade} (${totalScore}/100)\n` +
@@ -1043,23 +1057,78 @@ function getAestheticPartPrompt(partType: string): { name: string, prompt: strin
   const prompts: {[key: string]: { name: string, prompt: string }} = {
     'screen': {
       name: "l'écran",
-      prompt: "Analysez l'écran de ce téléphone et évaluez son état esthétique. Portez une attention particulière aux micro-rayures (fines lignes visibles sous un angle spécifique) et aux rayures normales sur la surface. Recherchez également toute fissure, impact, bulle ou décollement de la surface. Examinez l'homogénéité de l'affichage, la présence de pixels morts, et l'état général du verre. IMPORTANT: Soyez précis dans le comptage et la description des rayures. L'écran DOIT être éteint pour une analyse correcte des rayures."
+      prompt: `Analysez l'écran de ce téléphone selon les critères Relab et évaluez son état esthétique.
+
+IMPORTANT: L'écran DOIT être éteint pour une analyse correcte des rayures. Le téléphone doit être nettoyé avant l'analyse et l'incassable doit être retiré.
+
+Classification Relab des défauts d'écran:
+- Parfait état (A+): Aucune rayure visible, même à moins de 5 cm. Écran en parfait état.
+- Très bon état (A): Maximum 3 micro-rayures à peine visibles, invisibles à plus de 20 cm.
+- État correct (B): Rayures visibles à plus de 20 cm, ou rayures profondes qui se sentent au toucher.
+- Rayures profondes (C): Présence de rayures profondes sur l'écran et en abondance.
+- État cassé/fissuré (D): Vitre fissurée ou écran tactile non fonctionnel.
+
+Portez une attention particulière au comptage précis des micro-rayures et des rayures normales, à la présence de fissures, impacts, bulles ou décollements de la surface. Indiquez clairement si des rayures se sentent au toucher.`
     },
     'back': {
       name: "la coque arrière",
-      prompt: "Analysez la coque arrière de ce téléphone et évaluez son état esthétique. Recherchez attentivement toutes les micro-rayures et rayures visibles, même légères, sur la surface. Notez également toute fissure, impact, décoloration ou signe d'usure. Examinez avec précision l'état des caméras et des lentilles, en vérifiant s'il y a des rayures sur les lentilles, ainsi que l'état général de la surface arrière. Comptez séparément les micro-rayures et les rayures visibles."
+      prompt: `Analysez la coque arrière de ce téléphone selon les critères Relab et évaluez son état esthétique.
+
+IMPORTANT: Le téléphone doit être nettoyé avant l'analyse.
+
+Classification Relab des défauts de coque:
+- Parfait état (A+): Aucune rayure ni trace d'oxydation.
+- Très bon état (A): Micro-rayures invisibles à plus de 20 cm à l'œil nu.
+- État correct (B): Rayures/impacts qui se sentent au toucher, coups visibles à l'œil nu.
+- Rayures profondes (C): Coque présentant des coups montrant que le téléphone est tombé.
+- État cassé/fissuré (D): Coque cassée, fissurations visibles.
+
+Recherchez attentivement toutes les micro-rayures et rayures visibles, même légères. Notez les traces d'oxydation, de décoloration ou d'impacts. Vérifiez l'état des caméras et des lentilles, en précisant s'il y a des rayures sur les vitres des caméras. Comptez séparément les micro-rayures et les rayures visibles.`
     },
     'sideRight': {
       name: "le côté droit",
-      prompt: "Analysez le côté droit de ce téléphone et évaluez son état esthétique. Recherchez minutieusement toutes les rayures sur la surface métallique ou en plastique, y compris les micro-rayures. Notez tout impact, bosselure ou déformation du cadre. Examinez également l'état des boutons situés sur ce côté (volume, alimentation), leur alignement et leur apparence. Vérifiez s'il y a des traces d'usure, de décoloration ou d'abrasion sur les bords et les joints."
+      prompt: `Analysez le côté droit de ce téléphone selon les critères Relab et évaluez son état.
+
+IMPORTANT: Le téléphone doit être nettoyé avant l'analyse.
+
+Classification Relab des défauts de tranche:
+- Parfait état (A+): Aucune rayure ni trace d'oxydation.
+- Très bon état (A): Micro-rayures invisibles à plus de 20 cm à l'œil nu.
+- État correct (B): Rayures/impacts qui se sentent au toucher, coups visibles à l'œil nu.
+- Rayures profondes (C): Tranches présentant des coups montrant que le téléphone est tombé.
+- État cassé/fissuré (D): Tranches cassées, fissurations visibles.
+
+Recherchez minutieusement toutes les rayures sur la surface métallique ou en plastique, y compris les micro-rayures. Notez tout impact, bosselure ou déformation du cadre. Examinez l'état des boutons (volume, alimentation), leur alignement et leur apparence. Vérifiez les traces d'usure, décoloration ou abrasion sur les bords et joints.`
     },
     'sideLeft': {
       name: "le côté gauche",
-      prompt: "Analysez le côté gauche de ce téléphone et évaluez son état esthétique. Recherchez avec soin toutes les rayures sur la surface, y compris les micro-rayures difficiles à voir. Notez tout impact, bosselure ou déformation du cadre. Examinez également l'état des boutons ou ports situés sur ce côté, leur alignement et leur apparence. Vérifiez les signes d'usure autour des ports, les traces d'oxydation ou de corrosion, et l'intégrité des joints."
+      prompt: `Analysez le côté gauche de ce téléphone selon les critères Relab et évaluez son état.
+
+IMPORTANT: Le téléphone doit être nettoyé avant l'analyse.
+
+Classification Relab des défauts de tranche:
+- Parfait état (A+): Aucune rayure ni trace d'oxydation.
+- Très bon état (A): Micro-rayures invisibles à plus de 20 cm à l'œil nu.
+- État correct (B): Rayures/impacts qui se sentent au toucher, coups visibles à l'œil nu.
+- Rayures profondes (C): Tranches présentant des coups montrant que le téléphone est tombé.
+- État cassé/fissuré (D): Tranches cassées, fissurations visibles.
+
+Recherchez avec soin toutes les rayures sur la surface, y compris les micro-rayures difficiles à voir. Notez tout impact, bosselure ou déformation du cadre. Examinez l'état des boutons ou ports, leur alignement et apparence. Vérifiez les signes d'usure autour des ports, les traces d'oxydation ou corrosion, et l'intégrité des joints.`
     },
     'bottom': {
       name: "le bas",
-      prompt: "Analysez le bas de ce téléphone et évaluez son état esthétique. Recherchez méticuleusement toutes les rayures et micro-rayures sur la surface. Examinez particulièrement l'état du port de charge pour détecter tout dommage, déformation ou débris. Vérifiez l'état des haut-parleurs et des grilles de protection, en recherchant toute accumulation de débris, signe d'usure ou déformation. Notez les traces d'oxydation, de corrosion ou d'humidité autour des ports et ouvertures."
+      prompt: `Analysez le bas de ce téléphone selon les critères Relab et évaluez son état.
+
+IMPORTANT: Le téléphone doit être nettoyé avant l'analyse.
+
+Classification Relab des défauts de tranches:
+- Parfait état (A+): Aucune rayure ni trace d'oxydation.
+- Très bon état (A): Micro-rayures invisibles à plus de 20 cm à l'œil nu.
+- État correct (B): Rayures/impacts qui se sentent au toucher, coups visibles à l'œil nu.
+- Rayures profondes (C): Parties inférieures présentant des coups montrant que le téléphone est tombé.
+- État cassé/fissuré (D): Partie inférieure cassée, fissurations visibles.
+
+Recherchez méticuleusement toutes les rayures et micro-rayures sur la surface. Examinez particulièrement l'état du port de charge pour détecter tout dommage, déformation ou débris. Vérifiez l'état des haut-parleurs et des grilles, en recherchant toute accumulation de débris, signe d'usure ou déformation. Notez les traces d'oxydation, corrosion ou humidité autour des ports.`
     }
   };
   

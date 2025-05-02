@@ -380,13 +380,31 @@ export default function DemoGrading() {
                                   </Badge>
                                 </div>
                               )}
+                              {part.id === 'back' && result.hasCameraScratches !== undefined && (
+                                <div className="text-xs mt-1">
+                                  <span className="mr-1">Rayures caméras:</span>
+                                  <Badge variant={result.hasCameraScratches ? "destructive" : "outline"} className="text-xs">
+                                    {result.hasCameraScratches ? 'Détectées' : 'Aucune'}
+                                  </Badge>
+                                </div>
+                              )}
                             </div>
                           </div>
-                          <div className="flex items-center">
-                            <span className="font-medium mr-2">Saleté:</span>
-                            <Badge variant={result.hasDirt ? "destructive" : "outline"} className="text-xs">
-                              {result.hasDirt ? 'Présente' : 'Non détectée'}
-                            </Badge>
+                          <div className="flex flex-col">
+                            <div className="flex items-center mb-1">
+                              <span className="font-medium mr-2">Saleté:</span>
+                              <Badge variant={result.hasDirt ? "destructive" : "outline"} className="text-xs">
+                                {result.hasDirt ? 'Présente' : 'Non détectée'}
+                              </Badge>
+                            </div>
+                            {part.id === 'back' && result.hasOxidation !== undefined && (
+                              <div className="flex items-center">
+                                <span className="font-medium mr-2">Oxydation:</span>
+                                <Badge variant={result.hasOxidation ? "destructive" : "outline"} className="text-xs">
+                                  {result.hasOxidation ? 'Détectée' : 'Non détectée'}
+                                </Badge>
+                              </div>
+                            )}
                           </div>
                         </div>
                         {part.id === 'screen' && (

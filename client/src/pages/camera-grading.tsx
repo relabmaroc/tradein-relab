@@ -508,11 +508,31 @@ export default function CameraGrading() {
                                     )}
                                   </div>
                                 </div>
-                                <div>
-                                  <span className="font-medium text-gray-700">Saleté: </span>
-                                  <Badge variant={result.hasDirt ? "destructive" : "outline"} className="text-xs">
-                                    {result.hasDirt ? 'Présente' : 'Non'}
-                                  </Badge>
+                                <div className="flex flex-col space-y-1">
+                                  <div>
+                                    <span className="font-medium text-gray-700">Saleté: </span>
+                                    <Badge variant={result.hasDirt ? "destructive" : "outline"} className="text-xs">
+                                      {result.hasDirt ? 'Présente' : 'Non'}
+                                    </Badge>
+                                  </div>
+                                  
+                                  {partId === 'back' && result.hasOxidation !== undefined && (
+                                    <div>
+                                      <span className="font-medium text-gray-700">Oxydation: </span>
+                                      <Badge variant={result.hasOxidation ? "destructive" : "outline"} className="text-xs">
+                                        {result.hasOxidation ? 'Détectée' : 'Non'}
+                                      </Badge>
+                                    </div>
+                                  )}
+                                  
+                                  {partId === 'back' && result.hasCameraScratches !== undefined && (
+                                    <div>
+                                      <span className="font-medium text-gray-700">Rayures caméras: </span>
+                                      <Badge variant={result.hasCameraScratches ? "destructive" : "outline"} className="text-xs">
+                                        {result.hasCameraScratches ? 'Détectées' : 'Non'}
+                                      </Badge>
+                                    </div>
+                                  )}
                                 </div>
                                 {partId === 'screen' && (
                                   <div className="col-span-2">

@@ -167,14 +167,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Données factices pour l'inventaire
+  const sampleInventoryData = [
+    {
+      id: 1001,
+      userId: 3,
+      deviceType: "smartphone",
+      deviceModel: "iPhone 14 Pro",
+      status: "completed",
+      inventoryLocation: "warehouse",
+      inventoryStatus: "received",
+      needsRepair: false,
+      createdAt: new Date("2025-04-15T10:00:00"),
+      evaluationValue: 650
+    },
+    {
+      id: 1002,
+      userId: 2,
+      deviceType: "smartphone",
+      deviceModel: "Samsung Galaxy S23",
+      status: "completed",
+      inventoryLocation: "repair_shop",
+      inventoryStatus: "in_repair",
+      needsRepair: true,
+      repairDetails: "Écran fissuré à remplacer",
+      repairCost: 120,
+      createdAt: new Date("2025-04-18T14:30:00"),
+      evaluationValue: 480
+    },
+    {
+      id: 1003,
+      userId: 4,
+      deviceType: "tablet",
+      deviceModel: "iPad Pro 12.9",
+      status: "completed",
+      inventoryLocation: "warehouse",
+      inventoryStatus: "repaired",
+      needsRepair: false,
+      repairDetails: "Batterie remplacée",
+      repairCost: 85,
+      createdAt: new Date("2025-04-20T09:15:00"),
+      evaluationValue: 720
+    },
+    {
+      id: 1004,
+      userId: 3,
+      deviceType: "smartphone",
+      deviceModel: "Xiaomi 13 Pro",
+      status: "completed",
+      inventoryLocation: "store",
+      inventoryStatus: "sold",
+      needsRepair: false,
+      createdAt: new Date("2025-04-10T16:45:00"),
+      evaluationValue: 350
+    },
+    {
+      id: 1005,
+      userId: 2,
+      deviceType: "smartphone",
+      deviceModel: "iPhone 13",
+      status: "completed",
+      inventoryLocation: "recycling",
+      inventoryStatus: "recycled",
+      needsRepair: true,
+      repairDetails: "Dommages trop importants, carte mère hors service",
+      repairCost: 220,
+      createdAt: new Date("2025-04-05T11:20:00"),
+      evaluationValue: 120
+    }
+  ];
+
   // Routes pour le suivi d'inventaire (mid_admin)
   app.get('/api/inventory', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
       const { status, location, needsRepair } = req.query;
       
-      // Filtrer les appareils en fonction des paramètres de requête
-      const tradeIns = await storage.getAllTradeIns();
-      let filteredTradeIns = [...tradeIns];
+      // Pour la démo, utiliser les données factices au lieu de la base de données
+      // En production, vous utiliseriez : const tradeIns = await storage.getAllTradeIns();
+      let filteredTradeIns = [...sampleInventoryData];
       
       if (status) {
         filteredTradeIns = filteredTradeIns.filter(item => 
@@ -207,32 +277,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const tradeInId = parseInt(req.params.id);
       const { inventoryLocation, inventoryStatus, needsRepair, repairDetails, repairCost } = req.body;
       
-      const tradeIn = await storage.getTradeIn(tradeInId);
+      // Chercher l'appareil à mettre à jour - en mode démo, chercher dans les données fictives
+      const tradeInIndex = sampleInventoryData.findIndex(item => item.id === tradeInId);
       
-      if (!tradeIn) {
+      if (tradeInIndex === -1) {
         return res.status(404).json({ message: 'Trade-in not found' });
       }
       
-      // Mettre à jour les champs d'inventaire
-      const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
-        inventoryLocation,
-        inventoryStatus,
-        needsRepair,
-        repairDetails,
-        repairCost
-      });
+      // Mettre à jour les champs d'inventaire pour les données factices
+      const tradeIn = sampleInventoryData[tradeInIndex];
+      
+      // Créer un nouvel objet avec les mises à jour
+      const updatedTradeIn = {
+        ...tradeIn,
+        inventoryLocation: inventoryLocation || tradeIn.inventoryLocation,
+        inventoryStatus: inventoryStatus || tradeIn.inventoryStatus,
+        needsRepair: needsRepair !== undefined ? needsRepair : tradeIn.needsRepair,
+        repairDetails: repairDetails !== undefined ? repairDetails : tradeIn.repairDetails,
+        repairCost: repairCost !== undefined ? repairCost : tradeIn.repairCost
+      };
+      
+      // Mettre à jour les données factices
+      sampleInventoryData[tradeInIndex] = updatedTradeIn;
+      
+      // En production, vous feriez plutôt :
+      // const tradeIn = await storage.getTradeIn(tradeInId);
+      // if (!tradeIn) {
+      //   return res.status(404).json({ message: 'Trade-in not found' });
+      // }
+      // const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
+      //   inventoryLocation,
+      //   inventoryStatus,
+      //   needsRepair,
+      //   repairDetails,
+      //   repairCost
+      // });
       
       // Créer une notification pour le propriétaire de l'appareil
       if (updatedTradeIn.inventoryStatus !== tradeIn.inventoryStatus) {
-        await notificationService.createNotification({
-          userId: tradeIn.userId,
-          tradeInId,
-          message: `Le statut de votre appareil ${tradeIn.deviceModel} a été mis à jour: ${updatedTradeIn.inventoryStatus}`
-        });
+        // En production :
+        // await notificationService.createNotification({
+        //   userId: tradeIn.userId,
+        //   tradeInId,
+        //   message: `Le statut de votre appareil ${tradeIn.deviceModel} a été mis à jour: ${updatedTradeIn.inventoryStatus}`
+        // });
+        console.log(`Notification: Le statut de l'appareil ${tradeIn.deviceModel} a été mis à jour: ${updatedTradeIn.inventoryStatus}`);
       }
       
       res.status(200).json(updatedTradeIn);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
   });
@@ -240,7 +333,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Obtenir les statistiques d'inventaire
   app.get('/api/inventory/stats', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const tradeIns = await storage.getAllTradeIns();
+      // Utiliser les données factices pour la démo
+      // En production: const tradeIns = await storage.getAllTradeIns();
+      const tradeIns = sampleInventoryData;
       
       // Calculer les statistiques
       const stats = {

@@ -677,34 +677,48 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       let microScratchesMock = 0;
       let normalScratchesMock = 0;
       let hasDirtMock = false;
+      let isCrackedMock = false;
       let score = 75;
+      
+      // Probabilité aléatoire de fissure/casse (10% de chance)
+      const randomCrack = Math.random() < 0.1;
       
       // Définir des nombres spécifiques de rayures basés sur les descriptions
       if (partType === 'screen') {
         microScratchesMock = 3;
         normalScratchesMock = 0;
         hasDirtMock = false;
-        score = Math.floor(Math.random() * 15) + 75; // 75-90
+        isCrackedMock = randomCrack; // Une chance sur 10 que l'écran soit fissuré
+        score = Math.floor(Math.random() * 15) + (isCrackedMock ? 45 : 75); // 45-60 si fissuré, 75-90 sinon
       } else if (partType === 'back') {
         microScratchesMock = 2;
         normalScratchesMock = 1;
         hasDirtMock = false;
-        score = Math.floor(Math.random() * 15) + 75; // 75-90
+        isCrackedMock = randomCrack; // Une chance sur 10 que le dos soit fissuré
+        score = Math.floor(Math.random() * 15) + (isCrackedMock ? 40 : 75); // 40-55 si fissuré, 75-90 sinon
       } else if (partType === 'sideRight') {
         microScratchesMock = 0;
         normalScratchesMock = 1;
         hasDirtMock = false;
-        score = Math.floor(Math.random() * 15) + 80; // 80-95
+        isCrackedMock = randomCrack; // Une chance sur 10 que le côté droit soit fissuré
+        score = Math.floor(Math.random() * 15) + (isCrackedMock ? 45 : 80); // 45-60 si fissuré, 80-95 sinon
       } else if (partType === 'sideLeft') {
         microScratchesMock = 2;
         normalScratchesMock = 1;
         hasDirtMock = true; // Présence de saleté
-        score = Math.floor(Math.random() * 20) + 70; // 70-90
+        isCrackedMock = randomCrack; // Une chance sur 10 que le côté gauche soit fissuré
+        score = Math.floor(Math.random() * 20) + (isCrackedMock ? 40 : 70); // 40-60 si fissuré, 70-90 sinon
       } else if (partType === 'bottom') {
         microScratchesMock = 0;
         normalScratchesMock = 2;
         hasDirtMock = true; // Présence de saleté
-        score = Math.floor(Math.random() * 15) + 70; // 70-85
+        isCrackedMock = randomCrack; // Une chance sur 10 que le bas soit fissuré
+        score = Math.floor(Math.random() * 15) + (isCrackedMock ? 40 : 70); // 40-55 si fissuré, 70-85 sinon
+      }
+      
+      // Réduire le score si fissuré
+      if (isCrackedMock) {
+        score = Math.floor(Math.random() * 20) + 40; // 40-60
       }
       
       const scratchesMock = microScratchesMock + normalScratchesMock;
@@ -743,19 +757,39 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       // Descriptions adaptées à chaque partie
       let details = "Simulation d'analyse pour cette partie du téléphone.";
       if (partType === 'screen') {
-        details = "L'écran présente 3 micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.";
+        if (isCrackedMock) {
+          details = "L'écran présente une fissure visible qui part du coin supérieur droit et s'étend sur environ 3 cm. On note également 3 micro-rayures visibles sous certains angles.";
+        } else {
+          details = "L'écran présente 3 micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.";
+        }
       } else if (partType === 'back') {
-        details = "La coque arrière montre des signes d'usure normale avec 2 micro-rayures et 1 rayure plus visible près de la caméra. Les lentilles des caméras sont propres et intactes.";
+        if (isCrackedMock) {
+          details = "La coque arrière présente une fissure majeure en son centre et 2 micro-rayures ainsi qu'1 rayure plus visible près de la caméra. L'impact a également affecté l'apparence générale de la surface arrière.";
+        } else {
+          details = "La coque arrière montre des signes d'usure normale avec 2 micro-rayures et 1 rayure plus visible près de la caméra. Les lentilles des caméras sont propres et intactes.";
+        }
       } else if (partType === 'sideRight') {
-        details = "Le côté droit présente 1 rayure visible près du bouton d'alimentation et quelques zones d'usure. Les boutons sont en bon état de fonctionnement.";
+        if (isCrackedMock) {
+          details = "Le côté droit présente un impact visible avec un éclat manquant près du bouton d'alimentation, ainsi qu'une rayure et quelques zones d'usure. Les boutons fonctionnent mais le cadre est endommagé.";
+        } else {
+          details = "Le côté droit présente 1 rayure visible près du bouton d'alimentation et quelques zones d'usure. Les boutons sont en bon état de fonctionnement.";
+        }
       } else if (partType === 'sideLeft') {
-        details = "Le côté gauche montre 2 micro-rayures et 1 rayure plus prononcée au niveau du port de charge. On remarque également quelques traces de saleté autour des ports.";
+        if (isCrackedMock) {
+          details = "Le côté gauche présente une fissure visible et un impact près du port de charge, en plus de 2 micro-rayures et 1 rayure prononcée. Le cadre est déformé et montre des traces de saleté autour des ports.";
+        } else {
+          details = "Le côté gauche montre 2 micro-rayures et 1 rayure plus prononcée au niveau du port de charge. On remarque également quelques traces de saleté autour des ports.";
+        }
       } else if (partType === 'bottom') {
-        details = "Le bas du téléphone présente 2 rayures visibles près du port USB et une accumulation de saleté autour des grilles de haut-parleurs. Le port de charge montre également des traces d'usure et quelques résidus de poussière.";
+        if (isCrackedMock) {
+          details = "Le bas du téléphone présente une cassure au niveau du port de charge avec 2 rayures visibles. Le port est endommagé et montre des signes de déformation. On note une accumulation de saleté autour des grilles de haut-parleurs.";
+        } else {
+          details = "Le bas du téléphone présente 2 rayures visibles près du port USB et une accumulation de saleté autour des grilles de haut-parleurs. Le port de charge montre également des traces d'usure et quelques résidus de poussière.";
+        }
       }
       
       return {
-        passed: score >= 70,
+        passed: !isCrackedMock && score >= 70,
         details: details,
         score: score,
         defects: defects,
@@ -764,13 +798,14 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         normalScratches: normalScratchesMock,
         hasDirt: hasDirtMock,
         hasProtector: partType === 'screen' && score > 85, // Film protecteur seulement si l'écran est en bon état
+        isCracked: isCrackedMock,
         grade: grade
       };
     }
     
     const partPrompt = getAestheticPartPrompt(partType);
     
-    // Ajuster le prompt pour être plus précis sur la détection des rayures et du film protecteur
+    // Ajuster le prompt pour être plus précis sur la détection des rayures, fissures et du film protecteur
     let systemPrompt = `Vous êtes un spécialiste en évaluation esthétique d'appareils mobiles.
     Analysez cette image d'un ${partPrompt.name} de téléphone pour détecter tout défaut esthétique.
     
@@ -779,6 +814,12 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     - Comptez séparément les micro-rayures et les rayures normales. Le champ "scratches" doit inclure la somme des deux types
     - Mentionnez explicitement dans "details" si vous détectez des micro-rayures et leur localisation
     - N'ignorez pas les rayures même légères ou petites
+    
+    IMPORTANT - Détection des fissures/casse:
+    - Recherchez attentivement toute fissure, cassure ou impact sur ${partPrompt.name}
+    - Indiquez précisément leur présence dans le champ "isCracked" (true/false)
+    - Décrivez en détail l'emplacement et la gravité des fissures/impacts dans "details"
+    - La présence de fissures doit fortement affecter le score et le grade final
     
     Vous devez également identifier: la présence de saleté, de traces, d'usure`;
     
@@ -800,6 +841,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       "normalScratches": number (nombre de rayures normales clairement visibles, 0 si aucune),
       "hasDirt": boolean (true si présence de saleté/traces),
       "hasProtector": boolean (${partType === 'screen' ? 'true si un film protecteur est clairement visible sur l\'écran, false sinon' : 'toujours false pour cette partie'}),
+      "isCracked": boolean (true si présence de fissures, éclats ou impacts, false sinon),
       "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
     }`;
     
@@ -841,37 +883,47 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       normalScratches: typeof result.normalScratches === 'number' ? result.normalScratches : 0,
       hasDirt: !!result.hasDirt,
       hasProtector: !!result.hasProtector,
+      isCracked: !!result.isCracked,
       grade: result.grade || "B"
     };
   } catch (error) {
     console.error(`Erreur lors de l'analyse esthétique de ${partType}:`, error);
     
     // Même en cas d'erreur, utiliser la logique de simulation cohérente
-    // pour les rayures et la saleté selon le type de partie
+    // pour les rayures, la saleté et les fissures selon le type de partie
     let microScratchesMock = 0;
     let normalScratchesMock = 0;
     let hasDirtMock = false;
+    let isCrackedMock = false;
+    
+    // Probabilité aléatoire de fissure/casse (10% de chance)
+    const randomCrack = Math.random() < 0.1;
     
     if (partType === 'screen') {
       microScratchesMock = 3;
       normalScratchesMock = 0;
       hasDirtMock = false;
+      isCrackedMock = randomCrack; // Une chance sur 10 que l'écran soit fissuré
     } else if (partType === 'back') {
       microScratchesMock = 2;
       normalScratchesMock = 1;
       hasDirtMock = false;
+      isCrackedMock = randomCrack; // Une chance sur 10 que le dos soit fissuré
     } else if (partType === 'sideRight') {
       microScratchesMock = 0;
       normalScratchesMock = 1;
       hasDirtMock = false;
+      isCrackedMock = randomCrack; // Une chance sur 10 que le côté droit soit fissuré
     } else if (partType === 'sideLeft') {
       microScratchesMock = 2;
       normalScratchesMock = 1;
       hasDirtMock = true;
+      isCrackedMock = randomCrack; // Une chance sur 10 que le côté gauche soit fissuré
     } else if (partType === 'bottom') {
       microScratchesMock = 0;
       normalScratchesMock = 2;
       hasDirtMock = true;
+      isCrackedMock = randomCrack; // Une chance sur 10 que le bas soit fissuré
     }
     
     const scratchesMock = microScratchesMock + normalScratchesMock;
@@ -891,17 +943,22 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       defects.push("Traces d'usure et de saleté");
     }
     
+    if (isCrackedMock) {
+      defects.push("Fissure ou impact détecté");
+    }
+    
     return {
-      passed: true,
+      passed: !isCrackedMock, // Un téléphone fissuré ne passe pas l'inspection
       details: "Erreur lors de l'analyse. Une inspection manuelle est recommandée.",
-      score: 75,
+      score: isCrackedMock ? 50 : 75, // Score pénalisé si fissuré
       defects: defects,
       scratches: scratchesMock,
       microScratches: microScratchesMock,
       normalScratches: normalScratchesMock,
       hasDirt: hasDirtMock,
       hasProtector: partType === 'screen' && Math.random() > 0.5,
-      grade: "C+"
+      isCracked: isCrackedMock,
+      grade: isCrackedMock ? "D" : "C+"
     };
   }
 }

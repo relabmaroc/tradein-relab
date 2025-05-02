@@ -325,7 +325,7 @@ export class OpenAIAnalyzer {
       
       // Faire la requête à l'API OpenAI
       const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Utiliser le modèle le plus récent avec capacités multimodales
+        model: "gpt-4o", // Utiliser le modèle le plus récent avec capacités multimodales (comme dans l'exemple Python)
         messages: [
           {
             role: "system",

@@ -254,10 +254,20 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
 
   // Réinitialiser toute la séquence
   const resetScanSequence = () => {
-    // Révoquer toutes les URLs d'objets
-    Object.values(collectedImages).forEach(image => {
-      URL.revokeObjectURL(URL.createObjectURL(image));
-    });
+    try {
+      // Révoquer toutes les URLs d'objets
+      Object.values(collectedImages).forEach(image => {
+        if (image) {
+          try {
+            URL.revokeObjectURL(URL.createObjectURL(image));
+          } catch (e) {
+            console.warn("Erreur lors de la révocation d'URL:", e);
+          }
+        }
+      });
+    } catch (e) {
+      console.warn("Erreur lors du nettoyage des images:", e);
+    }
     
     setCurrentStep(0);
     setCompletedSteps([]);
@@ -267,6 +277,11 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
     setTestResults([]);
     setProcessingStatus("");
     resetSelection();
+    
+    // Arrêter la caméra si elle est active
+    if (stream) {
+      stopCamera();
+    }
   };
 
   // Analyser toutes les images collectées

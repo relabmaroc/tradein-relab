@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight, Camera } from 'lucide-react';
 import DeviceScanAnalysis from '@/components/device-verification/device-scan-analysis';
+import EnabledTestsDisplay from '@/components/evaluation/enabled-tests-display';
 import { useToast } from '@/hooks/use-toast';
 
 interface FeatureTestProps {

@@ -487,9 +487,26 @@ export default function CameraGrading() {
                               <Progress value={result.score} className="h-1.5 mb-3" />
                               
                               <div className="grid grid-cols-2 gap-x-3 gap-y-2 mt-3 text-sm">
-                                <div>
-                                  <span className="font-medium text-gray-700">Rayures: </span>
-                                  <span>{result.scratches}</span>
+                                <div className="flex flex-col">
+                                  <span className="font-medium text-gray-700 mb-1">Détail des rayures: </span>
+                                  <div className="pl-2">
+                                    {result.microScratches !== undefined && (
+                                      <div className="text-xs mb-1">
+                                        <span className="mr-1">Micro-rayures:</span>
+                                        <Badge variant={result.microScratches > 0 ? "secondary" : "outline"} className="text-xs">
+                                          {result.microScratches > 0 ? `${result.microScratches} ${result.microScratches === 1 ? 'détectée' : 'détectées'}` : 'Aucune'}
+                                        </Badge>
+                                      </div>
+                                    )}
+                                    {result.normalScratches !== undefined && (
+                                      <div className="text-xs">
+                                        <span className="mr-1">Rayures visibles:</span>
+                                        <Badge variant={result.normalScratches > 0 ? "destructive" : "outline"} className="text-xs">
+                                          {result.normalScratches > 0 ? `${result.normalScratches} ${result.normalScratches === 1 ? 'détectée' : 'détectées'}` : 'Aucune'}
+                                        </Badge>
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
                                 <div>
                                   <span className="font-medium text-gray-700">Saleté: </span>

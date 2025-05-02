@@ -361,9 +361,26 @@ export default function DemoGrading() {
                       {/* Affichage des informations spécifiques */}
                       <div className="mt-4 space-y-2 pt-3 border-t border-gray-200">
                         <div className="grid grid-cols-2 gap-2 text-sm">
-                          <div className="flex items-center">
-                            <span className="font-medium mr-2">Nombre de rayures:</span>
-                            <span>{result.scratches !== undefined ? result.scratches : 'N/A'}</span>
+                          <div className="flex flex-col">
+                            <span className="font-medium mb-1">Détail des rayures:</span>
+                            <div className="pl-2">
+                              {result.microScratches !== undefined && (
+                                <div className="text-xs mb-1">
+                                  <span className="mr-1">Micro-rayures:</span>
+                                  <Badge variant={result.microScratches > 0 ? "secondary" : "outline"} className="text-xs">
+                                    {result.microScratches > 0 ? `${result.microScratches} ${result.microScratches === 1 ? 'détectée' : 'détectées'}` : 'Aucune'}
+                                  </Badge>
+                                </div>
+                              )}
+                              {result.normalScratches !== undefined && (
+                                <div className="text-xs">
+                                  <span className="mr-1">Rayures visibles:</span>
+                                  <Badge variant={result.normalScratches > 0 ? "destructive" : "outline"} className="text-xs">
+                                    {result.normalScratches > 0 ? `${result.normalScratches} ${result.normalScratches === 1 ? 'détectée' : 'détectées'}` : 'Aucune'}
+                                  </Badge>
+                                </div>
+                              )}
+                            </div>
                           </div>
                           <div className="flex items-center">
                             <span className="font-medium mr-2">Saleté:</span>

@@ -894,6 +894,8 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     let normalScratchesMock = 0;
     let hasDirtMock = false;
     let isCrackedMock = false;
+    let hasOxidationMock = false;
+    let hasCameraScratchesMock = false;
     
     if (partType === 'screen') {
       microScratchesMock = 3;
@@ -905,6 +907,8 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       normalScratchesMock = 1;
       hasDirtMock = false;
       isCrackedMock = false; // Pas de fissure en mode simulation
+      hasOxidationMock = Math.random() > 0.7; // 30% de chance de traces d'oxydation
+      hasCameraScratchesMock = Math.random() > 0.8; // 20% de chance de rayures sur les vitres des caméras
     } else if (partType === 'sideRight') {
       microScratchesMock = 0;
       normalScratchesMock = 1;
@@ -943,10 +947,23 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       defects.push("Fissure ou impact détecté");
     }
     
+    if (hasOxidationMock) {
+      defects.push("Traces d'oxydation détectées");
+    }
+    
+    if (hasCameraScratchesMock) {
+      defects.push("Rayures sur les vitres des caméras");
+    }
+    
+    // Ajuster le score si le téléphone présente des problèmes de caméra ou d'oxydation
+    let scoreMock = isCrackedMock ? 50 : 75;
+    if (hasOxidationMock) scoreMock -= 10;
+    if (hasCameraScratchesMock) scoreMock -= 8;
+    
     return {
       passed: !isCrackedMock, // Un téléphone fissuré ne passe pas l'inspection
       details: "Erreur lors de l'analyse. Une inspection manuelle est recommandée.",
-      score: isCrackedMock ? 50 : 75, // Score pénalisé si fissuré
+      score: scoreMock,
       defects: defects,
       scratches: scratchesMock,
       microScratches: microScratchesMock,
@@ -954,7 +971,9 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       hasDirt: hasDirtMock,
       hasProtector: partType === 'screen' && Math.random() > 0.5,
       isCracked: isCrackedMock,
-      grade: isCrackedMock ? "D" : "C+"
+      hasOxidation: hasOxidationMock,
+      hasCameraScratches: hasCameraScratchesMock,
+      grade: isCrackedMock ? "D" : (scoreMock >= 70 ? "C+" : "C")
     };
   }
 }

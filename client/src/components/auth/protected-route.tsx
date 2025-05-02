@@ -4,32 +4,33 @@ import { Loader2 } from "lucide-react";
 
 interface ProtectedRouteProps {
   path: string;
-  component: () => React.JSX.Element;
+  component: React.ComponentType;
 }
 
+/**
+ * Composant ProtectedRoute qui protège les routes nécessitant une authentification
+ * Si l'utilisateur n'est pas connecté, il est redirigé vers la page d'authentification
+ */
 export function ProtectedRoute({ path, component: Component }: ProtectedRouteProps) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, isAuthenticated } = useAuth();
 
-  // Si les données sont en cours de chargement, afficher un loader
-  if (isLoading) {
-    return (
-      <Route path={path}>
-        <div className="flex items-center justify-center min-h-screen">
-          <Loader2 className="h-8 w-8 animate-spin text-border" />
-        </div>
-      </Route>
-    );
-  }
+  return (
+    <Route path={path}>
+      {() => {
+        if (isLoading) {
+          return (
+            <div className="flex items-center justify-center min-h-screen">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          );
+        }
 
-  // Si l'utilisateur n'est pas connecté, rediriger vers la page d'authentification
-  if (!user) {
-    return (
-      <Route path={path}>
-        <Redirect to="/auth" />
-      </Route>
-    );
-  }
+        if (!isAuthenticated) {
+          return <Redirect to="/auth" />;
+        }
 
-  // Si l'utilisateur est connecté, afficher le composant
-  return <Route path={path} component={Component} />
+        return <Component />;
+      }}
+    </Route>
+  );
 }

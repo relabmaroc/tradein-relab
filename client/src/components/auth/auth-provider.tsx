@@ -1,62 +1,56 @@
-import { createContext, ReactNode, useContext, useState, useEffect } from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 import {
   useQuery,
   useMutation,
-  UseQueryResult,
   UseMutationResult,
-  QueryClient,
 } from "@tanstack/react-query";
 import { z } from "zod";
-import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { User } from "@shared/schema";
 
-// Définir les types d'utilisateur
-export interface User {
-  id: number;
-  username: string;
-  email: string;
-  role: string;
-  credits: number;
-  phone: string | null;
-  createdAt: Date;
-}
-
-// Schéma de validation pour la connexion
+// Définition des schémas de validation pour les formulaires
 export const loginSchema = z.object({
-  username: z.string().min(3),
-  password: z.string().min(6),
+  username: z.string().min(3, "L'identifiant doit contenir au moins 3 caractères"),
+  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
 });
 
-export type LoginCredentials = z.infer<typeof loginSchema>;
-
-// Schéma de validation pour l'inscription
 export const registerSchema = z.object({
-  username: z.string().min(3),
-  email: z.string().email(),
-  password: z.string().min(6),
-  role: z.string().optional().default("client"),
-  phone: z.string().nullable().optional(),
+  username: z.string().min(3, "L'identifiant doit contenir au moins 3 caractères"),
+  email: z.string().email("Veuillez entrer une adresse email valide"),
+  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  phone: z.string().optional(),
+  role: z.string().default("client"),
 });
 
-export type RegisterCredentials = Omit<z.infer<typeof registerSchema>, "confirmPassword">;
+export type LoginData = z.infer<typeof loginSchema>;
+export type RegisterData = z.infer<typeof registerSchema>;
 
-// Définir le type du contexte d'authentification
+// Type pour le contexte d'authentification
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   error: Error | null;
-  loginMutation: UseMutationResult<User, Error, LoginCredentials>;
-  registerMutation: UseMutationResult<User, Error, RegisterCredentials>;
+  loginMutation: UseMutationResult<User, Error, LoginData>;
+  registerMutation: UseMutationResult<User, Error, RegisterData>;
   logout: () => void;
   openLoginModal: () => void;
-  refetchUser: () => Promise<User | null>;
+  closeLoginModal: () => void;
+  isLoginModalOpen: boolean;
 }
 
-// Créer le contexte d'authentification
-export const AuthContext = createContext<AuthContextType | null>(null);
+// Création du contexte d'authentification
+const AuthContext = createContext<AuthContextType | null>(null);
 
-// Hook personnalisé pour accéder au contexte
+// Hook personnalisé pour utiliser le contexte d'authentification
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {
@@ -65,52 +59,55 @@ export function useAuth() {
   return context;
 }
 
-// Propriétés du fournisseur d'authentification
-interface AuthProviderProps {
-  children: ReactNode;
-}
-
-// Composant fournisseur d'authentification
-export function AuthProvider({ children }: AuthProviderProps) {
-  const [showLoginModal, setShowLoginModal] = useState(false);
+// Composant provider pour l'authentification
+export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
-
-  // Récupérer l'utilisateur courant
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  
+  // Requête pour récupérer l'utilisateur courant
   const {
     data: user,
-    isLoading,
     error,
+    isLoading,
     refetch,
   } = useQuery<User | null, Error>({
     queryKey: ["/api/auth/me"],
+    queryFn: async () => {
+      try {
+        const res = await apiRequest("GET", "/api/auth/me");
+        if (res.status === 401) {
+          return null;
+        }
+        return await res.json();
+      } catch (error) {
+        return null;
+      }
+    },
     retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    gcTime: 1000 * 60 * 10, // 10 minutes
   });
 
   // Mutation pour la connexion
-  const loginMutation = useMutation<User, Error, LoginCredentials>({
-    mutationFn: async (credentials) => {
-      const response = await apiRequest("POST", "/api/auth/login", credentials);
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Échec de connexion");
+  const loginMutation = useMutation({
+    mutationFn: async (credentials: LoginData) => {
+      const res = await apiRequest("POST", "/api/auth/login", credentials);
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "Échec de la connexion");
       }
-      return data;
+      return await res.json();
     },
-    onSuccess: (userData) => {
+    onSuccess: (user: User) => {
+      queryClient.setQueryData(["/api/auth/me"], user);
       toast({
         title: "Connexion réussie",
-        description: `Bienvenue, ${userData.username}!`,
+        description: `Bienvenue, ${user.username} !`,
       });
-      queryClient.setQueryData(["/api/auth/me"], userData);
-      setShowLoginModal(false);
+      // Fermer la modale de connexion si elle est ouverte
+      setIsLoginModalOpen(false);
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast({
-        title: "Échec de connexion",
+        title: "Erreur de connexion",
         description: error.message,
         variant: "destructive",
       });
@@ -118,26 +115,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
   });
 
   // Mutation pour l'inscription
-  const registerMutation = useMutation<User, Error, RegisterCredentials>({
-    mutationFn: async (credentials) => {
-      const response = await apiRequest("POST", "/api/auth/register", credentials);
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Échec d'inscription");
+  const registerMutation = useMutation({
+    mutationFn: async (userData: RegisterData) => {
+      const res = await apiRequest("POST", "/api/auth/register", userData);
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "Échec de l'inscription");
       }
-      return data;
+      return await res.json();
     },
-    onSuccess: (userData) => {
+    onSuccess: async (user: User) => {
+      // Connecter automatiquement l'utilisateur après l'inscription
+      loginMutation.mutate({
+        username: user.username,
+        password: (registerMutation.variables as RegisterData).password,
+      });
       toast({
         title: "Inscription réussie",
-        description: `Compte créé pour ${userData.username}`,
+        description: "Votre compte a été créé avec succès !",
       });
-      queryClient.setQueryData(["/api/auth/me"], userData);
-      setShowLoginModal(false);
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast({
-        title: "Échec d'inscription",
+        title: "Erreur d'inscription",
         description: error.message,
         variant: "destructive",
       });
@@ -152,46 +152,50 @@ export function AuthProvider({ children }: AuthProviderProps) {
       queryClient.invalidateQueries();
       toast({
         title: "Déconnexion réussie",
-        description: "Vous avez été déconnecté avec succès.",
+        description: "À bientôt !",
       });
     } catch (error) {
       toast({
         title: "Erreur de déconnexion",
-        description: "Une erreur est survenue lors de la déconnexion.",
+        description: "Une erreur est survenue lors de la déconnexion",
         variant: "destructive",
       });
     }
   };
 
-  // Fonction pour ouvrir la modale de connexion
-  const openLoginModal = () => setShowLoginModal(true);
-
-  // Fonction pour rafraîchir les données de l'utilisateur
-  const refetchUser = async (): Promise<User | null> => {
-    try {
-      const result = await refetch();
-      return result.data || null;
-    } catch (error) {
-      return null;
-    }
-  };
-
-  // Valeur du contexte
-  const contextValue: AuthContextType = {
-    user: user || null,
-    isLoading,
-    isAuthenticated: !!user,
-    error: error as Error,
-    loginMutation,
-    registerMutation,
-    logout,
-    openLoginModal,
-    refetchUser,
-  };
+  // Fonctions pour gérer la modale de connexion
+  const openLoginModal = () => setIsLoginModalOpen(true);
+  const closeLoginModal = () => setIsLoginModalOpen(false);
 
   return (
-    <AuthContext.Provider value={contextValue}>
+    <AuthContext.Provider
+      value={{
+        user: user || null,
+        isLoading,
+        isAuthenticated: !!user,
+        error,
+        loginMutation,
+        registerMutation,
+        logout,
+        openLoginModal,
+        closeLoginModal,
+        isLoginModalOpen,
+      }}
+    >
       {children}
+      
+      {/* Modale de connexion/inscription (peut être implémentée plus tard) */}
+      <Dialog open={isLoginModalOpen} onOpenChange={setIsLoginModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Connexion</DialogTitle>
+            <DialogDescription>
+              Connectez-vous pour accéder à votre compte
+            </DialogDescription>
+          </DialogHeader>
+          {/* Le contenu de la modale sera implémenté plus tard */}
+        </DialogContent>
+      </Dialog>
     </AuthContext.Provider>
   );
 }

@@ -1,29 +1,45 @@
 import { 
-  users, type User, type InsertUser,
-  tradeIns, type TradeIn, type InsertTradeIn,
-  notifications, type Notification, type InsertNotification,
-  supportTickets, type SupportTicket, type InsertSupportTicket
-} from "@shared/schema";
+  User, InsertUser, 
+  TradeIn, InsertTradeIn,
+  Notification, InsertNotification,
+  SupportTicket, InsertSupportTicket,
+  DevicePricing, InsertDevicePricing,
+  RepairCost, InsertRepairCost,
+  GradeDiscount, InsertGradeDiscount,
+  CreditPackage, InsertCreditPackage,
+  CreditTransaction, InsertCreditTransaction,
+} from "../shared/schema";
+import { hashPassword } from "./auth";
+import createMemoryStore from "memorystore";
+import session from "express-session";
 
+// Créer un store de session en mémoire
+const MemoryStore = createMemoryStore(session);
+
+// Interface pour le stockage
 export interface IStorage {
+  // Session store
+  sessionStore: session.Store;
+  
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
-  getUsers(): Promise<User[]>;
+  updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
+  deleteUser(id: number): Promise<boolean>;
   
   // TradeIn operations
   getTradeIn(id: number): Promise<TradeIn | undefined>;
   getTradeInsByUserId(userId: number): Promise<TradeIn[]>;
+  getTradeInsByStatus(status: string): Promise<TradeIn[]>;
   createTradeIn(tradeIn: InsertTradeIn): Promise<TradeIn>;
-  updateTradeIn(id: number, data: Partial<TradeIn>): Promise<TradeIn | undefined>;
-  getAllTradeIns(): Promise<TradeIn[]>;
-  processRealTimeDiagnostic(tradeInId: number): Promise<TradeIn | undefined>;
+  updateTradeIn(id: number, tradeInData: Partial<TradeIn>): Promise<TradeIn | undefined>;
+  deleteTradeIn(id: number): Promise<boolean>;
   
   // Notification operations
-  getNotificationsByUserId(userId: number): Promise<Notification[]>;
-  getUnreadNotificationsByUserId(userId: number): Promise<Notification[]>;
+  getNotifications(userId: number): Promise<Notification[]>;
+  getNotification(id: number): Promise<Notification | undefined>;
   createNotification(notification: InsertNotification): Promise<Notification>;
   markNotificationAsRead(id: number): Promise<Notification | undefined>;
   markAllNotificationsAsRead(userId: number): Promise<number>;
@@ -32,240 +48,411 @@ export interface IStorage {
   getSupportTicket(id: number): Promise<SupportTicket | undefined>;
   getSupportTicketsByUserId(userId: number): Promise<SupportTicket[]>;
   createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
-  updateSupportTicket(id: number, data: Partial<SupportTicket>): Promise<SupportTicket | undefined>;
-  getAllSupportTickets(): Promise<SupportTicket[]>;
+  updateSupportTicket(id: number, ticketData: Partial<SupportTicket>): Promise<SupportTicket | undefined>;
+  
+  // DevicePricing operations
+  getDevicePricing(id: number): Promise<DevicePricing | undefined>;
+  getDevicePricingByModel(brand: string, model: string): Promise<DevicePricing | undefined>;
+  createDevicePricing(pricing: InsertDevicePricing): Promise<DevicePricing>;
+  updateDevicePricing(id: number, pricingData: Partial<DevicePricing>): Promise<DevicePricing | undefined>;
+  
+  // Credit operations
+  getCreditBalance(userId: number): Promise<number>;
+  addCredits(userId: number, amount: number, sourceType: string, description?: string): Promise<number>;
+  useCredits(userId: number, amount: number, tradeInId?: number, description?: string): Promise<number>;
+  getCreditTransactions(userId: number): Promise<CreditTransaction[]>;
+  getCreditPackages(): Promise<CreditPackage[]>;
 }
 
+// Implémentation en mémoire pour le développement
 export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private tradeIns: Map<number, TradeIn>;
-  private notifications: Map<number, Notification>;
-  private supportTickets: Map<number, SupportTicket>;
+  private users: User[] = [];
+  private tradeIns: TradeIn[] = [];
+  private notifications: Notification[] = [];
+  private supportTickets: SupportTicket[] = [];
+  private devicePricings: DevicePricing[] = [];
+  private repairCosts: RepairCost[] = [];
+  private gradeDiscounts: GradeDiscount[] = [];
+  private creditPackages: CreditPackage[] = [];
+  private creditTransactions: CreditTransaction[] = [];
   
-  private userId: number;
-  private tradeInId: number;
-  private notificationId: number;
-  private supportTicketId: number;
-
+  // Session store
+  public sessionStore: session.Store;
+  
+  private nextId = {
+    user: 1,
+    tradeIn: 1,
+    notification: 1,
+    supportTicket: 1,
+    devicePricing: 1,
+    repairCost: 1,
+    gradeDiscount: 1,
+    creditPackage: 1,
+    creditTransaction: 1,
+  };
+  
   constructor() {
-    this.users = new Map();
-    this.tradeIns = new Map();
-    this.notifications = new Map();
-    this.supportTickets = new Map();
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000 // 24h en millisecondes
+    });
     
-    this.userId = 1;
-    this.tradeInId = 1;
-    this.notificationId = 1;
-    this.supportTicketId = 1;
+    // Ajouter des utilisateurs de test
+    this.seedUsers();
+    this.seedCreditPackages();
+  }
+  
+  // Initialisation des utilisateurs de test
+  private seedUsers() {
+    const testUsers = [
+      {
+        username: "admin",
+        email: "admin@test.com",
+        password: hashPassword("password123"),
+        role: "admin",
+        phone: "+33612345678",
+        credits: 999,
+      },
+      {
+        username: "manager",
+        email: "manager@test.com",
+        password: hashPassword("password123"),
+        role: "mid_admin",
+        phone: "+33698765432",
+        credits: 100,
+      },
+      {
+        username: "client",
+        email: "client@test.com",
+        password: hashPassword("password123"),
+        role: "client",
+        phone: "+33601020304",
+        credits: 10,
+      }
+    ];
     
-    // Create a default admin user
-    this.createUser({
-      username: "admin",
-      password: "admin123",
-      email: "admin@tradein.com",
-      role: "admin"
+    testUsers.forEach(user => {
+      this.createUser(user);
     });
   }
-
+  
+  // Initialisation des forfaits de crédits
+  private seedCreditPackages() {
+    const packages = [
+      {
+        name: "Pack Démarrage",
+        amount: 5,
+        price: 1500, // 15€
+        isActive: true,
+      },
+      {
+        name: "Pack Standard",
+        amount: 20,
+        price: 5000, // 50€
+        isActive: true,
+      },
+      {
+        name: "Pack Premium",
+        amount: 50,
+        price: 10000, // 100€
+        isActive: true,
+      }
+    ];
+    
+    packages.forEach(pkg => {
+      this.creditPackages.push({
+        ...pkg,
+        id: this.nextId.creditPackage++,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+  }
+  
   // User operations
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    return this.users.find(user => user.id === id);
   }
-
+  
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username
-    );
+    return this.users.find(user => user.username === username);
   }
   
   async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.email === email
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.userId++;
-    const createdAt = new Date();
-    const user: User = { ...insertUser, id, createdAt };
-    this.users.set(id, user);
-    return user;
+    return this.users.find(user => user.email === email);
   }
   
-  async getUsers(): Promise<User[]> {
-    return Array.from(this.users.values());
+  async createUser(userData: InsertUser): Promise<User> {
+    const newUser: User = {
+      id: this.nextId.user++,
+      createdAt: new Date(),
+      ...userData,
+      credits: userData.credits || 0,
+      stripeCustomerId: null,
+    };
+    
+    this.users.push(newUser);
+    return newUser;
   }
-
+  
+  async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {
+    const userIndex = this.users.findIndex(user => user.id === id);
+    if (userIndex === -1) return undefined;
+    
+    const updatedUser = { ...this.users[userIndex], ...userData };
+    this.users[userIndex] = updatedUser;
+    
+    return updatedUser;
+  }
+  
+  async deleteUser(id: number): Promise<boolean> {
+    const userIndex = this.users.findIndex(user => user.id === id);
+    if (userIndex === -1) return false;
+    
+    this.users.splice(userIndex, 1);
+    return true;
+  }
+  
   // TradeIn operations
   async getTradeIn(id: number): Promise<TradeIn | undefined> {
-    return this.tradeIns.get(id);
+    return this.tradeIns.find(tradeIn => tradeIn.id === id);
   }
   
   async getTradeInsByUserId(userId: number): Promise<TradeIn[]> {
-    return Array.from(this.tradeIns.values()).filter(
-      (tradeIn) => tradeIn.userId === userId
-    );
+    return this.tradeIns.filter(tradeIn => tradeIn.userId === userId);
   }
   
-  async createTradeIn(insertTradeIn: InsertTradeIn): Promise<TradeIn> {
-    const id = this.tradeInId++;
-    const createdAt = new Date();
-    const updatedAt = createdAt;
-    const tradeIn: TradeIn = { ...insertTradeIn, id, createdAt, updatedAt };
-    this.tradeIns.set(id, tradeIn);
-    return tradeIn;
+  async getTradeInsByStatus(status: string): Promise<TradeIn[]> {
+    return this.tradeIns.filter(tradeIn => tradeIn.status === status);
   }
   
-  async updateTradeIn(id: number, data: Partial<TradeIn>): Promise<TradeIn | undefined> {
-    const tradeIn = this.tradeIns.get(id);
-    if (!tradeIn) return undefined;
-    
-    const updatedTradeIn: TradeIn = {
-      ...tradeIn,
-      ...data,
-      updatedAt: new Date()
+  async createTradeIn(tradeInData: InsertTradeIn): Promise<TradeIn> {
+    const newTradeIn: TradeIn = {
+      id: this.nextId.tradeIn++,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...tradeInData,
+      diagnosticVideoUrl: null,
+      diagnosticScore: null,
+      diagnosticCode: null,
+      diagnosticCodeExpiry: null,
     };
     
-    this.tradeIns.set(id, updatedTradeIn);
+    this.tradeIns.push(newTradeIn);
+    return newTradeIn;
+  }
+  
+  async updateTradeIn(id: number, tradeInData: Partial<TradeIn>): Promise<TradeIn | undefined> {
+    const tradeInIndex = this.tradeIns.findIndex(tradeIn => tradeIn.id === id);
+    if (tradeInIndex === -1) return undefined;
+    
+    const updatedTradeIn = { 
+      ...this.tradeIns[tradeInIndex], 
+      ...tradeInData,
+      updatedAt: new Date(),
+    };
+    this.tradeIns[tradeInIndex] = updatedTradeIn;
+    
     return updatedTradeIn;
   }
   
-  async getAllTradeIns(): Promise<TradeIn[]> {
-    return Array.from(this.tradeIns.values());
+  async deleteTradeIn(id: number): Promise<boolean> {
+    const tradeInIndex = this.tradeIns.findIndex(tradeIn => tradeIn.id === id);
+    if (tradeInIndex === -1) return false;
+    
+    this.tradeIns.splice(tradeInIndex, 1);
+    return true;
   }
   
-  async processRealTimeDiagnostic(tradeInId: number): Promise<TradeIn | undefined> {
-    const tradeIn = this.tradeIns.get(tradeInId);
-    if (!tradeIn) return undefined;
-    
-    // This would typically involve analyzing photos and other data
-    // But for this implementation, we'll simulate it
-    
-    // Calculate an evaluation value based on simple logic
-    let evaluationValue = Math.floor(Math.random() * 300) + 100; // Random value between 100-400
-    
-    // Get OCR results from tradeIn if available, or create default
-    const ocrResults = tradeIn.ocrResults || {};
-    const conditionScore = ocrResults.conditionScore || (Math.floor(Math.random() * 3) + 7); // 7-10 score
-    
-    if (typeof conditionScore === 'number') {
-      // Adjust evaluation value based on condition score
-      evaluationValue = Math.round(evaluationValue * (conditionScore / 10));
-    }
-    
-    // Update OCR results with condition details if not present
-    const enhancedOcrResults = {
-      ...ocrResults,
-      conditionScore: conditionScore,
-      description: ocrResults.description || "Device appears to be in good condition based on automated analysis.",
-      components: ocrResults.components || {
-        screen: { status: "good", details: "No visible damage" },
-        battery: { status: "good", details: "Battery health appears normal" },
-        camera: { status: "good", details: "Camera functions properly" },
-        body: { status: "good", details: "Minor wear typical for device age" }
-      }
-    };
-    
-    // Set status to approved since this is automatic
-    const updatedTradeIn = await this.updateTradeIn(tradeInId, {
-      status: "approved",
-      evaluationValue,
-      ocrResults: enhancedOcrResults,
-      processingMode: "real_time_diagnostic",
-      updatedAt: new Date()
-    });
-    
-    return updatedTradeIn;
-  }
-
   // Notification operations
-  async getNotificationsByUserId(userId: number): Promise<Notification[]> {
-    return Array.from(this.notifications.values()).filter(
-      (notification) => notification.userId === userId
-    );
+  async getNotifications(userId: number): Promise<Notification[]> {
+    return this.notifications.filter(notification => notification.userId === userId);
   }
   
-  async getUnreadNotificationsByUserId(userId: number): Promise<Notification[]> {
-    return Array.from(this.notifications.values()).filter(
-      (notification) => notification.userId === userId && !notification.read
-    );
+  async getNotification(id: number): Promise<Notification | undefined> {
+    return this.notifications.find(notification => notification.id === id);
   }
   
-  async createNotification(insertNotification: InsertNotification): Promise<Notification> {
-    const id = this.notificationId++;
-    const createdAt = new Date();
-    const notification: Notification = { ...insertNotification, id, createdAt, read: false };
-    this.notifications.set(id, notification);
-    return notification;
+  async createNotification(notificationData: InsertNotification): Promise<Notification> {
+    const newNotification: Notification = {
+      id: this.nextId.notification++,
+      createdAt: new Date(),
+      read: false,
+      ...notificationData,
+    };
+    
+    this.notifications.push(newNotification);
+    return newNotification;
   }
   
   async markNotificationAsRead(id: number): Promise<Notification | undefined> {
-    const notification = this.notifications.get(id);
-    if (!notification) return undefined;
+    const notificationIndex = this.notifications.findIndex(notification => notification.id === id);
+    if (notificationIndex === -1) return undefined;
     
-    const updatedNotification: Notification = {
-      ...notification,
-      read: true
-    };
+    const updatedNotification = { ...this.notifications[notificationIndex], read: true };
+    this.notifications[notificationIndex] = updatedNotification;
     
-    this.notifications.set(id, updatedNotification);
     return updatedNotification;
   }
   
   async markAllNotificationsAsRead(userId: number): Promise<number> {
     let count = 0;
-    for (const notification of this.notifications.values()) {
-      if (notification.userId === userId && !notification.read) {
-        notification.read = true;
+    
+    for (let i = 0; i < this.notifications.length; i++) {
+      if (this.notifications[i].userId === userId && !this.notifications[i].read) {
+        this.notifications[i].read = true;
         count++;
       }
     }
+    
     return count;
   }
-
+  
   // Support Ticket operations
   async getSupportTicket(id: number): Promise<SupportTicket | undefined> {
-    return this.supportTickets.get(id);
+    return this.supportTickets.find(ticket => ticket.id === id);
   }
   
   async getSupportTicketsByUserId(userId: number): Promise<SupportTicket[]> {
-    return Array.from(this.supportTickets.values()).filter(
-      (ticket) => ticket.userId === userId
-    );
+    return this.supportTickets.filter(ticket => ticket.userId === userId);
   }
   
-  async createSupportTicket(insertTicket: InsertSupportTicket): Promise<SupportTicket> {
-    const id = this.supportTicketId++;
-    const createdAt = new Date();
-    const updatedAt = createdAt;
-    const ticket: SupportTicket = {
-      ...insertTicket,
-      id,
-      createdAt,
-      updatedAt,
-      status: "open"
+  async createSupportTicket(ticketData: InsertSupportTicket): Promise<SupportTicket> {
+    const newTicket: SupportTicket = {
+      id: this.nextId.supportTicket++,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...ticketData,
+      status: "open",
     };
-    this.supportTickets.set(id, ticket);
-    return ticket;
+    
+    this.supportTickets.push(newTicket);
+    return newTicket;
   }
   
-  async updateSupportTicket(id: number, data: Partial<SupportTicket>): Promise<SupportTicket | undefined> {
-    const ticket = this.supportTickets.get(id);
-    if (!ticket) return undefined;
+  async updateSupportTicket(id: number, ticketData: Partial<SupportTicket>): Promise<SupportTicket | undefined> {
+    const ticketIndex = this.supportTickets.findIndex(ticket => ticket.id === id);
+    if (ticketIndex === -1) return undefined;
     
-    const updatedTicket: SupportTicket = {
-      ...ticket,
-      ...data,
-      updatedAt: new Date()
+    const updatedTicket = { 
+      ...this.supportTickets[ticketIndex], 
+      ...ticketData,
+      updatedAt: new Date(),
     };
+    this.supportTickets[ticketIndex] = updatedTicket;
     
-    this.supportTickets.set(id, updatedTicket);
     return updatedTicket;
   }
   
-  async getAllSupportTickets(): Promise<SupportTicket[]> {
-    return Array.from(this.supportTickets.values());
+  // DevicePricing operations
+  async getDevicePricing(id: number): Promise<DevicePricing | undefined> {
+    return this.devicePricings.find(pricing => pricing.id === id);
+  }
+  
+  async getDevicePricingByModel(brand: string, model: string): Promise<DevicePricing | undefined> {
+    return this.devicePricings.find(pricing => pricing.brand === brand && pricing.model === model);
+  }
+  
+  async createDevicePricing(pricingData: InsertDevicePricing): Promise<DevicePricing> {
+    const newPricing: DevicePricing = {
+      id: this.nextId.devicePricing++,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...pricingData,
+    };
+    
+    this.devicePricings.push(newPricing);
+    return newPricing;
+  }
+  
+  async updateDevicePricing(id: number, pricingData: Partial<DevicePricing>): Promise<DevicePricing | undefined> {
+    const pricingIndex = this.devicePricings.findIndex(pricing => pricing.id === id);
+    if (pricingIndex === -1) return undefined;
+    
+    const updatedPricing = { 
+      ...this.devicePricings[pricingIndex], 
+      ...pricingData,
+      updatedAt: new Date(),
+    };
+    this.devicePricings[pricingIndex] = updatedPricing;
+    
+    return updatedPricing;
+  }
+  
+  // Credit operations
+  async getCreditBalance(userId: number): Promise<number> {
+    const user = await this.getUser(userId);
+    if (!user) throw new Error("User not found");
+    return user.credits;
+  }
+  
+  async addCredits(userId: number, amount: number, sourceType: string, description?: string): Promise<number> {
+    const user = await this.getUser(userId);
+    if (!user) throw new Error("User not found");
+    
+    const newBalance = user.credits + amount;
+    
+    // Mettre à jour le solde utilisateur
+    await this.updateUser(userId, { credits: newBalance });
+    
+    // Enregistrer la transaction
+    const transaction: CreditTransaction = {
+      id: this.nextId.creditTransaction++,
+      userId,
+      amount,
+      type: sourceType,
+      description: description || `Added ${amount} credits (${sourceType})`,
+      balanceAfter: newBalance,
+      stripePaymentIntentId: null,
+      tradeInId: null,
+      createdAt: new Date(),
+    };
+    
+    this.creditTransactions.push(transaction);
+    
+    return newBalance;
+  }
+  
+  async useCredits(userId: number, amount: number, tradeInId?: number, description?: string): Promise<number> {
+    const user = await this.getUser(userId);
+    if (!user) throw new Error("User not found");
+    
+    if (user.credits < amount) {
+      throw new Error("Insufficient credits");
+    }
+    
+    const newBalance = user.credits - amount;
+    
+    // Mettre à jour le solde utilisateur
+    await this.updateUser(userId, { credits: newBalance });
+    
+    // Enregistrer la transaction
+    const transaction: CreditTransaction = {
+      id: this.nextId.creditTransaction++,
+      userId,
+      amount: -amount, // Montant négatif pour utilisation
+      type: "usage",
+      description: description || `Used ${amount} credits`,
+      balanceAfter: newBalance,
+      stripePaymentIntentId: null,
+      tradeInId: tradeInId || null,
+      createdAt: new Date(),
+    };
+    
+    this.creditTransactions.push(transaction);
+    
+    return newBalance;
+  }
+  
+  async getCreditTransactions(userId: number): Promise<CreditTransaction[]> {
+    return this.creditTransactions
+      .filter(transaction => transaction.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()); // Du plus récent au plus ancien
+  }
+  
+  async getCreditPackages(): Promise<CreditPackage[]> {
+    return this.creditPackages.filter(pkg => pkg.isActive);
   }
 }
 
+// Exporter une instance
 export const storage = new MemStorage();

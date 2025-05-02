@@ -1,110 +1,120 @@
-import { compareSync, hashSync } from 'bcrypt';
-import { Request, Response, NextFunction } from 'express';
-import { storage } from './storage';
-import { InsertUser, LoginUserInput, RegisterUserInput } from '@shared/schema';
+import { Request, Response, NextFunction } from "express";
+import { RegisterUserInput, LoginUserInput } from "../shared/schema";
+import { storage } from "./storage";
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
 
-const SALT_ROUNDS = 10;
-
-// Hash password before storing
+/**
+ * Hache un mot de passe avec un sel aléatoire
+ */
 export function hashPassword(password: string): string {
-  return hashSync(password, SALT_ROUNDS);
+  const salt = randomBytes(16).toString("hex");
+  const hash = createHash("sha256");
+  hash.update(password + salt);
+  return `${hash.digest("hex")}.${salt}`;
 }
 
-// Verify password
+/**
+ * Vérifie un mot de passe par rapport à sa version hachée
+ */
 export function verifyPassword(password: string, hashedPassword: string): boolean {
-  return compareSync(password, hashedPassword);
+  const [hash, salt] = hashedPassword.split(".");
+  const passwordHash = createHash("sha256");
+  passwordHash.update(password + salt);
+  const passwordHashed = passwordHash.digest("hex");
+  
+  const hashBuffer = Buffer.from(hash, "hex");
+  const passwordHashBuffer = Buffer.from(passwordHashed, "hex");
+  
+  return timingSafeEqual(hashBuffer, passwordHashBuffer);
 }
 
-// Register a new user
+/**
+ * Inscrit un nouvel utilisateur
+ */
 export async function registerUser(userData: RegisterUserInput) {
-  // Check if user exists
+  // Vérifier si l'utilisateur existe déjà
   const existingUser = await storage.getUserByUsername(userData.username);
-  const existingEmail = await storage.getUserByEmail(userData.email);
-  
   if (existingUser) {
-    throw new Error('Username already exists');
-  }
-  
-  if (existingEmail) {
-    throw new Error('Email already exists');
+    throw new Error("Ce nom d'utilisateur est déjà utilisé");
   }
 
-  // Hash password and create user
-  const hashedPassword = hashPassword(userData.password);
-  
-  const newUser: InsertUser = {
+  const existingEmail = await storage.getUserByEmail(userData.email);
+  if (existingEmail) {
+    throw new Error("Cette adresse email est déjà utilisée");
+  }
+
+  // Créer le nouvel utilisateur
+  const newUser = {
     username: userData.username,
-    password: hashedPassword,
     email: userData.email,
-    phone: userData.phone,
-    role: 'user', // Default role for new registrations
+    password: hashPassword(userData.password),
+    phone: userData.phone || null,
+    role: userData.role || "client", // Rôle par défaut
+    credits: 0, // Crédits initiaux
   };
 
-  return storage.createUser(newUser);
+  return await storage.createUser(newUser);
 }
 
-// Login a user
+/**
+ * Authentifie un utilisateur
+ */
 export async function loginUser(credentials: LoginUserInput) {
   const user = await storage.getUserByUsername(credentials.username);
   
   if (!user) {
-    throw new Error('Invalid username or password');
+    throw new Error("Nom d'utilisateur ou mot de passe incorrect");
   }
   
-  const isPasswordValid = verifyPassword(credentials.password, user.password);
-  
-  if (!isPasswordValid) {
-    throw new Error('Invalid username or password');
+  if (!verifyPassword(credentials.password, user.password)) {
+    throw new Error("Nom d'utilisateur ou mot de passe incorrect");
   }
   
-  // Don't return the password in the response
-  const { password, ...userWithoutPassword } = user;
-  return userWithoutPassword;
+  return user;
 }
 
-// Authentication middleware
+/**
+ * Middleware d'authentification
+ */
 export function authenticate(req: Request, res: Response, next: NextFunction) {
-  const user = req.session.user;
-  
-  if (!user) {
-    return res.status(401).json({ message: 'Authentication required' });
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Authentication required" });
   }
-  
   next();
 }
 
-// Authorization middleware
+/**
+ * Middleware d'autorisation basé sur les rôles
+ */
 export function authorize(roles: string[]) {
   return (req: Request, res: Response, next: NextFunction) => {
-    const user = req.session.user;
-    
-    if (!user) {
-      return res.status(401).json({ message: 'Authentication required' });
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Authentication required" });
     }
+
+    const userRole = req.session.user?.role;
     
-    if (!roles.includes(user.role)) {
-      return res.status(403).json({ message: 'Insufficient permissions' });
+    if (!userRole || !roles.includes(userRole)) {
+      return res.status(403).json({ message: "Unauthorized access" });
     }
     
     next();
   };
 }
 
-// Current user middleware - attaches user to request if authenticated
+/**
+ * Middleware pour attacher l'utilisateur courant à la requête
+ */
 export async function currentUser(req: Request, res: Response, next: NextFunction) {
-  const userId = req.session.userId;
-  
-  if (userId) {
+  if (req.session.userId) {
     try {
-      const user = await storage.getUser(userId);
+      const user = await storage.getUser(req.session.userId);
       if (user) {
-        const { password, ...userWithoutPassword } = user;
-        req.user = userWithoutPassword;
+        req.session.user = user;
       }
     } catch (error) {
-      console.error('Error retrieving current user:', error);
+      console.error("Error fetching current user:", error);
     }
   }
-  
   next();
 }

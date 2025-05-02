@@ -1,42 +1,44 @@
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { useAuth, loginSchema, registerSchema } from "@/components/auth/auth-provider";
-import { Link, useLocation } from "wouter";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
-import { 
-  Form, 
-  FormControl, 
-  FormField, 
-  FormItem, 
-  FormLabel, 
-  FormMessage 
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Smartphone, CreditCard, Shield, Mail, User, LockKeyhole } from "lucide-react";
+import { Smartphone, User, Mail, LockKeyhole, Phone } from "lucide-react";
 
-export default function Auth() {
-  const [activeTab, setActiveTab] = useState("login");
+export default function AuthPage() {
+  const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [location, navigate] = useLocation();
-  const { loginMutation, registerMutation, user, isAuthenticated } = useAuth();
+  const { isAuthenticated, loginMutation, registerMutation } = useAuth();
 
-  // Rediriger si l'utilisateur est déjà connecté
-  if (user && isAuthenticated) {
-    navigate("/dashboard");
-    return null;
-  }
+  // Rediriger vers le tableau de bord si déjà connecté
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/dashboard");
+    }
+  }, [isAuthenticated, navigate]);
 
   // Formulaire de connexion
-  const loginForm = useForm({
+  const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       username: "",
@@ -45,338 +47,258 @@ export default function Auth() {
   });
 
   // Formulaire d'inscription
-  const registerForm = useForm({
-    resolver: zodResolver(
-      registerSchema.extend({
-        confirmPassword: registerSchema.shape.password,
-      }).refine(
-        (data) => data.password === data.confirmPassword,
-        {
-          message: "Les mots de passe ne correspondent pas",
-          path: ["confirmPassword"],
-        }
-      )
-    ),
+  const registerForm = useForm<z.infer<typeof registerSchema>>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
       username: "",
       email: "",
       password: "",
-      confirmPassword: "",
-      role: "client",
       phone: "",
+      role: "client",
     },
   });
 
-  // Gérer la soumission du formulaire de connexion
-  const handleLoginSubmit = (data: any) => {
+  // Fonction de connexion
+  function onLoginSubmit(data: z.infer<typeof loginSchema>) {
     loginMutation.mutate(data);
-  };
+  }
 
-  // Gérer la soumission du formulaire d'inscription
-  const handleRegisterSubmit = (data: any) => {
-    // Enlever confirmPassword du payload
-    const { confirmPassword, ...registerData } = data;
-    registerMutation.mutate(registerData);
-  };
+  // Fonction d'inscription
+  function onRegisterSubmit(data: z.infer<typeof registerSchema>) {
+    registerMutation.mutate(data);
+  }
 
   return (
-    <div className="bg-gray-50 min-h-screen py-12">
-      <div className="container px-4 md:px-6">
-        <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 items-start max-w-6xl mx-auto">
-          {/* Formulaires */}
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-muted/30">
+      <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        {/* Section de présentation */}
+        <div className="hidden md:flex flex-col space-y-6 p-4">
+          <div className="flex items-center space-x-2">
+            <Smartphone className="h-6 w-6 text-primary" />
+            <h1 className="text-3xl font-bold tracking-tight">Trade-In Evaluation</h1>
+          </div>
           <div className="space-y-4">
-            <div className="space-y-2 text-center">
-              <h1 className="text-3xl font-bold">Bienvenue</h1>
-              <p className="text-gray-500 dark:text-gray-400">
-                Connectez-vous ou créez un compte pour accéder à la plateforme
-              </p>
+            <h2 className="text-2xl font-semibold">Évaluez et vendez vos appareils en toute simplicité</h2>
+            <p className="text-muted-foreground">
+              Trade-In Evaluation vous offre une expérience fluide pour analyser l'état de vos appareils, 
+              obtenir une estimation précise de leur valeur, et finaliser le processus de reprise.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+              <div className="flex flex-col space-y-2 p-4 border rounded-lg">
+                <div className="text-primary font-medium">Analyse IA</div>
+                <div className="text-sm text-muted-foreground">Détection automatique des défauts et description précise de l'état de vos appareils</div>
+              </div>
+              <div className="flex flex-col space-y-2 p-4 border rounded-lg">
+                <div className="text-primary font-medium">Diagnostic en temps réel</div>
+                <div className="text-sm text-muted-foreground">Vérification des fonctionnalités de votre appareil via notre application dédiée</div>
+              </div>
+              <div className="flex flex-col space-y-2 p-4 border rounded-lg">
+                <div className="text-primary font-medium">Estimation précise</div>
+                <div className="text-sm text-muted-foreground">Prix de reprise calculé en fonction des données actuelles du marché</div>
+              </div>
+              <div className="flex flex-col space-y-2 p-4 border rounded-lg">
+                <div className="text-primary font-medium">Processus sécurisé</div>
+                <div className="text-sm text-muted-foreground">Signature électronique et documents PDF générés pour chaque transaction</div>
+              </div>
             </div>
-            
-            <Tabs 
-              defaultValue="login" 
-              value={activeTab} 
-              onValueChange={setActiveTab}
-              className="w-full"
-            >
-              <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="login">Connexion</TabsTrigger>
-                <TabsTrigger value="register">Inscription</TabsTrigger>
-              </TabsList>
-              
+          </div>
+        </div>
+
+        {/* Formulaires d'authentification */}
+        <div>
+          <Card className="w-full max-w-md mx-auto">
+            <CardHeader>
+              <CardTitle className="text-2xl">
+                {activeTab === "login" ? "Connexion" : "Créer un compte"}
+              </CardTitle>
+              <CardDescription>
+                {activeTab === "login" 
+                  ? "Connectez-vous pour accéder à votre espace personnel" 
+                  : "Inscrivez-vous pour commencer à évaluer vos appareils"}
+              </CardDescription>
+            </CardHeader>
+            <Tabs defaultValue="login" value={activeTab} onValueChange={(v) => setActiveTab(v as "login" | "register")}>
+              <div className="px-6">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="login">Connexion</TabsTrigger>
+                  <TabsTrigger value="register">Inscription</TabsTrigger>
+                </TabsList>
+              </div>
+
               {/* Onglet de connexion */}
               <TabsContent value="login">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Connexion</CardTitle>
-                    <CardDescription>
-                      Connectez-vous à votre compte pour accéder à vos trade-ins
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Form {...loginForm}>
-                      <form onSubmit={loginForm.handleSubmit(handleLoginSubmit)} className="space-y-4">
-                        <FormField
-                          control={loginForm.control}
-                          name="username"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Nom d'utilisateur</FormLabel>
-                              <FormControl>
-                                <div className="relative">
-                                  <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                                  <Input 
-                                    placeholder="Entrez votre nom d'utilisateur" 
-                                    className="pl-10" 
-                                    {...field} 
-                                  />
-                                </div>
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={loginForm.control}
-                          name="password"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Mot de passe</FormLabel>
-                              <FormControl>
-                                <div className="relative">
-                                  <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                                  <Input 
-                                    placeholder="Entrez votre mot de passe" 
-                                    type="password" 
-                                    className="pl-10" 
-                                    {...field} 
-                                  />
-                                </div>
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <Button 
-                          type="submit" 
-                          className="w-full" 
-                          disabled={loginMutation.isPending}
-                        >
-                          {loginMutation.isPending ? "Connexion en cours..." : "Se connecter"}
-                        </Button>
-                      </form>
-                    </Form>
-                  </CardContent>
-                  <CardFooter className="flex flex-col">
-                    <div className="text-sm text-gray-500 mt-2">
-                      Pas encore de compte ?{" "}
-                      <button 
-                        onClick={() => setActiveTab("register")}
-                        className="text-primary underline cursor-pointer"
+                <CardContent className="pt-6">
+                  <Form {...loginForm}>
+                    <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                      <FormField
+                        control={loginForm.control}
+                        name="username"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nom d'utilisateur</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                  placeholder="Votre nom d'utilisateur" 
+                                  className="pl-10" 
+                                  {...field} 
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={loginForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Mot de passe</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                  type="password" 
+                                  placeholder="Votre mot de passe" 
+                                  className="pl-10" 
+                                  {...field} 
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button 
+                        type="submit" 
+                        className="w-full" 
+                        disabled={loginMutation.isPending}
                       >
-                        Créer un compte
-                      </button>
-                    </div>
-                  </CardFooter>
-                </Card>
+                        {loginMutation.isPending ? "Connexion en cours..." : "Se connecter"}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+                <CardFooter className="flex flex-col">
+                  <div className="text-sm text-muted-foreground text-center mt-4">
+                    Pas encore de compte ?{" "}
+                    <Button variant="link" className="p-0" onClick={() => setActiveTab("register")}>
+                      Créer un compte
+                    </Button>
+                  </div>
+                </CardFooter>
               </TabsContent>
-              
+
               {/* Onglet d'inscription */}
               <TabsContent value="register">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Inscription</CardTitle>
-                    <CardDescription>
-                      Créez un compte pour commencer à utiliser la plateforme
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Form {...registerForm}>
-                      <form onSubmit={registerForm.handleSubmit(handleRegisterSubmit)} className="space-y-4">
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                          <FormField
-                            control={registerForm.control}
-                            name="username"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Nom d'utilisateur</FormLabel>
-                                <FormControl>
-                                  <div className="relative">
-                                    <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                                    <Input 
-                                      placeholder="Choisir un nom d'utilisateur" 
-                                      className="pl-10" 
-                                      {...field} 
-                                    />
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={registerForm.control}
-                            name="email"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Email</FormLabel>
-                                <FormControl>
-                                  <div className="relative">
-                                    <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                                    <Input 
-                                      placeholder="votre@email.com" 
-                                      type="email" 
-                                      className="pl-10" 
-                                      {...field} 
-                                    />
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                          <FormField
-                            control={registerForm.control}
-                            name="password"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Mot de passe</FormLabel>
-                                <FormControl>
-                                  <div className="relative">
-                                    <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                                    <Input 
-                                      placeholder="Choisir un mot de passe" 
-                                      type="password" 
-                                      className="pl-10" 
-                                      {...field} 
-                                    />
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={registerForm.control}
-                            name="confirmPassword"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Confirmer le mot de passe</FormLabel>
-                                <FormControl>
-                                  <div className="relative">
-                                    <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                                    <Input 
-                                      placeholder="Confirmer votre mot de passe" 
-                                      type="password" 
-                                      className="pl-10" 
-                                      {...field} 
-                                    />
-                                  </div>
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                        <FormField
-                          control={registerForm.control}
-                          name="phone"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Téléphone (optionnel)</FormLabel>
-                              <FormControl>
-                                <div className="relative">
-                                  <Smartphone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                                  <Input 
-                                    placeholder="Numéro de téléphone" 
-                                    className="pl-10" 
-                                    {...field} 
-                                  />
-                                </div>
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <Button 
-                          type="submit" 
-                          className="w-full" 
-                          disabled={registerMutation.isPending}
-                        >
-                          {registerMutation.isPending ? "Inscription en cours..." : "Créer un compte"}
-                        </Button>
-                      </form>
-                    </Form>
-                  </CardContent>
-                  <CardFooter className="flex flex-col">
-                    <div className="text-sm text-gray-500 mt-2">
-                      Déjà un compte ?{" "}
-                      <button 
-                        onClick={() => setActiveTab("login")}
-                        className="text-primary underline cursor-pointer"
+                <CardContent className="pt-6">
+                  <Form {...registerForm}>
+                    <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                      <FormField
+                        control={registerForm.control}
+                        name="username"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nom d'utilisateur</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                  placeholder="Choisissez un nom d'utilisateur" 
+                                  className="pl-10" 
+                                  {...field} 
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                  type="email" 
+                                  placeholder="Votre adresse email" 
+                                  className="pl-10" 
+                                  {...field} 
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Mot de passe</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                  type="password" 
+                                  placeholder="Créez un mot de passe" 
+                                  className="pl-10" 
+                                  {...field} 
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="phone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Téléphone (optionnel)</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Phone className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                  placeholder="Votre numéro de téléphone" 
+                                  className="pl-10" 
+                                  {...field} 
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button 
+                        type="submit" 
+                        className="w-full" 
+                        disabled={registerMutation.isPending}
                       >
-                        Se connecter
-                      </button>
-                    </div>
-                  </CardFooter>
-                </Card>
+                        {registerMutation.isPending ? "Inscription en cours..." : "Créer un compte"}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+                <CardFooter className="flex flex-col">
+                  <div className="text-sm text-muted-foreground text-center mt-4">
+                    Déjà un compte ?{" "}
+                    <Button variant="link" className="p-0" onClick={() => setActiveTab("login")}>
+                      Se connecter
+                    </Button>
+                  </div>
+                </CardFooter>
               </TabsContent>
             </Tabs>
-          </div>
-          
-          {/* Bannière explicative */}
-          <div className="hidden lg:flex flex-col justify-center p-6 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl">
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold">
-                  Évaluez vos appareils en quelques clics
-                </h2>
-                <p className="text-gray-600">
-                  Notre plateforme d'évaluation de trade-in utilise l'IA pour analyser vos
-                  appareils et vous proposer une estimation précise de leur valeur.
-                </p>
-              </div>
-              
-              <div className="space-y-4">
-                <div className="flex gap-2">
-                  <div className="bg-primary rounded-full p-2 text-white">
-                    <Smartphone className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium">Photos intelligentes</h3>
-                    <p className="text-sm text-gray-600">
-                      Prenez des photos de votre appareil et laissez notre IA analyser son état
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="flex gap-2">
-                  <div className="bg-primary rounded-full p-2 text-white">
-                    <Shield className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium">Diagnostic complet</h3>
-                    <p className="text-sm text-gray-600">
-                      Test automatique des fonctionnalités pour une évaluation précise
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="flex gap-2">
-                  <div className="bg-primary rounded-full p-2 text-white">
-                    <CreditCard className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium">Système de crédits</h3>
-                    <p className="text-sm text-gray-600">
-                      Rechargez votre compte pour effectuer des évaluations quand vous le souhaitez
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          </Card>
         </div>
       </div>
     </div>

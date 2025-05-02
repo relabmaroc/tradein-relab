@@ -1,413 +1,445 @@
-import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import {
-  Smartphone,
-  CreditCard,
-  History,
-  LogOut,
-  Menu,
-  X,
-  Home,
-  Settings,
-  HelpCircle,
-  User,
-  BarChart,
-  Shield,
-  ChevronDown,
-  PieChart,
-  Cog,
-  LucideIcon,
-  UserCog,
-  LayoutDashboard,
-  CircleDollarSign,
-  CheckSquare,
-  Clipboard,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  navigationMenuTriggerStyle,
+} from "@/components/ui/navigation-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
-import { cn } from "@/lib/utils";
-
-// Type pour les items du menu de navigation
-interface NavItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  roles?: string[];
-}
+  Smartphone,
+  User,
+  ChevronDown,
+  CreditCard,
+  LogOut,
+  Settings,
+  Menu,
+  X,
+  Bell,
+  ShieldAlert,
+  BarChart,
+  Users,
+  FileText,
+  PanelLeft,
+} from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export default function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [location] = useLocation();
-  const { user, isAuthenticated, openLoginModal, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
+  const [isMobile, setIsMobile] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
-  // Items de navigation pour les utilisateurs connectés
-  const navItems: NavItem[] = [
-    {
-      label: "Accueil",
-      href: "/",
-      icon: Home,
-    },
-    {
-      label: "Évaluer un appareil",
-      href: "/evaluation",
-      icon: Smartphone,
-    },
-    {
-      label: "Historique",
-      href: "/history",
-      icon: History,
-    },
-    {
-      label: "Crédits",
-      href: "/credits",
-      icon: CreditCard,
-    },
-    {
-      label: "Support",
-      href: "/support",
-      icon: HelpCircle,
-    },
-  ];
+  // Vérifier la taille de l'écran pour le mode mobile
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkIsMobile();
+    window.addEventListener("resize", checkIsMobile);
+    
+    return () => {
+      window.removeEventListener("resize", checkIsMobile);
+    };
+  }, []);
 
-  // Items de navigation pour les administrateurs
-  const adminItems: NavItem[] = [
-    {
-      label: "Tableau de bord Admin",
-      href: "/admin",
-      icon: LayoutDashboard,
-      roles: ["admin"],
-    },
-    {
-      label: "Tableau Validateur",
-      href: "/admin/mid",
-      icon: CheckSquare,
-      roles: ["admin", "mid_admin"],
-    },
-    {
-      label: "Gestion Manageur",
-      href: "/manager",
-      icon: Cog,
-      roles: ["admin", "mid_admin"],
-    },
-    {
-      label: "Rapports des crédits",
-      href: "/admin/credit-report",
-      icon: CircleDollarSign,
-      roles: ["admin"],
-    },
-  ];
+  // Simuler la récupération des notifications non lues
+  useEffect(() => {
+    if (isAuthenticated) {
+      // Dans un cas réel, remplacer avec un appel API
+      setUnreadNotifications(3);
+    }
+  }, [isAuthenticated]);
 
-  // Fonction pour vérifier si l'utilisateur a un rôle spécifique
-  const hasRole = (requiredRoles: string[] | undefined): boolean => {
-    if (!requiredRoles || requiredRoles.length === 0) return true;
-    if (!user) return false;
-    return requiredRoles.includes(user.role);
+  // Récupérer les initiales de l'utilisateur pour l'avatar
+  const getUserInitials = () => {
+    if (!user) return "?";
+    
+    const username = user.username;
+    return username.charAt(0).toUpperCase();
   };
 
-  // Filtrer les items de navigation en fonction du rôle
-  const filteredAdminItems = adminItems.filter(item => hasRole(item.roles));
-
-  // Fonction pour vérifier si un lien est actif
-  const isActive = (href: string): boolean => {
-    if (href === "/" && location === "/") return true;
-    return location.startsWith(href) && href !== "/";
-  };
-
-  // Affichage du menu mobile
-  const renderMobileMenu = () => (
-    <div
-      className={`lg:hidden fixed inset-0 bg-black bg-opacity-50 z-50 transition-opacity duration-200 ${
-        mobileMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-      }`}
-    >
-      <div className="absolute top-0 right-0 w-64 h-full bg-white shadow-xl p-4">
-        <button
-          onClick={() => setMobileMenuOpen(false)}
-          className="absolute top-2 right-2 p-2 text-gray-500 hover:text-gray-700"
-        >
-          <X className="h-6 w-6" />
-        </button>
-
-        <div className="mt-10 space-y-4">
-          {isAuthenticated ? (
-            <>
-              <div className="p-4 bg-gray-50 rounded-lg mb-4">
-                <p className="font-medium text-gray-700">{user?.username}</p>
-                <p className="text-sm text-gray-500">{user?.email}</p>
-                <p className="text-sm flex items-center mt-1">
-                  <Shield className="h-3 w-3 mr-1 text-primary-500" />
-                  {user?.role === "admin"
-                    ? "Administrateur"
-                    : user?.role === "mid_admin"
-                    ? "Validateur"
-                    : "Client"}
-                </p>
-              </div>
-
-              {/* Navigation principale */}
-              <div className="space-y-1">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    <a
-                      className={`flex items-center px-4 py-2 text-sm rounded-md ${
-                        isActive(item.href)
-                          ? "bg-primary text-white"
-                          : "text-gray-600 hover:bg-gray-100"
-                      }`}
-                    >
-                      <item.icon className="h-4 w-4 mr-3 flex-shrink-0" />
-                      {item.label}
-                    </a>
-                  </Link>
-                ))}
-              </div>
-
-              {/* Section admin (si applicable) */}
-              {filteredAdminItems.length > 0 && (
+  // Générer les liens de navigation en fonction du rôle
+  const getNavLinks = () => {
+    const links = [];
+    
+    // Liens communs à tous les utilisateurs authentifiés
+    if (isAuthenticated) {
+      links.push(
+        <NavigationMenuItem key="dashboard">
+          <Link href="/dashboard">
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              Tableau de bord
+            </NavigationMenuLink>
+          </Link>
+        </NavigationMenuItem>
+      );
+      
+      links.push(
+        <NavigationMenuItem key="trade-ins">
+          <Link href="/trade-ins">
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              Mes trade-ins
+            </NavigationMenuLink>
+          </Link>
+        </NavigationMenuItem>
+      );
+    }
+    
+    // Liens pour les administrateurs et middle-admins
+    if (user?.role === "admin" || user?.role === "mid_admin") {
+      links.push(
+        <NavigationMenuItem key="admin">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="link" className="h-auto p-0">
+                <div className={navigationMenuTriggerStyle()}>
+                  Administration <ChevronDown className="h-4 w-4 ml-1" />
+                </div>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <Link href="/admin/trade-ins">
+                <DropdownMenuItem>
+                  <PanelLeft className="mr-2 h-4 w-4" />
+                  Validations
+                </DropdownMenuItem>
+              </Link>
+              {user?.role === "admin" && (
                 <>
-                  <div className="px-4 py-2">
-                    <p className="text-xs font-medium text-gray-400 uppercase">
-                      Administration
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    {filteredAdminItems.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        <a
-                          className={`flex items-center px-4 py-2 text-sm rounded-md ${
-                            isActive(item.href)
-                              ? "bg-primary text-white"
-                              : "text-gray-600 hover:bg-gray-100"
-                          }`}
-                        >
-                          <item.icon className="h-4 w-4 mr-3 flex-shrink-0" />
-                          {item.label}
-                        </a>
-                      </Link>
-                    ))}
-                  </div>
+                  <Link href="/admin/pricing">
+                    <DropdownMenuItem>
+                      <Settings className="mr-2 h-4 w-4" />
+                      Tarification
+                    </DropdownMenuItem>
+                  </Link>
+                  <Link href="/admin/users">
+                    <DropdownMenuItem>
+                      <Users className="mr-2 h-4 w-4" />
+                      Utilisateurs
+                    </DropdownMenuItem>
+                  </Link>
+                  <Link href="/admin/reports">
+                    <DropdownMenuItem>
+                      <BarChart className="mr-2 h-4 w-4" />
+                      Rapports
+                    </DropdownMenuItem>
+                  </Link>
                 </>
               )}
-
-              <div className="pt-4 mt-4 border-t border-gray-200">
-                <button
-                  onClick={() => {
-                    logout();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="flex w-full items-center px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-md"
-                >
-                  <LogOut className="h-4 w-4 mr-3 flex-shrink-0" />
-                  Déconnexion
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <Link href="/" onClick={() => setMobileMenuOpen(false)}>
-                <a
-                  className={`flex items-center px-4 py-2 text-sm rounded-md ${
-                    isActive("/")
-                      ? "bg-primary text-white"
-                      : "text-gray-600 hover:bg-gray-100"
-                  }`}
-                >
-                  <Home className="h-4 w-4 mr-3 flex-shrink-0" />
-                  Accueil
-                </a>
+              <Link href="/admin/credits">
+                <DropdownMenuItem>
+                  <CreditCard className="mr-2 h-4 w-4" />
+                  Crédits
+                </DropdownMenuItem>
               </Link>
-              <div className="px-4 py-2">
-                <Button
-                  className="w-full"
-                  onClick={() => {
-                    openLoginModal();
-                    setMobileMenuOpen(false);
-                  }}
-                >
-                  <User className="h-4 w-4 mr-2" />
-                  Connexion
-                </Button>
-              </div>
-            </>
-          )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </NavigationMenuItem>
+      );
+    }
+    
+    return links;
+  };
+
+  // Menu mobile
+  const MobileMenu = () => (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="md:hidden">
+          <Menu className="h-6 w-6" />
+          <span className="sr-only">Menu</span>
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left">
+        <div className="flex flex-col h-full">
+          <div className="flex items-center justify-between mb-6">
+            <div className="font-semibold text-lg">Trade-In Evaluation</div>
+            <SheetClose asChild>
+              <Button variant="ghost" size="icon">
+                <X className="h-5 w-5" />
+              </Button>
+            </SheetClose>
+          </div>
+          
+          <div className="flex flex-col space-y-4">
+            {!isAuthenticated ? (
+              <>
+                <Link href="/auth">
+                  <SheetClose asChild>
+                    <Button className="w-full" variant="default">Se connecter</Button>
+                  </SheetClose>
+                </Link>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center mb-4 p-2 bg-muted/50 rounded-lg">
+                  <Avatar className="mr-2">
+                    <AvatarFallback>{getUserInitials()}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col">
+                    <span className="font-medium">{user?.username}</span>
+                    <span className="text-xs text-muted-foreground">{user?.role}</span>
+                  </div>
+                </div>
+                
+                <Link href="/dashboard">
+                  <SheetClose asChild>
+                    <Button variant="ghost" className="w-full justify-start">
+                      <BarChart className="mr-2 h-4 w-4" />
+                      Tableau de bord
+                    </Button>
+                  </SheetClose>
+                </Link>
+                
+                <Link href="/trade-ins">
+                  <SheetClose asChild>
+                    <Button variant="ghost" className="w-full justify-start">
+                      <Smartphone className="mr-2 h-4 w-4" />
+                      Mes trade-ins
+                    </Button>
+                  </SheetClose>
+                </Link>
+                
+                <Link href="/notifications">
+                  <SheetClose asChild>
+                    <Button variant="ghost" className="w-full justify-start">
+                      <Bell className="mr-2 h-4 w-4" />
+                      Notifications
+                      {unreadNotifications > 0 && (
+                        <Badge variant="secondary" className="ml-2">{unreadNotifications}</Badge>
+                      )}
+                    </Button>
+                  </SheetClose>
+                </Link>
+                
+                {(user?.role === "admin" || user?.role === "mid_admin") && (
+                  <>
+                    <div className="pt-2 pb-2">
+                      <div className="text-sm font-medium text-muted-foreground pl-1">Administration</div>
+                    </div>
+                    
+                    <Link href="/admin/trade-ins">
+                      <SheetClose asChild>
+                        <Button variant="ghost" className="w-full justify-start">
+                          <PanelLeft className="mr-2 h-4 w-4" />
+                          Validations
+                        </Button>
+                      </SheetClose>
+                    </Link>
+                    
+                    {user?.role === "admin" && (
+                      <>
+                        <Link href="/admin/pricing">
+                          <SheetClose asChild>
+                            <Button variant="ghost" className="w-full justify-start">
+                              <Settings className="mr-2 h-4 w-4" />
+                              Tarification
+                            </Button>
+                          </SheetClose>
+                        </Link>
+                        
+                        <Link href="/admin/users">
+                          <SheetClose asChild>
+                            <Button variant="ghost" className="w-full justify-start">
+                              <Users className="mr-2 h-4 w-4" />
+                              Utilisateurs
+                            </Button>
+                          </SheetClose>
+                        </Link>
+                        
+                        <Link href="/admin/reports">
+                          <SheetClose asChild>
+                            <Button variant="ghost" className="w-full justify-start">
+                              <FileText className="mr-2 h-4 w-4" />
+                              Rapports
+                            </Button>
+                          </SheetClose>
+                        </Link>
+                      </>
+                    )}
+                    
+                    <Link href="/admin/credits">
+                      <SheetClose asChild>
+                        <Button variant="ghost" className="w-full justify-start">
+                          <CreditCard className="mr-2 h-4 w-4" />
+                          Crédits
+                        </Button>
+                      </SheetClose>
+                    </Link>
+                  </>
+                )}
+                
+                <div className="mt-auto">
+                  <Button 
+                    variant="destructive" 
+                    className="w-full justify-start" 
+                    onClick={() => {
+                      logout();
+                    }}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Déconnexion
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
+  );
+
+  // Menu utilisateur (desktop)
+  const UserMenu = () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+          <Avatar>
+            <AvatarFallback>{getUserInitials()}</AvatarFallback>
+          </Avatar>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+        <DropdownMenuItem disabled>
+          <User className="mr-2 h-4 w-4" />
+          <span>{user?.username}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled>
+          <ShieldAlert className="mr-2 h-4 w-4" />
+          <span>Rôle: {user?.role}</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled>
+          <CreditCard className="mr-2 h-4 w-4" />
+          <span>Crédits: {user?.credits}</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <Link href="/profile">
+          <DropdownMenuItem>
+            <User className="mr-2 h-4 w-4" />
+            Profil
+          </DropdownMenuItem>
+        </Link>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={logout}>
+          <LogOut className="mr-2 h-4 w-4" />
+          Déconnexion
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  // Menu de notification (desktop)
+  const NotificationMenu = () => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="relative">
+          <Bell className="h-5 w-5" />
+          {unreadNotifications > 0 && (
+            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+              {unreadNotifications}
+            </span>
+          )}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-80">
+        <div className="flex items-center justify-between p-2">
+          <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+          <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs">
+            Tout marquer comme lu
+          </Button>
+        </div>
+        <DropdownMenuSeparator />
+        <div className="max-h-80 overflow-y-auto">
+          <div className="p-3 text-sm border-b">
+            <div className="font-medium">Trade-in validé</div>
+            <div className="text-muted-foreground">Votre iPhone 14 Pro a été validé</div>
+            <div className="text-[11px] text-muted-foreground mt-1">Il y a 2 heures</div>
+          </div>
+          <div className="p-3 text-sm border-b bg-muted/30">
+            <div className="font-medium">5 crédits ajoutés</div>
+            <div className="text-muted-foreground">Votre achat de crédits a été effectué avec succès</div>
+            <div className="text-[11px] text-muted-foreground mt-1">Il y a 3 jours</div>
+          </div>
+          <div className="p-3 text-sm">
+            <div className="font-medium">Nouvelle validation requise</div>
+            <div className="text-muted-foreground">Un admin doit valider votre nouveau trade-in</div>
+            <div className="text-[11px] text-muted-foreground mt-1">Il y a 5 jours</div>
+          </div>
+        </div>
+        <DropdownMenuSeparator />
+        <div className="p-2">
+          <Link href="/notifications">
+            <Button variant="outline" size="sm" className="w-full">
+              Voir toutes les notifications
+            </Button>
+          </Link>
+        </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 
   return (
-    <>
-      <header className="sticky top-0 z-40 w-full border-b bg-white">
-        <div className="container flex h-16 items-center">
-          <div className="flex items-center">
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="container flex h-16 items-center">
+        <div className="flex items-center justify-between w-full">
+          {/* Logo et titre */}
+          <div className="flex items-center gap-2">
+            {isMobile && <MobileMenu />}
             <Link href="/">
-              <a className="flex items-center space-x-2">
-                <Smartphone className="h-6 w-6 text-primary" />
-                <span className="font-bold text-lg hidden md:inline-block">
-                  Trade-In Evaluation
-                </span>
-              </a>
+              <div className="flex items-center gap-2">
+                <Smartphone className="h-5 w-5" />
+                <span className="font-bold text-lg hidden sm:inline-block">Trade-In Evaluation</span>
+                <span className="font-bold text-lg sm:hidden">TIE</span>
+              </div>
             </Link>
           </div>
-
-          {/* Navigation desktop */}
-          <div className="hidden lg:flex lg:flex-1 lg:justify-center lg:ml-8">
-            {isAuthenticated && (
-              <NavigationMenu>
-                <NavigationMenuList>
-                  {navItems.map((item) => (
-                    <NavigationMenuItem key={item.href}>
-                      <Link href={item.href}>
-                        <a
-                          className={`group inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors focus:outline-none ${
-                            isActive(item.href)
-                              ? "bg-primary text-white"
-                              : "bg-white text-gray-600 hover:bg-gray-100"
-                          }`}
-                        >
-                          <item.icon className="h-4 w-4 mr-2" />
-                          {item.label}
-                        </a>
-                      </Link>
-                    </NavigationMenuItem>
-                  ))}
-
-                  {filteredAdminItems.length > 0 && (
-                    <NavigationMenuItem>
-                      <NavigationMenuTrigger className="bg-white data-[state=open]:bg-gray-100">
-                        <Shield className="h-4 w-4 mr-2" />
-                        Administration
-                      </NavigationMenuTrigger>
-                      <NavigationMenuContent>
-                        <ul className="grid w-[350px] gap-2 p-4">
-                          {filteredAdminItems.map((item) => (
-                            <li key={item.href}>
-                              <Link href={item.href}>
-                                <a className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-gray-100">
-                                  <div className="flex items-center">
-                                    <item.icon className="h-4 w-4 mr-2 text-primary-500" />
-                                    <div className="text-sm font-medium leading-none">
-                                      {item.label}
-                                    </div>
-                                  </div>
-                                </a>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </NavigationMenuContent>
-                    </NavigationMenuItem>
-                  )}
-                </NavigationMenuList>
-              </NavigationMenu>
-            )}
+          
+          {/* Navigation principale - visible sur desktop uniquement */}
+          <div className="hidden md:flex">
+            <NavigationMenu>
+              <NavigationMenuList>
+                {getNavLinks()}
+              </NavigationMenuList>
+            </NavigationMenu>
           </div>
-
+          
           {/* Actions utilisateur */}
-          <div className="flex flex-1 items-center justify-end space-x-4">
-            {isAuthenticated ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="relative border border-gray-200 rounded-full h-8 w-8 p-0"
-                  >
-                    <span className="flex h-full w-full items-center justify-center rounded-full bg-muted">
-                      <User className="h-4 w-4" />
-                    </span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">
-                        {user?.username}
-                      </p>
-                      <p className="text-xs leading-none text-muted-foreground">
-                        {user?.email}
-                      </p>
-                      <div className="flex items-center mt-1">
-                        <Shield className="h-3 w-3 mr-1 text-primary-500" />
-                        <span className="text-xs">
-                          {user?.role === "admin"
-                            ? "Administrateur"
-                            : user?.role === "mid_admin"
-                            ? "Validateur"
-                            : "Client"}
-                        </span>
-                      </div>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem className="cursor-pointer">
-                      <User className="mr-2 h-4 w-4" />
-                      <span>Mon profil</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="cursor-pointer">
-                      <CreditCard className="mr-2 h-4 w-4" />
-                      <span>Mes crédits: {user?.credits || 0}</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="cursor-pointer">
-                      <Settings className="mr-2 h-4 w-4" />
-                      <span>Paramètres</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    className="cursor-pointer"
-                    onClick={logout}
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Déconnexion</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+          <div className="flex items-center gap-1 md:gap-2">
+            {!isAuthenticated ? (
+              <div className="flex items-center space-x-2">
+                <Link href="/auth">
+                  <Button>Se connecter</Button>
+                </Link>
+              </div>
             ) : (
-              <Button onClick={openLoginModal} className="flex items-center">
-                <User className="h-4 w-4 mr-2" />
-                Connexion
-              </Button>
+              <>
+                <NotificationMenu />
+                <UserMenu />
+              </>
             )}
-
-            {/* Bouton menu mobile */}
-            <button
-              className="lg:hidden p-2"
-              onClick={() => setMobileMenuOpen(true)}
-            >
-              <Menu className="h-6 w-6" />
-            </button>
           </div>
         </div>
-      </header>
-
-      {/* Menu mobile */}
-      {renderMobileMenu()}
-    </>
+      </div>
+    </header>
   );
 }

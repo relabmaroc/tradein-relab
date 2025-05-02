@@ -115,6 +115,7 @@ export class VisionService {
           
           const responseData = await response.json();
           console.log('Réponse de l\'API Vision reçue');
+          console.log('Labels détectés:', JSON.stringify(responseData.responses[0]?.labelAnnotations || [], null, 2));
           
           // Les résultats sont dans responseData.responses[0]
           const result = responseData.responses[0];

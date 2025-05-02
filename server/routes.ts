@@ -754,20 +754,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API pour récupérer les tests activés pour les évaluations
   app.get("/api/evaluation/enabled-tests", async (req: Request, res: Response) => {
     try {
-      // Convertir la liste des IDs de tests en objets complets avec noms, descriptions, etc.
-      const enabledTests = selectedTests.map(testId => {
-        // Associer chaque ID à son information complète
-        // Ces informations devraient idéalement venir d'une base de données
-        const testInfo = {
-          id: testId,
-          name: getTestName(testId),
-          description: getTestDescription(testId),
-          icon: getTestIcon(testId)
-        };
-        return testInfo;
-      });
+      // Renvoyer deux informations:
+      // 1. La liste simple des IDs de tests activés
+      // 2. Les objets détaillés avec les informations complètes
       
-      res.json({ enabledTests });
+      // Préparer les détails pour chaque test activé
+      const testDetails = selectedTests.map(testId => ({
+        id: testId,
+        name: getTestName(testId),
+        description: getTestDescription(testId),
+        icon: getTestIcon(testId)
+      }));
+
+      res.json({ 
+        tests: selectedTests,
+        testDetails: testDetails 
+      });
     } catch (error) {
       console.error("Error getting enabled tests:", error);
       res.status(500).json({ message: "Erreur lors de la récupération des tests activés" });

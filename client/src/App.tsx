@@ -98,6 +98,11 @@ function Router() {
         component={ManagerDashboard} 
         roles={["admin", "mid_admin"]} 
       />
+      <RoleProtectedRoute 
+        path="/manager/pricing" 
+        component={PricingManagement} 
+        roles={["admin", "mid_admin"]} 
+      />
       
       {/* Route par défaut */}
       <Route component={NotFound} />

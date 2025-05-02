@@ -99,7 +99,7 @@ export default function ManagerDashboard() {
         <TabsList className="mb-4">
           <TabsTrigger value="overview">Aperçu</TabsTrigger>
           <TabsTrigger value="validation">Validation des trade-ins</TabsTrigger>
-          <TabsTrigger value="pricing">Gestion des prix</TabsTrigger>
+          <TabsTrigger value="pricing">Gestion des prix simple</TabsTrigger>
         </TabsList>
         
         {/* Overview Tab */}

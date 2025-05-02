@@ -48,18 +48,30 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
       const response = await apiRequest("POST", `/api/trade-ins/${tradeInId}/generate-diagnostic-code`);
       const data = await response.json();
       
-      setDiagnosticCode(data.code);
-      setExternalAppUrl(data.appUrl);
-      setQrCode(data.qrCode);
+      // Mise à jour avec la nouvelle structure API
+      setDiagnosticCode(data.diagnosticCode);
+      
+      // Définir l'URL de l'app externe (dans un environnement réel, cela serait configuré)
+      setExternalAppUrl("https://diagnostic-app.tradein-example.com/download");
+      
+      // Dans un environnement réel, le QR code serait généré par l'API
+      // Pour l'instant, nous utilisons une URL fictive
+      // En production, utiliser une bibliothèque comme qrcode.js pour générer un QR code
+      // en utilisant l'URL avec le code de diagnostic
+      // setQrCode(data.qrCode);
       
       // Démarrer le polling pour vérifier les résultats toutes les 3 secondes
-      startPollingResults(data.code);
+      // Cette fonction récupère périodiquement les résultats de diagnostic
+      if (data.diagnosticCode) {
+        startPollingResults(data.diagnosticCode);
+      }
       
       toast({
         title: "Code généré avec succès",
-        description: "Utilisez ce code dans l'application de diagnostic externe.",
+        description: "Utilisez ce code dans l'application de diagnostic externe. Il expire dans 10 minutes.",
       });
     } catch (error) {
+      console.error("Erreur lors de la génération du code:", error);
       toast({
         title: "Erreur",
         description: "Impossible de générer un code de diagnostic.",
@@ -74,6 +86,7 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
   const startPollingResults = (code: string) => {
     const interval = setInterval(async () => {
       try {
+        // Utiliser notre nouvel endpoint pour récupérer les résultats de diagnostic
         const response = await apiRequest("GET", `/api/trade-ins/${tradeInId}/diagnostics`);
         const data = await response.json();
         
@@ -86,6 +99,17 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
           if (pending.length === 0) {
             clearInterval(interval);
             setProcessingStatus("completed");
+            
+            // Mettre à jour le score de diagnostic sur le trade-in
+            if (data.score !== undefined) {
+              try {
+                await apiRequest("PATCH", `/api/trade-ins/${tradeInId}`, {
+                  diagnosticScore: data.score
+                });
+              } catch (updateError) {
+                console.error("Erreur lors de la mise à jour du score de diagnostic:", updateError);
+              }
+            }
             
             // Appeler le callback avec les résultats
             onComplete(data);
@@ -186,6 +210,11 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
       const formData = new FormData();
       formData.append("video", blob, `diagnostic-${tradeInId}.webm`);
       
+      // Ajouter le code de diagnostic si disponible
+      if (diagnosticCode) {
+        formData.append("diagnosticCode", diagnosticCode);
+      }
+      
       // Simuler la progression pendant l'upload
       const uploadInterval = setInterval(() => {
         setProcessingProgress((prev) => {
@@ -197,7 +226,8 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
         });
       }, 500);
       
-      const response = await apiRequest("POST", `/api/trade-ins/${tradeInId}/diagnostics/upload`, formData, true);
+      // Utiliser le nouvel endpoint d'analyse vidéo
+      const response = await apiRequest("POST", `/api/trade-ins/${tradeInId}/analyze-video`, formData, true);
       clearInterval(uploadInterval);
       
       const data = await response.json();
@@ -205,14 +235,24 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
       setProcessingStatus("processing");
       setTestResults(data.testResults || []);
       
-      // Démarrer le polling des résultats
-      startPollingResults(data.diagnosticCode);
+      // Si l'analyse est déjà terminée (simulation en mode démo)
+      if (data.testResults && data.testResults.length > 0) {
+        const pendingTests = data.testResults.filter((test: any) => test.status === "pending");
+        if (pendingTests.length === 0) {
+          setProcessingStatus("completed");
+          onComplete(data);
+        } else {
+          // Sinon, démarrer le polling des résultats pour suivre la progression
+          startPollingResults(diagnosticCode);
+        }
+      }
       
       toast({
         title: "Vidéo envoyée",
         description: "Votre vidéo a été téléchargée et est en cours d'analyse.",
       });
     } catch (error) {
+      console.error("Erreur lors de l'envoi de la vidéo:", error);
       toast({
         title: "Erreur lors de l'envoi",
         description: "Impossible d'envoyer la vidéo. Veuillez réessayer.",

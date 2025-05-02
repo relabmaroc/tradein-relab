@@ -34,6 +34,7 @@ export interface IStorage {
   getTradeIn(id: number): Promise<TradeIn | undefined>;
   getTradeInsByUserId(userId: number): Promise<TradeIn[]>;
   getTradeInsByStatus(status: string): Promise<TradeIn[]>;
+  getAllTradeIns(): Promise<TradeIn[]>; // Ajouter cette fonction
   createTradeIn(tradeIn: InsertTradeIn): Promise<TradeIn>;
   updateTradeIn(id: number, tradeInData: Partial<TradeIn>): Promise<TradeIn | undefined>;
   deleteTradeIn(id: number): Promise<boolean>;
@@ -41,6 +42,7 @@ export interface IStorage {
   // Notification operations
   getNotifications(userId: number): Promise<Notification[]>;
   getNotification(id: number): Promise<Notification | undefined>;
+  getUnreadNotificationsByUserId(userId: number): Promise<Notification[]>; // Ajouter cette fonction
   createNotification(notification: InsertNotification): Promise<Notification>;
   markNotificationAsRead(id: number): Promise<Notification | undefined>;
   markAllNotificationsAsRead(userId: number): Promise<number>;
@@ -234,6 +236,10 @@ export class MemStorage implements IStorage {
     return this.tradeIns.filter(tradeIn => tradeIn.status === status);
   }
   
+  async getAllTradeIns(): Promise<TradeIn[]> {
+    return [...this.tradeIns];
+  }
+  
   async createTradeIn(tradeInData: InsertTradeIn): Promise<TradeIn> {
     const newTradeIn: TradeIn = {
       id: this.nextId.tradeIn++,
@@ -279,6 +285,10 @@ export class MemStorage implements IStorage {
   
   async getNotification(id: number): Promise<Notification | undefined> {
     return this.notifications.find(notification => notification.id === id);
+  }
+  
+  async getUnreadNotificationsByUserId(userId: number): Promise<Notification[]> {
+    return this.notifications.filter(notification => notification.userId === userId && !notification.read);
   }
   
   async createNotification(notificationData: InsertNotification): Promise<Notification> {

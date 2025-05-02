@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Link } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import {
   BarChart,
   Bar,
@@ -43,7 +43,20 @@ import EnabledTestsDisplay from "@/components/evaluation/enabled-tests-display";
 const COLORS = ["#3b82f6", "#10b981", "#f97316", "#ef4444"];
 
 export default function MidAdminDashboard() {
-  const [activeTab, setActiveTab] = useState("overview");
+  // Récupérer les paramètres d'URL pour le tab
+  const search = useSearch();
+  const searchParams = new URLSearchParams(search);
+  const tabParam = searchParams.get('tab');
+  
+  // Définir l'onglet actif en fonction des paramètres d'URL ou utiliser la valeur par défaut
+  const [activeTab, setActiveTab] = useState(tabParam || "overview");
+
+  // Mettre à jour l'URL lorsque l'onglet change
+  useEffect(() => {
+    const newSearch = new URLSearchParams();
+    newSearch.set('tab', activeTab);
+    window.history.replaceState(null, '', `?${newSearch.toString()}`);
+  }, [activeTab]);
 
   // Récupération des données pour le tableau de bord
   const { data: dashboardData, isLoading } = useQuery({

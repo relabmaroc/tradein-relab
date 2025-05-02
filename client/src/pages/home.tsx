@@ -59,6 +59,16 @@ export default function Home() {
                   Sign In
                 </Button>
               )}
+              {isAuthenticated && (
+                <Link href="/admin/mid?tab=tests">
+                  <Button 
+                    className="bg-green-600 hover:bg-green-700 text-white text-lg font-semibold px-8 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
+                    size="lg"
+                  >
+                    Configurer les Tests
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>

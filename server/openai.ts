@@ -551,6 +551,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
   normalScratches?: number;
   hasDirt?: boolean;
   hasProtector?: boolean;
+  isCracked?: boolean; // Indique si l'écran ou la partie est fissurée
   grade?: string;
 }> {
   // Si l'API OpenAI n'est pas disponible, retourner une valeur simulée
@@ -567,11 +568,11 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     };
     
     const mockDescriptions: {[key: string]: string} = {
-      'screen': "L'écran présente quelques micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.",
-      'back': "La coque arrière montre des signes d'usure normale avec quelques rayures superficielles. Les caméras sont intactes et les lentilles ne présentent pas de rayures.",
-      'sideRight': "Le côté droit présente des boutons en bon état de fonctionnement avec une usure normale. Pas de dommages structurels visibles.",
-      'sideLeft': "Le côté gauche montre quelques marques d'usure au niveau du port de charge. Pas de dommages importants, mais quelques égratignures visibles.",
-      'bottom': "Le bas du téléphone présente une rayure visible près du port USB et une accumulation de saleté autour des grilles de haut-parleurs. Le port de charge montre également des traces d'usure et quelques résidus de poussière."
+      'screen': "L'écran présente 3 micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.",
+      'back': "La coque arrière montre des signes d'usure normale avec 2 micro-rayures et 1 rayure plus visible près de la caméra. Les lentilles des caméras sont propres et intactes.",
+      'sideRight': "Le côté droit présente 1 rayure visible près du bouton d'alimentation et quelques zones d'usure. Les boutons sont en bon état de fonctionnement.",
+      'sideLeft': "Le côté gauche montre 2 micro-rayures et 1 rayure plus prononcée au niveau du port de charge. On remarque également quelques traces de saleté autour des ports.",
+      'bottom': "Le bas du téléphone présente 2 rayures visibles près du port USB et une accumulation de saleté autour des grilles de haut-parleurs. Le port de charge montre également des traces d'usure et quelques résidus de poussière."
     };
     
     // Score par défaut basé sur le type de composant
@@ -585,29 +586,29 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     
     // Définir des nombres spécifiques de rayures basés sur les descriptions
     if (partType === 'screen') {
-      // L'écran présente quelques micro-rayures...
-      microScratchesMock = 2;
+      // L'écran présente 3 micro-rayures visibles sous certains angles
+      microScratchesMock = 3;
       normalScratchesMock = 0;
       hasDirtMock = false;
     } else if (partType === 'back') {
-      // La coque arrière montre des signes d'usure normale avec quelques rayures superficielles
-      microScratchesMock = 1;
+      // La coque arrière avec 2 micro-rayures et 1 rayure plus visible près de la caméra
+      microScratchesMock = 2;
       normalScratchesMock = 1;
       hasDirtMock = false;
     } else if (partType === 'sideRight') {
-      // Le côté droit présente... une usure normale. Pas de dommages structurels visibles
+      // Le côté droit présente 1 rayure visible près du bouton d'alimentation
       microScratchesMock = 0;
-      normalScratchesMock = 0;
+      normalScratchesMock = 1;
       hasDirtMock = false;
     } else if (partType === 'sideLeft') {
-      // Le côté gauche montre quelques marques d'usure... quelques égratignures visibles
-      microScratchesMock = 1;
+      // Le côté gauche montre 2 micro-rayures et 1 rayure plus prononcée
+      microScratchesMock = 2;
       normalScratchesMock = 1;
-      hasDirtMock = true; // Présence de saleté autour des ports
+      hasDirtMock = true; // Traces de saleté autour des ports
     } else if (partType === 'bottom') {
-      // Le bas du téléphone, saleté présente autour du port de chargement
+      // Le bas du téléphone présente 2 rayures visibles près du port USB
       microScratchesMock = 0;
-      normalScratchesMock = 1;
+      normalScratchesMock = 2;
       hasDirtMock = true; // Saleté présente autour des ports et grilles de haut-parleur
     }
     
@@ -680,28 +681,28 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       
       // Définir des nombres spécifiques de rayures basés sur les descriptions
       if (partType === 'screen') {
-        microScratchesMock = 2;
+        microScratchesMock = 3;
         normalScratchesMock = 0;
         hasDirtMock = false;
         score = Math.floor(Math.random() * 15) + 75; // 75-90
       } else if (partType === 'back') {
-        microScratchesMock = 1;
+        microScratchesMock = 2;
         normalScratchesMock = 1;
         hasDirtMock = false;
         score = Math.floor(Math.random() * 15) + 75; // 75-90
       } else if (partType === 'sideRight') {
         microScratchesMock = 0;
-        normalScratchesMock = 0;
+        normalScratchesMock = 1;
         hasDirtMock = false;
         score = Math.floor(Math.random() * 15) + 80; // 80-95
       } else if (partType === 'sideLeft') {
-        microScratchesMock = 1;
+        microScratchesMock = 2;
         normalScratchesMock = 1;
         hasDirtMock = true; // Présence de saleté
         score = Math.floor(Math.random() * 20) + 70; // 70-90
       } else if (partType === 'bottom') {
         microScratchesMock = 0;
-        normalScratchesMock = 1;
+        normalScratchesMock = 2;
         hasDirtMock = true; // Présence de saleté
         score = Math.floor(Math.random() * 15) + 70; // 70-85
       }
@@ -742,15 +743,15 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       // Descriptions adaptées à chaque partie
       let details = "Simulation d'analyse pour cette partie du téléphone.";
       if (partType === 'screen') {
-        details = "L'écran présente quelques micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.";
+        details = "L'écran présente 3 micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.";
       } else if (partType === 'back') {
-        details = "La coque arrière montre des signes d'usure normale avec quelques rayures superficielles. Les caméras sont intactes et les lentilles ne présentent pas de rayures.";
+        details = "La coque arrière montre des signes d'usure normale avec 2 micro-rayures et 1 rayure plus visible près de la caméra. Les lentilles des caméras sont propres et intactes.";
       } else if (partType === 'sideRight') {
-        details = "Le côté droit présente des boutons en bon état de fonctionnement avec une usure normale. Pas de dommages structurels visibles.";
+        details = "Le côté droit présente 1 rayure visible près du bouton d'alimentation et quelques zones d'usure. Les boutons sont en bon état de fonctionnement.";
       } else if (partType === 'sideLeft') {
-        details = "Le côté gauche montre quelques marques d'usure au niveau du port de charge. Des traces de saleté sont visibles autour des ports et quelques égratignures sont présentes.";
+        details = "Le côté gauche montre 2 micro-rayures et 1 rayure plus prononcée au niveau du port de charge. On remarque également quelques traces de saleté autour des ports.";
       } else if (partType === 'bottom') {
-        details = "Le bas du téléphone présente une rayure visible près du port USB et une accumulation de saleté autour des grilles de haut-parleurs. Le port de charge montre également des traces d'usure et quelques résidus de poussière.";
+        details = "Le bas du téléphone présente 2 rayures visibles près du port USB et une accumulation de saleté autour des grilles de haut-parleurs. Le port de charge montre également des traces d'usure et quelques résidus de poussière.";
       }
       
       return {
@@ -852,24 +853,24 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     let hasDirtMock = false;
     
     if (partType === 'screen') {
-      microScratchesMock = 2;
+      microScratchesMock = 3;
       normalScratchesMock = 0;
       hasDirtMock = false;
     } else if (partType === 'back') {
-      microScratchesMock = 1;
+      microScratchesMock = 2;
       normalScratchesMock = 1;
       hasDirtMock = false;
     } else if (partType === 'sideRight') {
       microScratchesMock = 0;
-      normalScratchesMock = 0;
+      normalScratchesMock = 1;
       hasDirtMock = false;
     } else if (partType === 'sideLeft') {
-      microScratchesMock = 1;
+      microScratchesMock = 2;
       normalScratchesMock = 1;
       hasDirtMock = true;
     } else if (partType === 'bottom') {
       microScratchesMock = 0;
-      normalScratchesMock = 1;
+      normalScratchesMock = 2;
       hasDirtMock = true;
     }
     

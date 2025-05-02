@@ -278,7 +278,7 @@ export async function generateDeviceDescription(ocrText: string): Promise<string
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
-      temperature: 0.3,     // Température basse pour des résultats plus stables
+      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
       max_tokens: 500,      // Suffisant pour un résumé concis
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -349,7 +349,7 @@ export class OpenAIAnalyzer {
           }
         ],
         response_format: { type: "json_object" },
-        temperature: 0.3,     // Température basse pour des résultats plus stables
+        temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
         max_tokens: 1000,     // Suffisant pour un rapport détaillé
         seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
       });
@@ -611,7 +611,7 @@ export async function analyzeDeviceCondition(base64Image: string): Promise<{
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0.3,     // Température basse pour des résultats plus stables
+      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
       max_tokens: 800,      // Suffisant pour une évaluation de condition
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -682,7 +682,7 @@ export async function detectTestType(base64Image: string): Promise<string | null
           ],
         },
       ],
-      temperature: 0.3,     // Température basse pour des résultats plus stables
+      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
       max_tokens: 50,       // Seulement besoin d'un mot pour le type de test
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -1527,7 +1527,7 @@ export async function calculateTradeInValue(deviceInfo: any, conditionScore: num
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
-      temperature: 0.3,     // Température basse pour des résultats plus stables
+      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
       max_tokens: 100,      // Suffisant pour une valeur numérique
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });

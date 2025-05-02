@@ -1193,35 +1193,25 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       systemPrompt += `.`;
     }
     
-    systemPrompt += `
-    Votre réponse doit être un objet JSON avec les propriétés suivantes:
-    {
-      "passed": boolean (true si l'état est acceptable pour une reprise),
-      "details": string (description détaillée de l'état esthétique),
-      "score": number (note sur 100),
-      "defects": array (liste des défauts identifiés),
-      "scratches": number (nombre total de rayures visibles, incluant micro-rayures et rayures normales, 0 si aucune),
-      "microScratches": number (nombre de micro-rayures fines visibles sous certains angles, 0 si aucune),
-      "normalScratches": number (nombre de rayures normales clairement visibles, 0 si aucune),
-      "hasDirt": boolean (true si présence de saleté/traces),
-      "hasProtector": boolean (${partType === 'screen' ? 'true si un film protecteur est clairement visible sur l\'écran, false sinon' : 'toujours false pour cette partie'}),
-      "isCracked": boolean (true si présence de fissures, éclats ou impacts, false sinon),
-      "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
-    }`;
-    
+    // Utiliser le prompt standard pour l'analyse des téléphones, selon l'exemple Python fourni
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
         {
           role: "system",
-          content: systemPrompt
+          content: "Tu es un expert professionnel en inspection de téléphones. " +
+                  "Ton rôle est de détecter tout dommage visuel (rayures, fissures, bosses) sur des photos. " +
+                  "Fournis une note de A à D, avec explication technique claire, dans un format JSON structuré."
         },
         {
           role: "user",
           content: [
             {
               type: "text",
-              text: partPrompt.prompt
+              text: "Analyse cette image de téléphone. Détaille :\n" +
+                    "- Rayures\n- Fissures\n- Bosses\n" +
+                    "Puis donne une note A à D.\n" +
+                    "Format de réponse : JSON."
             },
             {
               type: "image_url",
@@ -1230,12 +1220,10 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
               }
             }
           ],
-        },
+        }
       ],
-      response_format: { type: "json_object" },
-      temperature: 0.3,     // Température basse pour des résultats plus stables et cohérents
-      max_tokens: 1000,     // Suffisant pour un rapport détaillé
-      seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
+      temperature: 0,      // Valeur exacte de l'exemple Python
+      max_tokens: 1000     // Valeur exacte de l'exemple Python
     });
 
     const result = JSON.parse(response.choices[0].message.content || "{}");

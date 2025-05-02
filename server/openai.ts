@@ -85,7 +85,7 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0.3,     // Température basse pour des résultats plus stables
+      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
       max_tokens: 1000,     // Suffisant pour un rapport détaillé
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -1123,9 +1123,9 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       * Centre de l'écran (zone d'utilisation fréquente)
       * Partie supérieure près de la caméra frontale (zone critique)
       * Bords de l'appareil (zones de prise en main)
-    - ATTENTION SPÉCIALE: vérifiez la présence de rayures près de la caméra frontale (généralement en haut de l'écran)
-      * Définissez hasNearCameraScratch=true si vous détectez des rayures dans cette zone
-      * Les rayures près de la caméra frontale peuvent obstruer les futures photos prises, ce qui est critique
+    - ATTENTION SPÉCIALE: vérifiez la présence de rayures directement SUR la caméra frontale (généralement en haut de l'écran)
+      * Définissez hasNearCameraScratch=true UNIQUEMENT si vous détectez des rayures DIRECTEMENT SUR la caméra frontale elle-même (pas juste à proximité)
+      * Ces rayures sur la caméra frontale vont obstruer les futures photos prises, ce qui est critique
     - Recherchez attentivement les formes linéaires qui contrastent avec le reste de la surface
     - Si l'image montre un écran éteint (sombre), les rayures apparaîtront souvent comme des lignes plus claires
     - Sur l'écran, toute ligne visible qui n'est pas un élément d'interface est probablement une rayure
@@ -1159,7 +1159,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       "normalScratches": number (nombre de rayures normales clairement visibles, 0 si aucune),
       "hasDirt": boolean (true si présence de saleté/traces),
       "hasProtector": boolean (${partType === 'screen' ? 'true si un film protecteur est clairement visible sur l\'écran, false sinon' : 'toujours false pour cette partie'}),
-      "hasNearCameraScratch": boolean (${partType === 'screen' ? 'true si des rayures sont présentes près de la caméra frontale, false sinon' : 'toujours false pour cette partie'}),
+      "hasNearCameraScratch": boolean (${partType === 'screen' ? 'true UNIQUEMENT si des rayures sont présentes DIRECTEMENT SUR la caméra frontale (pas juste à proximité), false sinon' : 'toujours false pour cette partie'}),
       "isCracked": boolean (true si présence de fissures, éclats ou impacts, false sinon),
       "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
     }`;
@@ -1188,7 +1188,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0.3,     // Température basse pour des résultats plus stables et cohérents
+      temperature: 0,     // Température à 0 pour une précision maximale et des résultats déterministes
       max_tokens: 1000,     // Suffisant pour un rapport détaillé
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
@@ -1408,8 +1408,8 @@ Soyez extrêmement attentif à détecter les rayures profondes dans toutes les z
 Vérifiez méthodiquement chaque zone dans cet ordre :
 1. Partie centrale de l'écran
 2. Partie supérieure (y compris les coins)
-   - Vérifiez ATTENTIVEMENT la zone autour de la caméra frontale
-   - Si des rayures sont présentes près de la caméra, définissez hasNearCameraScratch=true
+   - Vérifiez ATTENTIVEMENT la caméra frontale
+   - Si des rayures sont présentes DIRECTEMENT SUR la caméra frontale (pas juste à proximité), définissez hasNearCameraScratch=true
 3. Partie gauche
 4. Partie droite
 5. Partie inférieure (en portant une attention particulière au coin inférieur droit)

@@ -895,34 +895,31 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     let hasDirtMock = false;
     let isCrackedMock = false;
     
-    // Probabilité aléatoire de fissure/casse (10% de chance)
-    const randomCrack = Math.random() < 0.1;
-    
     if (partType === 'screen') {
       microScratchesMock = 3;
       normalScratchesMock = 0;
       hasDirtMock = false;
-      isCrackedMock = randomCrack; // Une chance sur 10 que l'écran soit fissuré
+      isCrackedMock = false; // Pas de fissure en mode simulation
     } else if (partType === 'back') {
       microScratchesMock = 2;
       normalScratchesMock = 1;
       hasDirtMock = false;
-      isCrackedMock = randomCrack; // Une chance sur 10 que le dos soit fissuré
+      isCrackedMock = false; // Pas de fissure en mode simulation
     } else if (partType === 'sideRight') {
       microScratchesMock = 0;
       normalScratchesMock = 1;
       hasDirtMock = false;
-      isCrackedMock = randomCrack; // Une chance sur 10 que le côté droit soit fissuré
+      isCrackedMock = false; // Pas de fissure en mode simulation
     } else if (partType === 'sideLeft') {
       microScratchesMock = 2;
       normalScratchesMock = 1;
       hasDirtMock = true;
-      isCrackedMock = randomCrack; // Une chance sur 10 que le côté gauche soit fissuré
+      isCrackedMock = false; // Pas de fissure en mode simulation
     } else if (partType === 'bottom') {
       microScratchesMock = 0;
       normalScratchesMock = 2;
       hasDirtMock = true;
-      isCrackedMock = randomCrack; // Une chance sur 10 que le bas soit fissuré
+      isCrackedMock = false; // Pas de fissure en mode simulation
     }
     
     const scratchesMock = microScratchesMock + normalScratchesMock;

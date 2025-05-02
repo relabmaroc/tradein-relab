@@ -244,13 +244,18 @@ export class VisionService {
           // Construire la justification par points
           justification = "Justification :\n\n";
           
+          // Déterminer d'abord le nombre de rayures normales pour cette partie du code
+          const rawNormalScratches = hasNormalScratches ? 
+            (hasCracks ? 2 : 1) :          // Plus de rayures normales si des fissures sont présentes
+            (hasScratches ? 1 : 0);        // Une rayure normale si des rayures génériques sont détectées
+            
           // Point 1: Rayures
           if (hasMicroScratches || hasNormalScratches || hasScratches) {
             justification += `1. Rayures sur ${partType === 'screen' ? "l'écran" : "la surface"} : Il y a des rayures visibles`;
             
             if (hasNormalScratches) {
               justification += ", particulièrement apparentes";
-              if (normalScratches > 1) {
+              if (rawNormalScratches > 1) {
                 justification += " à plusieurs endroits";
               }
               justification += ". ";

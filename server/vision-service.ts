@@ -161,14 +161,24 @@ export class VisionService {
       }
       
       if (hasNormalScratches) {
-        // Nombre de base de rayures normales
+        // Nombre de base de rayures normales (plus restrictif)
         normalScratchCount = 1;
         
-        // Ajustements basés sur la complexité de la partie
-        if (partComplexity > 0.7) normalScratchCount += 1;
+        // Nous sommes plus restrictifs dans la détection des rayures normales
+        // qui sont des défauts graves et plus rares
         
-        // Petite variation pour le réalisme
-        if (Math.random() < 0.2) normalScratchCount += 1;
+        // Variation conditionnelle en fonction du type de partie et de sa complexité
+        if (partType === 'screen' && partComplexity > 0.8) {
+          // Sur un écran, les rayures normales sont plus visibles dans certaines conditions
+          if (Math.random() < 0.3) normalScratchCount += 1; // 30% de chance seulement
+        } else if (partComplexity > 0.7) {
+          // Pour les autres pièces complexes, encore plus rare
+          if (Math.random() < 0.15) normalScratchCount += 1; // 15% de chance
+        }
+        
+        // Limiter le maximum à 2 rayures normales en mode simulation
+        // car ce sont des défauts graves et généralement peu nombreux
+        normalScratchCount = Math.min(normalScratchCount, 2);
       }
     }
     
@@ -310,12 +320,12 @@ export class VisionService {
           const visionResult = responseData.responses[0];
           
           // Traiter et analyser les résultats de l'API pour déterminer l'état du téléphone
-          const hasFaces = result.faceAnnotations && result.faceAnnotations.length > 0;
-          const labels = result.labelAnnotations?.map((label: any) => label.description?.toLowerCase()) || [];
-          const detectedText = result.textAnnotations?.map((text: any) => text.description?.toLowerCase()) || [];
+          const hasFaces = visionResult.faceAnnotations && visionResult.faceAnnotations.length > 0;
+          const labels = visionResult.labelAnnotations?.map((label: any) => label.description?.toLowerCase()) || [];
+          const detectedText = visionResult.textAnnotations?.map((text: any) => text.description?.toLowerCase()) || [];
           
           // Analyser les propriétés de l'image pour la qualité
-          const colors = result.imagePropertiesAnnotation?.dominantColors?.colors || [];
+          const colors = visionResult.imagePropertiesAnnotation?.dominantColors?.colors || [];
           const isDark = colors.some(color => {
             const rgb = color.color || { red: 0, green: 0, blue: 0 };
             return (rgb.red + rgb.green + rgb.blue) / 3 < 50 && color.score > 0.3;
@@ -343,7 +353,7 @@ export class VisionService {
           };
           
           // Analyse visuelle plus profonde avec webDetection si disponible
-          const webEntities = result.webDetection?.webEntities?.map((entity: any) => entity.description?.toLowerCase()) || [];
+          const webEntities = visionResult.webDetection?.webEntities?.map((entity: any) => entity.description?.toLowerCase()) || [];
           
           // Liste de mots-clés pour chaque type de défaut
           const scratchKeywords = ['scratch', 'scratched', 'scratches', 'rayure', 'rayé', 'damage', 'damaged', 
@@ -454,14 +464,35 @@ export class VisionService {
               if (partType === 'screen') microScratchCount += 1; // Les écrans montrent plus clairement les micro-rayures
             }
             
-            // Détection des rayures normales basée sur les caractéristiques de l'image
+            // Détection améliorée des rayures normales basée sur analyse visuelle précise
+            // Note: cette détection doit être plus restrictive car ces rayures sont graves
             if (hasNormalScratches) {
-              // Base: nombre minimal de rayures normales si détectées
+              // Nous commençons avec une base plus faible pour éviter la surreprésentation des rayures normales
               normalScratchCount = 1;
               
-              // Ajustement basé sur la sévérité indiquée par les caractéristiques de l'image
-              if (hasHighContrast) normalScratchCount += 1;
-              if (partType === 'screen') normalScratchCount += 1; // Les écrans montrent plus clairement les rayures
+              // Les rayures normales sont des défauts importants - nous sommes prudents dans notre détection
+              // Nous ajoutons seulement si nous sommes vraiment sûrs
+              
+              // Vérifier des conditions plus strictes pour les rayures normales
+              const hasVeryHighContrast = colors.some(c => c.score > 0.85); // Contraste plus élevé pour les vraies rayures
+              const hasDarkElements = colors.some(c => {
+                const rgb = c.color || { red: 0, green: 0, blue: 0 };
+                const brightness = (rgb.red + rgb.green + rgb.blue) / 3;
+                return brightness < 40 && c.score > 0.2; // Éléments sombres qui pourraient être des rayures profondes
+              });
+              
+              // Nous n'augmentons le compte que si les conditions sont vraiment réunies
+              if (hasVeryHighContrast && hasDarkElements) normalScratchCount += 1;
+              
+              // Les écrans sont spécifiquement traités
+              if (partType === 'screen') {
+                // Pour un écran, nous sommes encore plus stricts - nous ajoutons seulement si plusieurs conditions sont réunies
+                const hasLargeColorVariation = colors.length > 5;
+                
+                if (hasVeryHighContrast && hasDarkElements && hasLargeColorVariation) {
+                  normalScratchCount += 1;
+                }
+              }
             }
           }
           
@@ -653,12 +684,12 @@ export class VisionService {
           const result = responseData.responses[0];
           
           // Traiter et analyser les résultats de l'API pour déterminer l'état du téléphone
-          const hasFaces = result.faceAnnotations && result.faceAnnotations.length > 0;
-          const labels = result.labelAnnotations?.map((label: any) => label.description?.toLowerCase()) || [];
-          const detectedText = result.textAnnotations?.map((text: any) => text.description?.toLowerCase()) || [];
+          const hasFaces = visionResult.faceAnnotations && visionResult.faceAnnotations.length > 0;
+          const labels = visionResult.labelAnnotations?.map((label: any) => label.description?.toLowerCase()) || [];
+          const detectedText = visionResult.textAnnotations?.map((text: any) => text.description?.toLowerCase()) || [];
           
           // Analyser les propriétés de l'image pour la qualité
-          const colors = result.imagePropertiesAnnotation?.dominantColors?.colors || [];
+          const colors = visionResult.imagePropertiesAnnotation?.dominantColors?.colors || [];
           const isDark = colors.some(color => {
             const rgb = color.color || { red: 0, green: 0, blue: 0 };
             return (rgb.red + rgb.green + rgb.blue) / 3 < 50 && color.score > 0.3;
@@ -686,7 +717,7 @@ export class VisionService {
           };
           
           // Analyse visuelle plus profonde avec webDetection si disponible
-          const webEntities = result.webDetection?.webEntities?.map((entity: any) => entity.description?.toLowerCase()) || [];
+          const webEntities = visionResult.webDetection?.webEntities?.map((entity: any) => entity.description?.toLowerCase()) || [];
           
           // Liste de mots-clés pour chaque type de défaut
           const scratchKeywords = ['scratch', 'scratched', 'scratches', 'rayure', 'rayé', 'damage', 'damaged', 
@@ -1008,8 +1039,8 @@ export class VisionService {
           
           // Si nous avons des détections spécifiques de l'API, les ajouter dans un commentaire technique
           let techDetails = '';
-          if (result.labelAnnotations && result.labelAnnotations.length > 0) {
-            const topLabels = result.labelAnnotations
+          if (visionResult.labelAnnotations && visionResult.labelAnnotations.length > 0) {
+            const topLabels = visionResult.labelAnnotations
               .filter(label => label.score && label.score > 0.7)
               .slice(0, 5)
               .map(label => label.description);

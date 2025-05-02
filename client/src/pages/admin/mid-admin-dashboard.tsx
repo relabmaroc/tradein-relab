@@ -207,7 +207,7 @@ export default function MidAdminDashboard() {
       )}
       
       <div className="mb-8 flex flex-col space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Tableau de bord Validateur</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Accueil</h1>
         <p className="text-gray-500">
           Gérez les validations de trade-ins et les paramètres de prix
         </p>
@@ -216,14 +216,14 @@ export default function MidAdminDashboard() {
       {/* Onglets principaux */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full md:w-auto grid-cols-5 h-auto p-1">
-          <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
+          <TabsTrigger value="overview">Accueil</TabsTrigger>
           <TabsTrigger value="validation">Validation</TabsTrigger>
           <TabsTrigger value="inventory">Inventaire</TabsTrigger>
           <TabsTrigger value="prices">Configuration des prix</TabsTrigger>
           <TabsTrigger value="tests">Configuration des tests</TabsTrigger>
         </TabsList>
 
-        {/* Vue d'ensemble */}
+        {/* Accueil */}
         <TabsContent value="overview" className="space-y-6">
           <ErrorBoundary onError={handleError}>
             {/* Statistiques */}

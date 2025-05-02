@@ -546,6 +546,10 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
   details: string;
   score: number;
   defects: string[];
+  scratches?: number;
+  hasDirt?: boolean;
+  hasProtector?: boolean;
+  grade?: string;
 }> {
   // Si l'API OpenAI n'est pas disponible, retourner une valeur simulée
   if (!hasApiKey || !openai) {
@@ -571,12 +575,31 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     // Score par défaut basé sur le type de composant
     const score = mockScores[partType] || 75;
     const details = mockDescriptions[partType] || "Partie en état satisfaisant avec une usure normale.";
+    const hasScratchesMock = Math.random() > 0.6;
+    const scratchesMock = hasScratchesMock ? Math.floor(Math.random() * 5) + 1 : 0;
+    const hasDirtMock = Math.random() > 0.7;
+    const hasProtectorMock = partType === 'screen' && Math.random() > 0.5;
+    
+    // Déterminer le grade basé sur le score
+    let grade = "C";
+    if (score >= 95) grade = "A+";
+    else if (score >= 90) grade = "A";
+    else if (score >= 85) grade = "B+";
+    else if (score >= 80) grade = "B";
+    else if (score >= 75) grade = "C+";
+    else if (score >= 70) grade = "C";
+    else if (score >= 60) grade = "D";
+    else grade = "E";
     
     return {
       passed: score >= 70,
       details: details,
       score: score,
-      defects: score >= 90 ? [] : ["Rayures mineures", "Signes d'usure normaux"]
+      defects: scratchesMock > 0 || hasDirtMock ? ["Rayures mineures", "Signes d'usure normaux"] : [],
+      scratches: scratchesMock,
+      hasDirt: hasDirtMock,
+      hasProtector: hasProtectorMock,
+      grade: grade
     };
   }
   
@@ -591,12 +614,17 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
           role: "system",
           content: `Vous êtes un spécialiste en évaluation esthétique d'appareils mobiles.
           Analysez cette image d'un ${partPrompt.name} de téléphone pour détecter tout défaut esthétique.
+          Vous devez spécifiquement identifier: le nombre de rayures, la présence de saleté, et pour les écrans, la présence d'un film protecteur/incassable.
           Votre réponse doit être un objet JSON avec les propriétés suivantes:
           {
             "passed": boolean (true si l'état est acceptable pour une reprise),
             "details": string (description détaillée de l'état esthétique),
             "score": number (note sur 100),
-            "defects": array (liste des défauts identifiés)
+            "defects": array (liste des défauts identifiés),
+            "scratches": number (nombre de rayures visibles, 0 si aucune),
+            "hasDirt": boolean (true si présence de saleté/traces),
+            "hasProtector": boolean (true si un film protecteur est visible sur l'écran, false sinon ou non applicable),
+            "grade": string (grade esthétique: A+, A, B+, B, C+, C, D, E)
           }`
         },
         {
@@ -624,7 +652,11 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       passed: result.passed !== undefined ? result.passed : (result.score >= 70),
       details: result.details || "Analyse détaillée non disponible.",
       score: typeof result.score === 'number' ? result.score : 75,
-      defects: Array.isArray(result.defects) ? result.defects : []
+      defects: Array.isArray(result.defects) ? result.defects : [],
+      scratches: typeof result.scratches === 'number' ? result.scratches : 0,
+      hasDirt: !!result.hasDirt,
+      hasProtector: !!result.hasProtector,
+      grade: result.grade || "B"
     };
   } catch (error) {
     console.error(`Erreur lors de l'analyse esthétique de ${partType}:`, error);
@@ -632,7 +664,11 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       passed: true,
       details: "Erreur lors de l'analyse. Une inspection manuelle est recommandée.",
       score: 75,
-      defects: ["Analyse automatique échouée"]
+      defects: ["Analyse automatique échouée"],
+      scratches: 0,
+      hasDirt: false,
+      hasProtector: false,
+      grade: "C+"
     };
   }
 }

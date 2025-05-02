@@ -101,27 +101,52 @@ export default function DemoGrading() {
           screen: {
             passed: Math.random() > 0.3,
             details: "L'écran présente quelques micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.",
-            score: Math.floor(Math.random() * 40) + 60 // Score entre 60-100
+            score: Math.floor(Math.random() * 40) + 60, // Score entre 60-100
+            scratches: Math.floor(Math.random() * 3), // 0-2 rayures
+            hasDirt: Math.random() > 0.7, // 30% de chance d'avoir de la saleté
+            hasProtector: Math.random() > 0.4, // 60% de chance d'avoir un protecteur
+            grade: "B+",
+            defects: ["Micro-rayures légères"]
           },
           back: {
             passed: Math.random() > 0.3,
             details: "La coque arrière montre des signes d'usure normale avec quelques rayures superficielles. Les caméras sont intactes et les lentilles ne présentent pas de rayures.",
-            score: Math.floor(Math.random() * 30) + 70 // Score entre 70-100
+            score: Math.floor(Math.random() * 30) + 70, // Score entre 70-100
+            scratches: Math.floor(Math.random() * 5) + 1, // 1-5 rayures
+            hasDirt: Math.random() > 0.6, // 40% de chance d'avoir de la saleté
+            hasProtector: false,
+            grade: "B",
+            defects: ["Rayures superficielles", "Usure normale"]
           },
           sideRight: {
             passed: Math.random() > 0.2,
             details: "Le côté droit présente des boutons en bon état de fonctionnement avec une usure normale. Pas de dommages structurels visibles.",
-            score: Math.floor(Math.random() * 20) + 80 // Score entre 80-100
+            score: Math.floor(Math.random() * 20) + 80, // Score entre 80-100
+            scratches: Math.floor(Math.random() * 2), // 0-1 rayures
+            hasDirt: Math.random() > 0.8, // 20% de chance d'avoir de la saleté
+            hasProtector: false,
+            grade: "A",
+            defects: []
           },
           sideLeft: {
             passed: Math.random() > 0.2,
             details: "Le côté gauche montre quelques marques d'usure au niveau du port de charge. Pas de dommages importants, mais quelques égratignures visibles.",
-            score: Math.floor(Math.random() * 25) + 75 // Score entre 75-100
+            score: Math.floor(Math.random() * 25) + 75, // Score entre 75-100
+            scratches: Math.floor(Math.random() * 3) + 1, // 1-3 rayures
+            hasDirt: Math.random() > 0.7, // 30% de chance d'avoir de la saleté
+            hasProtector: false,
+            grade: "B+",
+            defects: ["Égratignures port de charge"]
           },
           bottom: {
             passed: Math.random() > 0.1,
             details: "Le bas du téléphone est en bon état. Les haut-parleurs et le port de charge ne présentent pas de dommages visibles ni d'accumulation de débris.",
-            score: Math.floor(Math.random() * 15) + 85 // Score entre 85-100
+            score: Math.floor(Math.random() * 15) + 85, // Score entre 85-100
+            scratches: Math.floor(Math.random() * 2), // 0-1 rayures
+            hasDirt: Math.random() > 0.5, // 50% de chance d'avoir de la saleté (port de charge)
+            hasProtector: false,
+            grade: "A",
+            defects: []
           }
         },
         totalScore: 83,
@@ -305,9 +330,11 @@ export default function DemoGrading() {
                           {part.icon}
                           <h3 className="font-semibold ml-2">{part.title}</h3>
                         </div>
-                        <Badge className={result.passed ? "bg-green-500" : "bg-red-500"}>
-                          {result.passed ? "Conforme" : "Non conforme"}
-                        </Badge>
+                        <div className="flex items-center gap-2">
+                          <Badge className={result.grade ? getGradeColor(result.grade) : (result.passed ? "bg-green-500" : "bg-red-500")}>
+                            {result.grade || (result.passed ? "Conforme" : "Non conforme")}
+                          </Badge>
+                        </div>
                       </div>
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-sm font-medium">Score</span>
@@ -315,6 +342,30 @@ export default function DemoGrading() {
                       </div>
                       <Progress value={result.score} className="h-2 mb-3" />
                       <p className="text-sm text-gray-700">{result.details}</p>
+                      
+                      {/* Affichage des informations spécifiques */}
+                      <div className="mt-4 space-y-2 pt-3 border-t border-gray-200">
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                          <div className="flex items-center">
+                            <span className="font-medium mr-2">Nombre de rayures:</span>
+                            <span>{result.scratches !== undefined ? result.scratches : 'N/A'}</span>
+                          </div>
+                          <div className="flex items-center">
+                            <span className="font-medium mr-2">Saleté:</span>
+                            <Badge variant={result.hasDirt ? "destructive" : "outline"} className="text-xs">
+                              {result.hasDirt ? 'Présente' : 'Non détectée'}
+                            </Badge>
+                          </div>
+                        </div>
+                        {part.id === 'screen' && (
+                          <div className="flex items-center">
+                            <span className="font-medium mr-2">Film protecteur:</span>
+                            <Badge variant="outline" className={`text-xs ${result.hasProtector ? 'bg-blue-100' : ''}`}>
+                              {result.hasProtector ? 'Détecté' : 'Non détecté'}
+                            </Badge>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   );
                 })}

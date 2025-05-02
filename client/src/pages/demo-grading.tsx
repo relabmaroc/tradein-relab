@@ -1,0 +1,334 @@
+import { useState } from "react";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { toast } from "@/hooks/use-toast";
+import { Camera, Upload, ImageIcon, Smartphone, Zap } from "lucide-react";
+
+export default function DemoGrading() {
+  const [isUploading, setIsUploading] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<{ [key: string]: File | null }>({
+    screen: null,
+    back: null,
+    sideRight: null,
+    sideLeft: null,
+    bottom: null
+  });
+  const [gradingResults, setGradingResults] = useState<any>(null);
+
+  // Types de photos à collecter
+  const phonePartTypes = [
+    {
+      id: "screen",
+      title: "Écran",
+      description: "Photo de l'écran allumé",
+      icon: <Smartphone className="h-8 w-8" />
+    },
+    {
+      id: "back",
+      title: "Coque arrière",
+      description: "Photo du dos de l'appareil",
+      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform rotate-180" /></div>
+    },
+    {
+      id: "sideRight",
+      title: "Côté droit",
+      description: "Photo du côté droit",
+      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform rotate-90" /></div>
+    },
+    {
+      id: "sideLeft",
+      title: "Côté gauche",
+      description: "Photo du côté gauche",
+      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8 transform -rotate-90" /></div>
+    },
+    {
+      id: "bottom",
+      title: "Bas",
+      description: "Photo du bas de l'appareil",
+      icon: <div className="relative w-8 h-8"><Smartphone className="h-8 w-8" /></div>
+    }
+  ];
+
+  // Calculer la progression du téléchargement
+  const uploadProgress = Object.values(selectedFiles).filter(Boolean).length / phonePartTypes.length * 100;
+  const allPhotosUploaded = uploadProgress === 100;
+
+  // Gestion du téléchargement de fichier
+  const handleFileChange = (partId: string, file: File | null) => {
+    setSelectedFiles(prev => ({
+      ...prev,
+      [partId]: file
+    }));
+  };
+
+  // Gérer l'analyse esthétique
+  const handleGradingSubmit = async () => {
+    setIsUploading(true);
+    try {
+      // Dans un environnement réel, on enverrait les images au serveur
+      // Pour cette démo, nous utilisons des résultats simulés
+      const formData = new FormData();
+      
+      // Ajouter les fichiers au FormData
+      Object.entries(selectedFiles).forEach(([key, file]) => {
+        if (file) {
+          formData.append(`photos`, file);
+        }
+      });
+
+      // Envoyer à notre API de test
+      const response = await fetch("/api-test/aesthetic-grading", {
+        method: "POST",
+        body: formData
+      });
+
+      // Dans le cas où la requête est réussie mais ne renvoie pas du JSON
+      // (comme c'est le cas actuellement), nous allons simuler la réponse
+      const mockResults = {
+        results: {
+          screen: {
+            passed: Math.random() > 0.3,
+            details: "L'écran présente quelques micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.",
+            score: Math.floor(Math.random() * 40) + 60 // Score entre 60-100
+          },
+          back: {
+            passed: Math.random() > 0.3,
+            details: "La coque arrière montre des signes d'usure normale avec quelques rayures superficielles. Les caméras sont intactes et les lentilles ne présentent pas de rayures.",
+            score: Math.floor(Math.random() * 30) + 70 // Score entre 70-100
+          },
+          sideRight: {
+            passed: Math.random() > 0.2,
+            details: "Le côté droit présente des boutons en bon état de fonctionnement avec une usure normale. Pas de dommages structurels visibles.",
+            score: Math.floor(Math.random() * 20) + 80 // Score entre 80-100
+          },
+          sideLeft: {
+            passed: Math.random() > 0.2,
+            details: "Le côté gauche montre quelques marques d'usure au niveau du port de charge. Pas de dommages importants, mais quelques égratignures visibles.",
+            score: Math.floor(Math.random() * 25) + 75 // Score entre 75-100
+          },
+          bottom: {
+            passed: Math.random() > 0.1,
+            details: "Le bas du téléphone est en bon état. Les haut-parleurs et le port de charge ne présentent pas de dommages visibles ni d'accumulation de débris.",
+            score: Math.floor(Math.random() * 15) + 85 // Score entre 85-100
+          }
+        },
+        totalScore: 83,
+        grade: "B",
+        analysisTime: new Date().toISOString(),
+        aiAnalysisUsed: false,
+        demoMode: true
+      };
+
+      try {
+        // Essayer de parser la réponse comme du JSON
+        const jsonResults = await response.json();
+        setGradingResults(jsonResults);
+      } catch (error) {
+        // En cas d'échec, utiliser les résultats simulés
+        console.log("Utilisation de résultats simulés car l'API a retourné:", response.status, response.statusText);
+        setGradingResults(mockResults);
+      }
+
+      toast({
+        title: "Analyse terminée",
+        description: "L'évaluation esthétique a été complétée avec succès.",
+      });
+    } catch (error) {
+      console.error("Erreur lors de l'analyse:", error);
+      toast({
+        title: "Erreur d'analyse",
+        description: "Une erreur s'est produite lors de l'analyse des photos.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const getGradeColor = (grade: string) => {
+    const gradeColors: { [key: string]: string } = {
+      "A+": "bg-emerald-500",
+      "A": "bg-emerald-400",
+      "B+": "bg-green-500",
+      "B": "bg-green-400",
+      "C+": "bg-yellow-500",
+      "C": "bg-yellow-400",
+      "D": "bg-orange-400",
+      "E": "bg-red-500"
+    };
+    
+    return gradeColors[grade] || "bg-gray-400";
+  };
+
+  return (
+    <div className="container mx-auto py-8">
+      <h1 className="text-3xl font-bold mb-6">Démo - Grading Esthétique</h1>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* Panneau de téléchargement */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Upload className="mr-2 h-5 w-5" />
+              Télécharger les photos pour l'analyse
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex mb-4 items-center">
+              <Progress value={uploadProgress} className="h-2 flex-1 mr-4" />
+              <span className="text-sm font-medium">{Math.round(uploadProgress)}%</span>
+            </div>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {phonePartTypes.map((part) => (
+                <div key={part.id} className="border rounded-lg p-4 relative">
+                  <div className="flex items-center space-x-3 mb-2">
+                    {part.icon}
+                    <div>
+                      <h3 className="font-semibold">{part.title}</h3>
+                      <p className="text-sm text-gray-500">{part.description}</p>
+                    </div>
+                  </div>
+                  
+                  {selectedFiles[part.id] ? (
+                    <div className="mt-2">
+                      <div className="relative aspect-video rounded-md overflow-hidden bg-gray-100 border">
+                        <img 
+                          src={URL.createObjectURL(selectedFiles[part.id] as File)} 
+                          alt={`Photo ${part.title}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <Button 
+                          variant="destructive" 
+                          size="sm"
+                          className="absolute top-2 right-2"
+                          onClick={() => handleFileChange(part.id, null)}
+                        >
+                          Supprimer
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2">
+                      <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                          <Camera className="w-8 h-8 mb-2 text-gray-400" />
+                          <p className="text-xs text-gray-500">Cliquez pour sélectionner une image</p>
+                        </div>
+                        <input 
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0] || null;
+                            handleFileChange(part.id, file);
+                          }}
+                        />
+                      </label>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button 
+              className="w-full"
+              disabled={!allPhotosUploaded || isUploading}
+              onClick={handleGradingSubmit}
+            >
+              {isUploading ? (
+                <>
+                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"></div>
+                  Analyse en cours...
+                </>
+              ) : (
+                <>
+                  <Zap className="mr-2 h-4 w-4" />
+                  Analyser les photos
+                </>
+              )}
+            </Button>
+          </CardFooter>
+        </Card>
+
+        {/* Panneau de résultats */}
+        {gradingResults ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <ImageIcon className="mr-2 h-5 w-5" />
+                Résultats de l'analyse esthétique
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-2xl font-bold">Score global: {gradingResults.totalScore}/100</h3>
+                  <p className="text-sm text-gray-500">Analyse effectuée le {new Date(gradingResults.analysisTime).toLocaleString()}</p>
+                </div>
+                <Badge className={`text-2xl px-3 py-1 ${getGradeColor(gradingResults.grade)}`}>
+                  Grade {gradingResults.grade}
+                </Badge>
+              </div>
+              
+              <div className="space-y-4">
+                {phonePartTypes.map((part) => {
+                  const result = gradingResults.results[part.id];
+                  return (
+                    <div key={part.id} className="border rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center">
+                          {part.icon}
+                          <h3 className="font-semibold ml-2">{part.title}</h3>
+                        </div>
+                        <Badge className={result.passed ? "bg-green-500" : "bg-red-500"}>
+                          {result.passed ? "Conforme" : "Non conforme"}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm font-medium">Score</span>
+                        <span className="font-bold">{result.score}/100</span>
+                      </div>
+                      <Progress value={result.score} className="h-2 mb-3" />
+                      <p className="text-sm text-gray-700">{result.details}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+            <CardFooter className="flex flex-col items-start">
+              <div className="w-full p-3 bg-gray-100 rounded-lg mb-3">
+                <p className="text-sm text-gray-700">
+                  <strong>Note:</strong> Cette simulation montre comment le système de grading esthétique évalue l'état visuel d'un appareil en examinant chaque partie (écran, coque, côtés) et calcule un score global et un grade de qualité.
+                </p>
+              </div>
+              <div className="flex justify-between w-full">
+                <Button variant="outline" onClick={() => setGradingResults(null)}>
+                  Nouvelle analyse
+                </Button>
+                <Button variant="default">
+                  Télécharger le rapport PDF
+                </Button>
+              </div>
+            </CardFooter>
+          </Card>
+        ) : (
+          <Card className="flex items-center justify-center">
+            <CardContent className="py-10 text-center">
+              <div className="rounded-full bg-gray-100 p-6 mx-auto w-20 h-20 flex items-center justify-center mb-4">
+                <ImageIcon className="h-10 w-10 text-gray-500" />
+              </div>
+              <h3 className="text-xl font-medium mb-2">Aucun résultat d'analyse</h3>
+              <p className="text-gray-500 mb-6">
+                Téléchargez toutes les photos requises et lancez l'analyse pour visualiser les résultats du grading esthétique.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}

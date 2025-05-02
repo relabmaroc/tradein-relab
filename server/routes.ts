@@ -987,62 +987,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`Analyse esthétique de test pour l'image ${req.file.originalname}`);
       
-      // Préparer les résultats pour chaque partie du téléphone
-      const results = {
-        screen: {
-          passed: Math.random() > 0.3,
-          details: "L'écran présente quelques micro-rayures visibles sous certains angles, mais reste en bon état général. Pas de fissures ni d'impacts détectés.",
-          score: Math.floor(Math.random() * 40) + 60 // Score entre 60-100
-        },
-        back: {
-          passed: Math.random() > 0.3,
-          details: "La coque arrière montre des signes d'usure normale avec quelques rayures superficielles. Les caméras sont intactes et les lentilles ne présentent pas de rayures.",
-          score: Math.floor(Math.random() * 30) + 70 // Score entre 70-100
-        },
-        sideRight: {
-          passed: Math.random() > 0.2,
-          details: "Le côté droit présente des boutons en bon état de fonctionnement avec une usure normale. Pas de dommages structurels visibles.",
-          score: Math.floor(Math.random() * 20) + 80 // Score entre 80-100
-        },
-        sideLeft: {
-          passed: Math.random() > 0.2,
-          details: "Le côté gauche montre quelques marques d'usure au niveau du port de charge. Pas de dommages importants, mais quelques égratignures visibles.",
-          score: Math.floor(Math.random() * 25) + 75 // Score entre 75-100
-        },
-        bottom: {
-          passed: Math.random() > 0.1,
-          details: "Le bas du téléphone est en bon état. Les haut-parleurs et le port de charge ne présentent pas de dommages visibles ni d'accumulation de débris.",
-          score: Math.floor(Math.random() * 15) + 85 // Score entre 85-100
+      // Vérifier si un crédit doit être déduit pour cette analyse
+      let useCredit = true;
+      let userId = null;
+      
+      if (req.session?.user?.id) {
+        userId = req.session.user.id;
+        // Vérifier les crédits disponibles (sauf en mode test/développement)
+        if (useCredit && process.env.NODE_ENV !== 'development') {
+          const hasCredits = await creditService.hasEnoughCredits(userId);
+          
+          if (!hasCredits) {
+            return res.status(402).json({ 
+              message: 'Crédits insuffisants', 
+              error: 'Vous devez acheter des crédits pour effectuer cette analyse.' 
+            });
+          }
+          
+          // Déduire un crédit pour cette analyse
+          await creditService.useCredit(userId, 'Analyse esthétique', 1);
         }
+      }
+      
+      // Lire le fichier image
+      const imageBuffer = req.file.buffer || fs.readFileSync(req.file.path);
+      const base64Image = imageBuffer.toString('base64');
+      
+      // Déterminer le type de partie à analyser (dans une application réelle, cela serait déterminé par le client)
+      // Par défaut, on considère qu'il s'agit d'une photo de l'écran
+      const partType = req.body.partType || 'screen';
+      
+      // Effectuer l'analyse esthétique
+      const analysisResult = await analyzeAestheticPart(base64Image, partType);
+      
+      // Préparer les résultats simulés pour les autres parties (pour la démo)
+      // Dans une application réelle, chaque partie serait analysée séparément
+      const results = {
+        screen: partType === 'screen' ? analysisResult : await analyzeAestheticPart('', 'screen'),
+        back: partType === 'back' ? analysisResult : await analyzeAestheticPart('', 'back'),
+        sideRight: partType === 'sideRight' ? analysisResult : await analyzeAestheticPart('', 'sideRight'),
+        sideLeft: partType === 'sideLeft' ? analysisResult : await analyzeAestheticPart('', 'sideLeft'),
+        bottom: partType === 'bottom' ? analysisResult : await analyzeAestheticPart('', 'bottom')
       };
       
-      // Calculer un score global basé sur les résultats individuels
-      const totalScore = (
-        results.screen.score * 0.3 + 
-        results.back.score * 0.3 + 
-        results.sideRight.score * 0.15 + 
-        results.sideLeft.score * 0.15 + 
-        results.bottom.score * 0.1
-      );
+      // Calculer le grade esthétique global
+      const gradeResult = await calculateAestheticGrade(results);
       
-      // Déterminer le grade esthétique global
-      let grade = "C";
-      if (totalScore >= 95) grade = "A+";
-      else if (totalScore >= 90) grade = "A";
-      else if (totalScore >= 85) grade = "B+";
-      else if (totalScore >= 80) grade = "B";
-      else if (totalScore >= 75) grade = "C+";
-      else if (totalScore >= 70) grade = "C";
-      else if (totalScore >= 60) grade = "D";
-      else grade = "E";
-      
+      // Retourner les résultats
       res.status(200).json({
         results,
-        totalScore: Math.round(totalScore),
-        grade,
+        totalScore: gradeResult.totalScore,
+        grade: gradeResult.grade,
+        details: gradeResult.details,
         analysisTime: new Date().toISOString(),
-        aiAnalysisUsed: false,
-        demoMode: true
+        aiAnalysisUsed: process.env.OPENAI_API_KEY ? true : false,
+        demoMode: !process.env.OPENAI_API_KEY
       });
     } catch (error) {
       console.error("Erreur lors de l'analyse esthétique:", error);

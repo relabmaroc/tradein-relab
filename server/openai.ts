@@ -47,7 +47,7 @@ export async function analyzeFunctionalTest(base64Image: string, testType: strin
     const promptData = getPromptForTestType(testType);
     
     const response = await openai.chat.completions.create({
-      model: "gpt-4-vision-preview",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",
@@ -271,7 +271,7 @@ export async function generateDeviceDescription(ocrText: string): Promise<string
     `;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4-vision-preview",
+      model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
     });
 
@@ -317,7 +317,7 @@ export class OpenAIAnalyzer {
       
       // Faire la requête à l'API OpenAI
       const response = await openai.chat.completions.create({
-        model: "gpt-4-vision-preview",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -547,7 +547,7 @@ export async function analyzeDeviceCondition(base64Image: string): Promise<{
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4-vision-preview",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",
@@ -603,7 +603,7 @@ export async function detectTestType(base64Image: string): Promise<string | null
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4-vision-preview",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",
@@ -1102,7 +1102,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
     }`;
     
     const response = await openai.chat.completions.create({
-      model: "gpt-4-vision-preview",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",

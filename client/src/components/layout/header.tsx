@@ -116,16 +116,18 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
+      // La tarification est accessible aux administrateurs et aux gestionnaires
+      links.push(
+        <NavigationMenuItem key="admin-pricing">
+          <Link href="/admin/pricing">
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              Tarification
+            </NavigationMenuLink>
+          </Link>
+        </NavigationMenuItem>
+      );
+      
       if (user?.role === "admin") {
-        links.push(
-          <NavigationMenuItem key="admin-pricing">
-            <Link href="/admin/pricing">
-              <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-                Tarification
-              </NavigationMenuLink>
-            </Link>
-          </NavigationMenuItem>
-        );
         
         links.push(
           <NavigationMenuItem key="admin-users">
@@ -256,19 +258,20 @@ export default function Header() {
                       </Button>
                     </SheetClose>
                     
+                    {/* La tarification est accessible aux administrateurs et aux gestionnaires */}
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start" asChild>
+                        <Link href="/admin/pricing">
+                          <div className="flex items-center">
+                            <Settings className="mr-2 h-4 w-4" />
+                            Tarification
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    
                     {user?.role === "admin" && (
                       <>
-                        <SheetClose asChild>
-                          <Button variant="ghost" className="w-full justify-start" asChild>
-                            <Link href="/admin/pricing">
-                              <div className="flex items-center">
-                                <Settings className="mr-2 h-4 w-4" />
-                                Tarification
-                              </div>
-                            </Link>
-                          </Button>
-                        </SheetClose>
-                        
                         <SheetClose asChild>
                           <Button variant="ghost" className="w-full justify-start" asChild>
                             <Link href="/admin/users">

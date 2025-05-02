@@ -66,7 +66,7 @@ function Router() {
       <RoleProtectedRoute 
         path="/admin/pricing" 
         component={AdminDashboard} 
-        roles={["admin"]} 
+        roles={["admin", "mid_admin"]} 
       />
       <RoleProtectedRoute 
         path="/admin/users" 

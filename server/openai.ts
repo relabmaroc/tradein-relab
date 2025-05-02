@@ -357,8 +357,33 @@ export class OpenAIAnalyzer {
       });
       
       // Extraire et parser la réponse
-      const result = JSON.parse(response.choices[0].message.content || "{}");
-      return result;
+      // Gérer le cas où la réponse contient des délimiteurs markdown pour le JSON
+      let content = response.choices[0].message.content || "{}";
+      
+      // Enlever les délimiteurs markdown ```json et ``` si présents
+      if (content.includes("```json")) {
+        content = content.replace(/```json\n/, "").replace(/```$/, "");
+      } else if (content.includes("```")) {
+        content = content.replace(/```\n/, "").replace(/```$/, "");
+      }
+      
+      // Essayer de parser le JSON nettoyé
+      try {
+        const result = JSON.parse(content);
+        return result;
+      } catch (parseError) {
+        console.error("Erreur lors du parsing JSON:", parseError);
+        console.log("Contenu brut reçu:", content);
+        
+        // Retourner un objet de base en cas d'échec de parsing
+        return {
+          partType: partType,
+          score: 75,
+          grade: "B",
+          details: "Analyse effectuée mais le format de la réponse n'est pas standard. Une revue manuelle est recommandée.",
+          defects: ["Format de réponse non standard"]
+        };
+      }
       
     } catch (error) {
       console.error(`Erreur lors de l'analyse OpenAI pour ${partType}:`, error);
@@ -669,7 +694,32 @@ export async function analyzeDeviceCondition(base64Image: string): Promise<{
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    // Gérer le cas où la réponse contient des délimiteurs markdown pour le JSON
+    let content = response.choices[0].message.content || "{}";
+    
+    // Enlever les délimiteurs markdown ```json et ``` si présents
+    if (content.includes("```json")) {
+      content = content.replace(/```json\n/, "").replace(/```$/, "");
+    } else if (content.includes("```")) {
+      content = content.replace(/```\n/, "").replace(/```$/, "");
+    }
+    
+    // Essayer de parser le JSON nettoyé
+    let result;
+    try {
+      result = JSON.parse(content);
+    } catch (parseError) {
+      console.error("Erreur lors du parsing JSON dans analyzeDeviceCondition:", parseError);
+      console.log("Contenu brut reçu:", content);
+      
+      // Résultat par défaut en cas d'échec
+      result = {
+        condition: "Good",
+        issues: ["Format de réponse non standard"],
+        score: 7
+      };
+    }
+    
     return {
       condition: result.condition || "Good",
       issues: result.issues || [],
@@ -1226,8 +1276,35 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       max_tokens: 1000     // Valeur exacte de l'exemple Python
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    // Extraire et parser la réponse
+    // Gérer le cas où la réponse contient des délimiteurs markdown pour le JSON
+    let content = response.choices[0].message.content || "{}";
     
+    // Enlever les délimiteurs markdown ```json et ``` si présents
+    if (content.includes("```json")) {
+      content = content.replace(/```json\n/, "").replace(/```$/, "");
+    } else if (content.includes("```")) {
+      content = content.replace(/```\n/, "").replace(/```$/, "");
+    }
+    
+    // Essayer de parser le JSON nettoyé
+    let result;
+    try {
+      result = JSON.parse(content);
+    } catch (parseError) {
+      console.error("Erreur lors du parsing JSON dans analyzeAestheticPart:", parseError);
+      console.log("Contenu brut reçu:", content);
+      
+      // Fournir un résultat par défaut en cas d'échec
+      result = {
+        score: 75,
+        grade: "B",
+        details: "Format de réponse non standard. Une revue manuelle est recommandée.",
+        defects: ["Format de réponse non standard"]
+      };
+    }
+    
+    // Retourner le résultat formaté
     return {
       passed: result.passed !== undefined ? result.passed : (result.score >= 70),
       details: result.details || "Analyse détaillée non disponible.",

@@ -11,6 +11,8 @@ type TestResult = {
   error?: string;
 };
 
+
+
 /**
  * Service pour effectuer des tests A/B entre différents modèles d'IA
  */
@@ -59,7 +61,7 @@ class ABTestService {
     const openaiEnd = Date.now();
     const openaiExecutionTime = openaiEnd - openaiStart;
     
-    // Tester avec Gemini
+    // Tester avec Gemini (ou utiliser un mode simulé si la clé n'est pas disponible)
     const geminiStart = Date.now();
     let geminiResult;
     let geminiError;

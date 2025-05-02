@@ -14,6 +14,7 @@ import AdminDashboard from "@/pages/admin/admin-dashboard";
 import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";
 import ManagerDashboard from "@/pages/admin/manager-dashboard";
 import CreditReport from "@/pages/admin/credit-report";
+import InventoryTracking from "@/pages/admin/inventory-tracking";
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
 import MainLayout from "@/components/layout/main-layout";

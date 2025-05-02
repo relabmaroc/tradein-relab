@@ -36,6 +36,12 @@ export const tradeIns = pgTable("trade_ins", {
   diagnosticScore: integer("diagnostic_score"), // Score global de 0 à 100
   diagnosticCode: text("diagnostic_code"), // Code temporaire pour connexion avec DeviceDiagnostics
   diagnosticCodeExpiry: timestamp("diagnostic_code_expiry"), // Date d'expiration du code
+  // Champs pour le suivi d'inventaire
+  inventoryLocation: text("inventory_location"), // Emplacement physique de l'appareil
+  inventoryStatus: text("inventory_status").default("received"), // received, in_repair, repaired, sold, recycled
+  needsRepair: boolean("needs_repair").default(false), // Indique si l'appareil nécessite une réparation
+  repairDetails: text("repair_details"), // Détails des réparations nécessaires
+  repairCost: real("repair_cost"), // Coût estimé des réparations
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

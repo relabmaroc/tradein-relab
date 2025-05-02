@@ -12,6 +12,7 @@ import {
 import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
+import { createHash } from "crypto";
 
 // Créer un store de session en mémoire
 const MemoryStore = createMemoryStore(session);
@@ -103,11 +104,19 @@ export class MemStorage implements IStorage {
   
   // Initialisation des utilisateurs de test
   private seedUsers() {
+    // Utilisez cette fonction pour générer des mots de passe compatibles avec la méthode de vérification
+    const createTestPassword = (password: string): string => {
+      const salt = "0123456789abcdef"; // Sel fixe pour les tests
+      const hash = createHash("sha256");
+      hash.update(password + salt);
+      return `${hash.digest("hex")}.${salt}`;
+    };
+
     const testUsers = [
       {
         username: "admin",
         email: "admin@test.com",
-        password: hashPassword("password123"),
+        password: createTestPassword("password123"),
         role: "admin",
         phone: "+33612345678",
         credits: 999,
@@ -115,7 +124,7 @@ export class MemStorage implements IStorage {
       {
         username: "manager",
         email: "manager@test.com",
-        password: hashPassword("password123"),
+        password: createTestPassword("password123"),
         role: "mid_admin",
         phone: "+33698765432",
         credits: 100,
@@ -123,7 +132,7 @@ export class MemStorage implements IStorage {
       {
         username: "client",
         email: "client@test.com",
-        password: hashPassword("password123"),
+        password: createTestPassword("password123"),
         role: "client",
         phone: "+33601020304",
         credits: 10,

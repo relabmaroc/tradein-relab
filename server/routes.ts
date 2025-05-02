@@ -160,6 +160,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Routes pour le suivi d'inventaire (mid_admin)
+  app.get('/api/inventory', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const { status, location, needsRepair } = req.query;
+      
+      // Filtrer les appareils en fonction des paramètres de requête
+      const tradeIns = await storage.getAllTradeIns();
+      let filteredTradeIns = [...tradeIns];
+      
+      if (status) {
+        filteredTradeIns = filteredTradeIns.filter(item => 
+          item.inventoryStatus === status || item.status === status
+        );
+      }
+      
+      if (location) {
+        filteredTradeIns = filteredTradeIns.filter(item => 
+          item.inventoryLocation === location
+        );
+      }
+      
+      if (needsRepair !== undefined) {
+        const needsRepairBool = needsRepair === 'true';
+        filteredTradeIns = filteredTradeIns.filter(item => 
+          item.needsRepair === needsRepairBool
+        );
+      }
+      
+      res.status(200).json(filteredTradeIns);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Mettre à jour le statut d'inventaire d'un appareil
+  app.patch('/api/inventory/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const { inventoryLocation, inventoryStatus, needsRepair, repairDetails, repairCost } = req.body;
+      
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+      
+      // Mettre à jour les champs d'inventaire
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
+        inventoryLocation,
+        inventoryStatus,
+        needsRepair,
+        repairDetails,
+        repairCost
+      });
+      
+      // Créer une notification pour le propriétaire de l'appareil
+      if (updatedTradeIn.inventoryStatus !== tradeIn.inventoryStatus) {
+        await notificationService.createNotification({
+          userId: tradeIn.userId,
+          tradeInId,
+          message: `Le statut de votre appareil ${tradeIn.deviceModel} a été mis à jour: ${updatedTradeIn.inventoryStatus}`
+        });
+      }
+      
+      res.status(200).json(updatedTradeIn);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  // Obtenir les statistiques d'inventaire
+  app.get('/api/inventory/stats', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeIns = await storage.getAllTradeIns();
+      
+      // Calculer les statistiques
+      const stats = {
+        total: tradeIns.length,
+        byStatus: {},
+        byLocation: {},
+        needsRepair: tradeIns.filter(item => item.needsRepair).length,
+        repaired: tradeIns.filter(item => item.inventoryStatus === 'repaired').length,
+        totalRepairCost: tradeIns.reduce((sum, item) => sum + (item.repairCost || 0), 0)
+      };
+      
+      // Compter par statut
+      tradeIns.forEach(item => {
+        const status = item.inventoryStatus || 'unknown';
+        stats.byStatus[status] = (stats.byStatus[status] || 0) + 1;
+      });
+      
+      // Compter par emplacement
+      tradeIns.forEach(item => {
+        const location = item.inventoryLocation || 'unknown';
+        stats.byLocation[location] = (stats.byLocation[location] || 0) + 1;
+      });
+      
+      res.status(200).json(stats);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
   app.get('/api/trade-ins/:id', authenticate, async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);

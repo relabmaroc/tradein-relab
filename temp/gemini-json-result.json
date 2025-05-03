@@ -1,22 +1,23 @@
 {
-  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt)",
+  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt) - Adjusted Thresholds",
   "screen_condition_grade": "B",
   "screen_cracks_present": false,
   "screen_crack_description": "",
   "prominent_scratch_count": 0,
-  "minor_scratch_count": 7,
-  "total_distinct_scratch_count": 7,
+  "minor_scratch_count": 8,
+  "total_distinct_scratch_count": 8,
   "prominent_scratch_details": [],
   "minor_scratch_locations": [
-    "Top center",
-    "Top right corner",
-    "Middle right",
-    "Middle left",
-    "Bottom left",
-    "Bottom center",
-    "Bottom right"
+    "top-center",
+    "top-right",
+    "middle-right",
+    "near top edge",
+    "near right edge",
+    "center",
+    "bottom-center",
+    "near bottom edge"
   ],
-  "dirt_smudges_observed": "Several smudges and dust particles are visible across the screen, but not significant enough to affect the grade.",
-  "uncertain_marks_observed": "Several marks are ambiguous and could be either very fine scratches or dust particles. These were not included in the scratch count.",
-  "assessment_notes": "The image quality is sufficient for assessment.  The numerous minor scratches lead to a Grade B assessment."
+  "dirt_smudges_observed": "Several minor smudges and dust particles are visible across the screen surface.",
+  "uncertain_marks_observed": "Several very faint marks are observed, but their nature (dust or minor scratches) is uncertain, therefore not included in the count.",
+  "assessment_notes": "The adjusted thresholds for prominent scratches were applied.  Many fine scratches are visible primarily due to light reflection and do not show significant depth or width, thus classified as minor scratches."
 }

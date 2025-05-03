@@ -6,16 +6,16 @@ import path from 'path';
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const MODEL_NAME = 'gemini-1.5-flash';  // Modèle disponible pour l'API
 
-// Prompt mis à jour avec des définitions plus strictes pour les rayures proéminentes
+// Nouveau prompt avec des définitions plus sensibles pour les rayures proéminentes
 const SCREEN_ANALYSIS_PROMPT = `
 Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
 
-Your task is to analyze the screen glass for **cracks, scratches (differentiating between prominent and minor using the specific definitions below, and noting their locations), and significant dirt/smudges**, count the relevant defects, and then assign a specific **Screen Condition Grade** based *only* on the criteria below. **Goal:** Apply a high threshold for "prominent" scratches, similar to specialized APIs; many scratches visible only under reflection should be classified as "minor".
+Your task is to analyze the screen glass for **cracks, scratches (differentiating between prominent and minor using the definitions below, and noting their locations), and significant dirt/smudges**, count the relevant defects, and then assign a specific **Screen Condition Grade** based *only* on the criteria below. **Goal:** Classify clearly visible, distinct scratches (even if primarily seen under reflection) as "Prominent" if they stand out due to length or contrast.
 
-**Defect Definitions & Categorization (Apply Strictly):**
+**Defect Definitions & Categorization (Apply Carefully):**
 *   **Crack:** A fracture *through* the glass (line, jagged, spiderweb).
-*   **Prominent Scratch:** A scratch that is **exceptionally noticeable and severe**. It must typically possess characteristics like significant **depth or width**, potentially feeling rough to the touch (even hypothetically), or being clearly visible as a distinct line **even when the screen is on** (not just under reflection). A simple long scratch visible mainly due to reflection does **not** automatically qualify as prominent. Requires strong evidence of severity beyond just being visible.
-*   **Minor Scratch:** Any scratch that does **not** meet the strict criteria for "Prominent". This includes **fine hairline scratches, shorter marks, OR longer/noticeable scratches that are primarily visible due to light reflection** on the surface and lack significant apparent depth or width. If a scratch is mainly visible when tilting the phone into the light, classify it as minor unless it's exceptionally deep/wide.
+*   **Prominent Scratch:** A scratch that is **clearly noticeable** upon inspection. This includes scratches that are immediately obvious under normal viewing, OR scratches that **stand out significantly under direct light/reflection** due to their **length, distinctness, or contrast** compared to the surrounding surface. A long, clear line visible when tilting the phone into the light often qualifies as prominent. If multiple such distinct scratches exist, it reinforces the presence of significant surface wear.
+*   **Minor Scratch:** A scratch that does **not** meet the criteria for "Prominent". This typically includes **faint, short, or hairline marks**, or those requiring very specific angles or close zoom to be discerned clearly and which do not significantly stand out even under reflection.
 *   **Dirt/Smudge:** Surface contaminants. Note presence but **do not factor into the A+/A/B/C/D grade**.
 
 **Location Descriptors:** Use simple terms like: top-left, top-center, top-right, middle-left, center, middle-right, bottom-left, bottom-center, bottom-right, near [specific] edge.
@@ -23,8 +23,8 @@ Your task is to analyze the screen glass for **cracks, scratches (differentiatin
 **Analysis & Counting:**
 1.  **Screen Cracks:** Determine if any cracks are present (True/False). If True, describe location and pattern.
 2.  **Screen Scratches:**
-    *   Identify and count distinct **Prominent Scratches** (applying the *strict* definition above). For each, record location and description.
-    *   Identify and count distinct **Minor Scratches** (applying the *inclusive* definition above). For each, record its location.
+    *   Identify and count distinct **Prominent Scratches** (applying the definition above, sensitive to distinct reflection-visible marks). Record details for each.
+    *   Identify and count distinct **Minor Scratches**. Record location for each.
 3.  **Dirt/Smudges:** Note any significant observations.
 
 **Screen Condition Grading Rules (Apply in this order):**
@@ -35,38 +35,31 @@ Your task is to analyze the screen glass for **cracks, scratches (differentiatin
 5.  **Grade A+:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is 0 or 1.
 
 **Handling Uncertainty:**
-*   If a mark is ambiguous (dust vs. faint scratch), do *not* include it in scratch counts. Mention in \`uncertain_marks_observed\`.
+*   If a mark is ambiguous, do *not* include it in scratch counts. Mention in \`uncertain_marks_observed\`.
 
 **Output Format:**
-*   Provide your analysis strictly in the following JSON format. The \`screen_condition_grade\` must be determined using the rules above based on your defect findings following the *adjusted definitions*.
+*   Provide your analysis strictly in the following JSON format. Ensure the grade reflects the counts derived from applying these specific definitions.
 
 **JSON Output Structure:**
 
 {
-  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt) - Adjusted Thresholds",
+  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt) - Grade C Target Definition",
   "screen_condition_grade": "string", // Must be one of: "A+", "A", "B", "C", "D"
   "screen_cracks_present": boolean,
   "screen_crack_description": "string",
   "prominent_scratch_count": number,
   "minor_scratch_count": number,
   "total_distinct_scratch_count": number,
-  "prominent_scratch_details": [
-    {
-      "location": "string",
-      "description": "string"
-    }
-  ],
-  "minor_scratch_locations": [
-    "string"
-  ],
+  "prominent_scratch_details": [ { "location": "string", "description": "string" } ],
+  "minor_scratch_locations": [ "string" ],
   "dirt_smudges_observed": "string",
   "uncertain_marks_observed": "string",
-  "assessment_notes": "string" // Note application of adjusted thresholds if relevant
+  "assessment_notes": "string" // Note application of definitions aiming for appropriate classification of distinct scratches.
 }
 
 ---
 
-Now, analyze the provided image again using *this specific prompt* with the adjusted definitions.
+Now, analyze the provided image using these specific definitions.
 `;
 
 /**

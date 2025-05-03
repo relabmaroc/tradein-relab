@@ -131,6 +131,11 @@ class GeminiService {
       const executionTime = Date.now() - startTime;
       console.log(`JSON analysis completed in ${executionTime}ms`);
       
+      // Afficher la réponse brute pour débogage
+      console.log("\n\n=== RÉPONSE BRUTE DE GEMINI ===");
+      console.log(responseText);
+      console.log("=== FIN RÉPONSE BRUTE DE GEMINI ===\n\n");
+      
       // Essayer de parser le JSON
       try {
         // Essayer d'extraire le JSON de la réponse
@@ -142,10 +147,25 @@ class GeminiService {
         
         if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
           jsonStr = responseText.substring(openBrace, closeBrace + 1);
+          
+          // Afficher le JSON extrait pour débogage
+          console.log("=== JSON EXTRAIT ===");
+          console.log(jsonStr);
+          console.log("=== FIN JSON EXTRAIT ===");
         }
         
         // Parser le JSON
         const parsedResponse = JSON.parse(jsonStr);
+        
+        // Écrire le JSON dans un fichier temporaire
+        const tempDir = path.join(process.cwd(), 'temp');
+        if (!fs.existsSync(tempDir)) {
+          fs.mkdirSync(tempDir, { recursive: true });
+        }
+        
+        const debugFilePath = path.join(tempDir, 'gemini-json-result.json');
+        fs.writeFileSync(debugFilePath, JSON.stringify(parsedResponse, null, 2));
+        console.log(`Résultat JSON Gemini écrit dans: ${debugFilePath}`);
         
         // Ajouter le temps d'exécution et la réponse brute
         return {

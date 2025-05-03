@@ -293,6 +293,94 @@ class GeminiService {
       throw new Error(`Failed to analyze image with custom prompt: ${errorMessage}`);
     }
   }
+  
+  /**
+   * Analyse une image avec un prompt qui retourne une réponse JSON structurée
+   * Spécialement conçu pour l'analyse détaillée de l'écran avec le nouveau prompt
+   */
+  async analyzeImageWithJSON(filePath: string, customPrompt: string): Promise<any> {
+    try {
+      if (!this.isAvailable()) {
+        throw new Error('Gemini API service not available. Check your API key.');
+      }
+      
+      console.log(`Analyzing image with JSON prompt: ${filePath.substring(0, 50)}...`);
+      const startTime = Date.now();
+      
+      // Vérifier que le fichier existe
+      if (!fs.existsSync(filePath)) {
+        throw new Error(`File not found: ${filePath}`);
+      }
+
+      // Lire le fichier image
+      const imageData = await this.imageToBase64(filePath);
+      const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
+      
+      // On sait que this.genAI est non-null ici grâce à la vérification isAvailable() précédente
+      const model = this.genAI!.getGenerativeModel({ 
+        model: MODEL_NAME,
+        generationConfig: {
+          temperature: 0.1,  // Utiliser une température basse pour des réponses plus cohérentes
+          maxOutputTokens: 2048,  // Permettre des réponses JSON plus longues
+        }
+      });
+      
+      // Créer la requête avec le prompt personnalisé
+      const result = await model.generateContent([
+        customPrompt,
+        {
+          inlineData: {
+            mimeType,
+            data: imageData
+          }
+        }
+      ]);
+      
+      const response = await result.response;
+      const responseText = response.text();
+      
+      // Calculer le temps d'exécution
+      const executionTime = Date.now() - startTime;
+      console.log(`JSON analysis completed in ${executionTime}ms`);
+      
+      // Essayer de parser le JSON
+      try {
+        // Essayer d'extraire le JSON de la réponse
+        let jsonStr = responseText;
+        
+        // Si la réponse contient du texte avant et après le JSON, essayons de l'extraire
+        const openBrace = responseText.indexOf('{');
+        const closeBrace = responseText.lastIndexOf('}');
+        
+        if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
+          jsonStr = responseText.substring(openBrace, closeBrace + 1);
+        }
+        
+        // Parse le JSON et ajoute le temps d'exécution
+        const parsedResult = JSON.parse(jsonStr);
+        
+        // Retourner le résultat avec des métadonnées supplémentaires
+        return {
+          ...parsedResult,
+          executionTime,
+          _raw: responseText // Conserver la réponse brute pour le débogage
+        };
+      } catch (jsonError) {
+        console.error("Failed to parse JSON response:", jsonError);
+        // Si le JSON n'est pas valide, retourner quand même la réponse textuelle 
+        // pour permettre le diagnostic du problème
+        return {
+          error: "Invalid JSON response",
+          rawResponse: responseText,
+          executionTime
+        };
+      }
+    } catch (error: unknown) {
+      console.error('Error analyzing image with JSON prompt:', error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(`Failed to analyze image with JSON prompt: ${errorMessage}`);
+    }
+  }
 }
 
 // Exporter une instance unique du service

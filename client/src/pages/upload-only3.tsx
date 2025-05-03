@@ -246,7 +246,7 @@ export default function UploadOnly3() {
     try {
       setIsAnalyzing(true);
       
-      // Utilisons l'API screen-scoring avec notre nouveau prompt détaillé
+      // Utilisons l'API screen-scoring avec le paramètre detailedPrompt pour notre nouvelle méthode JSON
       const response = await fetch('/api/screen-scoring', {
         method: 'POST',
         headers: {
@@ -255,7 +255,7 @@ export default function UploadOnly3() {
         },
         body: JSON.stringify({
           filePath: selectedFileForAnalysis.filePath,
-          newPrompt: `Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
+          detailedPrompt: `Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
 
 Your task is to analyze the screen glass for **cracks, scratches (differentiating between prominent and minor, and noting their locations), and significant dirt/smudges**, count the relevant defects, and then assign a specific **Screen Condition Grade** based *only* on the criteria below.
 
@@ -321,20 +321,34 @@ Your task is to analyze the screen glass for **cracks, scratches (differentiatin
       
       const data = await response.json();
       
-      if (data.success && data.result && data.result.raw_analysis) {
-        // Conversion des données brutes en notre format ScreenAnalysisResult
-        const rawAnalysis = data.result.raw_analysis;
+      if (data.success && data.result) {
+        let analysisData: any;
         
-        // On s'attend à ce que l'analyse brute contienne tous les champs de notre format JSON
-        setScreenAnalysis({
-          ...rawAnalysis,
-          score: calculateScoreFromGrade(rawAnalysis.screen_condition_grade),
-          executionTime: data.result.executionTime || 0
-        });
+        // Vérifier si les données viennent directement du résultat ou sont encapsulées dans raw_analysis
+        if (data.result.raw_analysis) {
+          analysisData = data.result.raw_analysis;
+        } else if (data.result.screen_condition_grade || data.result._raw) {
+          // Si les données sont directement dans result ou avec une clé _raw
+          analysisData = data.result._raw ? JSON.parse(data.result._raw) : data.result;
+        } else {
+          throw new Error('Format de réponse inattendu');
+        }
+        
+        // Nettoyer et normaliser les données
+        const cleanedData = {
+          ...analysisData,
+          // Ajouter ou remplacer le score basé sur le grade
+          score: calculateScoreFromGrade(analysisData.screen_condition_grade),
+          // Utiliser le temps d'exécution fourni ou zéro par défaut
+          executionTime: data.result.executionTime || analysisData.executionTime || 0
+        };
+        
+        // Mettre à jour l'état
+        setScreenAnalysis(cleanedData);
         
         toast({
           title: 'Analyse terminée',
-          description: `Analyse détaillée de l'écran: Grade ${rawAnalysis.screen_condition_grade}`,
+          description: `Analyse détaillée de l'écran: Grade ${cleanedData.screen_condition_grade}`,
         });
       } else {
         toast({

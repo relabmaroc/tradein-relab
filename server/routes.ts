@@ -2165,6 +2165,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Routes pour upload-only2 (version sans analyse OpenAI)
+  app.post('/api/upload-only2', upload.single('image'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: 'Aucune image téléchargée' });
+      }
+      
+      // Récupérer le type de partie (par défaut: screen)
+      const partType = req.body.partType || 'screen';
+      
+      console.log(`Image reçue pour upload-only2: ${req.file.originalname}, type: ${partType}`);
+      
+      // Utiliser le même service d'upload que pour upload-only
+      const result = await imageUploadService.saveUploadedFile(req.file, partType);
+      
+      if (!result.success) {
+        return res.status(500).json({ 
+          success: false, 
+          message: 'Erreur lors de la sauvegarde de l\'image',
+          error: result.error 
+        });
+      }
+      
+      // Supprimer les anciennes images de ce type (ne garder que la dernière)
+      if (result.fileName) {
+        await imageUploadService.deleteOldFiles(partType, result.fileName);
+        console.log(`Anciennes images de type ${partType} supprimées, conservé: ${result.fileName}`);
+      }
+      
+      // Retourner les détails de l'upload
+      res.status(200).json({
+        success: true,
+        partType,
+        fileName: result.fileName,
+        filePath: result.filePath,
+        fileSize: req.file.size,
+        mimeType: req.file.mimetype,
+        originalName: req.file.originalname,
+        uploadTime: new Date().toISOString(),
+        message: 'Image téléchargée avec succès'
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'upload d\'image (upload-only2):', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Erreur lors du traitement de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+  
+  // Liste des images téléchargées par type pour upload-only2
+  app.get('/api/upload-only2/list/:partType?', async (req: Request, res: Response) => {
+    try {
+      const partType = req.params.partType;
+      const files = await imageUploadService.listFiles(partType);
+      
+      res.status(200).json({
+        success: true,
+        partType: partType || 'all',
+        files,
+        count: files.length
+      });
+    } catch (error) {
+      console.error('Erreur lors de la récupération de la liste des images (upload-only2):', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Erreur lors de la récupération de la liste des images',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+
   // Route pour analyser une image d'écran
   app.post('/api/analyze-image', async (req: Request, res: Response) => {
     try {

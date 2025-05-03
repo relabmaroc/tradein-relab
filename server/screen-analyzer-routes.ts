@@ -230,6 +230,9 @@ export function registerScreenAnalyzerRoutes(router: Router) {
         console.log(JSON.stringify(analysisResult, null, 2));
         console.log(`==== FIN RÉSULTAT ANALYSE JSON DÉTAILLÉ ====\n\n`);
         
+        // Écrire le résultat dans un fichier pour débogage
+        fs.writeFileSync('debug-analysis-result.json', JSON.stringify(analysisResult, null, 2));
+        
         // Sauvegarder le dernier résultat pour l'API de débogage
         lastAnalysisResult = analysisResult;
         

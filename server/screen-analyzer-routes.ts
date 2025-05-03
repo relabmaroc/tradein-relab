@@ -172,6 +172,27 @@ export function registerScreenAnalyzerRoutes(router: Router) {
         });
       }
       
+      // Nettoyer les analyses précédentes lors d'un nouvel upload
+      const tempDir = path.join(process.cwd(), 'temp');
+      if (fs.existsSync(tempDir)) {
+        const tempFiles = fs.readdirSync(tempDir);
+        
+        // Supprimer les fichiers JSON qui contiennent "analysis" ou "result" dans leur nom
+        for (const file of tempFiles) {
+          if (file.includes('analysis') || file.includes('result') || file.includes('gemini')) {
+            try {
+              fs.unlinkSync(path.join(tempDir, file));
+              console.log(`Fichier d'analyse précédent supprimé lors de l'upload: ${file}`);
+            } catch (deleteError) {
+              console.warn(`Impossible de supprimer le fichier ${file}:`, deleteError);
+            }
+          }
+        }
+      }
+      
+      // Réinitialiser également la variable qui stocke le dernier résultat
+      lastAnalysisResult = null;
+      
       // Construire le chemin relatif pour le frontend
       const relativePath = path.join('uploads', 'screen', req.file.filename);
       
@@ -234,6 +255,25 @@ export function registerScreenAnalyzerRoutes(router: Router) {
       const startTime = Date.now();
       
       try {
+        // Nettoyer les analyses précédentes
+        // 1. Supprimer les fichiers JSON d'analyse précédents
+        let tempAnalysisDir = path.join(process.cwd(), 'temp');
+        if (fs.existsSync(tempAnalysisDir)) {
+          const tempFiles = fs.readdirSync(tempAnalysisDir);
+          
+          // Supprimer les fichiers JSON qui contiennent "analysis" dans leur nom
+          for (const file of tempFiles) {
+            if (file.includes('analysis') || file.includes('gemini-json-result')) {
+              try {
+                fs.unlinkSync(path.join(tempAnalysisDir, file));
+                console.log(`Fichier d'analyse précédent supprimé: ${file}`);
+              } catch (deleteError) {
+                console.warn(`Impossible de supprimer le fichier ${file}:`, deleteError);
+              }
+            }
+          }
+        }
+        
         // Analyser l'image avec Gemini (utiliser le prompt par défaut dans geminiService)
         const analysisResult = await geminiService.analyzeImageWithJSON(
           absoluteFilePath
@@ -248,11 +288,10 @@ export function registerScreenAnalyzerRoutes(router: Router) {
         console.log(`==== FIN RÉSULTAT ANALYSE JSON DÉTAILLÉ ====\n\n`);
         
         // Écrire le résultat dans un fichier pour débogage dans le répertoire temp
-        const tempDir = path.join(process.cwd(), 'temp');
-        if (!fs.existsSync(tempDir)) {
-          fs.mkdirSync(tempDir, { recursive: true });
+        if (!fs.existsSync(tempAnalysisDir)) {
+          fs.mkdirSync(tempAnalysisDir, { recursive: true });
         }
-        const debugFilePath = path.join(tempDir, 'debug-analysis-result.json');
+        const debugFilePath = path.join(tempAnalysisDir, 'debug-analysis-result.json');
         fs.writeFileSync(debugFilePath, JSON.stringify(analysisResult, null, 2));
         console.log(`Résultat d'analyse écrit dans: ${debugFilePath}`);
         

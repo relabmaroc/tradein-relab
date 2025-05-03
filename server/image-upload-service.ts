@@ -127,7 +127,11 @@ export class ImageUploadService {
     try {
       const dirPath = path.join(this.uploadDir, partType);
       
+      console.log(`Suppression des anciennes images dans le répertoire: ${dirPath}`);
+      console.log(`Fichier à conserver: ${keepFileName}`);
+      
       if (!fs.existsSync(dirPath)) {
+        console.error(`Le répertoire ${dirPath} n'existe pas`);
         return {
           success: false,
           message: 'Répertoire non trouvé',
@@ -136,16 +140,23 @@ export class ImageUploadService {
       }
       
       const files = fs.readdirSync(dirPath);
+      console.log(`Fichiers trouvés dans ${dirPath}:`, files);
+      
       let deletedCount = 0;
       
       for (const file of files) {
         // Ne pas supprimer le fichier indiqué à conserver
         if (file !== keepFileName) {
           const filePath = path.join(dirPath, file);
+          console.log(`Suppression du fichier: ${filePath}`);
           fs.unlinkSync(filePath);
           deletedCount++;
+        } else {
+          console.log(`Conservation du fichier: ${file}`);
         }
       }
+      
+      console.log(`${deletedCount} ancien(s) fichier(s) supprimé(s) avec succès`);
       
       return {
         success: true,

@@ -1,0 +1,498 @@
+import { useState, useRef, useEffect, ChangeEvent, FormEvent } from 'react';
+import { apiRequest } from '@/lib/queryClient';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Upload, CheckCircle, AlertCircle, Image as ImageIcon, BarChart3, Search, 
+        CheckCircle2, XCircle, ScrollText } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+
+interface UploadResponse {
+  success: boolean;
+  partType: string;
+  fileName?: string;
+  filePath?: string;
+  fileSize?: number;
+  mimeType?: string;
+  originalName?: string;
+  uploadTime?: string;
+  message?: string;
+  error?: string;
+}
+
+interface UploadedFile {
+  fileName: string;
+  filePath: string;
+  partType: string;
+  fileSize: number;
+  uploadTime: string;
+}
+
+// Types pour les données d'analyse de grille
+interface GridZoneAnalysis {
+  micro_scratches: number;
+  deep_scratches: number;
+  other_defects: string[];
+  defect_details?: string[];
+}
+
+interface GridAnalysis {
+  top_left: GridZoneAnalysis;
+  top_center: GridZoneAnalysis;
+  top_right: GridZoneAnalysis;
+  middle_left: GridZoneAnalysis;
+  middle_center: GridZoneAnalysis;
+  middle_right: GridZoneAnalysis;
+  bottom_left: GridZoneAnalysis;
+  bottom_center: GridZoneAnalysis;
+  bottom_right: GridZoneAnalysis;
+  [key: string]: GridZoneAnalysis;
+}
+
+interface DefectDetail {
+  type: string;
+  location: string;
+  position: { x: number; y: number } | string;
+  length_mm?: number;
+  width_mm?: number;
+  orientation?: string;
+  description: string;
+}
+
+// Types pour les données d'analyse
+interface AnalysisResult {
+  partType: string;
+  score: number;
+  grade: string;
+  details: string;
+  microScratches: number;
+  normalScratches: number;
+  hasDirt: boolean;
+  isCracked: boolean;
+  hasProtector?: boolean;
+  isScreenOn?: boolean;
+  defects: string[];
+  executionTime?: number;
+  
+  // Nouveaux champs pour l'analyse par grille
+  micro_scratch_count?: number;
+  deep_scratch_count?: number;
+  cracks_detected?: boolean;
+  dirt_or_smudges?: boolean;
+  screen_status?: string;
+  screen_protector_detected?: boolean;
+  explanation?: string;
+  detailed_analysis?: string;
+  grid_analysis?: GridAnalysis;
+  defects_map?: DefectDetail[];
+  analysisMessage?: string;
+  analysisError?: boolean;
+}
+
+export default function UploadOnly2() {
+  const [selectedPartType, setSelectedPartType] = useState<string>('screen');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState<boolean>(false);
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [selectedFileForAnalysis, setSelectedFileForAnalysis] = useState<UploadedFile | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("upload");
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  // Liste des types de parties du téléphone
+  const partTypes = [
+    { id: 'screen', label: 'Écran' },
+    { id: 'back', label: 'Coque arrière' },
+    { id: 'sideLeft', label: 'Côté gauche' },
+    { id: 'sideRight', label: 'Côté droit' },
+    { id: 'bottom', label: 'Bas' }
+  ];
+
+  // Charger la liste des fichiers uploadés
+  const loadUploadedFiles = async (partType: string = '') => {
+    try {
+      setIsLoading(true);
+      const response = await apiRequest('GET', `/api/upload-only2/list/${partType}`);
+      const data = await response.json();
+      
+      if (data.success) {
+        // Pour la réponse de l'API: si le fichier contient déjà le type, l'extraire
+        setUploadedFiles(data.files.map((fileName: string) => {
+          // Vérifier si le nom du fichier contient déjà le type (format: "type/nom")
+          const hasTypeInName = fileName.includes('/');
+          
+          let extractedFileName = fileName;
+          let extractedType = data.partType;
+          
+          // Si le nom contient le type, les extraire
+          if (hasTypeInName) {
+            const parts = fileName.split('/');
+            extractedType = parts[0];
+            extractedFileName = parts[1];
+          }
+          
+          return {
+            fileName: extractedFileName,
+            filePath: hasTypeInName ? `uploads/${fileName}` : `uploads/${data.partType}/${fileName}`,
+            partType: extractedType,
+            fileSize: 0, // Taille non connue depuis l'API
+            uploadTime: new Date().toISOString() // Date non connue depuis l'API
+          };
+        }));
+      } else {
+        toast({
+          title: 'Erreur',
+          description: data.message || 'Impossible de charger la liste des fichiers',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement des fichiers:', error);
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de charger la liste des fichiers',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Gestion du changement de fichier
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    
+    if (file) {
+      setSelectedFile(file);
+      // Créer une URL pour la prévisualisation
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+    } else {
+      setSelectedFile(null);
+      setPreviewUrl(null);
+    }
+  };
+
+  // Gestion du changement de type de partie
+  const handlePartTypeChange = (value: string) => {
+    setSelectedPartType(value);
+  };
+
+  // Gestion de l'upload
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    
+    if (!selectedFile) {
+      toast({
+        title: 'Erreur',
+        description: 'Veuillez sélectionner une image',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    try {
+      setIsUploading(true);
+      
+      // Créer un FormData pour l'upload
+      const formData = new FormData();
+      formData.append('image', selectedFile);
+      formData.append('partType', selectedPartType);
+      
+      // Envoyer la requête
+      const response = await fetch('/api/upload-only2', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const data: UploadResponse = await response.json();
+      
+      if (data.success) {
+        toast({
+          title: 'Succès',
+          description: data.message || 'Image téléchargée avec succès',
+        });
+        
+        // Recharger la liste complète des fichiers depuis le serveur car 
+        // les anciens fichiers ont été supprimés
+        await loadUploadedFiles(selectedPartType);
+        
+        // Réinitialiser le formulaire
+        setSelectedFile(null);
+        setPreviewUrl(null);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+      } else {
+        toast({
+          title: 'Erreur',
+          description: data.error || 'Impossible de télécharger l\'image',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Erreur lors de l\'upload:', error);
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de télécharger l\'image',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  // Visualiser une image (remplace l'analyse qui n'est pas disponible dans cette version)
+  const viewImage = async (file: UploadedFile) => {
+    setSelectedFileForAnalysis(file);
+    setActiveTab("analysis"); // Basculer vers l'onglet de visualisation
+  };
+
+  // Obtenir le libellé du type de partie
+  const getPartTypeLabel = (typeId: string): string => {
+    const partType = partTypes.find(type => type.id === typeId);
+    return partType ? partType.label : typeId;
+  };
+
+  // Format pour l'affichage de la note/grade
+  const getGradeBadgeVariant = (grade: string): "outline" | "secondary" | "destructive" | "default" => {
+    switch (grade) {
+      case 'A+':
+      case 'A':
+        return 'default'; // vert
+      case 'B+':
+      case 'B':
+        return 'secondary'; // bleu
+      case 'C+':
+      case 'C':
+        return 'outline'; // gris
+      case 'D':
+      case 'E':
+      default:
+        return 'destructive'; // rouge
+    }
+  };
+
+  // Charger la liste des fichiers au premier rendu
+  useEffect(() => {
+    loadUploadedFiles();
+  }, []);
+
+  return (
+    <div className="container max-w-4xl mx-auto py-10">
+      <div className="flex flex-col gap-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight mb-1">Gestion d'images (sans analyse)</h1>
+          <p className="text-gray-500 dark:text-gray-400 mb-6">
+            Téléchargez et visualisez des images pour différentes parties du téléphone.
+          </p>
+        </div>
+        
+        <Tabs defaultValue="upload" value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upload">
+              <Upload className="mr-2 h-4 w-4" />
+              Upload d'images
+            </TabsTrigger>
+            <TabsTrigger value="analysis">
+              <Search className="mr-2 h-4 w-4" />
+              Visualisation d'images
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="upload" className="space-y-6">
+            {/* Formulaire d'upload */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Télécharger une nouvelle image</CardTitle>
+                <CardDescription>Sélectionnez une image pour une partie spécifique du téléphone</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="partType">Type de partie</Label>
+                    <Select value={selectedPartType} onValueChange={handlePartTypeChange}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionnez un type..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {partTypes.map(type => (
+                          <SelectItem key={type.id} value={type.id}>{type.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="image">Image</Label>
+                    <Input
+                      id="image"
+                      type="file"
+                      ref={fileInputRef}
+                      accept="image/jpeg, image/png, image/gif, image/webp"
+                      onChange={handleFileChange}
+                      className="cursor-pointer"
+                    />
+                  </div>
+                  
+                  {previewUrl && (
+                    <div className="my-4 border rounded-md overflow-hidden">
+                      <img 
+                        src={previewUrl} 
+                        alt="Prévisualisation" 
+                        className="w-full h-auto max-h-96 object-contain"
+                      />
+                    </div>
+                  )}
+                  
+                  <Button type="submit" disabled={isUploading || !selectedFile} className="w-full">
+                    {isUploading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <span>Téléchargement...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="mr-2 h-4 w-4" />
+                        <span>Télécharger</span>
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+            
+            {/* Liste des images téléchargées */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Images téléchargées</CardTitle>
+                <CardDescription>Liste des images téléchargées récemment</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isLoading ? (
+                  <div className="flex justify-center items-center py-10">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : uploadedFiles.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground">
+                    <ImageIcon className="h-10 w-10 mx-auto mb-2" />
+                    <p>Aucune image téléchargée</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {uploadedFiles.map((file, index) => (
+                      <div key={index} className="border rounded-md p-3 flex flex-col hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors">
+                        <div className="relative aspect-video mb-2 bg-gray-100 dark:bg-gray-800 rounded-md overflow-hidden">
+                          <img 
+                            src={`/${file.filePath}`} 
+                            alt={file.fileName}
+                            className="w-full h-full object-contain"
+                            loading="lazy"
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-medium truncate" title={file.fileName}>{file.fileName}</p>
+                          <p className="text-xs text-muted-foreground">Type: {getPartTypeLabel(file.partType)}</p>
+                        </div>
+                        <div className="flex justify-end mt-2 gap-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => viewImage(file)}
+                          >
+                            <Search className="h-4 w-4 mr-1" />
+                            Visualiser
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+              <CardFooter>
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => loadUploadedFiles(selectedPartType)}
+                  disabled={isLoading}
+                >
+                  {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <span>Actualiser la liste</span>
+                  )}
+                </Button>
+              </CardFooter>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="analysis" className="space-y-6">
+            {!selectedFileForAnalysis ? (
+              <Card>
+                <CardContent className="text-center py-10">
+                  <ImageIcon className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
+                  <p className="font-medium">Aucune image sélectionnée</p>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    Sélectionnez une image dans l'onglet "Upload d'images" pour la visualiser
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Visualisation de l'image</CardTitle>
+                  <CardDescription>
+                    {getPartTypeLabel(selectedFileForAnalysis.partType)} - {selectedFileForAnalysis.fileName}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-col gap-6">
+                    <div className="border rounded-md overflow-hidden bg-gray-100 dark:bg-gray-800">
+                      <img 
+                        src={`/${selectedFileForAnalysis.filePath}`} 
+                        alt={selectedFileForAnalysis.fileName}
+                        className="w-full h-auto object-contain"
+                      />
+                    </div>
+                    <div className="mt-4">
+                      <h3 className="text-lg font-semibold mb-2">Informations sur l'image</h3>
+                      <div className="space-y-1">
+                        <p className="text-sm"><span className="font-medium">Nom du fichier:</span> {selectedFileForAnalysis.fileName}</p>
+                        <p className="text-sm"><span className="font-medium">Type:</span> {getPartTypeLabel(selectedFileForAnalysis.partType)}</p>
+                        <p className="text-sm"><span className="font-medium">Chemin:</span> {selectedFileForAnalysis.filePath}</p>
+                      </div>
+                      <div className="mt-6">
+                        <p className="text-sm text-gray-500">
+                          Cette version simplifiée ne prend pas en charge l'analyse avancée des images. Elle permet uniquement la visualisation des images téléchargées.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="flex flex-col gap-2">
+                  <p className="text-sm text-muted-foreground w-full">
+                    Pour analyser cette image avec l'IA, veuillez utiliser la page "Upload d'images" standard.
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => setActiveTab("upload")}
+                  >
+                    Retourner à la liste des images
+                  </Button>
+                </CardFooter>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

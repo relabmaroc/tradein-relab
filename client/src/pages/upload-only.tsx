@@ -671,101 +671,118 @@ export default function UploadOnly() {
                         {analysisResult.grid_analysis && (
                           <div className="mt-6 border-t pt-6">
                             <h3 className="text-lg font-semibold mb-4">Analyse par grille</h3>
-                            <div className="grid grid-cols-3 gap-2">
-                              {/* Première ligne (haut) */}
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Haut gauche</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.top_left.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.top_left.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.top_left.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.top_left.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
-                              </div>
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Haut centre</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.top_center.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.top_center.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.top_center.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.top_center.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
-                              </div>
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Haut droite</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.top_right.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.top_right.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.top_right.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.top_right.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
-                              </div>
-                              
-                              {/* Deuxième ligne (milieu) */}
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Milieu gauche</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.middle_left.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.middle_left.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.middle_left.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.middle_left.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
-                              </div>
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Centre</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.middle_center.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.middle_center.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.middle_center.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.middle_center.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
-                              </div>
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Milieu droite</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.middle_right.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.middle_right.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.middle_right.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.middle_right.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
-                              </div>
-                              
-                              {/* Troisième ligne (bas) */}
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Bas gauche</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.bottom_left.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.bottom_left.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.bottom_left.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.bottom_left.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
-                              </div>
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Bas centre</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.bottom_center.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.bottom_center.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.bottom_center.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.bottom_center.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
-                              </div>
-                              <div className="border rounded p-2 bg-gray-50 dark:bg-gray-800">
-                                <h4 className="text-sm font-medium mb-1">Bas droite</h4>
-                                <ul className="text-xs">
-                                  <li>Micro-rayures: {analysisResult.grid_analysis.bottom_right.micro_scratches}</li>
-                                  <li>Rayures profondes: {analysisResult.grid_analysis.bottom_right.deep_scratches}</li>
-                                  {analysisResult.grid_analysis.bottom_right.other_defects.length > 0 && (
-                                    <li>Autres défauts: {analysisResult.grid_analysis.bottom_right.other_defects.join(', ')}</li>
-                                  )}
-                                </ul>
+                            
+                            {/* Utiliser des tableaux est plus fiable pour l'affichage des grilles */}
+                            <div className="overflow-x-auto">
+                              <table className="w-full border-collapse">
+                                <thead>
+                                  <tr>
+                                    <th className="border p-2 bg-gray-100 dark:bg-gray-700">Position</th>
+                                    <th className="border p-2 bg-gray-100 dark:bg-gray-700">Micro-rayures</th>
+                                    <th className="border p-2 bg-gray-100 dark:bg-gray-700">Rayures profondes</th>
+                                    <th className="border p-2 bg-gray-100 dark:bg-gray-700">Autres défauts</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {/* Première ligne (haut) */}
+                                  <tr>
+                                    <td className="border p-2 font-medium">Haut gauche</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_left.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_left.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_left.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="border p-2 font-medium">Haut centre</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_center.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_center.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_center.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="border p-2 font-medium">Haut droite</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_right.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_right.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.top_right.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                  
+                                  {/* Deuxième ligne (milieu) */}
+                                  <tr>
+                                    <td className="border p-2 font-medium">Milieu gauche</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_left.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_left.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_left.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="border p-2 font-medium">Centre</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_center.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_center.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_center.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="border p-2 font-medium">Milieu droite</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_right.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_right.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.middle_right.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                  
+                                  {/* Troisième ligne (bas) */}
+                                  <tr>
+                                    <td className="border p-2 font-medium">Bas gauche</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_left.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_left.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_left.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="border p-2 font-medium">Bas centre</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_center.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_center.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_center.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                  <tr>
+                                    <td className="border p-2 font-medium">Bas droite</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_right.micro_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_right.deep_scratches}</td>
+                                    <td className="border p-2">{analysisResult.grid_analysis.bottom_right.other_defects.join(', ') || '-'}</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                            
+                            {/* Représentation visuelle de la grille */}
+                            <div className="mt-4">
+                              <h4 className="text-sm font-medium mb-2">Représentation visuelle</h4>
+                              <div className="grid grid-cols-3 gap-1 border p-1 bg-gray-100 dark:bg-gray-800 rounded">
+                                {/* Première ligne (haut) */}
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.top_left.micro_scratches > 0 || analysisResult.grid_analysis.top_left.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.top_left.micro_scratches + analysisResult.grid_analysis.top_left.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.top_center.micro_scratches > 0 || analysisResult.grid_analysis.top_center.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.top_center.micro_scratches + analysisResult.grid_analysis.top_center.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.top_right.micro_scratches > 0 || analysisResult.grid_analysis.top_right.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.top_right.micro_scratches + analysisResult.grid_analysis.top_right.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
+                                
+                                {/* Deuxième ligne (milieu) */}
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.middle_left.micro_scratches > 0 || analysisResult.grid_analysis.middle_left.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.middle_left.micro_scratches + analysisResult.grid_analysis.middle_left.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.middle_center.micro_scratches > 0 || analysisResult.grid_analysis.middle_center.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.middle_center.micro_scratches + analysisResult.grid_analysis.middle_center.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.middle_right.micro_scratches > 0 || analysisResult.grid_analysis.middle_right.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.middle_right.micro_scratches + analysisResult.grid_analysis.middle_right.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
+                                
+                                {/* Troisième ligne (bas) */}
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.bottom_left.micro_scratches > 0 || analysisResult.grid_analysis.bottom_left.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.bottom_left.micro_scratches + analysisResult.grid_analysis.bottom_left.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.bottom_center.micro_scratches > 0 || analysisResult.grid_analysis.bottom_center.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.bottom_center.micro_scratches + analysisResult.grid_analysis.bottom_center.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
+                                <div className={`p-2 text-center border rounded ${analysisResult.grid_analysis.bottom_right.micro_scratches > 0 || analysisResult.grid_analysis.bottom_right.deep_scratches > 0 ? 'bg-amber-100 dark:bg-amber-900' : 'bg-green-100 dark:bg-green-900'}`}>
+                                  {analysisResult.grid_analysis.bottom_right.micro_scratches + analysisResult.grid_analysis.bottom_right.deep_scratches > 0 ? '⚠️' : '✓'}
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -779,7 +796,11 @@ export default function UploadOnly() {
                               {analysisResult.defects_map.map((defect, idx) => (
                                 <div key={idx} className="border rounded p-3 bg-gray-50 dark:bg-gray-800">
                                   <h4 className="text-sm font-semibold mb-1">{defect.type} - {defect.location}</h4>
-                                  <p className="text-xs mb-1">Position: {defect.position}</p>
+                                  <p className="text-xs mb-1">Position: {
+                                    typeof defect.position === 'string' 
+                                      ? defect.position 
+                                      : `x: ${defect.position.x}, y: ${defect.position.y}`
+                                  }</p>
                                   {defect.length_mm && <p className="text-xs mb-1">Longueur: ~{defect.length_mm}mm</p>}
                                   {defect.orientation && <p className="text-xs mb-1">Orientation: {defect.orientation}</p>}
                                   <p className="text-xs">{defect.description}</p>

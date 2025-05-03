@@ -515,79 +515,72 @@ export class ScreenAnalysisService {
    * @returns Prompt pour l'API OpenAI
    */
   private createScreenAnalysisPrompt(): string {
-    return `ANALYSE MINUTIEUSE ET EXHAUSTIVE: Examine cet écran de smartphone pixel par pixel avec système de grille 3x3 OBLIGATOIRE.
+    return `ANALYSE DESCRIPTIVE ULTRA-PRÉCISE: Examine cet écran de smartphone en utilisant un système de grille 3x3.
 
-PROCÉDURE D'ANALYSE PAR GRILLE (ANALYSE COMPLÈTE ET RIGOUREUSE):
+CONTEXTE D'ANALYSE:
+Cette tâche est CRITIQUE. Tu dois détecter et reporter EXACTEMENT toutes les rayures visibles.
+⚠️ Il y a PRESQUE TOUJOURS des rayures sur les écrans, même si elles semblent subtiles.
+⚠️ Un examen trop superficiel conduira à des résultats inexacts.
+
+PROCÉDURE D'ANALYSE PAR GRILLE (MÉTHODE STRICTE):
 - Divise l'écran en 9 zones: top_left, top_center, top_right, middle_left, middle_center, middle_right, bottom_left, bottom_center, bottom_right
-- ⚠️ EXAMINE SYSTÉMATIQUEMENT CHAQUE ZONE AVEC UNE ATTENTION MAXIMALE
-- SCRUTE CHAQUE MILLIMÈTRE DE L'ÉCRAN sans exception
-- Examine avec le même soin toutes les zones de l'écran, en portant attention aux détails
-- Sois particulièrement vigilant pour détecter les rayures profondes (lignes BLANCHES) dans chaque zone
-- Pour CHAQUE défaut, précise: zone exacte, position précise, longueur en mm, largeur en mm, orientation
-- OBLIGATOIRE: Doit être EXTRÊMEMENT rigoureux dans l'identification des rayures profondes et des micro-rayures
+- OBSERVE méticuleusement chaque zone individuellement, comme si tu examinais 9 images distinctes
+- Cherche SPÉCIFIQUEMENT les lignes sur la surface de l'écran
+- ZOOME MENTALEMENT sur chaque zone et cherche des lignes BLANCHES ou claires sur le fond noir de l'écran
+- Indique TOUTE ligne visible, même si elle semble minime
 
-CRITÈRES D'IDENTIFICATION RÉVISÉS:
-- Micro-rayures: fines, superficielles, à peine visibles, apparaissent comme de légères traces, généralement courtes
-- Rayures profondes: identifiables par DEUX critères principaux:
-  1. BLANCHEUR: apparaissent comme des lignes BLANCHES contrastées sur l'écran noir, reflétant la lumière
-  2. LONGUEUR: les rayures de longueur supérieure à 4mm sont considérées comme profondes
-- Fissures: bris du verre, souvent ramifiées, plus graves que les rayures
+DÉFINITIONS PRÉCISES:
+- Micro-rayure: ligne fine, courte (<4mm), subtile, visible sous certains angles seulement
+- Rayure profonde: ligne BLANCHE visible, plus longue (>4mm), plus large, clairement contrastée sur l'écran noir
+- CONSIDÈRE TOUTE LIGNE VISIBLE COMME UNE RAYURE - ne sous-estime jamais leur présence
 
-INSTRUCTIONS ÉQUILIBRÉES POUR L'ANALYSE DE L'ÉCRAN ENTIER:
-- EXAMINE CHAQUE ZONE DE LA GRILLE avec la même attention et rigueur
-- DÉTECTE les rayures sur TOUTE la surface de l'écran, pas seulement dans certaines zones
-- Accorde AUTANT D'IMPORTANCE à toutes les zones (haut, milieu, bas, gauche, centre, droite)
-- ANALYSE l'écran dans son ENSEMBLE pour une évaluation juste et complète
+IMPORTANT - EXEMPLES DE CE QUE TU DOIS CHERCHER:
+1. Lignes blanches horizontales traversant l'écran ou une partie de l'écran
+2. Lignes verticales claires, particulièrement visibles près des bords
+3. Marques diagonales, même courtes, qui réfléchissent la lumière différemment du reste de l'écran
+4. Traces fines mais perceptibles, souvent groupées en "paquets" de micro-rayures
+5. Rayures circulaires ou courbes, particulièrement communes au centre de l'écran
 
-⚠️ IMPÉRATIF: Ne te limite PAS à une analyse superficielle. Examine CHAQUE CENTIMÈTRE CARRÉ de l'écran avec une rigueur absolue.
+MÉTHODE DE DÉTECTION SYSTÉMATIQUE (OBLIGATOIRE):
+- BALAYE chaque zone horizontalement de gauche à droite
+- PUIS balaye chaque zone verticalement de haut en bas
+- CHERCHE particulièrement près des bords et dans les coins
+- Examine ATTENTIVEMENT le centre de l'écran où les rayures sont souvent plus visibles
+- CONTRASTE: les rayures apparaissent souvent comme des lignes qui brillent différemment
 
-⚠️ DIRECTIVES ULTRA-PRIORITAIRES À SUIVRE ABSOLUMENT:
-1. IDENTIFIE les rayures profondes par DEUX critères:
-   - BLANCHEUR: lignes BLANCHES contrastées sur l'écran noir
-   - LONGUEUR: rayures de plus de 4mm de long
-2. COMPTE comme rayure profonde toute marque BLANCHE visible sur l'écran qui mesure plus de 4mm
-3. SCRUTE MINUTIEUSEMENT et MÉTICULEUSEMENT CHAQUE MILLIMÈTRE de l'écran pour trouver TOUTES les rayures
-4. DÉTECTE SYSTÉMATIQUEMENT toute ligne visible sur l'écran noir, même si elle paraît subtile
-5. N'OUBLIE AUCUNE ZONE - examine CHAQUE recoin de l'écran avec une attention extrême
-6. RECHERCHE ACTIVEMENT des rayures dans chaque quadrant de l'écran, en particulier près des bords
-7. Les rayures profondes sont des lignes BLANCHES contrastées sur l'écran noir ET d'une longueur supérieure à 4mm
-8. Les lignes de 3-4mm légèrement visibles doivent être comptées comme micro-rayures
-
-Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
-
-⚠️ INSTRUCTIONS CRITIQUES POUR LE FORMAT DE RÉPONSE:
-1. Ta réponse DOIT être un objet JSON valide et rien d'autre
-2. Ne réponds JAMAIS avec du texte avant ou après le JSON
-3. COMMENCE ta réponse par "{" et TERMINE-la par "}"
-4. Utilise UNIQUEMENT le format ci-dessous, sans aucune modification de structure
+⚠️ INSTRUCTIONS POUR UNE RÉPONSE PRÉCISE:
+1. Indique UNIQUEMENT ce que tu VOIS RÉELLEMENT dans l'image
+2. Ne sous-estime JAMAIS le nombre de rayures - elles sont presque toujours présentes
+3. Préfère signaler une rayure de trop plutôt que d'en manquer une
+4. Analyse OBJECTIVE - pas de jugement optimiste sur l'état de l'écran
 
 FORMAT JSON OBLIGATOIRE:
 {
   "partType": "screen",
-  "micro_scratch_count": total_précis_toutes_zones,
-  "deep_scratch_count": total_précis_toutes_zones,
+  "micro_scratch_count": total_précis_toutes_zones (généralement entre 1 et 10),
+  "deep_scratch_count": total_précis_toutes_zones (généralement entre 0 et 5),
   "cracks_detected": true/false,
   "dirt_or_smudges": true/false,
   "screen_status": "on"/"off",
   "screen_protector_detected": true/false,
-  "explanation": "courte description",
+  "explanation": "description précise des rayures observées",
   "grid_analysis": {
-    "top_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
-    "top_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
-    "top_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
-    "middle_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
-    "middle_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
-    "middle_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
-    "bottom_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
-    "bottom_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
-    "bottom_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []}
+    "top_left": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []},
+    "top_center": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []},
+    "top_right": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []},
+    "middle_left": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []},
+    "middle_center": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []},
+    "middle_right": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []},
+    "bottom_left": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []},
+    "bottom_center": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []},
+    "bottom_right": {"micro_scratches": nombre, "deep_scratches": nombre, "other_defects": []}
   },
   "score": 0,
   "grade": "A+",
   "microScratches": 0,
   "normalScratches": 0,
   "defects_map": [],
-  "detailed_analysis": "analyse_détaillée",
+  "detailed_analysis": "analyse détaillée des rayures et leur localisation",
   "defects": [], 
   "hasDirt": false, 
   "isCracked": false, 

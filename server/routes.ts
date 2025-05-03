@@ -2226,6 +2226,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Liste des images téléchargées par type pour upload-only2
   app.get('/api/upload-only2/list/:partType?', async (req: Request, res: Response) => {
     try {
+      // Vérifier si c'est une requête XHR/API ou une requête de navigateur
+      const isApiRequest = req.xhr || req.headers.accept?.includes('application/json') ||
+                          req.headers['x-requested-with'] === 'XMLHttpRequest';
+      
+      // Forcer l'en-tête de réponse pour JSON
+      res.setHeader('Content-Type', 'application/json');
+      
       const partType = req.params.partType;
       const files = await imageUploadService.listFiles(partType);
       

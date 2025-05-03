@@ -11,7 +11,7 @@ import MemoryStore from "memorystore";
 import { authenticate, authorize, loginUser, registerUser, currentUser } from "./auth";
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
 import { generateTradeInDocument } from "./pdf-generator";
-import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription, analyzeFunctionalTest, detectTestType, analyzeAestheticPart, calculateAestheticGrade, openAIAnalyzer } from "./openai";
+import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription, analyzeFunctionalTest, detectTestType, analyzeAestheticPart, calculateAestheticGrade } from "./openai";
 import { creditService } from "./credit-service";
 import { db } from "./db";
 import { eq } from "drizzle-orm";

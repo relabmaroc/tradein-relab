@@ -1,5 +1,5 @@
 import { analyzePhoneImageWithGemini } from './gemini';
-import { openAIAnalyzer } from './openai';
+// openAIAnalyzer a été supprimé comme demandé
 import { getVisionService } from './vision-service';
 import fs from 'fs';
 import path from 'path';

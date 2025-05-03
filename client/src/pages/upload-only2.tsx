@@ -384,9 +384,9 @@ export default function UploadOnly2() {
     <div className="container max-w-4xl mx-auto py-10">
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-1">Gestion d'images (sans analyse)</h1>
+          <h1 className="text-3xl font-bold tracking-tight mb-1">Gestion d'images et analyse Gemini</h1>
           <p className="text-gray-500 dark:text-gray-400 mb-6">
-            Téléchargez et visualisez des images pour différentes parties du téléphone.
+            Téléchargez, visualisez et analysez des images de téléphone avec l'IA Gemini.
           </p>
         </div>
         
@@ -542,7 +542,23 @@ export default function UploadOnly2() {
             ) : (
               <Card>
                 <CardHeader>
-                  <CardTitle>Visualisation de l'image</CardTitle>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>Analyse d'image avec Gemini</span>
+                    {geminiResult && (
+                      <Badge 
+                        className="ml-2" 
+                        variant={
+                          geminiResult.overall_grade === "Excellent" || geminiResult.overall_grade === "Good" 
+                            ? "default" 
+                            : geminiResult.overall_grade === "Fair" 
+                              ? "secondary" 
+                              : "destructive"
+                        }
+                      >
+                        {geminiResult.overall_grade} - {geminiResult.score}/100
+                      </Badge>
+                    )}
+                  </CardTitle>
                   <CardDescription>
                     {getPartTypeLabel(selectedFileForAnalysis.partType)} - {selectedFileForAnalysis.fileName}
                   </CardDescription>
@@ -556,6 +572,8 @@ export default function UploadOnly2() {
                         className="w-full h-auto object-contain"
                       />
                     </div>
+
+                    {/* Informations sur l'image */}
                     <div className="mt-4">
                       <h3 className="text-lg font-semibold mb-2">Informations sur l'image</h3>
                       <div className="space-y-1">
@@ -563,18 +581,102 @@ export default function UploadOnly2() {
                         <p className="text-sm"><span className="font-medium">Type:</span> {getPartTypeLabel(selectedFileForAnalysis.partType)}</p>
                         <p className="text-sm"><span className="font-medium">Chemin:</span> {selectedFileForAnalysis.filePath}</p>
                       </div>
-                      <div className="mt-6">
-                        <p className="text-sm text-gray-500">
-                          Cette version simplifiée ne prend pas en charge l'analyse avancée des images. Elle permet uniquement la visualisation des images téléchargées.
-                        </p>
-                      </div>
                     </div>
+
+                    {/* Résultats de l'analyse Gemini */}
+                    {geminiResult ? (
+                      <div className="mt-4 p-4 border rounded-md">
+                        <h3 className="text-lg font-semibold mb-4">Résultat d'analyse avec Gemini</h3>
+                        
+                        <div className="space-y-4">
+                          <div>
+                            <h4 className="font-medium mb-2">État général</h4>
+                            <p className="text-sm">{geminiResult.grade_justification}</p>
+                          </div>
+                          
+                          <Separator />
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <h4 className="font-medium mb-2">Fissures d'écran</h4>
+                              <p className="text-sm">{geminiResult.screen_cracks}</p>
+                            </div>
+                            
+                            <div>
+                              <h4 className="font-medium mb-2">Rayures ({geminiResult.scratch_count})</h4>
+                              <p className="text-sm">{geminiResult.scratch_locations}</p>
+                            </div>
+                          </div>
+                          
+                          <Separator />
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <h4 className="font-medium mb-2">Dommages sur le cadre</h4>
+                              <p className="text-sm">{geminiResult.frame_damage}</p>
+                            </div>
+                            
+                            <div>
+                              <h4 className="font-medium mb-2">Autres dommages</h4>
+                              <p className="text-sm">{geminiResult.other_damage}</p>
+                            </div>
+                          </div>
+                          
+                          <Separator />
+                          
+                          <div>
+                            <h4 className="font-medium mb-2">Limites de l'analyse</h4>
+                            <p className="text-sm text-muted-foreground">{geminiResult.limitations}</p>
+                          </div>
+                          
+                          {geminiResult.executionTime && (
+                            <div className="text-right text-xs text-muted-foreground">
+                              Temps d'analyse: {(geminiResult.executionTime / 1000).toFixed(2)}s
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      <Alert className="mt-4">
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        <AlertTitle>Analyse d'image disponible</AlertTitle>
+                        <AlertDescription>
+                          Utilisez l'analyse avec Gemini pour obtenir une évaluation détaillée de l'état du téléphone.
+                        </AlertDescription>
+                      </Alert>
+                    )}
                   </div>
                 </CardContent>
                 <CardFooter className="flex flex-col gap-2">
-                  <p className="text-sm text-muted-foreground w-full">
-                    Pour analyser cette image avec l'IA, veuillez utiliser la page "Upload d'images" standard.
-                  </p>
+                  {!geminiResult ? (
+                    <Button 
+                      className="w-full"
+                      onClick={analyzeWithGemini}
+                      disabled={isAnalyzing}
+                    >
+                      {isAnalyzing ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <span>Analyse en cours...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="mr-2 h-4 w-4" />
+                          <span>Analyser avec Gemini</span>
+                        </>
+                      )}
+                    </Button>
+                  ) : (
+                    <Button 
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => setGeminiResult(null)}
+                    >
+                      <ScrollText className="mr-2 h-4 w-4" />
+                      <span>Réinitialiser l'analyse</span>
+                    </Button>
+                  )}
+                  
                   <Button 
                     variant="outline" 
                     className="w-full"

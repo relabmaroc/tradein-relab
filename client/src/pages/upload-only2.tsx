@@ -127,6 +127,8 @@ export default function UploadOnly2() {
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [geminiResult, setGeminiResult] = useState<GeminiAnalysisResult | null>(null);
   const [analyzeProvider, setAnalyzeProvider] = useState<'gemini'|'openai'>('gemini');
+  const [screenScore, setScreenScore] = useState<any>(null);
+  const [isScoring, setIsScoring] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 

@@ -2252,6 +2252,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Route pour l'analyse d'écran avec scoring précis
+  app.post('/api/screen-scoring', async (req: Request, res: Response) => {
+    try {
+      const { filePath } = req.body;
+      
+      if (!filePath) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chemin de fichier requis',
+          error: 'filePath est requis'
+        });
+      }
+      
+      // Convertir le chemin relatif du client en chemin absolu du serveur
+      const absoluteFilePath = path.join(process.cwd(), filePath);
+      
+      console.log(`Demande de scoring d'écran pour l'image: ${absoluteFilePath}`);
+      
+      // Vérifier si le fichier existe
+      if (!fs.existsSync(absoluteFilePath)) {
+        return res.status(404).json({
+          success: false,
+          message: 'Fichier image non trouvé',
+          error: `Le fichier ${absoluteFilePath} n'existe pas`
+        });
+      }
+      
+      try {
+        // Importer et utiliser le service Gemini
+        const { geminiService } = await import('./gemini-service');
+        console.log('Utilisation du service de scoring d\'écran');
+        
+        // Analyser l'image avec Gemini et le prompt de scoring
+        const result = await geminiService.analyzeImage(absoluteFilePath, 'screen_scoring');
+        
+        // Traduire les résultats si nécessaire (pas vraiment besoin car le grade est déjà A+, A, B, C, D)
+        
+        // Renvoyer les résultats
+        res.json({
+          success: true,
+          provider: 'gemini',
+          result
+        });
+      } catch (scoringError: any) {
+        console.error('Erreur avec le scoring d\'écran:', scoringError);
+        
+        // Renvoyer une réponse d'erreur
+        return res.status(422).json({
+          success: false,
+          message: "Erreur de scoring d'écran",
+          error: scoringError.message || "Le scoring d'écran a échoué. Veuillez réessayer.",
+          errorType: "screen_scoring_failed"
+        });
+      }
+    } catch (error: any) {
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue lors du scoring';
+      console.error('Erreur lors du scoring d\'écran:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Erreur lors du scoring d\'écran',
+        error: errorMessage
+      });
+    }
+  });
+  
   // Route pour analyser une image avec Gemini
   app.post('/api/analyze-with-gemini', async (req: Request, res: Response) => {
     try {

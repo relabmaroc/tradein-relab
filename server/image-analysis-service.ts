@@ -444,23 +444,27 @@ PROCÉDURE D'ANALYSE PAR GRILLE (OBLIGATOIRE):
    - top_left, top_center, top_right
    - middle_left, middle_center, middle_right
    - bottom_left, bottom_center, bottom_right
-2. OBLIGATOIRE: Analyse SYSTÉMATIQUEMENT CHAQUE zone une par une
-3. OBLIGATOIRE: Pour CHAQUE défaut trouvé, identifie précisément:
+2. IMPORTANT: Sois particulièrement vigilant sur les zones souvent problématiques:
+   - zone bottom_right (coin inférieur droit): zone CRITIQUE, examine avec grand soin
+   - zone bottom_left: souvent endommagée également
+   - zones centrales: zones d'utilisation fréquente, souvent rayées
+3. OBLIGATOIRE: Analyse SYSTÉMATIQUEMENT CHAQUE zone une par une
+4. OBLIGATOIRE: Pour CHAQUE défaut trouvé, identifie précisément:
    - Zone exacte ("top_left", "middle_center", etc.)
    - Position précise dans cette zone (ex: "coin supérieur", "centre", "bord droit")
    - Longueur approximative en mm (2mm, 5mm, etc.)
    - Orientation (horizontale, verticale, diagonale)
    - Type de défaut (micro-rayure, rayure profonde, fissure, saleté)
-4. OBLIGATOIRE: Compte le nombre exact de défauts par type dans CHAQUE zone
-5. OBLIGATOIRE: Vérifie que tes calculs sont cohérents (le total des micro-rayures dans toutes les zones doit égaler micro_scratch_count, etc.)
+5. OBLIGATOIRE: Compte le nombre exact de défauts par type dans CHAQUE zone
+6. OBLIGATOIRE: Vérifie que tes calculs sont cohérents (le total des micro-rayures dans toutes les zones doit égaler micro_scratch_count, etc.)
 
 CRITÈRES DE DÉTECTION:
-1. Micro-rayures: fines, peu profondes, visibles uniquement sous certains angles
-2. Rayures profondes: bien visibles, sensibles au toucher
-3. Fissures: bris du verre avec ou sans fragmentation
+1. Micro-rayures: fines, peu profondes, visibles uniquement sous certains angles ou avec un éclairage particulier
+2. Rayures profondes: clairement visibles, se sentiraient au toucher, peuvent être détectées quels que soient l'angle ou l'éclairage
+3. Fissures: bris du verre avec ou sans fragmentation, souvent ramifiées (différentes des rayures linéaires)
 4. Saleté: traces de doigts, poussière, taches
-5. Film protecteur: vérifier sa présence (brillance particulière, bords visibles)
-6. État de l'écran: allumé ou éteint
+5. Film protecteur: vérifier sa présence (brillance particulière, bords visibles, bulles d'air)
+6. État de l'écran: éteint (idéalement pour voir les rayures) ou allumé (réduit la visibilité des rayures)
 
 BARÈME D'ÉVALUATION:
 - A+ (95-100): Parfait, aucun défaut

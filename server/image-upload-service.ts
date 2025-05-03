@@ -77,9 +77,12 @@ export class ImageUploadService {
         return { success: false, error: 'Impossible de sauvegarder le fichier' };
       }
       
+      // Construire un chemin relatif pour l'URL
+      const relativeFilePath = path.join(partType, fileName);
+      
       return { 
         success: true, 
-        filePath, 
+        filePath: relativeFilePath, 
         fileName,
         message: `Fichier ${fileName} enregistré avec succès` 
       };

@@ -1962,7 +1962,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour le scoring d'écran basé sur l'analyse Gemini et un prompt spécialisé
   app.post('/api/screen-scoring', async (req: Request, res: Response) => {
     try {
-      const { filePath, geminiAnalysis, newPrompt } = req.body;
+      const { filePath, geminiAnalysis, newPrompt, detailedPrompt } = req.body;
       
       if (!filePath) {
         return res.status(400).json({

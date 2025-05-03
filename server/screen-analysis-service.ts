@@ -29,10 +29,8 @@ class ScreenAnalysisService {
       const startTime = Date.now();
 
       // Utiliser le service Gemini pour l'analyse
-      const analysisResult = await geminiService.analyzeImageWithJSON(
-        filePath,
-        SCREEN_ANALYSIS_PROMPT
-      );
+      // Le prompt par défaut dans geminiService sera utilisé
+      const analysisResult = await geminiService.analyzeImageWithJSON(filePath);
 
       // Calculer le temps d'exécution
       const executionTime = Date.now() - startTime;

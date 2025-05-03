@@ -8,9 +8,18 @@ import { geminiService } from './gemini-service';
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     // Créer le répertoire uploads/screens s'il n'existe pas
-    const dir = path.join(process.cwd(), 'uploads', 'screens');
-    fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
+    const uploadsDir = path.join(process.cwd(), 'uploads');
+    const screensDir = path.join(uploadsDir, 'screens');
+    
+    // S'assurer que les deux répertoires existent
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+    if (!fs.existsSync(screensDir)) {
+      fs.mkdirSync(screensDir, { recursive: true });
+    }
+    
+    cb(null, screensDir);
   },
   filename: (req, file, cb) => {
     // Générer un nom de fichier unique avec timestamp

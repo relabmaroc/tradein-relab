@@ -4,13 +4,15 @@ import path from 'path';
 import { uploadService } from './upload-service';
 import { screenAnalysisService } from './screen-analysis-service';
 
+import fs from 'fs';
+
 // Configuration de Multer pour le stockage des fichiers temporaires
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     // Créer le répertoire temp s'il n'existe pas
     const tempDir = path.join(process.cwd(), 'temp');
-    if (!require('fs').existsSync(tempDir)) {
-      require('fs').mkdirSync(tempDir, { recursive: true });
+    if (!fs.existsSync(tempDir)) {
+      fs.mkdirSync(tempDir, { recursive: true });
     }
     cb(null, tempDir);
   },

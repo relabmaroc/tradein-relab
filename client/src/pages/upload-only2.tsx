@@ -351,6 +351,66 @@ export default function UploadOnly2() {
       setIsAnalyzing(false);
     }
   };
+  
+  // Notation de l'écran avec l'échelle A+,A,B,C,D
+  const scoreScreen = async () => {
+    if (!selectedFileForAnalysis) return;
+    
+    // Vérifier que l'image est bien une image d'écran
+    if (selectedFileForAnalysis.partType !== 'screen') {
+      toast({
+        title: 'Type d\'image incorrect',
+        description: 'Le scoring précis d\'écran ne fonctionne qu\'avec les images d\'écran',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    try {
+      setIsScoring(true);
+      setScreenScore(null); // Réinitialiser les résultats précédents
+      
+      const response = await fetch('/api/screen-scoring', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          filePath: selectedFileForAnalysis.filePath
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setScreenScore(data.result);
+        toast({
+          title: 'Scoring terminé',
+          description: `Écran noté: ${data.result.grade}`,
+        });
+      } else {
+        toast({
+          title: 'Erreur',
+          description: data.error || 'Le scoring a échoué',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Erreur lors du scoring d\'écran:', error);
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de scorer l\'écran',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsScoring(false);
+    }
+  };
 
   // Obtenir le libellé du type de partie
   const getPartTypeLabel = (typeId: string): string => {
@@ -650,34 +710,107 @@ export default function UploadOnly2() {
                   </div>
                 </CardContent>
                 <CardFooter className="flex flex-col gap-2">
-                  {!geminiResult ? (
-                    <Button 
-                      className="w-full"
-                      onClick={analyzeWithGemini}
-                      disabled={isAnalyzing}
-                    >
-                      {isAnalyzing ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          <span>Analyse en cours...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="mr-2 h-4 w-4" />
-                          <span>Analyser avec Gemini</span>
-                        </>
-                      )}
-                    </Button>
-                  ) : (
-                    <Button 
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => setGeminiResult(null)}
-                    >
-                      <ScrollText className="mr-2 h-4 w-4" />
-                      <span>Réinitialiser l'analyse</span>
-                    </Button>
+                  {/* Zone d'affichage du résultat de scoring */}
+                  {screenScore && (
+                    <div className="mb-4 p-4 border rounded-xl bg-gray-50 dark:bg-gray-900">
+                      <div className="text-center mb-2">
+                        <span className="text-3xl font-bold">Grade: </span>
+                        <Badge 
+                          className="text-xl py-1 px-3 ml-2" 
+                          variant={getGradeBadgeVariant(screenScore.grade)}
+                        >
+                          {screenScore.grade}
+                        </Badge>
+                      </div>
+                      <Progress 
+                        value={screenScore.score} 
+                        className="h-3 mt-2" 
+                        indicatorClassName={
+                          screenScore.score >= 90 ? "bg-green-500" :
+                          screenScore.score >= 75 ? "bg-blue-500" :
+                          screenScore.score >= 60 ? "bg-yellow-500" :
+                          "bg-red-500"
+                        }
+                      />
+                      <div className="flex justify-between text-xs mt-1">
+                        <span>0</span>
+                        <span>Score: {screenScore.score}</span>
+                        <span>100</span>
+                      </div>
+                      
+                      <div className="text-xs text-right text-muted-foreground mt-2">
+                        {screenScore.executionTime && (
+                          <span>Temps d'analyse: {(screenScore.executionTime / 1000).toFixed(2)}s</span>
+                        )}
+                      </div>
+                    </div>
                   )}
+                  
+                  {/* Boutons d'analyse */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {/* Bouton d'analyse Gemini */}
+                    {!geminiResult ? (
+                      <Button 
+                        className="w-full"
+                        onClick={analyzeWithGemini}
+                        disabled={isAnalyzing || isScoring}
+                      >
+                        {isAnalyzing ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            <span>Analyse en cours...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            <span>Analyser avec Gemini</span>
+                          </>
+                        )}
+                      </Button>
+                    ) : (
+                      <Button 
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => setGeminiResult(null)}
+                      >
+                        <ScrollText className="mr-2 h-4 w-4" />
+                        <span>Réinitialiser l'analyse</span>
+                      </Button>
+                    )}
+                    
+                    {/* Bouton de scoring d'écran */}
+                    {selectedFileForAnalysis?.partType === 'screen' && (
+                      !screenScore ? (
+                        <Button 
+                          className="w-full" 
+                          variant="secondary"
+                          onClick={scoreScreen}
+                          disabled={isScoring || isAnalyzing}
+                        >
+                          {isScoring ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              <span>Evaluation...</span>
+                            </>
+                          ) : (
+                            <>
+                              <BarChart3 className="mr-2 h-4 w-4" />
+                              <span>Noter l'écran (A+,A,B,C,D)</span>
+                            </>
+                          )}
+                        </Button>
+                      ) : (
+                        <Button 
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => setScreenScore(null)}
+                        >
+                          <ScrollText className="mr-2 h-4 w-4" />
+                          <span>Réinitialiser le scoring</span>
+                        </Button>
+                      )
+                    )}
+                  </div>
                   
                   <Button 
                     variant="outline" 

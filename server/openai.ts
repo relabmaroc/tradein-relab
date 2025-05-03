@@ -1087,8 +1087,9 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
       * Rayures normales: clairement visibles, plus profondes, se sentiraient au toucher
     - Comptez séparément les micro-rayures et les rayures normales. Le champ "scratches" doit inclure la somme des deux types
     - IMPORTANT: les zones où les rayures sont souvent présentes:
-      * Coin inférieur droit de l'écran (zone critique)
-      * Centre de l'écran (zone d'utilisation fréquente)
+      * Coin inférieur droit de l'écran (zone bottom_right - TRÈS CRITIQUE, examinez attentivement cette zone, elle contient presque toujours des rayures)
+      * Partie inférieure gauche (zone bottom_left - souvent endommagée)
+      * Centre de l'écran (zone middle_center - zone d'utilisation fréquente)
       * Bords de l'appareil (zones de prise en main)
     - Recherchez attentivement les formes linéaires qui contrastent avec le reste de la surface
     - Si l'image montre un écran éteint (sombre), les rayures apparaîtront souvent comme des lignes plus claires
@@ -1151,7 +1152,7 @@ export async function analyzeAestheticPart(base64Image: string, partType: string
         },
       ],
       response_format: { type: "json_object" },
-      temperature: 0.3,     // Température basse pour des résultats plus stables et cohérents
+      temperature: 0.1,     // Température très basse pour des résultats plus précis et déterministes
       max_tokens: 1000,     // Suffisant pour un rapport détaillé
       seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
     });

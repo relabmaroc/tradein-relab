@@ -379,7 +379,8 @@ export default function UploadOnly2() {
           'Accept': 'application/json'
         },
         body: JSON.stringify({
-          filePath: selectedFileForAnalysis.filePath
+          filePath: selectedFileForAnalysis.filePath,
+          geminiAnalysis: geminiAnalysisResult
         })
       });
       

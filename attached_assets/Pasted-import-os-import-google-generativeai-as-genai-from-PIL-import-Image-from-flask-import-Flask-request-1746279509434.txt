@@ -1,0 +1,111 @@
+import os
+import google.generativeai as genai
+from PIL import Image
+from flask import Flask, request, render_template, redirect, url_for, flash
+import io # To handle image stream
+
+# --- Flask App Setup ---
+app = Flask(__name__)
+# A secret key is needed for flashing messages
+app.config['SECRET_KEY'] = os.urandom(24)
+
+# --- Configuration ---
+# Get API Key from Replit Secrets
+api_key = os.environ.get('GOOGLE_API_KEY')
+
+# Specify the model
+MODEL_NAME = 'gemini-1.5-pro-latest'
+
+# Allowed image extensions
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+# --- The Detailed Analysis Prompt (same as before) ---
+analysis_prompt = """
+Act as an expert smartphone condition assessor. Analyze the provided image showing the front of a smartphone. Perform the following tasks and structure your response accordingly:
+
+1.  **Overall Condition Grade:** Assign a single overall condition grade based on the visible cosmetic condition. Use one of the following grades: [Excellent, Good, Fair, Poor, Damaged/Broken].
+2.  **Grade Justification:** Briefly explain the primary reasons for the assigned grade.
+3.  **Detailed Damage Assessment:** Itemize observed damage, focusing only on clearly visible evidence:
+    *   **Screen Cracks/Chips:** State if any cracks or significant chips are visible on the screen glass. If none, state 'None observed'.
+    *   **Screen Scratches:**
+        *   Attempt to count the number of *clearly visible* distinct scratches on the screen glass. Provide an approximate count or range.
+        *   Describe the location (e.g., top left, bottom right, across middle, near edge) and characteristics (e.g., long, short, faint, distinct, diagonal) of the most prominent scratches.
+    *   **Frame/Bezel Damage:** Describe any visible damage to the visible portions of the frame/bezel (e.g., nicks, scuffs, dents, finish wear, bends). Specify location if possible (e.g., left edge, top corner). If none, state 'No significant frame damage observed on visible portions'.
+    *   **Other Visible Damage:** Note any other significant cosmetic damage clearly visible (e.g., damage to camera lens if visible, discoloration). If none, state 'No other significant damage observed'.
+4.  **Tone and Certainty:** Provide the assessment in a factual and objective tone. Only report damage that is clearly visible; if unsure about a mark (e.g., dust vs. scratch), note the uncertainty.
+5.  **Limitations:** Briefly state that the assessment is based solely on the provided image, covers only visible cosmetic condition, and cannot assess functionality or hidden damage.
+
+Analyze the image now based on these instructions.
+"""
+
+# --- Flask Routes ---
+@app.route('/')
+def index():
+    """Renders the upload form."""
+    return render_template('index.html')
+
+@app.route('/analyze', methods=['POST'])
+def analyze_image():
+    """Handles image upload, calls Gemini, and shows results."""
+    if not api_key:
+        flash("Error: GOOGLE_API_KEY environment variable not set in Replit Secrets.")
+        return redirect(url_for('index'))
+
+    genai.configure(api_key=api_key)
+
+    # Check if the post request has the file part
+    if 'file' not in request.files:
+        flash('No file part')
+        return redirect(request.url) # Redirect back to the same URL (which was POST) - better redirect to index
+        # return redirect(url_for('index'))
+
+    file = request.files['file']
+
+    # If the user does not select a file, the browser submits an
+    # empty file without a filename.
+    if file.filename == '':
+        flash('No selected file')
+        return redirect(url_for('index'))
+
+    if file and allowed_file(file.filename):
+        try:
+            # Read image data directly from the file stream
+            img = Image.open(file.stream)
+
+            # Initialize the model
+            model = genai.GenerativeModel(MODEL_NAME)
+
+            # Send request to Gemini
+            print("Sending request to Gemini...") # Log for Replit console
+            response = model.generate_content([analysis_prompt, img])
+
+            print("Received response from Gemini.") # Log for Replit console
+            analysis_text = response.text
+
+            # Render the results page
+            return render_template('results.html', analysis_text=analysis_text)
+
+        except FileNotFoundError:
+             return render_template('results.html', error=f"Error opening image file.")
+        except Exception as e:
+            print(f"An error occurred: {e}") # Log error to console
+            # Check for specific feedback if available (e.g., safety blocks)
+            error_message = f"An error occurred during analysis: {e}"
+            try:
+                if response and response.prompt_feedback:
+                     error_message += f"\nPrompt Feedback: {response.prompt_feedback}"
+            except AttributeError:
+                pass # No prompt_feedback attribute
+            return render_template('results.html', error=error_message)
+    else:
+        flash('Invalid file type. Allowed types are png, jpg, jpeg, webp')
+        return redirect(url_for('index'))
+
+# --- Run the App ---
+if __name__ == '__main__':
+    # Replit runs apps on 0.0.0.0 by default and handles the port
+    app.run(host='0.0.0.0', port=8080) # You can adjust port if needed, Replit usually handles it

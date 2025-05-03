@@ -208,6 +208,9 @@ export function registerScreenAnalyzerRoutes(router: Router) {
         const executionTime = Date.now() - startTime;
         console.log(`Analyse terminée en ${executionTime}ms`);
         
+        // Log détaillé pour déboguer le format JSON
+        console.log(`RÉSULTAT ANALYSE JSON DÉTAILLÉ:`, JSON.stringify(analysisResult, null, 2));
+        
         // Calculer le score basé sur le grade
         const score = calculateScoreFromGrade(analysisResult.screen_condition_grade);
         

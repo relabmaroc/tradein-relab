@@ -6,7 +6,7 @@ import path from 'path';
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const MODEL_NAME = 'gemini-1.5-flash';  // Modèle disponible pour l'API
 
-// Nouveau prompt avec définition équilibrée pour les rayures proéminentes
+// Prompt fonctionnel original utilisé à 3h30 (version restaurée)
 const SCREEN_ANALYSIS_PROMPT = `
 Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
 
@@ -46,20 +46,29 @@ Your task is to analyze the screen glass for **cracks, scratches (differentiatin
   "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt)",
   "screen_condition_grade": "string", // Must be one of: "A+", "A", "B", "C", "D"
   "screen_cracks_present": boolean,
-  "screen_crack_description": "string",
+  "screen_crack_description": "string", // Describe if present, or "None observed"
   "prominent_scratch_count": number,
   "minor_scratch_count": number,
-  "total_distinct_scratch_count": number,
-  "prominent_scratch_details": [ { "location": "string", "description": "string" } ],
-  "minor_scratch_locations": [ "string" ],
-  "dirt_smudges_observed": "string",
-  "uncertain_marks_observed": "string",
-  "assessment_notes": "string" // Note application of balanced definitions.
+  "total_distinct_scratch_count": number, // Sum of prominent and minor counts
+  "prominent_scratch_details": [ // List of objects, one per prominent scratch
+    {
+      "location": "string", // e.g., "center", "top-left"
+      "description": "string" // e.g., "~1.5cm distinct diagonal line", "deep short mark"
+    }
+    // Add more objects as needed, or leave empty [] if count is 0
+  ],
+  "minor_scratch_locations": [ // List of strings, one per minor scratch
+    "string" // e.g., "top-right", "middle-left near edge", "bottom-center"
+    // Add more strings as needed, or leave empty [] if count is 0
+  ],
+  "dirt_smudges_observed": "string", // Describe significant dirt/smudges, or "None significant observed"
+  "uncertain_marks_observed": "string", // Describe ambiguous marks, or "None observed"
+  "assessment_notes": "string" // Notes on image quality/factors affecting assessment
 }
 
 ---
 
-Avec ce prompt, l'intention est que les rayures vraiment marquantes de l'image exemple (notamment la longue diagonale) soient classées comme "Proéminentes" en raison de leur longueur et clarté combinées, menant au Grade C. Cependant, des rayures plus courtes ou moins distinctes, même si visibles sous reflet, seraient plus probablement classées comme "Mineures", évitant ainsi un Grade C pour des défauts moins impactants sur d'autres appareils. C'est un essai pour trouver le juste milieu.
+Now, analyze the provided image based *only* on these instructions, determine the counts, locations, and descriptions, apply the grading rules, and output the resulting JSON object.
 `;
 
 /**
@@ -184,8 +193,10 @@ class GeminiService {
       const model = this.genAI!.getGenerativeModel({
         model: MODEL_NAME,
         generationConfig: {
-          temperature: 0.1,  // Utiliser une température basse pour des réponses cohérentes
+          temperature: 0,  // Utiliser une température de 0 pour des réponses 100% déterministes
           maxOutputTokens: 4096,  // Permettre des réponses JSON plus longues
+          topK: 1,
+          topP: 0,
         },
         safetySettings: [
           {

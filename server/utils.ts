@@ -29,7 +29,7 @@ export function delay(ms: number): Promise<void> {
  * @returns Chaîne formatée
  */
 export function formatDate(date: Date): string {
-  return date.toLocaleDateString('fr-FR', {
+  return date.toLocaleString('fr-FR', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

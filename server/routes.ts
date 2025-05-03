@@ -18,6 +18,7 @@ import { eq } from "drizzle-orm";
 import { abTestService } from "./ab-test-service";
 import { analyzePhoneImageWithGemini } from "./gemini";
 import { getVisionService } from "./vision-service";
+import { imageUploadService } from "./image-upload-service";
 import { 
   insertTradeInSchema, 
   insertSupportTicketSchema, 
@@ -2086,6 +2087,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Initialize the notification service
   notificationService.initialize(httpServer);
+  
+  // Nouvelles routes pour l'upload d'images simple (sans analyse)
+  app.post('/api/upload-only', upload.single('image'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, message: 'Aucune image téléchargée' });
+      }
+      
+      // Récupérer le type de partie (par défaut: screen)
+      const partType = req.body.partType || 'screen';
+      
+      console.log(`Image reçue: ${req.file.originalname}, type: ${partType}`);
+      
+      // Utiliser le service d'upload pour sauvegarder l'image
+      const result = await imageUploadService.saveUploadedFile(req.file, partType);
+      
+      if (!result.success) {
+        return res.status(500).json({ 
+          success: false, 
+          message: 'Erreur lors de la sauvegarde de l\'image',
+          error: result.error 
+        });
+      }
+      
+      // Retourner les détails de l'upload
+      res.status(200).json({
+        success: true,
+        partType,
+        fileName: result.fileName,
+        filePath: result.filePath,
+        fileSize: req.file.size,
+        mimeType: req.file.mimetype,
+        originalName: req.file.originalname,
+        uploadTime: new Date().toISOString(),
+        message: 'Image téléchargée avec succès'
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'upload d\'image:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Erreur lors du traitement de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+  
+  // Liste des images téléchargées par type
+  app.get('/api/upload-only/list/:partType?', async (req: Request, res: Response) => {
+    try {
+      const partType = req.params.partType;
+      const files = await imageUploadService.listFiles(partType);
+      
+      res.status(200).json({
+        success: true,
+        partType: partType || 'all',
+        files,
+        count: files.length
+      });
+    } catch (error) {
+      console.error('Erreur lors de la récupération de la liste des images:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Erreur lors de la récupération de la liste des images',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
   
   return httpServer;
 }

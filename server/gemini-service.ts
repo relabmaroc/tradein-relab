@@ -4,7 +4,7 @@ import path from 'path';
 
 // Configuration
 const apiKey = process.env.GOOGLE_API_KEY;
-const MODEL_NAME = 'gemini-pro-vision'; // Modèle qui supporte l'analyse d'images
+const MODEL_NAME = 'gemini-1.5-flash'; // Modèle recommandé dans le message d'erreur, remplace gemini-pro-vision qui est déprécié
  
 // Prompt détaillé pour l'analyse d'images de téléphones
 const ANALYSIS_PROMPT = `

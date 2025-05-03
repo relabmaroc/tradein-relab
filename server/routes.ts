@@ -2100,14 +2100,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Si un nouveau prompt est fourni, utiliser celui-ci pour une évaluation spécifique
-      if (newPrompt) {
+      // Si un prompt détaillé est fourni (pour upload-only3), l'utiliser en priorité
+      if (detailedPrompt) {
+        console.log('Analyzing image with detailed prompt:', absoluteFilePath.substring(0, 50) + '...');
+        const startTime = Date.now();
+        
+        try {
+          // Analyser avec le prompt détaillé qui demande un retour JSON structuré
+          const rawAnalysis = await geminiService.analyzeImageWithJSON(
+            absoluteFilePath,
+            detailedPrompt
+          );
+          
+          // Vérifier que nous avons obtenu un résultat JSON valide
+          if (rawAnalysis && rawAnalysis.screen_condition_grade) {
+            const executionTime = Date.now() - startTime;
+            console.log('Detailed prompt analysis completed in ' + executionTime + 'ms');
+            
+            // Calculer le score basé sur le grade retourné
+            const score = calculateScoreFromGrade(rawAnalysis.screen_condition_grade);
+            
+            evaluationResult = {
+              grade: rawAnalysis.screen_condition_grade,
+              score,
+              evaluationDate: new Date().toISOString(),
+              explanation: 'Analyse détaillée avec le nouveau prompt',
+              raw_analysis: rawAnalysis,
+              executionTime
+            };
+          } else {
+            throw new Error('Format de réponse JSON invalide ou incomplet');
+          }
+        } catch (geminiError) {
+          console.error('Erreur lors de l\'analyse avec le prompt détaillé:', geminiError);
+          throw geminiError;
+        }
+      }
+      // Si un nouveau prompt est fourni (pour upload-only2), l'utiliser
+      else if (newPrompt) {
         console.log('Utilisation du prompt spécialisé pour notation d\'écran');
+        const startTime = Date.now();
+        
         // Appel avec le prompt personnalisé qui demande une réponse unique (A+, A, B, C ou D)
         const gradeResponse = await geminiService.analyzeImageWithSpecificPrompt(
           absoluteFilePath,
           newPrompt
         );
+        
+        const executionTime = Date.now() - startTime;
+        console.log('Simple grading completed in ' + executionTime + 'ms');
         
         // Nettoyer la réponse (prendre juste le premier caractère s'il contient A+, A, B, C ou D)
         const cleanedGrade = gradeResponse.trim();
@@ -2120,7 +2161,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           grade: screenGrade,
           explanation: `Notation basée sur l'échelle prédéfinie: A+ (parfait) à D (fissuré)`,
           score: calculateScoreFromGrade(screenGrade),
-          evaluationDate: new Date().toISOString()
+          evaluationDate: new Date().toISOString(),
+          executionTime
         };
       } else {
         // Utiliser l'analyse Gemini existante pour générer un score
@@ -2459,10 +2501,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Route pour l'analyse d'écran avec scoring précis basé sur l'analyse Gemini
-  app.post('/api/screen-scoring', async (req: Request, res: Response) => {
+  // Route d'analyse d'image générique pour plusieurs modèles d'IA
+  app.post('/api/analyze-image', async (req: Request, res: Response) => {
     try {
-      const { filePath, geminiAnalysis } = req.body;
+      const { filePath, partType, geminiAnalysis } = req.body;
       
       if (!filePath) {
         return res.status(400).json({
@@ -2472,19 +2514,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Vérifier si l'analyse Gemini est fournie
-      if (!geminiAnalysis) {
-        return res.status(400).json({
-          success: false,
-          message: 'Analyse Gemini requise',
-          error: 'geminiAnalysis est requise pour un scoring précis'
-        });
-      }
-      
       // Convertir le chemin relatif du client en chemin absolu du serveur
       const absoluteFilePath = path.join(process.cwd(), filePath);
       
-      console.log(`Demande de scoring d'écran pour l'image: ${absoluteFilePath}`);
+      console.log(`Demande d'analyse d'image: ${absoluteFilePath}, type: ${partType || 'screen'}`);
       
       // Vérifier si le fichier existe
       if (!fs.existsSync(absoluteFilePath)) {
@@ -2660,7 +2693,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Route pour analyser une image d'écran avec OpenAI
-  app.post('/api/analyze-image', async (req: Request, res: Response) => {
+  app.post('/api/analyze-image-openai', async (req: Request, res: Response) => {
     try {
       const { filePath, partType } = req.body;
       

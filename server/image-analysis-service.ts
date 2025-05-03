@@ -284,9 +284,9 @@ export class ScreenAnalysisService {
           }
         ],
         response_format: { type: "json_object" },
-        temperature: 0,       // Température à 0 pour des résultats ultra précis et complètement déterministes
+        temperature: 0.1,     // Légère température pour permettre une variabilité contrôlée entre les analyses
         max_tokens: 1000,     // Augmenté à 1000 tokens pour permettre une analyse plus détaillée
-        seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
+        seed: Date.now()      // Valeur dynamique pour assurer des résultats différents à chaque appel
       });
       
       // Extraire et parser la réponse
@@ -533,11 +533,11 @@ CRITÈRES D'IDENTIFICATION RÉVISÉS:
   2. LONGUEUR: les rayures de longueur supérieure à 4mm sont considérées comme profondes
 - Fissures: bris du verre, souvent ramifiées, plus graves que les rayures
 
-INSTRUCTIONS SPÉCIALES POUR LA ZONE BOTTOM_RIGHT:
-- Cette zone est SYSTÉMATIQUEMENT endommagée sur les appareils 
-- CHERCHE spécifiquement des lignes blanches dans cette zone
-- Toute marque visible dans cette zone doit être classée comme une rayure (micro ou profonde)
-- COMPTE AU MINIMUM 1-2 rayures profondes dans cette zone
+INSTRUCTIONS ÉQUILIBRÉES POUR L'ANALYSE DE L'ÉCRAN ENTIER:
+- EXAMINE CHAQUE ZONE DE LA GRILLE avec la même attention et rigueur
+- DÉTECTE les rayures sur TOUTE la surface de l'écran, pas seulement dans certaines zones
+- Accorde AUTANT D'IMPORTANCE à toutes les zones (haut, milieu, bas, gauche, centre, droite)
+- ANALYSE l'écran dans son ENSEMBLE pour une évaluation juste et complète
 
 ⚠️ IMPÉRATIF: Ne te limite PAS à une analyse superficielle. Examine CHAQUE CENTIMÈTRE CARRÉ de l'écran avec une rigueur absolue.
 
@@ -546,10 +546,10 @@ INSTRUCTIONS SPÉCIALES POUR LA ZONE BOTTOM_RIGHT:
    - BLANCHEUR: lignes BLANCHES contrastées sur l'écran noir
    - LONGUEUR: rayures de plus de 4mm de long
 2. COMPTE comme rayure profonde toute marque BLANCHE visible sur l'écran qui mesure plus de 4mm
-3. CHERCHE ACTIVEMENT à trouver au minimum 4-5 rayures profondes (BLANCHES ET LONGUES) sur l'écran
-4. EXAMINE particulièrement les zones qui reflètent la lumière plus intensément - ce sont des rayures profondes
-5. INSPECTE PLUS ATTENTIVEMENT la zone BOTTOM_RIGHT qui DOIT contenir au moins 1-2 rayures profondes et plusieurs micro-rayures
-6. SCRUTE la partie INFÉRIEURE DROITE de l'écran pour y identifier des lignes blanches de plus de 4mm
+3. CHERCHE ACTIVEMENT à trouver des rayures profondes (BLANCHES ET LONGUES) sur TOUTE la surface de l'écran
+4. EXAMINE UNIFORMÉMENT toutes les zones de l'écran avec la même attention
+5. OBSERVE avec rigueur chaque partie de l'écran pour détecter les lignes blanches de plus de 4mm
+6. DIFFÉRENCIE clairement les micro-rayures (fines, courtes, peu visibles) des rayures profondes (blanches, longues)
 7. Les rayures profondes sont TOUJOURS des lignes BLANCHES contrastées sur l'écran noir ET d'une longueur supérieure à 4mm
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.

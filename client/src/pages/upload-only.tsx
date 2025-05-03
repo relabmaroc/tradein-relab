@@ -6,7 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Upload, CheckCircle, AlertCircle, Image as ImageIcon } from 'lucide-react';
+import { Loader2, Upload, CheckCircle, AlertCircle, Image as ImageIcon, BarChart3, Search, 
+        CheckCircle2, XCircle, ScrollText } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 
 interface UploadResponse {
   success: boolean;
@@ -29,6 +33,22 @@ interface UploadedFile {
   uploadTime: string;
 }
 
+// Types pour les données d'analyse
+interface AnalysisResult {
+  partType: string;
+  score: number;
+  grade: string;
+  details: string;
+  microScratches: number;
+  normalScratches: number;
+  hasDirt: boolean;
+  isCracked: boolean;
+  hasProtector?: boolean;
+  isScreenOn?: boolean;
+  defects: string[];
+  executionTime?: number;
+}
+
 export default function UploadOnly() {
   const [selectedPartType, setSelectedPartType] = useState<string>('screen');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -36,6 +56,10 @@ export default function UploadOnly() {
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+  const [selectedFileForAnalysis, setSelectedFileForAnalysis] = useState<UploadedFile | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
+  const [activeTab, setActiveTab] = useState<string>("upload");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -182,6 +206,73 @@ export default function UploadOnly() {
     }
   };
 
+  // Analyser une image
+  const analyzeImage = async (file: UploadedFile) => {
+    try {
+      setIsAnalyzing(true);
+      setSelectedFileForAnalysis(file);
+      setActiveTab("analysis"); // Basculer vers l'onglet d'analyse
+      
+      // Appeler l'API d'analyse
+      const response = await apiRequest('POST', '/api/analyze-image', {
+        filePath: file.filePath,
+        partType: file.partType
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setAnalysisResult(data.result);
+        toast({
+          title: 'Analyse terminée',
+          description: 'L\'image a été analysée avec succès',
+        });
+      } else {
+        setAnalysisResult(null);
+        toast({
+          title: 'Erreur d\'analyse',
+          description: data.error || 'Impossible d\'analyser l\'image',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse:', error);
+      toast({
+        title: 'Erreur d\'analyse',
+        description: 'Impossible d\'analyser l\'image',
+        variant: 'destructive'
+      });
+      setAnalysisResult(null);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  // Obtenir le libellé du type de partie
+  const getPartTypeLabel = (typeId: string): string => {
+    const partType = partTypes.find(type => type.id === typeId);
+    return partType ? partType.label : typeId;
+  };
+
+  // Format pour l'affichage de la note/grade
+  const getGradeBadgeVariant = (grade: string): "outline" | "secondary" | "destructive" | "default" => {
+    switch (grade) {
+      case 'A+':
+      case 'A':
+        return 'default'; // vert
+      case 'B+':
+      case 'B':
+        return 'secondary'; // bleu
+      case 'C+':
+      case 'C':
+        return 'outline'; // gris
+      case 'D':
+      case 'E':
+      default:
+        return 'destructive'; // rouge
+    }
+  };
+
   // Charger la liste des fichiers au premier rendu
   useEffect(() => {
     loadUploadedFiles();
@@ -191,134 +282,340 @@ export default function UploadOnly() {
     <div className="container max-w-4xl mx-auto py-10">
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-1">Upload d'images</h1>
+          <h1 className="text-3xl font-bold tracking-tight mb-1">Évaluation de téléphone</h1>
           <p className="text-gray-500 dark:text-gray-400 mb-6">
-            Téléchargez des images pour différentes parties du téléphone.
+            Téléchargez et analysez des images pour différentes parties du téléphone.
           </p>
         </div>
         
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Télécharger une nouvelle image</CardTitle>
-            <CardDescription>Sélectionnez une image pour une partie spécifique du téléphone</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="partType">Type de partie</Label>
-                <Select value={selectedPartType} onValueChange={handlePartTypeChange}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionnez un type..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {partTypes.map(type => (
-                      <SelectItem key={type.id} value={type.id}>{type.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="image">Image</Label>
-                <Input
-                  id="image"
-                  type="file"
-                  ref={fileInputRef}
-                  accept="image/jpeg, image/png, image/gif, image/webp"
-                  onChange={handleFileChange}
-                  className="cursor-pointer"
-                />
-              </div>
-              
-              {previewUrl && (
-                <div className="my-4 border rounded-md overflow-hidden">
-                  <img 
-                    src={previewUrl} 
-                    alt="Prévisualisation" 
-                    className="w-full h-auto max-h-96 object-contain"
-                  />
-                </div>
-              )}
-              
-              <Button type="submit" disabled={isUploading || !selectedFile} className="w-full">
-                {isUploading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    <span>Téléchargement...</span>
-                  </>
-                ) : (
-                  <>
-                    <Upload className="mr-2 h-4 w-4" />
-                    <span>Télécharger</span>
-                  </>
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <CardTitle>Images téléchargées</CardTitle>
-            <CardDescription>Liste des images téléchargées récemment</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : uploadedFiles.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {uploadedFiles.map((file, index) => (
-                  <Card key={index} className="overflow-hidden">
-                    <div className="relative aspect-video bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                      {/* Essayer d'afficher l'image si le chemin est disponible */}
+        <Tabs defaultValue="upload" value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upload">
+              <Upload className="mr-2 h-4 w-4" />
+              Upload d'images
+            </TabsTrigger>
+            <TabsTrigger value="analysis">
+              <Search className="mr-2 h-4 w-4" />
+              Analyse d'images
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="upload" className="space-y-6">
+            {/* Formulaire d'upload */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Télécharger une nouvelle image</CardTitle>
+                <CardDescription>Sélectionnez une image pour une partie spécifique du téléphone</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="partType">Type de partie</Label>
+                    <Select value={selectedPartType} onValueChange={handlePartTypeChange}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sélectionnez un type..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {partTypes.map(type => (
+                          <SelectItem key={type.id} value={type.id}>{type.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="image">Image</Label>
+                    <Input
+                      id="image"
+                      type="file"
+                      ref={fileInputRef}
+                      accept="image/jpeg, image/png, image/gif, image/webp"
+                      onChange={handleFileChange}
+                      className="cursor-pointer"
+                    />
+                  </div>
+                  
+                  {previewUrl && (
+                    <div className="my-4 border rounded-md overflow-hidden">
                       <img 
-                        src={`/${file.filePath}`} 
-                        alt={file.fileName}
-                        className="w-full h-full object-contain"
-                        onError={(e) => {
-                          // Si l'image ne charge pas, afficher l'icône par défaut
-                          const imgElement = e.currentTarget as HTMLImageElement;
-                          imgElement.style.display = 'none';
-                          const nextElement = imgElement.nextElementSibling as HTMLElement;
-                          if (nextElement) nextElement.style.display = 'block';
-                        }}
+                        src={previewUrl} 
+                        alt="Prévisualisation" 
+                        className="w-full h-auto max-h-96 object-contain"
                       />
-                      <ImageIcon className="h-12 w-12 text-gray-400" style={{display: 'none'}} />
                     </div>
-                    <CardContent className="p-3">
-                      <p className="font-medium text-sm truncate">{file.fileName}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Type: {file.partType}
-                      </p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-10 text-gray-500 dark:text-gray-400">
-                <ImageIcon className="h-10 w-10 mx-auto mb-2 text-gray-400" />
-                <p>Aucune image téléchargée</p>
-              </div>
-            )}
-          </CardContent>
-          <CardFooter>
-            <Button 
-              variant="outline" 
-              onClick={() => loadUploadedFiles(selectedPartType)}
-              disabled={isLoading}
-              className="w-full"
-            >
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : (
-                <></>
-              )}
-              Rafraîchir la liste
-            </Button>
-          </CardFooter>
-        </Card>
+                  )}
+                  
+                  <Button type="submit" disabled={isUploading || !selectedFile} className="w-full">
+                    {isUploading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <span>Téléchargement...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="mr-2 h-4 w-4" />
+                        <span>Télécharger</span>
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+            
+            {/* Liste des images téléchargées */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Images téléchargées</CardTitle>
+                <CardDescription>Liste des images téléchargées récemment</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isLoading ? (
+                  <div className="flex items-center justify-center py-10">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                ) : uploadedFiles.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {uploadedFiles.map((file, index) => (
+                      <Card key={index} className="overflow-hidden">
+                        <div className="relative aspect-video bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                          {/* Essayer d'afficher l'image si le chemin est disponible */}
+                          <img 
+                            src={`/${file.filePath}`} 
+                            alt={file.fileName}
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              // Si l'image ne charge pas, afficher l'icône par défaut
+                              const imgElement = e.currentTarget as HTMLImageElement;
+                              imgElement.style.display = 'none';
+                              const nextElement = imgElement.nextElementSibling as HTMLElement;
+                              if (nextElement) nextElement.style.display = 'block';
+                            }}
+                          />
+                          <ImageIcon className="h-12 w-12 text-gray-400" style={{display: 'none'}} />
+                        </div>
+                        <CardContent className="p-3">
+                          <p className="font-medium text-sm truncate">{file.fileName}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Type: {file.partType}
+                          </p>
+                        </CardContent>
+                        <CardFooter className="p-3 pt-0 flex justify-end">
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            onClick={() => analyzeImage(file)}
+                          >
+                            <Search className="mr-1 h-3 w-3" />
+                            Analyser
+                          </Button>
+                        </CardFooter>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-10 text-gray-500 dark:text-gray-400">
+                    <ImageIcon className="h-10 w-10 mx-auto mb-2 text-gray-400" />
+                    <p>Aucune image téléchargée</p>
+                  </div>
+                )}
+              </CardContent>
+              <CardFooter>
+                <Button 
+                  variant="outline" 
+                  onClick={() => loadUploadedFiles(selectedPartType)}
+                  disabled={isLoading}
+                  className="w-full"
+                >
+                  {isLoading ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  ) : (
+                    <></>
+                  )}
+                  Rafraîchir la liste
+                </Button>
+              </CardFooter>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="analysis" className="space-y-6">
+            {/* Résultats d'analyse */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Analyse d'image</CardTitle>
+                <CardDescription>
+                  Résultats de l'analyse pour l'évaluation de qualité
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isAnalyzing ? (
+                  <div className="flex flex-col items-center justify-center py-10 space-y-4">
+                    <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                    <p className="text-muted-foreground">Analyse en cours...</p>
+                  </div>
+                ) : selectedFileForAnalysis ? (
+                  <div className="space-y-6">
+                    <div className="flex flex-col md:flex-row gap-6">
+                      {/* Image analysée */}
+                      <div className="flex-1">
+                        <div className="border rounded-md overflow-hidden bg-gray-100 dark:bg-gray-800">
+                          <img 
+                            src={`/${selectedFileForAnalysis.filePath}`} 
+                            alt={selectedFileForAnalysis.fileName}
+                            className="w-full h-auto object-contain"
+                          />
+                        </div>
+                        <div className="mt-2">
+                          <p className="text-sm font-medium">{selectedFileForAnalysis.fileName}</p>
+                          <p className="text-xs text-muted-foreground">
+                            Type: {getPartTypeLabel(selectedFileForAnalysis.partType)}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Résultats */}
+                      <div className="flex-1">
+                        {analysisResult ? (
+                          <div className="space-y-6">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h3 className="text-lg font-semibold">Note globale</h3>
+                                <p className="text-sm text-muted-foreground">
+                                  Score: {analysisResult.score}/100
+                                </p>
+                              </div>
+                              <Badge variant={getGradeBadgeVariant(analysisResult.grade)} className="text-xl px-3 py-1">
+                                {analysisResult.grade}
+                              </Badge>
+                            </div>
+
+                            <div className="space-y-2">
+                              <Label>Score de qualité</Label>
+                              <Progress value={analysisResult.score} className="h-2" />
+                            </div>
+
+                            <div>
+                              <h4 className="font-medium mb-2">Défauts détectés</h4>
+                              <div className="space-y-2">
+                                <div className="flex items-center text-sm">
+                                  {analysisResult.microScratches > 0 ? (
+                                    <XCircle className="h-4 w-4 text-amber-500 mr-2" />
+                                  ) : (
+                                    <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
+                                  )}
+                                  <span>Micro-rayures: {analysisResult.microScratches}</span>
+                                </div>
+                                <div className="flex items-center text-sm">
+                                  {analysisResult.normalScratches > 0 ? (
+                                    <XCircle className="h-4 w-4 text-amber-500 mr-2" />
+                                  ) : (
+                                    <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
+                                  )}
+                                  <span>Rayures normales: {analysisResult.normalScratches}</span>
+                                </div>
+                                <div className="flex items-center text-sm">
+                                  {analysisResult.hasDirt ? (
+                                    <XCircle className="h-4 w-4 text-amber-500 mr-2" />
+                                  ) : (
+                                    <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
+                                  )}
+                                  <span>Saleté: {analysisResult.hasDirt ? 'Oui' : 'Non'}</span>
+                                </div>
+                                <div className="flex items-center text-sm">
+                                  {analysisResult.isCracked ? (
+                                    <XCircle className="h-4 w-4 text-red-500 mr-2" />
+                                  ) : (
+                                    <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
+                                  )}
+                                  <span>Fissures: {analysisResult.isCracked ? 'Oui' : 'Non'}</span>
+                                </div>
+                                {analysisResult.hasProtector !== undefined && (
+                                  <div className="flex items-center text-sm">
+                                    {analysisResult.hasProtector ? (
+                                      <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
+                                    ) : (
+                                      <AlertCircle className="h-4 w-4 text-amber-500 mr-2" />
+                                    )}
+                                    <span>Film protecteur: {analysisResult.hasProtector ? 'Oui' : 'Non'}</span>
+                                  </div>
+                                )}
+                                {analysisResult.isScreenOn !== undefined && (
+                                  <div className="flex items-center text-sm">
+                                    {analysisResult.isScreenOn ? (
+                                      <AlertCircle className="h-4 w-4 text-red-500 mr-2" />
+                                    ) : (
+                                      <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
+                                    )}
+                                    <span>Écran allumé: {analysisResult.isScreenOn ? 'Oui' : 'Non'}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {analysisResult.defects.length > 0 && (
+                              <div>
+                                <h4 className="font-medium mb-2">Liste des défauts</h4>
+                                <ul className="list-disc pl-5 space-y-1 text-sm">
+                                  {analysisResult.defects.map((defect, idx) => (
+                                    <li key={idx}>{defect}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {analysisResult.executionTime && (
+                              <p className="text-xs text-muted-foreground mt-4">
+                                Temps d'analyse: {analysisResult.executionTime.toFixed(2)}s
+                              </p>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-center py-10">
+                            <ScrollText className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
+                            <p>Aucun résultat d'analyse disponible</p>
+                            <p className="text-sm text-muted-foreground mt-2">
+                              Cliquez sur le bouton ci-dessous pour analyser cette image
+                            </p>
+                            <Button
+                              variant="outline"
+                              className="mt-4"
+                              onClick={() => analyzeImage(selectedFileForAnalysis)}
+                            >
+                              <Search className="mr-2 h-4 w-4" />
+                              Analyser maintenant
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {analysisResult && (
+                      <div className="mt-6 border-t pt-6">
+                        <h3 className="text-lg font-semibold mb-2">Détails de l'analyse</h3>
+                        <p className="text-sm whitespace-pre-line">{analysisResult.details}</p>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center py-10 text-gray-500 dark:text-gray-400">
+                    <Search className="h-10 w-10 mx-auto mb-2 text-gray-400" />
+                    <p>Aucune image sélectionnée pour analyse</p>
+                    <p className="text-sm mt-2">
+                      Allez dans l'onglet "Upload d'images" et sélectionnez une image à analyser
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      className="mt-4" 
+                      onClick={() => setActiveTab("upload")}
+                    >
+                      <Upload className="mr-2 h-4 w-4" />
+                      Voir les images
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

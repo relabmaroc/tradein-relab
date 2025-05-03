@@ -2289,93 +2289,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       try {
-        // Fonction pour calculer le score basé sur l'analyse Gemini
-        const calculateScreenScore = (analysis) => {
-          const startTime = Date.now();
-          let score = 0;
-          let grade = "D"; // Par défaut grade D
-          
-          // Vérifier la présence de fissures (écran cassé ou fissuré)
-          const hasCracks = analysis.screen_cracks.toLowerCase().includes('cracked') || 
-                           analysis.screen_cracks.toLowerCase().includes('broken') ||
-                           analysis.screen_cracks.toLowerCase().includes('fissure') ||
-                           analysis.screen_cracks.toLowerCase().includes('cassé');
-                           
-          // Vérifier si l'écran contient des rayures profondes
-          // Recherche de termes comme "deep", "profonde", "marquée", "visible à l'œil nu"
-          const hasDeepScratches = analysis.scratch_locations.toLowerCase().includes('deep') || 
-                                  analysis.scratch_locations.toLowerCase().includes('profonde') ||
-                                  analysis.scratch_locations.toLowerCase().includes('marquée') ||
-                                  analysis.scratch_locations.toLowerCase().includes('visible');
-          
-          // Nombre total de rayures identifiées par Gemini
-          const scratchCount = analysis.scratch_count || 0;
-          
-          // Présence de saleté, traces ou taches
-          const hasDirt = analysis.other_damage.toLowerCase().includes('dirt') || 
-                         analysis.other_damage.toLowerCase().includes('smudge') ||
-                         analysis.other_damage.toLowerCase().includes('trace') ||
-                         analysis.other_damage.toLowerCase().includes('tache') ||
-                         analysis.other_damage.toLowerCase().includes('saleté');
-          
-          // Appliquer les critères de notation précis selon la grille A+/A/B/C/D
-          if (hasCracks) {
-            // D: Au moins une fissure ou éclat sur le verre de l'écran
-            score = 50;
-            grade = "D";
-          } else if (hasDeepScratches && scratchCount > 3) {
-            // C: Nombreuses rayures visibles, plus profondes, usure évidente, pas de fissures
-            score = 65;
-            grade = "C";
-          } else if (hasDeepScratches || scratchCount > 3) {
-            // B: Micro-rayures ET 1 à 4 rayures distinctes mais pas profondes
-            score = 80; 
-            grade = "B";
-          } else if (scratchCount > 0) {
-            // A: Seulement quelques micro-rayures très fines
-            score = 90;
-            grade = "A";
-          } else {
-            // A+: État parfait, aucun défaut visible
-            score = 100;
-            grade = "A+";
-          }
-          
-          // Conditions supplémentaires pour affiner la note
-          if (grade === "A" && hasDirt) {
-            // Dégrader légèrement si traces de doigts/saleté
-            score = 85;
-          }
-          
-          // Calculer le nombre de micro rayures vs rayures normales
-          const microScratches = hasDeepScratches ? (scratchCount > 3 ? scratchCount - 3 : 0) : scratchCount;
-          const normalScratches = hasDeepScratches ? (scratchCount > 3 ? 3 : scratchCount) : 0;
-          
-          // Générer un détail explicatif de la note
-          const details = `Basé sur l'analyse Gemini : ${scratchCount} rayure(s), ${hasDeepScratches ? 'présence de rayures profondes' : 'micro-rayures uniquement'}, ${hasCracks ? 'fissures détectées' : 'pas de fissures'}, ${hasDirt ? 'traces/saleté présentes' : 'écran propre'}`;
-          
-          return {
-            grade,
-            score,
-            details,
-            microScratches,
-            normalScratches,
-            hasDirt,
-            isCracked: hasCracks,
-            hasDeepScratches,
-            executionTime: Date.now() - startTime
-          };
-        };
-        
-        // Utiliser directement l'analyse Gemini pour le scoring
+        // Analyser l'écran avec Gemini en utilisant le prompt modifié
         console.log('Utilisation de l\'analyse Gemini existante pour le scoring');
-        const result = calculateScreenScore(geminiAnalysis);
+        
+        // Importer et utiliser le service Gemini
+        const { geminiService } = await import('./gemini-service');
+        
+        // Utiliser la fonction d'analyse avec le type 'screen_scoring'
+        const result = await geminiService.analyzeImage(absoluteFilePath, 'screen_scoring');
+        
+        console.log('Résultat brut du scoring:', result);
+        
+        // Extraire le grade de la réponse texte (A+, A, B, C ou D)
+        let grade = "B"; // Grade par défaut
+        const rawResponse = result.analysisText || result.rawResponse || "";
+        
+        // Recherche du grade dans la réponse (la réponse devrait être juste la lettre)
+        if (rawResponse) {
+          if (rawResponse.includes("A+")) grade = "A+";
+          else if (rawResponse.includes("A")) grade = "A";
+          else if (rawResponse.includes("B")) grade = "B";
+          else if (rawResponse.includes("C")) grade = "C";
+          else if (rawResponse.includes("D")) grade = "D";
+        }
+        
+        // Déterminer le score en fonction du grade
+        let score = 0;
+        switch (grade) {
+          case "A+": score = 100; break;
+          case "A": score = 90; break;
+          case "B": score = 80; break;
+          case "C": score = 65; break;
+          case "D": score = 50; break;
+        }
+        
+        // Extraire les informations de l'analyse Gemini pour compléter la réponse
+        const hasDeepScratches = geminiAnalysis.scratch_locations && 
+                              (geminiAnalysis.scratch_locations.toLowerCase().includes('deep') || 
+                               geminiAnalysis.scratch_locations.toLowerCase().includes('profonde'));
+        
+        const hasCracks = geminiAnalysis.screen_cracks && 
+                        (geminiAnalysis.screen_cracks.toLowerCase().includes('cracked') || 
+                         geminiAnalysis.screen_cracks.toLowerCase().includes('broken') ||
+                         geminiAnalysis.screen_cracks.toLowerCase().includes('fissure') ||
+                         geminiAnalysis.screen_cracks.toLowerCase().includes('cassé'));
+        
+        const scratchCount = geminiAnalysis.scratch_count || 0;
+        
+        // Présence de longues rayures (estimation)
+        const hasLongScratch = geminiAnalysis.scratch_locations && 
+                             (geminiAnalysis.scratch_locations.toLowerCase().includes('long') ||
+                              geminiAnalysis.scratch_locations.toLowerCase().includes('longue'));
+        
+        // Présence de saleté, traces ou taches
+        const hasDirt = geminiAnalysis.other_damage && 
+                      (geminiAnalysis.other_damage.toLowerCase().includes('dirt') || 
+                       geminiAnalysis.other_damage.toLowerCase().includes('smudge') ||
+                       geminiAnalysis.other_damage.toLowerCase().includes('trace') ||
+                       geminiAnalysis.other_damage.toLowerCase().includes('tache') ||
+                       geminiAnalysis.other_damage.toLowerCase().includes('saleté'));
+        
+        // Calculer le nombre de micro rayures vs rayures normales
+        const microScratches = hasDeepScratches ? (scratchCount > 3 ? scratchCount - 3 : 0) : scratchCount;
+        const normalScratches = hasDeepScratches ? (scratchCount > 3 ? 3 : scratchCount) : 0;
+        
+        // Générer un détail explicatif de la note basé sur l'analyse Gemini
+        const details = `Grade: ${grade} (Score: ${score}) - Analyse basée sur le nouveau prompt d'évaluation avec critères stricts`;
+        
+        // Résultat final pour l'interface
+        const screenScoreResult = {
+          grade,
+          score,
+          details,
+          microScratches,
+          normalScratches,
+          hasDirt,
+          isCracked: hasCracks,
+          hasDeepScratches,
+          executionTime: result.executionTime || 0
+        };
         
         // Renvoyer les résultats
         res.json({
           success: true,
           provider: 'gemini',
-          result
+          result: screenScoreResult
         });
       } catch (scoringError: any) {
         console.error('Erreur avec le scoring d\'écran:', scoringError);

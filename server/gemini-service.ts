@@ -6,63 +6,72 @@ import path from 'path';
 const apiKey = process.env.GOOGLE_API_KEY;
 const MODEL_NAME = 'gemini-1.5-flash'; // Modèle recommandé dans le message d'erreur, remplace gemini-pro-vision qui est déprécié
  
-// Prompt exactement comme fourni par l'utilisateur pour l'analyse d'images
+// Prompt pour l'analyse détaillée des écrans de smartphone
 const ANALYSIS_PROMPT = `
-Act as an expert smartphone condition assessor. Analyze the provided image showing the front of a smartphone. Perform the following tasks and structure your response accordingly:
+Act as an expert smartphone condition assessor with a specialty in precise damage identification. Your task is to analyze the provided image showing a smartphone screen and provide a HIGHLY DETAILED assessment.
 
-1.  **Overall Condition Grade:** Assign a single overall condition grade based on the visible cosmetic condition. Use one of the following grades: [Excellent, Good, Fair, Poor, Damaged/Broken].
-2.  **Grade Justification:** Briefly explain the primary reasons for the assigned grade.
-3.  **Detailed Damage Assessment:** Itemize observed damage, focusing only on clearly visible evidence:
-    *   **Screen Cracks/Chips:** State if any cracks or significant chips are visible on the screen glass. If none, state 'None observed'.
-    *   **Screen Scratches:**
-        *   Attempt to count the number of *clearly visible* distinct scratches on the screen glass. Provide an approximate count or range.
-        *   Describe the location (e.g., top left, bottom right, across middle, near edge) and characteristics (e.g., long, short, faint, distinct, diagonal) of the most prominent scratches.
-    *   **Frame/Bezel Damage:** Describe any visible damage to the visible portions of the frame/bezel (e.g., nicks, scuffs, dents, finish wear, bends). Specify location if possible (e.g., left edge, top corner). If none, state 'No significant frame damage observed on visible portions'.
-    *   **Other Visible Damage:** Note any other significant cosmetic damage clearly visible (e.g., damage to camera lens if visible, discoloration). If none, state 'No other significant damage observed'.
-4.  **Tone and Certainty:** Provide the assessment in a factual and objective tone. Only report damage that is clearly visible; if unsure about a mark (e.g., dust vs. scratch), note the uncertainty.
-5.  **Limitations:** Briefly state that the assessment is based solely on the provided image, covers only visible cosmetic condition, and cannot assess functionality or hidden damage.
+The image MUST be of a turned-off screen to allow for proper scratch and damage detection. Please note if the screen appears to be on or displays content, as this will limit accurate damage assessment.
 
-Analyze the image now based on these instructions.
+IMPORTANT INSTRUCTIONS:
+1. Divide your analysis using a 3x3 grid system over the screen (top-left, top-center, top-right, middle-left, etc.) 
+2. For EACH grid zone, report:
+   - Number of micro-scratches (fine, barely visible scratches)
+   - Number of deep scratches (white-appearing or clearly visible scratches)
+   - Any other defects (e.g., chips, cracks, significant wear)
+
+3. **Overall Condition Grade:** Assign a specific grade based ONLY on the screen condition:
+   - A+: Perfect condition, no visible defects
+   - A: Only a few very fine micro-scratches
+   - B: Multiple micro-scratches AND 1-4 distinct but not deep scratches
+   - C: Many visible scratches, possibly deeper ones, clear wear, no cracks
+   - D: At least one crack or chip on the screen glass
+
+4. For ANY deep scratch identified (appears white or is clearly visible), include:
+   - Precise location (which grid section)
+   - Approximate length in mm (estimate)
+   - Orientation (horizontal, vertical, diagonal)
+   - Description of appearance
+
+5. KEY DAMAGE INDICATORS:
+   - Deep scratches appear white/bright against dark background
+   - Cracks have spider-web or line patterns
+   - Micro-scratches are only visible at certain angles
+   - Screen protector (if present) shows distinct edge or bubble patterns
+
+Your assessment must be FACTUAL and OBJECTIVE. If the screen is turned on or shows content, clearly state this limitation.
 
 IMPORTANT: Your answer must be a JSON object that follows this format:
 {
-  "overall_grade": "string",
+  "overall_grade": "string (A+, A, B, C, or D)",
   "grade_justification": "string",
-  "screen_cracks": "string",
-  "scratch_count": number,
-  "scratch_locations": "string",
-  "frame_damage": "string",
-  "other_damage": "string",
-  "limitations": "string",
-  "score": number
+  "screen_cracks": "string (description of any cracks found)",
+  "scratch_count": number (total count of all scratches),
+  "scratch_locations": "string (description of where scratches are located)",
+  "frame_damage": "string (any damage to visible frame/edges)",
+  "other_damage": "string (other issues like dirt, smudges, etc.)",
+  "limitations": "string (e.g., if screen is on, poor lighting, etc.)",
+  "score": number (0-100 where: A+ = 95-100, A = 90-94, B = 80-89, C = 65-79, D = 50-64)
 }
-
-The score field should be a number from 0 to 100, where Excellent = 90-100, Good = 75-89, Fair = 50-74, Poor = 25-49, Damaged/Broken = 0-24.
 `;
 
 // Prompt pour le scoring d'écran
 const SCREEN_SCORING_PROMPT = `
-Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre unique tâche est d'attribuer UNE SEULE note basée *uniquement* sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation spécifique suivante :
+Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre unique tâche est d'attribuer UNE SEULE note basée uniquement sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation spécifique suivante :
 
-**Échelle de Notation de l'Écran :**
+Échelle de Notation de l'Écran :
+A+ : État parfait. Aucune micro-rayure, rayure ou défaut visible.
+A : Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.
+B : Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures distinctes mais non profondes.
+C : Présence de nombreuses rayures distinctes et visibles, potentiellement certaines plus profondes, OU présence d'au moins une rayure individuelle dont la longueur dépasse 20% de la plus grande dimension de l'écran. Usure claire. Pas de fissures.
+D : Présence d'au moins une fissure ou un éclat visible sur le verre de l'écran.
 
-*   **A+ :** État parfait. Aucune micro-rayure, rayure ou défaut visible.
-*   **A :** Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.
-*   **B :** Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures distinctes mais non profondes.
-*   **C :** Présence de nombreuses rayures distinctes et visibles, potentiellement certaines plus profondes. Usure claire. Pas de fissures.
-*   **D :** Présence d'au moins une fissure ou un éclat visible sur le verre de l'écran.
+Règles importantes :
+Priorité à la note D : Toute fissure ou éclat entraîne automatiquement la note 'D', annulant toute autre considération (y compris la règle de la grande rayure pour la note C).
+Focus exclusif : Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.
+Base visuelle : Basez la note uniquement sur les preuves clairement visibles dans l'image.
 
-**Règles importantes :**
-1.  Toute fissure ou éclat entraîne automatiquement la note 'D', ignorant les autres rayures.
-2.  Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.
-3.  Basez la note uniquement sur les preuves clairement visibles dans l'image.
-
-**Format de la Réponse :**
-Votre réponse doit être un objet JSON avec la structure suivante:
-{
-  "grade": "La note attribuée (A+, A, B, C ou D)",
-  "score": "Une valeur numérique entre 0 et 100, où A+ = 95-100, A = 85-94, B = 75-84, C = 60-74, D = 0-59"
-}
+Format de la Réponse :
+Votre réponse doit consister UNIQUEMENT en la note attribuée (par exemple : 'A+', 'C', 'D'). N'ajoutez aucune explication, justification ou texte supplémentaire.
 `;
 
 // Prompt spécifique pour chaque type de partie

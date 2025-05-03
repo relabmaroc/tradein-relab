@@ -391,52 +391,52 @@ export class ScreenAnalysisService {
           }
         }
         
-        // Ajuster le score manuellement pour correspondre au nombre de défauts
-        // Système de scoring Relab
-        let revisedScore = 100;
+        // Calcul du score basé sur la grille de critères fournie
+        let grade = "";
+        let revisedScore = 0;
         
-        // Pénalités pour les micro-rayures (-1 point par rayure)
-        revisedScore -= result.micro_scratch_count * 1;
-        
-        // Pénalités pour les rayures profondes (-10 points par rayure)
-        revisedScore -= result.deep_scratch_count * 10;
-        
-        // Pénalités pour les fissures (-45 points)
+        // Attribution du grade selon les critères
         if (result.cracks_detected) {
-          revisedScore -= 45;
+          // D : Fissure(s) ou écran cassé
+          grade = "D";
+          revisedScore = 50;
+        } else if (result.deep_scratch_count > 3) {
+          // C : Plus de 3 rayures profondes
+          grade = "C";
+          revisedScore = 65;
+        } else if (result.deep_scratch_count > 0) {
+          // B : Jusqu'à 3 rayures profondes
+          grade = "B";
+          revisedScore = 80;
+        } else if (result.micro_scratch_count > 3) {
+          // Entre A et B selon le nombre de micro-rayures
+          grade = "B";
+          revisedScore = 85;
+        } else if (result.micro_scratch_count > 0) {
+          // A : Jusqu'à 3 micro-rayures seulement
+          grade = "A";
+          revisedScore = 90;
+        } else {
+          // A+ : Aucun défaut visible
+          grade = "A+";
+          revisedScore = 100;
         }
         
-        // Pénalités pour la saleté (-8 points)
-        if (result.dirt_or_smudges) {
-          revisedScore -= 8;
+        // Ajustement mineur pour la saleté/traces
+        if (result.dirt_or_smudges && grade !== "D") {
+          revisedScore -= 5;
         }
         
-        console.log(`Score recalculé: 100 - (${result.micro_scratch_count} × 1) - (${result.deep_scratch_count} × 10) = ${revisedScore}`);
+        // Log du calcul pour débogage
+        console.log(`Grade attribué: ${grade} (${revisedScore} points)`);
+        console.log(`Critères: ${result.micro_scratch_count} micro-rayures, ${result.deep_scratch_count} rayures profondes, fissures: ${result.cracks_detected}, saleté: ${result.dirt_or_smudges}`);
         
         // S'assurer que le score est entre 0 et 100
         revisedScore = Math.max(0, Math.min(100, revisedScore));
         
         // Mettre à jour le score et le grade
         result.score = revisedScore;
-        
-        // Mettre à jour le grade en fonction du nouveau score
-        if (revisedScore >= 95) {
-          result.grade = "A+";
-        } else if (revisedScore >= 88) {
-          result.grade = "A";
-        } else if (revisedScore >= 80) {
-          result.grade = "B+";
-        } else if (revisedScore >= 75) {
-          result.grade = "B";
-        } else if (revisedScore >= 70) {
-          result.grade = "C+";
-        } else if (revisedScore >= 60) {
-          result.grade = "C";
-        } else if (revisedScore >= 50) {
-          result.grade = "D";
-        } else {
-          result.grade = "E";
-        }
+        result.grade = grade;
         
         console.log(`Analyse d'écran terminée en ${executionTime.toFixed(2)}s: Score ${result.score}, Grade ${result.grade}`);
         return result;

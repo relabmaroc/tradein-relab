@@ -2,9 +2,9 @@ import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from '@google/ge
 import fs from 'fs';
 import path from 'path';
 
-// Configuration avec le dernier modèle Gemini
+// Configuration avec le modèle Gemini approprié
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-const MODEL_NAME = 'gemini-1.5-flash-latest';  // Utiliser le dernier modèle disponible
+const MODEL_NAME = 'gemini-1.5-flash';  // Modèle disponible pour l'API
 
 // Prompt détaillé pour l'analyse d'écran
 const SCREEN_ANALYSIS_PROMPT = `

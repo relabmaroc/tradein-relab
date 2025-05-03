@@ -172,29 +172,44 @@ export function registerScreenAnalyzerRoutes(router: Router) {
         });
       }
       
+      console.log('==== NETTOYAGE DES RÉSULTATS PRÉCÉDENTS ====');
+      
+      // Réinitialiser la variable qui stocke le dernier résultat
+      lastAnalysisResult = null;
+      console.log('Variable lastAnalysisResult réinitialisée.');
+      
       // Nettoyer les analyses précédentes lors d'un nouvel upload
       const tempDir = path.join(process.cwd(), 'temp');
       if (fs.existsSync(tempDir)) {
         const tempFiles = fs.readdirSync(tempDir);
+        console.log(`Contenu du répertoire temp avant nettoyage: ${tempFiles.join(', ')}`);
         
+        let filesDeleted = 0;
         // Supprimer les fichiers JSON qui contiennent "analysis" ou "result" dans leur nom
         for (const file of tempFiles) {
-          if (file.includes('analysis') || file.includes('result') || file.includes('gemini')) {
+          if (file.includes('analysis') || file.includes('result') || file.includes('gemini') || file.includes('.json')) {
             try {
               fs.unlinkSync(path.join(tempDir, file));
-              console.log(`Fichier d'analyse précédent supprimé lors de l'upload: ${file}`);
+              console.log(`✓ Fichier supprimé: ${file}`);
+              filesDeleted++;
             } catch (deleteError) {
-              console.warn(`Impossible de supprimer le fichier ${file}:`, deleteError);
+              console.warn(`✗ Impossible de supprimer le fichier ${file}:`, deleteError);
             }
           }
         }
+        console.log(`Nettoyage terminé: ${filesDeleted} fichiers supprimés.`);
+        
+        // Vérifier le contenu du répertoire après nettoyage
+        const remainingFiles = fs.readdirSync(tempDir).filter(f => f.includes('.json'));
+        console.log(`Fichiers JSON restants après nettoyage: ${remainingFiles.length > 0 ? remainingFiles.join(', ') : 'aucun'}`);
+      } else {
+        console.log('Le répertoire temp n\'existe pas encore.');
       }
-      
-      // Réinitialiser également la variable qui stocke le dernier résultat
-      lastAnalysisResult = null;
+      console.log('==== FIN DU NETTOYAGE ====');
       
       // Construire le chemin relatif pour le frontend
       const relativePath = path.join('uploads', 'screen', req.file.filename);
+      console.log(`Nouvelle image téléchargée: ${relativePath}`);
       
       // Succès
       res.status(200).json({
@@ -203,7 +218,7 @@ export function registerScreenAnalyzerRoutes(router: Router) {
         fileName: req.file.originalname,
         fileSize: req.file.size,
         mimeType: req.file.mimetype,
-        message: 'Image téléchargée avec succès',
+        message: 'Image téléchargée avec succès et analyses précédentes supprimées',
       });
     } catch (error) {
       console.error('Erreur lors de l\'upload d\'image:', error);

@@ -9,10 +9,11 @@
   "prominent_scratch_details": [
     {
       "location": "diagonal, top-left to bottom-right",
-      "description": "Long, highly visible scratch traversing most of the screen diagonally from top-left to bottom-right.  Significant length and visibility make it prominent."
+      "description": "Long, highly visible scratch extending diagonally across the majority of the screen.  Significant length and contrast make it prominent."
     }
   ],
   "minor_scratch_locations": [
+    "top-left",
     "top-center",
     "top-right",
     "middle-left",
@@ -22,15 +23,14 @@
     "bottom-center",
     "bottom-right",
     "near top edge",
-    "near top edge",
     "near right edge",
     "near bottom edge",
-    "near bottom edge",
     "near left edge",
-    "near left edge",
-    "near left edge"
+    "near top-left corner",
+    "near bottom-right corner",
+    "near center"
   ],
   "dirt_smudges_observed": "Several minor smudges and dust particles are visible across the screen surface.",
-  "uncertain_marks_observed": "Several very faint marks are present, but their nature as scratches or simply reflections is uncertain, therefore they are not included in the count.",
-  "assessment_notes": "The balanced definition for prominent scratches was applied. The long diagonal scratch is clearly prominent due to its length, visibility, and central location.  Many shorter scratches are classified as minor, reflecting the balanced approach to avoid overly harsh grading."
+  "uncertain_marks_observed": "Several very faint marks are present, but their nature as scratches or simply reflections is uncertain, therefore they are not included in the scratch count.",
+  "assessment_notes": "The balanced definition for prominent scratches was applied. The long diagonal scratch clearly meets the criteria for prominence due to its length, visibility, and contrast.  Many shorter scratches are classified as minor. Dirt and smudges are noted but not factored into the grade."
 }

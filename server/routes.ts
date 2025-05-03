@@ -2197,70 +2197,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (partType === 'screen') {
         try {
-          // Analyse d'écran avec le nouveau service qui utilise l'analyse par grille
+          // Analyse d'écran uniquement avec OpenAI
           const { screenAnalysisService } = await import('./image-analysis-service');
-          console.log('Utilisation du service d\'analyse par grille');
-          result = await screenAnalysisService.analyzeScreenImage(absoluteFilePath);
+          console.log('Utilisation du service d\'analyse par grille avec OpenAI uniquement');
           
-          // Pour le débogage, enregistrons la structure du résultat
-          console.log('Structure du résultat:');
-          console.log('- micro_scratch_count:', typeof result.micro_scratch_count);
-          console.log('- deep_scratch_count:', typeof result.deep_scratch_count);
-          console.log('- grid_analysis présent:', !!result.grid_analysis);
-          console.log('- defects_map présent:', !!result.defects_map);
-          console.log('- detailed_analysis présent:', !!result.detailed_analysis);
-          
-          // Si les champs n'existent pas mais que nous avons les champs legacy, faisons la conversion
-          if (!result.grid_analysis && result.microScratches !== undefined) {
-            console.log('Conversion des anciens champs vers le nouveau format');
-            // Créer une analyse de grille par défaut
-            const emptyGridZone = {
-              micro_scratches: 0,
-              deep_scratches: 0,
-              other_defects: []
-            };
+          try {
+            result = await screenAnalysisService.analyzeScreenImage(absoluteFilePath);
             
-            // Distribuer les rayures dans quelques zones aléatoires
-            let microRemaining = result.microScratches || 0;
-            let deepRemaining = result.normalScratches || 0;
+            // Pour le débogage, enregistrons la structure du résultat
+            console.log('Analyse OpenAI complétée avec succès:');
+            console.log('- partType:', result.partType);
+            console.log('- micro_scratch_count:', result.micro_scratch_count);
+            console.log('- deep_scratch_count:', result.deep_scratch_count);
+            console.log('- grid_analysis zones:', Object.keys(result.grid_analysis).length);
+            console.log('- defects_map count:', result.defects_map?.length || 0);
             
-            const grid_analysis = {
-              top_left: {...emptyGridZone},
-              top_center: {...emptyGridZone},
-              top_right: {...emptyGridZone},
-              middle_left: {...emptyGridZone},
-              middle_center: {...emptyGridZone},
-              middle_right: {...emptyGridZone},
-              bottom_left: {...emptyGridZone},
-              bottom_center: {...emptyGridZone},
-              bottom_right: {...emptyGridZone}
-            };
+            console.log('Analyse d\'écran complétée avec succès');
+          } catch (openaiError) {
+            console.error('Erreur avec l\'analyse OpenAI:', openaiError.message);
             
-            // Exemple simple: mettre les micro rayures dans quelques zones
-            if (microRemaining > 0) {
-              grid_analysis.top_right.micro_scratches = Math.min(microRemaining, 1);
-              microRemaining -= grid_analysis.top_right.micro_scratches;
-            }
-            if (microRemaining > 0) {
-              grid_analysis.middle_center.micro_scratches = Math.min(microRemaining, 1);
-              microRemaining -= grid_analysis.middle_center.micro_scratches;
-            }
-            
-            // Faire de même pour les rayures profondes
-            if (deepRemaining > 0) {
-              grid_analysis.bottom_left.deep_scratches = Math.min(deepRemaining, 1);
-              deepRemaining -= grid_analysis.bottom_left.deep_scratches;
-            }
-            
-            // Ajouter les champs manquants
-            result.grid_analysis = grid_analysis;
-            result.micro_scratch_count = result.microScratches || 0;
-            result.deep_scratch_count = result.normalScratches || 0;
-            result.detailed_analysis = result.details || '';
-            result.defects_map = [];
+            // Créer une réponse d'erreur claire
+            return res.status(422).json({
+              success: false,
+              message: "Erreur d'analyse OpenAI",
+              error: openaiError.message || "L'analyse par OpenAI a échoué. Veuillez réessayer avec une autre image.",
+              errorType: "openai_analysis_failed"
+            });
           }
-          
-          console.log('Analyse d\'écran réussie avec grid analysis');
         } catch (screenError) {
           console.error('Erreur avec le service d\'analyse par grille:', screenError);
           throw screenError;

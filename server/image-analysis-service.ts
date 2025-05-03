@@ -29,6 +29,11 @@ export interface GridZoneAnalysis {
 }
 
 // Interface pour l'analyse complète de la grille
+export type GridZoneKey = 
+  'top_left' | 'top_center' | 'top_right' | 
+  'middle_left' | 'middle_center' | 'middle_right' | 
+  'bottom_left' | 'bottom_center' | 'bottom_right';
+
 export interface GridAnalysis {
   top_left: GridZoneAnalysis;
   top_center: GridZoneAnalysis;
@@ -39,6 +44,7 @@ export interface GridAnalysis {
   bottom_left: GridZoneAnalysis;
   bottom_center: GridZoneAnalysis;
   bottom_right: GridZoneAnalysis;
+  [key: string]: GridZoneAnalysis; // Pour permettre l'accès par indice de chaîne
 }
 
 // Interface pour représenter les défauts individuels avec leur position précise
@@ -75,12 +81,94 @@ export interface ScreenAnalysisResult {
   isScreenOn: boolean;
   score: number;
   executionTime?: number;
+  // Champs pour la gestion des erreurs
+  analysisMessage?: string;
+  analysisError?: boolean;
 }
 
 /**
  * Classe pour l'analyse d'images d'écrans de téléphone
  */
 export class ScreenAnalysisService {
+  /**
+   * Valide si la réponse d'OpenAI est complète et correcte
+   * @param result Résultat d'analyse à valider
+   * @returns true si la réponse est valide, false sinon
+   */
+  private validateOpenAIResponse(result: ScreenAnalysisResult): boolean {
+    // Vérifier les champs essentiels
+    if (
+      result.partType !== "screen" ||
+      result.micro_scratch_count === undefined ||
+      result.deep_scratch_count === undefined ||
+      result.cracks_detected === undefined ||
+      result.dirt_or_smudges === undefined ||
+      result.screen_status === undefined ||
+      result.screen_protector_detected === undefined ||
+      result.grade === undefined ||
+      result.explanation === undefined ||
+      !result.grid_analysis ||
+      !result.defects ||
+      !Array.isArray(result.defects) ||
+      typeof result.score !== 'number'
+    ) {
+      console.error("Champs essentiels manquants dans la réponse OpenAI");
+      return false;
+    }
+
+    // Vérifier que l'analyse de grille est complète
+    const gridZones = [
+      'top_left', 'top_center', 'top_right',
+      'middle_left', 'middle_center', 'middle_right',
+      'bottom_left', 'bottom_center', 'bottom_right'
+    ];
+
+    for (const zone of gridZones) {
+      if (!result.grid_analysis[zone] || 
+          result.grid_analysis[zone].micro_scratches === undefined ||
+          result.grid_analysis[zone].deep_scratches === undefined ||
+          !Array.isArray(result.grid_analysis[zone].other_defects)) {
+        console.error(`Zone de grille '${zone}' manquante ou incomplète`);
+        return false;
+      }
+    }
+
+    // Vérifier la cohérence des données
+    const totalMicroScratches = Object.values(result.grid_analysis)
+      .reduce((sum, zone) => sum + (zone.micro_scratches || 0), 0);
+    const totalDeepScratches = Object.values(result.grid_analysis)
+      .reduce((sum, zone) => sum + (zone.deep_scratches || 0), 0);
+
+    // Vérifier si le nombre de rayures dans l'analyse de grille correspond au total
+    if (totalMicroScratches !== result.micro_scratch_count) {
+      console.error(`Incohérence dans le nombre de micro-rayures: total=${result.micro_scratch_count}, dans grille=${totalMicroScratches}`);
+      return false;
+    }
+
+    if (totalDeepScratches !== result.deep_scratch_count) {
+      console.error(`Incohérence dans le nombre de rayures profondes: total=${result.deep_scratch_count}, dans grille=${totalDeepScratches}`);
+      return false;
+    }
+
+    // Si nous avons une carte des défauts, vérifier qu'elle est cohérente
+    if (result.defects_map) {
+      if (!Array.isArray(result.defects_map)) {
+        console.error("defects_map n'est pas un tableau");
+        return false;
+      }
+
+      // Vérifier que chaque défaut dans la carte a les propriétés requises
+      for (const defect of result.defects_map) {
+        if (!defect.type || !defect.location || !defect.position || !defect.description) {
+          console.error("Défaut incomplet dans defects_map:", defect);
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
   /**
    * Analyse une image d'écran de téléphone
    * @param imagePath Chemin vers l'image à analyser
@@ -157,6 +245,13 @@ export class ScreenAnalysisService {
         const result = JSON.parse(content) as ScreenAnalysisResult;
         result.executionTime = executionTime;
         result.partType = "screen"; // S'assurer que le type est correct
+        
+        // Vérification complète de la validité des données retournées par OpenAI
+        if (!this.validateOpenAIResponse(result)) {
+          console.error("Analyse OpenAI incomplète ou incorrecte");
+          console.error("Contenu partiel de la réponse:", JSON.stringify(result, null, 2));
+          throw new Error("Erreur d'analyse OpenAI: données incomplètes ou incorrectes");
+        }
         
         console.log(`Analyse d'écran terminée en ${executionTime.toFixed(2)}s: Score ${result.score}, Grade ${result.grade}`);
         return result;

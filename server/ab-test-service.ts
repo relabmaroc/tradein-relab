@@ -191,7 +191,8 @@ class ABTestService {
     
     try {
       // Utilisation de la fonction d'analyse d'OpenAI existante
-      openaiResult = await openAIAnalyzer.analyzeImage(imagePath, partType);
+      // Cette partie est désactivée car nous avons supprimé openAIAnalyzer
+      openaiResult = { error: "OpenAI analyzer has been removed as requested" };
     } catch (error) {
       console.error("Erreur lors de l'analyse OpenAI:", error);
       openaiError = error.message;

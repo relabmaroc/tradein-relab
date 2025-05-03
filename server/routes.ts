@@ -19,6 +19,7 @@ import { abTestService } from "./ab-test-service";
 import { analyzePhoneImageWithGemini } from "./gemini";
 import { getVisionService } from "./vision-service";
 import { imageUploadService } from "./image-upload-service";
+import express from "express";
 import { 
   insertTradeInSchema, 
   insertSupportTicketSchema, 
@@ -73,6 +74,9 @@ let selectedTests = [
 ];
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Middleware pour servir les fichiers uploadés
+  app.use('/uploads', express.static('uploads'));
+  
   // Setup session middleware
   const SessionStore = MemoryStore(session);
   app.use(session({

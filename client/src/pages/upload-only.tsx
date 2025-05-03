@@ -1,4 +1,4 @@
-import { useState, useRef, ChangeEvent, FormEvent } from 'react';
+import { useState, useRef, useEffect, ChangeEvent, FormEvent } from 'react';
 import { apiRequest } from '@/lib/queryClient';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -174,9 +174,9 @@ export default function UploadOnly() {
   };
 
   // Charger la liste des fichiers au premier rendu
-  useState(() => {
+  useEffect(() => {
     loadUploadedFiles();
-  });
+  }, []);
 
   return (
     <div className="container max-w-4xl mx-auto py-10">
@@ -263,7 +263,20 @@ export default function UploadOnly() {
                 {uploadedFiles.map((file, index) => (
                   <Card key={index} className="overflow-hidden">
                     <div className="relative aspect-video bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                      <ImageIcon className="h-12 w-12 text-gray-400" />
+                      {/* Essayer d'afficher l'image si le chemin est disponible */}
+                      <img 
+                        src={`/${file.filePath}`} 
+                        alt={file.fileName}
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          // Si l'image ne charge pas, afficher l'icône par défaut
+                          const imgElement = e.currentTarget as HTMLImageElement;
+                          imgElement.style.display = 'none';
+                          const nextElement = imgElement.nextElementSibling as HTMLElement;
+                          if (nextElement) nextElement.style.display = 'block';
+                        }}
+                      />
+                      <ImageIcon className="h-12 w-12 text-gray-400" style={{display: 'none'}} />
                     </div>
                     <CardContent className="p-3">
                       <p className="font-medium text-sm truncate">{file.fileName}</p>

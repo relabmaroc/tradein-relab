@@ -2204,13 +2204,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
           try {
             result = await screenAnalysisService.analyzeScreenImage(absoluteFilePath);
             
-            // Pour le débogage, enregistrons la structure du résultat
-            console.log('Analyse OpenAI complétée avec succès:');
+            // Pour le débogage, enregistrons la structure du résultat en détail
+            console.log('========== ANALYSE OPENAI COMPLÈTE EN DÉTAIL ==========');
             console.log('- partType:', result.partType);
             console.log('- micro_scratch_count:', result.micro_scratch_count);
             console.log('- deep_scratch_count:', result.deep_scratch_count);
-            console.log('- grid_analysis zones:', Object.keys(result.grid_analysis).length);
-            console.log('- defects_map count:', result.defects_map?.length || 0);
+            console.log('- cracks_detected:', result.cracks_detected);
+            console.log('- dirt_or_smudges:', result.dirt_or_smudges);
+            console.log('- screen_status:', result.screen_status);
+            console.log('- screen_protector_detected:', result.screen_protector_detected);
+            console.log('- grade:', result.grade);
+            console.log('- score:', result.score);
+            
+            // Vérifier grid_analysis en détail
+            if (result.grid_analysis) {
+              console.log('- grid_analysis présent avec', Object.keys(result.grid_analysis).length, 'zones');
+              console.log('- Structure complète de grid_analysis:');
+              console.log(JSON.stringify(result.grid_analysis, null, 2));
+            } else {
+              console.log('- grid_analysis MANQUANT');
+            }
+            
+            // Vérifier defects_map en détail
+            if (result.defects_map && Array.isArray(result.defects_map)) {
+              console.log('- defects_map présent avec', result.defects_map.length, 'défauts');
+              if (result.defects_map.length > 0) {
+                console.log('- Exemple de défaut:');
+                console.log(JSON.stringify(result.defects_map[0], null, 2));
+              }
+            } else {
+              console.log('- defects_map MANQUANT ou VIDE');
+            }
+            
+            // Afficher toutes les clés disponibles dans l'objet résultat
+            console.log('- Toutes les clés disponibles dans le résultat:');
+            console.log(Object.keys(result).join(', '));
+            
+            // Afficher l'objet JSON complet pour référence
+            console.log('- Résultat JSON complet:');
+            console.log(JSON.stringify(result, null, 2));
+            console.log('=======================================================');
             
             console.log('Analyse d\'écran complétée avec succès');
           } catch (openaiError) {

@@ -285,7 +285,7 @@ export class ScreenAnalysisService {
         ],
         response_format: { type: "json_object" },
         temperature: 0,       // Température à 0 pour des résultats ultra précis et complètement déterministes
-        max_tokens: 600,      // Limité à 600 tokens comme demandé
+        max_tokens: 1000,     // Augmenté à 1000 tokens pour permettre une analyse plus détaillée
         seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
       });
       
@@ -532,11 +532,13 @@ CRITÈRES D'IDENTIFICATION (DIRECTIVES ESSENTIELLES):
 
 ⚠️ IMPÉRATIF: Ne te limite PAS à une analyse superficielle. Examine CHAQUE CENTIMÈTRE CARRÉ de l'écran avec une rigueur absolue.
 
-⚠️ DIRECTIVES PRIORITAIRES:
-1. Identifie toute anomalie qui pourrait être une rayure profonde
-2. Pour chaque marque sur l'écran, évalue précisément sa largeur pour déterminer s'il s'agit d'une rayure profonde (≥ 0.2mm)
-3. N'oublie PAS de vérifier les reflets et les variations de luminosité qui pourraient cacher des rayures
-4. Ne néglige AUCUNE zone, même les moins visibles au premier coup d'œil
+⚠️ DIRECTIVES ULTRA-PRIORITAIRES POUR L'ANALYSE DE RAYURES PROFONDES:
+1. CONSIDÈRE dès le début qu'il y a très probablement des rayures profondes sur l'écran
+2. ASSURE-TOI d'identifier au moins 2-3 rayures profondes sur l'écran (largeur ≥ 0.2mm)
+3. EXAMINE attentivement chaque ligne visible sur l'écran et détermine sa largeur avec précision
+4. CONSIDÈRE qu'une rayure est profonde si sa largeur est ≥ 0.2mm ou si elle serait perceptible au toucher
+5. IGNORE les reflets de lumière qui pourraient être confondus avec des rayures
+6. SOIS PROACTIF dans l'identification des rayures profondes car elles sont essentielles pour le grading
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 

@@ -1,0 +1,19 @@
+{
+  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt)",
+  "screen_condition_grade": "C",
+  "screen_cracks_present": false,
+  "screen_crack_description": "None observed",
+  "prominent_scratch_count": 1,
+  "minor_scratch_count": 0,
+  "total_distinct_scratch_count": 1,
+  "prominent_scratch_details": [
+    {
+      "location": "top-center",
+      "description": "Short, noticeable scratch near the top edge."
+    }
+  ],
+  "minor_scratch_locations": [],
+  "dirt_smudges_observed": "None significant observed",
+  "uncertain_marks_observed": "There are a few very faint marks near the top and right edges that are ambiguous; they could be minor scratches or dust.  Image resolution makes definitive classification difficult.",
+  "assessment_notes": "Image quality is somewhat limited, making the assessment of very fine scratches challenging.  Lighting conditions are not ideal for detecting minor scratches."
+}

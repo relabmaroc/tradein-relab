@@ -195,8 +195,7 @@ class GeminiService {
         generationConfig: {
           temperature: 0,  // Utiliser une température de 0 pour des réponses 100% déterministes
           maxOutputTokens: 4096,  // Permettre des réponses JSON plus longues
-          topK: 1,
-          topP: 0,
+          seed: 42,  // Utiliser une seed fixe pour assurer la cohérence entre les exécutions
         },
         safetySettings: [
           {

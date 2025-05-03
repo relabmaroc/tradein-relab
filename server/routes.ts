@@ -2165,5 +2165,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Route pour analyser une image d'écran
+  app.post('/api/analyze-image', async (req: Request, res: Response) => {
+    try {
+      const { filePath, partType } = req.body;
+      
+      if (!filePath) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chemin de fichier requis',
+          error: 'filePath est requis'
+        });
+      }
+      
+      // Convertir le chemin relatif du client en chemin absolu du serveur
+      const absoluteFilePath = path.join(process.cwd(), filePath);
+      
+      console.log(`Demande d'analyse pour l'image: ${absoluteFilePath}, type: ${partType || 'inconnu'}`);
+      
+      // Vérifier si le fichier existe
+      if (!fs.existsSync(absoluteFilePath)) {
+        return res.status(404).json({
+          success: false,
+          message: 'Fichier image non trouvé',
+          error: `Le fichier ${absoluteFilePath} n'existe pas`
+        });
+      }
+      
+      // Sélectionner le service d'analyse approprié en fonction du type
+      let result;
+      
+      if (partType === 'screen') {
+        // Analyse d'écran
+        const { screenAnalysisService } = await import('./image-analysis-service');
+        result = await screenAnalysisService.analyzeScreenImage(absoluteFilePath);
+      } else {
+        // Pour l'instant, tout autre type d'analyse n'est pas pris en charge
+        return res.status(400).json({
+          success: false,
+          message: 'Type d\'analyse non supporté',
+          error: `L'analyse de type "${partType}" n'est pas encore implémentée`
+        });
+      }
+      
+      // Renvoyer le résultat
+      res.json({
+        success: true,
+        result
+      });
+      
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue lors de l\'analyse';
+      console.error('Erreur lors de l\'analyse d\'image:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Erreur lors de l\'analyse d\'image',
+        error: errorMessage
+      });
+    }
+  });
+  
   return httpServer;
 }

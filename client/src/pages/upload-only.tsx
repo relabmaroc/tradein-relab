@@ -267,7 +267,39 @@ export default function UploadOnly() {
       const data = await response.json();
       
       if (data.success) {
-        setAnalysisResult(data.result);
+        // S'assurer que les pénalités sont correctement appliquées
+        const result = data.result;
+        
+        // Debug du score
+        console.log('Score reçu du serveur:', result.score);
+        console.log('Micro-rayures:', result.micro_scratch_count, 'x -3 =', result.micro_scratch_count * -3);
+        console.log('Rayures profondes:', result.deep_scratch_count, 'x -10 =', result.deep_scratch_count * -10);
+        
+        // Vérifier que le score reflète bien les pénalités
+        const expectedScore = Math.max(0, Math.min(100, 100 - 
+          (result.micro_scratch_count || result.microScratches || 0) * 3 - 
+          (result.deep_scratch_count || result.normalScratches || 0) * 10 -
+          ((result.cracks_detected || result.isCracked) ? 45 : 0) -
+          ((result.dirt_or_smudges || result.hasDirt) ? 8 : 0)
+        ));
+        
+        // Si le score est différent de celui attendu, corriger localement
+        if (Math.abs(result.score - expectedScore) > 1) {
+          console.log(`Correction du score: ${result.score} → ${expectedScore}`);
+          result.score = expectedScore;
+          
+          // Mise à jour du grade en fonction du score
+          if (result.score >= 95) result.grade = "A+";
+          else if (result.score >= 88) result.grade = "A";
+          else if (result.score >= 80) result.grade = "B+";
+          else if (result.score >= 75) result.grade = "B";
+          else if (result.score >= 70) result.grade = "C+";
+          else if (result.score >= 60) result.grade = "C";
+          else if (result.score >= 50) result.grade = "D";
+          else result.grade = "E";
+        }
+        
+        setAnalysisResult(result);
         toast({
           title: 'Analyse terminée',
           description: 'L\'image a été analysée avec succès',

@@ -517,17 +517,24 @@ export class ScreenAnalysisService {
   private createScreenAnalysisPrompt(): string {
     return `ANALYSE DESCRIPTIVE ULTRA-PRÉCISE: Examine cet écran de smartphone en utilisant un système de grille 3x3.
 
-CONTEXTE D'ANALYSE:
-Cette tâche est CRITIQUE. Tu dois détecter et reporter EXACTEMENT toutes les rayures visibles.
-⚠️ Il y a PRESQUE TOUJOURS des rayures sur les écrans, même si elles semblent subtiles.
-⚠️ Un examen trop superficiel conduira à des résultats inexacts.
+CONTEXTE D'ANALYSE - EXTRÊMEMENT CRITIQUE:
+Ton rôle est d'analyser STRICTEMENT TOUT l'écran, pixel par pixel, en accordant une importance ÉGALE à CHAQUE ZONE.
+⚠️ PRESQUE TOUS les écrans ont des rayures, la plupart invisibles au premier regard.
+⚠️ TOUTE inspection insuffisante ou partielle entraînera une analyse défectueuse.
+⚠️ TOUTES les rayures DOIVENT être détectées, quelle que soit leur taille.
 
-PROCÉDURE D'ANALYSE PAR GRILLE (MÉTHODE STRICTE):
-- Divise l'écran en 9 zones: top_left, top_center, top_right, middle_left, middle_center, middle_right, bottom_left, bottom_center, bottom_right
-- OBSERVE méticuleusement chaque zone individuellement, comme si tu examinais 9 images distinctes
-- Cherche SPÉCIFIQUEMENT les lignes sur la surface de l'écran
-- ZOOME MENTALEMENT sur chaque zone et cherche des lignes BLANCHES ou claires sur le fond noir de l'écran
-- Indique TOUTE ligne visible, même si elle semble minime
+PROCÉDURE D'ANALYSE STRICTE ET EXHAUSTIVE:
+1. Divise l'écran en 9 zones ÉGALES: top_left, top_center, top_right, middle_left, middle_center, middle_right, bottom_left, bottom_center, bottom_right
+2. ANALYSE CHAQUE ZONE AVEC UNE ATTENTION IDENTIQUE - ne favorise PAS certaines zones
+3. SCRUTE l'image comme sous un microscope - observe chaque centimètre carré
+4. CHERCHE MÉTHODIQUEMENT dans chaque zone:
+   - Des lignes blanches/claires sur fond noir
+   - Des traces fines ou des marques de toute nature
+   - Des irrégularités dans la réflexion de la lumière
+5. ASSURE-TOI d'examiner particulièrement:
+   - Les bords de CHAQUE zone (où les rayures sont souvent présentes)
+   - L'intégralité de la surface (pas seulement le centre)
+   - Les zones qui pourraient sembler parfaites au premier regard
 
 DÉFINITIONS PRÉCISES:
 - Micro-rayure: ligne fine, courte (<4mm), subtile, visible sous certains angles seulement
@@ -541,12 +548,21 @@ IMPORTANT - EXEMPLES DE CE QUE TU DOIS CHERCHER:
 4. Traces fines mais perceptibles, souvent groupées en "paquets" de micro-rayures
 5. Rayures circulaires ou courbes, particulièrement communes au centre de l'écran
 
-MÉTHODE DE DÉTECTION SYSTÉMATIQUE (OBLIGATOIRE):
-- BALAYE chaque zone horizontalement de gauche à droite
-- PUIS balaye chaque zone verticalement de haut en bas
-- CHERCHE particulièrement près des bords et dans les coins
-- Examine ATTENTIVEMENT le centre de l'écran où les rayures sont souvent plus visibles
-- CONTRASTE: les rayures apparaissent souvent comme des lignes qui brillent différemment
+MÉTHODE DE DÉTECTION SYSTÉMATIQUE ET RIGOUREUSE (ABSOLUMENT OBLIGATOIRE):
+1. COMMENCE par observer l'image entière pour une vue d'ensemble
+2. DÉCOUPE mentalement l'écran en 9 zones EXACTEMENT ÉGALES
+3. Pour CHAQUE ZONE, procède ainsi OBLIGATOIREMENT:
+   a. BALAYE horizontalement de gauche à droite (minimum 3 passages)
+   b. BALAYE verticalement de haut en bas (minimum 3 passages)
+   c. BALAYE diagonalement dans les deux sens (minimum 2 passages)
+   d. EXAMINE les QUATRE COINS de la zone (foyers fréquents de rayures)
+   e. INSPECTE le CENTRE de la zone (où des rayures circulaires peuvent apparaître)
+   f. CHERCHE des CHANGEMENTS DE RÉFLEXION de la lumière
+   g. DÉTECTE les ANOMALIES de texture ou de couleur
+
+4. ACCORDE UNE IMPORTANCE ÉGALE à TOUTES les zones - ne néglige AUCUNE partie de l'écran
+5. REPORTE MINUTIEUSEMENT TOUTES les rayures observées, même les plus légères
+6. N'HÉSITE PAS à attribuer plusieurs rayures même à des zones qui semblent parfaites
 
 ⚠️ INSTRUCTIONS POUR UNE RÉPONSE PRÉCISE:
 1. Indique UNIQUEMENT ce que tu VOIS RÉELLEMENT dans l'image

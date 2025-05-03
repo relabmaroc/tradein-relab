@@ -27,6 +27,7 @@ import ABTest from "@/pages/ab-test";
 import UploadOnly from "@/pages/upload-only";
 import UploadOnly2 from "@/pages/upload-only2";
 import UploadOnly3 from "@/pages/upload-only3";
+import ScreenAnalyzer from "@/pages/screen-analyzer";
 import ScoreComparison from "@/pages/score-comparison";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
@@ -61,6 +62,7 @@ function Router() {
       <Route path="/upload-only3" component={UploadOnly3} />
       <Route path="/ab-test" component={ABTest} />
       <Route path="/score-comparison" component={ScoreComparison} />
+      <Route path="/screen-analyzer" component={ScreenAnalyzer} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />
       

@@ -515,13 +515,15 @@ export class ScreenAnalysisService {
    * @returns Prompt pour l'API OpenAI
    */
   private createScreenAnalysisPrompt(): string {
-    return `ANALYSE DESCRIPTIVE ULTRA-PRÉCISE: Examine cet écran de smartphone en utilisant un système de grille 3x3.
+    return `ANALYSE DESCRIPTIVE ULTRA-PRÉCISE: Examine UNIQUEMENT l'écran de ce smartphone visible dans l'image.
 
 CONTEXTE D'ANALYSE - EXTRÊMEMENT CRITIQUE:
-Ton rôle est d'analyser STRICTEMENT TOUT l'écran, pixel par pixel, en accordant une importance ÉGALE à CHAQUE ZONE.
-⚠️ PRESQUE TOUS les écrans ont des rayures, la plupart invisibles au premier regard.
-⚠️ TOUTE inspection insuffisante ou partielle entraînera une analyse défectueuse.
-⚠️ TOUTES les rayures DOIVENT être détectées, quelle que soit leur taille.
+⚠️ ISOLE D'ABORD L'ÉCRAN DU TÉLÉPHONE dans l'image - IGNORE tout le reste de l'image
+⚠️ ANALYSE UNIQUEMENT la partie rectangulaire noire qui constitue l'écran du téléphone
+⚠️ NE REGARDE PAS l'arrière-plan, les bords du téléphone, ou d'autres objets dans l'image
+⚠️ DIVISE MENTALEMENT cet écran (la partie rectangulaire noire uniquement) en 9 zones égales
+⚠️ PRESQUE TOUS les écrans ont des rayures, la plupart invisibles au premier regard
+⚠️ TOUTES les rayures sur l'écran DOIVENT être détectées, quelle que soit leur taille
 
 PROCÉDURE D'ANALYSE STRICTE ET EXHAUSTIVE:
 1. Divise l'écran en 9 zones ÉGALES: top_left, top_center, top_right, middle_left, middle_center, middle_right, bottom_left, bottom_center, bottom_right
@@ -536,21 +538,34 @@ PROCÉDURE D'ANALYSE STRICTE ET EXHAUSTIVE:
    - L'intégralité de la surface (pas seulement le centre)
    - Les zones qui pourraient sembler parfaites au premier regard
 
+6. ATTENTION PARTICULIÈRE OBLIGATOIRE:
+   - CONCENTRE-TOI SPÉCIFIQUEMENT sur les zones RIGHT (top_right, middle_right, bottom_right)
+   - Il existe SOUVENT une grande rayure verticale ou diagonale dans ces zones
+   - Cette rayure importante est facilement manquée mais DOIT être détectée
+   - Elle apparaît comme une ligne blanche distincte, souvent de plus de 4mm de long
+   - MÊME SI elle est à peine visible, COMPTE-LA comme une rayure profonde
+
 DÉFINITIONS PRÉCISES:
 - Micro-rayure: ligne fine, courte (<4mm), subtile, visible sous certains angles seulement
 - Rayure profonde: ligne BLANCHE visible, plus longue (>4mm), plus large, clairement contrastée sur l'écran noir
 - CONSIDÈRE TOUTE LIGNE VISIBLE COMME UNE RAYURE - ne sous-estime jamais leur présence
 
-IMPORTANT - EXEMPLES DE CE QUE TU DOIS CHERCHER:
-1. Lignes blanches horizontales traversant l'écran ou une partie de l'écran
-2. Lignes verticales claires, particulièrement visibles près des bords
-3. Marques diagonales, même courtes, qui réfléchissent la lumière différemment du reste de l'écran
+IMPORTANT - EXEMPLES CRITIQUES DE CE QUE TU DOIS CHERCHER:
+1. RAYURE VERTICALE MAJEURE sur le côté droit de l'écran - généralement longue et visible comme une ligne blanche
+2. Lignes verticales claires qui suivent les bords de l'écran, particulièrement dans les zones "_right"
+3. Marques diagonales partant du centre vers les côtés, reflétant la lumière différemment
 4. Traces fines mais perceptibles, souvent groupées en "paquets" de micro-rayures
 5. Rayures circulaires ou courbes, particulièrement communes au centre de l'écran
 
+⚠️ ATTENTION MAXIMALE sur le côté droit (zones "top_right", "middle_right", "bottom_right"):
+• Une grande rayure verticale y est SOUVENT présente mais facilement manquée
+• Elle peut apparaître comme une ligne blanche subtile longeant le bord droit
+• MÊME PEU VISIBLE, cette rayure doit TOUJOURS être reportée comme "rayure profonde"
+
 MÉTHODE DE DÉTECTION SYSTÉMATIQUE ET RIGOUREUSE (ABSOLUMENT OBLIGATOIRE):
-1. COMMENCE par observer l'image entière pour une vue d'ensemble
-2. DÉCOUPE mentalement l'écran en 9 zones EXACTEMENT ÉGALES
+1. IDENTIFIE D'ABORD la partie ÉCRAN DU TÉLÉPHONE UNIQUEMENT - le rectangle noir
+2. IGNORE tout le reste de l'image (arrière-plan, cadre du téléphone, etc.)
+3. DÉCOUPE mentalement CET ÉCRAN UNIQUEMENT en 9 zones EXACTEMENT ÉGALES
 3. Pour CHAQUE ZONE, procède ainsi OBLIGATOIREMENT:
    a. BALAYE horizontalement de gauche à droite (minimum 3 passages)
    b. BALAYE verticalement de haut en bas (minimum 3 passages)
@@ -595,7 +610,26 @@ FORMAT JSON OBLIGATOIRE:
   "grade": "A+",
   "microScratches": 0,
   "normalScratches": 0,
-  "defects_map": [],
+  "defects_map": [
+      {
+        "type": "deep_scratch",
+        "location": "middle_right", 
+        "position": { "x": 90, "y": 50 },
+        "length_mm": 10,
+        "width_mm": 0.3,
+        "orientation": "vertical",
+        "description": "Rayure profonde verticale longeant le bord droit de l'écran"
+      },
+      {
+        "type": "micro_scratch",
+        "location": "middle_center",
+        "position": { "x": 50, "y": 50 },
+        "length_mm": 3,
+        "width_mm": 0.1,
+        "orientation": "horizontal",
+        "description": "Légère micro-rayure au centre de l'écran"
+      }
+    ],
   "detailed_analysis": "analyse détaillée des rayures et leur localisation",
   "defects": [], 
   "hasDirt": false, 

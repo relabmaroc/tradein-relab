@@ -10,45 +10,40 @@ const MODEL_NAME = 'gemini-1.5-flash';  // Modèle disponible pour l'API
 const SCREEN_ANALYSIS_PROMPT = `
 Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
 
-Your task is to analyze the screen glass for **cracks, scratches (differentiating between prominent and minor using the balanced definitions below, and noting their locations), and significant dirt/smudges**, count the relevant defects, and then assign a specific **Screen Condition Grade** based *only* on the criteria below. **Goal:** Achieve Grade C for screens with clearly impactful scratches (like the main ones in the example image), without being overly harsh on less significant scratches.
+Your task is to analyze the screen glass for **cracks, scratches (differentiating between prominent and minor, and noting their locations), and significant dirt/smudges**, count the relevant defects, and then assign a specific **Screen Condition Grade** based *only* on the criteria below.
 
-**Defect Definitions & Categorization (Apply with Balance):**
-*   **Crack:** A fracture *through* the glass.
-*   **Prominent Scratch:** A scratch that **significantly detracts from the screen's appearance due to its characteristics**. This typically requires a combination of factors like:
-    *   **High Visibility:** Easily noticeable, often beyond just specific reflection angles.
-    *   **Significant Length/Size:** Covering a considerable portion of the screen or being notably long.
-    *   **Noticeable Depth/Contrast:** Appearing deeper or contrasting sharply with the glass.
-    *   **Central Location:** Situated within the main viewing area can increase prominence.
-    *   A single, very long and distinct scratch (like the main diagonal one in the example image) OR multiple clearly visible, moderately long scratches would likely qualify. Fainter scratches visible only under specific light, even if somewhat long, generally do *not* qualify unless other factors make them stand out significantly.
-*   **Minor Scratch:** Any scratch that does **not** meet the combined criteria for "Prominent". This includes hairline marks, short scratches, and those primarily visible under reflection that lack significant length, depth, contrast, or central impact.
-*   **Dirt/Smudge:** Surface contaminants. Note presence but **do not factor into the A+/A/B/C/D grade**.
+**Defect Definitions & Categorization:**
+*   **Crack:** A fracture *through* the glass (line, jagged, spiderweb).
+*   **Prominent Scratch:** A scratch that is **immediately noticeable** under normal viewing conditions. Stands out due to **length, depth, width, or contrast**.
+*   **Minor Scratch:** A scratch that is **not immediately obvious**. Requires **closer inspection, specific lighting angles, or tilting** to be clearly seen. Includes hairline, fine, short, or faint scratches.
+*   **Dirt/Smudge:** Surface contaminants (fingerprints, dust, residue). Note presence but **do not factor into the A+/A/B/C/D grade**.
 
 **Location Descriptors:** Use simple terms like: top-left, top-center, top-right, middle-left, center, middle-right, bottom-left, bottom-center, bottom-right, near [specific] edge.
 
 **Analysis & Counting:**
 1.  **Screen Cracks:** Determine if any cracks are present (True/False). If True, describe location and pattern.
 2.  **Screen Scratches:**
-    *   Identify and count distinct **Prominent Scratches** (applying the *balanced* definition above). Record details for each.
-    *   Identify and count distinct **Minor Scratches**. Record location for each.
+    *   Identify and count distinct **Prominent Scratches**. For each, record its location and a brief description (e.g., length, shape).
+    *   Identify and count distinct **Minor Scratches**. For each, record its location.
 3.  **Dirt/Smudges:** Note any significant observations.
 
 **Screen Condition Grading Rules (Apply in this order):**
 1.  **Grade D:** If \`screen_cracks_present\` is True.
 2.  **Grade C:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 1 or more.
-3.  **Grade B:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is 5 or more.
+3.  **Grade B:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is 5 or more (considered "numerous").
 4.  **Grade A:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is between 2 and 4 (inclusive).
 5.  **Grade A+:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is 0 or 1.
 
 **Handling Uncertainty:**
-*   If a mark is ambiguous, do *not* include it in scratch counts. Mention in \`uncertain_marks_observed\`.
+*   If a mark is ambiguous (dust vs. faint scratch), do *not* include it in scratch counts. Mention in \`uncertain_marks_observed\`.
 
 **Output Format:**
-*   Provide your analysis strictly in the following JSON format. Ensure the grade reflects the counts derived from applying these balanced definitions.
+*   Provide your analysis strictly in the following JSON format. The \`screen_condition_grade\` must be determined using the rules above based on your defect findings. Populate all location fields accurately.
 
 **JSON Output Structure:**
 
 {
-  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt) - Balanced C Grade Definition",
+  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt)",
   "screen_condition_grade": "string", // Must be one of: "A+", "A", "B", "C", "D"
   "screen_cracks_present": boolean,
   "screen_crack_description": "string",

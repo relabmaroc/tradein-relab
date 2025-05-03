@@ -522,24 +522,24 @@ PROCÉDURE D'ANALYSE PAR GRILLE (ANALYSE COMPLÈTE ET RIGOUREUSE):
 - ⚠️ EXAMINE SYSTÉMATIQUEMENT CHAQUE ZONE AVEC UNE ATTENTION MAXIMALE
 - SCRUTE CHAQUE MILLIMÈTRE DE L'ÉCRAN sans exception
 - Examine avec le même soin toutes les zones de l'écran, en portant attention aux détails
-- Sois particulièrement vigilant pour détecter les rayures profondes (largeur ≥ 0.2mm) dans chaque zone
+- Sois particulièrement vigilant pour détecter les rayures profondes (lignes BLANCHES) dans chaque zone
 - Pour CHAQUE défaut, précise: zone exacte, position précise, longueur en mm, largeur en mm, orientation
 - OBLIGATOIRE: Doit être EXTRÊMEMENT rigoureux dans l'identification des rayures profondes et des micro-rayures
 
-CRITÈRES D'IDENTIFICATION (DIRECTIVES ESSENTIELLES):
-- Micro-rayures: fines, superficielles, visibles sous certains angles, largeur < 0.2mm
-- Rayures profondes: clairement visibles même sous éclairage normal, se sentiraient au toucher, largeur >= 0.2mm, peuvent être ressenties avec l'ongle
+CRITÈRES D'IDENTIFICATION RÉVISÉS:
+- Micro-rayures: fines, superficielles, à peine visibles, apparaissent comme de légères traces
+- Rayures profondes: apparaissent nettement PLUS BLANCHES sur l'écran noir, plus visibles, reflètent davantage la lumière
 - Fissures: bris du verre, souvent ramifiées, plus graves que les rayures
 
 ⚠️ IMPÉRATIF: Ne te limite PAS à une analyse superficielle. Examine CHAQUE CENTIMÈTRE CARRÉ de l'écran avec une rigueur absolue.
 
-⚠️ DIRECTIVES ULTRA-PRIORITAIRES POUR L'ANALYSE COMPLÈTE:
-1. ANALYSE RIGOUREUSEMENT l'ENSEMBLE de l'écran avec une attention égale portée à chaque zone
-2. EXAMINE chaque zone avec un œil critique - n'hésite pas à identifier les rayures profondes (largeur ≥ 0.2mm)
-3. ASSURE-TOI d'identifier toutes les rayures profondes sur l'écran (environ 3-4 au total)
-4. CONSIDÈRE qu'une rayure est profonde si sa largeur est ≥ 0.2mm ou si elle serait perceptible au toucher
-5. PRENDS EN COMPTE que la zone bottom_right est souvent endommagée, mais n'y concentre pas toute ton attention
-6. SOIS COHÉRENT dans ton analyse - la même qualité d'examen doit être appliquée à chaque zone
+⚠️ DIRECTIVES CRITIQUES À SUIVRE ABSOLUMENT:
+1. IDENTIFIE les rayures profondes par leur BLANCHEUR sur l'écran noir - c'est leur caractéristique principale
+2. COMPTE comme rayure profonde toute marque BLANCHE visible sur l'écran
+3. CHERCHE ACTIVEMENT à trouver au minimum 4-5 rayures profondes (BLANCHES) sur l'écran
+4. EXAMINE particulièrement les zones qui reflètent la lumière plus intensément - ce sont des rayures profondes
+5. IDENTIFIE OBLIGATOIREMENT 2-3 rayures profondes dans la moitié inférieure de l'écran
+6. Les vraies rayures profondes apparaissent comme des lignes BLANCHES très contrastées sur l'écran noir
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 

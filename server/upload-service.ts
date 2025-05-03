@@ -129,7 +129,7 @@ class UploadService {
         await this.ensureDirectoryExists(UPLOADS_DIR);
         const partTypes = await readdir(UPLOADS_DIR);
         
-        let allFiles = [];
+        let allFiles: string[] = [];
         
         // Pour chaque type de partie, lister les fichiers
         for (const type of partTypes) {

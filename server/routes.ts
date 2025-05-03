@@ -2016,14 +2016,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Fonction calculant la note à partir de l'analyse Gemini
       function calculateScreenGradeFromAnalysis(analysis: any): { grade: string, score: number } {
         try {
-          // Vérifier s'il y a des fissures (priorité D)
+          // Vérifier si nous avons déjà une note et un score dans la nouvelle structure
+          if (analysis.grade && analysis.score !== undefined) {
+            return { 
+              grade: analysis.grade, 
+              score: typeof analysis.score === 'string' ? parseInt(analysis.score, 10) : analysis.score 
+            };
+          }
+          
+          // Vérifier s'il y a des fissures (priorité D) - nouvel format
+          if (analysis.screen_cracks_present === true) {
+            return { grade: 'D', score: 25 };
+          }
+          
+          // Vérifier s'il y a des fissures (ancien format)
           if (analysis.cracks_detected || analysis.isCracked) {
             return { grade: 'D', score: 25 };
           }
           
-          // Comptabiliser les rayures
-          const microScratches = analysis.micro_scratch_count || analysis.microScratches || 0;
-          const deepScratches = analysis.deep_scratch_count || analysis.normalScratches || 0;
+          // Comptabiliser les rayures avec nouveau format
+          const majorScratches = analysis.major_scratch_count || 0;
+          const minorScratches = analysis.minor_scratch_count || 0;
+          
+          // Ou avec ancien format
+          const microScratches = analysis.micro_scratch_count || analysis.microScratches || minorScratches || 0;
+          const deepScratches = analysis.deep_scratch_count || analysis.normalScratches || majorScratches || 0;
+          
+          // Total
           const totalScratches = microScratches + deepScratches;
           
           // Évaluer selon les critères spécifiés

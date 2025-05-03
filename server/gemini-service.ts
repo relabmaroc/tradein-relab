@@ -42,27 +42,63 @@ The score field should be a number from 0 to 100, where Excellent = 90-100, Good
 
 // Prompt pour le scoring d'écran
 const SCREEN_SCORING_PROMPT = `
-Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre unique tâche est d'attribuer UNE SEULE note basée *uniquement* sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation spécifique suivante :
+Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
 
-**Échelle de Notation de l'Écran :**
+Your task is to analyze the screen glass for **cracks, scratches, and significant dirt/smudges**, and provide a detailed report based on the following strict criteria:
 
-*   **A+ :** État parfait. Aucune micro-rayure, rayure ou défaut visible.
-*   **A :** Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.
-*   **B :** Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures distinctes mais non profondes.
-*   **C :** Présence de nombreuses rayures distinctes et visibles, potentiellement certaines plus profondes. Usure claire. Pas de fissures.
-*   **D :** Présence d'au moins une fissure ou un éclat visible sur le verre de l'écran.
+**Defect Definitions:**
+*   **Crack:** A fracture in the glass, typically appearing as a distinct line (straight, jagged, or spiderwebbing) that goes *through* the glass layer. Cracks are usually obvious and more severe than scratches.
+*   **Scratch:** A visible line or mark *on* the glass surface that disrupts the smooth finish but does not fracture the entire glass layer. Scratches catch the light differently and are not easily wiped off. Distinguish from smudges, fingerprints, or dust. Ignore marks clearly on a screen protector unless specified otherwise.
+*   **Dirt/Smudge:** Surface contaminants like fingerprints, grease, dust clusters, or residue that *can* typically be wiped off and do not represent permanent damage to the glass itself.
 
-**Règles importantes :**
-1.  Toute fissure ou éclat entraîne automatiquement la note 'D', ignorant les autres rayures.
-2.  Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.
-3.  Basez la note uniquement sur les preuves clairement visibles dans l'image.
+**Analysis & Counting:**
+1.  **Screen Cracks:**
+    *   Identify if any cracks are present.
+    *   If cracks are found, describe their location, pattern (e.g., single line, spiderweb), and severity (e.g., hairline, major).
+2.  **Screen Scratches (Categorized):**
+    *   **Major Scratches:** Clearly visible without needing excessive zoom/angling. Often longer, deeper, or more prominent. Count each distinct major scratch and provide a brief description (location, approximate length/shape).
+    *   **Minor Scratches:** Fainter, shorter, or only clearly visible under direct light/specific angles/zoom. Must be definite marks on the glass. Count each distinct minor scratch identifiable with reasonable certainty.
+3.  **Dirt/Smudges:**
+    *   Note the presence and general location of any significant visible dirt, smudges, or fingerprints that obscure the view or could be mistaken for damage. Describe briefly (e.g., "Fingerprints visible across the lower half", "Dust particles clustered near top edge").
 
-**Format de la Réponse :**
-Votre réponse doit être un objet JSON avec la structure suivante:
+**Handling Uncertainty:**
+*   If a mark is ambiguous (could be dust, a deep smudge, or a very faint scratch), do *not* include it in the scratch counts. Mention it briefly in the \`uncertain_marks_observed\` field if significant.
+
+**Grade Assignment:**
+After completing your analysis, you must assign a single grade based on the following criteria:
+*   **A+:** Perfect condition. No scratches, cracks, or defects visible.
+*   **A:** Only a few very fine minor scratches present. No major scratches. No cracks.
+*   **B:** Presence of minor scratches AND a small number (1-4) of distinct major scratches, but not deep. No cracks.
+*   **C:** Many visible scratches, potentially some deeper ones. Clear wear. No cracks.
+*   **D:** At least one crack or chip visible on the screen glass (highest priority rule).
+
+**Output Format:**
+Provide your analysis in JSON format.
+
+**JSON Output Structure:**
+
 {
-  "grade": "La note attribuée (A+, A, B, C ou D)",
-  "score": "Une valeur numérique entre 0 et 100, où A+ = 95-100, A = 85-94, B = 75-84, C = 60-74, D = 0-59"
+  "analysis_target": "Screen Surface Defects (Cracks, Scratches, Dirt)",
+  "screen_cracks_present": boolean, 
+  "screen_crack_description": "string",
+  "major_scratch_count": number,
+  "minor_scratch_count": number, 
+  "total_distinct_scratch_count": number,
+  "major_scratch_descriptions": [
+    "string: Location (e.g., top-left, center), Description (e.g., ~1cm diagonal, short deep mark)"
+  ],
+  "dirt_smudges_observed": "string",
+  "uncertain_marks_observed": "string",
+  "assessment_notes": "string",
+  "grade": "string A+ through D",
+  "score": number
 }
+
+---
+
+The score field should be a number from 0 to 100, where A+ = 95-100, A = 85-94, B = 75-84, C = 60-74, D = 0-59.
+
+Now, analyze the provided image based *only* on these instructions and output the JSON object.
 `;
 
 // Prompt spécifique pour chaque type de partie

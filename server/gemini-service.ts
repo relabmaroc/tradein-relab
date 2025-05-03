@@ -94,7 +94,7 @@ class GeminiService {
     try {
       const imageBuffer = fs.readFileSync(filePath);
       return imageBuffer.toString('base64');
-    } catch (error) {
+    } catch (error: any) {
       throw new Error(`Failed to convert image to base64: ${error.message}`);
     }
   }
@@ -172,7 +172,7 @@ class GeminiService {
             rawResponse: responseText
           };
         }
-      } catch (error) {
+      } catch (error: any) {
         // Si le parsing échoue, retourner la réponse textuelle
         console.warn('Failed to parse JSON response from Gemini:', error.message);
         return {
@@ -181,7 +181,7 @@ class GeminiService {
           error: 'Failed to parse structured data from response'
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error analyzing image with Gemini:', error);
       throw error;
     }

@@ -546,11 +546,12 @@ INSTRUCTIONS ÉQUILIBRÉES POUR L'ANALYSE DE L'ÉCRAN ENTIER:
    - BLANCHEUR: lignes BLANCHES contrastées sur l'écran noir
    - LONGUEUR: rayures de plus de 4mm de long
 2. COMPTE comme rayure profonde toute marque BLANCHE visible sur l'écran qui mesure plus de 4mm
-3. CHERCHE ACTIVEMENT à trouver des rayures profondes (BLANCHES ET LONGUES) sur TOUTE la surface de l'écran
-4. EXAMINE UNIFORMÉMENT toutes les zones de l'écran avec la même attention
-5. OBSERVE avec rigueur chaque partie de l'écran pour détecter les lignes blanches de plus de 4mm
-6. DIFFÉRENCIE clairement les micro-rayures (fines, courtes, peu visibles) des rayures profondes (blanches, longues)
-7. Les rayures profondes sont TOUJOURS des lignes BLANCHES contrastées sur l'écran noir ET d'une longueur supérieure à 4mm
+3. SCRUTE MINUTIEUSEMENT et MÉTICULEUSEMENT CHAQUE MILLIMÈTRE de l'écran pour trouver TOUTES les rayures
+4. DÉTECTE SYSTÉMATIQUEMENT toute ligne visible sur l'écran noir, même si elle paraît subtile
+5. N'OUBLIE AUCUNE ZONE - examine CHAQUE recoin de l'écran avec une attention extrême
+6. RECHERCHE ACTIVEMENT des rayures dans chaque quadrant de l'écran, en particulier près des bords
+7. Les rayures profondes sont des lignes BLANCHES contrastées sur l'écran noir ET d'une longueur supérieure à 4mm
+8. Les lignes de 3-4mm légèrement visibles doivent être comptées comme micro-rayures
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 

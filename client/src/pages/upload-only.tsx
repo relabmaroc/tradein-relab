@@ -272,16 +272,32 @@ export default function UploadOnly() {
         
         // Debug du score
         console.log('Score reçu du serveur:', result.score);
-        console.log('Micro-rayures:', result.micro_scratch_count, 'x -1 =', result.micro_scratch_count * -1);
-        console.log('Rayures profondes:', result.deep_scratch_count, 'x -10 =', result.deep_scratch_count * -10);
+        console.log('Micro-rayures:', result.micro_scratch_count, 'x -3 =', result.micro_scratch_count * -3);
+        console.log('Rayures profondes:', result.deep_scratch_count, 'x -15 =', result.deep_scratch_count * -15);
         
-        // Vérifier que le score reflète bien les pénalités
-        const expectedScore = Math.max(0, Math.min(100, 100 - 
-          (result.micro_scratch_count || result.microScratches || 0) * 1 - 
-          (result.deep_scratch_count || result.normalScratches || 0) * 10 -
-          ((result.cracks_detected || result.isCracked) ? 45 : 0) -
-          ((result.dirt_or_smudges || result.hasDirt) ? 8 : 0)
-        ));
+        // Recalculer le score selon les critères de Relab
+        let expectedScore = 100; // Score initial pour un appareil parfait
+        
+        // Pénalités pour micro-rayures : -3 points par micro-rayure
+        const microCount = (result.micro_scratch_count || result.microScratches || 0);
+        expectedScore -= microCount * 3;
+        
+        // Pénalités pour rayures profondes : -15 points par rayure profonde
+        const deepCount = (result.deep_scratch_count || result.normalScratches || 0);
+        expectedScore -= deepCount * 15;
+        
+        // Pénalités pour les fissures : -45 points
+        if (result.cracks_detected || result.isCracked) {
+          expectedScore -= 45;
+        }
+        
+        // Pénalités pour la saleté : -8 points
+        if (result.dirt_or_smudges || result.hasDirt) {
+          expectedScore -= 8;
+        }
+        
+        // S'assurer que le score reste dans les limites 0-100
+        expectedScore = Math.max(0, Math.min(100, expectedScore));
         
         // Si le score est différent de celui attendu, corriger localement
         if (Math.abs(result.score - expectedScore) > 1) {

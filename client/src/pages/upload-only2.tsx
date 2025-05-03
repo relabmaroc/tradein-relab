@@ -681,6 +681,72 @@ export default function UploadOnly2() {
                             </div>
                           </div>
                           
+                          {/* Bouton et résultat du scoring d'écran */}
+                          {selectedFileForAnalysis?.partType === 'screen' && (
+                            <div className="mt-4 pt-2 border-t border-dashed">
+                              {!screenScore ? (
+                                <Button 
+                                  className="w-full" 
+                                  variant="secondary"
+                                  onClick={scoreScreen}
+                                  disabled={isScoring}
+                                >
+                                  {isScoring ? (
+                                    <>
+                                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                      <span>Calcul de la note écran...</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <BarChart3 className="mr-2 h-4 w-4" />
+                                      <span>Calculer la note écran (A+,A,B,C,D)</span>
+                                    </>
+                                  )}
+                                </Button>
+                              ) : (
+                                <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900">
+                                  <div className="text-center mb-2">
+                                    <span className="text-base font-semibold">Note écran standardisée: </span>
+                                    <Badge 
+                                      className="text-xl py-1 px-3 ml-2" 
+                                      variant={getGradeBadgeVariant(screenScore.grade)}
+                                    >
+                                      {screenScore.grade}
+                                    </Badge>
+                                  </div>
+                                  <div className="mt-2 h-3 w-full bg-secondary relative rounded-full overflow-hidden">
+                                    <div 
+                                      className={`h-full transition-all ${
+                                        screenScore.score >= 90 ? "bg-green-500" :
+                                        screenScore.score >= 75 ? "bg-blue-500" :
+                                        screenScore.score >= 60 ? "bg-yellow-500" :
+                                        "bg-red-500"
+                                      }`}
+                                      style={{ width: `${screenScore.score}%` }}
+                                    />
+                                  </div>
+                                  <div className="flex justify-between text-xs mt-1">
+                                    <span>0</span>
+                                    <span>Score: {screenScore.score}</span>
+                                    <span>100</span>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground mt-3">
+                                    {screenScore.details}
+                                  </p>
+                                  <Button 
+                                    variant="outline"
+                                    size="sm"
+                                    className="mt-2 w-full"
+                                    onClick={() => setScreenScore(null)}
+                                  >
+                                    <ScrollText className="mr-2 h-3 w-3" />
+                                    <span>Réinitialiser la note</span>
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                          
                           <Separator />
                           
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

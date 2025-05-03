@@ -18,14 +18,13 @@ import InventoryTracking from "@/pages/admin/inventory-tracking";
 import PricingManagement from "@/pages/admin/pricing-management";
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
-import DemoGrading from "@/pages/demo-grading";
 import CameraGrading from "@/pages/camera-grading";
 import CameraGradingSimple from "@/pages/camera-grading-simple";
 import CameraPreview from "@/pages/camera-preview";
 import CameraSmart from "@/pages/camera-smart";
 import UploadTest from "@/pages/upload-test";
 import ABTest from "@/pages/ab-test";
-import VisionTest from "@/pages/vision-test";
+import UploadOnly from "@/pages/upload-only";
 import ScoreComparison from "@/pages/score-comparison";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
@@ -49,15 +48,14 @@ function Router() {
       <ProtectedRoute path="/credits" component={Credits} />
       <ProtectedRoute path="/select-role" component={SelectUserRole} />
       <ProtectedRoute path="/demo-images" component={DemoImages} />
-      <ProtectedRoute path="/demo-grading" component={DemoGrading} />
       <ProtectedRoute path="/camera-grading" component={CameraGrading} />
       <ProtectedRoute path="/camera-grading-simple" component={CameraGradingSimple} />
       <Route path="/camera-simple" component={CameraGradingSimple} />
       <Route path="/camera-preview" component={CameraPreview} />
       <Route path="/camera-smart" component={CameraSmart} />
       <Route path="/upload-test" component={UploadTest} />
+      <Route path="/upload-only" component={UploadOnly} />
       <Route path="/ab-test" component={ABTest} />
-      <Route path="/vision-test" component={VisionTest} />
       <Route path="/score-comparison" component={ScoreComparison} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />

@@ -1,0 +1,139 @@
+/**
+ * Service de gestion des uploads d'images
+ */
+
+import * as fs from 'fs';
+import * as path from 'path';
+import * as crypto from 'crypto';
+import { Request } from 'express';
+
+// Définition des types
+export interface UploadResult {
+  success: boolean;
+  filePath?: string;
+  fileName?: string;
+  message?: string;
+  error?: string;
+}
+
+/**
+ * Classe pour gérer les uploads d'images
+ */
+export class ImageUploadService {
+  private uploadDir: string;
+  
+  /**
+   * Initialise le service d'upload
+   * @param uploadDir Répertoire où sauvegarder les images (relatif à la racine)
+   */
+  constructor(uploadDir: string = 'uploads') {
+    this.uploadDir = uploadDir;
+    this.ensureUploadDirExists();
+  }
+  
+  /**
+   * S'assure que le répertoire d'upload existe
+   */
+  private ensureUploadDirExists(): void {
+    if (!fs.existsSync(this.uploadDir)) {
+      fs.mkdirSync(this.uploadDir, { recursive: true });
+    }
+  }
+  
+  /**
+   * Enregistre un fichier téléchargé
+   * @param file Fichier téléchargé (via multer)
+   * @param partType Type de partie du téléphone (pour l'organisation des fichiers)
+   * @returns Résultat de l'opération
+   */
+  async saveUploadedFile(file: Express.Multer.File, partType: string): Promise<UploadResult> {
+    try {
+      if (!file) {
+        return { success: false, error: 'Aucun fichier téléchargé' };
+      }
+      
+      // Générer un nom de fichier unique
+      const uniqueId = crypto.randomBytes(8).toString('hex');
+      const fileExt = path.extname(file.originalname);
+      const fileName = `${partType}_${uniqueId}${fileExt}`;
+      
+      // Créer un sous-répertoire par type de partie
+      const partTypeDir = path.join(this.uploadDir, partType);
+      if (!fs.existsSync(partTypeDir)) {
+        fs.mkdirSync(partTypeDir, { recursive: true });
+      }
+      
+      // Chemin complet du fichier
+      const filePath = path.join(partTypeDir, fileName);
+      
+      // Si le fichier est déjà dans un répertoire temporaire, le déplacer
+      if (file.path && fs.existsSync(file.path)) {
+        fs.copyFileSync(file.path, filePath);
+      } 
+      // Sinon, écrire le buffer directement
+      else if (file.buffer) {
+        fs.writeFileSync(filePath, file.buffer);
+      } else {
+        return { success: false, error: 'Impossible de sauvegarder le fichier' };
+      }
+      
+      return { 
+        success: true, 
+        filePath, 
+        fileName,
+        message: `Fichier ${fileName} enregistré avec succès` 
+      };
+    } catch (error) {
+      console.error('Erreur lors de la sauvegarde du fichier:', error);
+      return { 
+        success: false, 
+        error: error instanceof Error ? error.message : 'Erreur inconnue lors de l\'upload' 
+      };
+    }
+  }
+  
+  /**
+   * Supprime un fichier téléchargé
+   * @param filePath Chemin du fichier à supprimer
+   * @returns Résultat de l'opération
+   */
+  async deleteFile(filePath: string): Promise<UploadResult> {
+    try {
+      if (!fs.existsSync(filePath)) {
+        return { success: false, error: 'Fichier introuvable' };
+      }
+      
+      fs.unlinkSync(filePath);
+      return { success: true, message: 'Fichier supprimé avec succès' };
+    } catch (error) {
+      console.error('Erreur lors de la suppression du fichier:', error);
+      return { 
+        success: false, 
+        error: error instanceof Error ? error.message : 'Erreur inconnue lors de la suppression' 
+      };
+    }
+  }
+  
+  /**
+   * Liste tous les fichiers dans un sous-répertoire spécifique
+   * @param partType Type de partie (sous-répertoire)
+   * @returns Liste des fichiers
+   */
+  async listFiles(partType?: string): Promise<string[]> {
+    try {
+      const dirPath = partType ? path.join(this.uploadDir, partType) : this.uploadDir;
+      
+      if (!fs.existsSync(dirPath)) {
+        return [];
+      }
+      
+      return fs.readdirSync(dirPath);
+    } catch (error) {
+      console.error('Erreur lors de la lecture du répertoire:', error);
+      return [];
+    }
+  }
+}
+
+// Instance par défaut du service
+export const imageUploadService = new ImageUploadService();

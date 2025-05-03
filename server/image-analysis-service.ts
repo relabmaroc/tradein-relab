@@ -299,6 +299,13 @@ export class ScreenAnalysisService {
       const executionTime = (Date.now() - startTime) / 1000;
       
       try {
+        // Vérifier d'abord si la réponse est un JSON valide
+        if (!content.trim().startsWith('{') || !content.trim().endsWith('}')) {
+          console.error("La réponse d'OpenAI n'est pas un JSON valide");
+          console.error("Réponse brute:", content);
+          throw new Error("Format de réponse OpenAI invalide - n'est pas un objet JSON");
+        }
+        
         // Parser le JSON et ajouter le temps d'exécution
         const result = JSON.parse(content) as ScreenAnalysisResult;
         result.executionTime = executionTime;
@@ -516,6 +523,12 @@ CRITÈRES D'IDENTIFICATION:
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 
+⚠️ INSTRUCTIONS CRITIQUES POUR LE FORMAT DE RÉPONSE:
+1. Ta réponse DOIT être un objet JSON valide et rien d'autre
+2. Ne réponds JAMAIS avec du texte avant ou après le JSON
+3. COMMENCE ta réponse par "{" et TERMINE-la par "}"
+4. Utilise UNIQUEMENT le format ci-dessous, sans aucune modification de structure
+
 FORMAT JSON OBLIGATOIRE:
 {
   "partType": "screen",
@@ -527,23 +540,27 @@ FORMAT JSON OBLIGATOIRE:
   "screen_protector_detected": true/false,
   "explanation": "courte description",
   "grid_analysis": {
-    "top_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
-    "top_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
-    "top_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
-    "middle_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
-    "middle_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
-    "middle_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
-    "bottom_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
-    "bottom_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
-    "bottom_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []}
+    "top_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
+    "top_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
+    "top_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
+    "middle_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
+    "middle_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
+    "middle_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
+    "bottom_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
+    "bottom_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []},
+    "bottom_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": []}
   },
-  "score": 0-100,
-  "grade": grade_basé_sur_score,
-  "microScratches": identique_à_micro_scratch_count,
-  "normalScratches": identique_à_deep_scratch_count,
+  "score": 0,
+  "grade": "A+",
+  "microScratches": 0,
+  "normalScratches": 0,
   "defects_map": [],
   "detailed_analysis": "analyse_détaillée",
-  "defects": [], "hasDirt": bool, "isCracked": bool, "hasProtector": bool, "isScreenOn": bool
+  "defects": [], 
+  "hasDirt": false, 
+  "isCracked": false, 
+  "hasProtector": false, 
+  "isScreenOn": false
 }`;
   }
 }

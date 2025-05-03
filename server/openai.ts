@@ -354,9 +354,23 @@ export class OpenAIAnalyzer {
         seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
       });
       
-      // Extraire et parser la réponse
-      const result = JSON.parse(response.choices[0].message.content || "{}");
-      return result;
+      // Extraire et parser la réponse avec gestion plus robuste des erreurs
+      try {
+        const content = response.choices[0].message.content || "{}";
+        // Vérifier si le contenu est bien un JSON valide
+        if (!content.trim().startsWith('{') || !content.trim().endsWith('}')) {
+          console.warn("OpenAI: Réponse mal formatée, pas un objet JSON valide");
+          console.warn("Contenu brut:", content);
+          throw new Error("Format de réponse invalide");
+        }
+        
+        const result = JSON.parse(content);
+        return result;
+      } catch (parseError) {
+        console.error("Erreur lors du parsing de la réponse JSON:", parseError);
+        console.error("Contenu brut:", response.choices[0].message.content);
+        throw new Error("Impossible de traiter la réponse JSON");
+      }
       
     } catch (error) {
       console.error(`Erreur lors de l'analyse OpenAI pour ${partType}:`, error);

@@ -6,23 +6,15 @@ import { screenAnalysisService } from './screen-analysis-service';
 
 import fs from 'fs';
 
-// Configuration de Multer pour le stockage des fichiers temporaires
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    // Créer le répertoire temp s'il n'existe pas
-    const tempDir = path.join(process.cwd(), 'temp');
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-    cb(null, tempDir);
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + '-' + file.originalname);
+// Configuration de Multer
+// Option 1: Utilisation du stockage en mémoire pour éviter les problèmes d'accès au disque
+const memoryStorage = multer.memoryStorage();
+const upload = multer({ 
+  storage: memoryStorage,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // Limite à 10 Mo
   }
 });
-
-// Créer un middleware Multer
-const upload = multer({ storage: storage });
 
 // Fonction pour configurer les routes API
 export function configureApiRoutes(app: express.Express): void {
@@ -47,19 +39,19 @@ export function configureApiRoutes(app: express.Express): void {
       const partType = req.body.partType || 'screen';
       console.log(`Type de partie: ${partType}`);
 
-      // Vérifier que le fichier temporaire existe
-      if (!fs.existsSync(req.file.path)) {
-        console.error(`Le fichier temporaire ${req.file.path} n'existe pas`);
+      // Avec memoryStorage, req.file.path n'existe pas, mais nous avons req.file.buffer
+      if (!req.file.buffer) {
+        console.error(`Le buffer du fichier est vide ou inexistant`);
         return res.status(500).json({
           success: false,
           message: 'Erreur lors du traitement de l\'image',
-          error: 'Le fichier temporaire n\'a pas été créé correctement'
+          error: 'Le contenu du fichier n\'a pas été reçu correctement'
         });
       }
 
       // Sauvegarder le fichier dans le répertoire approprié
-      console.log('Tentative de sauvegarde du fichier...');
-      const { filePath, fileName } = await uploadService.saveFile(req.file, partType);
+      console.log('Tentative de sauvegarde du fichier depuis le buffer mémoire...');
+      const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, partType);
       console.log(`Fichier sauvegardé avec succès à ${filePath}`);
 
       // Retourner les informations sur le fichier sauvegardé

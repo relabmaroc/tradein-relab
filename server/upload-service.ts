@@ -35,7 +35,41 @@ class UploadService {
   }
 
   /**
-   * Sauvegarde un fichier uploadé
+   * Sauvegarde un fichier depuis un buffer (pour memoryStorage)
+   */
+  async saveFileFromBuffer(file: Express.Multer.File, partType: string): Promise<{
+    filePath: string,
+    fileName: string,
+    partType: string
+  }> {
+    // Créer le répertoire spécifique au type de partie
+    const partTypeDir = path.join(UPLOADS_DIR, partType);
+    await this.ensureDirectoryExists(partTypeDir);
+
+    // Générer un nom unique pour le fichier
+    const fileExt = path.extname(file.originalname);
+    const uniqueFileName = `${uuidv4()}${fileExt}`;
+    const destPath = path.join(partTypeDir, uniqueFileName);
+    
+    try {
+      console.log(`Écriture du buffer en fichier à ${destPath}...`);
+      // Écrire directement le buffer en fichier sans passer par des streams
+      await fs.promises.writeFile(destPath, file.buffer);
+      console.log(`Buffer écrit avec succès dans le fichier ${destPath}`);
+      
+      return {
+        filePath: `uploads/${partType}/${uniqueFileName}`,
+        fileName: uniqueFileName,
+        partType
+      };
+    } catch (err) {
+      console.error(`Erreur lors de l'écriture du buffer en fichier:`, err);
+      throw err;
+    }
+  }
+  
+  /**
+   * Sauvegarde un fichier uploadé (à partir du système de fichiers)
    */
   async saveFile(file: Express.Multer.File, partType: string): Promise<{
     filePath: string,

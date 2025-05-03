@@ -272,12 +272,12 @@ export default function UploadOnly() {
         
         // Debug du score
         console.log('Score reçu du serveur:', result.score);
-        console.log('Micro-rayures:', result.micro_scratch_count, 'x -3 =', result.micro_scratch_count * -3);
+        console.log('Micro-rayures:', result.micro_scratch_count, 'x -1 =', result.micro_scratch_count * -1);
         console.log('Rayures profondes:', result.deep_scratch_count, 'x -10 =', result.deep_scratch_count * -10);
         
         // Vérifier que le score reflète bien les pénalités
         const expectedScore = Math.max(0, Math.min(100, 100 - 
-          (result.micro_scratch_count || result.microScratches || 0) * 3 - 
+          (result.micro_scratch_count || result.microScratches || 0) * 1 - 
           (result.deep_scratch_count || result.normalScratches || 0) * 10 -
           ((result.cracks_detected || result.isCracked) ? 45 : 0) -
           ((result.dirt_or_smudges || result.hasDirt) ? 8 : 0)

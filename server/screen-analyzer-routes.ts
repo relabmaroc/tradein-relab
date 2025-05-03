@@ -4,6 +4,9 @@ import fs from 'fs';
 import path from 'path';
 import { geminiService } from './gemini-service';
 
+// Variable pour stocker le dernier résultat d'analyse
+let lastAnalysisResult: any = null;
+
 // Configuration de Multer pour le stockage des fichiers
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -126,6 +129,20 @@ function calculateScoreFromGrade(grade: string): number {
 }
 
 export function registerScreenAnalyzerRoutes(router: Router) {
+  // Route pour récupérer le dernier résultat d'analyse (pour débogage)
+  router.get('/api/last-analysis-result', (req: Request, res: Response) => {
+    if (lastAnalysisResult) {
+      res.status(200).json({
+        success: true,
+        result: lastAnalysisResult
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        message: 'Aucun résultat d\'analyse disponible'
+      });
+    }
+  });
   // Route pour télécharger une image
   router.post('/api/upload-image', upload.single('image'), async (req: Request, res: Response) => {
     try {
@@ -208,10 +225,13 @@ export function registerScreenAnalyzerRoutes(router: Router) {
         const executionTime = Date.now() - startTime;
         console.log(`Analyse terminée en ${executionTime}ms`);
         
-        // Log détaillé pour déboguer le format JSON
+        // Log détaillé pour déboguer le format JSON directement en console
         console.log(`\n\n==== DÉBUT RÉSULTAT ANALYSE JSON DÉTAILLÉ ====`);
         console.log(JSON.stringify(analysisResult, null, 2));
         console.log(`==== FIN RÉSULTAT ANALYSE JSON DÉTAILLÉ ====\n\n`);
+        
+        // Sauvegarder le dernier résultat pour l'API de débogage
+        lastAnalysisResult = analysisResult;
         
         // Calculer le score basé sur le grade
         const score = calculateScoreFromGrade(analysisResult.screen_condition_grade);

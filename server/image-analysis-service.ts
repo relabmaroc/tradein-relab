@@ -265,10 +265,7 @@ export class ScreenAnalysisService {
         messages: [
           {
             role: "system",
-            content: `Tu es un expert en évaluation esthétique d'écrans de téléphones mobiles. 
-            Ton objectif est d'analyser avec précision l'état de l'écran.
-            Sois particulièrement attentif aux rayures (micro et normales), fissures, impacts et autres défauts visibles.
-            Tu dois fournir une évaluation exacte et objective en te basant uniquement sur ce que tu peux voir.`
+            content: `Expert en évaluation esthétique d'écrans. Analyse précisément l'état, détecte rayures/fissures.`
           },
           {
             role: "user",
@@ -287,8 +284,8 @@ export class ScreenAnalysisService {
           }
         ],
         response_format: { type: "json_object" },
-        temperature: 0.1,     // Température très basse pour des résultats plus précis et déterministes
-        max_tokens: 1500,     // Suffisant pour un rapport détaillé
+        temperature: 0,       // Température à 0 pour des résultats ultra précis et complètement déterministes
+        max_tokens: 600,      // Limité à 600 tokens comme demandé
         seed: 42              // Valeur fixe pour une meilleure cohérence entre les appels
       });
       
@@ -503,139 +500,51 @@ export class ScreenAnalysisService {
    * @returns Prompt pour l'API OpenAI
    */
   private createScreenAnalysisPrompt(): string {
-    return `IMPORTANT: Analyse minutieusement cette image d'écran de smartphone en utilisant OBLIGATOIREMENT le système de grille 3x3 décrit ci-dessous. L'analyse par grille est ESSENTIELLE.
+    return `ANALYSE MINUTIEUSE: Examine cet écran de smartphone avec système de grille 3x3 OBLIGATOIRE.
 
-PROCÉDURE D'ANALYSE PAR GRILLE (OBLIGATOIRE):
-1. Divise mentalement l'écran en grille de 3x3 (9 zones égales): 
-   - top_left, top_center, top_right
-   - middle_left, middle_center, middle_right
-   - bottom_left, bottom_center, bottom_right
-2. IMPORTANT: Sois particulièrement vigilant sur les zones souvent problématiques:
-   - zone bottom_right (coin inférieur droit): zone CRITIQUE, examine avec grand soin
-   - zone bottom_left: souvent endommagée également
-   - zones centrales: zones d'utilisation fréquente, souvent rayées
-3. OBLIGATOIRE: Analyse SYSTÉMATIQUEMENT CHAQUE zone une par une
-4. OBLIGATOIRE: Pour CHAQUE défaut trouvé, identifie précisément:
-   - Zone exacte ("top_left", "middle_center", etc.)
-   - Position précise dans cette zone (ex: "coin supérieur", "centre", "bord droit")
-   - Longueur approximative en mm (2mm, 5mm, etc.)
-   - Orientation (horizontale, verticale, diagonale)
-   - Type de défaut (micro-rayure, rayure profonde, fissure, saleté)
-5. OBLIGATOIRE: Compte le nombre exact de défauts par type dans CHAQUE zone
-6. OBLIGATOIRE: Vérifie que tes calculs sont cohérents (le total des micro-rayures dans toutes les zones doit égaler micro_scratch_count, etc.)
+PROCÉDURE D'ANALYSE PAR GRILLE (STRICTE):
+- Divise l'écran en 9 zones: top_left, top_center, top_right, middle_left, middle_center, middle_right, bottom_left, bottom_center, bottom_right
+- EXAMINE SYSTÉMATIQUEMENT CHAQUE ZONE UNE PAR UNE
+- Pour CHAQUE défaut, précise: zone exacte, position précise, longueur en mm, orientation
+- OBLIGATOIRE: Sois ultra-précis sur les micro-rayures et rayures profondes
 
-CRITÈRES DE DÉTECTION:
-1. Micro-rayures: fines, peu profondes, visibles uniquement sous certains angles ou avec un éclairage particulier
-2. Rayures profondes: clairement visibles, se sentiraient au toucher, peuvent être détectées quels que soient l'angle ou l'éclairage
-3. Fissures: bris du verre avec ou sans fragmentation, souvent ramifiées (différentes des rayures linéaires)
-4. Saleté: traces de doigts, poussière, taches
-5. Film protecteur: vérifier sa présence (brillance particulière, bords visibles, bulles d'air)
-6. État de l'écran: éteint (idéalement pour voir les rayures) ou allumé (réduit la visibilité des rayures)
+CRITÈRES D'IDENTIFICATION:
+- Micro-rayures: fines, peu profondes, visibles sous certains angles
+- Rayures profondes: clairement visibles, se sentiraient au toucher
+- Fissures: bris du verre, souvent ramifiées
+- Priorité de zones: bottom_right (critique), bottom_left, zones centrales (souvent endommagées)
 
-BARÈME D'ÉVALUATION:
-- A+ (95-100): Parfait, aucun défaut
-- A (88-94): Excellent, 1-2 micro-rayures max
-- B+ (80-87): Très bon, quelques micro-rayures
-- B (75-79): Bon, micro-rayures et max 1 rayure normale
-- C+ (70-74): Correct, plusieurs rayures normales
-- C (60-69): Moyen, nombreuses rayures
-- D (50-59): Médiocre, rayures importantes/multiples
-- E (<50): Mauvais, fissuré ou défauts majeurs
+Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 
-FORMAT DE SORTIE JSON OBLIGATOIRE:
+FORMAT JSON OBLIGATOIRE:
 {
   "partType": "screen",
-  "micro_scratch_count": nombre total exact de micro-rayures,
-  "deep_scratch_count": nombre total exact de rayures profondes,
+  "micro_scratch_count": total_précis_toutes_zones,
+  "deep_scratch_count": total_précis_toutes_zones,
   "cracks_detected": true/false,
   "dirt_or_smudges": true/false,
   "screen_status": "on"/"off",
   "screen_protector_detected": true/false,
-  "grade": "A+"/"A"/"B+"/etc.,
-  "explanation": "Description générale concise de l'état",
-  "detailed_analysis": "Description détaillée avec localisation des défauts",
-  "score": score numérique sur 100,
-  
+  "explanation": "courte description",
   "grid_analysis": {
-    "top_left": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    },
-    "top_center": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    },
-    "top_right": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    },
-    "middle_left": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    },
-    "middle_center": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    },
-    "middle_right": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    },
-    "bottom_left": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    },
-    "bottom_center": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    },
-    "bottom_right": {
-      "micro_scratches": nombre exact,
-      "deep_scratches": nombre exact,
-      "other_defects": ["crack", "dirt", etc.],
-      "defect_details": ["description détaillée défaut 1", "description défaut 2"]
-    }
+    "top_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
+    "top_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
+    "top_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
+    "middle_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
+    "middle_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
+    "middle_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
+    "bottom_left": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
+    "bottom_center": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []},
+    "bottom_right": {"micro_scratches": nombre_exact, "deep_scratches": nombre_exact, "other_defects": [], "defect_details": []}
   },
-  
-  "defects_map": [
-    {
-      "type": "micro_scratch",
-      "location": "top_left",
-      "position": "position précise dans la zone",
-      "length_mm": longueur en mm,
-      "orientation": "horizontal/vertical/diagonal",
-      "description": "description détaillée du défaut"
-    },
-    // Répéter pour chaque défaut individuel détecté
-  ],
-  
-  // Champs compatibles legacy
-  "defects": ["liste textuelle des défauts"],
-  "microScratches": nombre identique à micro_scratch_count,
-  "normalScratches": nombre identique à deep_scratch_count,
-  "hasDirt": identique à dirt_or_smudges,
-  "isCracked": identique à cracks_detected,
-  "hasProtector": identique à screen_protector_detected,
-  "isScreenOn": dérivé de screen_status
-}
-
-ATTENTION: L'analyse par grille et la carte des défauts sont OBLIGATOIRES. Vérifie la cohérence de tes nombres avant de répondre.`;
+  "score": 0-100,
+  "grade": grade_basé_sur_score,
+  "microScratches": identique_à_micro_scratch_count,
+  "normalScratches": identique_à_deep_scratch_count,
+  "defects_map": [],
+  "detailed_analysis": "analyse_détaillée",
+  "defects": [], "hasDirt": bool, "isCracked": bool, "hasProtector": bool, "isScreenOn": bool
+}`;
   }
 }
 

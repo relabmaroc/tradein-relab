@@ -7,19 +7,19 @@ import { geminiService } from './gemini-service';
 // Configuration de Multer pour le stockage des fichiers
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    // Créer le répertoire uploads/screens s'il n'existe pas
+    // Utiliser le répertoire uploads/screen (sans 's' à la fin)
     const uploadsDir = path.join(process.cwd(), 'uploads');
-    const screensDir = path.join(uploadsDir, 'screens');
+    const screenDir = path.join(uploadsDir, 'screen');
     
     // S'assurer que les deux répertoires existent
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
-    if (!fs.existsSync(screensDir)) {
-      fs.mkdirSync(screensDir, { recursive: true });
+    if (!fs.existsSync(screenDir)) {
+      fs.mkdirSync(screenDir, { recursive: true });
     }
     
-    cb(null, screensDir);
+    cb(null, screenDir);
   },
   filename: (req, file, cb) => {
     // Générer un nom de fichier unique avec timestamp
@@ -139,7 +139,7 @@ export function registerScreenAnalyzerRoutes(router: Router) {
       }
       
       // Construire le chemin relatif pour le frontend
-      const relativePath = path.join('uploads', 'screens', req.file.filename);
+      const relativePath = path.join('uploads', 'screen', req.file.filename);
       
       // Succès
       res.status(200).json({
@@ -200,10 +200,9 @@ export function registerScreenAnalyzerRoutes(router: Router) {
       const startTime = Date.now();
       
       try {
-        // Analyser l'image avec Gemini
+        // Analyser l'image avec Gemini (utiliser le prompt par défaut dans geminiService)
         const analysisResult = await geminiService.analyzeImageWithJSON(
-          absoluteFilePath,
-          SCREEN_ANALYSIS_PROMPT
+          absoluteFilePath
         );
         
         const executionTime = Date.now() - startTime;

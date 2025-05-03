@@ -118,6 +118,51 @@ export class ImageUploadService {
   }
   
   /**
+   * Supprime toutes les anciennes images d'un type spécifique, sauf la dernière téléchargée
+   * @param partType Type de partie du téléphone
+   * @param keepFileName Nom du fichier à conserver
+   * @returns Résultat de l'opération
+   */
+  async deleteOldFiles(partType: string, keepFileName: string): Promise<UploadResult> {
+    try {
+      const dirPath = path.join(this.uploadDir, partType);
+      
+      if (!fs.existsSync(dirPath)) {
+        return {
+          success: false,
+          message: 'Répertoire non trouvé',
+          error: `Le répertoire ${partType} n'existe pas`
+        };
+      }
+      
+      const files = fs.readdirSync(dirPath);
+      let deletedCount = 0;
+      
+      for (const file of files) {
+        // Ne pas supprimer le fichier indiqué à conserver
+        if (file !== keepFileName) {
+          const filePath = path.join(dirPath, file);
+          fs.unlinkSync(filePath);
+          deletedCount++;
+        }
+      }
+      
+      return {
+        success: true,
+        message: `${deletedCount} ancien(s) fichier(s) supprimé(s) avec succès`,
+        fileName: keepFileName
+      };
+    } catch (error) {
+      console.error('Erreur lors de la suppression des anciens fichiers:', error);
+      return {
+        success: false,
+        message: 'Erreur lors de la suppression des anciens fichiers',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      };
+    }
+  }
+  
+  /**
    * Liste tous les fichiers dans un sous-répertoire spécifique
    * @param partType Type de partie (sous-répertoire)
    * @returns Liste des fichiers

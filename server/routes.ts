@@ -2115,6 +2115,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
+      // Supprimer les anciennes images de ce type (ne garder que la dernière)
+      if (result.fileName) {
+        await imageUploadService.deleteOldFiles(partType, result.fileName);
+        console.log(`Anciennes images de type ${partType} supprimées, conservé: ${result.fileName}`);
+      }
+      
       // Retourner les détails de l'upload
       res.status(200).json({
         success: true,

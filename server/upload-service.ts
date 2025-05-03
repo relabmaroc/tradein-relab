@@ -25,8 +25,8 @@ class UploadService {
   async ensureDirectoryExists(dir: string): Promise<void> {
     try {
       await stat(dir);
-    } catch (error) {
-      if (error.code === 'ENOENT') {
+    } catch (error: unknown) {
+      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
         await mkdir(dir, { recursive: true });
       } else {
         throw error;
@@ -55,30 +55,55 @@ class UploadService {
     const writeStream = fs.createWriteStream(destPath);
     
     return new Promise((resolve, reject) => {
-      const readStream = fs.createReadStream(file.path);
-      
-      readStream.on('error', (err) => {
-        reject(err);
-      });
-      
-      writeStream.on('error', (err) => {
-        reject(err);
-      });
-      
-      writeStream.on('finish', () => {
-        // Supprimer le fichier temporaire
-        fs.unlink(file.path, () => {
-          // Ne pas attendre la fin de la suppression
+      try {
+        const readStream = fs.createReadStream(file.path);
+        
+        readStream.on('error', (err) => {
+          console.error(`Erreur de lecture du fichier source: ${file.path}`, err);
+          reject(err);
         });
         
-        resolve({
-          filePath: `uploads/${partType}/${uniqueFileName}`,
-          fileName: uniqueFileName,
-          partType
+        writeStream.on('error', (err) => {
+          console.error(`Erreur d'écriture vers le fichier de destination: ${destPath}`, err);
+          reject(err);
         });
-      });
-      
-      readStream.pipe(writeStream);
+        
+        writeStream.on('finish', () => {
+          // Vérifier que le fichier a bien été écrit
+          try {
+            if (fs.existsSync(destPath)) {
+              console.log(`Fichier correctement enregistré à ${destPath}`);
+              
+              // Supprimer le fichier temporaire
+              try {
+                fs.unlink(file.path, (unlinkErr) => {
+                  if (unlinkErr) {
+                    console.warn(`Impossible de supprimer le fichier temporaire ${file.path}:`, unlinkErr);
+                  }
+                });
+              } catch (unlinkErr) {
+                console.warn(`Exception lors de la suppression du fichier temporaire ${file.path}:`, unlinkErr);
+              }
+              
+              resolve({
+                filePath: `uploads/${partType}/${uniqueFileName}`,
+                fileName: uniqueFileName,
+                partType
+              });
+            } else {
+              reject(new Error(`Le fichier n'a pas été correctement écrit à ${destPath}`));
+            }
+          } catch (checkErr) {
+            console.error(`Erreur lors de la vérification du fichier écrit: ${destPath}`, checkErr);
+            reject(checkErr);
+          }
+        });
+        
+        readStream.pipe(writeStream);
+      } catch (err) {
+        console.error(`Exception lors du traitement de l'upload:`, err);
+        reject(err);
+      }
     });
   }
 

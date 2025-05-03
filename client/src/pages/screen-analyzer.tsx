@@ -124,9 +124,19 @@ export default function ScreenAnalyzer() {
       }
     } catch (error) {
       console.error('Erreur lors de l\'upload:', error);
+      
+      let errorMessage = 'Impossible de télécharger l\'image';
+      
+      // Tenter d'extraire plus de détails sur l'erreur
+      if (error instanceof Error) {
+        errorMessage = `${errorMessage}: ${error.message}`;
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = `${errorMessage}: ${error.message}`;
+      }
+      
       toast({
         title: 'Erreur',
-        description: 'Impossible de télécharger l\'image',
+        description: errorMessage,
         variant: 'destructive'
       });
     } finally {
@@ -181,9 +191,19 @@ export default function ScreenAnalyzer() {
       }
     } catch (error) {
       console.error('Erreur lors de l\'analyse:', error);
+      
+      let errorMessage = 'Impossible d\'analyser l\'image';
+      
+      // Tenter d'extraire plus de détails sur l'erreur
+      if (error instanceof Error) {
+        errorMessage = `${errorMessage}: ${error.message}`;
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        errorMessage = `${errorMessage}: ${error.message}`;
+      }
+      
       toast({
         title: 'Erreur',
-        description: 'Impossible d\'analyser l\'image',
+        description: errorMessage,
         variant: 'destructive'
       });
     } finally {

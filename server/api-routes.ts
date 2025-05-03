@@ -29,20 +29,38 @@ export function configureApiRoutes(app: express.Express): void {
   // Endpoint pour télécharger une image
   app.post('/api/upload-image', upload.single('image'), async (req: Request, res: Response) => {
     try {
+      console.log('Réception d\'une requête d\'upload d\'image');
+      
       // Vérifier si un fichier a été uploadé
       if (!req.file) {
+        console.error('Aucun fichier n\'a été téléversé dans la requête');
         return res.status(400).json({
           success: false,
           message: 'Aucun fichier n\'a été téléversé',
           error: 'Fichier manquant'
         });
       }
+      
+      console.log(`Fichier reçu: ${req.file.originalname}, taille: ${req.file.size} octets, mimetype: ${req.file.mimetype}, chemin temporaire: ${req.file.path}`);
 
       // Obtenir le type de partie (écran par défaut)
       const partType = req.body.partType || 'screen';
+      console.log(`Type de partie: ${partType}`);
+
+      // Vérifier que le fichier temporaire existe
+      if (!fs.existsSync(req.file.path)) {
+        console.error(`Le fichier temporaire ${req.file.path} n'existe pas`);
+        return res.status(500).json({
+          success: false,
+          message: 'Erreur lors du traitement de l\'image',
+          error: 'Le fichier temporaire n\'a pas été créé correctement'
+        });
+      }
 
       // Sauvegarder le fichier dans le répertoire approprié
+      console.log('Tentative de sauvegarde du fichier...');
       const { filePath, fileName } = await uploadService.saveFile(req.file, partType);
+      console.log(`Fichier sauvegardé avec succès à ${filePath}`);
 
       // Retourner les informations sur le fichier sauvegardé
       return res.status(200).json({

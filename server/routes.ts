@@ -2137,11 +2137,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Calcul du score basé sur les défauts détectés dans l'analyse Gemini
         const { grade, score } = calculateScreenGradeFromAnalysis(geminiAnalysis);
         
+        // Afficher les détails de l'analyse dans la console pour debug
+        console.log('Analyse Gemini détaillée (JSON):', JSON.stringify(geminiAnalysis, null, 2));
+        
         evaluationResult = {
           grade,
           score,
           evaluationDate: new Date().toISOString(),
-          explanation: 'Score calculé à partir de l\'analyse Gemini'
+          explanation: 'Score calculé à partir de l\'analyse Gemini',
+          raw_analysis: geminiAnalysis // Incluons l'analyse brute dans la réponse
         };
       }
       

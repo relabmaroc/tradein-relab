@@ -56,13 +56,29 @@ export default function UploadOnly() {
       const data = await response.json();
       
       if (data.success) {
-        setUploadedFiles(data.files.map((fileName: string) => ({
-          fileName,
-          filePath: `uploads/${data.partType}/${fileName}`,
-          partType: data.partType,
-          fileSize: 0, // Taille non connue depuis l'API
-          uploadTime: new Date().toISOString() // Date non connue depuis l'API
-        })));
+        // Pour la réponse de l'API: si le fichier contient déjà le type, l'extraire
+        setUploadedFiles(data.files.map((fileName: string) => {
+          // Vérifier si le nom du fichier contient déjà le type (format: "type/nom")
+          const hasTypeInName = fileName.includes('/');
+          
+          let extractedFileName = fileName;
+          let extractedType = data.partType;
+          
+          // Si le nom contient le type, les extraire
+          if (hasTypeInName) {
+            const parts = fileName.split('/');
+            extractedType = parts[0];
+            extractedFileName = parts[1];
+          }
+          
+          return {
+            fileName: extractedFileName,
+            filePath: hasTypeInName ? `uploads/${fileName}` : `uploads/${data.partType}/${fileName}`,
+            partType: extractedType,
+            fileSize: 0, // Taille non connue depuis l'API
+            uploadTime: new Date().toISOString() // Date non connue depuis l'API
+          };
+        }));
       } else {
         toast({
           title: 'Erreur',

@@ -124,7 +124,35 @@ export class ImageUploadService {
    */
   async listFiles(partType?: string): Promise<string[]> {
     try {
-      const dirPath = partType ? path.join(this.uploadDir, partType) : this.uploadDir;
+      // Si aucun type spécifique n'est fourni, liste tous les fichiers de tous les sous-répertoires
+      if (!partType || partType === 'all') {
+        const dirPath = this.uploadDir;
+        
+        if (!fs.existsSync(dirPath)) {
+          return [];
+        }
+        
+        // Récupérer la liste des sous-répertoires
+        const subDirs = fs.readdirSync(dirPath, { withFileTypes: true })
+          .filter(dirent => dirent.isDirectory())
+          .map(dirent => dirent.name);
+        
+        // Pour chaque sous-répertoire, lister les fichiers
+        let allFiles: string[] = [];
+        for (const dir of subDirs) {
+          const subDirPath = path.join(dirPath, dir);
+          const files = fs.readdirSync(subDirPath)
+            .map(file => ({ name: file, type: dir }))
+            .map(fileObj => `${fileObj.type}/${fileObj.name}`);
+          
+          allFiles = [...allFiles, ...files];
+        }
+        
+        return allFiles;
+      }
+      
+      // Sinon, liste uniquement les fichiers du type spécifié
+      const dirPath = path.join(this.uploadDir, partType);
       
       if (!fs.existsSync(dirPath)) {
         return [];

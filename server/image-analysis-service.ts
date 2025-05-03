@@ -515,22 +515,28 @@ export class ScreenAnalysisService {
    * @returns Prompt pour l'API OpenAI
    */
   private createScreenAnalysisPrompt(): string {
-    return `ANALYSE MINUTIEUSE: Examine cet écran de smartphone avec système de grille 3x3 OBLIGATOIRE.
+    return `ANALYSE MINUTIEUSE ET EXHAUSTIVE: Examine cet écran de smartphone pixel par pixel avec système de grille 3x3 OBLIGATOIRE.
 
-PROCÉDURE D'ANALYSE PAR GRILLE (STRICTE):
+PROCÉDURE D'ANALYSE PAR GRILLE (ANALYSE COMPLÈTE ET RIGOUREUSE):
 - Divise l'écran en 9 zones: top_left, top_center, top_right, middle_left, middle_center, middle_right, bottom_left, bottom_center, bottom_right
-- EXAMINE SYSTÉMATIQUEMENT CHAQUE ZONE UNE PAR UNE
-- Pour CHAQUE défaut, précise: zone exacte, position précise, longueur en mm, orientation
-- OBLIGATOIRE: Sois ultra-précis sur les micro-rayures et rayures profondes
+- ⚠️ EXAMINE SYSTÉMATIQUEMENT CHAQUE ZONE AVEC UNE ATTENTION MAXIMALE
+- SCRUTE CHAQUE MILLIMÈTRE DE L'ÉCRAN sans exception
+- Vérifie particulièrement les zones bottom_right et bottom_left car elles sont souvent plus endommagées
+- Pour CHAQUE défaut, précise: zone exacte, position précise, longueur en mm, largeur en mm, orientation
+- OBLIGATOIRE: Doit être EXTRÊMEMENT rigoureux dans l'identification des rayures profondes et des micro-rayures
 
-CRITÈRES D'IDENTIFICATION (TRÈS IMPORTANT):
+CRITÈRES D'IDENTIFICATION (DIRECTIVES ESSENTIELLES):
 - Micro-rayures: fines, superficielles, visibles sous certains angles, largeur < 0.2mm
 - Rayures profondes: clairement visibles même sous éclairage normal, se sentiraient au toucher, largeur >= 0.2mm, peuvent être ressenties avec l'ongle
 - Fissures: bris du verre, souvent ramifiées, plus graves que les rayures
-- Priorité de zones: bottom_right (critique), bottom_left, zones centrales (souvent endommagées)
 
-⚠️ CRUCIAL: Examine attentivement pour différencier les micro-rayures des rayures profondes. 
-Une rayure profonde est nettement visible, plus large, et se sent au toucher.
+⚠️ IMPÉRATIF: Ne te limite PAS à une analyse superficielle. Examine CHAQUE CENTIMÈTRE CARRÉ de l'écran avec une rigueur absolue.
+
+⚠️ DIRECTIVES PRIORITAIRES:
+1. Identifie toute anomalie qui pourrait être une rayure profonde
+2. Pour chaque marque sur l'écran, évalue précisément sa largeur pour déterminer s'il s'agit d'une rayure profonde (≥ 0.2mm)
+3. N'oublie PAS de vérifier les reflets et les variations de luminosité qui pourraient cacher des rayures
+4. Ne néglige AUCUNE zone, même les moins visibles au premier coup d'œil
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 

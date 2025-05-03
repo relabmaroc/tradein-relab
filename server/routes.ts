@@ -73,9 +73,15 @@ let selectedTests = [
   "speaker", "touchscreen", "display", "cameras", "biometric"
 ];
 
+// Importer notre nouveau module de routes API
+import { configureApiRoutes } from './api-routes';
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Middleware pour servir les fichiers uploadés
   app.use('/uploads', express.static('uploads'));
+  
+  // Configurer les nouvelles routes API pour l'analyse d'écran
+  configureApiRoutes(app);
   
   // Setup session middleware
   const SessionStore = MemoryStore(session);

@@ -1,0 +1,130 @@
+import express, { Request, Response } from 'express';
+import multer from 'multer';
+import path from 'path';
+import { uploadService } from './upload-service';
+import { screenAnalysisService } from './screen-analysis-service';
+
+// Configuration de Multer pour le stockage des fichiers temporaires
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.join(process.cwd(), 'temp'));
+  },
+  filename: function (req, file, cb) {
+    cb(null, Date.now() + '-' + file.originalname);
+  }
+});
+
+// Créer un middleware Multer
+const upload = multer({ storage: storage });
+
+// Fonction pour configurer les routes API
+export function configureApiRoutes(app: express.Express): void {
+  // Endpoint pour télécharger une image
+  app.post('/api/upload-image', upload.single('image'), async (req: Request, res: Response) => {
+    try {
+      // Vérifier si un fichier a été uploadé
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: 'Aucun fichier n\'a été téléversé',
+          error: 'Fichier manquant'
+        });
+      }
+
+      // Obtenir le type de partie (écran par défaut)
+      const partType = req.body.partType || 'screen';
+
+      // Sauvegarder le fichier dans le répertoire approprié
+      const { filePath, fileName } = await uploadService.saveFile(req.file, partType);
+
+      // Retourner les informations sur le fichier sauvegardé
+      return res.status(200).json({
+        success: true,
+        partType,
+        filePath,
+        fileName,
+        fileSize: req.file.size,
+        mimeType: req.file.mimetype,
+        originalName: req.file.originalname,
+        uploadTime: new Date().toISOString(),
+        message: 'Image téléchargée avec succès'
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'upload d\'image:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur lors du traitement de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+
+  // Endpoint pour lister les images téléchargées
+  app.get('/api/uploads/list/:partType?', async (req: Request, res: Response) => {
+    try {
+      const partType = req.params.partType;
+      const files = await uploadService.listFiles(partType);
+
+      return res.status(200).json({
+        success: true,
+        partType: partType || 'all',
+        files,
+        count: files.length
+      });
+    } catch (error) {
+      console.error('Erreur lors de la récupération de la liste des images:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur lors de la récupération de la liste des images',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+
+  // Endpoint pour analyser un écran
+  app.post('/api/analyze-screen', async (req: Request, res: Response) => {
+    try {
+      const { filePath } = req.body;
+
+      if (!filePath) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chemin de fichier requis',
+          error: 'filePath est requis'
+        });
+      }
+
+      // Convertir le chemin relatif en chemin absolu
+      const absoluteFilePath = path.join(process.cwd(), filePath);
+
+      console.log(`Demande d'analyse d'écran pour l'image: ${absoluteFilePath}`);
+
+      // Vérifier si le service d'analyse est disponible
+      if (!screenAnalysisService.isAvailable()) {
+        return res.status(503).json({
+          success: false,
+          message: 'Le service d\'analyse n\'est pas disponible',
+          error: 'Services IA non configurés'
+        });
+      }
+
+      // Analyser l'image d'écran
+      const analysisResult = await screenAnalysisService.analyzeScreenImage(absoluteFilePath);
+
+      // Retourner les résultats de l'analyse
+      return res.status(200).json({
+        success: true,
+        message: 'Analyse terminée avec succès',
+        result: analysisResult,
+        executionTime: analysisResult.executionTime
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse d\'écran:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur lors de l\'analyse de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+}

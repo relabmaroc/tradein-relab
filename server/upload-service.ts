@@ -1,0 +1,144 @@
+import fs from 'fs';
+import path from 'path';
+import util from 'util';
+import { v4 as uuidv4 } from 'uuid';
+
+const mkdir = util.promisify(fs.mkdir);
+const readdir = util.promisify(fs.readdir);
+const stat = util.promisify(fs.stat);
+
+// Base directory for uploads
+const UPLOADS_DIR = path.join(process.cwd(), 'uploads');
+
+/**
+ * Service pour la gestion des uploads d'images
+ */
+class UploadService {
+  constructor() {
+    // Créer le répertoire d'uploads s'il n'existe pas
+    this.ensureDirectoryExists(UPLOADS_DIR);
+  }
+
+  /**
+   * S'assure qu'un répertoire existe ou le crée
+   */
+  async ensureDirectoryExists(dir: string): Promise<void> {
+    try {
+      await stat(dir);
+    } catch (error) {
+      if (error.code === 'ENOENT') {
+        await mkdir(dir, { recursive: true });
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  /**
+   * Sauvegarde un fichier uploadé
+   */
+  async saveFile(file: Express.Multer.File, partType: string): Promise<{
+    filePath: string,
+    fileName: string,
+    partType: string
+  }> {
+    // Créer le répertoire spécifique au type de partie
+    const partTypeDir = path.join(UPLOADS_DIR, partType);
+    await this.ensureDirectoryExists(partTypeDir);
+
+    // Générer un nom unique pour le fichier
+    const fileExt = path.extname(file.originalname);
+    const uniqueFileName = `${uuidv4()}${fileExt}`;
+    const destPath = path.join(partTypeDir, uniqueFileName);
+    
+    // Créer un flux d'écriture et copier le fichier
+    const writeStream = fs.createWriteStream(destPath);
+    
+    return new Promise((resolve, reject) => {
+      const readStream = fs.createReadStream(file.path);
+      
+      readStream.on('error', (err) => {
+        reject(err);
+      });
+      
+      writeStream.on('error', (err) => {
+        reject(err);
+      });
+      
+      writeStream.on('finish', () => {
+        // Supprimer le fichier temporaire
+        fs.unlink(file.path, () => {
+          // Ne pas attendre la fin de la suppression
+        });
+        
+        resolve({
+          filePath: `uploads/${partType}/${uniqueFileName}`,
+          fileName: uniqueFileName,
+          partType
+        });
+      });
+      
+      readStream.pipe(writeStream);
+    });
+  }
+
+  /**
+   * Liste les fichiers uploadés
+   */
+  async listFiles(partType?: string): Promise<string[]> {
+    if (partType) {
+      // Liste les fichiers d'un type spécifique
+      const partTypeDir = path.join(UPLOADS_DIR, partType);
+      
+      try {
+        await this.ensureDirectoryExists(partTypeDir);
+        const files = await readdir(partTypeDir);
+        return files.map(file => `${partType}/${file}`);
+      } catch (error) {
+        console.error(`Erreur lors de la lecture du répertoire ${partTypeDir}:`, error);
+        return [];
+      }
+    } else {
+      // Liste tous les fichiers de tous les types
+      try {
+        await this.ensureDirectoryExists(UPLOADS_DIR);
+        const partTypes = await readdir(UPLOADS_DIR);
+        
+        let allFiles = [];
+        
+        // Pour chaque type de partie, lister les fichiers
+        for (const type of partTypes) {
+          const typePath = path.join(UPLOADS_DIR, type);
+          const typeStat = await stat(typePath);
+          
+          if (typeStat.isDirectory()) {
+            const files = await readdir(typePath);
+            const filesWithPath = files.map(file => `${type}/${file}`);
+            allFiles = [...allFiles, ...filesWithPath];
+          }
+        }
+        
+        return allFiles;
+      } catch (error) {
+        console.error(`Erreur lors de la lecture du répertoire racine:`, error);
+        return [];
+      }
+    }
+  }
+
+  /**
+   * Obtient le chemin absolu d'un fichier
+   */
+  getAbsolutePath(relativePath: string): string {
+    // Si le chemin commence par "uploads/", le convertir en chemin absolu
+    if (relativePath.startsWith('uploads/')) {
+      return path.join(process.cwd(), relativePath);
+    }
+    
+    // Sinon, vérifier s'il est dans un sous-dossier de uploads
+    return path.join(UPLOADS_DIR, relativePath);
+  }
+}
+
+// Exporter une instance unique du service
+export const uploadService = new UploadService();

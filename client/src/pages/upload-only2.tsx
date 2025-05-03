@@ -119,7 +119,19 @@ export default function UploadOnly2() {
   const loadUploadedFiles = async (partType: string = '') => {
     try {
       setIsLoading(true);
-      const response = await apiRequest('GET', `/api/upload-only2/list/${partType}`);
+      // Modification: utiliser fetch directement avec les en-têtes Accept pour forcer JSON
+      const response = await fetch(`/api/upload-only2/list/${partType}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      
       const data = await response.json();
       
       if (data.success) {
@@ -206,11 +218,19 @@ export default function UploadOnly2() {
       formData.append('image', selectedFile);
       formData.append('partType', selectedPartType);
       
-      // Envoyer la requête
+      // Envoyer la requête avec les en-têtes Accept et X-Requested-With
       const response = await fetch('/api/upload-only2', {
         method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
         body: formData
       });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
       
       const data: UploadResponse = await response.json();
       

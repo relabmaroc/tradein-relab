@@ -57,8 +57,9 @@ interface GridAnalysis {
 interface DefectDetail {
   type: string;
   location: string;
-  position: string;
+  position: { x: number; y: number } | string;
   length_mm?: number;
+  width_mm?: number;
   orientation?: string;
   description: string;
 }
@@ -541,55 +542,81 @@ export default function UploadOnly() {
                               <h4 className="font-medium mb-2">Défauts détectés</h4>
                               <div className="space-y-2">
                                 <div className="flex items-center text-sm">
-                                  {analysisResult.microScratches > 0 ? (
+                                  {/* Utiliser micro_scratch_count en priorité s'il existe, sinon microScratches */}
+                                  {(analysisResult.micro_scratch_count !== undefined 
+                                    ? analysisResult.micro_scratch_count 
+                                    : analysisResult.microScratches) > 0 ? (
                                     <XCircle className="h-4 w-4 text-amber-500 mr-2" />
                                   ) : (
                                     <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
                                   )}
-                                  <span>Micro-rayures: {analysisResult.microScratches}</span>
+                                  <span>Micro-rayures: {analysisResult.micro_scratch_count !== undefined 
+                                    ? analysisResult.micro_scratch_count 
+                                    : analysisResult.microScratches}</span>
                                 </div>
                                 <div className="flex items-center text-sm">
-                                  {analysisResult.normalScratches > 0 ? (
+                                  {/* Utiliser deep_scratch_count en priorité s'il existe, sinon normalScratches */}
+                                  {(analysisResult.deep_scratch_count !== undefined 
+                                    ? analysisResult.deep_scratch_count 
+                                    : analysisResult.normalScratches) > 0 ? (
                                     <XCircle className="h-4 w-4 text-amber-500 mr-2" />
                                   ) : (
                                     <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
                                   )}
-                                  <span>Rayures normales: {analysisResult.normalScratches}</span>
+                                  <span>Rayures normales: {analysisResult.deep_scratch_count !== undefined 
+                                    ? analysisResult.deep_scratch_count 
+                                    : analysisResult.normalScratches}</span>
                                 </div>
                                 <div className="flex items-center text-sm">
-                                  {analysisResult.hasDirt ? (
+                                  {/* Utiliser dirt_or_smudges en priorité s'il existe, sinon hasDirt */}
+                                  {(analysisResult.dirt_or_smudges !== undefined 
+                                    ? analysisResult.dirt_or_smudges 
+                                    : analysisResult.hasDirt) ? (
                                     <XCircle className="h-4 w-4 text-amber-500 mr-2" />
                                   ) : (
                                     <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
                                   )}
-                                  <span>Saleté: {analysisResult.hasDirt ? 'Oui' : 'Non'}</span>
+                                  <span>Saleté: {(analysisResult.dirt_or_smudges !== undefined 
+                                    ? analysisResult.dirt_or_smudges 
+                                    : analysisResult.hasDirt) ? 'Oui' : 'Non'}</span>
                                 </div>
                                 <div className="flex items-center text-sm">
-                                  {analysisResult.isCracked ? (
+                                  {/* Utiliser cracks_detected en priorité s'il existe, sinon isCracked */}
+                                  {(analysisResult.cracks_detected !== undefined 
+                                    ? analysisResult.cracks_detected 
+                                    : analysisResult.isCracked) ? (
                                     <XCircle className="h-4 w-4 text-red-500 mr-2" />
                                   ) : (
                                     <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
                                   )}
-                                  <span>Fissures: {analysisResult.isCracked ? 'Oui' : 'Non'}</span>
+                                  <span>Fissures: {(analysisResult.cracks_detected !== undefined 
+                                    ? analysisResult.cracks_detected 
+                                    : analysisResult.isCracked) ? 'Oui' : 'Non'}</span>
                                 </div>
-                                {analysisResult.hasProtector !== undefined && (
+                                {/* Utiliser screen_protector_detected en priorité s'il existe, sinon hasProtector */}
+                                {(analysisResult.screen_protector_detected !== undefined || analysisResult.hasProtector !== undefined) && (
                                   <div className="flex items-center text-sm">
-                                    {analysisResult.hasProtector ? (
+                                    {(analysisResult.screen_protector_detected !== undefined 
+                                      ? analysisResult.screen_protector_detected 
+                                      : analysisResult.hasProtector) ? (
                                       <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
                                     ) : (
                                       <AlertCircle className="h-4 w-4 text-amber-500 mr-2" />
                                     )}
-                                    <span>Film protecteur: {analysisResult.hasProtector ? 'Oui' : 'Non'}</span>
+                                    <span>Film protecteur: {(analysisResult.screen_protector_detected !== undefined 
+                                      ? analysisResult.screen_protector_detected 
+                                      : analysisResult.hasProtector) ? 'Oui' : 'Non'}</span>
                                   </div>
                                 )}
-                                {analysisResult.isScreenOn !== undefined && (
+                                {/* Utiliser screen_status pour vérifier si l'écran est allumé */}
+                                {(analysisResult.screen_status !== undefined || analysisResult.isScreenOn !== undefined) && (
                                   <div className="flex items-center text-sm">
-                                    {analysisResult.isScreenOn ? (
+                                    {((analysisResult.screen_status === 'on' || analysisResult.isScreenOn === true)) ? (
                                       <AlertCircle className="h-4 w-4 text-red-500 mr-2" />
                                     ) : (
                                       <CheckCircle2 className="h-4 w-4 text-green-500 mr-2" />
                                     )}
-                                    <span>Écran allumé: {analysisResult.isScreenOn ? 'Oui' : 'Non'}</span>
+                                    <span>Écran allumé: {((analysisResult.screen_status === 'on' || analysisResult.isScreenOn === true)) ? 'Oui' : 'Non'}</span>
                                   </div>
                                 )}
                               </div>

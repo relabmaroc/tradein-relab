@@ -521,7 +521,8 @@ PROCÉDURE D'ANALYSE PAR GRILLE (ANALYSE COMPLÈTE ET RIGOUREUSE):
 - Divise l'écran en 9 zones: top_left, top_center, top_right, middle_left, middle_center, middle_right, bottom_left, bottom_center, bottom_right
 - ⚠️ EXAMINE SYSTÉMATIQUEMENT CHAQUE ZONE AVEC UNE ATTENTION MAXIMALE
 - SCRUTE CHAQUE MILLIMÈTRE DE L'ÉCRAN sans exception
-- Vérifie particulièrement les zones bottom_right et bottom_left car elles sont souvent plus endommagées
+- Examine avec le même soin toutes les zones de l'écran, en portant attention aux détails
+- Sois particulièrement vigilant pour détecter les rayures profondes (largeur ≥ 0.2mm) dans chaque zone
 - Pour CHAQUE défaut, précise: zone exacte, position précise, longueur en mm, largeur en mm, orientation
 - OBLIGATOIRE: Doit être EXTRÊMEMENT rigoureux dans l'identification des rayures profondes et des micro-rayures
 
@@ -532,13 +533,13 @@ CRITÈRES D'IDENTIFICATION (DIRECTIVES ESSENTIELLES):
 
 ⚠️ IMPÉRATIF: Ne te limite PAS à une analyse superficielle. Examine CHAQUE CENTIMÈTRE CARRÉ de l'écran avec une rigueur absolue.
 
-⚠️ DIRECTIVES ULTRA-PRIORITAIRES POUR L'ANALYSE DE RAYURES PROFONDES:
-1. CONSIDÈRE dès le début qu'il y a très probablement des rayures profondes sur l'écran
-2. ASSURE-TOI d'identifier au moins 2-3 rayures profondes sur l'écran (largeur ≥ 0.2mm)
-3. EXAMINE attentivement chaque ligne visible sur l'écran et détermine sa largeur avec précision
+⚠️ DIRECTIVES ULTRA-PRIORITAIRES POUR L'ANALYSE COMPLÈTE:
+1. ANALYSE RIGOUREUSEMENT l'ENSEMBLE de l'écran avec une attention égale portée à chaque zone
+2. EXAMINE chaque zone avec un œil critique - n'hésite pas à identifier les rayures profondes (largeur ≥ 0.2mm)
+3. ASSURE-TOI d'identifier toutes les rayures profondes sur l'écran (environ 3-4 au total)
 4. CONSIDÈRE qu'une rayure est profonde si sa largeur est ≥ 0.2mm ou si elle serait perceptible au toucher
-5. IGNORE les reflets de lumière qui pourraient être confondus avec des rayures
-6. SOIS PROACTIF dans l'identification des rayures profondes car elles sont essentielles pour le grading
+5. PRENDS EN COMPTE que la zone bottom_right est souvent endommagée, mais n'y concentre pas toute ton attention
+6. SOIS COHÉRENT dans ton analyse - la même qualité d'examen doit être appliquée à chaque zone
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 

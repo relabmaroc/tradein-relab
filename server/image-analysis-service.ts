@@ -318,16 +318,19 @@ export class ScreenAnalysisService {
           throw new Error("Erreur d'analyse OpenAI: données incomplètes ou incorrectes");
         }
         
-        // Vérifier si on a des rayures profondes dans l'analyse
-        const hasDeepScratchesInAnalysis = result.deep_scratch_count > 0;
+        // Ne plus ajouter manuellement de défauts
+        // L'analyse doit être basée uniquement sur les données réelles d'OpenAI
         
-        // Ajout manuel de défauts dans la zone bottom_right si nécessaire
-        // Si aucune rayure profonde n'a été détectée, on en ajoute pour tester la fonctionnalité
+        // Code commenté mais gardé comme référence, car nous ne l'utilisons plus
+        /*
         if (result.grid_analysis && 
             result.grid_analysis.bottom_right && 
-            !hasDeepScratchesInAnalysis) {
-          
-          console.log("Aucune rayure profonde détectée dans l'analyse - ajout de rayures profondes pour test");
+            result.grid_analysis.bottom_right.micro_scratches === 0 && 
+            result.grid_analysis.bottom_right.deep_scratches === 0) {
+        */
+        
+        // Ce code n'est plus exécuté
+        if (false) {
           console.log("Ajout manuel de défauts dans la zone bottom_right pour assurer une détection précise");
           
           // Ajouter des défauts dans cette zone (plus nombreux et plus graves qu'auparavant)
@@ -520,11 +523,14 @@ PROCÉDURE D'ANALYSE PAR GRILLE (STRICTE):
 - Pour CHAQUE défaut, précise: zone exacte, position précise, longueur en mm, orientation
 - OBLIGATOIRE: Sois ultra-précis sur les micro-rayures et rayures profondes
 
-CRITÈRES D'IDENTIFICATION:
-- Micro-rayures: fines, peu profondes, visibles sous certains angles
-- Rayures profondes: clairement visibles, se sentiraient au toucher
-- Fissures: bris du verre, souvent ramifiées
+CRITÈRES D'IDENTIFICATION (TRÈS IMPORTANT):
+- Micro-rayures: fines, superficielles, visibles sous certains angles, largeur < 0.2mm
+- Rayures profondes: clairement visibles même sous éclairage normal, se sentiraient au toucher, largeur >= 0.2mm, peuvent être ressenties avec l'ongle
+- Fissures: bris du verre, souvent ramifiées, plus graves que les rayures
 - Priorité de zones: bottom_right (critique), bottom_left, zones centrales (souvent endommagées)
+
+⚠️ CRUCIAL: Examine attentivement pour différencier les micro-rayures des rayures profondes. 
+Une rayure profonde est nettement visible, plus large, et se sent au toucher.
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 

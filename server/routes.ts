@@ -2287,11 +2287,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Analyser l'image avec Gemini
         const result = await geminiService.analyzeImage(absoluteFilePath, partType || 'screen');
         
-        // Renvoyer les résultats
+        // Traduire les résultats en français
+        const translatedResult = {
+          ...result,
+          // Traduire la notation
+          overall_grade: translateGrade(result.overall_grade),
+          // Traduire les descriptions
+          grade_justification: translateText(result.grade_justification),
+          screen_cracks: translateText(result.screen_cracks),
+          scratch_locations: translateText(result.scratch_locations),
+          frame_damage: translateText(result.frame_damage),
+          other_damage: translateText(result.other_damage),
+          limitations: translateText(result.limitations)
+        };
+        
+        // Renvoyer les résultats traduits
         res.json({
           success: true,
           provider: 'gemini',
-          result
+          result: translatedResult
         });
       } catch (geminiError) {
         console.error('Erreur avec l\'analyse Gemini:', geminiError);
@@ -2437,5 +2451,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Fonction pour traduire les notes en français
+  function translateGrade(grade: string): string {
+    if (!grade) return grade;
+    
+    const gradeMap: Record<string, string> = {
+      'Excellent': 'Excellent',
+      'Good': 'Bon',
+      'Fair': 'Moyen',
+      'Poor': 'Mauvais',
+      'Damaged/Broken': 'Endommagé/Cassé'
+    };
+    
+    return gradeMap[grade] || grade;
+  }
+  
+  // Fonction pour traduire les textes en français
+  function translateText(text: string): string {
+    // Remplacer les termes communs
+    if (!text) return text;
+    
+    let translated = text
+      .replace(/None observed/gi, "Aucun observé")
+      .replace(/no significant frame damage observed/gi, "Aucun dommage significatif observé sur le cadre")
+      .replace(/No other significant damage observed/gi, "Aucun autre dommage significatif observé")
+      .replace(/scratch(es)?/gi, "rayure$1")
+      .replace(/screen/gi, "écran")
+      .replace(/frame/gi, "cadre")
+      .replace(/bezel/gi, "bordure")
+      .replace(/damage/gi, "dommage")
+      .replace(/visible/gi, "visible")
+      .replace(/assessment/gi, "évaluation")
+      .replace(/image/gi, "image")
+      .replace(/condition/gi, "état")
+      .replace(/top left/gi, "en haut à gauche")
+      .replace(/top right/gi, "en haut à droite")
+      .replace(/bottom left/gi, "en bas à gauche")
+      .replace(/bottom right/gi, "en bas à droite")
+      .replace(/center/gi, "centre")
+      .replace(/edge/gi, "bord")
+      .replace(/corner/gi, "coin")
+      .replace(/crack/gi, "fissure")
+      .replace(/chip/gi, "éclat")
+      .replace(/functionality/gi, "fonctionnalité")
+      .replace(/hidden/gi, "caché")
+      .replace(/based solely on/gi, "basée uniquement sur")
+      .replace(/The assessment is based solely on the provided image/gi, "L'évaluation est basée uniquement sur l'image fournie")
+      .replace(/covers only visible cosmetic condition/gi, "ne couvre que l'état cosmétique visible")
+      .replace(/cannot assess functionality or hidden damage/gi, "ne peut pas évaluer la fonctionnalité ou les dommages cachés");
+      
+    return translated;
+  }
+
   return httpServer;
 }

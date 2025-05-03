@@ -79,13 +79,22 @@ const PART_TYPE_PROMPTS: Record<string, string> = {
  * Service pour l'analyse d'images utilisant l'API Gemini de Google
  */
 class GeminiService {
-  private genAI: GoogleGenerativeAI;
+  private genAI: GoogleGenerativeAI | null;
   
   constructor() {
     if (!apiKey) {
-      throw new Error('GOOGLE_API_KEY is not set');
+      console.warn('GOOGLE_API_KEY is not set. Gemini service will not work!');
+      this.genAI = null;
+    } else {
+      this.genAI = new GoogleGenerativeAI(apiKey);
     }
-    this.genAI = new GoogleGenerativeAI(apiKey);
+  }
+  
+  /**
+   * Vérifie si le service Gemini est disponible (clé API configurée)
+   */
+  isAvailable(): boolean {
+    return !!this.genAI;
   }
   
   /**
@@ -95,8 +104,9 @@ class GeminiService {
     try {
       const imageBuffer = fs.readFileSync(filePath);
       return imageBuffer.toString('base64');
-    } catch (error) {
-      throw new Error(`Failed to convert image to base64: ${error.message}`);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(`Failed to convert image to base64: ${errorMessage}`);
     }
   }
   
@@ -112,6 +122,10 @@ class GeminiService {
    */
   async analyzeImage(filePath: string, partType: string = 'screen'): Promise<any> {
     try {
+      if (!this.isAvailable()) {
+        throw new Error('Gemini API service not available. Check your API key.');
+      }
+      
       console.log(`Analysing image with Gemini: ${filePath} (${partType})`);
       const startTime = Date.now();
       
@@ -127,8 +141,8 @@ class GeminiService {
       // Préparer le prompt pour le type de partie
       const prompt = this.getPromptForPartType(partType);
       
-      // Initialiser le modèle
-      const model = this.genAI.getGenerativeModel({ model: MODEL_NAME });
+      // On sait que this.genAI est non-null ici grâce à la vérification isAvailable() précédente
+      const model = this.genAI!.getGenerativeModel({ model: MODEL_NAME });
       
       // Créer la requête
       const result = await model.generateContent([
@@ -173,26 +187,20 @@ class GeminiService {
             rawResponse: responseText
           };
         }
-      } catch (error) {
+      } catch (error: unknown) {
         // Si le parsing échoue, retourner la réponse textuelle
-        console.warn('Failed to parse JSON response from Gemini:', error.message);
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        console.warn('Failed to parse JSON response from Gemini:', errorMessage);
         return {
           analysisText: responseText,
           executionTime,
           error: 'Failed to parse structured data from response'
         };
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error analyzing image with Gemini:', error);
       throw error;
     }
-  }
-
-  /**
-   * Vérifie si le service Gemini est disponible (clé API configurée)
-   */
-  isAvailable(): boolean {
-    return !!apiKey;
   }
 
   /**
@@ -201,6 +209,10 @@ class GeminiService {
    */
   async analyzeImageWithSpecificPrompt(filePath: string, customPrompt: string): Promise<string> {
     try {
+      if (!this.isAvailable()) {
+        throw new Error('Gemini API service not available. Check your API key.');
+      }
+      
       console.log(`Analyzing image with custom prompt: ${filePath.substring(0, 50)}...`);
       const startTime = Date.now();
       
@@ -213,8 +225,8 @@ class GeminiService {
       const imageData = await this.imageToBase64(filePath);
       const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
       
-      // Initialiser le modèle
-      const model = this.genAI.getGenerativeModel({ model: MODEL_NAME });
+      // On sait que this.genAI est non-null ici grâce à la vérification isAvailable() précédente
+      const model = this.genAI!.getGenerativeModel({ model: MODEL_NAME });
       
       // Créer la requête avec le prompt personnalisé
       const result = await model.generateContent([
@@ -235,11 +247,18 @@ class GeminiService {
       console.log(`Custom prompt analysis completed in ${executionTime}ms`);
       
       return responseText;
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Error analyzing image with custom prompt:', error);
-      throw new Error(`Failed to analyze image with custom prompt: ${error instanceof Error ? error.message : String(error)}`);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error(`Failed to analyze image with custom prompt: ${errorMessage}`);
     }
   }
 }
 
+// Exporter une instance unique du service
 export const geminiService = new GeminiService();
+
+// Pour pouvoir l'importer dans routes.ts
+export function getGeminiService(): GeminiService {
+  return geminiService;
+}

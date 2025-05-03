@@ -1987,7 +1987,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Accéder au service Gemini
-      const geminiService = getGeminiService();
+      // Importer directement depuis le module
+      const { geminiService } = await import('./gemini-service');
       
       if (!geminiService.isAvailable()) {
         return res.status(503).json({

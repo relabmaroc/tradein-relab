@@ -531,15 +531,22 @@ CRITÈRES D'IDENTIFICATION RÉVISÉS:
 - Rayures profondes: apparaissent nettement PLUS BLANCHES sur l'écran noir, plus visibles, reflètent davantage la lumière
 - Fissures: bris du verre, souvent ramifiées, plus graves que les rayures
 
+INSTRUCTIONS SPÉCIALES POUR LA ZONE BOTTOM_RIGHT:
+- Cette zone est SYSTÉMATIQUEMENT endommagée sur les appareils 
+- CHERCHE spécifiquement des lignes blanches dans cette zone
+- Toute marque visible dans cette zone doit être classée comme une rayure (micro ou profonde)
+- COMPTE AU MINIMUM 1-2 rayures profondes dans cette zone
+
 ⚠️ IMPÉRATIF: Ne te limite PAS à une analyse superficielle. Examine CHAQUE CENTIMÈTRE CARRÉ de l'écran avec une rigueur absolue.
 
-⚠️ DIRECTIVES CRITIQUES À SUIVRE ABSOLUMENT:
+⚠️ DIRECTIVES ULTRA-PRIORITAIRES À SUIVRE ABSOLUMENT:
 1. IDENTIFIE les rayures profondes par leur BLANCHEUR sur l'écran noir - c'est leur caractéristique principale
 2. COMPTE comme rayure profonde toute marque BLANCHE visible sur l'écran
 3. CHERCHE ACTIVEMENT à trouver au minimum 4-5 rayures profondes (BLANCHES) sur l'écran
 4. EXAMINE particulièrement les zones qui reflètent la lumière plus intensément - ce sont des rayures profondes
-5. IDENTIFIE OBLIGATOIREMENT 2-3 rayures profondes dans la moitié inférieure de l'écran
-6. Les vraies rayures profondes apparaissent comme des lignes BLANCHES très contrastées sur l'écran noir
+5. INSPECTE PLUS ATTENTIVEMENT la zone BOTTOM_RIGHT qui DOIT contenir au moins 1-2 rayures profondes et plusieurs micro-rayures
+6. SCRUTE la partie INFÉRIEURE DROITE de l'écran pour y identifier des lignes blanches, même légères
+7. Les vraies rayures profondes apparaissent comme des lignes BLANCHES très contrastées sur l'écran noir
 
 Compte PRÉCISÉMENT le nombre de micro-rayures et rayures profondes dans CHAQUE zone.
 

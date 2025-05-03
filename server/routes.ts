@@ -2016,7 +2016,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Fonction calculant la note à partir de l'analyse Gemini
       function calculateScreenGradeFromAnalysis(analysis: any): { grade: string, score: number } {
         try {
-          // Vérifier si nous avons déjà une note et un score dans la nouvelle structure
+          // Vérifier si nous avons déjà une note dans la nouvelle structure avancée
+          if (analysis.screen_condition_grade) {
+            // Conversion de la note en score numérique
+            let score = 0;
+            switch(analysis.screen_condition_grade) {
+              case 'A+': score = 100; break;
+              case 'A': score = 90; break;
+              case 'B': score = 75; break;
+              case 'C': score = 50; break;
+              case 'D': score = 25; break;
+              default: score = 0;
+            }
+            
+            return { 
+              grade: analysis.screen_condition_grade,
+              score: score
+            };
+          }
+          
+          // Vérifier si nous avons déjà une note et un score dans l'ancienne structure
           if (analysis.grade && analysis.score !== undefined) {
             return { 
               grade: analysis.grade, 
@@ -2024,7 +2043,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             };
           }
           
-          // Vérifier s'il y a des fissures (priorité D) - nouvel format
+          // Vérifier s'il y a des fissures (priorité D) - format le plus récent
           if (analysis.screen_cracks_present === true) {
             return { grade: 'D', score: 25 };
           }
@@ -2034,26 +2053,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return { grade: 'D', score: 25 };
           }
           
-          // Comptabiliser les rayures avec nouveau format
-          const majorScratches = analysis.major_scratch_count || 0;
-          const minorScratches = analysis.minor_scratch_count || 0;
+          // Comptabiliser les rayures selon le format le plus récent
+          const prominentScratches = analysis.prominent_scratch_count || 0;
+          const minorScratchesNew = analysis.minor_scratch_count || 0;
           
-          // Ou avec ancien format
+          // Format intermédiaire
+          const majorScratches = analysis.major_scratch_count || prominentScratches || 0;
+          const minorScratches = analysis.minor_scratch_count || minorScratchesNew || 0;
+          
+          // Ancien format
           const microScratches = analysis.micro_scratch_count || analysis.microScratches || minorScratches || 0;
           const deepScratches = analysis.deep_scratch_count || analysis.normalScratches || majorScratches || 0;
           
-          // Total
-          const totalScratches = microScratches + deepScratches;
-          
-          // Évaluer selon les critères spécifiés
-          if (totalScratches === 0) {
-            return { grade: 'A+', score: 100 };
-          } else if (microScratches > 0 && deepScratches === 0) {
-            return { grade: 'A', score: 90 };
-          } else if (deepScratches > 0 && deepScratches <= 4) {
-            return { grade: 'B', score: 75 };
-          } else {
-            return { grade: 'C', score: 50 };
+          // Utiliser le format le plus récent si disponible
+          if ('prominent_scratch_count' in analysis || 'minor_scratch_count' in analysis) {
+            // Appliquer les règles de notation exactement comme spécifié dans le prompt
+            if (prominentScratches >= 1) {
+              return { grade: 'C', score: 50 };
+            } else if (minorScratchesNew >= 5) {
+              return { grade: 'B', score: 75 };
+            } else if (minorScratchesNew >= 2 && minorScratchesNew <= 4) {
+              return { grade: 'A', score: 90 };
+            } else {
+              return { grade: 'A+', score: 100 };
+            }
+          } 
+          // Sinon utiliser l'ancien système
+          else {
+            // Total des rayures
+            const totalScratches = microScratches + deepScratches;
+            
+            // Évaluer selon les critères de l'ancien système
+            if (totalScratches === 0) {
+              return { grade: 'A+', score: 100 };
+            } else if (microScratches > 0 && deepScratches === 0) {
+              return { grade: 'A', score: 90 };
+            } else if (deepScratches > 0 && deepScratches <= 4) {
+              return { grade: 'B', score: 75 };
+            } else {
+              return { grade: 'C', score: 50 };
+            }
           }
         } catch (err) {
           console.error('Erreur lors du calcul de la note:', err);

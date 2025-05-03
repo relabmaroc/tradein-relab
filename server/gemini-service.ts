@@ -44,61 +44,65 @@ The score field should be a number from 0 to 100, where Excellent = 90-100, Good
 const SCREEN_SCORING_PROMPT = `
 Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
 
-Your task is to analyze the screen glass for **cracks, scratches, and significant dirt/smudges**, and provide a detailed report based on the following strict criteria:
+Your task is to analyze the screen glass for **cracks, scratches (differentiating between prominent and minor, and noting their locations), and significant dirt/smudges**, count the relevant defects, and then assign a specific **Screen Condition Grade** based *only* on the criteria below.
 
-**Defect Definitions:**
-*   **Crack:** A fracture in the glass, typically appearing as a distinct line (straight, jagged, or spiderwebbing) that goes *through* the glass layer. Cracks are usually obvious and more severe than scratches.
-*   **Scratch:** A visible line or mark *on* the glass surface that disrupts the smooth finish but does not fracture the entire glass layer. Scratches catch the light differently and are not easily wiped off. Distinguish from smudges, fingerprints, or dust. Ignore marks clearly on a screen protector unless specified otherwise.
-*   **Dirt/Smudge:** Surface contaminants like fingerprints, grease, dust clusters, or residue that *can* typically be wiped off and do not represent permanent damage to the glass itself.
+**Defect Definitions & Categorization:**
+*   **Crack:** A fracture *through* the glass (line, jagged, spiderweb).
+*   **Prominent Scratch:** A scratch that is **immediately noticeable** under normal viewing conditions. Stands out due to **length, depth, width, or contrast**.
+*   **Minor Scratch:** A scratch that is **not immediately obvious**. Requires **closer inspection, specific lighting angles, or tilting** to be clearly seen. Includes hairline, fine, short, or faint scratches.
+*   **Dirt/Smudge:** Surface contaminants (fingerprints, dust, residue). Note presence but **do not factor into the A+/A/B/C/D grade**.
+
+**Location Descriptors:** Use simple terms like: top-left, top-center, top-right, middle-left, center, middle-right, bottom-left, bottom-center, bottom-right, near [specific] edge.
 
 **Analysis & Counting:**
-1.  **Screen Cracks:**
-    *   Identify if any cracks are present.
-    *   If cracks are found, describe their location, pattern (e.g., single line, spiderweb), and severity (e.g., hairline, major).
-2.  **Screen Scratches (Categorized):**
-    *   **Major Scratches:** Clearly visible without needing excessive zoom/angling. Often longer, deeper, or more prominent. Count each distinct major scratch and provide a brief description (location, approximate length/shape).
-    *   **Minor Scratches:** Fainter, shorter, or only clearly visible under direct light/specific angles/zoom. Must be definite marks on the glass. Count each distinct minor scratch identifiable with reasonable certainty.
-3.  **Dirt/Smudges:**
-    *   Note the presence and general location of any significant visible dirt, smudges, or fingerprints that obscure the view or could be mistaken for damage. Describe briefly (e.g., "Fingerprints visible across the lower half", "Dust particles clustered near top edge").
+1.  **Screen Cracks:** Determine if any cracks are present (True/False). If True, describe location and pattern.
+2.  **Screen Scratches:**
+    *   Identify and count distinct **Prominent Scratches**. For each, record its location and a brief description (e.g., length, shape).
+    *   Identify and count distinct **Minor Scratches**. For each, record its location.
+3.  **Dirt/Smudges:** Note any significant observations.
+
+**Screen Condition Grading Rules (Apply in this order):**
+1.  **Grade D:** If \`screen_cracks_present\` is True.
+2.  **Grade C:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 1 or more.
+3.  **Grade B:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is 5 or more (considered "numerous").
+4.  **Grade A:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is between 2 and 4 (inclusive).
+5.  **Grade A+:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is 0 or 1.
 
 **Handling Uncertainty:**
-*   If a mark is ambiguous (could be dust, a deep smudge, or a very faint scratch), do *not* include it in the scratch counts. Mention it briefly in the \`uncertain_marks_observed\` field if significant.
-
-**Grade Assignment:**
-After completing your analysis, you must assign a single grade based on the following criteria:
-*   **A+:** Perfect condition. No scratches, cracks, or defects visible.
-*   **A:** Only a few very fine minor scratches present. No major scratches. No cracks.
-*   **B:** Presence of minor scratches AND a small number (1-4) of distinct major scratches, but not deep. No cracks.
-*   **C:** Many visible scratches, potentially some deeper ones. Clear wear. No cracks.
-*   **D:** At least one crack or chip visible on the screen glass (highest priority rule).
+*   If a mark is ambiguous (dust vs. faint scratch), do *not* include it in scratch counts. Mention in \`uncertain_marks_observed\`.
 
 **Output Format:**
-Provide your analysis in JSON format.
+*   Provide your analysis strictly in the following JSON format. The \`screen_condition_grade\` must be determined using the rules above based on your defect findings. Populate all location fields accurately.
 
 **JSON Output Structure:**
 
 {
-  "analysis_target": "Screen Surface Defects (Cracks, Scratches, Dirt)",
-  "screen_cracks_present": boolean, 
-  "screen_crack_description": "string",
-  "major_scratch_count": number,
-  "minor_scratch_count": number, 
-  "total_distinct_scratch_count": number,
-  "major_scratch_descriptions": [
-    "string: Location (e.g., top-left, center), Description (e.g., ~1cm diagonal, short deep mark)"
+  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt)",
+  "screen_condition_grade": "string", // Must be one of: "A+", "A", "B", "C", "D"
+  "screen_cracks_present": boolean,
+  "screen_crack_description": "string", // Describe if present, or "None observed"
+  "prominent_scratch_count": number,
+  "minor_scratch_count": number,
+  "total_distinct_scratch_count": number, // Sum of prominent and minor counts
+  "prominent_scratch_details": [ // List of objects, one per prominent scratch
+    {
+      "location": "string", // e.g., "center", "top-left"
+      "description": "string" // e.g., "~1.5cm distinct diagonal line", "deep short mark"
+    }
+    // Add more objects as needed, or leave empty [] if count is 0
   ],
-  "dirt_smudges_observed": "string",
-  "uncertain_marks_observed": "string",
-  "assessment_notes": "string",
-  "grade": "string A+ through D",
-  "score": number
+  "minor_scratch_locations": [ // List of strings, one per minor scratch
+    "string" // e.g., "top-right", "middle-left near edge", "bottom-center"
+    // Add more strings as needed, or leave empty [] if count is 0
+  ],
+  "dirt_smudges_observed": "string", // Describe significant dirt/smudges, or "None significant observed"
+  "uncertain_marks_observed": "string", // Describe ambiguous marks, or "None observed"
+  "assessment_notes": "string" // Notes on image quality/factors affecting assessment
 }
 
 ---
 
-The score field should be a number from 0 to 100, where A+ = 95-100, A = 85-94, B = 75-84, C = 60-74, D = 0-59.
-
-Now, analyze the provided image based *only* on these instructions and output the JSON object.
+Now, analyze the provided image based *only* on these instructions, determine the counts, locations, and descriptions, apply the grading rules, and output the resulting JSON object.
 `;
 
 // Prompt spécifique pour chaque type de partie

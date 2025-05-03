@@ -230,8 +230,14 @@ export function registerScreenAnalyzerRoutes(router: Router) {
         console.log(JSON.stringify(analysisResult, null, 2));
         console.log(`==== FIN RÉSULTAT ANALYSE JSON DÉTAILLÉ ====\n\n`);
         
-        // Écrire le résultat dans un fichier pour débogage avec un chemin absolu
-        fs.writeFileSync(path.join(process.cwd(), 'debug-analysis-result.json'), JSON.stringify(analysisResult, null, 2));
+        // Écrire le résultat dans un fichier pour débogage dans le répertoire temp
+        const tempDir = path.join(process.cwd(), 'temp');
+        if (!fs.existsSync(tempDir)) {
+          fs.mkdirSync(tempDir, { recursive: true });
+        }
+        const debugFilePath = path.join(tempDir, 'debug-analysis-result.json');
+        fs.writeFileSync(debugFilePath, JSON.stringify(analysisResult, null, 2));
+        console.log(`Résultat d'analyse écrit dans: ${debugFilePath}`);
         
         // Sauvegarder le dernier résultat pour l'API de débogage
         lastAnalysisResult = analysisResult;

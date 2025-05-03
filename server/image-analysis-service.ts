@@ -23,16 +23,23 @@ try {
 // Interface pour les résultats d'analyse d'écran
 export interface ScreenAnalysisResult {
   partType: string;
-  score: number;
+  micro_scratch_count: number;
+  deep_scratch_count: number;
+  cracks_detected: boolean;
+  dirt_or_smudges: boolean;
+  screen_status: string;
+  screen_protector_detected: boolean;
   grade: string;
-  details: string;
+  explanation: string;
+  defects: string[];
+  // Champs compatibles avec l'ancienne interface
   microScratches: number;
   normalScratches: number;
   hasDirt: boolean;
   isCracked: boolean;
   hasProtector: boolean;
   isScreenOn: boolean;
-  defects: string[];
+  score: number;
   executionTime?: number;
 }
 
@@ -131,9 +138,17 @@ export class ScreenAnalysisService {
       // En cas d'erreur, retourner un résultat par défaut
       return {
         partType: "screen",
-        score: 0,
+        // Nouveaux champs
+        micro_scratch_count: 0,
+        deep_scratch_count: 0,
+        cracks_detected: false,
+        dirt_or_smudges: false,
+        screen_status: "unknown",
+        screen_protector_detected: false,
         grade: "N/A",
-        details: `Erreur lors de l'analyse: ${error.message}`,
+        explanation: `Erreur lors de l'analyse: ${error.message}`,
+        // Champs compatibles avec l'ancienne interface
+        score: 0,
         microScratches: 0,
         normalScratches: 0,
         hasDirt: false,
@@ -151,51 +166,44 @@ export class ScreenAnalysisService {
    * @returns Prompt pour l'API OpenAI
    */
   private createScreenAnalysisPrompt(): string {
-    return `Analyse cette image d'écran de téléphone.
-    
-    Évalue son état esthétique en utilisant ces critères spécifiques:
-    1. Rayures fines (micro-rayures) - souvent visibles sous certains angles seulement
-    2. Rayures normales (visibles facilement)
-    3. Présence de saleté, poussière ou traces de doigts
-    4. Présence de fissures ou d'impacts
-    5. Présence d'un film protecteur
-    6. État d'allumage de l'écran (allumé ou éteint)
-    
-    Retourne ton analyse au format JSON structuré comme suit:
-    {
-      "partType": "screen",
-      "score": (note de 0 à 100),
-      "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
-      "details": "description détaillée de l'état de l'écran",
-      "microScratches": (nombre de micro-rayures, 0 si aucune),
-      "normalScratches": (nombre de rayures normales, 0 si aucune),
-      "hasDirt": (true/false),
-      "isCracked": (true/false),
-      "hasProtector": (true/false),
-      "isScreenOn": (true/false),
-      "defects": ["liste", "des", "défauts", "détectés"]
-    }
-    
-    Utilise cette échelle de notation pour attribuer un grade:
-    - A+ (95-100): Écran parfait, comme neuf, sans aucun défaut
-    - A (88-94): Excellent état, peut-être une ou deux micro-rayures minimes
-    - B+ (80-87): Très bon état, quelques micro-rayures visibles sous certains angles
-    - B (75-79): Bon état, micro-rayures visibles et/ou une rayure normale mineure
-    - C+ (70-74): État correct, plusieurs rayures visibles mais pas trop profondes
-    - C (60-69): État moyen, rayures visibles et/ou traces d'usure notables
-    - D (50-59): État médiocre, rayures importantes et/ou petits impacts
-    - E (<50): Mauvais état, écran très rayé et/ou fissuré
-    
-    Pénalités à appliquer pour les défauts (soustraire du score maximum de 100):
-    - Micro-rayures: -12 points par rayure
-    - Rayures normales: -25 points par rayure
-    - Fissures: -45 points par fissure
-    - Saleté/traces: -8 points
-    - Écran allumé: 0 points (mais note que cela rend l'analyse des rayures moins fiable)
-    - Film protecteur présent: +3 points bonus (car il a protégé l'écran)
-    
-    Important: Un écran éteint permet une meilleure analyse des rayures.
-    Si l'écran est allumé, indique-le clairement dans ton évaluation car cela peut masquer certains défauts.`;
+    return `Analyse minutieusement cette image d'un écran de smartphone.
+Tu dois inspecter chaque partie visible de l'écran et produire une évaluation technique complète.
+
+Critères d'analyse :
+1. Nombre exact de micro-rayures (fines, peu profondes)
+2. Nombre exact de rayures profondes (sensibles au toucher)
+3. Présence de fissures ou de bris
+4. Présence de saleté (poussière, traces de doigts, taches)
+5. Est-ce que l'écran est éteint ou allumé ?
+6. Y a-t-il un film protecteur visible ?
+
+Notation selon les critères :
+- A+ : Aucun défaut visible
+- A : Jusqu'à 3 micro-rayures seulement
+- B : Jusqu'à 3 rayures profondes
+- C : Plus de 3 rayures profondes
+- D : Fissure(s) ou écran cassé
+
+Format de sortie : JSON
+{
+  "partType": "screen",
+  "micro_scratch_count": nombre,
+  "deep_scratch_count": nombre,
+  "cracks_detected": true/false,
+  "dirt_or_smudges": true/false,
+  "screen_status": "on"/"off",
+  "screen_protector_detected": true/false,
+  "grade": "A+"/"A"/...,
+  "explanation": "texte",
+  "defects": ["liste", "des", "défauts", "détectés"],
+  "microScratches": nombre,
+  "normalScratches": nombre,
+  "hasDirt": true/false,
+  "isCracked": true/false,
+  "hasProtector": true/false,
+  "isScreenOn": true/false,
+  "score": nombre
+}`;
   }
 }
 

@@ -153,16 +153,9 @@ export default function UploadOnly() {
           description: data.message || 'Image téléchargée avec succès',
         });
         
-        // Ajouter le fichier à la liste des fichiers uploadés
-        if (data.fileName && data.filePath) {
-          setUploadedFiles(prev => [{
-            fileName: data.fileName!,
-            filePath: data.filePath!,
-            partType: data.partType,
-            fileSize: data.fileSize || 0,
-            uploadTime: data.uploadTime || new Date().toISOString()
-          }, ...prev]);
-        }
+        // Recharger la liste complète des fichiers depuis le serveur car 
+        // les anciens fichiers ont été supprimés
+        await loadUploadedFiles(selectedPartType);
         
         // Réinitialiser le formulaire
         setSelectedFile(null);

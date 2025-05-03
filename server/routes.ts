@@ -2252,16 +2252,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Route pour l'analyse d'écran avec scoring précis
+  // Route pour l'analyse d'écran avec scoring précis basé sur l'analyse Gemini
   app.post('/api/screen-scoring', async (req: Request, res: Response) => {
     try {
-      const { filePath } = req.body;
+      const { filePath, geminiAnalysis } = req.body;
       
       if (!filePath) {
         return res.status(400).json({
           success: false,
           message: 'Chemin de fichier requis',
           error: 'filePath est requis'
+        });
+      }
+      
+      // Vérifier si l'analyse Gemini est fournie
+      if (!geminiAnalysis) {
+        return res.status(400).json({
+          success: false,
+          message: 'Analyse Gemini requise',
+          error: 'geminiAnalysis est requise pour un scoring précis'
         });
       }
       
@@ -2280,14 +2289,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       try {
-        // Importer et utiliser le service Gemini
-        const { geminiService } = await import('./gemini-service');
-        console.log('Utilisation du service de scoring d\'écran');
+        // Fonction pour calculer le score basé sur l'analyse Gemini
+        const calculateScreenScore = (analysis) => {
+          const startTime = Date.now();
+          let score = 0;
+          let grade = "D"; // Par défaut grade D
+          
+          // Vérifier la présence de fissures
+          const hasCracks = analysis.screen_cracks.toLowerCase().includes('cracked') || 
+                           analysis.screen_cracks.toLowerCase().includes('broken') ||
+                           analysis.screen_cracks.toLowerCase().includes('fissure') ||
+                           analysis.screen_cracks.toLowerCase().includes('cassé');
+                           
+          // Compter les rayures mentionnées
+          const scratchCount = analysis.scratch_count || 0;
+          
+          // Importance des rayures
+          const deepScratchesPresent = analysis.scratch_locations.toLowerCase().includes('deep') || 
+                                      analysis.scratch_locations.toLowerCase().includes('profonde');
+          
+          // Calculer le score et le grade selon les critères
+          if (hasCracks) {
+            // D: Au moins une fissure ou éclat sur le verre de l'écran
+            score = 50;
+            grade = "D";
+          } else if (deepScratchesPresent && scratchCount > 3) {
+            // C: Nombreuses rayures visibles, éventuellement plus profondes, usure évidente, pas de fissures
+            score = 65;
+            grade = "C";
+          } else if (deepScratchesPresent || scratchCount > 3) {
+            // B: Micro-rayures ET 1 à 4 rayures distinctes mais pas profondes
+            score = 80; 
+            grade = "B";
+          } else if (scratchCount > 0) {
+            // A: Seulement quelques micro-rayures très fines
+            score = 90;
+            grade = "A";
+          } else {
+            // A+: État parfait, aucun défaut visible
+            score = 100;
+            grade = "A+";
+          }
+          
+          return {
+            grade,
+            score,
+            details: `Basé sur l'analyse Gemini : ${scratchCount} rayures, ${deepScratchesPresent ? 'rayures profondes présentes' : 'pas de rayures profondes'}, ${hasCracks ? 'fissures détectées' : 'pas de fissures'}`,
+            microScratches: scratchCount > 3 ? scratchCount - 3 : scratchCount,
+            normalScratches: scratchCount > 3 ? 3 : 0,
+            hasDirt: analysis.other_damage.toLowerCase().includes('dirt') || analysis.other_damage.toLowerCase().includes('smudge') || analysis.other_damage.toLowerCase().includes('saleté'),
+            isCracked: hasCracks,
+            executionTime: Date.now() - startTime
+          };
+        };
         
-        // Analyser l'image avec Gemini et le prompt de scoring
-        const result = await geminiService.analyzeImage(absoluteFilePath, 'screen_scoring');
-        
-        // Traduire les résultats si nécessaire (pas vraiment besoin car le grade est déjà A+, A, B, C, D)
+        // Utiliser directement l'analyse Gemini pour le scoring
+        console.log('Utilisation de l\'analyse Gemini existante pour le scoring');
+        const result = calculateScreenScore(geminiAnalysis);
         
         // Renvoyer les résultats
         res.json({

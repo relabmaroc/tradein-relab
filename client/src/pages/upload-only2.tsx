@@ -352,7 +352,7 @@ export default function UploadOnly2() {
     }
   };
   
-  // Notation de l'écran avec l'échelle A+,A,B,C,D
+  // Notation de l'écran avec l'échelle A+,A,B,C,D basée sur l'analyse Gemini
   const scoreScreen = async () => {
     if (!selectedFileForAnalysis) return;
     
@@ -361,6 +361,16 @@ export default function UploadOnly2() {
       toast({
         title: 'Type d\'image incorrect',
         description: 'Le scoring précis d\'écran ne fonctionne qu\'avec les images d\'écran',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    // Vérifier que l'analyse Gemini a déjà été effectuée
+    if (!geminiResult) {
+      toast({
+        title: 'Analyse requise',
+        description: 'Veuillez d\'abord analyser l\'image avec Gemini pour obtenir un scoring précis',
         variant: 'destructive'
       });
       return;
@@ -377,7 +387,8 @@ export default function UploadOnly2() {
           'Accept': 'application/json'
         },
         body: JSON.stringify({
-          filePath: selectedFileForAnalysis.filePath
+          filePath: selectedFileForAnalysis.filePath,
+          geminiAnalysis: geminiResult // Passer l'analyse Gemini pour le scoring
         })
       });
       
@@ -722,16 +733,17 @@ export default function UploadOnly2() {
                           {screenScore.grade}
                         </Badge>
                       </div>
-                      <Progress 
-                        value={screenScore.score} 
-                        className="h-3 mt-2" 
-                        indicatorClassName={
-                          screenScore.score >= 90 ? "bg-green-500" :
-                          screenScore.score >= 75 ? "bg-blue-500" :
-                          screenScore.score >= 60 ? "bg-yellow-500" :
-                          "bg-red-500"
-                        }
-                      />
+                      <div className="mt-2 h-3 w-full bg-secondary relative rounded-full overflow-hidden">
+                        <div 
+                          className={`h-full transition-all ${
+                            screenScore.score >= 90 ? "bg-green-500" :
+                            screenScore.score >= 75 ? "bg-blue-500" :
+                            screenScore.score >= 60 ? "bg-yellow-500" :
+                            "bg-red-500"
+                          }`}
+                          style={{ width: `${screenScore.score}%` }}
+                        />
+                      </div>
                       <div className="flex justify-between text-xs mt-1">
                         <span>0</span>
                         <span>Score: {screenScore.score}</span>

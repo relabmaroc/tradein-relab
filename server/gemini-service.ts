@@ -6,7 +6,7 @@ import path from 'path';
 const apiKey = process.env.GOOGLE_API_KEY;
 const MODEL_NAME = 'gemini-1.5-flash'; // Modèle recommandé dans le message d'erreur, remplace gemini-pro-vision qui est déprécié
  
-// Prompt détaillé pour l'analyse d'images de téléphones
+// Prompt exactement comme fourni par l'utilisateur pour l'analyse d'images
 const ANALYSIS_PROMPT = `
 Act as an expert smartphone condition assessor. Analyze the provided image showing the front of a smartphone. Perform the following tasks and structure your response accordingly:
 

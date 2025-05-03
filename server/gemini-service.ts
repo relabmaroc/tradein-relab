@@ -187,6 +187,59 @@ class GeminiService {
       throw error;
     }
   }
+
+  /**
+   * Vérifie si le service Gemini est disponible (clé API configurée)
+   */
+  isAvailable(): boolean {
+    return !!apiKey;
+  }
+
+  /**
+   * Analyse une image avec un prompt spécifique
+   * Utilisé pour les analyses personnalisées comme le scoring d'écran
+   */
+  async analyzeImageWithSpecificPrompt(filePath: string, customPrompt: string): Promise<string> {
+    try {
+      console.log(`Analyzing image with custom prompt: ${filePath.substring(0, 50)}...`);
+      const startTime = Date.now();
+      
+      // Vérifier que le fichier existe
+      if (!fs.existsSync(filePath)) {
+        throw new Error(`File not found: ${filePath}`);
+      }
+
+      // Lire le fichier image
+      const imageData = await this.imageToBase64(filePath);
+      const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
+      
+      // Initialiser le modèle
+      const model = this.genAI.getGenerativeModel({ model: MODEL_NAME });
+      
+      // Créer la requête avec le prompt personnalisé
+      const result = await model.generateContent([
+        customPrompt,
+        {
+          inlineData: {
+            mimeType,
+            data: imageData
+          }
+        }
+      ]);
+      
+      const response = await result.response;
+      const responseText = response.text();
+      
+      // Calculer le temps d'exécution
+      const executionTime = Date.now() - startTime;
+      console.log(`Custom prompt analysis completed in ${executionTime}ms`);
+      
+      return responseText;
+    } catch (error) {
+      console.error('Error analyzing image with custom prompt:', error);
+      throw new Error(`Failed to analyze image with custom prompt: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
 }
 
 export const geminiService = new GeminiService();

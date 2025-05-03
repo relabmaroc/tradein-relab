@@ -1959,6 +1959,150 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Enregistrer les routes de diagnostic d'appareils
   registerDeviceDiagnosticRoutes(app);
   
+  // Route pour le scoring d'écran basé sur l'analyse Gemini et un prompt spécialisé
+  app.post('/api/screen-scoring', async (req: Request, res: Response) => {
+    try {
+      const { filePath, geminiAnalysis, newPrompt } = req.body;
+      
+      if (!filePath) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chemin de fichier requis',
+          error: 'filePath est requis'
+        });
+      }
+      
+      // Convertir le chemin relatif du client en chemin absolu du serveur
+      const absoluteFilePath = path.join(process.cwd(), filePath);
+      
+      console.log(`Demande de scoring d'écran pour l'image: ${absoluteFilePath}`);
+      
+      // Vérifier si le fichier existe
+      if (!fs.existsSync(absoluteFilePath)) {
+        return res.status(404).json({
+          success: false,
+          message: 'Fichier image non trouvé',
+          error: `Le fichier ${absoluteFilePath} n'existe pas`
+        });
+      }
+      
+      // Accéder au service Gemini
+      const geminiService = getGeminiService();
+      
+      if (!geminiService.isAvailable()) {
+        return res.status(503).json({
+          success: false,
+          message: 'Le service Gemini n\'est pas disponible',
+          error: 'Clé API Gemini non configurée'
+        });
+      }
+      
+      let screenGrade;
+      let evaluationResult;
+      
+      // Fonction de calcul du score à partir de la note
+      function calculateScoreFromGrade(grade: string): number {
+        switch (grade) {
+          case 'A+': return 100;
+          case 'A': return 90;
+          case 'B': return 75;
+          case 'C': return 50;
+          case 'D': return 25;
+          default: return 0;
+        }
+      }
+
+      // Fonction calculant la note à partir de l'analyse Gemini
+      function calculateScreenGradeFromAnalysis(analysis: any): { grade: string, score: number } {
+        try {
+          // Vérifier s'il y a des fissures (priorité D)
+          if (analysis.cracks_detected || analysis.isCracked) {
+            return { grade: 'D', score: 25 };
+          }
+          
+          // Comptabiliser les rayures
+          const microScratches = analysis.micro_scratch_count || analysis.microScratches || 0;
+          const deepScratches = analysis.deep_scratch_count || analysis.normalScratches || 0;
+          const totalScratches = microScratches + deepScratches;
+          
+          // Évaluer selon les critères spécifiés
+          if (totalScratches === 0) {
+            return { grade: 'A+', score: 100 };
+          } else if (microScratches > 0 && deepScratches === 0) {
+            return { grade: 'A', score: 90 };
+          } else if (deepScratches > 0 && deepScratches <= 4) {
+            return { grade: 'B', score: 75 };
+          } else {
+            return { grade: 'C', score: 50 };
+          }
+        } catch (err) {
+          console.error('Erreur lors du calcul de la note:', err);
+          return { grade: 'Non évalué', score: 0 };
+        }
+      }
+      
+      // Si un nouveau prompt est fourni, utiliser celui-ci pour une évaluation spécifique
+      if (newPrompt) {
+        console.log('Utilisation du prompt spécialisé pour notation d\'écran');
+        // Appel avec le prompt personnalisé qui demande une réponse unique (A+, A, B, C ou D)
+        const gradeResponse = await geminiService.analyzeImageWithSpecificPrompt(
+          absoluteFilePath,
+          newPrompt
+        );
+        
+        // Nettoyer la réponse (prendre juste le premier caractère s'il contient A+, A, B, C ou D)
+        const cleanedGrade = gradeResponse.trim();
+        const validGrades = ['A+', 'A', 'B', 'C', 'D'];
+        
+        // Vérifier si la réponse est valide
+        screenGrade = validGrades.includes(cleanedGrade) ? cleanedGrade : 'Non déterminé';
+        
+        evaluationResult = {
+          grade: screenGrade,
+          explanation: `Notation basée sur l'échelle prédéfinie: A+ (parfait) à D (fissuré)`,
+          score: calculateScoreFromGrade(screenGrade),
+          evaluationDate: new Date().toISOString()
+        };
+      } else {
+        // Utiliser l'analyse Gemini existante pour générer un score
+        if (!geminiAnalysis) {
+          return res.status(400).json({
+            success: false,
+            message: 'Analyse Gemini requise',
+            error: 'geminiAnalysis est requis ou newPrompt doit être fourni'
+          });
+        }
+        
+        console.log('Utilisation de l\'analyse Gemini existante pour calcul du score d\'écran');
+        
+        // Calcul du score basé sur les défauts détectés dans l'analyse Gemini
+        const { grade, score } = calculateScreenGradeFromAnalysis(geminiAnalysis);
+        
+        evaluationResult = {
+          grade,
+          score,
+          evaluationDate: new Date().toISOString(),
+          explanation: 'Score calculé à partir de l\'analyse Gemini'
+        };
+      }
+      
+      // Répondre avec le résultat
+      return res.status(200).json({
+        success: true,
+        result: evaluationResult
+      });
+      
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Erreur inconnue lors du scoring';
+      console.error('Erreur lors du scoring d\'écran:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Erreur lors du scoring d\'écran',
+        error: errorMessage
+      });
+    }
+  });
+  
   // Route pour comparer les scores d'analyse entre différents modèles d'IA
   app.post('/api/compare-scores', upload.single('image'), async (req: Request, res: Response) => {
     try {

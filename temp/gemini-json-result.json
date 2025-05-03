@@ -26,11 +26,10 @@
     "near right edge",
     "near bottom edge",
     "near left edge",
-    "near top-left corner",
-    "near bottom-right corner",
-    "near center"
+    "multiple near center",
+    "multiple near bottom"
   ],
-  "dirt_smudges_observed": "Several minor smudges and dust particles are visible across the screen surface.",
-  "uncertain_marks_observed": "Several very faint marks are present, but their nature as scratches or simply reflections is uncertain, therefore they are not included in the scratch count.",
-  "assessment_notes": "The balanced definition for prominent scratches was applied. The long diagonal scratch clearly meets the criteria for prominence due to its length, visibility, and contrast.  Many shorter scratches are classified as minor. Dirt and smudges are noted but not factored into the grade."
+  "dirt_smudges_observed": "Some minor dust or smudges are visible, but not significantly impacting the assessment.",
+  "uncertain_marks_observed": "Several very faint marks are observed, but their nature as scratches or dust is uncertain; therefore, they are not included in the scratch counts.",
+  "assessment_notes": "The balanced definition for 'Prominent Scratch' was applied, prioritizing scratches with high visibility, significant length/size, and noticeable depth/contrast. The long diagonal scratch clearly meets these criteria, resulting in a Grade C.  Numerous minor scratches are present, but do not individually or collectively meet the criteria for 'Prominent'."
 }

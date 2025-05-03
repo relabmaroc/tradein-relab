@@ -91,6 +91,44 @@ class GeminiService {
   }
   
   /**
+   * Nettoie les résultats précédents en supprimant les fichiers
+   */
+  cleanupPreviousResults(): void {
+    console.log('\n\n==== NETTOYAGE DES RÉSULTATS PRÉCÉDENTS DANS GEMINI-SERVICE ====');
+    try {
+      const tempDir = path.join(process.cwd(), 'temp');
+      if (fs.existsSync(tempDir)) {
+        const tempFiles = fs.readdirSync(tempDir);
+        console.log(`- Trouvé ${tempFiles.length} fichiers dans ${tempDir}`);
+        
+        let deletedCount = 0;
+        for (const file of tempFiles) {
+          if (file.includes('.json')) {
+            const filePath = path.join(tempDir, file);
+            try {
+              fs.unlinkSync(filePath);
+              deletedCount++;
+              console.log(`- Supprimé: ${file}`);
+            } catch (err) {
+              console.warn(`- Erreur lors de la suppression de ${file}:`, err);
+            }
+          }
+        }
+        console.log(`- ${deletedCount} fichiers supprimés`);
+        
+        // Vérifier après la suppression
+        const remainingFiles = fs.readdirSync(tempDir);
+        console.log(`- ${remainingFiles.length} fichiers restants après nettoyage`);
+      } else {
+        console.log('- Répertoire temp n\'existe pas');
+      }
+    } catch (err) {
+      console.warn('Erreur lors du nettoyage des résultats précédents:', err);
+    }
+    console.log('==== FIN DU NETTOYAGE ====\n\n');
+  }
+  
+  /**
    * Convertit une image en Base64
    */
   private async imageToBase64(filePath: string): Promise<string> {
@@ -126,12 +164,17 @@ class GeminiService {
    */
   async analyzeImageWithJSON(filePath: string, customPrompt: string = SCREEN_ANALYSIS_PROMPT): Promise<any> {
     try {
+      // Supprimer les anciens résultats d'analyse
+      this.cleanupPreviousResults();
+      
       if (!this.isAvailable()) {
         throw new Error('Gemini API service not available. Check your API key.');
       }
       
       console.log(`Analyzing image with JSON prompt: ${filePath.substring(0, 50)}...`);
       const startTime = Date.now();
+      // Générer un timestamp unique pour ce run d'analyse
+      const analysisId = `analysis_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
       
       // Vérifier que le fichier existe
       if (!fs.existsSync(filePath)) {
@@ -213,21 +256,25 @@ class GeminiService {
         // Parser le JSON
         const parsedResponse = JSON.parse(jsonStr);
         
-        // Écrire le JSON dans un fichier temporaire
+        // Écrire le JSON dans un fichier temporaire avec timestamp
         const tempDir = path.join(process.cwd(), 'temp');
         if (!fs.existsSync(tempDir)) {
           fs.mkdirSync(tempDir, { recursive: true });
         }
         
-        const debugFilePath = path.join(tempDir, 'gemini-json-result.json');
+        // Utiliser un nom de fichier avec timestamp pour éviter les conflits
+        const timestamp = Date.now();
+        const debugFilePath = path.join(tempDir, `gemini-result-${timestamp}.json`);
         fs.writeFileSync(debugFilePath, JSON.stringify(parsedResponse, null, 2));
         console.log(`Résultat JSON Gemini écrit dans: ${debugFilePath}`);
         
-        // Ajouter le temps d'exécution et la réponse brute
+        // Ajouter le temps d'exécution, la réponse brute et un identifiant unique
         return {
           ...parsedResponse,
           executionTime,
-          rawResponse: responseText
+          rawResponse: responseText,
+          analysisTimestamp: timestamp, // Ajout du timestamp dans le résultat
+          analysisId: `analysis_${timestamp}` // Identifiant unique pour cette analyse
         };
       } catch (jsonError) {
         console.error('Failed to parse JSON from Gemini response:', jsonError);

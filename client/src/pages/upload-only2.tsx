@@ -308,6 +308,7 @@ export default function UploadOnly2() {
     
     try {
       setIsAnalyzing(true);
+      setScreenScore(null); // Réinitialiser le score d'écran
       
       const response = await fetch('/api/analyze-with-gemini', {
         method: 'POST',
@@ -333,6 +334,18 @@ export default function UploadOnly2() {
           title: 'Analyse terminée',
           description: 'L\'analyse d\'image avec Gemini est terminée',
         });
+        
+        // Si c'est une image d'écran, calculer automatiquement le score
+        if (selectedFileForAnalysis.partType === 'screen') {
+          try {
+            // Attendre un court instant pour que l'UI se mette à jour
+            setTimeout(async () => {
+              await calculateScreenScore(data.result);
+            }, 300);
+          } catch (scoreError) {
+            console.error('Erreur lors du calcul automatique du score:', scoreError);
+          }
+        }
       } else {
         toast({
           title: 'Erreur',
@@ -349,6 +362,44 @@ export default function UploadOnly2() {
       });
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+  
+  // Calcul automatique du score d'écran après l'analyse Gemini
+  const calculateScreenScore = async (geminiAnalysisResult: GeminiAnalysisResult) => {
+    if (!selectedFileForAnalysis) return;
+    
+    try {
+      setIsScoring(true);
+      
+      const response = await fetch('/api/screen-scoring', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          filePath: selectedFileForAnalysis.filePath,
+          geminiAnalysis: geminiAnalysisResult
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setScreenScore(data.result);
+        console.log('Score d\'écran calculé automatiquement:', data.result);
+      } else {
+        console.error('Erreur lors du scoring automatique:', data.error);
+      }
+    } catch (error) {
+      console.error('Erreur lors du calcul du score d\'écran:', error);
+    } finally {
+      setIsScoring(false);
     }
   };
   
@@ -669,41 +720,15 @@ export default function UploadOnly2() {
                           
                           <Separator />
                           
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <h4 className="font-medium mb-2">Fissures d'écran</h4>
-                              <p className="text-sm">{geminiResult.screen_cracks}</p>
-                            </div>
-                            
-                            <div>
-                              <h4 className="font-medium mb-2">Rayures ({geminiResult.scratch_count})</h4>
-                              <p className="text-sm">{geminiResult.scratch_locations}</p>
-                            </div>
-                          </div>
-                          
-                          {/* Bouton et résultat du scoring d'écran */}
+                          {/* Note écran standardisée (générée automatiquement) */}
                           {selectedFileForAnalysis?.partType === 'screen' && (
-                            <div className="mt-4 pt-2 border-t border-dashed">
-                              {!screenScore ? (
-                                <Button 
-                                  className="w-full" 
-                                  variant="secondary"
-                                  onClick={scoreScreen}
-                                  disabled={isScoring}
-                                >
-                                  {isScoring ? (
-                                    <>
-                                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                      <span>Calcul de la note écran...</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <BarChart3 className="mr-2 h-4 w-4" />
-                                      <span>Calculer la note écran (A+,A,B,C,D)</span>
-                                    </>
-                                  )}
-                                </Button>
-                              ) : (
+                            <div className="mb-4">
+                              {isScoring ? (
+                                <div className="flex items-center justify-center py-4">
+                                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                  <span className="ml-2">Calcul de la note écran...</span>
+                                </div>
+                              ) : screenScore ? (
                                 <div className="p-4 border rounded-xl bg-gray-50 dark:bg-gray-900">
                                   <div className="text-center mb-2">
                                     <span className="text-base font-semibold">Note écran standardisée: </span>
@@ -733,19 +758,22 @@ export default function UploadOnly2() {
                                   <p className="text-xs text-muted-foreground mt-3">
                                     {screenScore.details}
                                   </p>
-                                  <Button 
-                                    variant="outline"
-                                    size="sm"
-                                    className="mt-2 w-full"
-                                    onClick={() => setScreenScore(null)}
-                                  >
-                                    <ScrollText className="mr-2 h-3 w-3" />
-                                    <span>Réinitialiser la note</span>
-                                  </Button>
                                 </div>
-                              )}
+                              ) : null}
                             </div>
                           )}
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <h4 className="font-medium mb-2">Fissures d'écran</h4>
+                              <p className="text-sm">{geminiResult.screen_cracks}</p>
+                            </div>
+                            
+                            <div>
+                              <h4 className="font-medium mb-2">Rayures ({geminiResult.scratch_count})</h4>
+                              <p className="text-sm">{geminiResult.scratch_locations}</p>
+                            </div>
+                          </div>
                           
                           <Separator />
                           

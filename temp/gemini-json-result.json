@@ -1,23 +1,22 @@
 {
-  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt) - Adjusted Thresholds",
-  "screen_condition_grade": "B",
+  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt) - Grade C Target Definition",
+  "screen_condition_grade": "C",
   "screen_cracks_present": false,
   "screen_crack_description": "",
-  "prominent_scratch_count": 0,
-  "minor_scratch_count": 8,
-  "total_distinct_scratch_count": 8,
-  "prominent_scratch_details": [],
-  "minor_scratch_locations": [
-    "top-center",
-    "top-right",
-    "middle-right",
-    "near top edge",
-    "near right edge",
-    "center",
-    "bottom-center",
-    "near bottom edge"
+  "prominent_scratch_count": 1,
+  "minor_scratch_count": 2,
+  "total_distinct_scratch_count": 3,
+  "prominent_scratch_details": [
+    {
+      "location": "near right edge, extending from middle to bottom",
+      "description": "A long, relatively prominent scratch visible under reflection, appearing as a distinct line."
+    }
   ],
-  "dirt_smudges_observed": "Several minor smudges and dust particles are visible across the screen surface.",
-  "uncertain_marks_observed": "Several very faint marks are observed, but their nature (dust or minor scratches) is uncertain, therefore not included in the count.",
-  "assessment_notes": "The adjusted thresholds for prominent scratches were applied.  Many fine scratches are visible primarily due to light reflection and do not show significant depth or width, thus classified as minor scratches."
+  "minor_scratch_locations": [
+    "near top-right corner",
+    "near bottom-left corner"
+  ],
+  "dirt_smudges_observed": "Some minor dust particles and smudges are visible, but not significant enough to affect the grade.",
+  "uncertain_marks_observed": "Several faint marks are observed, but their nature as scratches is uncertain due to their faintness and lack of distinctness even under reflection.  These were not included in the scratch counts.",
+  "assessment_notes": "The assessment carefully applied the provided definitions. The prominent scratch near the right edge is clearly visible under reflection, meeting the criteria for a 'Prominent Scratch'. The other marks are too faint to confidently classify as prominent scratches.  The grading reflects the counts of prominent and minor scratches according to the specified rules."
 }

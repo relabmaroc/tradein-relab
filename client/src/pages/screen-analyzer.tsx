@@ -87,16 +87,23 @@ export default function ScreenAnalyzer() {
       formData.append('image', selectedFile);
       formData.append('partType', 'screen'); // Pour les écrans uniquement
       
+      console.log('Envoi du formulaire avec image:', formData.get('image'));
       const response = await fetch('/api/upload-image', {
         method: 'POST',
         body: formData
       });
       
+      // Pour les erreurs HTTP
       if (!response.ok) {
-        throw new Error(`${response.status}: ${response.statusText}`);
+        console.error(`Erreur HTTP lors de l'upload: ${response.status} ${response.statusText}`);
+        const errorText = await response.text();
+        console.error('Détails de l\'erreur:', errorText);
+        throw new Error(`Erreur serveur: ${response.status} ${response.statusText}`);
       }
       
       const data: UploadResponse = await response.json();
+      
+      console.log('Réponse d\'upload reçue:', data);
       
       if (data.success) {
         toast({
@@ -168,8 +175,12 @@ export default function ScreenAnalyzer() {
         })
       });
       
+      // Meilleure gestion des erreurs HTTP
       if (!response.ok) {
-        throw new Error(`${response.status}: ${response.statusText}`);
+        console.error(`Erreur HTTP lors de l'analyse: ${response.status} ${response.statusText}`);
+        const errorText = await response.text();
+        console.error('Détails de l\'erreur:', errorText);
+        throw new Error(`Erreur serveur: ${response.status} ${response.statusText}`);
       }
       
       const data = await response.json();

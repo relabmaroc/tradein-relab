@@ -42,22 +42,21 @@ The score field should be a number from 0 to 100, where Excellent = 90-100, Good
 
 // Prompt pour le scoring d'écran
 const SCREEN_SCORING_PROMPT = `
-Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre unique tâche est d'attribuer UNE SEULE note basée *uniquement* sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation spécifique suivante :
+Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre unique tâche est d'attribuer UNE SEULE note basée uniquement sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation spécifique suivante :
 
-**Échelle de Notation de l'Écran :**
+Échelle de Notation de l'Écran :
+A+ : État parfait. Aucune micro-rayure, rayure ou défaut visible.
+A : Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.
+B : Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures distinctes mais non profondes.
+C : Présence de nombreuses rayures distinctes et visibles, potentiellement certaines plus profondes, OU présence d'au moins une rayure individuelle dont la longueur dépasse 20% de la plus grande dimension de l'écran. Usure claire. Pas de fissures.
+D : Présence d'au moins une fissure ou un éclat visible sur le verre de l'écran.
 
-*   **A+ :** État parfait. Aucune micro-rayure, rayure ou défaut visible.
-*   **A :** Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.
-*   **B :** Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures distinctes mais non profondes.
-*   **C :** Présence de nombreuses rayures distinctes et visibles, potentiellement certaines plus profondes. Usure claire. Pas de fissures.
-*   **D :** Présence d'au moins une fissure ou un éclat visible sur le verre de l'écran.
+Règles importantes :
+Priorité à la note D : Toute fissure ou éclat entraîne automatiquement la note 'D', annulant toute autre considération (y compris la règle de la grande rayure pour la note C).
+Focus exclusif : Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.
+Base visuelle : Basez la note uniquement sur les preuves clairement visibles dans l'image.
 
-**Règles importantes :**
-1.  Toute fissure ou éclat entraîne automatiquement la note 'D', ignorant les autres rayures.
-2.  Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.
-3.  Basez la note uniquement sur les preuves clairement visibles dans l'image.
-
-**Format de la Réponse :**
+Format de la Réponse :
 Votre réponse doit être un objet JSON avec la structure suivante:
 {
   "grade": "La note attribuée (A+, A, B, C ou D)",

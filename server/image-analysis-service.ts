@@ -398,11 +398,11 @@ export class ScreenAnalysisService {
         // Système de scoring Relab
         let revisedScore = 100;
         
-        // Pénalités pour les micro-rayures (-10 points par rayure)
-        revisedScore -= result.micro_scratch_count * 10;
+        // Pénalités pour les micro-rayures (-3 points par rayure)
+        revisedScore -= result.micro_scratch_count * 3;
         
-        // Pénalités pour les rayures profondes (-20 points par rayure)
-        revisedScore -= result.deep_scratch_count * 20;
+        // Pénalités pour les rayures profondes (-10 points par rayure)
+        revisedScore -= result.deep_scratch_count * 10;
         
         // Pénalités pour les fissures (-45 points)
         if (result.cracks_detected) {
@@ -413,6 +413,8 @@ export class ScreenAnalysisService {
         if (result.dirt_or_smudges) {
           revisedScore -= 8;
         }
+        
+        console.log(`Score recalculé: 100 - (${result.micro_scratch_count} × 3) - (${result.deep_scratch_count} × 10) = ${revisedScore}`);
         
         // S'assurer que le score est entre 0 et 100
         revisedScore = Math.max(0, Math.min(100, revisedScore));

@@ -6,69 +6,69 @@ import path from 'path';
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const MODEL_NAME = 'gemini-1.5-flash';  // Modèle disponible pour l'API
 
-// Prompt détaillé pour l'analyse d'écran
+// Prompt original en anglais pour l'analyse d'écran
 const SCREEN_ANALYSIS_PROMPT = `
-Agissez en tant qu'expert méticuleuse en évaluation de l'état des écrans de smartphones, spécialisé dans l'identification et la quantification des défauts **uniquement sur la surface de l'écran**. Vous allez analyser une image montrant l'écran d'un smartphone.
+Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
 
-Votre tâche est d'analyser le verre de l'écran pour détecter les **fissures, rayures (en distinguant entre rayures importantes et mineures, et en notant leurs emplacements), et saletés/traces significatives**, compter les défauts pertinents, puis attribuer une **Note d'État de l'Écran** spécifique basée *uniquement* sur les critères ci-dessous.
+Your task is to analyze the screen glass for **cracks, scratches (differentiating between prominent and minor, and noting their locations), and significant dirt/smudges**, count the relevant defects, and then assign a specific **Screen Condition Grade** based *only* on the criteria below.
 
-**Définitions et catégorisation des défauts:**
-* **Fissure:** Une fracture *à travers* le verre (ligne, dentelée, toile d'araignée).
-* **Rayure importante:** Une rayure **immédiatement visible** dans des conditions normales d'observation. Se distingue par sa **longueur, profondeur, largeur ou contraste**.
-* **Rayure mineure:** Une rayure **non immédiatement évidente**. Nécessite une **inspection plus attentive, des angles d'éclairage spécifiques ou une inclinaison** pour être clairement vue. Inclut les rayures très fines, courtes ou légères.
-* **Saleté/Trace:** Contaminants de surface (empreintes digitales, poussière, résidus). Notez leur présence mais **ne les incluez pas dans la notation A+/A/B/C/D**.
+**Defect Definitions & Categorization:**
+*   **Crack:** A fracture *through* the glass (line, jagged, spiderweb).
+*   **Prominent Scratch:** A scratch that is **immediately noticeable** under normal viewing conditions. Stands out due to **length, depth, width, or contrast**.
+*   **Minor Scratch:** A scratch that is **not immediately obvious**. Requires **closer inspection, specific lighting angles, or tilting** to be clearly seen. Includes hairline, fine, short, or faint scratches.
+*   **Dirt/Smudge:** Surface contaminants (fingerprints, dust, residue). Note presence but **do not factor into the A+/A/B/C/D grade**.
 
-**Descripteurs de localisation:** Utilisez des termes simples comme: haut-gauche, haut-centre, haut-droite, milieu-gauche, centre, milieu-droite, bas-gauche, bas-centre, bas-droite, près du bord [spécifique].
+**Location Descriptors:** Use simple terms like: top-left, top-center, top-right, middle-left, center, middle-right, bottom-left, bottom-center, bottom-right, near [specific] edge.
 
-**Analyse et comptage:**
-1. **Fissures d'écran:** Déterminez si des fissures sont présentes (Vrai/Faux). Si Vrai, décrivez leur emplacement et leur motif.
-2. **Rayures d'écran:**
-   * Identifiez et comptez les **Rayures importantes** distinctes. Pour chacune, notez son emplacement et une brève description (par ex., longueur, forme).
-   * Identifiez et comptez les **Rayures mineures** distinctes. Pour chacune, notez son emplacement.
-3. **Saleté/Traces:** Notez toute observation significative.
+**Analysis & Counting:**
+1.  **Screen Cracks:** Determine if any cracks are present (True/False). If True, describe location and pattern.
+2.  **Screen Scratches:**
+    *   Identify and count distinct **Prominent Scratches**. For each, record its location and a brief description (e.g., length, shape).
+    *   Identify and count distinct **Minor Scratches**. For each, record its location.
+3.  **Dirt/Smudges:** Note any significant observations.
 
-**Règles de notation de l'état de l'écran (à appliquer dans cet ordre):**
-1. **Note D:** Si \`screen_cracks_present\` est Vrai.
-2. **Note C:** Si \`screen_cracks_present\` est Faux, ET \`prominent_scratch_count\` est 1 ou plus.
-3. **Note B:** Si \`screen_cracks_present\` est Faux, ET \`prominent_scratch_count\` est 0, ET \`minor_scratch_count\` est 5 ou plus (considéré comme "nombreux").
-4. **Note A:** Si \`screen_cracks_present\` est Faux, ET \`prominent_scratch_count\` est 0, ET \`minor_scratch_count\` est entre 2 et 4 (inclus).
-5. **Note A+:** Si \`screen_cracks_present\` est Faux, ET \`prominent_scratch_count\` est 0, ET \`minor_scratch_count\` est 0 ou 1.
+**Screen Condition Grading Rules (Apply in this order):**
+1.  **Grade D:** If \`screen_cracks_present\` is True.
+2.  **Grade C:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 1 or more.
+3.  **Grade B:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is 5 or more (considered "numerous").
+4.  **Grade A:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is between 2 and 4 (inclusive).
+5.  **Grade A+:** If \`screen_cracks_present\` is False, AND \`prominent_scratch_count\` is 0, AND \`minor_scratch_count\` is 0 or 1.
 
-**Gestion de l'incertitude:**
-* Si une marque est ambiguë (poussière vs. légère rayure), ne l'incluez *pas* dans le comptage des rayures. Mentionnez-la dans \`uncertain_marks_observed\`.
+**Handling Uncertainty:**
+*   If a mark is ambiguous (dust vs. faint scratch), do *not* include it in scratch counts. Mention in \`uncertain_marks_observed\`.
 
-**Format de sortie:**
-* Fournissez votre analyse strictement dans le format JSON suivant. La \`screen_condition_grade\` doit être déterminée en utilisant les règles ci-dessus basées sur vos observations de défauts. Remplissez tous les champs de localisation avec précision.
+**Output Format:**
+*   Provide your analysis strictly in the following JSON format. The \`screen_condition_grade\` must be determined using the rules above based on your defect findings. Populate all location fields accurately.
 
-**Structure de sortie JSON:**
+**JSON Output Structure:**
 
 {
-  "analysis_target": "Défauts de surface d'écran et Note (Fissures, Rayures Importantes/Mineures avec Localisations, Saleté)",
-  "screen_condition_grade": "string", // Doit être l'une des valeurs: "A+", "A", "B", "C", "D"
+  "analysis_target": "Screen Surface Defects & Grade (Cracks, Prominent/Minor Scratches with Locations, Dirt)",
+  "screen_condition_grade": "string", // Must be one of: "A+", "A", "B", "C", "D"
   "screen_cracks_present": boolean,
-  "screen_crack_description": "string", // Décrire si présent, ou "Aucune observée"
+  "screen_crack_description": "string", // Describe if present, or "None observed"
   "prominent_scratch_count": number,
   "minor_scratch_count": number,
-  "total_distinct_scratch_count": number, // Somme des comptages de rayures importantes et mineures
-  "prominent_scratch_details": [ // Liste d'objets, un par rayure importante
+  "total_distinct_scratch_count": number, // Sum of prominent and minor counts
+  "prominent_scratch_details": [ // List of objects, one per prominent scratch
     {
-      "location": "string", // ex., "centre", "haut-gauche"
-      "description": "string" // ex., "ligne diagonale distincte d'~1.5cm", "marque courte profonde"
+      "location": "string", // e.g., "center", "top-left"
+      "description": "string" // e.g., "~1.5cm distinct diagonal line", "deep short mark"
     }
-    // Ajoutez plus d'objets si nécessaire, ou laissez vide [] si le comptage est 0
+    // Add more objects as needed, or leave empty [] if count is 0
   ],
-  "minor_scratch_locations": [ // Liste de chaînes, une par rayure mineure
-    "string" // ex., "haut-droite", "milieu-gauche près du bord", "bas-centre"
-    // Ajoutez plus de chaînes si nécessaire, ou laissez vide [] si le comptage est 0
+  "minor_scratch_locations": [ // List of strings, one per minor scratch
+    "string" // e.g., "top-right", "middle-left near edge", "bottom-center"
+    // Add more strings as needed, or leave empty [] if count is 0
   ],
-  "dirt_smudges_observed": "string", // Décrivez les saletés/traces significatives, ou "Aucune significative observée"
-  "uncertain_marks_observed": "string", // Décrivez les marques ambiguës, ou "Aucune observée"
-  "assessment_notes": "string" // Notes sur la qualité de l'image/facteurs affectant l'évaluation
+  "dirt_smudges_observed": "string", // Describe significant dirt/smudges, or "None significant observed"
+  "uncertain_marks_observed": "string", // Describe ambiguous marks, or "None observed"
+  "assessment_notes": "string" // Notes on image quality/factors affecting assessment
 }
 
 ---
 
-Maintenant, analysez l'image fournie en vous basant *uniquement* sur ces instructions, déterminez les comptages, emplacements et descriptions, appliquez les règles de notation, et produisez l'objet JSON résultant.
+Now, analyze the provided image based *only* on these instructions, determine the counts, locations, and descriptions, apply the grading rules, and output the resulting JSON object.
 `;
 
 /**

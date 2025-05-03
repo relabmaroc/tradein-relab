@@ -7,7 +7,12 @@ import { screenAnalysisService } from './screen-analysis-service';
 // Configuration de Multer pour le stockage des fichiers temporaires
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, path.join(process.cwd(), 'temp'));
+    // Créer le répertoire temp s'il n'existe pas
+    const tempDir = path.join(process.cwd(), 'temp');
+    if (!require('fs').existsSync(tempDir)) {
+      require('fs').mkdirSync(tempDir, { recursive: true });
+    }
+    cb(null, tempDir);
   },
   filename: function (req, file, cb) {
     cb(null, Date.now() + '-' + file.originalname);

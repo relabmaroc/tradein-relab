@@ -132,6 +132,23 @@ export function registerScreenAnalyzerRoutes(router: Router) {
   // Route pour récupérer le dernier résultat d'analyse (pour débogage)
   router.get('/api/last-analysis-result', (req: Request, res: Response) => {
     if (lastAnalysisResult) {
+      // Pour le débogage, enregistrons plus d'informations sur le résultat
+      console.log('Dernier résultat d\'analyse disponible à /api/last-analysis-result:');
+      console.log(JSON.stringify(lastAnalysisResult, null, 2));
+      
+      // Essayons d'écrire à nouveau dans le dossier temp
+      try {
+        const tempDir = path.join(process.cwd(), 'temp');
+        if (!fs.existsSync(tempDir)) {
+          fs.mkdirSync(tempDir, { recursive: true });
+        }
+        const debugFilePath = path.join(tempDir, 'last-analysis-result.json');
+        fs.writeFileSync(debugFilePath, JSON.stringify(lastAnalysisResult, null, 2));
+        console.log(`Résultat d'analyse écrit dans: ${debugFilePath}`);
+      } catch (error) {
+        console.error('Erreur lors de l\'écriture du fichier JSON:', error);
+      }
+      
       res.status(200).json({
         success: true,
         result: lastAnalysisResult

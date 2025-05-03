@@ -1,0 +1,162 @@
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import fs from 'fs';
+import path from 'path';
+
+// Configuration
+const apiKey = process.env.GOOGLE_API_KEY;
+const MODEL_NAME = 'gemini-1.5-pro-latest';
+ 
+// Prompt détaillé pour l'analyse d'images de téléphones
+const ANALYSIS_PROMPT = `
+Act as an expert smartphone condition assessor. Analyze the provided image showing the front of a smartphone. Perform the following tasks and structure your response accordingly:
+
+1.  **Overall Condition Grade:** Assign a single overall condition grade based on the visible cosmetic condition. Use one of the following grades: [Excellent, Good, Fair, Poor, Damaged/Broken].
+2.  **Grade Justification:** Briefly explain the primary reasons for the assigned grade.
+3.  **Detailed Damage Assessment:** Itemize observed damage, focusing only on clearly visible evidence:
+    *   **Screen Cracks/Chips:** State if any cracks or significant chips are visible on the screen glass. If none, state 'None observed'.
+    *   **Screen Scratches:**
+        *   Attempt to count the number of *clearly visible* distinct scratches on the screen glass. Provide an approximate count or range.
+        *   Describe the location (e.g., top left, bottom right, across middle, near edge) and characteristics (e.g., long, short, faint, distinct, diagonal) of the most prominent scratches.
+    *   **Frame/Bezel Damage:** Describe any visible damage to the visible portions of the frame/bezel (e.g., nicks, scuffs, dents, finish wear, bends). Specify location if possible (e.g., left edge, top corner). If none, state 'No significant frame damage observed on visible portions'.
+    *   **Other Visible Damage:** Note any other significant cosmetic damage clearly visible (e.g., damage to camera lens if visible, discoloration). If none, state 'No other significant damage observed'.
+4.  **Tone and Certainty:** Provide the assessment in a factual and objective tone. Only report damage that is clearly visible; if unsure about a mark (e.g., dust vs. scratch), note the uncertainty.
+5.  **Limitations:** Briefly state that the assessment is based solely on the provided image, covers only visible cosmetic condition, and cannot assess functionality or hidden damage.
+
+Analyze the image now based on these instructions.
+
+IMPORTANT: Your answer must be a JSON object that follows this format:
+{
+  "overall_grade": "string",
+  "grade_justification": "string",
+  "screen_cracks": "string",
+  "scratch_count": number,
+  "scratch_locations": "string",
+  "frame_damage": "string",
+  "other_damage": "string",
+  "limitations": "string",
+  "score": number
+}
+
+The score field should be a number from 0 to 100, where Excellent = 90-100, Good = 75-89, Fair = 50-74, Poor = 25-49, Damaged/Broken = 0-24.
+`;
+
+// Prompt spécifique pour chaque type de partie
+const PART_TYPE_PROMPTS: Record<string, string> = {
+  screen: ANALYSIS_PROMPT,
+  back: ANALYSIS_PROMPT.replace('front', 'back'),
+  sideLeft: ANALYSIS_PROMPT.replace('front', 'left side'),
+  sideRight: ANALYSIS_PROMPT.replace('front', 'right side'),
+  bottom: ANALYSIS_PROMPT.replace('front', 'bottom')
+};
+
+/**
+ * Service pour l'analyse d'images utilisant l'API Gemini de Google
+ */
+class GeminiService {
+  private genAI: GoogleGenerativeAI;
+  
+  constructor() {
+    if (!apiKey) {
+      throw new Error('GOOGLE_API_KEY is not set');
+    }
+    this.genAI = new GoogleGenerativeAI(apiKey);
+  }
+  
+  /**
+   * Convertit une image en Base64
+   */
+  private async imageToBase64(filePath: string): Promise<string> {
+    try {
+      const imageBuffer = fs.readFileSync(filePath);
+      return imageBuffer.toString('base64');
+    } catch (error) {
+      throw new Error(`Failed to convert image to base64: ${error.message}`);
+    }
+  }
+  
+  /**
+   * Obtient le prompt spécifique pour le type de partie
+   */
+  private getPromptForPartType(partType: string): string {
+    return PART_TYPE_PROMPTS[partType] || ANALYSIS_PROMPT;
+  }
+  
+  /**
+   * Analyse une image avec Gemini
+   */
+  async analyzeImage(filePath: string, partType: string = 'screen'): Promise<any> {
+    try {
+      console.log(`Analysing image with Gemini: ${filePath} (${partType})`);
+      const startTime = Date.now();
+      
+      // Vérifier que le fichier existe
+      if (!fs.existsSync(filePath)) {
+        throw new Error(`File not found: ${filePath}`);
+      }
+
+      // Lire le fichier image
+      const imageData = await this.imageToBase64(filePath);
+      const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
+
+      // Préparer le prompt pour le type de partie
+      const prompt = this.getPromptForPartType(partType);
+      
+      // Initialiser le modèle
+      const model = this.genAI.getGenerativeModel({ model: MODEL_NAME });
+      
+      // Créer la requête
+      const result = await model.generateContent([
+        prompt,
+        {
+          inlineData: {
+            mimeType,
+            data: imageData
+          }
+        }
+      ]);
+      
+      const response = await result.response;
+      const responseText = response.text();
+      
+      // Calculer le temps d'exécution
+      const executionTime = Date.now() - startTime;
+      console.log(`Gemini analysis completed in ${executionTime}ms`);
+      
+      // Essayer de parser le JSON si possible
+      try {
+        // Rechercher un objet JSON dans la réponse
+        const jsonMatch = responseText.match(/\\{.*\\}/s);
+        if (jsonMatch) {
+          const jsonStr = jsonMatch[0];
+          const parsedResponse = JSON.parse(jsonStr);
+          return {
+            ...parsedResponse,
+            executionTime,
+            rawResponse: responseText
+          };
+        } else {
+          // Si aucun JSON n'est trouvé, essayer de parser toute la réponse
+          const parsedResponse = JSON.parse(responseText);
+          return {
+            ...parsedResponse,
+            executionTime,
+            rawResponse: responseText
+          };
+        }
+      } catch (error) {
+        // Si le parsing échoue, retourner la réponse textuelle
+        console.warn('Failed to parse JSON response from Gemini:', error.message);
+        return {
+          analysisText: responseText,
+          executionTime,
+          error: 'Failed to parse structured data from response'
+        };
+      }
+    } catch (error) {
+      console.error('Error analyzing image with Gemini:', error);
+      throw error;
+    }
+  }
+}
+
+export const geminiService = new GeminiService();

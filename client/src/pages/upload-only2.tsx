@@ -7,10 +7,12 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Upload, CheckCircle, AlertCircle, Image as ImageIcon, BarChart3, Search, 
-        CheckCircle2, XCircle, ScrollText } from 'lucide-react';
+        CheckCircle2, XCircle, ScrollText, Sparkles } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface UploadResponse {
   success: boolean;
@@ -64,7 +66,7 @@ interface DefectDetail {
   description: string;
 }
 
-// Types pour les données d'analyse
+// Types pour les données d'analyse OpenAI
 interface AnalysisResult {
   partType: string;
   score: number;
@@ -94,6 +96,25 @@ interface AnalysisResult {
   analysisError?: boolean;
 }
 
+// Nouveaux types pour l'analyse Gemini
+interface GeminiAnalysisResult {
+  overall_grade: string;
+  grade_justification: string;
+  screen_cracks: string;
+  scratch_count: number;
+  scratch_locations: string;
+  frame_damage: string;
+  other_damage: string;
+  limitations: string;
+  score: number;
+  executionTime?: number;
+  rawResponse?: string;
+  
+  // Champs supplémentaires possibles
+  analysisText?: string;
+  error?: string;
+}
+
 export default function UploadOnly2() {
   const [selectedPartType, setSelectedPartType] = useState<string>('screen');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -103,6 +124,9 @@ export default function UploadOnly2() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [selectedFileForAnalysis, setSelectedFileForAnalysis] = useState<UploadedFile | null>(null);
   const [activeTab, setActiveTab] = useState<string>("upload");
+  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+  const [geminiResult, setGeminiResult] = useState<GeminiAnalysisResult | null>(null);
+  const [analyzeProvider, setAnalyzeProvider] = useState<'gemini'|'openai'>('gemini');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
@@ -269,10 +293,61 @@ export default function UploadOnly2() {
     }
   };
 
-  // Visualiser une image (remplace l'analyse qui n'est pas disponible dans cette version)
+  // Visualiser une image et la préparer pour l'analyse
   const viewImage = async (file: UploadedFile) => {
     setSelectedFileForAnalysis(file);
+    setGeminiResult(null); // Réinitialiser les résultats d'analyse
     setActiveTab("analysis"); // Basculer vers l'onglet de visualisation
+  };
+  
+  // Analyser l'image avec Gemini
+  const analyzeWithGemini = async () => {
+    if (!selectedFileForAnalysis) return;
+    
+    try {
+      setIsAnalyzing(true);
+      
+      const response = await fetch('/api/analyze-with-gemini', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          filePath: selectedFileForAnalysis.filePath,
+          partType: selectedFileForAnalysis.partType
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setGeminiResult(data.result);
+        toast({
+          title: 'Analyse terminée',
+          description: 'L\'analyse d\'image avec Gemini est terminée',
+        });
+      } else {
+        toast({
+          title: 'Erreur',
+          description: data.error || 'L\'analyse a échoué',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse avec Gemini:', error);
+      toast({
+        title: 'Erreur',
+        description: 'Impossible d\'analyser l\'image avec Gemini',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   // Obtenir le libellé du type de partie

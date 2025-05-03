@@ -4,7 +4,7 @@ import path from 'path';
 
 // Configuration
 const apiKey = process.env.GOOGLE_API_KEY;
-const MODEL_NAME = 'gemini-1.5-pro-latest';
+const MODEL_NAME = 'gemini-pro-vision'; // Modèle qui supporte l'analyse d'images
  
 // Prompt détaillé pour l'analyse d'images de téléphones
 const ANALYSIS_PROMPT = `
@@ -124,10 +124,14 @@ class GeminiService {
       
       // Essayer de parser le JSON si possible
       try {
-        // Rechercher un objet JSON dans la réponse
-        const jsonMatch = responseText.match(/\\{.*\\}/s);
-        if (jsonMatch) {
-          const jsonStr = jsonMatch[0];
+        // Essayer d'extraire le JSON de la réponse
+        let jsonStr = responseText;
+        // Si la réponse contient du texte avant et après le JSON, essayons de l'extraire
+        const openBrace = responseText.indexOf('{');
+        const closeBrace = responseText.lastIndexOf('}');
+        
+        if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
+          jsonStr = responseText.substring(openBrace, closeBrace + 1);
           const parsedResponse = JSON.parse(jsonStr);
           return {
             ...parsedResponse,

@@ -2,20 +2,23 @@ import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from '@google/ge
 import fs from 'fs';
 import path from 'path';
 
-// Le prompt d'analyse d'écran avec barème précis
+// Le prompt d'analyse d'écran avec barème officiel
 const DETAILED_ANALYSIS_PROMPT = `
-Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone.
+Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre tâche est d'attribuer une note basée uniquement sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation officielle.
 
 ## ÉCHELLE DE NOTATION DE L'ÉCRAN :
 
 * **A+ :** État parfait. Aucune micro-rayure, rayure ou défaut visible.
-* **A :** Présence uniquement de quelques micro-rayures très légères, invisibles à plus de 20 cm de distance et à l'œil nu. Maximum 2 micro-rayures.
-* **B+ :** Quelques micro-rayures visibles sous certains angles ou éclairages, mais invisibles à plus de 25 cm. Maximum 4 micro-rayures.
-* **B :** Plusieurs micro-rayures visibles ou 1-2 rayures légères. Invisibles à plus de 30 cm. Maximum 6 micro-rayures.
-* **C+ :** Plusieurs rayures visibles de taille moyenne, mais aucune rayure profonde. Visibles à plus de 30 cm.
-* **C :** Rayures moyennes à profondes visibles, potentiellement ressenties au toucher, mais sans impact sur la fonctionnalité.
-* **D :** Écran avec des rayures profondes et nombreuses, impactant potentiellement la visibilité ou l'expérience utilisateur.
-* **F :** Écran fissuré, cassé ou avec des dommages structurels.
+* **A :** Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.
+* **B :** Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures distinctes mais non profondes.
+* **C :** Présence de nombreuses rayures distinctes et visibles, potentiellement certaines plus profondes. Usure claire. Pas de fissures.
+* **D :** Présence d'au moins une fissure ou un éclat visible sur le verre de l'écran.
+
+## RÈGLES IMPORTANTES :
+
+1. Toute fissure ou éclat entraîne automatiquement la note 'D', ignorant les autres rayures.
+2. Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.
+3. Basez la note uniquement sur les preuves clairement visibles dans l'image.
 
 ## TÂCHES D'ANALYSE :
 
@@ -27,15 +30,14 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
      * Comptez le nombre de rayures distinctes sur l'écran.
      * Déterminez si les rayures sont visibles à plus de 20 cm de distance.
      * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques (ex: longue, courte, légère, marquée, diagonale) des rayures les plus prominentes.
-   * **Dommages au cadre/bord :** Décrivez tout dommage visible sur le cadre ou les bords.
-   * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible.
-4. **Limites :** Indiquez brièvement que l'évaluation est basée uniquement sur l'image fournie, ne couvre que l'état cosmétique visible, et ne peut pas évaluer la fonctionnalité ou les dommages cachés.
+   * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible sur l'écran.
+4. **Limites :** Indiquez brièvement que l'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible.
 
 Analysez l'image maintenant selon ces instructions.
 
 Formatez votre réponse en JSON avec la structure suivante :
 {
-  "overall_grade": "A+|A|B+|B|C+|C|D|F",
+  "overall_grade": "A+|A|B|C|D",
   "grade_justification": "Brève explication",
   "screen_cracks_present": boolean,
   "screen_cracks_description": "Description ou 'Aucun observé'",
@@ -44,8 +46,6 @@ Formatez votre réponse en JSON avec la structure suivante :
   "prominent_scratches": [
     { "location": "emplacement", "description": "caractéristiques" }
   ],
-  "frame_damage": "Description ou 'Aucun dommage significatif observé'",
-  "other_damage": "Description ou 'Aucun autre dommage significatif observé'",
   "assessment_notes": "Notes supplémentaires incluant les limites"
 }
 `;

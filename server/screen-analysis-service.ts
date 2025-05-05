@@ -1,8 +1,28 @@
 import fs from 'fs';
-import path from 'path';
 import { geminiService } from './gemini-service';
+import { SCREEN_ANALYSIS_PROMPT } from './prompts/screen-analysis-prompt';
 
-// Nous n'avons plus besoin de définir le prompt ici, car il est déjà défini dans gemini-service.ts
+/**
+ * Interface pour les résultats d'analyse d'écran
+ */
+export interface ScreenAnalysisResult {
+  screen_condition_grade: string;
+  screen_cracks_present: boolean;
+  screen_crack_description: string;
+  prominent_scratch_count: number;
+  minor_scratch_count: number;
+  total_distinct_scratch_count: number;
+  prominent_scratch_details: Array<{
+    location: string;
+    description: string;
+  }>;
+  minor_scratch_locations: string[];
+  dirt_smudges_observed: string;
+  uncertain_marks_observed: string;
+  assessment_notes: string;
+  score?: number;
+  executionTime?: number;
+}
 
 /**
  * Service pour l'analyse des écrans de téléphone
@@ -18,7 +38,7 @@ class ScreenAnalysisService {
   /**
    * Analyse une image d'écran et retourne les résultats détaillés
    */
-  async analyzeScreenImage(filePath: string): Promise<any> {
+  async analyzeScreenImage(filePath: string): Promise<ScreenAnalysisResult> {
     try {
       // Vérifier si le fichier existe
       if (!fs.existsSync(filePath)) {
@@ -26,21 +46,14 @@ class ScreenAnalysisService {
       }
 
       console.log(`Analyse d'écran pour l'image: ${filePath.substring(0, 50)}...`);
-      const startTime = Date.now();
 
-      // Utiliser le service Gemini pour l'analyse
-      // Le prompt par défaut dans geminiService sera utilisé
-      const analysisResult = await geminiService.analyzeImageWithJSON(filePath);
-
-      // Calculer le temps d'exécution
-      const executionTime = Date.now() - startTime;
-      console.log(`Analyse d'écran terminée en ${executionTime}ms`);
+      // Utiliser le service Gemini pour l'analyse avec le prompt spécifique
+      const analysisResult = await geminiService.analyzeImage(filePath, SCREEN_ANALYSIS_PROMPT);
 
       // Ajouter le score basé sur le grade
-      const result = {
+      const result: ScreenAnalysisResult = {
         ...analysisResult,
-        score: this.calculateScoreFromGrade(analysisResult.screen_condition_grade),
-        executionTime
+        score: this.calculateScoreFromGrade(analysisResult.screen_condition_grade)
       };
 
       return result;

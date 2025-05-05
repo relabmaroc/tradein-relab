@@ -2,7 +2,7 @@ import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from '@google/ge
 import fs from 'fs';
 import path from 'path';
 
-// Le prompt d'analyse d'écran avec barème officiel
+// Le prompt d'analyse d'écran avec barème officiel et instructions d'objectivité
 const DETAILED_ANALYSIS_PROMPT = `
 Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre tâche est d'attribuer une note basée uniquement sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation officielle.
 
@@ -20,6 +20,13 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
 2. Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.
 3. Basez la note uniquement sur les preuves clairement visibles dans l'image.
 
+## INSTRUCTIONS SUPPLÉMENTAIRES POUR UNE ÉVALUATION OBJECTIVE :
+
+* **Interprétation stricte :** Interprétez l'échelle de notation de manière stricte et littérale. Ne faites pas d'hypothèses ou d'interprétations subjectives sur l'état de l'écran.
+* **Preuves claires et non ambiguës :** Basez votre note uniquement sur des preuves visuelles claires et non ambiguës de rayures ou de défauts sur l'écran. Si une marque est discutable ou ne peut être identifiée de manière définitive comme une rayure, ne la prenez pas en compte pour abaisser la note.
+* **Distinction entre les rayures et les artefacts :** Faites attention à distinguer les rayures réelles sur la surface en verre de l'écran des marques qui pourraient être des reflets de lumière, des ombres ou des artefacts de l'arrière-plan. Ne considérez que les marques clairement identifiables comme des rayures sur l'écran lui-même.
+* **Cohérence :** Appliquez l'échelle de notation de manière cohérente. Évitez les variations subjectives dans l'interprétation des grades.
+
 ## TÂCHES D'ANALYSE :
 
 1. **Grade de l'écran :** Attribuez une note unique selon le barème ci-dessus.
@@ -27,7 +34,7 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
 3. **Évaluation détaillée des dommages :**
    * **Fissures/Éclats :** Indiquez si des fissures ou éclats sont visibles sur l'écran. Si aucun, indiquez "Aucun observé".
    * **Rayures d'écran :**
-     * Comptez le nombre de rayures distinctes sur l'écran.
+     * Comptez le nombre de rayures CLAIREMENT distinctes sur l'écran.
      * Déterminez si les rayures sont visibles à plus de 20 cm de distance.
      * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques (ex: longue, courte, légère, marquée, diagonale) des rayures les plus prominentes.
    * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible sur l'écran.

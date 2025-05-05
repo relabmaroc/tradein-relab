@@ -98,19 +98,28 @@ class ScreenAnalysisService {
    * Convertit un état général en un grade
    */
   private mapGradeFromOverallCondition(condition: string): string {
+    // Si le grade est déjà au format correct (A+, A, B+, B, etc.), le retourner directement
+    if (/^[A-F][+]?$/.test(condition)) {
+      return condition;
+    }
+    
     switch (condition?.toLowerCase()) {
+      case 'a+': return 'A+';
       case 'a': return 'A';
+      case 'b+': return 'B+';
       case 'b': return 'B';
+      case 'c+': return 'C+';
       case 'c': return 'C';
       case 'd': return 'D';
+      case 'f': return 'F';
       // Compatibilité avec les anciens formats
       case 'excellent': return 'A';
       case 'good': return 'B'; 
       case 'fair': return 'C';
-      case 'poor':
+      case 'poor': return 'D';
       case 'damaged/broken':
       case 'damaged': 
-      case 'broken': return 'D';
+      case 'broken': return 'F';
       default: return 'B'; // Valeur par défaut
     }
   }
@@ -122,9 +131,12 @@ class ScreenAnalysisService {
     switch (grade) {
       case 'A+': return 100;
       case 'A': return 90;
-      case 'B': return 75;
+      case 'B+': return 80;
+      case 'B': return 70;
+      case 'C+': return 60;
       case 'C': return 50;
-      case 'D': return 25;
+      case 'D': return 30;
+      case 'F': return 10;
       default: return 0;
     }
   }

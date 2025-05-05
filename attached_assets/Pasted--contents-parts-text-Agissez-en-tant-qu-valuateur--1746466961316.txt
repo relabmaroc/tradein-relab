@@ -1,0 +1,42 @@
+{
+  "contents": [
+    {
+      "parts": [
+        {
+          "text": "Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre unique tâche est d'attribuer UNE SEULE note basée uniquement sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation spécifique suivante :\n\n**Échelle de Notation de l'Écran :**\n\n*   **A+ :** État parfait. Aucune micro-rayure, rayure ou défaut visible.\n*   **A :** Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.\n*   **B :** Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures distinctes mais non profondes.\n*   **C :** Présence de nombreuses rayures distinctes et visibles, potentiellement certaines plus profondes. Usure claire. Pas de fissures.\n*   **D :** Présence d'au moins une fissure ou un éclat visible sur le verre de l'écran.\n\n**Règles importantes :**\n\n1.  Toute fissure ou éclat entraîne automatiquement la note 'D', ignorant les autres rayures.\n2.  Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.\n3.  Basez la note uniquement sur les preuves clairement visibles dans l'image.\n\n**Format de la Réponse :**\nVotre réponse doit consister UNIQUEMENT en la note attribuée (par exemple : 'A+', 'B', 'D'). N'ajoutez aucune explication, justification ou texte supplémentaire."
+        },
+        {
+          "inline_data": {
+            "mime_type": "image/jpeg",
+            "data": "BASE64_ENCODED_IMAGE_DATA_HERE"
+          }
+        }
+      ]
+    }
+  ],
+  "generationConfig": {
+    "temperature": 0.1,
+    "topK": 1,
+    "topP": 1,
+    "maxOutputTokens": 5,
+    "stopSequences": []
+  },
+  "safetySettings": [
+    {
+      "category": "HARM_CATEGORY_HARASSMENT",
+      "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+    },
+    {
+      "category": "HARM_CATEGORY_HATE_SPEECH",
+      "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+    },
+    {
+      "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+      "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+    },
+    {
+      "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+      "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+    }
+  ]
+}

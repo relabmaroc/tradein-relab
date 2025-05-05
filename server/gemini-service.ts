@@ -2,40 +2,51 @@ import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from '@google/ge
 import fs from 'fs';
 import path from 'path';
 
-// Le prompt d'analyse d'écran simplifié
+// Le prompt d'analyse d'écran avec barème précis
 const DETAILED_ANALYSIS_PROMPT = `
-Act as an expert smartphone condition assessor. Analyze the provided image showing the front of a smartphone. Your analysis should be detailed and objective.
+Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone.
 
-## ANALYSIS TASKS:
+## ÉCHELLE DE NOTATION DE L'ÉCRAN :
 
-1. **Overall Condition Grade:** Assign a single overall condition grade (A, B, C, or D) based on the visible cosmetic condition.
-2. **Grade Justification:** Briefly explain the primary reasons for the assigned grade.
-3. **Detailed Damage Assessment:** Itemize observed damage, focusing only on clearly visible evidence:
-   * **Screen Cracks/Chips:** State if any cracks or significant chips are visible on the screen glass. If none, state 'None observed'.
-   * **Screen Scratches:**
-     * Count the number of distinct scratches on the screen glass.
-     * Determine if scratches are visible from more than 20 cm away.
-     * Describe the location (e.g., top left, bottom right, across middle, near edge) and characteristics (e.g., long, short, faint, distinct, diagonal) of the most prominent scratches.
-   * **Frame/Bezel Damage:** Describe any visible damage to the visible portions of the frame/bezel.
-   * **Other Visible Damage:** Note any other significant cosmetic damage clearly visible.
-4. **Limitations:** Briefly state that the assessment is based solely on the provided image, covers only visible cosmetic condition, and cannot assess functionality or hidden damage.
+* **A+ :** État parfait. Aucune micro-rayure, rayure ou défaut visible.
+* **A :** Présence uniquement de quelques micro-rayures très légères, invisibles à plus de 20 cm de distance et à l'œil nu. Maximum 2 micro-rayures.
+* **B+ :** Quelques micro-rayures visibles sous certains angles ou éclairages, mais invisibles à plus de 25 cm. Maximum 4 micro-rayures.
+* **B :** Plusieurs micro-rayures visibles ou 1-2 rayures légères. Invisibles à plus de 30 cm. Maximum 6 micro-rayures.
+* **C+ :** Plusieurs rayures visibles de taille moyenne, mais aucune rayure profonde. Visibles à plus de 30 cm.
+* **C :** Rayures moyennes à profondes visibles, potentiellement ressenties au toucher, mais sans impact sur la fonctionnalité.
+* **D :** Écran avec des rayures profondes et nombreuses, impactant potentiellement la visibilité ou l'expérience utilisateur.
+* **F :** Écran fissuré, cassé ou avec des dommages structurels.
 
-Analyze the image now based on these instructions.
+## TÂCHES D'ANALYSE :
 
-Please format your response as JSON with the following structure:
+1. **Grade de l'écran :** Attribuez une note unique selon le barème ci-dessus.
+2. **Justification du grade :** Expliquez brièvement pourquoi vous avez attribué cette note.
+3. **Évaluation détaillée des dommages :**
+   * **Fissures/Éclats :** Indiquez si des fissures ou éclats sont visibles sur l'écran. Si aucun, indiquez "Aucun observé".
+   * **Rayures d'écran :**
+     * Comptez le nombre de rayures distinctes sur l'écran.
+     * Déterminez si les rayures sont visibles à plus de 20 cm de distance.
+     * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques (ex: longue, courte, légère, marquée, diagonale) des rayures les plus prominentes.
+   * **Dommages au cadre/bord :** Décrivez tout dommage visible sur le cadre ou les bords.
+   * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible.
+4. **Limites :** Indiquez brièvement que l'évaluation est basée uniquement sur l'image fournie, ne couvre que l'état cosmétique visible, et ne peut pas évaluer la fonctionnalité ou les dommages cachés.
+
+Analysez l'image maintenant selon ces instructions.
+
+Formatez votre réponse en JSON avec la structure suivante :
 {
-  "overall_grade": "A|B|C|D",
-  "grade_justification": "Brief explanation",
+  "overall_grade": "A+|A|B+|B|C+|C|D|F",
+  "grade_justification": "Brève explication",
   "screen_cracks_present": boolean,
-  "screen_cracks_description": "Description or 'None observed'",
+  "screen_cracks_description": "Description ou 'Aucun observé'",
   "screen_scratch_count": number,
   "scratches_visible_from_20cm": boolean,
   "prominent_scratches": [
-    { "location": "location", "description": "characteristics" }
+    { "location": "emplacement", "description": "caractéristiques" }
   ],
-  "frame_damage": "Description or 'No significant frame damage observed'",
-  "other_damage": "Description or 'No other significant damage observed'",
-  "assessment_notes": "Any additional notes including limitations"
+  "frame_damage": "Description ou 'Aucun dommage significatif observé'",
+  "other_damage": "Description ou 'Aucun autre dommage significatif observé'",
+  "assessment_notes": "Notes supplémentaires incluant les limites"
 }
 `;
 

@@ -6,7 +6,7 @@ import path from 'path';
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const MODEL_NAME = 'gemini-1.5-flash';  // Modèle disponible pour l'API
 
-// Prompt fonctionnel original utilisé à 3h30 (version restaurée)
+// Prompt d'analyse d'écran optimisé
 const SCREEN_ANALYSIS_PROMPT = `
 Act as a highly meticulous smartphone screen condition assessor, specializing in identifying and quantifying defects **only on the screen surface**. You will be provided with an image showing the screen of a smartphone.
 
@@ -78,12 +78,17 @@ class GeminiService {
   private genAI: GoogleGenerativeAI | null;
   
   constructor() {
-    if (!apiKey) {
-      console.warn('GEMINI_API_KEY or GOOGLE_API_KEY is not set. Gemini service will not work!');
+    try {
+      if (!apiKey) {
+        console.warn('GEMINI_API_KEY ou GOOGLE_API_KEY n\'est pas défini. Le service Gemini ne fonctionnera pas !');
+        this.genAI = null;
+      } else {
+        this.genAI = new GoogleGenerativeAI(apiKey);
+        console.log(`Gemini API initialisée avec le modèle: ${MODEL_NAME}`);
+      }
+    } catch (error) {
+      console.error('Erreur lors de l\'initialisation du service Gemini:', error);
       this.genAI = null;
-    } else {
-      this.genAI = new GoogleGenerativeAI(apiKey);
-      console.log(`Gemini API initialized with model: ${MODEL_NAME}`);
     }
   }
   
@@ -98,38 +103,26 @@ class GeminiService {
    * Nettoie les résultats précédents en supprimant les fichiers
    */
   cleanupPreviousResults(): void {
-    console.log('\n\n==== NETTOYAGE DES RÉSULTATS PRÉCÉDENTS DANS GEMINI-SERVICE ====');
+    // Ne plus afficher les détails du nettoyage
     try {
       const tempDir = path.join(process.cwd(), 'temp');
       if (fs.existsSync(tempDir)) {
         const tempFiles = fs.readdirSync(tempDir);
-        console.log(`- Trouvé ${tempFiles.length} fichiers dans ${tempDir}`);
         
-        let deletedCount = 0;
         for (const file of tempFiles) {
           if (file.includes('.json')) {
             const filePath = path.join(tempDir, file);
             try {
               fs.unlinkSync(filePath);
-              deletedCount++;
-              console.log(`- Supprimé: ${file}`);
             } catch (err) {
-              console.warn(`- Erreur lors de la suppression de ${file}:`, err);
+              // Ignorer les erreurs silencieusement
             }
           }
         }
-        console.log(`- ${deletedCount} fichiers supprimés`);
-        
-        // Vérifier après la suppression
-        const remainingFiles = fs.readdirSync(tempDir);
-        console.log(`- ${remainingFiles.length} fichiers restants après nettoyage`);
-      } else {
-        console.log('- Répertoire temp n\'existe pas');
       }
     } catch (err) {
-      console.warn('Erreur lors du nettoyage des résultats précédents:', err);
+      // Ignorer les erreurs silencieusement
     }
-    console.log('==== FIN DU NETTOYAGE ====\n\n');
   }
   
   /**
@@ -141,7 +134,7 @@ class GeminiService {
       return imageBuffer.toString('base64');
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      throw new Error(`Failed to convert image to base64: ${errorMessage}`);
+      throw new Error(`Impossible de convertir l'image en base64: ${errorMessage}`);
     }
   }
   
@@ -155,15 +148,6 @@ class GeminiService {
   }
 
   /**
-   * Analyse une image avec un prompt spécifique
-   * Version simplifiée pour la compatibilité
-   */
-  async analyzeImageWithSpecificPrompt(filePath: string, customPrompt: string): Promise<string> {
-    const result = await this.analyzeImageWithJSON(filePath, customPrompt);
-    return result.rawResponse || JSON.stringify(result);
-  }
-
-  /**
    * Analyse une image avec un prompt JSON et retourne un objet JSON structuré
    */
   async analyzeImageWithJSON(filePath: string, customPrompt: string = SCREEN_ANALYSIS_PROMPT): Promise<any> {
@@ -172,17 +156,15 @@ class GeminiService {
       this.cleanupPreviousResults();
       
       if (!this.isAvailable()) {
-        throw new Error('Gemini API service not available. Check your API key.');
+        throw new Error('Le service Gemini API n\'est pas disponible. Vérifiez votre clé API.');
       }
       
       console.log(`Analyzing image with JSON prompt: ${filePath.substring(0, 50)}...`);
       const startTime = Date.now();
-      // Générer un timestamp unique pour ce run d'analyse
-      const analysisId = `analysis_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
       
       // Vérifier que le fichier existe
       if (!fs.existsSync(filePath)) {
-        throw new Error(`File not found: ${filePath}`);
+        throw new Error(`Fichier non trouvé: ${filePath}`);
       }
 
       // Lire le fichier image
@@ -193,9 +175,8 @@ class GeminiService {
       const model = this.genAI!.getGenerativeModel({
         model: MODEL_NAME,
         generationConfig: {
-          temperature: 0,  // Utiliser une température de 0 pour des réponses 100% déterministes
-          maxOutputTokens: 4096,  // Permettre des réponses JSON plus longues
-          seed: 42,  // Utiliser une seed fixe pour assurer la cohérence entre les exécutions
+          temperature: 0,      // Température 0 pour des réponses déterministes
+          maxOutputTokens: 4096, // Permettre des réponses JSON plus longues
         },
         safetySettings: [
           {
@@ -235,10 +216,8 @@ class GeminiService {
       const executionTime = Date.now() - startTime;
       console.log(`JSON analysis completed in ${executionTime}ms`);
       
-      // Afficher la réponse brute pour débogage
-      console.log("\n\n=== RÉPONSE BRUTE DE GEMINI ===");
-      console.log(responseText);
-      console.log("=== FIN RÉPONSE BRUTE DE GEMINI ===\n\n");
+      // Indiquer que l'analyse a été effectuée sans montrer le contenu
+      console.log("Analyse avec Gemini effectuée");
       
       // Essayer de parser le JSON
       try {
@@ -251,51 +230,43 @@ class GeminiService {
         
         if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
           jsonStr = responseText.substring(openBrace, closeBrace + 1);
-          
-          // Afficher le JSON extrait pour débogage
-          console.log("=== JSON EXTRAIT ===");
-          console.log(jsonStr);
-          console.log("=== FIN JSON EXTRAIT ===");
         }
         
         // Parser le JSON
         const parsedResponse = JSON.parse(jsonStr);
         
-        // Écrire le JSON dans un fichier temporaire avec timestamp
-        const tempDir = path.join(process.cwd(), 'temp');
-        if (!fs.existsSync(tempDir)) {
-          fs.mkdirSync(tempDir, { recursive: true });
-        }
-        
-        // Utiliser un nom de fichier avec timestamp pour éviter les conflits
+        // Informations minimalistes sur l'analyse
         const timestamp = Date.now();
-        const debugFilePath = path.join(tempDir, `gemini-result-${timestamp}.json`);
-        fs.writeFileSync(debugFilePath, JSON.stringify(parsedResponse, null, 2));
-        console.log(`Résultat JSON Gemini écrit dans: ${debugFilePath}`);
         
-        // Ajouter le temps d'exécution, la réponse brute et un identifiant unique
+        // Ajouter le temps d'exécution et le timestamp
         return {
           ...parsedResponse,
           executionTime,
-          rawResponse: responseText,
-          analysisTimestamp: timestamp, // Ajout du timestamp dans le résultat
-          analysisId: `analysis_${timestamp}` // Identifiant unique pour cette analyse
+          analysisTimestamp: timestamp
         };
       } catch (jsonError) {
-        console.error('Failed to parse JSON from Gemini response:', jsonError);
+        console.error('Impossible de parser le JSON de la réponse Gemini:', jsonError);
         
         // Si le parsing échoue, retourner un objet avec la réponse textuelle
         return {
           analysisText: responseText,
           executionTime,
-          error: 'Failed to parse structured data from response'
+          error: 'Impossible d\'extraire des données structurées de la réponse'
         };
       }
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error('Error analyzing image with Gemini:', errorMessage);
+      console.error('Erreur lors de l\'analyse d\'image avec Gemini:', errorMessage);
       throw error;
     }
+  }
+  
+  /**
+   * Analyse une image avec un prompt spécifique (texte uniquement)
+   */
+  async analyzeImageWithSpecificPrompt(filePath: string, customPrompt: string): Promise<string> {
+    const result = await this.analyzeImageWithJSON(filePath, customPrompt);
+    return result.rawResponse || JSON.stringify(result);
   }
 }
 

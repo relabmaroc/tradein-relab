@@ -11,6 +11,6 @@
     "near right edge, approximately in the middle"
   ],
   "dirt_smudges_observed": "None significant observed",
-  "uncertain_marks_observed": "Several very faint marks are observed, but their nature (dust or minor scratches) is uncertain.  These were not included in the scratch count.",
-  "assessment_notes": "Image quality is moderate.  The dark screen makes it challenging to definitively identify very fine scratches. Lighting reflections also impact visibility."
+  "uncertain_marks_observed": "Several very faint marks are observed across the screen, but they are too ambiguous to classify definitively as scratches or dust.  They are not prominent.",
+  "assessment_notes": "Image quality is sufficient for assessment.  The dark screen makes it challenging to definitively identify very fine scratches. Lighting reflections also impact visibility."
 }

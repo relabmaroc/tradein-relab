@@ -89,7 +89,7 @@ class ScreenAnalysisService {
    */
   private extractScratchLocations(geminiResult: any): string[] {
     if (geminiResult.prominent_scratches && Array.isArray(geminiResult.prominent_scratches)) {
-      return geminiResult.prominent_scratches.map(scratch => scratch.location);
+      return geminiResult.prominent_scratches.map((scratch: {location: string}) => scratch.location);
     }
     return [];
   }
@@ -99,10 +99,15 @@ class ScreenAnalysisService {
    */
   private mapGradeFromOverallCondition(condition: string): string {
     switch (condition?.toLowerCase()) {
-      case 'excellent': return 'A+';
-      case 'good': return 'A';
-      case 'fair': return 'B';
-      case 'poor': return 'C';
+      case 'a': return 'A';
+      case 'b': return 'B';
+      case 'c': return 'C';
+      case 'd': return 'D';
+      // Compatibilité avec les anciens formats
+      case 'excellent': return 'A';
+      case 'good': return 'B'; 
+      case 'fair': return 'C';
+      case 'poor':
       case 'damaged/broken':
       case 'damaged': 
       case 'broken': return 'D';

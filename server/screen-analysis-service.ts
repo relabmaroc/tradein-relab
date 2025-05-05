@@ -1,5 +1,6 @@
 import fs from 'fs';
 import { geminiService } from './gemini-service';
+import { analysisHistoryService } from './analysis-history-service';
 
 /**
  * Interface pour les résultats d'analyse d'écran
@@ -21,6 +22,7 @@ export interface ScreenAnalysisResult {
   assessment_notes: string;
   score?: number;
   executionTime?: number;
+  analysisId?: string; // ID de l'entrée d'historique associée
 }
 
 /**
@@ -76,6 +78,17 @@ class ScreenAnalysisService {
       
       // Calculer le score basé sur le grade
       result.score = this.calculateScoreFromGrade(result.screen_condition_grade);
+      
+      // Sauvegarder le résultat brut de Gemini et l'analyse transformée dans l'historique
+      const historyEntry = analysisHistoryService.addAnalysis({
+        rawGeminiResult: geminiResult,
+        transformedResult: result,
+      }, filePath);
+      
+      // Ajouter l'ID de l'historique au résultat
+      result.analysisId = historyEntry.id;
+      
+      console.log(`Résultat d'analyse enregistré avec l'ID: ${historyEntry.id}`);
       
       return result;
     } catch (error) {

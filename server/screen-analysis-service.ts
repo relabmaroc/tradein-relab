@@ -1,6 +1,5 @@
 import fs from 'fs';
-import { geminiService } from './gemini-service';
-import { SCREEN_ANALYSIS_PROMPT } from './prompts/screen-analysis-prompt';
+import { analysisService } from './mock-analysis-service';
 
 /**
  * Interface pour les résultats d'analyse d'écran
@@ -26,13 +25,14 @@ export interface ScreenAnalysisResult {
 
 /**
  * Service pour l'analyse des écrans de téléphone
+ * Cette version utilise le service d'analyse statique au lieu de l'API Gemini
  */
 class ScreenAnalysisService {
   /**
-   * Vérifie si le service est disponible (services IA configurés)
+   * Vérifie si le service est disponible
    */
   isAvailable(): boolean {
-    return geminiService.isAvailable();
+    return analysisService.isAvailable();
   }
 
   /**
@@ -45,17 +45,11 @@ class ScreenAnalysisService {
         throw new Error(`Le fichier ${filePath} n'existe pas`);
       }
 
-      console.log(`Analyse d'écran pour l'image: ${filePath.substring(0, 50)}...`);
+      console.log(`Demande d'analyse d'écran pour l'image: ${filePath}`);
 
-      // Utiliser le service Gemini pour l'analyse avec le prompt spécifique
-      const analysisResult = await geminiService.analyzeImage(filePath, SCREEN_ANALYSIS_PROMPT);
-
-      // Ajouter le score basé sur le grade
-      const result: ScreenAnalysisResult = {
-        ...analysisResult,
-        score: this.calculateScoreFromGrade(analysisResult.screen_condition_grade)
-      };
-
+      // Utiliser le service d'analyse statique
+      const result = await analysisService.analyzeScreenImage(filePath);
+      
       return result;
     } catch (error) {
       console.error('Erreur lors de l\'analyse d\'écran:', error);

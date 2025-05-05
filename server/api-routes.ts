@@ -3,6 +3,7 @@ import multer from 'multer';
 import path from 'path';
 import { uploadService } from './upload-service';
 import { screenAnalysisService } from './screen-analysis-service';
+import { otherPartsAnalysisService } from './other-parts-analysis-service';
 
 import fs from 'fs';
 
@@ -137,6 +138,100 @@ export function configureApiRoutes(app: express.Express): void {
       });
     } catch (error) {
       console.error('Erreur lors de l\'analyse d\'écran:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur lors de l\'analyse de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+  
+  // Endpoint pour analyser la coque arrière
+  app.post('/api/analyze-back', async (req: Request, res: Response) => {
+    try {
+      const { filePath } = req.body;
+
+      if (!filePath) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chemin de fichier requis',
+          error: 'filePath est requis'
+        });
+      }
+
+      // Convertir le chemin relatif en chemin absolu
+      const absoluteFilePath = path.join(process.cwd(), filePath);
+
+      console.log(`Demande d'analyse de coque arrière pour l'image: ${absoluteFilePath}`);
+
+      // Vérifier si le service d'analyse est disponible
+      if (!otherPartsAnalysisService.isAvailable()) {
+        return res.status(503).json({
+          success: false,
+          message: 'Le service d\'analyse n\'est pas disponible',
+          error: 'Services IA non configurés'
+        });
+      }
+
+      // Analyser l'image de la coque arrière
+      const analysisResult = await otherPartsAnalysisService.analyzeBackImage(absoluteFilePath);
+
+      // Retourner les résultats de l'analyse
+      return res.status(200).json({
+        success: true,
+        message: 'Analyse de coque arrière terminée avec succès',
+        result: analysisResult,
+        executionTime: analysisResult.executionTime
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse de la coque arrière:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur lors de l\'analyse de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+  
+  // Endpoint pour analyser les ports inférieurs
+  app.post('/api/analyze-ports', async (req: Request, res: Response) => {
+    try {
+      const { filePath } = req.body;
+
+      if (!filePath) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chemin de fichier requis',
+          error: 'filePath est requis'
+        });
+      }
+
+      // Convertir le chemin relatif en chemin absolu
+      const absoluteFilePath = path.join(process.cwd(), filePath);
+
+      console.log(`Demande d'analyse des ports pour l'image: ${absoluteFilePath}`);
+
+      // Vérifier si le service d'analyse est disponible
+      if (!otherPartsAnalysisService.isAvailable()) {
+        return res.status(503).json({
+          success: false,
+          message: 'Le service d\'analyse n\'est pas disponible',
+          error: 'Services IA non configurés'
+        });
+      }
+
+      // Analyser l'image des ports
+      const analysisResult = await otherPartsAnalysisService.analyzeBottomPortsImage(absoluteFilePath);
+
+      // Retourner les résultats de l'analyse
+      return res.status(200).json({
+        success: true,
+        message: 'Analyse des ports terminée avec succès',
+        result: analysisResult,
+        executionTime: analysisResult.executionTime
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse des ports:', error);
       return res.status(500).json({
         success: false,
         message: 'Erreur lors de l\'analyse de l\'image',

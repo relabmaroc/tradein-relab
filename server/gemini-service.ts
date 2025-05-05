@@ -2,31 +2,13 @@ import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from '@google/ge
 import fs from 'fs';
 import path from 'path';
 
-// Le prompt d'analyse avec critères précis
+// Le prompt d'analyse d'écran simplifié
 const DETAILED_ANALYSIS_PROMPT = `
-Act as an expert smartphone condition assessor. Analyze the provided image showing the front of a smartphone. Perform the following tasks and structure your response according to these EXACT grading criteria:
-
-## GRADING CRITERIA:
-
-### Grade A – Very Good Condition
-- Screen: No visible scratches, even from less than 5 cm away. Screen is in perfect condition.
-- Casing and edges: No visible scratches or oxidation on the back or sides.
-
-### Grade B – Good Condition
-- Screen: Micro-scratches barely visible. Invisible from more than 20 cm. No more than 3 micro-scratches.
-- Casing and edges: Micro-scratches, but invisible from more than 20 cm to the naked eye.
-
-### Grade C – Fair Condition
-- Screen: Scratches or impacts are felt when touched. Scratches are visible from more than 20 cm. Deep scratches may be felt.
-- Casing and edges: Scratches or impacts are visible and felt when touched. Signs of drops or visible dents.
-
-### Grade D – Broken or Cracked
-- Screen: The glass is cracked or unresponsive. The phone shows signs of falling and is no longer reusable.
-- Casing and edges: Cracked or damaged casing with clear signs of impact or breakage.
+Act as an expert smartphone condition assessor. Analyze the provided image showing the front of a smartphone. Your analysis should be detailed and objective.
 
 ## ANALYSIS TASKS:
 
-1. **Overall Condition Grade:** Assign a single overall condition grade (A, B, C, or D) based on the visible cosmetic condition using ONLY the criteria above.
+1. **Overall Condition Grade:** Assign a single overall condition grade (A, B, C, or D) based on the visible cosmetic condition.
 2. **Grade Justification:** Briefly explain the primary reasons for the assigned grade.
 3. **Detailed Damage Assessment:** Itemize observed damage, focusing only on clearly visible evidence:
    * **Screen Cracks/Chips:** State if any cracks or significant chips are visible on the screen glass. If none, state 'None observed'.

@@ -4,6 +4,7 @@ import path from 'path';
 import { uploadService } from './upload-service';
 import { screenAnalysisService } from './screen-analysis-service';
 import { otherPartsAnalysisService } from './other-parts-analysis-service';
+import { flexibleAnalysisService } from './flexible-analysis-service';
 
 import fs from 'fs';
 
@@ -232,6 +233,71 @@ export function configureApiRoutes(app: express.Express): void {
       });
     } catch (error) {
       console.error('Erreur lors de l\'analyse des ports:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur lors de l\'analyse de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+  
+  // Endpoint pour analyse flexible avec prompt personnalisé
+  app.post('/api/analyze-custom', async (req: Request, res: Response) => {
+    try {
+      const { filePath, prompt, outputFormat } = req.body;
+
+      if (!filePath) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chemin de fichier requis',
+          error: 'filePath est requis'
+        });
+      }
+
+      if (!prompt) {
+        return res.status(400).json({
+          success: false,
+          message: 'Prompt d\'analyse requis',
+          error: 'prompt est requis'
+        });
+      }
+
+      // Convertir le chemin relatif en chemin absolu
+      const absoluteFilePath = path.join(process.cwd(), filePath);
+
+      console.log(`Demande d'analyse personnalisée pour l'image: ${absoluteFilePath}`);
+      console.log(`Prompt utilisé: ${prompt.substring(0, 100)}...`);
+
+      // Vérifier si le service d'analyse est disponible
+      if (!flexibleAnalysisService.isAvailable()) {
+        return res.status(503).json({
+          success: false,
+          message: 'Le service d\'analyse n\'est pas disponible',
+          error: 'Services IA non configurés'
+        });
+      }
+
+      // Analyser l'image avec le prompt personnalisé
+      const analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
+        absoluteFilePath, 
+        prompt,
+        outputFormat
+      );
+
+      // Si le résultat contient une note, calculer le score
+      if (analysisResult.overall_grade) {
+        analysisResult.score = flexibleAnalysisService.calculateScoreFromGrade(analysisResult.overall_grade);
+      }
+
+      // Retourner les résultats de l'analyse
+      return res.status(200).json({
+        success: true,
+        message: 'Analyse personnalisée terminée avec succès',
+        result: analysisResult,
+        executionTime: analysisResult.executionTime
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse personnalisée:', error);
       return res.status(500).json({
         success: false,
         message: 'Erreur lors de l\'analyse de l\'image',

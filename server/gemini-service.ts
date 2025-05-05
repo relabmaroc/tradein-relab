@@ -38,7 +38,10 @@ Please format your response as JSON with the following structure:
 
 // Configuration avec le modèle Gemini approprié
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-const MODEL_NAME = 'gemini-1.5-flash';  // Modèle disponible pour l'API
+// Utiliser gemini-pro-vision de préférence, ou gemini-1.5-pro comme alternative
+const PRIMARY_MODEL = 'gemini-pro-vision';    // Meilleure qualité pour la vision
+const FALLBACK_MODEL = 'gemini-1.5-pro';      // Modèle alternatif
+const MODEL_NAME = PRIMARY_MODEL;
 
 /**
  * Service pour l'analyse d'images utilisant l'API Gemini de Google
@@ -102,43 +105,95 @@ class GeminiService {
       const imageData = await this.imageToBase64(filePath);
       const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
       
-      // Configuration du modèle avec safety settings
-      const model = this.genAI!.getGenerativeModel({
-        model: MODEL_NAME,
-        generationConfig: {
-          temperature: 0,      // Température 0 pour des réponses déterministes
-          maxOutputTokens: 4096, // Permettre des réponses JSON plus longues
-        },
-        safetySettings: [
-          {
-            category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-        ],
-      });
+      // Essayer avec le modèle principal, puis le modèle de secours si nécessaire
+      let modelToUse = PRIMARY_MODEL;
+      let result;
       
-      // Envoyer la requête
-      const result = await model.generateContent([
-        customPrompt,
-        {
-          inlineData: {
-            mimeType,
-            data: imageData
+      try {
+        // Configuration du modèle avec safety settings
+        const model = this.genAI!.getGenerativeModel({
+          model: modelToUse,
+          generationConfig: {
+            temperature: 0,      // Température 0 pour des réponses déterministes
+            maxOutputTokens: 4096, // Permettre des réponses JSON plus longues
+          },
+          safetySettings: [
+            {
+              category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+            {
+              category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+            {
+              category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+            {
+              category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+          ],
+        });
+          
+        // Envoyer la requête avec le modèle principal
+        console.log(`Tentative avec le modèle ${modelToUse}...`);
+        result = await model.generateContent([
+          customPrompt,
+          {
+            inlineData: {
+              mimeType,
+              data: imageData
+            }
           }
-        }
-      ]);
+        ]);
+      } catch (modelError: any) {
+        // Si le modèle principal échoue, essayer avec le modèle de secours
+        console.log(`Erreur avec le modèle ${modelToUse}: ${modelError.message}`);
+        console.log(`Tentative avec le modèle de secours ${FALLBACK_MODEL}...`);
+        
+        modelToUse = FALLBACK_MODEL;
+        const fallbackModel = this.genAI!.getGenerativeModel({
+          model: modelToUse,
+          generationConfig: {
+            temperature: 0,
+            maxOutputTokens: 4096,
+          },
+          safetySettings: [
+            {
+              category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+            {
+              category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+            {
+              category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+            {
+              category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+              threshold: HarmBlockThreshold.BLOCK_NONE,
+            },
+          ],
+        });
+        
+        // Envoyer la requête avec le modèle de secours
+        result = await fallbackModel.generateContent([
+          customPrompt,
+          {
+            inlineData: {
+              mimeType,
+              data: imageData
+            }
+          }
+        ]);
+      }
+      
+      // Une fois que nous avons un résultat, peu importe le modèle utilisé
+      console.log(`Analyse réussie avec le modèle ${modelToUse}`);
       
       const response = await result.response;
       const responseText = response.text();

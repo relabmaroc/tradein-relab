@@ -9,6 +9,7 @@ import Evaluation from "@/pages/evaluation";
 import Dashboard from "@/pages/dashboard";
 import History from "@/pages/history";
 import Support from "@/pages/support";
+import SupportSlack from "@/pages/support-slack";
 import Credits from "@/pages/credits";
 import AdminDashboard from "@/pages/admin/admin-dashboard";
 import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";

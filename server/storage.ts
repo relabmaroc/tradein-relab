@@ -485,6 +485,18 @@ export class MemStorage implements IStorage {
   async getCreditPackages(): Promise<CreditPackage[]> {
     return this.creditPackages.filter(pkg => pkg.isActive);
   }
+  
+  // Fonctions pour l'intégration Slack
+  async saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void> {
+    this.slackThreads.set(sessionId, threadTs);
+    console.log(`Thread Slack sauvegardé pour la session ${sessionId}: ${threadTs}`);
+  }
+  
+  async getSlackThreadTs(sessionId: string): Promise<string | undefined> {
+    const threadTs = this.slackThreads.get(sessionId);
+    console.log(`Thread Slack récupéré pour la session ${sessionId}: ${threadTs || 'non trouvé'}`);
+    return threadTs;
+  }
 }
 
 // Exporter une instance

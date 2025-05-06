@@ -34,116 +34,109 @@ export default function ChatInterface() {
 
   // Effet pour créer une connexion WebSocket
   useEffect(() => {
-    // On se connecte même sans utilisateur authentifié
-    
-    // Forcer le protocole ws plutôt que wss pour éviter les problèmes de connexion
-    // Replit peut avoir des problèmes avec wss en environnement de développement
-    const protocol = 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws/support`;
-    console.log("URL WebSocket forcée en ws:", wsUrl);
-    
-    console.log("Tentative de connexion à", wsUrl);
-    console.log("Utilisateur actuel:", user);
-    
-    // Générer un ID de session temporaire si l'utilisateur n'est pas connecté
-    let userId = user?.id;
-    let isGuest = false;
-    
-    if (!userId) {
-      // Utiliser un ID temporaire pour les utilisateurs non connectés
-      isGuest = true;
-      userId = 9999; // ID spécial pour les invités
-      console.log("Connexion en tant qu'invité avec ID temporaire:", userId);
-    }
-    
-    // Tester la disponibilité du WebSocket avant de créer la connexion
-    console.log("Test de disponibilité WebSocket, URL:", wsUrl);
-    
-    try {
-      // Créer la connexion WebSocket avec l'ID utilisateur ou l'ID temporaire
-      const ws = new WebSocket(`${wsUrl}?userId=${userId}&isGuest=${isGuest}`);
-      
-      console.log("WebSocket créé, en attente de connexion...");
-      
-      // Gérer les erreurs WebSocket
-      ws.onerror = (error) => {
-        console.error("Erreur WebSocket détaillée:", {
-          error,
-          readyState: ws.readyState,
-          wsURL: wsUrl,
-          userId,
-          isGuest
-        });
-      };
-      
-      ws.onopen = () => {
-      console.log('WebSocket connecté');
-      setConnected(true);
-      
-      // Ajouter un message de bienvenue du système
-      setMessages(prev => [
-        ...prev,
-        {
-          id: `system-${Date.now()}`,
-          text: "Bienvenue dans notre chat de support. Comment pouvons-nous vous aider aujourd'hui?",
-          sender: 'agent',
-          senderName: 'Support',
-          timestamp: new Date()
+    const connectToWebSocket = () => {
+      try {
+        // On se connecte même sans utilisateur authentifié
+        
+        // Déterminer le protocole (ws/wss) basé sur HTTP/HTTPS
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}/ws/support`;
+        
+        console.log("Tentative de connexion à", wsUrl);
+        console.log("Utilisateur actuel:", user);
+        
+        // Générer un ID de session temporaire si l'utilisateur n'est pas connecté
+        let userId = user?.id;
+        let isGuest = false;
+        
+        if (!userId) {
+          // Utiliser un ID temporaire pour les utilisateurs non connectés
+          isGuest = true;
+          userId = 9999; // ID spécial pour les invités
+          console.log("Connexion en tant qu'invité avec ID temporaire:", userId);
         }
-      ]);
-      
-      // Simuler un agent qui se connecte (dans un cas réel, cela viendrait du serveur)
-      setTimeout(() => {
-        setAgentStatus('online');
-      }, 1500);
-    };
-    
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      
-      if (data.type === 'chat_message') {
-        // Message reçu
-        setMessages(prev => [...prev, {
-          id: data.id,
-          text: data.message,
-          sender: data.sender,
-          senderName: data.senderName,
-          timestamp: new Date(data.timestamp),
-          attachments: data.attachments
-        }]);
-        setAgentTyping(false);
-      } 
-      else if (data.type === 'typing_indicator') {
-        // Agent est en train d'écrire
-        setAgentTyping(data.isTyping);
+        
+        // Créer la connexion WebSocket avec l'ID utilisateur ou l'ID temporaire
+        console.log("Création du WebSocket avec URL:", `${wsUrl}?userId=${userId}&isGuest=${isGuest}`);
+        const ws = new WebSocket(`${wsUrl}?userId=${userId}&isGuest=${isGuest}`);
+        
+        // Gérer les erreurs WebSocket
+        ws.onerror = (error) => {
+          console.error("Erreur WebSocket:", error);
+        };
+        
+        ws.onopen = () => {
+          console.log('WebSocket connecté');
+          setConnected(true);
+          
+          // Ajouter un message de bienvenue du système
+          setMessages(prev => [
+            ...prev,
+            {
+              id: `system-${Date.now()}`,
+              text: "Bienvenue dans notre chat de support. Comment pouvons-nous vous aider aujourd'hui?",
+              sender: 'agent',
+              senderName: 'Support',
+              timestamp: new Date()
+            }
+          ]);
+          
+          // Simuler un agent qui se connecte (dans un cas réel, cela viendrait du serveur)
+          setTimeout(() => {
+            setAgentStatus('online');
+          }, 1500);
+        };
+        
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            
+            if (data.type === 'chat_message') {
+              // Message reçu
+              setMessages(prev => [...prev, {
+                id: data.id,
+                text: data.message,
+                sender: data.sender,
+                senderName: data.senderName,
+                timestamp: new Date(data.timestamp),
+                attachments: data.attachments
+              }]);
+              setAgentTyping(false);
+            } 
+            else if (data.type === 'typing_indicator') {
+              // Agent est en train d'écrire
+              setAgentTyping(data.isTyping);
+            }
+            else if (data.type === 'agent_status') {
+              // Statut de l'agent
+              setAgentStatus(data.status);
+            }
+          } catch (err) {
+            console.error("Erreur lors du traitement du message WebSocket:", err);
+          }
+        };
+        
+        ws.onclose = () => {
+          console.log('WebSocket déconnecté');
+          setConnected(false);
+        };
+        
+        setWebSocket(ws);
+        
+        // Nettoyage à la déconnexion
+        return () => {
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.close();
+          }
+        };
+      } catch (error) {
+        console.error("Erreur lors de la création du WebSocket:", error);
+        setConnected(false);
+        return () => {}; // Retourne une fonction vide pour le cleanup
       }
-      else if (data.type === 'agent_status') {
-        // Statut de l'agent
-        setAgentStatus(data.status);
-      }
     };
     
-    ws.onclose = () => {
-      console.log('WebSocket déconnecté');
-      setConnected(false);
-    };
-    
-    ws.onerror = (error) => {
-      console.error('Erreur WebSocket:', error);
-    };
-    
-    setWebSocket(ws);
-    
-    // Nettoyage à la déconnexion
-    return () => {
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.close();
-      }
-    };
-  } catch (error) {
-    console.error("Erreur lors de la création du WebSocket:", error);
-    setConnected(false);
-  }
+    return connectToWebSocket();
   }, [user]);
 
   // Effet pour faire défiler vers le bas à chaque nouveau message
@@ -176,7 +169,7 @@ export default function ChatInterface() {
       webSocket.send(JSON.stringify({
         type: 'chat_message',
         message: inputValue,
-        userId: user?.id
+        userId: user?.id || 9999
       }));
       
       // Mise à jour du statut à "sent"

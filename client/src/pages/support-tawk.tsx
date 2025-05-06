@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, RefreshCw } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { useToast } from "@/hooks/use-toast";
 
+// Déclaration pour les variables globales Tawk.to
 declare global {
   interface Window {
     Tawk_API?: any;
@@ -13,92 +15,79 @@ declare global {
 
 export default function SupportTawk() {
   const { user } = useAuth();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Supprimer tout script existant pour éviter les conflits
+    const existingScript = document.getElementById('tawkto-page-widget');
+    if (existingScript) {
+      existingScript.remove();
+    }
+
     // Fonction pour charger le script Tawk.to
     const loadTawkTo = () => {
-      // Supprimer tout widget existant
-      const existingScript = document.getElementById('tawkto-widget');
-      if (existingScript) {
-        existingScript.remove();
-      }
-
-      // Réinitialiser les variables globales de Tawk.to
-      window.Tawk_API = undefined;
-      window.Tawk_LoadStart = undefined;
-
-      // Créer et ajouter le script Tawk.to
-      const script = document.createElement('script');
-      script.id = 'tawkto-widget';
-      script.async = true;
-      script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/default'; // ID Tawk.to configuré
-      script.charset = 'UTF-8';
-      script.setAttribute('crossorigin', '*');
-      document.head.appendChild(script);
-
-      // Configuration du visiteur si l'utilisateur est connecté
-      if (user) {
-        const interval = setInterval(() => {
-          if (window.Tawk_API && window.Tawk_API.onLoaded) {
-            clearInterval(interval);
-            window.Tawk_API.onLoaded = function() {
-              window.Tawk_API.setAttributes({
-                name: user.username,
-                email: user.email || 'inconnu@tradein.com',
-                id: user.id.toString(),
-                hash: '', // Optionnel: hash pour sécuriser l'identité (voir la doc Tawk.to)
-              }, function(error: any) {
-                if (error) {
-                  console.error('Erreur lors de la définition des attributs:', error);
-                }
-              });
-            };
-          }
-        }, 100);
+      try {
+        // Créer et ajouter le script Tawk.to
+        const script = document.createElement('script');
+        script.id = 'tawkto-page-widget';
+        script.async = true;
+        script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1hrkfmlc8';
+        script.charset = 'UTF-8';
+        script.setAttribute('crossorigin', '*');
+        
+        // Définir les informations du visiteur avant de charger le script
+        if (user) {
+          window.Tawk_API = window.Tawk_API || {};
+          window.Tawk_API.visitor = {
+            name: user.username,
+            email: user.email || 'inconnu@tradein.com',
+            hash: user.id.toString()
+          };
+        }
+        
+        // Ajouter le script à la page
+        document.head.appendChild(script);
+        
+        // Indique que le chargement est terminé après un délai
+        setTimeout(() => {
+          setIsLoading(false);
+        }, 3000);
+      } catch (error) {
+        console.error("Erreur lors du chargement de Tawk.to:", error);
+        toast({
+          title: "Erreur de connexion",
+          description: "Impossible de charger le chat support. Veuillez réessayer.",
+          variant: "destructive"
+        });
+        setIsLoading(false);
       }
     };
 
-    // Chargement initial du script
-    loadTawkTo();
+    // Chargement initial avec un léger délai pour s'assurer que l'API est prête
+    setTimeout(loadTawkTo, 500);
 
     // Nettoyage à la déconnexion du composant
     return () => {
-      const script = document.getElementById('tawkto-widget');
+      const script = document.getElementById('tawkto-page-widget');
       if (script) {
         script.remove();
       }
-      
-      // Réinitialiser les variables globales
-      window.Tawk_API = undefined;
-      window.Tawk_LoadStart = undefined;
     };
-  }, [user]);
+  }, [user, toast]);
 
+  // Fonction pour recharger le widget
   const reloadTawkTo = () => {
-    if (window.Tawk_API) {
-      if (typeof window.Tawk_API.endChat === 'function') {
-        window.Tawk_API.endChat();
-      }
-    }
+    setIsLoading(true);
     
-    // Recharger le widget
-    const script = document.getElementById('tawkto-widget');
+    // Supprimer le script existant
+    const script = document.getElementById('tawkto-page-widget');
     if (script) {
       script.remove();
     }
     
-    window.Tawk_API = undefined;
-    window.Tawk_LoadStart = undefined;
-    
-    setTimeout(() => {
-      const newScript = document.createElement('script');
-      newScript.id = 'tawkto-widget';
-      newScript.async = true;
-      newScript.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/default'; // ID Tawk.to configuré
-      newScript.charset = 'UTF-8';
-      newScript.setAttribute('crossorigin', '*');
-      document.head.appendChild(newScript);
-    }, 500);
+    // Recharger la page complètement (méthode la plus fiable)
+    window.location.reload();
   };
 
   return (
@@ -154,16 +143,26 @@ export default function SupportTawk() {
         <div className="md:col-span-2">
           <Card className="h-[600px] overflow-hidden">
             <CardContent className="p-0 h-full">
-              <div id="tawk-to-container" className="w-full h-full bg-gray-50 flex justify-center items-center">
-                <div className="text-center p-8">
-                  <MessageCircle className="h-12 w-12 text-blue-200 mx-auto mb-4" />
-                  <p className="text-gray-500">
-                    Chargement du chat en direct...
-                  </p>
-                  <p className="text-xs text-gray-400 mt-2">
-                    Si le chat ne se charge pas, veuillez rafraîchir la page ou vérifier votre connexion internet.
-                  </p>
-                </div>
+              <div className="w-full h-full bg-gray-50">
+                {isLoading ? (
+                  <div className="flex justify-center items-center h-full">
+                    <div className="text-center p-8">
+                      <div className="animate-spin h-12 w-12 mx-auto mb-4 border-4 border-blue-200 border-t-blue-600 rounded-full"></div>
+                      <p className="text-gray-500">
+                        Chargement du chat en direct...
+                      </p>
+                      <p className="text-xs text-gray-400 mt-2">
+                        Si le chat ne se charge pas, veuillez cliquer sur le bouton "Rafraîchir le chat".
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <iframe 
+                    src={`https://tawk.to/chat/681a3406c29c9a1910bdd47a/1hrkfmlc8`}
+                    style={{ width: '100%', height: '100%', border: 'none' }}
+                    title="Support Chat"
+                  ></iframe>
+                )}
               </div>
             </CardContent>
           </Card>

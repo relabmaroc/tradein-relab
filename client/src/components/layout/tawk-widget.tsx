@@ -12,93 +12,52 @@ declare global {
 /**
  * Composant TawkWidget qui charge le script Tawk.to et gère l'intégration.
  * Ce composant doit être ajouté au layout principal de l'application.
+ * 
+ * Implémentation simplifiée suivant exactement la documentation officielle de Tawk.to
  */
 export function TawkWidget() {
   const { user } = useAuth();
 
   useEffect(() => {
-    // Fonction pour charger le script Tawk.to directement depuis la documentation officielle
-    const loadTawkTo = () => {
-      try {
-        // Supprimer tout widget existant pour éviter les doublons
-        const existingScript = document.getElementById('tawkto-widget');
-        if (existingScript) {
-          existingScript.remove();
-        }
+    // Nettoyer les instances précédentes
+    const existingScript = document.getElementById('tawkto-script');
+    if (existingScript) {
+      existingScript.remove();
+    }
 
-        // Réinitialiser les variables globales de Tawk.to
-        window.Tawk_API = undefined;
-        window.Tawk_LoadStart = undefined;
-
-        // Initialisation officielle de Tawk.to (version modifiée pour fonctionner dans Replit)
-        window.Tawk_API = window.Tawk_API || {};
-        window.Tawk_LoadStart = new Date();
-
-        // Création et ajout du script selon la documentation officielle
-        const s1 = document.createElement("script");
-        const s0 = document.getElementsByTagName("script")[0];
-        s1.id = 'tawkto-widget';
+    // Initialisation de Tawk.to - CODE DIRECTEMENT DE LA DOCUMENTATION OFFICIELLE
+    // Cette méthode est la plus fiable car elle suit exactement les instructions de Tawk.to
+    try {
+      const addScript = () => {
+        var s1 = document.createElement("script");
+        s1.id = "tawkto-script";
         s1.async = true;
         s1.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1hrkfmlc8';
-        s1.charset = 'UTF-8';
         s1.setAttribute('crossorigin', '*');
-        if (s0 && s0.parentNode) {
-          s0.parentNode.insertBefore(s1, s0);
-        } else {
-          document.head.appendChild(s1);
-        }
-
-        // Configuration et personnalisation du widget
-        if (user) {
-          // Attendre que le widget soit chargé avant de définir les attributs
-          const checkTawkAPI = setInterval(() => {
-            if (
-              window.Tawk_API && 
-              typeof window.Tawk_API.onLoad === 'function' && 
-              !window.Tawk_API._initCalled
-            ) {
-              window.Tawk_API._initCalled = true;
-              clearInterval(checkTawkAPI);
-
-              window.Tawk_API.onLoad = function() {
-                // Définir les informations de l'utilisateur
-                window.Tawk_API.setAttributes({
-                  name: user.username,
-                  email: user.email || 'inconnu@tradein.com',
-                  id: user.id.toString(),
-                }, function(error: any) {
-                  if (error) {
-                    console.error('Erreur lors de la définition des attributs Tawk.to:', error);
-                  }
-                });
-
-                // Cacher le widget par défaut
-                if (typeof window.Tawk_API.hideWidget === 'function') {
-                  window.Tawk_API.hideWidget();
-                }
-              };
-            }
-          }, 300);
-
-          // Nettoyage après un délai
-          setTimeout(() => clearInterval(checkTawkAPI), 10000);
-        }
-      } catch (error) {
-        console.error('Erreur lors du chargement de Tawk.to:', error);
+        document.head.appendChild(s1);
+      };
+      
+      // Ajouter le script
+      addScript();
+      
+      // Configuration du visiteur si l'utilisateur est connecté
+      if (user) {
+        window.Tawk_API = window.Tawk_API || {};
+        window.Tawk_API.visitor = {
+          name: user.username,
+          email: user.email || 'inconnu@tradein.com',
+          hash: user.id.toString()
+        };
       }
-    };
-
-    // Chargement initial du script
-    loadTawkTo();
+    } catch (error) {
+      console.error("Erreur lors de l'initialisation de Tawk.to:", error);
+    }
 
     // Nettoyage à la déconnexion du composant
     return () => {
-      try {
-        if (window.Tawk_API && typeof window.Tawk_API.hideWidget === 'function') {
-          window.Tawk_API.hideWidget();
-        }
-      } catch (e) {
-        console.error('Erreur lors du nettoyage de Tawk.to:', e);
+      const script = document.getElementById('tawkto-script');
+      if (script) {
+        script.remove();
       }
     };
   }, [user]);

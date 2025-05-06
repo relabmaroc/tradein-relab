@@ -123,16 +123,28 @@ async function handleChatStart(data: TawkChatEvent) {
     //   startTime: new Date()
     // });
     
-    // Créer une notification pour les administrateurs/modérateurs
-    await notificationService.createNotification({
-      type: 'chat_start',
-      title: 'Nouvelle conversation',
-      message: `Chat démarré par ${visitor?.name || 'Anonyme'} (${visitor?.email || 'Email non fourni'})`,
-      // Dans un système réel, vous pourriez vouloir cibler des utilisateurs spécifiques
-      // Par exemple, pour tous les admins:
-      // roles: ['admin', 'mid_admin'],
-      iconName: 'message-circle'
-    });
+    // Pour que ça fonctionne avec la base de données, on doit fournir un userId
+    // Obtenir les IDs des administrateurs (dans un cas réel)
+    // const admins = await storage.getUsersByRole('admin');
+    
+    // Pour l'instant, utilisons un ID fictif mais valide (1 = admin dans notre système)
+    const adminUserId = 1;
+    
+    // Créer une notification pour l'administrateur
+    console.log("Création d'une notification de chat pour l'administrateur");
+    
+    try {
+      await notificationService.createNotification({
+        userId: adminUserId,
+        type: 'chat_start',
+        title: 'Nouvelle conversation',
+        message: `Chat démarré par ${visitor?.name || 'Anonyme'} (${visitor?.email || 'Email non fourni'})`,
+        iconName: 'message-circle'
+      });
+      console.log("Notification créée avec succès");
+    } catch (notifError) {
+      console.error("Erreur lors de la création de la notification:", notifError);
+    }
   } catch (error) {
     logger.error(`Erreur lors du traitement de chat:start: ${error}`);
   }
@@ -165,15 +177,22 @@ async function handleChatMessage(data: TawkMessageEvent) {
       );
       
       if (containsUrgentKeyword) {
-        await notificationService.createNotification({
-          type: 'chat_urgent',
-          title: 'Message urgent dans le chat',
-          message: `${visitor?.name || 'Un visiteur'} a mentionné: "${message.text.substring(0, 50)}${message.text.length > 50 ? '...' : ''}"`,
-          // Notifier les admins/modérateurs
-          // roles: ['admin', 'mid_admin'],
-          iconName: 'alert-circle',
-          priority: 'high'
-        });
+        // Pour l'instant, utilisons un ID fictif mais valide (1 = admin dans notre système)
+        const adminUserId = 1;
+        
+        try {
+          await notificationService.createNotification({
+            userId: adminUserId,
+            type: 'chat_urgent',
+            title: 'Message urgent dans le chat',
+            message: `${visitor?.name || 'Un visiteur'} a mentionné: "${message.text.substring(0, 50)}${message.text.length > 50 ? '...' : ''}"`,
+            iconName: 'alert-circle',
+            priority: 'high'
+          });
+          console.log("Notification urgente créée avec succès");
+        } catch (notifError) {
+          console.error("Erreur lors de la création de la notification urgente:", notifError);
+        }
       }
     }
   } catch (error) {
@@ -196,13 +215,21 @@ async function handleChatEnd(data: TawkChatEvent) {
     // supportService.createChatSummary(chatId);
     
     // Optionnel: Notification de fin de session pour analyser la qualité du support plus tard
-    await notificationService.createNotification({
-      type: 'chat_end',
-      title: 'Conversation terminée',
-      message: `Chat avec ${visitor?.name || 'Anonyme'} terminé`,
-      // roles: ['admin', 'mid_admin'],
-      iconName: 'check-circle'
-    });
+    // Pour l'instant, utilisons un ID fictif mais valide (1 = admin dans notre système)
+    const adminUserId = 1;
+    
+    try {
+      await notificationService.createNotification({
+        userId: adminUserId,
+        type: 'chat_end',
+        title: 'Conversation terminée',
+        message: `Chat avec ${visitor?.name || 'Anonyme'} terminé`,
+        iconName: 'check-circle'
+      });
+      console.log("Notification de fin de chat créée avec succès");
+    } catch (notifError) {
+      console.error("Erreur lors de la création de la notification de fin:", notifError);
+    }
   } catch (error) {
     logger.error(`Erreur lors du traitement de chat:end: ${error}`);
   }

@@ -51,7 +51,11 @@ export const notifications = pgTable("notifications", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
   tradeInId: integer("trade_in_id"),
+  type: text("type").default("generic"), // generic, chat_start, chat_end, chat_urgent, ticket_create, etc.
+  title: text("title"),
   message: text("message").notNull(),
+  iconName: text("icon_name").default("bell"), // Nom d'icône pour l'UI (ex: bell, message-circle, alert-circle)
+  priority: text("priority").default("normal"), // low, normal, medium, high
   read: boolean("read").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -156,7 +160,11 @@ export const insertTradeInSchema = createInsertSchema(tradeIns).pick({
 export const insertNotificationSchema = createInsertSchema(notifications).pick({
   userId: true,
   tradeInId: true,
+  type: true,
+  title: true,
   message: true,
+  iconName: true,
+  priority: true,
 });
 
 export const insertSupportTicketSchema = createInsertSchema(supportTickets).pick({

@@ -259,14 +259,14 @@ export default function Header() {
                     </div>
                     
                     <SheetClose asChild>
-                      <Button variant="ghost" className="w-full justify-start" asChild>
-                        <Link href="/admin/trade-ins">
+                      <Link href="/admin/trade-ins">
+                        <div className="w-full px-3 py-2 text-left hover:bg-accent">
                           <div className="flex items-center">
                             <PanelLeft className="mr-2 h-4 w-4" />
                             Validations
                           </div>
-                        </Link>
-                      </Button>
+                        </div>
+                      </Link>
                     </SheetClose>
                     
                     <SheetClose asChild>
@@ -472,9 +472,9 @@ export default function Header() {
           <div className="flex items-center gap-1 md:gap-2">
             {!isAuthenticated ? (
               <div className="flex items-center space-x-2">
-                <Button asChild>
-                  <Link href="/auth">Se connecter</Link>
-                </Button>
+                <Link href="/auth">
+                  <Button className="w-full">Se connecter</Button>
+                </Link>
               </div>
             ) : (
               <>

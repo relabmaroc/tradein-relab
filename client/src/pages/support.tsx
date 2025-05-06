@@ -12,7 +12,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { LifeBuoy, MessageSquare, Phone, Mail, Headphones, Ticket, ArrowRight, MessageCircle } from "lucide-react";
+import { LifeBuoy, MessageSquare, Phone, Mail, Headphones, Ticket, ArrowRight, MessageCircle, HeadphonesIcon } from "lucide-react";
 
 const supportSchema = z.object({
   subject: z.string().min(3, { message: "Subject must be at least 3 characters" }),
@@ -192,6 +192,30 @@ export default function Support() {
                 Disponible du lundi au vendredi, de 9h à 17h
               </p>
             </CardContent>
+          </Card>
+          
+          <Card className="overflow-hidden">
+            <CardHeader className="bg-gradient-to-br from-amber-500 to-yellow-600 text-white">
+              <CardTitle className="flex items-center">
+                <HeadphonesIcon className="h-5 w-5 mr-2" />
+                Support Tawk.to
+              </CardTitle>
+              <CardDescription className="text-amber-100">
+                Interface de chat moderne
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <p className="text-sm text-gray-600">
+                Essayez notre nouvelle interface de chat Tawk.to pour une assistance immédiate et personnalisée.
+              </p>
+            </CardContent>
+            <CardFooter className="bg-muted/50 py-2 flex justify-end">
+              <Link href="/support/tawk">
+                <Button variant="outline" size="sm" className="text-amber-600">
+                  Accéder à Tawk.to <ArrowRight className="h-4 w-4 ml-1" />
+                </Button>
+              </Link>
+            </CardFooter>
           </Card>
           
           <Card>

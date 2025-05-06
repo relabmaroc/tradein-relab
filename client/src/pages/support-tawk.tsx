@@ -31,7 +31,7 @@ export default function SupportTawk() {
       const script = document.createElement('script');
       script.id = 'tawkto-widget';
       script.async = true;
-      script.src = 'https://embed.tawk.to/YOUR_TAWK_TO_ID/default'; // Remplacer par votre ID Tawk.to
+      script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/default'; // ID Tawk.to configuré
       script.charset = 'UTF-8';
       script.setAttribute('crossorigin', '*');
       document.head.appendChild(script);
@@ -94,7 +94,7 @@ export default function SupportTawk() {
       const newScript = document.createElement('script');
       newScript.id = 'tawkto-widget';
       newScript.async = true;
-      newScript.src = 'https://embed.tawk.to/YOUR_TAWK_TO_ID/default'; // Remplacer par votre ID Tawk.to
+      newScript.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/default'; // ID Tawk.to configuré
       newScript.charset = 'UTF-8';
       newScript.setAttribute('crossorigin', '*');
       document.head.appendChild(newScript);

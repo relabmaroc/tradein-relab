@@ -36,9 +36,11 @@ export default function ChatInterface() {
   useEffect(() => {
     // On se connecte même sans utilisateur authentifié
     
-    // Déterminer le protocole (ws/wss) basé sur HTTP/HTTPS
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    // Forcer le protocole ws plutôt que wss pour éviter les problèmes de connexion
+    // Replit peut avoir des problèmes avec wss en environnement de développement
+    const protocol = 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/support`;
+    console.log("URL WebSocket forcée en ws:", wsUrl);
     
     console.log("Tentative de connexion à", wsUrl);
     console.log("Utilisateur actuel:", user);
@@ -54,10 +56,27 @@ export default function ChatInterface() {
       console.log("Connexion en tant qu'invité avec ID temporaire:", userId);
     }
     
-    // Créer la connexion WebSocket avec l'ID utilisateur ou l'ID temporaire
-    const ws = new WebSocket(`${wsUrl}?userId=${userId}&isGuest=${isGuest}`);
+    // Tester la disponibilité du WebSocket avant de créer la connexion
+    console.log("Test de disponibilité WebSocket, URL:", wsUrl);
     
-    ws.onopen = () => {
+    try {
+      // Créer la connexion WebSocket avec l'ID utilisateur ou l'ID temporaire
+      const ws = new WebSocket(`${wsUrl}?userId=${userId}&isGuest=${isGuest}`);
+      
+      console.log("WebSocket créé, en attente de connexion...");
+      
+      // Gérer les erreurs WebSocket
+      ws.onerror = (error) => {
+        console.error("Erreur WebSocket détaillée:", {
+          error,
+          readyState: ws.readyState,
+          wsURL: wsUrl,
+          userId,
+          isGuest
+        });
+      };
+      
+      ws.onopen = () => {
       console.log('WebSocket connecté');
       setConnected(true);
       
@@ -121,6 +140,10 @@ export default function ChatInterface() {
         ws.close();
       }
     };
+  } catch (error) {
+    console.error("Erreur lors de la création du WebSocket:", error);
+    setConnected(false);
+  }
   }, [user]);
 
   // Effet pour faire défiler vers le bas à chaque nouveau message

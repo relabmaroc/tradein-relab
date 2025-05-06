@@ -51,13 +51,17 @@ export class SupportChatService {
       try {
         console.log('Nouvelle connexion WebSocket');
         
-        // Analyser les paramètres d'URL
+        // Analyser les paramètres d'URL et l'URL complète pour débogage
+        console.log('Connexion WebSocket - URL brute:', req.url);
+        
         const { query } = parse(req.url || '', true);
+        console.log('Connexion WebSocket - Query params:', query);
+        
         const userId = query.userId ? parseInt(query.userId as string, 10) : undefined;
         const isAgent = query.isAgent === 'true';
         const isGuest = query.isGuest === 'true';
         
-        console.log('Connexion WebSocket - Paramètres:', { userId, isAgent, isGuest, url: req.url });
+        console.log('Connexion WebSocket - Paramètres analysés:', { userId, isAgent, isGuest });
         
         // Si aucun userId n'est fourni, fermer la connexion
         if (!userId) {

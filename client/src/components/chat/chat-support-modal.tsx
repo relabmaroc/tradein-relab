@@ -96,21 +96,21 @@ export function ChatSupportModal({ isOpen, onClose }: ChatSupportModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <Card className="w-full max-w-md h-[80vh] flex flex-col overflow-hidden">
         {/* En-tête du chat */}
-        <div className="bg-green-500 text-white p-3 flex items-center justify-between">
+        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-3 flex items-center justify-between">
           <div className="flex items-center">
             <Button 
               variant="ghost" 
               size="icon" 
-              className="text-white hover:bg-green-600"
+              className="text-white hover:bg-emerald-600/80"
               onClick={onClose}
             >
               <ChevronLeft />
             </Button>
             <h2 className="text-xl font-semibold">
-              {user ? user.username : 'Customer Support'}
+              {user ? user.username : 'Support Trade-In'}
             </h2>
           </div>
-          <Button variant="ghost" size="icon" className="text-white hover:bg-green-600">
+          <Button variant="ghost" size="icon" className="text-white hover:bg-emerald-600/80">
             <Menu />
           </Button>
         </div>
@@ -124,7 +124,7 @@ export function ChatSupportModal({ isOpen, onClose }: ChatSupportModalProps) {
             >
               {!message.isUser && (
                 <Avatar className="h-8 w-8 mr-2">
-                  <div className="bg-green-100 h-full w-full flex items-center justify-center text-green-800 font-bold">
+                  <div className="bg-emerald-100 h-full w-full flex items-center justify-center text-emerald-800 font-bold">
                     S
                   </div>
                 </Avatar>
@@ -133,13 +133,13 @@ export function ChatSupportModal({ isOpen, onClose }: ChatSupportModalProps) {
                 className={`p-3 rounded-lg max-w-[75%] ${
                   message.isUser 
                     ? 'bg-gray-200 text-gray-800' 
-                    : 'bg-green-500 text-white'
+                    : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white'
                 }`}
               >
                 <p>{message.text}</p>
                 <div 
                   className={`text-xs mt-1 ${
-                    message.isUser ? 'text-gray-500' : 'text-green-100'
+                    message.isUser ? 'text-gray-500' : 'text-emerald-100'
                   }`}
                 >
                   {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -168,14 +168,14 @@ export function ChatSupportModal({ isOpen, onClose }: ChatSupportModalProps) {
             <Button size="icon" variant="ghost">
               <ThumbsUp className="h-5 w-5 text-gray-500" />
             </Button>
-            <Button size="icon" onClick={sendMessage} className="bg-green-500 hover:bg-green-600">
+            <Button size="icon" onClick={sendMessage} className="bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700">
               <Send className="h-5 w-5" />
             </Button>
           </div>
         </div>
 
         {/* Pied de page */}
-        <div className="text-center py-2 bg-white text-xs text-gray-500 border-t border-gray-100">
+        <div className="text-center py-2 bg-white text-xs text-emerald-600 border-t border-gray-100 font-medium">
           Trade-In Support
         </div>
       </Card>

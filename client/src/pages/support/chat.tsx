@@ -468,7 +468,7 @@ export default function ChatPage() {
             toast({
               title: 'Mode hors ligne activé',
               description: 'Les mises à jour en temps réel ne sont pas disponibles. Rafraîchissez manuellement pour voir les nouveaux messages.',
-              variant: 'warning',
+              variant: 'destructive',
             });
           }
         };
@@ -488,7 +488,7 @@ export default function ChatPage() {
           toast({
             title: 'Mode hors ligne activé',
             description: 'Impossible de se connecter au service de chat en temps réel.',
-            variant: 'warning',
+            variant: 'destructive',
           });
         }
       }

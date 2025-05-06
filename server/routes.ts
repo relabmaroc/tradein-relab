@@ -2878,5 +2878,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return translated;
   }
 
+  // S'assurer que le serveur WebSocket pour le support est initialisé
+  // Cette méthode peut être appelée plusieurs fois sans problème car 
+  // elle vérifie en interne si le serveur est déjà initialisé
+  supportService.initialize(httpServer);
+
   return httpServer;
 }

@@ -17,49 +17,74 @@ export function TawkWidget() {
   const { user } = useAuth();
 
   useEffect(() => {
-    // Fonction pour charger le script Tawk.to
+    // Fonction pour charger le script Tawk.to directement depuis la documentation officielle
     const loadTawkTo = () => {
-      // Supprimer tout widget existant
-      const existingScript = document.getElementById('tawkto-widget');
-      if (existingScript) {
-        existingScript.remove();
-      }
+      try {
+        // Supprimer tout widget existant pour éviter les doublons
+        const existingScript = document.getElementById('tawkto-widget');
+        if (existingScript) {
+          existingScript.remove();
+        }
 
-      // Réinitialiser les variables globales de Tawk.to
-      window.Tawk_API = undefined;
-      window.Tawk_LoadStart = undefined;
+        // Réinitialiser les variables globales de Tawk.to
+        window.Tawk_API = undefined;
+        window.Tawk_LoadStart = undefined;
 
-      // Créer et ajouter le script Tawk.to
-      const script = document.createElement('script');
-      script.id = 'tawkto-widget';
-      script.async = true;
-      script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/default'; // ID Tawk.to configuré
-      script.charset = 'UTF-8';
-      script.setAttribute('crossorigin', '*');
-      document.head.appendChild(script);
+        // Initialisation officielle de Tawk.to (version modifiée pour fonctionner dans Replit)
+        window.Tawk_API = window.Tawk_API || {};
+        window.Tawk_LoadStart = new Date();
 
-      // Configuration du visiteur si l'utilisateur est connecté
-      if (user) {
-        const interval = setInterval(() => {
-          if (window.Tawk_API && window.Tawk_API.onLoaded) {
-            clearInterval(interval);
-            window.Tawk_API.onLoaded = function() {
-              window.Tawk_API.setAttributes({
-                name: user.username,
-                email: user.email || 'inconnu@tradein.com',
-                id: user.id.toString(),
-                hash: '', // Optionnel: hash pour sécuriser l'identité (voir la doc Tawk.to)
-              }, function(error: any) {
-                if (error) {
-                  console.error('Erreur lors de la définition des attributs:', error);
+        // Création et ajout du script selon la documentation officielle
+        const s1 = document.createElement("script");
+        const s0 = document.getElementsByTagName("script")[0];
+        s1.id = 'tawkto-widget';
+        s1.async = true;
+        s1.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1hrkfmlc8';
+        s1.charset = 'UTF-8';
+        s1.setAttribute('crossorigin', '*');
+        if (s0 && s0.parentNode) {
+          s0.parentNode.insertBefore(s1, s0);
+        } else {
+          document.head.appendChild(s1);
+        }
+
+        // Configuration et personnalisation du widget
+        if (user) {
+          // Attendre que le widget soit chargé avant de définir les attributs
+          const checkTawkAPI = setInterval(() => {
+            if (
+              window.Tawk_API && 
+              typeof window.Tawk_API.onLoad === 'function' && 
+              !window.Tawk_API._initCalled
+            ) {
+              window.Tawk_API._initCalled = true;
+              clearInterval(checkTawkAPI);
+
+              window.Tawk_API.onLoad = function() {
+                // Définir les informations de l'utilisateur
+                window.Tawk_API.setAttributes({
+                  name: user.username,
+                  email: user.email || 'inconnu@tradein.com',
+                  id: user.id.toString(),
+                }, function(error: any) {
+                  if (error) {
+                    console.error('Erreur lors de la définition des attributs Tawk.to:', error);
+                  }
+                });
+
+                // Cacher le widget par défaut
+                if (typeof window.Tawk_API.hideWidget === 'function') {
+                  window.Tawk_API.hideWidget();
                 }
-              });
-              
-              // Par défaut, on cache le widget à l'initialisation
-              window.Tawk_API.hideWidget();
-            };
-          }
-        }, 100);
+              };
+            }
+          }, 300);
+
+          // Nettoyage après un délai
+          setTimeout(() => clearInterval(checkTawkAPI), 10000);
+        }
+      } catch (error) {
+        console.error('Erreur lors du chargement de Tawk.to:', error);
       }
     };
 
@@ -68,14 +93,13 @@ export function TawkWidget() {
 
     // Nettoyage à la déconnexion du composant
     return () => {
-      const script = document.getElementById('tawkto-widget');
-      if (script) {
-        script.remove();
+      try {
+        if (window.Tawk_API && typeof window.Tawk_API.hideWidget === 'function') {
+          window.Tawk_API.hideWidget();
+        }
+      } catch (e) {
+        console.error('Erreur lors du nettoyage de Tawk.to:', e);
       }
-      
-      // Réinitialiser les variables globales
-      window.Tawk_API = undefined;
-      window.Tawk_LoadStart = undefined;
     };
   }, [user]);
 

@@ -393,54 +393,123 @@ export default function ChatPage() {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/support`;
     console.log('Connecting to WebSocket:', wsUrl);
-    const ws = new WebSocket(wsUrl);
-
-    ws.onopen = () => {
-      console.log('WebSocket connected');
-      // Authentifier avec l'ID utilisateur
-      ws.send(
-        JSON.stringify({
-          type: 'auth',
-          userId: currentUser.id,
-        })
-      );
-    };
-
-    ws.onmessage = (event) => {
+    
+    let ws: WebSocket | null = null;
+    let reconnectTimeout: NodeJS.Timeout | null = null;
+    let reconnectAttempts = 0;
+    const MAX_RECONNECT_ATTEMPTS = 3;
+    
+    // Fonction pour créer et configurer une connexion WebSocket
+    const connectWebSocket = () => {
       try {
-        const data = JSON.parse(event.data);
-        console.log('WebSocket message received:', data);
-
-        // Gérer différents types de messages
-        if (data.type === 'new_chat_message') {
-          if (data.message.sessionId === selectedSession) {
-            refetchMessages();
-          }
-        } else if (data.type === 'chat_updated' || data.type === 'chat_assigned') {
-          refetchSessions();
-          if (data.session.id === selectedSession) {
-            refetchMessages();
+        // Nettoyer l'ancien WebSocket s'il existe
+        if (ws) {
+          ws.onopen = null;
+          ws.onmessage = null;
+          ws.onclose = null;
+          ws.onerror = null;
+          try {
+            ws.close();
+          } catch (e) {
+            console.log('Error closing previous WebSocket:', e);
           }
         }
+        
+        // Créer une nouvelle connexion
+        ws = new WebSocket(wsUrl);
+        
+        ws.onopen = () => {
+          console.log('WebSocket connected');
+          // Réinitialiser le compteur de reconnexion sur connexion réussie
+          reconnectAttempts = 0;
+          
+          // Authentifier avec l'ID utilisateur
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(
+              JSON.stringify({
+                type: 'auth',
+                userId: currentUser.id,
+              })
+            );
+          }
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            console.log('WebSocket message received:', data);
+
+            // Gérer différents types de messages
+            if (data.type === 'new_chat_message') {
+              if (data.message.sessionId === selectedSession) {
+                refetchMessages();
+              }
+            } else if (data.type === 'chat_updated' || data.type === 'chat_assigned') {
+              refetchSessions();
+              if (data.session.id === selectedSession) {
+                refetchMessages();
+              }
+            }
+          } catch (error) {
+            console.error('Error processing WebSocket message:', error);
+          }
+        };
+
+        ws.onclose = (event) => {
+          console.log(`WebSocket closed with code ${event.code}, reason: ${event.reason}`);
+          // Tenter de reconnecter si la fermeture n'est pas volontaire
+          if (!event.wasClean && reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+            reconnectAttempts++;
+            console.log(`Attempting to reconnect (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`);
+            const delay = Math.min(1000 * reconnectAttempts, 5000); // Délai exponentiel avec max 5s
+            reconnectTimeout = setTimeout(connectWebSocket, delay);
+          } else if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+            console.log('Maximum reconnection attempts reached. Falling back to polling.');
+            toast({
+              title: 'Mode hors ligne activé',
+              description: 'Les mises à jour en temps réel ne sont pas disponibles. Rafraîchissez manuellement pour voir les nouveaux messages.',
+              variant: 'warning',
+            });
+          }
+        };
+
+        ws.onerror = (error) => {
+          console.error('WebSocket error:', error);
+        };
+        
+        setWebSocket(ws);
       } catch (error) {
-        console.error('Error processing WebSocket message:', error);
+        console.error('Error creating WebSocket:', error);
+        if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+          reconnectAttempts++;
+          console.log(`Error connecting, retrying (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`);
+          reconnectTimeout = setTimeout(connectWebSocket, 1000);
+        } else {
+          toast({
+            title: 'Mode hors ligne activé',
+            description: 'Impossible de se connecter au service de chat en temps réel.',
+            variant: 'warning',
+          });
+        }
       }
     };
-
-    ws.onclose = () => {
-      console.log('WebSocket disconnected');
-    };
-
-    ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
-
-    setWebSocket(ws);
+    
+    // Démarrer la connexion
+    connectWebSocket();
 
     // Nettoyer lors du démontage du composant
     return () => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.close();
+      if (reconnectTimeout) {
+        clearTimeout(reconnectTimeout);
+      }
+      if (ws) {
+        try {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.close();
+          }
+        } catch (e) {
+          console.error('Error during cleanup:', e);
+        }
       }
     };
   }, [currentUser, selectedSession]);

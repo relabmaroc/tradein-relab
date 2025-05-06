@@ -2,13 +2,20 @@ import {
   User, InsertUser, 
   TradeIn, InsertTradeIn,
   Notification, InsertNotification,
-  SupportTicket, InsertSupportTicket,
+  SupportTicket as OldSupportTicket, InsertSupportTicket as OldInsertSupportTicket,
   DevicePricing, InsertDevicePricing,
   RepairCost, InsertRepairCost,
   GradeDiscount, InsertGradeDiscount,
   CreditPackage, InsertCreditPackage,
   CreditTransaction, InsertCreditTransaction,
 } from "../shared/schema";
+
+import {
+  SupportTicket, InsertTicket,
+  TicketMessage, InsertTicketMessage,
+  ChatSession, InsertChatSession,
+  ChatMessage, InsertChatMessage
+} from "../shared/support.schema";
 import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";

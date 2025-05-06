@@ -246,14 +246,22 @@ async function handleTicketCreate(data: TawkChatEvent) {
     // car cela nécessite une intégration plus profonde avec les schémas existants
     
     // En attendant, nous créons une notification
-    await notificationService.createNotification({
-      type: 'ticket_create',
-      title: 'Nouveau ticket de support',
-      message: `Ticket créé par ${visitor?.name || 'Anonyme'}${chatId ? ' depuis le chat' : ''}`,
-      // roles: ['admin', 'mid_admin'],
-      iconName: 'ticket',
-      priority: 'medium'
-    });
+    // Pour l'instant, utilisons un ID fictif mais valide (1 = admin dans notre système)
+    const adminUserId = 1;
+    
+    try {
+      await notificationService.createNotification({
+        userId: adminUserId,
+        type: 'ticket_create',
+        title: 'Nouveau ticket de support',
+        message: `Ticket créé par ${visitor?.name || 'Anonyme'}${chatId ? ' depuis le chat' : ''}`,
+        iconName: 'ticket',
+        priority: 'medium'
+      });
+      console.log("Notification de ticket créée avec succès");
+    } catch (notifError) {
+      console.error("Erreur lors de la création de la notification de ticket:", notifError);
+    }
   } catch (error) {
     logger.error(`Erreur lors du traitement de ticket:create: ${error}`);
   }

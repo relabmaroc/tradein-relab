@@ -30,6 +30,7 @@ import UploadOnly3 from "@/pages/upload-only3";
 import ScreenAnalyzer from "@/pages/screen-analyzer";
 import BackAnalyzer from "@/pages/back-analyzer";
 import CustomAnalyzer from "@/pages/custom-analyzer";
+import ScreenGrade from "@/pages/screen-grade";
 import ScoreComparison from "@/pages/score-comparison";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
@@ -67,6 +68,7 @@ function Router() {
       <Route path="/screen-analyzer" component={ScreenAnalyzer} />
       <Route path="/back-analyzer" component={BackAnalyzer} />
       <Route path="/custom-analyzer" component={CustomAnalyzer} />
+      <Route path="/screen-grade" component={ScreenGrade} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />
       

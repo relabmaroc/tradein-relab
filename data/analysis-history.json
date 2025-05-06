@@ -1,1 +1,691 @@
-[]
+[
+  {
+    "id": "1746523626071",
+    "date": "2025-05-06T09:27:06.071Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/dafd29ca-7ef4-491d-8afa-b7f2b3849889.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "B",
+        "grade_justification": "L'écran présente quelques micro-rayures et au moins deux rayures distinctes, mais non profondes, justifiant une note B. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 2,
+        "scratches_visible_from_20cm": false,
+        "prominent_scratches": [
+          {
+            "location": "Centre droit",
+            "description": "Rayure verticale, fine"
+          },
+          {
+            "location": "Haut droit",
+            "description": "Rayure plus courte, fine"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  D'autres micro-rayures peuvent être présentes mais ne sont pas clairement visibles sur l'image. L'état réel de l'écran pourrait différer lors d'une inspection physique.",
+        "executionTime": 4902
+      },
+      "transformedResult": {
+        "screen_condition_grade": "B",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 2,
+        "minor_scratch_count": 2,
+        "total_distinct_scratch_count": 4,
+        "prominent_scratch_details": [
+          {
+            "location": "Centre droit",
+            "description": "Rayure verticale, fine"
+          },
+          {
+            "location": "Haut droit",
+            "description": "Rayure plus courte, fine"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Centre droit",
+          "Haut droit"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  D'autres micro-rayures peuvent être présentes mais ne sont pas clairement visibles sur l'image. L'état réel de l'écran pourrait différer lors d'une inspection physique.",
+        "executionTime": 4902,
+        "score": 70,
+        "analysisId": "1746523626071"
+      }
+    }
+  },
+  {
+    "id": "1746523653856",
+    "date": "2025-05-06T09:27:33.856Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/8ff25093-a59b-48e0-81ed-32584fa39ff1.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "C",
+        "grade_justification": "L'écran présente de nombreuses rayures distinctes et visibles, indiquant une usure claire. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 15,
+        "scratches_visible_from_20cm": true,
+        "prominent_scratches": [
+          {
+            "location": "Centre gauche",
+            "description": "Groupe de rayures fines, courtes et superficielles"
+          },
+          {
+            "location": "Haut gauche",
+            "description": "Rayure plus prononcée, légèrement incurvée"
+          },
+          {
+            "location": "Milieu",
+            "description": "Plusieurs micro-rayures concentrées"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.  Il est possible que des imperfections supplémentaires existent mais ne soient pas clairement visibles sur la photo.",
+        "executionTime": 5186
+      },
+      "transformedResult": {
+        "screen_condition_grade": "C",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 3,
+        "minor_scratch_count": 15,
+        "total_distinct_scratch_count": 18,
+        "prominent_scratch_details": [
+          {
+            "location": "Centre gauche",
+            "description": "Groupe de rayures fines, courtes et superficielles"
+          },
+          {
+            "location": "Haut gauche",
+            "description": "Rayure plus prononcée, légèrement incurvée"
+          },
+          {
+            "location": "Milieu",
+            "description": "Plusieurs micro-rayures concentrées"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Centre gauche",
+          "Haut gauche",
+          "Milieu"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.  Il est possible que des imperfections supplémentaires existent mais ne soient pas clairement visibles sur la photo.",
+        "executionTime": 5186,
+        "score": 40,
+        "analysisId": "1746523653856"
+      }
+    }
+  },
+  {
+    "id": "1746523674642",
+    "date": "2025-05-06T09:27:54.642Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/3f0e7a16-8208-4a95-b4d7-6b7cd0bc87e0.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "C",
+        "grade_justification": "L'écran présente de nombreuses rayures distinctes et visibles, indiquant une usure claire. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 15,
+        "scratches_visible_from_20cm": true,
+        "prominent_scratches": [
+          {
+            "location": "Centre gauche",
+            "description": "Groupe de rayures fines, courtes et superficielles"
+          },
+          {
+            "location": "Haut centre",
+            "description": "Rayure plus prononcée, légèrement incurvée"
+          },
+          {
+            "location": "Milieu droit",
+            "description": "Rayure fine et longue, verticale"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.  Il est possible que des imperfections supplémentaires existent mais ne soient pas clairement visibles sur la photo.",
+        "executionTime": 5369
+      },
+      "transformedResult": {
+        "screen_condition_grade": "C",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 3,
+        "minor_scratch_count": 15,
+        "total_distinct_scratch_count": 18,
+        "prominent_scratch_details": [
+          {
+            "location": "Centre gauche",
+            "description": "Groupe de rayures fines, courtes et superficielles"
+          },
+          {
+            "location": "Haut centre",
+            "description": "Rayure plus prononcée, légèrement incurvée"
+          },
+          {
+            "location": "Milieu droit",
+            "description": "Rayure fine et longue, verticale"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Centre gauche",
+          "Haut centre",
+          "Milieu droit"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.  Il est possible que des imperfections supplémentaires existent mais ne soient pas clairement visibles sur la photo.",
+        "executionTime": 5369,
+        "score": 40,
+        "analysisId": "1746523674642"
+      }
+    }
+  },
+  {
+    "id": "1746523692028",
+    "date": "2025-05-06T09:28:12.028Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/e1a1ce2d-2b71-413d-9bb7-50eb60ff68f9.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "B",
+        "grade_justification": "L'écran présente des micro-rayures et quelques rayures distinctes, mais non profondes, justifiant une note B. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 3,
+        "scratches_visible_from_20cm": false,
+        "prominent_scratches": [
+          {
+            "location": "Centre gauche",
+            "description": "Rayure fine, courte"
+          },
+          {
+            "location": "Bas gauche",
+            "description": "Rayure fine, courte"
+          },
+          {
+            "location": "Milieu",
+            "description": "Rayure fine, courte"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des micro-rayures sont présentes sur toute la surface de l'écran.  Les rayures distinctes sont légères et ne semblent pas profondes.  Il est important de noter que l'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.",
+        "executionTime": 5251
+      },
+      "transformedResult": {
+        "screen_condition_grade": "B",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 3,
+        "minor_scratch_count": 3,
+        "total_distinct_scratch_count": 6,
+        "prominent_scratch_details": [
+          {
+            "location": "Centre gauche",
+            "description": "Rayure fine, courte"
+          },
+          {
+            "location": "Bas gauche",
+            "description": "Rayure fine, courte"
+          },
+          {
+            "location": "Milieu",
+            "description": "Rayure fine, courte"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Centre gauche",
+          "Bas gauche",
+          "Milieu"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des micro-rayures sont présentes sur toute la surface de l'écran.  Les rayures distinctes sont légères et ne semblent pas profondes.  Il est important de noter que l'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.",
+        "executionTime": 5251,
+        "score": 70,
+        "analysisId": "1746523692028"
+      }
+    }
+  },
+  {
+    "id": "1746523715872",
+    "date": "2025-05-06T09:28:35.872Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/d2e86761-fd47-4b54-b149-6b2af91e82ab.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "A",
+        "grade_justification": "L'écran présente quelques micro-rayures très fines, difficilement visibles.  Aucune rayure distincte n'est observée.  L'état correspond à la description du grade A.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 0,
+        "scratches_visible_from_20cm": false,
+        "prominent_scratches": [],
+        "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des imperfections mineures pourraient ne pas être visibles sur la photo.  L'écran semble en excellent état général, avec seulement des micro-rayures typiques d'une utilisation normale.",
+        "executionTime": 4731
+      },
+      "transformedResult": {
+        "screen_condition_grade": "A",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 0,
+        "minor_scratch_count": 0,
+        "total_distinct_scratch_count": 0,
+        "prominent_scratch_details": [],
+        "minor_scratch_locations": [],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des imperfections mineures pourraient ne pas être visibles sur la photo.  L'écran semble en excellent état général, avec seulement des micro-rayures typiques d'une utilisation normale.",
+        "executionTime": 4731,
+        "score": 85,
+        "analysisId": "1746523715872"
+      }
+    }
+  },
+  {
+    "id": "1746525167326",
+    "date": "2025-05-06T09:52:47.326Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/f668b289-090e-47de-b335-339fb93a982f.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "B",
+        "grade_justification": "L'écran présente plusieurs micro-rayures et quelques rayures distinctes, mais aucune fissure n'est visible.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 3,
+        "scratches_visible_from_20cm": false,
+        "prominent_scratches": [
+          {
+            "location": "Haut droit",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Milieu droit",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Bas droit",
+            "description": "Courte, légère"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des imperfections supplémentaires peuvent être présentes mais ne sont pas visibles sur la photo. L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.",
+        "executionTime": 4841
+      },
+      "transformedResult": {
+        "screen_condition_grade": "B",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 3,
+        "minor_scratch_count": 3,
+        "total_distinct_scratch_count": 6,
+        "prominent_scratch_details": [
+          {
+            "location": "Haut droit",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Milieu droit",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Bas droit",
+            "description": "Courte, légère"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Haut droit",
+          "Milieu droit",
+          "Bas droit"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des imperfections supplémentaires peuvent être présentes mais ne sont pas visibles sur la photo. L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.",
+        "executionTime": 4841,
+        "score": 70,
+        "analysisId": "1746525167326"
+      }
+    }
+  },
+  {
+    "id": "1746525188917",
+    "date": "2025-05-06T09:53:08.917Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/14d71ec2-7d52-444c-9c0d-ec029f154b4d.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "B",
+        "grade_justification": "L'écran présente quelques micro-rayures et au moins deux rayures distinctes, mais non profondes, justifiant une note B. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 2,
+        "scratches_visible_from_20cm": false,
+        "prominent_scratches": [
+          {
+            "location": "Centre droit",
+            "description": "Rayure verticale, fine"
+          },
+          {
+            "location": "Haut droit",
+            "description": "Rayure plus courte, fine"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  D'autres micro-rayures peuvent être présentes mais ne sont pas clairement visibles sur l'image. L'état réel de l'écran pourrait différer lors d'une inspection physique plus approfondie.",
+        "executionTime": 4703
+      },
+      "transformedResult": {
+        "screen_condition_grade": "B",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 2,
+        "minor_scratch_count": 2,
+        "total_distinct_scratch_count": 4,
+        "prominent_scratch_details": [
+          {
+            "location": "Centre droit",
+            "description": "Rayure verticale, fine"
+          },
+          {
+            "location": "Haut droit",
+            "description": "Rayure plus courte, fine"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Centre droit",
+          "Haut droit"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  D'autres micro-rayures peuvent être présentes mais ne sont pas clairement visibles sur l'image. L'état réel de l'écran pourrait différer lors d'une inspection physique plus approfondie.",
+        "executionTime": 4703,
+        "score": 70,
+        "analysisId": "1746525188917"
+      }
+    }
+  },
+  {
+    "id": "1746525222982",
+    "date": "2025-05-06T09:53:42.982Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/655bc590-701f-4d85-8cee-916d37fc48cb.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "C",
+        "grade_justification": "L'écran présente de nombreuses rayures distinctes et visibles, indiquant une usure claire. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 15,
+        "scratches_visible_from_20cm": true,
+        "prominent_scratches": [
+          {
+            "location": "Centre gauche",
+            "description": "Groupe de rayures fines, courtes et superficielles"
+          },
+          {
+            "location": "Haut gauche",
+            "description": "Rayure plus prononcée, légèrement incurvée"
+          },
+          {
+            "location": "Milieu",
+            "description": "Plusieurs micro-rayures concentrées"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.  Il est possible que des imperfections supplémentaires existent mais ne soient pas clairement visibles sur la photo.",
+        "executionTime": 5210
+      },
+      "transformedResult": {
+        "screen_condition_grade": "C",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 3,
+        "minor_scratch_count": 15,
+        "total_distinct_scratch_count": 18,
+        "prominent_scratch_details": [
+          {
+            "location": "Centre gauche",
+            "description": "Groupe de rayures fines, courtes et superficielles"
+          },
+          {
+            "location": "Haut gauche",
+            "description": "Rayure plus prononcée, légèrement incurvée"
+          },
+          {
+            "location": "Milieu",
+            "description": "Plusieurs micro-rayures concentrées"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Centre gauche",
+          "Haut gauche",
+          "Milieu"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.  Il est possible que des imperfections supplémentaires existent mais ne soient pas clairement visibles sur la photo.",
+        "executionTime": 5210,
+        "score": 40,
+        "analysisId": "1746525222982"
+      }
+    }
+  },
+  {
+    "id": "1746525274411",
+    "date": "2025-05-06T09:54:34.411Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/47857826-8328-48f6-88d8-8ce662f4a006.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "C",
+        "grade_justification": "L'écran présente de nombreuses rayures distinctes et visibles, indiquant une usure claire. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 10,
+        "scratches_visible_from_20cm": true,
+        "prominent_scratches": [
+          {
+            "location": "Centre gauche",
+            "description": "Rayure longue et légère, verticale"
+          },
+          {
+            "location": "Haut centre",
+            "description": "Groupe de micro-rayures"
+          },
+          {
+            "location": "Milieu droit",
+            "description": "Rayure courte et marquée"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.  Il est possible que des imperfections supplémentaires existent mais ne soient pas visibles sur la photo.",
+        "executionTime": 5086
+      },
+      "transformedResult": {
+        "screen_condition_grade": "C",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 3,
+        "minor_scratch_count": 10,
+        "total_distinct_scratch_count": 13,
+        "prominent_scratch_details": [
+          {
+            "location": "Centre gauche",
+            "description": "Rayure longue et légère, verticale"
+          },
+          {
+            "location": "Haut centre",
+            "description": "Groupe de micro-rayures"
+          },
+          {
+            "location": "Milieu droit",
+            "description": "Rayure courte et marquée"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Centre gauche",
+          "Haut centre",
+          "Milieu droit"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.  Il est possible que des imperfections supplémentaires existent mais ne soient pas visibles sur la photo.",
+        "executionTime": 5086,
+        "score": 40,
+        "analysisId": "1746525274411"
+      }
+    }
+  },
+  {
+    "id": "1746525316668",
+    "date": "2025-05-06T09:55:16.668Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/a923849e-b2a6-4f55-a8d3-f02d4e3cb7e0.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "B",
+        "grade_justification": "L'écran présente quelques micro-rayures et quelques rayures distinctes, mais non profondes, justifiant une note B. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 3,
+        "scratches_visible_from_20cm": false,
+        "prominent_scratches": [
+          {
+            "location": "Bord supérieur gauche",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Bord gauche, près du milieu",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Bord supérieur, près du centre",
+            "description": "Très courte, légère"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts mineurs.  Des inspections supplémentaires en personne pourraient révéler des imperfections supplémentaires non visibles sur la photo.",
+        "executionTime": 5467
+      },
+      "transformedResult": {
+        "screen_condition_grade": "B",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 3,
+        "minor_scratch_count": 3,
+        "total_distinct_scratch_count": 6,
+        "prominent_scratch_details": [
+          {
+            "location": "Bord supérieur gauche",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Bord gauche, près du milieu",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Bord supérieur, près du centre",
+            "description": "Très courte, légère"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Bord supérieur gauche",
+          "Bord gauche, près du milieu",
+          "Bord supérieur, près du centre"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts mineurs.  Des inspections supplémentaires en personne pourraient révéler des imperfections supplémentaires non visibles sur la photo.",
+        "executionTime": 5467,
+        "score": 70,
+        "analysisId": "1746525316668"
+      }
+    }
+  },
+  {
+    "id": "1746525324722",
+    "date": "2025-05-06T09:55:24.722Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/a923849e-b2a6-4f55-a8d3-f02d4e3cb7e0.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "B",
+        "grade_justification": "L'écran présente quelques micro-rayures et quelques rayures distinctes, mais non profondes, justifiant une note B. Aucune fissure n'est observée.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 3,
+        "scratches_visible_from_20cm": false,
+        "prominent_scratches": [
+          {
+            "location": "Bord supérieur gauche",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Milieu supérieur",
+            "description": "Très courte, légère"
+          },
+          {
+            "location": "Bord gauche, près du milieu",
+            "description": "Courte, légère"
+          }
+        ],
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts mineurs.  Des inspections supplémentaires en personne pourraient révéler des imperfections supplémentaires non visibles sur la photo.",
+        "executionTime": 4892
+      },
+      "transformedResult": {
+        "screen_condition_grade": "B",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 3,
+        "minor_scratch_count": 3,
+        "total_distinct_scratch_count": 6,
+        "prominent_scratch_details": [
+          {
+            "location": "Bord supérieur gauche",
+            "description": "Courte, légère"
+          },
+          {
+            "location": "Milieu supérieur",
+            "description": "Très courte, légère"
+          },
+          {
+            "location": "Bord gauche, près du milieu",
+            "description": "Courte, légère"
+          }
+        ],
+        "minor_scratch_locations": [
+          "Bord supérieur gauche",
+          "Milieu supérieur",
+          "Bord gauche, près du milieu"
+        ],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts mineurs.  Des inspections supplémentaires en personne pourraient révéler des imperfections supplémentaires non visibles sur la photo.",
+        "executionTime": 4892,
+        "score": 70,
+        "analysisId": "1746525324722"
+      }
+    }
+  },
+  {
+    "id": "1746525377688",
+    "date": "2025-05-06T09:56:17.688Z",
+    "imagePath": "/home/runner/workspace/uploads/screen/022d2ecc-ec39-4f14-a838-211c775586a4.jpeg",
+    "analysis": {
+      "rawGeminiResult": {
+        "overall_grade": "A",
+        "grade_justification": "L'écran présente quelques micro-rayures très fines, difficilement visibles.  Aucune rayure distincte n'est observée.  L'état correspond à la description du grade A.",
+        "screen_cracks_present": false,
+        "screen_cracks_description": "Aucun observé",
+        "screen_scratch_count": 0,
+        "scratches_visible_from_20cm": false,
+        "prominent_scratches": [],
+        "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des imperfections mineures pourraient ne pas être visibles sur la photo.  L'éclairage et les reflets peuvent affecter la visibilité des défauts.",
+        "executionTime": 4564
+      },
+      "transformedResult": {
+        "screen_condition_grade": "A",
+        "screen_cracks_present": false,
+        "screen_crack_description": "Aucun observé",
+        "prominent_scratch_count": 0,
+        "minor_scratch_count": 0,
+        "total_distinct_scratch_count": 0,
+        "prominent_scratch_details": [],
+        "minor_scratch_locations": [],
+        "dirt_smudges_observed": "",
+        "uncertain_marks_observed": "",
+        "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des imperfections mineures pourraient ne pas être visibles sur la photo.  L'éclairage et les reflets peuvent affecter la visibilité des défauts.",
+        "executionTime": 4564,
+        "score": 85
+      }
+    }
+  }
+]

@@ -227,15 +227,45 @@ export class SupportChatService {
       ...chatMessage
     });
     
-    // Pour simuler un support réel, nous pourrions avoir une file d'attente et des réponses automatiques
-    // ou diffuser aux agents, etc.
-    
-    // Créer une notification pour les messages utilisateurs afin d'alerter les admins
+    // Si c'est un message d'utilisateur (non agent), l'envoyer à Slack
     if (!ws.isAgent) {
-      // Dans une implémentation réelle, on enregistrerait une notification en BDD
-      console.log(`Notification créée pour le message de l'utilisateur ${ws.userId}`);
+      try {
+        // Importer le service Slack
+        const { slackService } = await import('./slack-service');
+        
+        // Créer un identifiant de thread Slack basé sur la session
+        const threadKey = `session_${sessionId}`;
+        
+        // Envoyer à Slack et stocker le timestamp pour les réponses
+        const slackMessage = `*Message de support de ${user.username}* (Session ID: ${sessionId}):\n\n${message}`;
+        
+        // Vérifier si nous avons déjà un thread pour cette session
+        let threadTs = await storage.getSlackThreadTs(sessionId);
+        
+        if (threadTs) {
+          // Répondre dans le thread existant
+          await slackService.replyToMessage(threadTs, slackMessage);
+        } else {
+          // Créer un nouveau thread
+          threadTs = await slackService.sendSupportMessage(
+            user.id,
+            user.username,
+            `Support chat - ${user.username}`,
+            message
+          );
+          
+          // Si nous avons un timestamp, l'enregistrer pour les futures réponses
+          if (threadTs) {
+            await storage.saveSlackThreadTs(sessionId, threadTs);
+          }
+        }
+        
+        console.log(`Message envoyé à Slack pour la session ${sessionId}`);
+      } catch (error) {
+        console.error("Erreur lors de l'envoi du message à Slack:", error);
+      }
       
-      // Simuler un agent qui tape...
+      // Simuler un agent qui tape... (pour le mode de démonstration)
       setTimeout(() => {
         this.broadcastToSession(sessionId, {
           type: 'typing_indicator',
@@ -244,7 +274,8 @@ export class SupportChatService {
         });
       }, 2000);
       
-      // Simuler une réponse d'agent (pour la démo)
+      // Simuler une réponse d'agent (uniquement pour le mode de démonstration)
+      // Dans une implémentation réelle, cela viendrait de Slack
       setTimeout(() => {
         this.sendAgentResponse(sessionId);
       }, 5000);

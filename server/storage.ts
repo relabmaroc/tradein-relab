@@ -72,6 +72,10 @@ export interface IStorage {
   useCredits(userId: number, amount: number, tradeInId?: number, description?: string): Promise<number>;
   getCreditTransactions(userId: number): Promise<CreditTransaction[]>;
   getCreditPackages(): Promise<CreditPackage[]>;
+  
+  // Slack integration
+  saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void>;
+  getSlackThreadTs(sessionId: string): Promise<string | undefined>;
 }
 
 // Implémentation en mémoire pour le développement
@@ -85,6 +89,9 @@ export class MemStorage implements IStorage {
   private gradeDiscounts: GradeDiscount[] = [];
   private creditPackages: CreditPackage[] = [];
   private creditTransactions: CreditTransaction[] = [];
+  
+  // Slack thread mapping (session ID -> Slack message timestamp)
+  private slackThreads: Map<string, string> = new Map();
   
   // Session store
   public sessionStore: session.Store;

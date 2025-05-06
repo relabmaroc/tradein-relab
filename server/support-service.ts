@@ -37,9 +37,9 @@ class SupportService {
   initialize(server: Server) {
     // Créer un serveur WebSocket sur un chemin spécifique pour éviter les conflits avec Vite
     this.wss = new WebSocketServer({ server, path: '/ws/support' });
-    console.log('Support WebSocket server initialized');
     
     this.wss.on('connection', (ws: WebSocket) => {
+      console.log('New WebSocket connection received');
       // En attente d'authentification
       let authenticated = false;
       let userId = 0;
@@ -47,6 +47,7 @@ class SupportService {
       ws.on('message', (message: string) => {
         try {
           const data = JSON.parse(message);
+          console.log('Received message:', data);
           
           // Authentification
           if (data.type === 'auth') {

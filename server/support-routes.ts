@@ -1,549 +1,130 @@
-import { Request, Response, Router } from 'express';
-import { supportService } from './support-service';
-import { 
-  insertTicketSchema, 
-  insertTicketMessageSchema,
-  insertChatSessionSchema,
-  insertChatMessageSchema
-} from '../shared/support.schema';
-import { z } from 'zod';
+import { Router, Request, Response } from 'express';
+import { SupportChatService } from './support-service';
 
-/**
- * Middleware d'authentification pour les routes
- */
-function isAuthenticated(req: Request, res: Response, next: () => void) {
-  if (req.isAuthenticated()) {
-    return next();
+// Type pour les routes d'authentification
+declare global {
+  namespace Express {
+    interface Request {
+      user?: any;
+      isAuthenticated(): boolean;
+    }
   }
-  res.status(401).json({ message: 'Authentication required' });
 }
 
-/**
- * Middleware pour vérifier si l'utilisateur est admin
- */
-function isAdmin(req: Request, res: Response, next: () => void) {
-  if (req.isAuthenticated() && (req.user.role === 'admin' || req.user.role === 'mid_admin')) {
-    return next();
-  }
-  res.status(403).json({ message: 'Unauthorized access' });
-}
+export function setupSupportRoutes(app: any, supportChatService: SupportChatService) {
+  const router = Router();
 
-/**
- * Middleware pour vérifier si l'utilisateur est super admin
- */
-function isSuperAdmin(req: Request, res: Response, next: () => void) {
-  if (req.isAuthenticated() && req.user.role === 'admin') {
-    return next();
-  }
-  res.status(403).json({ message: 'Unauthorized access - Super admin required' });
-}
+  // Middleware d'authentification pour les routes de support
+  const authenticate = (req: Request, res: Response, next: Function) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: 'Non authentifié' });
+    }
+    next();
+  };
 
-/**
- * Configuration des routes pour le support et le chat
- */
-export function setupSupportRoutes(router: Router) {
-  // ---------------------- ROUTES POUR LES TICKETS DE SUPPORT ----------------------
-  
-  // Récupérer tous les tickets (admin seulement)
-  router.get('/support/tickets', isAdmin, async (req: Request, res: Response) => {
+  // Middleware d'autorisation pour les routes admin
+  const authorizeAdmin = (req: Request, res: Response, next: Function) => {
+    if (!req.isAuthenticated() || (req.user?.role !== 'admin' && req.user?.role !== 'mid_admin')) {
+      return res.status(403).json({ message: 'Accès non autorisé' });
+    }
+    next();
+  };
+
+  // Routes pour les notifications
+  router.get('/notifications', authenticate, async (req: Request, res: Response) => {
     try {
-      const status = req.query.status as string | undefined;
-      const tickets = await supportService.getTickets(status);
-      res.json(tickets);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      // Pour la démo, nous générons des notifications factices
+      // Dans une implémentation réelle, nous utiliserions la BDD
+      const userId = req.user.id;
+      
+      // Générer des notifications factices pour tester
+      const notifications = [
+        {
+          id: 1,
+          userId: userId,
+          type: 'chat_message',
+          title: 'Nouveau message',
+          message: 'Vous avez reçu un nouveau message dans le chat de support',
+          iconName: 'message-circle',
+          priority: 'normal',
+          read: false,
+          createdAt: new Date(Date.now() - 1000 * 60 * 5)
+        },
+        {
+          id: 2,
+          userId: userId,
+          type: 'ticket_update',
+          title: 'Ticket mis à jour',
+          message: 'Votre ticket #1234 a été mis à jour par notre équipe',
+          iconName: 'ticket',
+          priority: 'low',
+          read: true,
+          createdAt: new Date(Date.now() - 1000 * 60 * 60)
+        },
+        {
+          id: 3,
+          userId: userId,
+          type: 'urgent',
+          title: 'Message urgent',
+          message: 'Action requise concernant votre reprise d\'appareil',
+          iconName: 'alert-circle',
+          priority: 'high',
+          read: false,
+          createdAt: new Date(Date.now() - 1000 * 60 * 120)
+        }
+      ];
+      
+      res.status(200).json(notifications);
+    } catch (error) {
+      console.error('Erreur lors de la récupération des notifications:', error);
+      res.status(500).json({ message: 'Erreur serveur' });
     }
   });
-  
-  // Récupérer les tickets d'un utilisateur
-  router.get('/support/my-tickets', isAuthenticated, async (req: Request, res: Response) => {
+
+  // Route pour obtenir le nombre de notifications non lues
+  router.get('/notifications/unread', authenticate, async (req: Request, res: Response) => {
     try {
-      const userId = req.user!.id;
-      const tickets = await supportService.getTicketsByUserId(userId);
-      res.json(tickets);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      // Pour la démo, nous générons un nombre aléatoire
+      // Dans une implémentation réelle, nous consulterions la BDD
+      const count = Math.floor(Math.random() * 5);
+      
+      res.status(200).json({ count });
+    } catch (error) {
+      console.error('Erreur lors de la récupération des notifications non lues:', error);
+      res.status(500).json({ message: 'Erreur serveur' });
     }
   });
-  
-  // Récupérer les tickets assignés à un admin
-  router.get('/support/assigned-tickets', isAdmin, async (req: Request, res: Response) => {
+
+  // Route pour marquer une notification comme lue
+  router.patch('/notifications/:id/read', authenticate, async (req: Request, res: Response) => {
     try {
-      const adminId = req.user!.id;
-      const tickets = await supportService.getTicketsByAssignedTo(adminId);
-      res.json(tickets);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      const notificationId = parseInt(req.params.id);
+      
+      // Dans une implémentation réelle, nous mettrions à jour la BDD
+      console.log(`Notification ${notificationId} marquée comme lue par l'utilisateur ${req.user.id}`);
+      
+      res.status(200).json({ success: true });
+    } catch (error) {
+      console.error('Erreur lors de la mise à jour de la notification:', error);
+      res.status(500).json({ message: 'Erreur serveur' });
     }
   });
-  
-  // Récupérer un ticket par ID
-  router.get('/support/tickets/:id', isAuthenticated, async (req: Request, res: Response) => {
+
+  // Route pour marquer toutes les notifications comme lues
+  router.post('/notifications/read-all', authenticate, async (req: Request, res: Response) => {
     try {
-      const ticketId = parseInt(req.params.id);
-      const ticket = await supportService.getTicketById(ticketId);
+      // Dans une implémentation réelle, nous mettrions à jour la BDD
+      console.log(`Toutes les notifications de l'utilisateur ${req.user.id} marquées comme lues`);
       
-      if (!ticket) {
-        return res.status(404).json({ message: 'Ticket not found' });
-      }
-      
-      // Vérifier les autorisations (seulement l'utilisateur qui a créé le ticket ou un admin peut y accéder)
-      const userId = req.user!.id;
-      const isUserTicket = ticket.userId === userId;
-      const isAdmin = req.user!.role === 'admin' || req.user!.role === 'mid_admin';
-      
-      if (!isUserTicket && !isAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      res.json(ticket);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      res.status(200).json({ success: true });
+    } catch (error) {
+      console.error('Erreur lors de la mise à jour des notifications:', error);
+      res.status(500).json({ message: 'Erreur serveur' });
     }
   });
-  
-  // Créer un nouveau ticket
-  router.post('/support/tickets', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const userId = req.user!.id;
-      
-      // Valider les données avec Zod
-      const validatedData = insertTicketSchema.parse({
-        ...req.body,
-        userId
-      });
-      
-      const ticket = await supportService.createTicket(validatedData);
-      res.status(201).json(ticket);
-    } catch (error: any) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: 'Validation error', errors: error.errors });
-      }
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Mettre à jour le statut d'un ticket
-  router.patch('/support/tickets/:id/status', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const ticketId = parseInt(req.params.id);
-      const { status } = req.body;
-      
-      // Valider le statut
-      if (!['open', 'pending', 'closed', 'reopened'].includes(status)) {
-        return res.status(400).json({ message: 'Invalid status' });
-      }
-      
-      // Récupérer le ticket actuel
-      const ticket = await supportService.getTicketById(ticketId);
-      if (!ticket) {
-        return res.status(404).json({ message: 'Ticket not found' });
-      }
-      
-      // Vérifier les autorisations
-      const userId = req.user!.id;
-      const isUserTicket = ticket.userId === userId;
-      const isAdmin = req.user!.role === 'admin' || req.user!.role === 'mid_admin';
-      
-      // L'utilisateur ne peut que rouvrir son propre ticket
-      if (!isAdmin && (!isUserTicket || status !== 'reopened')) {
-        return res.status(403).json({ message: 'Not authorized to change ticket status' });
-      }
-      
-      // Mettre à jour le statut
-      const adminId = isAdmin ? userId : undefined;
-      const updatedTicket = await supportService.updateTicketStatus(ticketId, status, adminId);
-      
-      res.json(updatedTicket);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Assigner un ticket à un admin
-  router.patch('/support/tickets/:id/assign', isAdmin, async (req: Request, res: Response) => {
-    try {
-      const ticketId = parseInt(req.params.id);
-      const adminId = req.user!.id;
-      
-      const updatedTicket = await supportService.assignTicket(ticketId, adminId);
-      
-      if (!updatedTicket) {
-        return res.status(404).json({ message: 'Ticket not found' });
-      }
-      
-      res.json(updatedTicket);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Récupérer les messages d'un ticket
-  router.get('/support/tickets/:id/messages', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const ticketId = parseInt(req.params.id);
-      
-      // Vérifier que le ticket existe
-      const ticket = await supportService.getTicketById(ticketId);
-      if (!ticket) {
-        return res.status(404).json({ message: 'Ticket not found' });
-      }
-      
-      // Vérifier les autorisations
-      const userId = req.user!.id;
-      const isUserTicket = ticket.userId === userId;
-      const isAdmin = req.user!.role === 'admin' || req.user!.role === 'mid_admin';
-      
-      if (!isUserTicket && !isAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      // Récupérer les messages
-      let messages = await supportService.getTicketMessages(ticketId);
-      
-      // Filtrer les messages internes si l'utilisateur n'est pas admin
-      if (!isAdmin) {
-        messages = messages.filter(msg => !msg.isInternal);
-      }
-      
-      res.json(messages);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Ajouter un message à un ticket
-  router.post('/support/tickets/:id/messages', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const ticketId = parseInt(req.params.id);
-      const userId = req.user!.id;
-      
-      // Vérifier que le ticket existe
-      const ticket = await supportService.getTicketById(ticketId);
-      if (!ticket) {
-        return res.status(404).json({ message: 'Ticket not found' });
-      }
-      
-      // Vérifier les autorisations
-      const isUserTicket = ticket.userId === userId;
-      const isAdmin = req.user!.role === 'admin' || req.user!.role === 'mid_admin';
-      
-      if (!isUserTicket && !isAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      // Seuls les admins peuvent poster des messages internes
-      if (req.body.isInternal && !isAdmin) {
-        return res.status(403).json({ message: 'Only staff can create internal messages' });
-      }
-      
-      // Valider et créer le message
-      const validatedData = insertTicketMessageSchema.parse({
-        ticketId,
-        userId,
-        message: req.body.message,
-        isInternal: req.body.isInternal || false
-      });
-      
-      const message = await supportService.addTicketMessage(validatedData);
-      
-      // Mettre à jour le statut du ticket si nécessaire
-      if (ticket.status === 'closed') {
-        await supportService.updateTicketStatus(ticketId, 'reopened');
-      } else if (isUserTicket && ticket.status === 'pending') {
-        await supportService.updateTicketStatus(ticketId, 'open');
-      } else if (isAdmin && !isUserTicket && ticket.status === 'open') {
-        await supportService.updateTicketStatus(ticketId, 'pending');
-      }
-      
-      res.status(201).json(message);
-    } catch (error: any) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: 'Validation error', errors: error.errors });
-      }
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // ---------------------- ROUTES POUR LE CHAT EN DIRECT ----------------------
-  
-  // Récupérer toutes les sessions de chat actives (admin seulement)
-  router.get('/chat/sessions', isAdmin, async (req: Request, res: Response) => {
-    try {
-      const isActive = req.query.active === 'true' ? true : 
-                      (req.query.active === 'false' ? false : undefined);
-      
-      const sessions = await supportService.getChatSessions(isActive);
-      res.json(sessions);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Récupérer les sessions de chat d'un utilisateur
-  router.get('/chat/my-sessions', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const userId = req.user!.id;
-      const isActive = req.query.active === 'true' ? true : 
-                      (req.query.active === 'false' ? false : undefined);
-      
-      const sessions = await supportService.getChatSessionsByUserId(userId, isActive);
-      res.json(sessions);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Récupérer les sessions de chat assignées à un admin
-  router.get('/chat/assigned-sessions', isAdmin, async (req: Request, res: Response) => {
-    try {
-      const adminId = req.user!.id;
-      const isActive = req.query.active === 'true' ? true : 
-                      (req.query.active === 'false' ? false : undefined);
-      
-      const sessions = await supportService.getChatSessionsForAdmin(adminId, isActive);
-      res.json(sessions);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Récupérer une session de chat par ID
-  router.get('/chat/sessions/:id', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const sessionId = parseInt(req.params.id);
-      const session = await supportService.getChatSessionById(sessionId);
-      
-      if (!session) {
-        return res.status(404).json({ message: 'Chat session not found' });
-      }
-      
-      // Vérifier les autorisations
-      const userId = req.user!.id;
-      const isUserSession = session.userId === userId;
-      const isSessionAdmin = session.adminId === userId;
-      const isSysAdmin = req.user!.role === 'admin';
-      
-      if (!isUserSession && !isSessionAdmin && !isSysAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      res.json(session);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Créer une nouvelle session de chat
-  router.post('/chat/sessions', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const userId = req.user!.id;
-      const userRole = req.user!.role;
-      
-      console.log('Création session chat - body reçu:', req.body);
-      
-      // Validation des données avec valeurs par défaut
-      const validatedData = insertChatSessionSchema.parse({
-        subject: req.body.subject || 'Nouveau chat',
-        userId,
-        adminId: null, // Initialement, aucun admin n'est assigné
-        userRole,
-        isActive: true
-      });
-      
-      console.log('Données validées:', validatedData);
-      
-      const session = await supportService.createChatSession(validatedData);
-      console.log('Session créée:', session);
-      
-      return res.json(session); // Renvoyer un objet JSON valide
-    } catch (error: any) {
-      console.error('Erreur création session chat:', error);
-      
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: 'Validation error', errors: error.errors });
-      }
-      
-      return res.status(500).json({ message: error.message || 'Erreur serveur' });
-    }
-  });
-  
-  // Terminer une session de chat
-  router.patch('/chat/sessions/:id/end', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const sessionId = parseInt(req.params.id);
-      
-      // Vérifier que la session existe
-      const session = await supportService.getChatSessionById(sessionId);
-      if (!session) {
-        return res.status(404).json({ message: 'Chat session not found' });
-      }
-      
-      // Vérifier les autorisations
-      const userId = req.user!.id;
-      const isUserSession = session.userId === userId;
-      const isSessionAdmin = session.adminId === userId;
-      const isSysAdmin = req.user!.role === 'admin';
-      
-      if (!isUserSession && !isSessionAdmin && !isSysAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      // Terminer la session
-      const updatedSession = await supportService.endChatSession(sessionId);
-      res.json(updatedSession);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Assigner une session de chat à un admin (super admin uniquement)
-  router.patch('/chat/sessions/:id/assign/:adminId', isSuperAdmin, async (req: Request, res: Response) => {
-    try {
-      const sessionId = parseInt(req.params.id);
-      const adminId = parseInt(req.params.adminId);
-      
-      const updatedSession = await supportService.assignChatToAdmin(sessionId, adminId);
-      
-      if (!updatedSession) {
-        return res.status(404).json({ message: 'Chat session not found' });
-      }
-      
-      res.json(updatedSession);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Récupérer les messages d'une session de chat
-  router.get('/chat/sessions/:id/messages', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const sessionId = parseInt(req.params.id);
-      
-      // Vérifier que la session existe
-      const session = await supportService.getChatSessionById(sessionId);
-      if (!session) {
-        return res.status(404).json({ message: 'Chat session not found' });
-      }
-      
-      // Vérifier les autorisations
-      const userId = req.user!.id;
-      const isUserSession = session.userId === userId;
-      const isSessionAdmin = session.adminId === userId;
-      const isSysAdmin = req.user!.role === 'admin';
-      
-      if (!isUserSession && !isSessionAdmin && !isSysAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      // Récupérer les messages
-      const messages = await supportService.getChatMessages(sessionId);
-      
-      // Marquer les messages comme lus
-      await supportService.markChatMessagesAsRead(sessionId, userId);
-      
-      res.json(messages);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Ajouter un message à une session de chat (via API REST)
-  router.post('/chat/sessions/:id/messages', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const sessionId = parseInt(req.params.id);
-      const userId = req.user!.id;
-      
-      // Vérifier que la session existe
-      const session = await supportService.getChatSessionById(sessionId);
-      if (!session) {
-        return res.status(404).json({ message: 'Chat session not found' });
-      }
-      
-      // Vérifier les autorisations
-      const isUserSession = session.userId === userId;
-      const isSessionAdmin = session.adminId === userId;
-      
-      if (!isUserSession && !isSessionAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      // Vérifier que la session est active
-      if (!session.isActive) {
-        return res.status(400).json({ message: 'Chat session is not active' });
-      }
-      
-      // Valider et créer le message
-      const validatedData = insertChatMessageSchema.parse({
-        sessionId,
-        userId,
-        message: req.body.message,
-        isRead: false
-      });
-      
-      const message = await supportService.addChatMessage(validatedData);
-      res.status(201).json(message);
-    } catch (error: any) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: 'Validation error', errors: error.errors });
-      }
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Marquer les messages d'une session comme lus
-  router.post('/chat/sessions/:id/mark-read', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const sessionId = parseInt(req.params.id);
-      const userId = req.user!.id;
-      
-      // Vérifier que la session existe
-      const session = await supportService.getChatSessionById(sessionId);
-      if (!session) {
-        return res.status(404).json({ message: 'Chat session not found' });
-      }
-      
-      // Vérifier les autorisations
-      const isUserSession = session.userId === userId;
-      const isSessionAdmin = session.adminId === userId;
-      
-      if (!isUserSession && !isSessionAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      // Marquer les messages comme lus
-      const count = await supportService.markChatMessagesAsRead(sessionId, userId);
-      res.json({ markedAsRead: count });
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
-  
-  // Récupérer le nombre de messages non lus
-  router.get('/chat/sessions/:id/unread', isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const sessionId = parseInt(req.params.id);
-      const userId = req.user!.id;
-      
-      // Vérifier que la session existe
-      const session = await supportService.getChatSessionById(sessionId);
-      if (!session) {
-        return res.status(404).json({ message: 'Chat session not found' });
-      }
-      
-      // Vérifier les autorisations
-      const isUserSession = session.userId === userId;
-      const isSessionAdmin = session.adminId === userId;
-      
-      if (!isUserSession && !isSessionAdmin) {
-        return res.status(403).json({ message: 'Access denied' });
-      }
-      
-      // Compter les messages non lus
-      const count = await supportService.getUnreadMessageCount(sessionId, userId);
-      res.json({ unreadCount: count });
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
+
+  // Enregistrer les routes
+  app.use('/api', router);
+
+  return router;
 }

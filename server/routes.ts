@@ -36,7 +36,7 @@ import { pricingService } from "./pricing-service";
 import { WebSocketServer } from "ws";
 import { registerDeviceDiagnosticRoutes } from "./device-diagnostics";
 import { setupSupportRoutes } from "./support-routes";
-import { supportService } from "./support-service";
+import { SupportChatService } from "./support-service";
 import { setupSlackRoutes } from "./slack-routes";
 import { slackService } from "./slack-service";
 import { tawkWebhookRouter } from "./webhooks/tawk";
@@ -2353,8 +2353,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   notificationService.initialize(httpServer);
   
   // Initialize support ticket and chat system
-  setupSupportRoutes(app);
-  supportService.initialize(httpServer);
+  const supportChatService = new SupportChatService(httpServer);
+  setupSupportRoutes(app, supportChatService);
   
   // Initialize Slack support integration
   setupSlackRoutes(app);
@@ -2893,7 +2893,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // S'assurer que le serveur WebSocket pour le support est initialisé
   // Cette méthode peut être appelée plusieurs fois sans problème car 
   // elle vérifie en interne si le serveur est déjà initialisé
-  supportService.initialize(httpServer);
+  // Rien à faire ici, nous avons déjà initialisé le service de chat
 
   return httpServer;
 }

@@ -1,719 +1,283 @@
 import { WebSocketServer, WebSocket } from 'ws';
-import { Server } from 'http';
-import {
-  SupportTicket, InsertTicket,
-  TicketMessage, InsertTicketMessage,
-  ChatSession, InsertChatSession,
-  ChatMessage, InsertChatMessage
-} from '../shared/support.schema';
-import { User } from '../shared/schema';
+import { v4 as uuidv4 } from 'uuid';
+import { IncomingMessage } from 'http';
+import { parse } from 'url';
+import { storage } from './storage';
 
-// Structure pour stocker les connexions actives par utilisateur
-interface ActiveConnections {
-  [userId: number]: WebSocket[];
+// Types pour le chat
+interface ChatMessage {
+  id: string;
+  userId: number;
+  sender: 'user' | 'agent';
+  senderName: string;
+  message: string;
+  timestamp: Date;
+  attachments?: {
+    type: string;
+    url: string;
+    name: string;
+  }[];
 }
 
-/**
- * Service pour gérer les tickets de support et le chat en direct
- */
-class SupportService {
-  private tickets: SupportTicket[] = [];
-  private ticketMessages: TicketMessage[] = [];
-  private chatSessions: ChatSession[] = [];
-  private chatMessages: ChatMessage[] = [];
-  private wss: WebSocketServer | null = null;
-  private activeConnections: ActiveConnections = {};
-  
-  private nextId = {
-    ticket: 1,
-    ticketMessage: 1,
-    chatSession: 1,
-    chatMessage: 1
-  };
+interface WebSocketWithInfo extends WebSocket {
+  userId?: number;
+  isAgent?: boolean;
+  sessionId?: string;
+}
 
-  /**
-   * Initialise le serveur WebSocket pour les communications en temps réel
-   */
-  initialize(server: Server) {
-    // Ne réinitialiser le serveur WebSocket que s'il n'existe pas déjà
-    if (this.wss) {
-      console.log('Support WebSocket server already initialized');
-      return;
-    }
-    
-    // Créer un serveur WebSocket sur un chemin spécifique pour éviter les conflits avec Vite
-    // Ajouter des options supplémentaires pour que ça fonctionne dans Replit
+// Classe pour gérer le service de chat
+export class SupportChatService {
+  private wss: WebSocketServer;
+  private clients: Map<number, WebSocketWithInfo> = new Map();
+  private agents: Map<number, WebSocketWithInfo> = new Map();
+  private sessions: Map<string, Set<WebSocketWithInfo>> = new Map();
+  
+  constructor(server: any) {
+    // Initialisation du serveur WebSocket sur le chemin /ws/support
     this.wss = new WebSocketServer({ 
       server, 
       path: '/ws/support',
-      // Options importantes pour le fonctionnement dans Replit
-      perMessageDeflate: false,
-      clientTracking: true,
-      // Désactiver les timeouts pour éviter les déconnexions prématurées
-      webSocketServerOptions: {
-        handleProtocols: () => true
-      }
     });
     
-    console.log('Support WebSocket server initialized (enhanced for Replit)');
-    
-    // Utiliser un interval pour le ping/pong qui maintient les connexions actives
-    const pingInterval = setInterval(() => {
-      if (!this.wss) {
-        clearInterval(pingInterval);
-        return;
-      }
-      
-      this.wss.clients.forEach(client => {
-        // Vérifier si le client est toujours connecté
-        if (client.readyState === WebSocket.OPEN) {
-          client.ping();
-        }
-      });
-    }, 30000); // Ping toutes les 30 secondes
-    
-    this.wss.on('connection', (ws: WebSocket) => {
-      console.log('New WebSocket connection received');
-      
-      // État de la connexion
-      let authenticated = false;
-      let userId = 0;
-      let pingTimeout: NodeJS.Timeout | null = null;
-      
-      // Surveiller l'état de la connexion avec un timeout
-      const heartbeat = () => {
-        if (pingTimeout) clearTimeout(pingTimeout);
-        
-        // Déconnecter après 45 secondes sans activité
-        pingTimeout = setTimeout(() => {
-          console.log('WebSocket connection timed out');
-          ws.terminate();
-        }, 45000);
-      };
-      
-      // Démarrer le premier heartbeat
-      heartbeat();
-      
-      // Répondre aux pings
-      ws.on('pong', heartbeat);
-      
-      // Gérer les messages
-      ws.on('message', (message: string) => {
-        try {
-          // Réinitialiser le timeout à chaque message reçu
-          heartbeat();
-          
-          const data = JSON.parse(message);
-          console.log('Received message:', data);
-          
-          // Authentification
-          if (data.type === 'auth') {
-            userId = parseInt(data.userId);
-            if (!isNaN(userId) && userId > 0) {
-              authenticated = true;
-              this.registerConnection(userId, ws);
-              
-              // Confirmer l'authentification
-              this.sendMessage(ws, {
-                type: 'auth_success',
-                userId
-              });
-
-              console.log(`User ${userId} connected to support WebSocket`);
-            } else {
-              this.sendMessage(ws, {
-                type: 'auth_error',
-                message: 'Invalid user ID'
-              });
-            }
-            return;
-          }
-          
-          // Vérifier l'authentification pour les autres messages
-          if (!authenticated) {
-            this.sendMessage(ws, {
-              type: 'error',
-              message: 'Not authenticated'
-            });
-            return;
-          }
-          
-          // Messages de chat
-          if (data.type === 'chat_message') {
-            this.handleChatMessage(userId, data, ws);
-          }
-          
-          // Messages de ticket
-          if (data.type === 'ticket_message') {
-            this.handleTicketMessage(userId, data, ws);
-          }
-          
-        } catch (error) {
-          console.error('Error processing WebSocket message:', error);
-          this.sendMessage(ws, {
-            type: 'error',
-            message: 'Invalid message format'
-          });
-        }
-      });
-      
-      // Nettoyer lors de la fermeture de la connexion
-      ws.on('close', () => {
-        if (pingTimeout) clearTimeout(pingTimeout);
-        if (authenticated && userId) {
-          this.removeConnection(userId, ws);
-          console.log(`User ${userId} disconnected from support WebSocket`);
-        }
-      });
-    });
-    
-    console.log('Support WebSocket server initialized');
+    this.init();
   }
   
-  /**
-   * Enregistre une connexion WebSocket active pour un utilisateur
-   */
-  private registerConnection(userId: number, ws: WebSocket) {
-    if (!this.activeConnections[userId]) {
-      this.activeConnections[userId] = [];
-    }
-    this.activeConnections[userId].push(ws);
-  }
-  
-  /**
-   * Supprime une connexion WebSocket pour un utilisateur
-   */
-  private removeConnection(userId: number, ws: WebSocket) {
-    if (this.activeConnections[userId]) {
-      const index = this.activeConnections[userId].indexOf(ws);
-      if (index !== -1) {
-        this.activeConnections[userId].splice(index, 1);
-      }
-    }
-  }
-  
-  /**
-   * Envoie un message à un WebSocket spécifique avec gestion d'erreur
-   */
-  private sendMessage(ws: WebSocket, data: any) {
-    if (ws.readyState === WebSocket.OPEN) {
+  private init() {
+    // Gestion des connexions
+    this.wss.on('connection', async (ws: WebSocketWithInfo, req: IncomingMessage) => {
       try {
-        const message = JSON.stringify(data);
-        ws.send(message);
-      } catch (error) {
-        console.error('Error sending WebSocket message:', error);
-      }
-    }
-  }
-
-  /**
-   * Envoie un message à un utilisateur spécifique via WebSocket
-   */
-  private sendToUser(userId: number, data: any) {
-    const connections = this.activeConnections[userId];
-    if (connections && connections.length > 0) {
-      const message = JSON.stringify(data);
-      connections.forEach(ws => {
-        if (ws.readyState === WebSocket.OPEN) {
-          try {
-            ws.send(message);
-          } catch (error) {
-            console.error(`Error sending WebSocket message to user ${userId}:`, error);
-          }
-        }
-      });
-    }
-  }
-  
-  /**
-   * Gère la réception d'un message de chat
-   */
-  private async handleChatMessage(userId: number, data: any, ws: WebSocket) {
-    try {
-      const { sessionId, message } = data;
-      
-      // Vérifier que la session existe et que l'utilisateur en fait partie
-      const session = this.chatSessions.find(s => 
-        s.id === sessionId && 
-        (s.userId === userId || s.adminId === userId)
-      );
-      
-      if (!session) {
-        ws.send(JSON.stringify({
-          type: 'error',
-          message: 'Chat session not found or access denied'
-        }));
-        return;
-      }
-      
-      // Créer le message
-      const newMessage = await this.addChatMessage({
-        sessionId,
-        userId,
-        message,
-        isRead: false
-      });
-      
-      // Déterminer le destinataire (admin ou client)
-      const recipientId = userId === session.userId ? session.adminId : session.userId;
-      
-      // Notifier l'expéditeur que le message a été envoyé
-      this.sendMessage(ws, {
-        type: 'message_sent',
-        message: newMessage
-      });
-      
-      // Envoyer le message au destinataire s'il est connecté
-      if (recipientId) {
-        this.sendToUser(recipientId, {
-          type: 'new_chat_message',
-          message: newMessage
-        });
-      }
-      
-    } catch (error) {
-      console.error('Error handling chat message:', error);
-      this.sendMessage(ws, {
-        type: 'error',
-        message: 'Failed to process chat message'
-      });
-    }
-  }
-  
-  /**
-   * Gère la réception d'un message de ticket
-   */
-  private async handleTicketMessage(userId: number, data: any, ws: WebSocket) {
-    try {
-      const { ticketId, message, isInternal } = data;
-      
-      // Vérifier que le ticket existe
-      const ticket = this.tickets.find(t => t.id === ticketId);
-      if (!ticket) {
-        this.sendMessage(ws, {
-          type: 'error',
-          message: 'Ticket not found'
-        });
-        return;
-      }
-      
-      // Vérifier les autorisations (client peut voir seulement ses tickets)
-      const isAdmin = data.userRole === 'admin' || data.userRole === 'mid_admin';
-      const hasAccess = ticket.userId === userId || isAdmin;
-      
-      if (!hasAccess) {
-        this.sendMessage(ws, {
-          type: 'error',
-          message: 'Access denied to this ticket'
-        });
-        return;
-      }
-      
-      // Les messages internes sont réservés aux admins
-      if (isInternal && !isAdmin) {
-        this.sendMessage(ws, {
-          type: 'error',
-          message: 'Not authorized to send internal messages'
-        });
-        return;
-      }
-      
-      // Créer le message
-      const newMessage = await this.addTicketMessage({
-        ticketId,
-        userId,
-        message,
-        isInternal: !!isInternal
-      });
-      
-      // Notifier l'expéditeur
-      this.sendMessage(ws, {
-        type: 'message_sent',
-        message: newMessage
-      });
-      
-      // Notifier les autres personnes concernées (client ou admin assigné)
-      if (isInternal) {
-        // Messages internes seulement aux autres admins
-        if (ticket.assignedTo && ticket.assignedTo !== userId) {
-          this.sendToUser(ticket.assignedTo, {
-            type: 'new_ticket_message',
-            message: newMessage
-          });
-        }
-      } else {
-        // Messages normaux au client et à l'admin assigné
-        if (userId !== ticket.userId) {
-          this.sendToUser(ticket.userId, {
-            type: 'new_ticket_message',
-            message: newMessage
-          });
+        console.log('Nouvelle connexion WebSocket');
+        
+        // Analyser les paramètres d'URL
+        const { query } = parse(req.url || '', true);
+        const userId = query.userId ? parseInt(query.userId as string, 10) : undefined;
+        const isAgent = query.isAgent === 'true';
+        
+        // Si aucun userId n'est fourni, fermer la connexion
+        if (!userId) {
+          console.error('Connexion WebSocket refusée: userId manquant');
+          ws.close(1008, 'userId manquant');
+          return;
         }
         
-        if (ticket.assignedTo && ticket.assignedTo !== userId) {
-          this.sendToUser(ticket.assignedTo, {
-            type: 'new_ticket_message',
-            message: newMessage
-          });
+        // Récupérer l'utilisateur
+        const user = await storage.getUser(userId);
+        if (!user) {
+          console.error(`Connexion WebSocket refusée: utilisateur ${userId} non trouvé`);
+          ws.close(1008, 'Utilisateur non trouvé');
+          return;
         }
+        
+        // Ajouter les informations à l'objet WebSocket
+        ws.userId = userId;
+        ws.isAgent = isAgent || user.role === 'admin' || user.role === 'mid_admin';
+        
+        // Enregistrer le client
+        if (ws.isAgent) {
+          this.agents.set(userId, ws);
+          console.log(`Agent ${userId} connecté`);
+        } else {
+          this.clients.set(userId, ws);
+          console.log(`Client ${userId} connecté`);
+          
+          // Créer ou rejoindre une session
+          const sessionId = await this.getOrCreateSessionForUser(userId);
+          ws.sessionId = sessionId;
+          
+          if (!this.sessions.has(sessionId)) {
+            this.sessions.set(sessionId, new Set());
+          }
+          this.sessions.get(sessionId)?.add(ws);
+          
+          // Informer le client qu'il est connecté
+          ws.send(JSON.stringify({
+            type: 'connection_established',
+            sessionId,
+            userId,
+            timestamp: new Date()
+          }));
+          
+          // Envoyer un message d'accueil
+          setTimeout(() => {
+            this.sendSystemMessage(sessionId, 
+              "Bienvenue dans notre chat de support. Un agent vous assistera dès que possible. " + 
+              "Comment pouvons-nous vous aider aujourd'hui ?");
+          }, 1000);
+        }
+        
+        // Gestion des messages
+        ws.on('message', (data: Buffer) => {
+          try {
+            const parsedData = JSON.parse(data.toString());
+            
+            if (parsedData.type === 'chat_message') {
+              this.handleChatMessage(ws, parsedData);
+            } else if (parsedData.type === 'typing_indicator') {
+              this.handleTypingIndicator(ws, parsedData.isTyping);
+            }
+          } catch (error) {
+            console.error('Erreur de traitement du message:', error);
+          }
+        });
+        
+        // Gestion de la déconnexion
+        ws.on('close', () => {
+          console.log(`Utilisateur ${userId} déconnecté`);
+          
+          if (ws.isAgent) {
+            this.agents.delete(userId);
+          } else {
+            this.clients.delete(userId);
+            
+            // Retirer de la session
+            if (ws.sessionId && this.sessions.has(ws.sessionId)) {
+              this.sessions.get(ws.sessionId)?.delete(ws);
+              
+              // Si la session est vide, la supprimer
+              if (this.sessions.get(ws.sessionId)?.size === 0) {
+                this.sessions.delete(ws.sessionId);
+              }
+            }
+          }
+        });
+      } catch (error) {
+        console.error('Erreur de gestion de connexion WebSocket:', error);
+        ws.close(1011, 'Erreur interne du serveur');
       }
+    });
+  }
+  
+  // Gestion des messages de chat
+  private async handleChatMessage(ws: WebSocketWithInfo, data: any) {
+    const { message, userId } = data;
+    
+    if (!ws.userId || !message) return;
+    
+    const user = await storage.getUser(ws.userId);
+    if (!user) return;
+    
+    const sessionId = ws.sessionId || await this.getOrCreateSessionForUser(ws.userId);
+    ws.sessionId = sessionId;
+    
+    // Construire le message
+    const chatMessage: ChatMessage = {
+      id: uuidv4(),
+      userId: ws.userId,
+      sender: ws.isAgent ? 'agent' : 'user',
+      senderName: user.username,
+      message,
+      timestamp: new Date(),
+      attachments: data.attachments
+    };
+    
+    // Enregistrer le message en base de données (pour une implémentation réelle)
+    // await storage.saveChatMessage(chatMessage);
+    
+    // Diffuser le message à tous les clients de la session
+    this.broadcastToSession(sessionId, {
+      type: 'chat_message',
+      ...chatMessage
+    });
+    
+    // Pour simuler un support réel, nous pourrions avoir une file d'attente et des réponses automatiques
+    // ou diffuser aux agents, etc.
+    
+    // Créer une notification pour les messages utilisateurs afin d'alerter les admins
+    if (!ws.isAgent) {
+      // Dans une implémentation réelle, on enregistrerait une notification en BDD
+      console.log(`Notification créée pour le message de l'utilisateur ${ws.userId}`);
       
-      // Mettre à jour le statut du ticket si nécessaire
-      if (ticket.status === 'closed') {
-        await this.updateTicketStatus(ticketId, 'reopened');
-      } else if (userId === ticket.userId && ticket.status === 'pending') {
-        await this.updateTicketStatus(ticketId, 'open');
-      } else if (isAdmin && userId !== ticket.userId && ticket.status === 'open') {
-        await this.updateTicketStatus(ticketId, 'pending');
-      }
+      // Simuler un agent qui tape...
+      setTimeout(() => {
+        this.broadcastToSession(sessionId, {
+          type: 'typing_indicator',
+          isTyping: true,
+          sender: 'agent'
+        });
+      }, 2000);
       
-    } catch (error) {
-      console.error('Error handling ticket message:', error);
-      this.sendMessage(ws, {
-        type: 'error',
-        message: 'Failed to process ticket message'
-      });
+      // Simuler une réponse d'agent (pour la démo)
+      setTimeout(() => {
+        this.sendAgentResponse(sessionId);
+      }, 5000);
     }
   }
   
-  /**
-   * Notifie les utilisateurs de changements dans un ticket
-   */
-  private notifyTicketUpdated(ticket: SupportTicket) {
-    // Notifier le client
-    this.sendToUser(ticket.userId, {
-      type: 'ticket_updated',
-      ticket
+  // Gestion des indicateurs de frappe
+  private handleTypingIndicator(ws: WebSocketWithInfo, isTyping: boolean) {
+    if (!ws.sessionId) return;
+    
+    this.broadcastToSession(ws.sessionId, {
+      type: 'typing_indicator',
+      isTyping,
+      sender: ws.isAgent ? 'agent' : 'user'
     });
-    
-    // Notifier l'admin assigné
-    if (ticket.assignedTo) {
-      this.sendToUser(ticket.assignedTo, {
-        type: 'ticket_updated',
-        ticket
-      });
-    }
   }
   
-  /**
-   * Notifie les utilisateurs de changements dans une session de chat
-   */
-  private notifyChatUpdated(session: ChatSession) {
-    // Notifier le client
-    this.sendToUser(session.userId, {
-      type: 'chat_updated',
-      session
-    });
+  // Récupérer ou créer une session pour un utilisateur
+  private async getOrCreateSessionForUser(userId: number): Promise<string> {
+    // Dans une implémentation réelle, on vérifierait s'il existe une session active
+    // et on la récupèrerait depuis la BDD
     
-    // Notifier l'admin
-    if (session.adminId) {
-      this.sendToUser(session.adminId, {
-        type: 'chat_updated',
-        session
-      });
-    }
+    // Pour la démo, on crée simplement une nouvelle session
+    return `session-${userId}-${Date.now()}`;
   }
   
-  // ----------------------- MÉTHODES DE GESTION DES TICKETS -----------------------
-  
-  /**
-   * Récupère tous les tickets, filtré par statut si spécifié
-   */
-  async getTickets(status?: string): Promise<SupportTicket[]> {
-    if (status) {
-      return this.tickets.filter(ticket => ticket.status === status);
-    }
-    return [...this.tickets];
-  }
-  
-  /**
-   * Récupère un ticket par son ID
-   */
-  async getTicketById(id: number): Promise<SupportTicket | undefined> {
-    return this.tickets.find(ticket => ticket.id === id);
-  }
-  
-  /**
-   * Récupère les tickets d'un utilisateur
-   */
-  async getTicketsByUserId(userId: number): Promise<SupportTicket[]> {
-    return this.tickets.filter(ticket => ticket.userId === userId);
-  }
-  
-  /**
-   * Récupère les tickets assignés à un admin
-   */
-  async getTicketsByAssignedTo(adminId: number): Promise<SupportTicket[]> {
-    return this.tickets.filter(ticket => ticket.assignedTo === adminId);
-  }
-  
-  /**
-   * Crée un nouveau ticket
-   */
-  async createTicket(ticketData: InsertTicket): Promise<SupportTicket> {
-    const newTicket: SupportTicket = {
-      id: this.nextId.ticket++,
-      ...ticketData,
-      status: 'open',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      closedAt: null,
-      assignedTo: ticketData.assignedTo || null
-    };
+  // Diffusion à tous les clients d'une session
+  private broadcastToSession(sessionId: string, data: any) {
+    const sessionClients = this.sessions.get(sessionId);
+    if (!sessionClients) return;
     
-    this.tickets.push(newTicket);
+    const message = JSON.stringify(data);
     
-    // Notifier les admins (à implémenter avec WebSockets)
-    
-    return newTicket;
-  }
-  
-  /**
-   * Met à jour le statut d'un ticket
-   */
-  async updateTicketStatus(id: number, status: string, adminId?: number): Promise<SupportTicket | undefined> {
-    const index = this.tickets.findIndex(ticket => ticket.id === id);
-    if (index === -1) return undefined;
-    
-    const updatedTicket = { ...this.tickets[index], status, updatedAt: new Date() };
-    
-    // Mise à jour de l'assignation si fournie
-    if (adminId) {
-      updatedTicket.assignedTo = adminId;
-    }
-    
-    // Mettre à jour la date de fermeture si applicable
-    if (status === 'closed') {
-      updatedTicket.closedAt = new Date();
-    }
-    
-    this.tickets[index] = updatedTicket;
-    
-    // Notifier les parties concernées
-    this.notifyTicketUpdated(updatedTicket);
-    
-    return updatedTicket;
-  }
-  
-  /**
-   * Assigne un ticket à un admin
-   */
-  async assignTicket(id: number, adminId: number): Promise<SupportTicket | undefined> {
-    const index = this.tickets.findIndex(ticket => ticket.id === id);
-    if (index === -1) return undefined;
-    
-    const updatedTicket = { 
-      ...this.tickets[index], 
-      assignedTo: adminId,
-      updatedAt: new Date()
-    };
-    
-    this.tickets[index] = updatedTicket;
-    
-    // Notifier les parties concernées
-    this.notifyTicketUpdated(updatedTicket);
-    
-    return updatedTicket;
-  }
-  
-  /**
-   * Récupère les messages d'un ticket
-   */
-  async getTicketMessages(ticketId: number): Promise<TicketMessage[]> {
-    return this.ticketMessages
-      .filter(msg => msg.ticketId === ticketId)
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  }
-  
-  /**
-   * Ajoute un message à un ticket
-   */
-  async addTicketMessage(messageData: InsertTicketMessage): Promise<TicketMessage> {
-    const newMessage: TicketMessage = {
-      id: this.nextId.ticketMessage++,
-      ...messageData,
-      createdAt: new Date()
-    };
-    
-    this.ticketMessages.push(newMessage);
-    return newMessage;
-  }
-  
-  /**
-   * Récupère les messages internes d'un ticket (visibles uniquement par le staff)
-   */
-  async getInternalMessages(ticketId: number): Promise<TicketMessage[]> {
-    return this.ticketMessages
-      .filter(msg => msg.ticketId === ticketId && msg.isInternal)
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  }
-  
-  // ----------------------- MÉTHODES DE GESTION DU CHAT -----------------------
-  
-  /**
-   * Récupère toutes les sessions de chat, filtrées par statut si spécifié
-   */
-  async getChatSessions(isActive?: boolean): Promise<ChatSession[]> {
-    if (isActive !== undefined) {
-      return this.chatSessions.filter(session => session.isActive === isActive);
-    }
-    return [...this.chatSessions];
-  }
-  
-  /**
-   * Récupère les sessions de chat d'un utilisateur
-   */
-  async getChatSessionsByUserId(userId: number, isActive?: boolean): Promise<ChatSession[]> {
-    let sessions = this.chatSessions.filter(session => session.userId === userId);
-    
-    if (isActive !== undefined) {
-      sessions = sessions.filter(session => session.isActive === isActive);
-    }
-    
-    return sessions;
-  }
-  
-  /**
-   * Récupère les sessions de chat assignées à un admin
-   */
-  async getChatSessionsForAdmin(adminId: number, isActive?: boolean): Promise<ChatSession[]> {
-    let sessions = this.chatSessions.filter(session => session.adminId === adminId);
-    
-    if (isActive !== undefined) {
-      sessions = sessions.filter(session => session.isActive === isActive);
-    }
-    
-    return sessions;
-  }
-  
-  /**
-   * Récupère une session de chat par son ID
-   */
-  async getChatSessionById(id: number): Promise<ChatSession | undefined> {
-    return this.chatSessions.find(session => session.id === id);
-  }
-  
-  /**
-   * Crée une nouvelle session de chat
-   */
-  async createChatSession(sessionData: InsertChatSession): Promise<ChatSession> {
-    const newSession: ChatSession = {
-      id: this.nextId.chatSession++,
-      ...sessionData,
-      startedAt: new Date(),
-      endedAt: null,
-      isActive: true
-    };
-    
-    this.chatSessions.push(newSession);
-    
-    // Notifier l'admin si assigné
-    if (newSession.adminId) {
-      this.sendToUser(newSession.adminId, {
-        type: 'new_chat_session',
-        session: newSession
-      });
-    }
-    
-    return newSession;
-  }
-  
-  /**
-   * Termine une session de chat
-   */
-  async endChatSession(id: number): Promise<ChatSession | undefined> {
-    const index = this.chatSessions.findIndex(session => session.id === id);
-    if (index === -1) return undefined;
-    
-    const updatedSession = { 
-      ...this.chatSessions[index], 
-      isActive: false,
-      endedAt: new Date()
-    };
-    
-    this.chatSessions[index] = updatedSession;
-    
-    // Notifier les parties concernées
-    this.notifyChatUpdated(updatedSession);
-    
-    return updatedSession;
-  }
-  
-  /**
-   * Assigne une session de chat à un admin
-   */
-  async assignChatToAdmin(id: number, adminId: number): Promise<ChatSession | undefined> {
-    const index = this.chatSessions.findIndex(session => session.id === id);
-    if (index === -1) return undefined;
-    
-    const updatedSession = { 
-      ...this.chatSessions[index], 
-      adminId
-    };
-    
-    this.chatSessions[index] = updatedSession;
-    
-    // Notifier les parties concernées
-    this.notifyChatUpdated(updatedSession);
-    
-    // Notifier le nouvel admin
-    this.sendToUser(adminId, {
-      type: 'chat_assigned',
-      session: updatedSession
-    });
-    
-    return updatedSession;
-  }
-  
-  /**
-   * Récupère les messages d'une session de chat
-   */
-  async getChatMessages(sessionId: number): Promise<ChatMessage[]> {
-    return this.chatMessages
-      .filter(msg => msg.sessionId === sessionId)
-      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  }
-  
-  /**
-   * Ajoute un message à une session de chat
-   */
-  async addChatMessage(messageData: InsertChatMessage): Promise<ChatMessage> {
-    const newMessage: ChatMessage = {
-      id: this.nextId.chatMessage++,
-      ...messageData,
-      createdAt: new Date()
-    };
-    
-    this.chatMessages.push(newMessage);
-    return newMessage;
-  }
-  
-  /**
-   * Marque les messages d'une session comme lus pour un utilisateur
-   */
-  async markChatMessagesAsRead(sessionId: number, userId: number): Promise<number> {
-    let count = 0;
-    
-    for (let i = 0; i < this.chatMessages.length; i++) {
-      const message = this.chatMessages[i];
-      if (message.sessionId === sessionId && message.userId !== userId && !message.isRead) {
-        this.chatMessages[i] = { ...message, isRead: true };
-        count++;
+    sessionClients.forEach(client => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(message);
       }
-    }
+    });
     
-    return count;
+    // Diffuser aussi aux agents (dans une vraie implémentation, 
+    // on diffuserait aux agents assignés à cette session)
+    this.agents.forEach(agent => {
+      if (agent.readyState === WebSocket.OPEN) {
+        agent.send(message);
+      }
+    });
   }
   
-  /**
-   * Compte les messages non lus dans une session pour un utilisateur
-   */
-  async getUnreadMessageCount(sessionId: number, userId: number): Promise<number> {
-    return this.chatMessages.filter(
-      msg => msg.sessionId === sessionId && msg.userId !== userId && !msg.isRead
-    ).length;
+  // Envoyer un message système (à utiliser pour les notifications et informations)
+  private sendSystemMessage(sessionId: string, text: string) {
+    this.broadcastToSession(sessionId, {
+      type: 'chat_message',
+      id: `system-${Date.now()}`,
+      userId: 0,
+      sender: 'agent',
+      senderName: 'Support',
+      message: text,
+      timestamp: new Date()
+    });
+  }
+  
+  // Simuler la réponse d'un agent (pour la démo)
+  private sendAgentResponse(sessionId: string) {
+    const responses = [
+      "Merci pour votre message. Comment puis-je vous aider aujourd'hui ?",
+      "Je comprends votre question. Permettez-moi de vérifier cela pour vous.",
+      "Bien sûr, je serai heureux de vous aider avec cela.",
+      "Pourriez-vous me donner plus de détails sur votre problème ?",
+      "J'ai bien compris votre demande. Donnez-moi un instant pour consulter les informations nécessaires."
+    ];
+    
+    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+    
+    this.broadcastToSession(sessionId, {
+      type: 'chat_message',
+      id: `agent-${Date.now()}`,
+      userId: 999, // ID fictif pour l'agent
+      sender: 'agent',
+      senderName: 'Support',
+      message: randomResponse,
+      timestamp: new Date()
+    });
   }
 }
-
-// Exporter une instance unique
-export const supportService = new SupportService();

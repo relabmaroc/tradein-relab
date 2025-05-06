@@ -42,8 +42,20 @@ class SupportService {
     }
     
     // Créer un serveur WebSocket sur un chemin spécifique pour éviter les conflits avec Vite
-    this.wss = new WebSocketServer({ server, path: '/ws/support' });
-    console.log('Support WebSocket server initialized');
+    // Ajouter des options supplémentaires pour que ça fonctionne dans Replit
+    this.wss = new WebSocketServer({ 
+      server, 
+      path: '/ws/support',
+      // Options importantes pour le fonctionnement dans Replit
+      perMessageDeflate: false,
+      clientTracking: true,
+      // Désactiver les timeouts pour éviter les déconnexions prématurées
+      webSocketServerOptions: {
+        handleProtocols: () => true
+      }
+    });
+    
+    console.log('Support WebSocket server initialized (enhanced for Replit)');
     
     // Utiliser un interval pour le ping/pong qui maintient les connexions actives
     const pingInterval = setInterval(() => {

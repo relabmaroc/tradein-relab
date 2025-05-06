@@ -2,8 +2,27 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+    // Essayer de lire la réponse comme JSON d'abord, puis se rabattre sur le texte brut
+    let errorData;
+    try {
+      errorData = await res.json();
+      // Si le serveur renvoie un message d'erreur JSON, l'utiliser
+      throw new Error(errorData.message || `${res.status}: ${res.statusText}`);
+    } catch (jsonError) {
+      // Si ce n'est pas du JSON valide, essayer de lire le texte
+      try {
+        const text = await res.text();
+        // Vérifier si le texte commence par un DOCTYPE (HTML) et fournir un message plus explicite
+        if (text.includes('<!DOCTYPE') || text.includes('<html')) {
+          console.error('Réponse HTML reçue au lieu de JSON:', text.substring(0, 200));
+          throw new Error(`Le serveur a renvoyé une page HTML au lieu d'un JSON valide (${res.status})`);
+        }
+        throw new Error(`${res.status}: ${text || res.statusText}`);
+      } catch (textError) {
+        // Si tout échoue, utiliser le statusText
+        throw new Error(`${res.status}: ${res.statusText}`);
+      }
+    }
   }
 }
 

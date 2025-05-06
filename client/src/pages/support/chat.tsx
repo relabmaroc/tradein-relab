@@ -126,7 +126,12 @@ export default function ChatPage() {
   // Mutation pour créer une nouvelle session de chat
   const createChatMutation = useMutation({
     mutationFn: async (data: NewChatFormValues) => {
-      const res = await apiRequest('POST', '/api/chat/sessions', data);
+      // S'assurer que tous les champs requis sont présents
+      const payload = {
+        subject: data.subject,
+        isActive: true,
+      };
+      const res = await apiRequest('POST', '/api/chat/sessions', payload);
       return res.json();
     },
     onSuccess: (data) => {
@@ -236,9 +241,11 @@ export default function ChatPage() {
   useEffect(() => {
     if (!currentUser) return;
 
-    // Établir la connexion WebSocket
+    // Établir la connexion WebSocket avec un chemin correctement formaté
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(`${protocol}//${window.location.host}/ws/support`);
+    const wsUrl = `${protocol}//${window.location.host}/ws/support`;
+    console.log('Connecting to WebSocket:', wsUrl);
+    const ws = new WebSocket(wsUrl);
 
     ws.onopen = () => {
       console.log('WebSocket connected');

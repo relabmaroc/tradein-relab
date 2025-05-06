@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { LifeBuoy, MessageSquare, Phone, Mail, Headphones, Ticket, ArrowRight, MessageCircle, HeadphonesIcon } from "lucide-react";
+import { TawkButton } from "@/components/ui/tawk-button";
 
 const supportSchema = z.object({
   subject: z.string().min(3, { message: "Subject must be at least 3 characters" }),
@@ -113,23 +114,26 @@ export default function Support() {
             <CardHeader className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
               <CardTitle className="flex items-center">
                 <Headphones className="h-5 w-5 mr-2" />
-                Chat en Direct
+                Chat Support en Direct
               </CardTitle>
               <CardDescription className="text-emerald-100">
-                Assistance en temps réel
+                Assistance immédiate via Tawk.to
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-4">
               <p className="text-sm text-gray-600">
-                Discutez immédiatement avec notre équipe de support via notre système de chat en direct.
+                Discutez immédiatement avec notre équipe de support via notre système de chat en direct intégré avec Tawk.to.
               </p>
             </CardContent>
             <CardFooter className="bg-muted/50 py-2 flex justify-end">
-              <Link href="/support/chat">
-                <Button variant="outline" size="sm" className="text-emerald-600">
-                  Démarrer un chat <ArrowRight className="h-4 w-4 ml-1" />
-                </Button>
-              </Link>
+              {/* Intégration du bouton Tawk.to qui ouvre directement le chat */}
+              <TawkButton 
+                variant="outline" 
+                size="sm" 
+                className="text-emerald-600"
+                text="Démarrer un chat" 
+                showIcon={false}
+              />
             </CardFooter>
           </Card>
           

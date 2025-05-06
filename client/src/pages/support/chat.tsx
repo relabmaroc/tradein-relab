@@ -128,10 +128,28 @@ export default function ChatPage() {
     mutationFn: async (data: NewChatFormValues) => {
       // S'assurer que tous les champs requis sont présents
       const payload = {
-        subject: data.subject,
+        subject: data.subject || "Nouveau chat",
         isActive: true,
       };
-      const res = await apiRequest('POST', '/api/chat/sessions', payload);
+      
+      console.log('Envoi payload session chat:', JSON.stringify(payload));
+      
+      // Utiliser JSON.stringify explicite pour le corps de la requête
+      const res = await fetch('/api/chat/sessions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+        credentials: 'include',
+      });
+      
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error('Erreur API réponse:', errorText);
+        throw new Error(errorText);
+      }
+      
       return res.json();
     },
     onSuccess: (data) => {

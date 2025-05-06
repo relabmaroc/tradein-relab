@@ -340,21 +340,31 @@ export function setupSupportRoutes(router: Router) {
       const userId = req.user!.id;
       const userRole = req.user!.role;
       
-      // Validation des données
+      console.log('Création session chat - body reçu:', req.body);
+      
+      // Validation des données avec valeurs par défaut
       const validatedData = insertChatSessionSchema.parse({
-        ...req.body,
+        subject: req.body.subject || 'Nouveau chat',
         userId,
         adminId: null, // Initialement, aucun admin n'est assigné
-        userRole
+        userRole,
+        isActive: true
       });
       
+      console.log('Données validées:', validatedData);
+      
       const session = await supportService.createChatSession(validatedData);
-      res.status(201).json(session);
+      console.log('Session créée:', session);
+      
+      return res.json(session); // Renvoyer un objet JSON valide
     } catch (error: any) {
+      console.error('Erreur création session chat:', error);
+      
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Validation error', errors: error.errors });
       }
-      res.status(500).json({ message: error.message });
+      
+      return res.status(500).json({ message: error.message || 'Erreur serveur' });
     }
   });
   

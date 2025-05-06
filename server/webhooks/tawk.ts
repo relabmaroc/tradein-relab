@@ -12,7 +12,7 @@
 import { Request, Response, Router } from 'express';
 import { createLogger } from '../utils/logger';
 import { notificationService } from '../notification-service';
-import { supportService } from '../support-service';
+import { SupportChatService } from '../support-service';
 
 const logger = createLogger("tawk-webhook");
 

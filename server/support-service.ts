@@ -55,6 +55,9 @@ export class SupportChatService {
         const { query } = parse(req.url || '', true);
         const userId = query.userId ? parseInt(query.userId as string, 10) : undefined;
         const isAgent = query.isAgent === 'true';
+        const isGuest = query.isGuest === 'true';
+        
+        console.log('Connexion WebSocket - Paramètres:', { userId, isAgent, isGuest, url: req.url });
         
         // Si aucun userId n'est fourni, fermer la connexion
         if (!userId) {
@@ -63,12 +66,25 @@ export class SupportChatService {
           return;
         }
         
-        // Récupérer l'utilisateur
-        const user = await storage.getUser(userId);
-        if (!user) {
-          console.error(`Connexion WebSocket refusée: utilisateur ${userId} non trouvé`);
-          ws.close(1008, 'Utilisateur non trouvé');
-          return;
+        // Utilisateur invité ou utilisateur authentifié
+        let user = null;
+        
+        if (isGuest) {
+          console.log(`Acceptation d'une connexion invité avec ID: ${userId}`);
+          // Créer un objet utilisateur temporaire pour les invités
+          user = {
+            id: userId,
+            username: 'Invité',
+            role: 'guest'
+          };
+        } else {
+          // Récupérer l'utilisateur authentifié
+          user = await storage.getUser(userId);
+          if (!user) {
+            console.error(`Connexion WebSocket refusée: utilisateur ${userId} non trouvé`);
+            ws.close(1008, 'Utilisateur non trouvé');
+            return;
+          }
         }
         
         // Ajouter les informations à l'objet WebSocket
@@ -156,8 +172,18 @@ export class SupportChatService {
     
     if (!ws.userId || !message) return;
     
-    const user = await storage.getUser(ws.userId);
-    if (!user) return;
+    let user;
+    // Vérifier si c'est un invité (ID 9999)
+    if (ws.userId === 9999) {
+      user = {
+        id: ws.userId,
+        username: 'Invité',
+        role: 'guest'
+      };
+    } else {
+      user = await storage.getUser(ws.userId);
+      if (!user) return;
+    }
     
     const sessionId = ws.sessionId || await this.getOrCreateSessionForUser(ws.userId);
     ws.sessionId = sessionId;

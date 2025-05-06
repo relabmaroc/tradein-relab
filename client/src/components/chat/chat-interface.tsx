@@ -34,8 +34,8 @@ export default function ChatInterface() {
 
   // Effet pour créer une connexion WebSocket
   useEffect(() => {
-    if (!user) return;
-
+    // On se connecte même sans utilisateur authentifié
+    
     // Déterminer le protocole (ws/wss) basé sur HTTP/HTTPS
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/support`;
@@ -43,14 +43,19 @@ export default function ChatInterface() {
     console.log("Tentative de connexion à", wsUrl);
     console.log("Utilisateur actuel:", user);
     
-    // Vérifier si l'utilisateur est connecté avant de créer la connexion WebSocket
-    if (!user || !user.id) {
-      console.error("Erreur: Impossible de se connecter au WebSocket - utilisateur non connecté");
-      return;
+    // Générer un ID de session temporaire si l'utilisateur n'est pas connecté
+    let userId = user?.id;
+    let isGuest = false;
+    
+    if (!userId) {
+      // Utiliser un ID temporaire pour les utilisateurs non connectés
+      isGuest = true;
+      userId = 9999; // ID spécial pour les invités
+      console.log("Connexion en tant qu'invité avec ID temporaire:", userId);
     }
     
-    // Créer la connexion WebSocket avec l'ID utilisateur
-    const ws = new WebSocket(`${wsUrl}?userId=${user.id}`);
+    // Créer la connexion WebSocket avec l'ID utilisateur ou l'ID temporaire
+    const ws = new WebSocket(`${wsUrl}?userId=${userId}&isGuest=${isGuest}`);
     
     ws.onopen = () => {
       console.log('WebSocket connecté');

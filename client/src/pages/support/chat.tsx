@@ -163,9 +163,14 @@ export default function ChatPage() {
       setSelectedSession(data.id);
     },
     onError: (error: any) => {
+      console.error('Erreur complète lors de la création du chat:', error);
+      const errorMessage = typeof error.message === 'string' 
+        ? error.message.substring(0, 200) // Limiter la longueur
+        : 'Erreur inconnue';
+        
       toast({
         title: 'Erreur',
-        description: `Impossible de créer la session de chat: ${error.message}`,
+        description: `Impossible de créer la session de chat: ${errorMessage}`,
         variant: 'destructive',
       });
     },

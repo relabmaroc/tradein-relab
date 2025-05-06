@@ -40,11 +40,12 @@ app.use((req, res, next) => {
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('Middleware d\'erreur a capturé:', err);
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
 
+    // Ne pas exécuter throw après avoir répondu
     res.status(status).json({ message });
-    throw err;
   });
 
   // importantly only setup vite in development and after

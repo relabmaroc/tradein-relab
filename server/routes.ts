@@ -39,6 +39,7 @@ import { setupSupportRoutes } from "./support-routes";
 import { supportService } from "./support-service";
 import { setupSlackRoutes } from "./slack-routes";
 import { slackService } from "./slack-service";
+import { tawkWebhookRouter } from "./webhooks/tawk";
 import { ZodError } from "zod";
 
 // Setup storage for file uploads
@@ -2358,6 +2359,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize Slack support integration
   setupSlackRoutes(app);
   console.log("Slack integration initialized");
+  
+  // Tawk.to webhook endpoint - accessible sans authentification
+  // Note: Pas d'authentification pour permettre à Tawk.to d'envoyer des requêtes
+  app.use('/webhook', tawkWebhookRouter);
+  console.log("Tawk.to webhook endpoint initialized");
   
   // Nouvelles routes pour l'upload d'images simple (sans analyse)
   app.post('/api/upload-only', upload.single('image'), async (req: Request, res: Response) => {

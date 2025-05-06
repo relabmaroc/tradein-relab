@@ -18,16 +18,11 @@ export function TawkDirectChat() {
   const { user } = useAuth();
 
   useEffect(() => {
-    // S'assurer qu'on n'ajoute le script qu'une seule fois
-    if (document.getElementById('tawk-to-script-static')) {
-      return;
-    }
-
-    // Déclaration des variables globales Tawk.to et définition des informations utilisateur
+    // Configuration de base de l'API Tawk
+    // Création ou récupération de l'instance Tawk_API
     window.Tawk_API = window.Tawk_API || {};
-    window.Tawk_LoadStart = new Date();
     
-    // Définir les informations visiteur si l'utilisateur est authentifié
+    // Définir les informations du visiteur si l'utilisateur est connecté
     if (user) {
       window.Tawk_API.visitor = {
         name: user.username || 'Visiteur',
@@ -36,29 +31,47 @@ export function TawkDirectChat() {
       };
     }
     
-    // Nettoyage de tout ancien script
-    const oldScript = document.getElementById('tawk-to-script');
-    if (oldScript) {
-      oldScript.remove();
+    // Définir des hooks pour les événements Tawk.to
+    window.Tawk_API.onLoad = function() {
+      console.log('Tawk.to chargé correctement');
+      
+      // Masquer le widget par défaut pour ne pas gêner l'utilisateur
+      // quand il arrive sur la page
+      if (window.Tawk_API.hideWidget) {
+        window.Tawk_API.hideWidget();
+      }
+    };
+    
+    // Définir l'heure de chargement
+    window.Tawk_LoadStart = new Date();
+    
+    // Vérifier si le script est déjà chargé
+    if (document.getElementById('tawk-to-main-script')) {
+      return; // Ne pas recharger si déjà présent
     }
     
-    // Création du script Tawk.to (code officiel)
-    const script = document.createElement('script');
-    script.id = 'tawk-to-script-static';
-    script.async = true;
-    script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1hrkfmlc8';
-    script.charset = 'UTF-8';
-    script.setAttribute('crossorigin', '*');
+    // Créer et ajouter le script Tawk.to avec le bon ID de compte
+    try {
+      const script = document.createElement('script');
+      script.id = 'tawk-to-main-script';
+      script.async = true;
+      script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1iqj5me75';
+      script.charset = 'UTF-8';
+      script.setAttribute('crossorigin', '*');
+      
+      // Ajouter le script dans l'entête du document
+      document.head.appendChild(script);
+      
+      console.log('Script Tawk.to ajouté au document');
+    } catch (error) {
+      console.error('Erreur lors du chargement du script Tawk.to:', error);
+    }
     
-    // Ajout du script au document
-    document.head.appendChild(script);
-    
-    // Nettoyage à la déconnexion (optionnel, généralement pas nécessaire)
+    // Nettoyage à la déconnexion (généralement pas nécessaire)
     return () => {
-      // On ne supprime pas le script car cela pourrait causer des problèmes
-      // avec les autres pages qui l'utilisent
+      // Ne pas supprimer le script - ça cause plus de problèmes que ça n'en résout
     };
-  }, [user]); // Réexécution uniquement lorsque l'utilisateur change
+  }, [user]); // Réexécution uniquement quand l'utilisateur change
 
   // Ce composant n'affiche rien directement
   return null;

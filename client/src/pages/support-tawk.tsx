@@ -32,7 +32,7 @@ export default function SupportTawk() {
         const script = document.createElement('script');
         script.id = 'tawkto-page-widget';
         script.async = true;
-        script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1hrkfmlc8';
+        script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1iqj5me75';
         script.charset = 'UTF-8';
         script.setAttribute('crossorigin', '*');
         
@@ -158,7 +158,7 @@ export default function SupportTawk() {
                   </div>
                 ) : (
                   <iframe 
-                    src={`https://tawk.to/chat/681a3406c29c9a1910bdd47a/1hrkfmlc8`}
+                    src={`https://tawk.to/chat/681a3406c29c9a1910bdd47a/1iqj5me75`}
                     style={{ width: '100%', height: '100%', border: 'none' }}
                     title="Support Chat"
                   ></iframe>

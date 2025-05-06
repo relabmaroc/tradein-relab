@@ -56,10 +56,22 @@ export function TawkDirectButton({
     }
   }, [user]);
 
-  // Fonction pour ouvrir la fenêtre de chat dans une nouvelle page
+  // Fonction pour ouvrir le chat directement dans l'application
   const openTawkChat = () => {
-    // Solution sûre qui fonctionne toujours: rediriger vers la page de chat Tawk.to
-    window.open('https://tawk.to/chat/681a3406c29c9a1910bdd47a/1hrkfmlc8', '_blank');
+    if (window.Tawk_API) {
+      if (typeof window.Tawk_API.showWidget === 'function') {
+        // Si le widget est déjà chargé, l'afficher
+        window.Tawk_API.showWidget();
+        window.Tawk_API.maximize();
+      } else {
+        // Sinon, naviguer vers la page dédiée du chat
+        window.location.href = '/support/tawk';
+      }
+    } else {
+      // Si Tawk_API n'est pas disponible, recharger la page courante
+      // ce qui devrait déclencher le chargement du widget
+      window.location.reload();
+    }
   };
 
   return (

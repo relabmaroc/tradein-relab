@@ -35,17 +35,62 @@ class SupportService {
    * Initialise le serveur WebSocket pour les communications en temps réel
    */
   initialize(server: Server) {
+    // Ne réinitialiser le serveur WebSocket que s'il n'existe pas déjà
+    if (this.wss) {
+      console.log('Support WebSocket server already initialized');
+      return;
+    }
+    
     // Créer un serveur WebSocket sur un chemin spécifique pour éviter les conflits avec Vite
     this.wss = new WebSocketServer({ server, path: '/ws/support' });
+    console.log('Support WebSocket server initialized');
+    
+    // Utiliser un interval pour le ping/pong qui maintient les connexions actives
+    const pingInterval = setInterval(() => {
+      if (!this.wss) {
+        clearInterval(pingInterval);
+        return;
+      }
+      
+      this.wss.clients.forEach(client => {
+        // Vérifier si le client est toujours connecté
+        if (client.readyState === WebSocket.OPEN) {
+          client.ping();
+        }
+      });
+    }, 30000); // Ping toutes les 30 secondes
     
     this.wss.on('connection', (ws: WebSocket) => {
       console.log('New WebSocket connection received');
-      // En attente d'authentification
+      
+      // État de la connexion
       let authenticated = false;
       let userId = 0;
+      let pingTimeout: NodeJS.Timeout | null = null;
       
+      // Surveiller l'état de la connexion avec un timeout
+      const heartbeat = () => {
+        if (pingTimeout) clearTimeout(pingTimeout);
+        
+        // Déconnecter après 45 secondes sans activité
+        pingTimeout = setTimeout(() => {
+          console.log('WebSocket connection timed out');
+          ws.terminate();
+        }, 45000);
+      };
+      
+      // Démarrer le premier heartbeat
+      heartbeat();
+      
+      // Répondre aux pings
+      ws.on('pong', heartbeat);
+      
+      // Gérer les messages
       ws.on('message', (message: string) => {
         try {
+          // Réinitialiser le timeout à chaque message reçu
+          heartbeat();
+          
           const data = JSON.parse(message);
           console.log('Received message:', data);
           
@@ -57,27 +102,27 @@ class SupportService {
               this.registerConnection(userId, ws);
               
               // Confirmer l'authentification
-              ws.send(JSON.stringify({
+              this.sendMessage(ws, {
                 type: 'auth_success',
                 userId
-              }));
+              });
 
               console.log(`User ${userId} connected to support WebSocket`);
             } else {
-              ws.send(JSON.stringify({
+              this.sendMessage(ws, {
                 type: 'auth_error',
                 message: 'Invalid user ID'
-              }));
+              });
             }
             return;
           }
           
           // Vérifier l'authentification pour les autres messages
           if (!authenticated) {
-            ws.send(JSON.stringify({
+            this.sendMessage(ws, {
               type: 'error',
               message: 'Not authenticated'
-            }));
+            });
             return;
           }
           
@@ -93,15 +138,17 @@ class SupportService {
           
         } catch (error) {
           console.error('Error processing WebSocket message:', error);
-          ws.send(JSON.stringify({
+          this.sendMessage(ws, {
             type: 'error',
             message: 'Invalid message format'
-          }));
+          });
         }
       });
       
+      // Nettoyer lors de la fermeture de la connexion
       ws.on('close', () => {
-        if (authenticated) {
+        if (pingTimeout) clearTimeout(pingTimeout);
+        if (authenticated && userId) {
           this.removeConnection(userId, ws);
           console.log(`User ${userId} disconnected from support WebSocket`);
         }
@@ -134,6 +181,20 @@ class SupportService {
   }
   
   /**
+   * Envoie un message à un WebSocket spécifique avec gestion d'erreur
+   */
+  private sendMessage(ws: WebSocket, data: any) {
+    if (ws.readyState === WebSocket.OPEN) {
+      try {
+        const message = JSON.stringify(data);
+        ws.send(message);
+      } catch (error) {
+        console.error('Error sending WebSocket message:', error);
+      }
+    }
+  }
+
+  /**
    * Envoie un message à un utilisateur spécifique via WebSocket
    */
   private sendToUser(userId: number, data: any) {
@@ -142,7 +203,11 @@ class SupportService {
       const message = JSON.stringify(data);
       connections.forEach(ws => {
         if (ws.readyState === WebSocket.OPEN) {
-          ws.send(message);
+          try {
+            ws.send(message);
+          } catch (error) {
+            console.error(`Error sending WebSocket message to user ${userId}:`, error);
+          }
         }
       });
     }
@@ -181,10 +246,10 @@ class SupportService {
       const recipientId = userId === session.userId ? session.adminId : session.userId;
       
       // Notifier l'expéditeur que le message a été envoyé
-      ws.send(JSON.stringify({
+      this.sendMessage(ws, {
         type: 'message_sent',
         message: newMessage
-      }));
+      });
       
       // Envoyer le message au destinataire s'il est connecté
       if (recipientId) {
@@ -196,10 +261,10 @@ class SupportService {
       
     } catch (error) {
       console.error('Error handling chat message:', error);
-      ws.send(JSON.stringify({
+      this.sendMessage(ws, {
         type: 'error',
         message: 'Failed to process chat message'
-      }));
+      });
     }
   }
   
@@ -213,10 +278,10 @@ class SupportService {
       // Vérifier que le ticket existe
       const ticket = this.tickets.find(t => t.id === ticketId);
       if (!ticket) {
-        ws.send(JSON.stringify({
+        this.sendMessage(ws, {
           type: 'error',
           message: 'Ticket not found'
-        }));
+        });
         return;
       }
       
@@ -225,19 +290,19 @@ class SupportService {
       const hasAccess = ticket.userId === userId || isAdmin;
       
       if (!hasAccess) {
-        ws.send(JSON.stringify({
+        this.sendMessage(ws, {
           type: 'error',
           message: 'Access denied to this ticket'
-        }));
+        });
         return;
       }
       
       // Les messages internes sont réservés aux admins
       if (isInternal && !isAdmin) {
-        ws.send(JSON.stringify({
+        this.sendMessage(ws, {
           type: 'error',
           message: 'Not authorized to send internal messages'
-        }));
+        });
         return;
       }
       
@@ -250,10 +315,10 @@ class SupportService {
       });
       
       // Notifier l'expéditeur
-      ws.send(JSON.stringify({
+      this.sendMessage(ws, {
         type: 'message_sent',
         message: newMessage
-      }));
+      });
       
       // Notifier les autres personnes concernées (client ou admin assigné)
       if (isInternal) {
@@ -292,10 +357,10 @@ class SupportService {
       
     } catch (error) {
       console.error('Error handling ticket message:', error);
-      ws.send(JSON.stringify({
+      this.sendMessage(ws, {
         type: 'error',
         message: 'Failed to process ticket message'
-      }));
+      });
     }
   }
   

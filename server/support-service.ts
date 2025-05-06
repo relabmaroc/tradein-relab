@@ -34,10 +34,13 @@ export class SupportChatService {
   
   constructor(server: any) {
     // Initialisation du serveur WebSocket sur le chemin /ws/support
+    console.log("Initialisation du WebSocket sur le chemin /ws/support");
     this.wss = new WebSocketServer({ 
       server, 
       path: '/ws/support',
     });
+    
+    console.log("WebSocketServer créé, nombre de clients:", this.wss.clients.size);
     
     this.init();
   }

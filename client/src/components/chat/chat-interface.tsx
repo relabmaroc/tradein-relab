@@ -41,6 +41,13 @@ export default function ChatInterface() {
     const wsUrl = `${protocol}//${window.location.host}/ws/support`;
     
     console.log("Tentative de connexion à", wsUrl);
+    console.log("Utilisateur actuel:", user);
+    
+    // Vérifier si l'utilisateur est connecté avant de créer la connexion WebSocket
+    if (!user || !user.id) {
+      console.error("Erreur: Impossible de se connecter au WebSocket - utilisateur non connecté");
+      return;
+    }
     
     // Créer la connexion WebSocket avec l'ID utilisateur
     const ws = new WebSocket(`${wsUrl}?userId=${user.id}`);

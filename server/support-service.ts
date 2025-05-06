@@ -38,6 +38,21 @@ export class SupportChatService {
     this.wss = new WebSocketServer({ 
       server, 
       path: '/ws/support',
+      // Accepter les connexions de n'importe quelle origine (CORS)
+      verifyClient: (info, cb) => {
+        // Vérifier l'origine si nécessaire
+        console.log("Vérification client WebSocket:", {
+          origin: info.origin,
+          secure: info.secure,
+          req: {
+            url: info.req.url,
+            headers: info.req.headers
+          }
+        });
+        
+        // Accepter toutes les connexions
+        cb(true);
+      }
     });
     
     console.log("WebSocketServer créé, nombre de clients:", this.wss.clients.size);

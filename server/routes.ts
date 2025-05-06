@@ -35,6 +35,8 @@ import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
 import { WebSocketServer } from "ws";
 import { registerDeviceDiagnosticRoutes } from "./device-diagnostics";
+import { setupSupportRoutes } from "./support-routes";
+import { supportService } from "./support-service";
 import { ZodError } from "zod";
 
 // Setup storage for file uploads
@@ -2346,6 +2348,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Initialize the notification service
   notificationService.initialize(httpServer);
+  
+  // Initialize support ticket and chat system
+  setupSupportRoutes(app);
+  supportService.initialize(httpServer);
   
   // Nouvelles routes pour l'upload d'images simple (sans analyse)
   app.post('/api/upload-only', upload.single('image'), async (req: Request, res: Response) => {

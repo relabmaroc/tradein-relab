@@ -1,63 +1,65 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/components/auth/auth-provider';
 
+// Déclaration pour les variables globales Tawk.to
+declare global {
+  interface Window {
+    Tawk_API?: any;
+    Tawk_LoadStart?: Date;
+  }
+}
+
 /**
- * Composant TawkDirectChat qui intègre directement le widget flottant Tawk.to
+ * Composant TawkDirectChat qui intègre directement le widget flottant Tawk.to dans le layout
  * Ce composant est conçu pour être ajouté au layout principal de l'application
- * et affiche uniquement le chat flottant sans page dédiée
+ * et ajoute un script qui se charge automatiquement
  */
 export function TawkDirectChat() {
   const { user } = useAuth();
 
   useEffect(() => {
-    // Fonction d'initialisation du widget Tawk.to
-    const initTawkto = () => {
-      // Supprimer toute instance précédente
-      const existingScript = document.getElementById('tawkto-direct-widget');
-      if (existingScript) {
-        existingScript.remove();
-      }
+    // S'assurer qu'on n'ajoute le script qu'une seule fois
+    if (document.getElementById('tawk-to-script-static')) {
+      return;
+    }
 
-      // Code d'initialisation officiel direct de Tawk.to (avec ID spécifique)
-      // Ce code génère directement le widget flottant sans page supplémentaire
-      try {
-        const tawkToScript = document.createElement('script');
-        tawkToScript.id = 'tawkto-direct-widget';
-        tawkToScript.innerHTML = `
-          var Tawk_API = Tawk_API || {};
-          Tawk_API.visitor = {
-            name: '${user?.username || 'Visiteur'}',
-            email: '${user?.email || 'unknown@example.com'}',
-            hash: '${user?.id || '0'}'
-          };
-          var Tawk_LoadStart = new Date();
-          (function(){
-            var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
-            s1.async = true;
-            s1.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1hrkfmlc8';
-            s1.charset = 'UTF-8';
-            s1.setAttribute('crossorigin', '*');
-            s0.parentNode.insertBefore(s1, s0);
-          })();
-        `;
-        document.body.appendChild(tawkToScript);
-      } catch (error) {
-        console.error("Erreur lors de l'initialisation de Tawk.to:", error);
-      }
-    };
-
-    // Initialiser Tawk.to après un court délai
-    setTimeout(initTawkto, 1000);
-
-    // Nettoyage lors du démontage du composant
+    // Déclaration des variables globales Tawk.to et définition des informations utilisateur
+    window.Tawk_API = window.Tawk_API || {};
+    window.Tawk_LoadStart = new Date();
+    
+    // Définir les informations visiteur si l'utilisateur est authentifié
+    if (user) {
+      window.Tawk_API.visitor = {
+        name: user.username || 'Visiteur',
+        email: user.email || 'inconnu@tradein.com',
+        id: user.id.toString()
+      };
+    }
+    
+    // Nettoyage de tout ancien script
+    const oldScript = document.getElementById('tawk-to-script');
+    if (oldScript) {
+      oldScript.remove();
+    }
+    
+    // Création du script Tawk.to (code officiel)
+    const script = document.createElement('script');
+    script.id = 'tawk-to-script-static';
+    script.async = true;
+    script.src = 'https://embed.tawk.to/681a3406c29c9a1910bdd47a/1hrkfmlc8';
+    script.charset = 'UTF-8';
+    script.setAttribute('crossorigin', '*');
+    
+    // Ajout du script au document
+    document.head.appendChild(script);
+    
+    // Nettoyage à la déconnexion (optionnel, généralement pas nécessaire)
     return () => {
-      const existingScript = document.getElementById('tawkto-direct-widget');
-      if (existingScript) {
-        existingScript.remove();
-      }
+      // On ne supprime pas le script car cela pourrait causer des problèmes
+      // avec les autres pages qui l'utilisent
     };
-  }, [user]);
+  }, [user]); // Réexécution uniquement lorsque l'utilisateur change
 
-  // Ce composant ne rend rien visuellement
+  // Ce composant n'affiche rien directement
   return null;
 }

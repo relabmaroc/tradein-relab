@@ -40,6 +40,8 @@ export default function ChatInterface() {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/support`;
     
+    console.log("Tentative de connexion à", wsUrl);
+    
     // Créer la connexion WebSocket avec l'ID utilisateur
     const ws = new WebSocket(`${wsUrl}?userId=${user.id}`);
     

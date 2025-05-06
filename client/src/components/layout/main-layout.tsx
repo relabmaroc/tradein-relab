@@ -1,5 +1,7 @@
 import { ReactNode } from "react";
 import Header from "./header";
+import { TawkWidget } from "./tawk-widget";
+import { TawkFloatingButton } from "./tawk-floating-button";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -8,6 +10,12 @@ interface MainLayoutProps {
 export default function MainLayout({ children }: MainLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Intégration invisible du widget Tawk.to */}
+      <TawkWidget />
+      
+      {/* Bouton flottant pour ouvrir le chat Tawk.to */}
+      <TawkFloatingButton />
+      
       <Header />
       <main className="flex-1">
         {children}

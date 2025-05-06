@@ -32,6 +32,9 @@ import BackAnalyzer from "@/pages/back-analyzer";
 import CustomAnalyzer from "@/pages/custom-analyzer";
 import ScreenGrade from "@/pages/screen-grade";
 import ScoreComparison from "@/pages/score-comparison";
+import SupportTickets from "@/pages/support/tickets";
+import TicketDetail from "@/pages/support/ticketDetail";
+import ChatSupport from "@/pages/support/chat";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -51,6 +54,9 @@ function Router() {
       <ProtectedRoute path="/trade-ins" component={History} />
       <ProtectedRoute path="/history" component={History} />
       <ProtectedRoute path="/support" component={Support} />
+      <ProtectedRoute path="/support/tickets" component={SupportTickets} />
+      <ProtectedRoute path="/support/tickets/:id" component={TicketDetail} />
+      <ProtectedRoute path="/support/chat" component={ChatSupport} />
       <ProtectedRoute path="/credits" component={Credits} />
       <ProtectedRoute path="/select-role" component={SelectUserRole} />
       <ProtectedRoute path="/demo-images" component={DemoImages} />

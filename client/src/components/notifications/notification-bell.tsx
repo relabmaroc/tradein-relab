@@ -70,7 +70,10 @@ export function NotificationBell() {
   // Setup WebSocket for real-time notifications
   useEffect(() => {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws/notifications?userId=${localStorage.getItem('userId')}`;
+    // Garantir que l'hôte est correctement défini, utiliser une valeur par défaut si undefined
+    const host = window.location.host || 'localhost:5000';
+    const wsUrl = `${protocol}//${host}/ws/notifications?userId=${localStorage.getItem('userId')}`;
+    console.log('Connecting to notifications WebSocket:', wsUrl);
     
     const socket = new WebSocket(wsUrl);
     

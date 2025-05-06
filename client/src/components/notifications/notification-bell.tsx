@@ -69,27 +69,40 @@ export function NotificationBell() {
   
   // Setup WebSocket for real-time notifications
   useEffect(() => {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    // Garantir que l'hôte est correctement défini, utiliser une valeur par défaut si undefined
-    const host = window.location.host || 'localhost:5000';
-    const wsUrl = `${protocol}//${host}/ws/notifications?userId=${localStorage.getItem('userId')}`;
-    console.log('Connecting to notifications WebSocket:', wsUrl);
+    // Récupérer l'ID utilisateur depuis le localStorage
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+      console.log('No user ID found, skipping notifications WebSocket connection');
+      return;
+    }
     
-    const socket = new WebSocket(wsUrl);
+    // Importer le service WebSocket
+    import('@/lib/websocket-service').then(({ notificationWebSocket }) => {
+      // Définir les gestionnaires pour les événements de notification
+      notificationWebSocket.on('notification', () => {
+        queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+      });
+      
+      notificationWebSocket.on('unread_notifications', () => {
+        queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+      });
+      
+      // Gérer les erreurs potentielles
+      notificationWebSocket.onError((error) => {
+        console.error('Notification WebSocket error:', error);
+      });
+      
+      // Se connecter au WebSocket de notifications
+      notificationWebSocket.connect(`/ws/notifications?userId=${userId}`).catch(error => {
+        console.error('Failed to connect to notifications WebSocket:', error);
+      });
+    });
     
-    socket.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        if (data.type === 'notification' || data.type === 'unread_notifications') {
-          queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
-        }
-      } catch (error) {
-        console.error('Error parsing WebSocket message:', error);
-      }
-    };
-    
+    // Nettoyage lors du démontage du composant
     return () => {
-      socket.close();
+      import('@/lib/websocket-service').then(({ notificationWebSocket }) => {
+        notificationWebSocket.disconnect();
+      });
     };
   }, [queryClient]);
   

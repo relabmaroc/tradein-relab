@@ -388,133 +388,71 @@ export default function ChatPage() {
   // Configurer la connexion WebSocket
   useEffect(() => {
     if (!currentUser) return;
-
-    // Établir la connexion WebSocket avec un chemin correctement formaté
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    // Garantir que l'hôte est correctement défini, utiliser une valeur par défaut si undefined
-    const host = window.location.host || 'localhost:5000';
-    const wsUrl = `${protocol}//${host}/ws/support`;
-    console.log('Connecting to WebSocket:', wsUrl);
     
-    let ws: WebSocket | null = null;
-    let reconnectTimeout: NodeJS.Timeout | null = null;
-    let reconnectAttempts = 0;
-    const MAX_RECONNECT_ATTEMPTS = 3;
-    
-    // Fonction pour créer et configurer une connexion WebSocket
-    const connectWebSocket = () => {
-      try {
-        // Nettoyer l'ancien WebSocket s'il existe
-        if (ws) {
-          ws.onopen = null;
-          ws.onmessage = null;
-          ws.onclose = null;
-          ws.onerror = null;
-          try {
-            ws.close();
-          } catch (e) {
-            console.log('Error closing previous WebSocket:', e);
-          }
+    // Importer le service WebSocket pour le support
+    import('@/lib/websocket-service').then(({ supportWebSocket }) => {
+      // Configurer les gestionnaires d'événements pour les différents types de messages
+      supportWebSocket.on('new_chat_message', (data) => {
+        if (data.message && data.message.sessionId === selectedSession) {
+          refetchMessages();
         }
-        
-        // Créer une nouvelle connexion
-        ws = new WebSocket(wsUrl);
-        
-        ws.onopen = () => {
-          console.log('WebSocket connected');
-          // Réinitialiser le compteur de reconnexion sur connexion réussie
-          reconnectAttempts = 0;
+      });
+      
+      supportWebSocket.on('chat_updated', (data) => {
+        refetchSessions();
+        if (data.session && data.session.id === selectedSession) {
+          refetchMessages();
+        }
+      });
+      
+      supportWebSocket.on('chat_assigned', (data) => {
+        refetchSessions();
+        if (data.session && data.session.id === selectedSession) {
+          refetchMessages();
+        }
+      });
+      
+      // Gérer les erreurs WebSocket
+      supportWebSocket.onError((error) => {
+        console.error('Support WebSocket error:', error);
+        toast({
+          title: 'Mode hors ligne activé',
+          description: 'Impossible de se connecter au service de chat en temps réel.',
+          variant: 'destructive',
+        });
+      });
+      
+      // Se connecter au WebSocket et authentifier l'utilisateur
+      supportWebSocket.connect('/ws/support')
+        .then(socket => {
+          // Mettre à jour l'état pour garder une référence à la connexion
+          setWebSocket(socket);
           
           // Authentifier avec l'ID utilisateur
-          if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.send(
-              JSON.stringify({
-                type: 'auth',
-                userId: currentUser.id,
-              })
-            );
-          }
-        };
-
-        ws.onmessage = (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            console.log('WebSocket message received:', data);
-
-            // Gérer différents types de messages
-            if (data.type === 'new_chat_message') {
-              if (data.message.sessionId === selectedSession) {
-                refetchMessages();
-              }
-            } else if (data.type === 'chat_updated' || data.type === 'chat_assigned') {
-              refetchSessions();
-              if (data.session.id === selectedSession) {
-                refetchMessages();
-              }
-            }
-          } catch (error) {
-            console.error('Error processing WebSocket message:', error);
-          }
-        };
-
-        ws.onclose = (event) => {
-          console.log(`WebSocket closed with code ${event.code}, reason: ${event.reason}`);
-          // Tenter de reconnecter si la fermeture n'est pas volontaire
-          if (!event.wasClean && reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-            reconnectAttempts++;
-            console.log(`Attempting to reconnect (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`);
-            const delay = Math.min(1000 * reconnectAttempts, 5000); // Délai exponentiel avec max 5s
-            reconnectTimeout = setTimeout(connectWebSocket, delay);
-          } else if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
-            console.log('Maximum reconnection attempts reached. Falling back to polling.');
-            toast({
-              title: 'Mode hors ligne activé',
-              description: 'Les mises à jour en temps réel ne sont pas disponibles. Rafraîchissez manuellement pour voir les nouveaux messages.',
-              variant: 'destructive',
-            });
-          }
-        };
-
-        ws.onerror = (error) => {
-          console.error('WebSocket error:', error);
-        };
-        
-        setWebSocket(ws);
-      } catch (error) {
-        console.error('Error creating WebSocket:', error);
-        if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-          reconnectAttempts++;
-          console.log(`Error connecting, retrying (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`);
-          reconnectTimeout = setTimeout(connectWebSocket, 1000);
-        } else {
+          supportWebSocket.send({
+            type: 'auth',
+            userId: currentUser.id,
+          });
+          
+          console.log('Support WebSocket connected and authenticated');
+        })
+        .catch(error => {
+          console.error('Failed to connect to support WebSocket:', error);
           toast({
             title: 'Mode hors ligne activé',
             description: 'Impossible de se connecter au service de chat en temps réel.',
             variant: 'destructive',
           });
-        }
-      }
-    };
+        });
+    });
     
-    // Démarrer la connexion
-    connectWebSocket();
-
     // Nettoyer lors du démontage du composant
     return () => {
-      if (reconnectTimeout) {
-        clearTimeout(reconnectTimeout);
-      }
-      if (ws) {
-        try {
-          if (ws.readyState === WebSocket.OPEN) {
-            ws.close();
-          }
-        } catch (e) {
-          console.error('Error during cleanup:', e);
-        }
-      }
+      import('@/lib/websocket-service').then(({ supportWebSocket }) => {
+        supportWebSocket.disconnect();
+      });
     };
-  }, [currentUser, selectedSession]);
+  }, [currentUser, selectedSession, toast]);
 
   // Helper pour formater les dates
   const formatDate = (dateString: string) => {

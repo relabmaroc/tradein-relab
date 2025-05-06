@@ -1,37 +1,30 @@
 import { HeadphonesIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { useLocation } from 'wouter';
+import { TawkDirectButton } from '@/components/ui/tawk-direct-button';
 
 /**
  * Composant TawkFloatingButton qui ajoute un bouton flottant pour le chat support
- * Ce composant a été simplifié pour rediriger vers la page Tawk.to dédiée
+ * Ce composant utilise directement le TawkDirectButton pour ouvrir le chat flottant
  */
 export function TawkFloatingButton() {
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
 
   // Ne pas afficher le bouton sur les pages de support pour éviter les doublons
   const shouldHideOnCurrentPage = 
     location.includes('/support/tawk') || 
     location.includes('/support/chat');
 
-  // Fonction pour rediriger vers la page dédiée Tawk.to
-  const openTawkPage = () => {
-    setLocation('/support/tawk');
-  };
-
   // Ne pas rendre le bouton sur les pages de support
   if (shouldHideOnCurrentPage) return null;
 
   return (
     <div className="fixed bottom-4 right-4 z-50">
-      <Button
-        onClick={openTawkPage}
+      <TawkDirectButton
         size="lg"
+        text="Chat Support"
+        showIcon={true}
         className="shadow-md transition-all duration-300 bg-emerald-500 hover:bg-emerald-600"
-      >
-        <HeadphonesIcon className="h-5 w-5 mr-2" />
-        Chat Support
-      </Button>
+      />
     </div>
   );
 }

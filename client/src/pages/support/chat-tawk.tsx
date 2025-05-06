@@ -1,49 +1,10 @@
-import { useEffect } from "react";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/components/auth/auth-provider";
 import { ArrowLeft, HeadphonesIcon, MessageCircle } from "lucide-react";
+import { TawkDirectButton } from "@/components/ui/tawk-direct-button";
 
 export default function TawkChat() {
-  const { user, isAuthenticated } = useAuth();
-  
-  useEffect(() => {
-    // Attendre que le script Tawk.to soit chargé
-    const waitForTawk = setInterval(() => {
-      if (window.Tawk_API && typeof window.Tawk_API.maximize === 'function') {
-        // Une fois chargé, afficher et maximiser le chat
-        window.Tawk_API.showWidget();
-        window.Tawk_API.maximize();
-        
-        // Si l'utilisateur est authentifié, définir ses informations
-        if (isAuthenticated && user) {
-          window.Tawk_API.setAttributes({
-            name: user.username,
-            email: user.email || 'inconnu@tradein.com',
-            id: user.id.toString(),
-          }, function(error: any) {
-            if (error) {
-              console.error("Erreur lors de la définition des attributs Tawk.to:", error);
-            }
-          });
-        }
-        
-        clearInterval(waitForTawk);
-      }
-    }, 300);
-    
-    // Nettoyage à la déconnexion du composant
-    return () => {
-      clearInterval(waitForTawk);
-      
-      // Masquer le widget lorsque l'utilisateur quitte la page
-      if (window.Tawk_API && typeof window.Tawk_API.hideWidget === 'function') {
-        window.Tawk_API.hideWidget();
-      }
-    };
-  }, [user, isAuthenticated]);
-  
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="flex items-center mb-6">
@@ -76,25 +37,17 @@ export default function TawkChat() {
                 Comment ça marche:
               </p>
               <ul className="list-disc list-inside text-sm text-gray-600 mt-2 space-y-1">
-                <li>Le chat s'ouvre automatiquement sur cette page</li>
+                <li>Cliquez sur le bouton ci-dessous pour ouvrir le chat</li>
                 <li>Vous pouvez le minimiser et le maximiser à tout moment</li>
                 <li>Vos informations sont automatiquement transmises si vous êtes connecté</li>
                 <li>Un historique de conversation est conservé pour référence future</li>
               </ul>
             </CardContent>
             <CardFooter>
-              <Button 
+              <TawkDirectButton 
                 className="w-full"
-                onClick={() => {
-                  if (window.Tawk_API) {
-                    window.Tawk_API.showWidget();
-                    window.Tawk_API.maximize();
-                  }
-                }}
-              >
-                <MessageCircle className="h-4 w-4 mr-2" />
-                Ouvrir le chat
-              </Button>
+                text="Ouvrir le chat"
+              />
             </CardFooter>
           </Card>
         </div>

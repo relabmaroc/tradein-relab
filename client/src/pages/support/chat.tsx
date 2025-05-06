@@ -391,7 +391,9 @@ export default function ChatPage() {
 
     // Établir la connexion WebSocket avec un chemin correctement formaté
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws/support`;
+    // Garantir que l'hôte est correctement défini, utiliser une valeur par défaut si undefined
+    const host = window.location.host || 'localhost:5000';
+    const wsUrl = `${protocol}//${host}/ws/support`;
     console.log('Connecting to WebSocket:', wsUrl);
     
     let ws: WebSocket | null = null;

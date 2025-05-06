@@ -69,10 +69,10 @@ interface SidebarLinkProps {
 function SidebarLink({ href, children, icon: Icon }: SidebarLinkProps) {
   return (
     <Link href={href}>
-      <a className="flex items-center px-4 py-3 hover:bg-gray-100 transition-colors">
+      <div className="flex items-center px-4 py-3 hover:bg-gray-100 transition-colors cursor-pointer">
         <Icon className="h-5 w-5 mr-3 text-primary-600" />
         <span className="text-sm font-medium">{children}</span>
-      </a>
+      </div>
     </Link>
   );
 }

@@ -11,6 +11,8 @@
 
 import { Request, Response, Router } from 'express';
 import { createLogger } from '../utils/logger';
+import { notificationService } from '../notification-service';
+import { supportService } from '../support-service';
 
 const logger = createLogger("tawk-webhook");
 
@@ -103,49 +105,131 @@ router.post('/tawk', verifyTawkSignature, async (req: Request, res: Response) =>
 
 // Gestionnaires d'événements individuels
 
-function handleChatStart(data: TawkChatEvent) {
+async function handleChatStart(data: TawkChatEvent) {
   const { chatId, visitor } = data;
   logger.info(`Nouvelle conversation commencée: ${chatId}`);
   logger.info(`Visiteur: ${visitor?.name || 'Anonyme'} (${visitor?.email || 'Email non fourni'})`);
   logger.info(`Pays: ${visitor?.countryCode || 'Inconnu'}, Navigateur: ${visitor?.browserName || 'Inconnu'}`);
   
-  // Ici vous pourriez:
-  // - Enregistrer la conversation dans votre BDD
-  // - Notifier un agent
-  // - Mettre à jour des statistiques
+  try {
+    // Créer une session de chat dans notre système
+    // Note: supportService.createChatSession est une méthode fictive, utiliser l'équivalent réel
+    // supportService.createChatSession({
+    //   externalId: chatId,
+    //   visitorName: visitor?.name || 'Anonyme',
+    //   visitorEmail: visitor?.email,
+    //   country: visitor?.countryCode,
+    //   browser: visitor?.browserName,
+    //   startTime: new Date()
+    // });
+    
+    // Créer une notification pour les administrateurs/modérateurs
+    await notificationService.createNotification({
+      type: 'chat_start',
+      title: 'Nouvelle conversation',
+      message: `Chat démarré par ${visitor?.name || 'Anonyme'} (${visitor?.email || 'Email non fourni'})`,
+      // Dans un système réel, vous pourriez vouloir cibler des utilisateurs spécifiques
+      // Par exemple, pour tous les admins:
+      // roles: ['admin', 'mid_admin'],
+      iconName: 'message-circle'
+    });
+  } catch (error) {
+    logger.error(`Erreur lors du traitement de chat:start: ${error}`);
+  }
 }
 
-function handleChatMessage(data: TawkMessageEvent) {
-  const { chatId, message } = data;
+async function handleChatMessage(data: TawkMessageEvent) {
+  const { chatId, message, visitor } = data;
   const sender = message.isAgent ? `Agent: ${message.agentName || 'Agent'}` : 'Visiteur';
   
   logger.info(`Message dans conversation ${chatId}`);
   logger.info(`${sender}: ${message.text}`);
   
-  // Ici vous pourriez:
-  // - Enregistrer le message dans votre BDD
-  // - Analyser le contenu pour détection de mots-clés
-  // - Déclencher des alertes sur certains contenus
+  try {
+    // Enregistrer le message dans notre système
+    // Note: supportService.addChatMessage est une méthode fictive, utiliser l'équivalent réel
+    // supportService.addChatMessage({
+    //   chatId,
+    //   sender: message.isAgent ? 'agent' : 'visitor',
+    //   senderName: message.isAgent ? message.agentName : visitor?.name,
+    //   message: message.text,
+    //   timestamp: new Date(message.timestamp)
+    // });
+    
+    // Si c'est un message client (non agent) et qu'il contient des mots-clés importants
+    // créer une alerte ou notification
+    if (!message.isAgent) {
+      const urgentKeywords = ['urgent', 'problème', 'remboursement', 'erreur', 'bug', 'cassé'];
+      const containsUrgentKeyword = urgentKeywords.some(keyword => 
+        message.text.toLowerCase().includes(keyword.toLowerCase())
+      );
+      
+      if (containsUrgentKeyword) {
+        await notificationService.createNotification({
+          type: 'chat_urgent',
+          title: 'Message urgent dans le chat',
+          message: `${visitor?.name || 'Un visiteur'} a mentionné: "${message.text.substring(0, 50)}${message.text.length > 50 ? '...' : ''}"`,
+          // Notifier les admins/modérateurs
+          // roles: ['admin', 'mid_admin'],
+          iconName: 'alert-circle',
+          priority: 'high'
+        });
+      }
+    }
+  } catch (error) {
+    logger.error(`Erreur lors du traitement de chat:message: ${error}`);
+  }
 }
 
-function handleChatEnd(data: TawkChatEvent) {
-  const { chatId } = data;
+async function handleChatEnd(data: TawkChatEvent) {
+  const { chatId, visitor } = data;
   logger.info(`Conversation terminée: ${chatId}`);
   
-  // Ici vous pourriez:
-  // - Marquer la conversation comme terminée dans votre BDD
-  // - Envoyer un email récapitulatif au client
-  // - Mettre à jour des statistiques
+  try {
+    // Marquer la session comme terminée dans notre système
+    // Note: supportService.closeChatSession est une méthode fictive, utiliser l'équivalent réel
+    // supportService.closeChatSession(chatId, {
+    //   endTime: new Date()
+    // });
+    
+    // Créer un résumé de la conversation (pourrait être fait avec l'IA ou manuellement)
+    // supportService.createChatSummary(chatId);
+    
+    // Optionnel: Notification de fin de session pour analyser la qualité du support plus tard
+    await notificationService.createNotification({
+      type: 'chat_end',
+      title: 'Conversation terminée',
+      message: `Chat avec ${visitor?.name || 'Anonyme'} terminé`,
+      // roles: ['admin', 'mid_admin'],
+      iconName: 'check-circle'
+    });
+  } catch (error) {
+    logger.error(`Erreur lors du traitement de chat:end: ${error}`);
+  }
 }
 
-function handleTicketCreate(data: TawkChatEvent) {
-  const { ticketId, visitor } = data;
+async function handleTicketCreate(data: TawkChatEvent) {
+  const { ticketId, visitor, chatId } = data;
   logger.info(`Nouveau ticket créé: ${ticketId}`);
   logger.info(`Par: ${visitor?.name || 'Anonyme'}`);
   
-  // Ici vous pourriez:
-  // - Créer un ticket dans votre système de support
-  // - Synchroniser avec d'autres outils (CRM, etc.)
+  try {
+    // Créer un ticket dans notre système de support interne
+    // Note: pour l'instant nous ignorons la création réelle de ticket
+    // car cela nécessite une intégration plus profonde avec les schémas existants
+    
+    // En attendant, nous créons une notification
+    await notificationService.createNotification({
+      type: 'ticket_create',
+      title: 'Nouveau ticket de support',
+      message: `Ticket créé par ${visitor?.name || 'Anonyme'}${chatId ? ' depuis le chat' : ''}`,
+      // roles: ['admin', 'mid_admin'],
+      iconName: 'ticket',
+      priority: 'medium'
+    });
+  } catch (error) {
+    logger.error(`Erreur lors du traitement de ticket:create: ${error}`);
+  }
 }
 
 export const tawkWebhookRouter = router;

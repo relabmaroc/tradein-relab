@@ -176,7 +176,7 @@ export function ChatSupportModal({ isOpen, onClose }: ChatSupportModalProps) {
 
         {/* Pied de page */}
         <div className="text-center py-2 bg-white text-xs text-gray-500 border-t border-gray-100">
-          Powered by tawk.to
+          Trade-In Support
         </div>
       </Card>
     </div>

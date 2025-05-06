@@ -157,9 +157,6 @@ export default function ChatInterface() {
     }
     
     setInputValue('');
-    
-    // Simuler une réponse de l'agent (dans un cas réel, ça viendrait du serveur)
-    simulateAgentResponse();
   };
   
   // Fonction pour simuler la réponse d'un agent (pour démo uniquement)

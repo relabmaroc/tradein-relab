@@ -12,7 +12,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { LifeBuoy, MessageSquare, Phone, Mail, Headphones, Ticket, ArrowRight } from "lucide-react";
+import { LifeBuoy, MessageSquare, Phone, Mail, Headphones, Ticket, ArrowRight, MessageCircle } from "lucide-react";
 
 const supportSchema = z.object({
   subject: z.string().min(3, { message: "Subject must be at least 3 characters" }),
@@ -128,6 +128,30 @@ export default function Support() {
               <Link href="/support/chat">
                 <Button variant="outline" size="sm" className="text-emerald-600">
                   Démarrer un chat <ArrowRight className="h-4 w-4 ml-1" />
+                </Button>
+              </Link>
+            </CardFooter>
+          </Card>
+          
+          <Card className="overflow-hidden">
+            <CardHeader className="bg-gradient-to-br from-purple-500 to-indigo-600 text-white">
+              <CardTitle className="flex items-center">
+                <MessageCircle className="h-5 w-5 mr-2" />
+                Support Slack
+              </CardTitle>
+              <CardDescription className="text-purple-100">
+                Nouvelle interface simplifiée
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <p className="text-sm text-gray-600">
+                Utilisez notre nouvelle interface Slack pour communiquer directement avec l'équipe de support.
+              </p>
+            </CardContent>
+            <CardFooter className="bg-muted/50 py-2 flex justify-end">
+              <Link href="/support/slack">
+                <Button variant="outline" size="sm" className="text-purple-600">
+                  Accéder à Slack <ArrowRight className="h-4 w-4 ml-1" />
                 </Button>
               </Link>
             </CardFooter>

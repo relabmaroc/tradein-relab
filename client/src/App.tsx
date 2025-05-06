@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import History from "@/pages/history";
 import Support from "@/pages/support";
 import SupportSlack from "@/pages/support-slack";
+import SupportTawk from "@/pages/support-tawk";
 import Credits from "@/pages/credits";
 import AdminDashboard from "@/pages/admin/admin-dashboard";
 import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";
@@ -58,6 +59,8 @@ function Router() {
       <ProtectedRoute path="/support/tickets" component={SupportTickets} />
       <ProtectedRoute path="/support/tickets/:id" component={TicketDetail} />
       <ProtectedRoute path="/support/chat" component={ChatSupport} />
+      <ProtectedRoute path="/support/slack" component={SupportSlack} />
+      <ProtectedRoute path="/support/tawk" component={SupportTawk} />
       <ProtectedRoute path="/credits" component={Credits} />
       <ProtectedRoute path="/select-role" component={SelectUserRole} />
       <ProtectedRoute path="/demo-images" component={DemoImages} />

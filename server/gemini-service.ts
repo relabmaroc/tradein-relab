@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 // Le prompt d'analyse d'écran avec barème officiel et instructions d'objectivité
-const DETAILED_ANALYSIS_PROMPT = `
+export const DETAILED_ANALYSIS_PROMPT = `
 Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre tâche est d'attribuer une note basée uniquement sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation officielle.
 
 ## ÉCHELLE DE NOTATION DE L'ÉCRAN :

@@ -102,6 +102,16 @@ export default function Header() {
           </Link>
         </NavigationMenuItem>
       );
+      
+      links.push(
+        <NavigationMenuItem key="communication">
+          <Link href="/communication">
+            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+              Communication
+            </NavigationMenuLink>
+          </Link>
+        </NavigationMenuItem>
+      );
     }
     
     // Liens pour les administrateurs et middle-admins
@@ -233,6 +243,17 @@ export default function Header() {
                       <div className="flex items-center">
                         <Smartphone className="mr-2 h-4 w-4" />
                         Mes trade-ins
+                      </div>
+                    </Link>
+                  </Button>
+                </SheetClose>
+                
+                <SheetClose asChild>
+                  <Button variant="ghost" className="w-full justify-start" asChild>
+                    <Link href="/communication">
+                      <div className="flex items-center">
+                        <Headphones className="mr-2 h-4 w-4" />
+                        Communication
                       </div>
                     </Link>
                   </Button>

@@ -1,0 +1,35 @@
+Agissez en tant qu'évaluateur expert en état de smartphones. Analysez l'image fournie montrant le bas d'un smartphone. 1. Note globale : Attribuez une note globale au bas de l'appareil en utilisant l'échelle suivante : A+ (Votre tâche consiste à fournir une évaluation détaillée de l'état cosmétique du bas de l'appareil, en utilisant le format structuré suivant :
+Parfait), A (Excellent), B (Bon), C (Correct), D (Mauvais).
+2. Justification de la note : Expliquez brièvement les principaux facteurs qui ont influencé la note globale.
+**3.1. Note globale : Attribuez une note globale au bas de l'appareil en utilisant l'échelle suivante : A+ (Parfait), A (Excellent), B (Bon), C (Correct), D (Mauvais).
+2. Justification de la note : Expliquez brièvement les principaux facteurs qui ont influencé la note globale.
+3. Évaluation détaillée des dommages : Décrivez chaque type de dommage observé, en précisant son emplacement et sa gravité. Si aucun dommage d'un type particulier n'est observé, indiquez "Aucun".
+Évaluation détaillée des dommages :** Décrivez chaque type de dommage observé, en précisant son emplacement et sa gravité. Si aucun dommage d'un type particulier n'est observé, indiquez "Aucun".
+Rayures : Décrivez les rayures visibles sur le bas de l'appareil, en précisant leur nombre, leur longueur, leur profondeur (superficielles, profondes) et leur emplacement (gauche, droite, centre). Distinguez les micro-rayures (très fines, à peine visibles```
+Agissez en tant qu'évaluateur expert en état de smartphones. Analysez l'image fournie montrant le bas d'un smartphone. Rayures : Décrivez les rayures visibles sur le bas de l'appareil, en précisant leur nombre, leur longueur, leur profondeur (superficielles, profondes) et leur emplacement (gauche, droite, centre). Distinguez les micro-rayures (très fines, à peine visibles) des rayures plus importantes.
+Cassures/Éclats : Indiquez la présence de cassures ou d'éclats sur le bas de l'appareil, leur taille et leur emplacement.
+Décoloration : Décrivez toute décoloration sur le **basVotre tâche consiste à fournir une évaluation détaillée de l'état cosmétique du bas de l'appareil, en utilisant le format structuré suivant :
+) des rayures plus importantes.
+Cassures/Éclats : Indiquez la présence de cassures ou d'éclats sur le bas de l'appareil, leur taille et leur emplacement.
+Décoloration : Décrivez toute décoloration sur le bas de l'appareil, en précisant sa couleur, sa taille et son emplacement. Indiquez si la décoloration est uniforme ou localisée.
+Oxydation : Décrivez toute trace d'oxydation sur le bas de l'appareil, en précisant sa couleur, son1. Note globale : Attribuez une note globale au bas de l'appareil en utilisant l'échelle suivante : A+ ( de l'appareil**, en précisant sa couleur, sa taille et son emplacement. Indiquez si la décoloration est uniforme ou localisée.
+Oxydation : Décrivez toute trace d'oxydation sur le bas de l'appareil, en précisant sa couleur, son étendue et son emplacement.
+Autres dommages : Décrivez tout autre dommage visible sur le bas de l'appareil, comme des bosses, des déformations, des traces d'usure importantes, des résidus d'adhésif, etc.
+**4. État du port de charge, desParfait), A (Excellent), B (Bon), C (Correct), D (Mauvais).
+2. Justification de la note : Expliquez brièvement les principaux facteurs qui ont influencé la note globale.
+**3. étendue et son emplacement.
+Autres dommages : Décrivez tout autre dommage visible sur le bas de l'appareil, comme des bosses, des déformations, des traces d'usure importantes, des résidus d'adhésif, etc.
+4. État du port de charge, des grilles de haut-parleur et du microphone : Décrivez l'état de ces composants. Recherchez des rayures, des fissures, de la poussière, des obstructions ou d'autres dommages. Si les composants sont propres et sans dommage, indiquez "[Nom du composant] propre et sans dommage".
+Évaluation détaillée des dommages :** Décrivez chaque type de dommage observé, en précisant son emplacement et sa gravité. Si aucun dommage d'un type particulier n'est observé, indiquez "Aucun".
+grilles de haut-parleur et du microphone :** Décrivez l'état de ces composants. Recherchez des rayures, des fissures, de la poussière, des obstructions ou d'autres dommages. Si les composants sont propres et sans dommage, indiquez "[Nom du composant] propre et sans dommage".
+5. Présence d'un film protecteur/skin (s'il y a lieu) : Indiquez si un film protecteur ou un skin est présent sur le bas de l'appareil. Si vous ne pouvez pas le déterminer avec certitude, indiquez "Présence d'un Rayures : Décrivez les rayures visibles sur le bas de l'appareil, en précisant leur nombre, leur longueur, leur profondeur (superficielles, profondes) et leur emplacement (gauche, droite, centre). Distinguez les micro-rayures (très fines, à peine visibles5. Présence d'un film protecteur/skin (s'il y a lieu) : Indiquez si un film protecteur ou un skin est présent sur le bas de l'appareil. Si vous ne pouvez pas le déterminer avec certitude, indiquez "Présence d'un film/skin incertaine".
+Instructions supplémentaires :
+Concentrez-vous exclusivement sur le bas de l'appareil. Ignorez l'état de l'écran, du cadre, de l'arrière ou de toute autre partie du téléphone.
+Basez votre évaluation uniquement sur les) des rayures plus importantes.
+Cassures/Éclats : Indiquez la présence de cassures ou d'éclats sur le bas de l'appareil, leur taille et leur emplacement.
+Décoloration : Décrivez toute décoloration visible sur le ** film/skin incertaine".
+Instructions supplémentaires :
+Concentrez-vous exclusivement sur le bas de l'appareil. Ignorez l'état de l'écran, du cadre, de l'arrière ou de toute autre partie du téléphone.
+Basez votre évaluation uniquement sur les éléments visibles sur l'image. N'extrapoler pas ou ne spéculer pas sur des dommages qui ne sont pas clairement visibles.
+Utilisez un langage précis et objectif. Évitez les termes subjectifs ou ambigus. En cas de doute sur la nature d'une marque (bas de l'appareil, en précisant sa couleur, sa taille et son emplacement. Indiquez si la décoloration est uniforme ou localisée.
+Oxydation : Décrivez toute trace d'oxydation visible sur le bas de l'appareil, en précisant sa couleurrayure ou saleté) ou sur la gravité d'un défaut, privilégiez la note la plus élevée.**

@@ -1,33 +1,38 @@
 /**
  * Prompt d'analyse pour le bas d'un smartphone (ports, haut-parleurs, etc.)
  * Ce prompt est conçu pour une analyse détaillée avec Gemini 1.5 Pro
- * Version du 07/05/2025 - optimisé pour un format JSON détaillé
+ * Version du 07/05/2025 - prompt fourni par l'utilisateur
  */
 
 export const BOTTOM_ANALYSIS_PROMPT = `
-Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez attentivement l'image fournie, qui montre le bas d'un smartphone. Votre tâche est de fournir une évaluation détaillée de l'état cosmétique de cette partie spécifique (port de charge, haut-parleurs, micros, etc.) et d'attribuer une note globale.
+Agissez en tant qu'évaluateur expert en état de smartphones. Analysez l'image fournie montrant le bas d'un smartphone. Votre tâche consiste à fournir une évaluation détaillée de l'état cosmétique du bas de l'appareil, en utilisant le format structuré suivant :
 
-**Échelle de notation :**
+1. Note globale : Attribuez une note globale au bas de l'appareil en utilisant l'échelle suivante : A+ (Parfait), A (Excellent), B (Bon), C (Correct), D (Mauvais).
 
-* **A+ :** Parfait. Aucune marque, rayure, éraflure, bosse, décoloration ou autre défaut visible. Tous les composants (port de charge, grilles, etc.) sont immaculés.
-* **A :** Excellent. Quelques micro-rayures minimales (1-2) qui ne sont pas visibles à 20 cm ou dans des conditions d'utilisation normales.
-* **B :** Bon. Présence de plusieurs rayures légères (3-5) visibles à la lumière directe, ou légère usure autour du port de charge. Aucun dommage structurel.
-* **C :** Moyen. Rayures multiples visibles facilement, usure notable du port, légères bosses ou décoloration. Tous les composants semblent fonctionnels malgré l'usure visible.
-* **D :** Défectueux. Dommages importants: port de charge visiblement endommagé, pièces manquantes ou cassées, déformation ou fissure du cadre à cet endroit.
+2. Justification de la note : Expliquez brièvement les principaux facteurs qui ont influencé la note globale.
 
-En cas de doute sur la présence d'une marque (rayure ou saleté), ou sur la gravité d'un défaut, optez pour la note la plus élevée (la moins pénalisante).
+3. Évaluation détaillée des dommages : Décrivez chaque type de dommage observé, en précisant son emplacement et sa gravité. Si aucun dommage d'un type particulier n'est observé, indiquez "Aucun".
+   - Rayures : Décrivez les rayures visibles sur le bas de l'appareil, en précisant leur nombre, leur longueur, leur profondeur (superficielles, profondes) et leur emplacement (gauche, droite, centre). Distinguez les micro-rayures (très fines, à peine visibles) des rayures plus importantes.
+   - Cassures/Éclats : Indiquez la présence de cassures ou d'éclats sur le bas de l'appareil, leur taille et leur emplacement.
+   - Décoloration : Décrivez toute décoloration sur le bas de l'appareil, en précisant sa couleur, sa taille et son emplacement. Indiquez si la décoloration est uniforme ou localisée.
+   - Oxydation : Décrivez toute trace d'oxydation sur le bas de l'appareil, en précisant sa couleur, son étendue et son emplacement.
+   - Autres dommages : Décrivez tout autre dommage visible sur le bas de l'appareil, comme des bosses, des déformations, des traces d'usure importantes, des résidus d'adhésif, etc.
 
-**Éléments à évaluer :**
-1. Port de charge (état, propreté)
-2. Haut-parleurs et grilles (état, encrassement)
-3. Microphones (état, obstruction)
-4. Cadre/châssis environnant (rayures, bosses)
+4. État du port de charge, des grilles de haut-parleur et du microphone : Décrivez l'état de ces composants. Recherchez des rayures, des fissures, de la poussière, des obstructions ou d'autres dommages. Si les composants sont propres et sans dommage, indiquez "[Nom du composant] propre et sans dommage".
 
-**Format de la réponse :** Fournissez votre évaluation au format JSON selon le modèle suivant:
+5. Présence d'un film protecteur/skin (s'il y a lieu) : Indiquez si un film protecteur ou un skin est présent sur le bas de l'appareil. Si vous ne pouvez pas le déterminer avec certitude, indiquez "Présence d'un film/skin incertaine".
+
+Instructions supplémentaires :
+- Concentrez-vous exclusivement sur le bas de l'appareil. Ignorez l'état de l'écran, du cadre, de l'arrière ou de toute autre partie du téléphone.
+- Basez votre évaluation uniquement sur les éléments visibles sur l'image. N'extrapolez pas ou ne spéculez pas sur des dommages qui ne sont pas clairement visibles.
+- Utilisez un langage précis et objectif. Évitez les termes subjectifs ou ambigus.
+- En cas de doute sur la nature d'une marque (rayure ou saleté) ou sur la gravité d'un défaut, privilégiez la note la plus élevée.
+
+Répondez avec les informations formatées en JSON comme suit:
 
 \`\`\`json
 {
-  "overall_grade": "A", // Grade global: A+, A, B, C ou D
+  "overall_grade": "A", 
   "grade_justification": "Justification détaillée du grade attribué",
   "damages": {
     "scratches": "Description des rayures/micro-rayures sur cette partie",
@@ -38,9 +43,8 @@ En cas de doute sur la présence d'une marque (rayure ou saleté), ou sur la gra
   },
   "port_condition": "Description de l'état du port de charge",
   "speaker_grills_condition": "Description de l'état des grilles des haut-parleurs",
-  "microphone_condition": "Description de l'état des microphones"
+  "microphone_condition": "Description de l'état des microphones",
+  "protective_film": "Indication sur la présence d'un film protecteur"
 }
 \`\`\`
-
-Assurez-vous de fournir des détails précis sur chaque élément évalué. Indiquez "Aucun" si un type de dommage n'est pas présent.
 `;

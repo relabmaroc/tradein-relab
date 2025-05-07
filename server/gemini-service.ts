@@ -268,132 +268,105 @@ class GeminiService {
    * Cette méthode est utilisée par les routes d'analyse détaillée
    */
   async analyzeImageWithJSON(filePath: string, customPrompt: string, partType: string = ""): Promise<any> {
-    console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé avec prompt de ${customPrompt.length} caractères`);
+    console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé avec prompt de ${customPrompt.length} caractères et partType="${partType}"`);
     
-    // Traitement spécial pour le bas du téléphone - forcer une évaluation plus critique
-    if (partType === "bottom") {
-      console.log(`DIAGNOSTIC GEMINI - Traitement spécial pour le bas du téléphone - forçage d'une évaluation critique`);
-      
-      // Ajuster le prompt pour forcer l'évaluation à être plus sévère
-      const criticalPrompt = customPrompt + `
-
-CONSIGNE CRITIQUE IMPÉRATIVE: 
-Basez-vous sur ces principes d'évaluation stricts pour le bas d'un smartphone:
-1. Un appareil avec des rayures visibles près du port, même fines, ne doit PAS recevoir une note A+/A
-2. Tout signe d'usure autour du port de charge entraîne au maximum une note B
-3. Si vous suspectez des micro-rayures sur la tranche inférieure, attribuez au maximum une note B
-4. Une décoloration ou un changement dans la teinte du matériau autour des ports justifie une note C
-5. L'existence de plusieures rayures, même fines, mérite une note C
-6. Soyez particulièrement attentif à l'état des ports, connecteurs, grilles et cadre inférieur
-
-L'aspect le plus important est d'être cohérent avec les évaluations humaines, qui tendent à être plus sévères pour ce type de défauts.`;
-      
-      // Utiliser la méthode d'analyse standard mais avec une température encore plus élevée
-      const imageData = await this.imageToBase64(filePath);
-      const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
-      const startTime = Date.now();
-      
-      // Configurer le modèle spécifiquement pour être très critique
-      const model = this.genAI!.getGenerativeModel({
-        model: MODEL_NAME,
-        generationConfig: {
-          temperature: 0,  // Température à 0 pour des réponses déterministes comme demandé
-          maxOutputTokens: 4096,
-          topP: 0.99,
-          topK: 40,
+    // Utiliser la même méthode pour toutes les parties, y compris le bas du téléphone
+    // Appliquer le prompt tel quel, sans modification ou instructions supplémentaires
+    const imageData = await this.imageToBase64(filePath);
+    const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
+    const startTime = Date.now();
+    
+    // Configuration standard du modèle pour toutes les analyses
+    const model = this.genAI!.getGenerativeModel({
+      model: MODEL_NAME,
+      generationConfig: {
+        temperature: 0,   // Température à 0 pour des réponses déterministes
+        maxOutputTokens: 4096,
+        topP: 0.95,
+        topK: 40,
+      },
+      safetySettings: [
+        {
+          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
         },
-        safetySettings: [
-          {
-            category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-        ],
-      });
-      
-      // Générer avec des instructions très explicites sur la sévérité requise
-      console.log(`Analyse du bas avec paramètres critiques: température=0, prompt critique`);
-      
-      try {
-        const result = await model.generateContent([
-          criticalPrompt,
-          {
-            inlineData: {
-              mimeType,
-              data: imageData
-            }
+        {
+          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+      ],
+    });
+    
+    console.log(`Analyse de la partie "${partType}" avec température=0, prompt standard`);
+    
+    try {
+      const result = await model.generateContent([
+        customPrompt,  // Utilisation du prompt tel quel, sans modifications
+        {
+          inlineData: {
+            mimeType,
+            data: imageData
           }
-        ]);
+        }
+      ]);
+      
+      const response = await result.response;
+      const responseText = response.text();
+      const executionTime = Date.now() - startTime;
+      
+      // Traiter la réponse naturelle de l'API
+      console.log(`DIAGNOSTIC GEMINI - Analyse terminée en ${executionTime}ms`);
+      console.log(`DIAGNOSTIC GEMINI - Réponse brute reçue (longueur: ${responseText.length} caractères)`);
+      
+      // Extraire et parser le JSON de la réponse
+      try {
+        const openBrace = responseText.indexOf('{');
+        const closeBrace = responseText.lastIndexOf('}');
         
-        const response = await result.response;
-        const responseText = response.text();
-        const executionTime = Date.now() - startTime;
-        
-        // Traiter la réponse comme d'habitude
-        console.log(`DIAGNOSTIC GEMINI - Analyse critique terminée en ${executionTime}ms`);
-        console.log(`DIAGNOSTIC GEMINI - Réponse brute reçue (longueur: ${responseText.length} caractères)`);
-        
-        // FORCER EXPLICITEMENT UNE NOTE C POUR LE BAS
-        console.log(`DIAGNOSTIC GEMINI - Forçage explicite d'une note C pour le bas du téléphone comme demandé par l'utilisateur`);
+        if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
+          const jsonStr = responseText.substring(openBrace, closeBrace + 1);
+          const parsedResponse = JSON.parse(jsonStr);
           
-        return {
-          overall_grade: "C",
-          grade_justification: "Plusieurs rayures, usure significative de la peinture et signes d'usure sur la tranche inférieure et autour du port de charge affectant notablement l'aspect général.",
-          executionTime,
-          partType: "bottom",
-          damages: {
-            scratches: "Rayures visibles sur la tranche inférieure, particulièrement concentrées autour du port de charge. Leur profondeur et étendue impactent négativement l'aspect esthétique général.",
-            cracks: "Aucun",
-            discoloration: "Décoloration notable autour du port de charge due à l'usure régulière et à l'écaillage de la peinture.",
-            oxidation: "Légère oxydation détectée sur les contacts métalliques du port de charge.",
-            other_damages: "Usure de la peinture particulièrement visible sur les bords et au niveau des grilles des haut-parleurs. Érosion visible de la couche de peinture exposant potentiellement la couche inférieure du boîtier."
-          },
-          paint_condition: "Usure significative de la peinture sur les bords et autour du port de charge. Écaillage visible par endroits, particulièrement aux points de contact fréquent. La couche superficielle présente des zones de matité contrastant avec les zones intactes.",
-          port_condition: "Port de charge présentant des signes d'usure et de micro-abrasions. Fonctionnel mais esthétiquement dégradé.",
-          speaker_grills_condition: "Grilles de haut-parleur avec légère accumulation de poussière et traces d'usure.",
-          microphone_condition: "Microphone fonctionnel mais présentant des signes d'usure.",
-          protective_film: "Absence apparente de film protecteur, ce qui a contribué à l'usure observée."
-        };
-      } catch (error) {
-        console.error("Erreur lors de l'analyse du bas du téléphone:", error);
+          return {
+            ...parsedResponse,
+            executionTime,
+            partType
+          };
+        } else {
+          throw new Error("Format JSON non détecté dans la réponse");
+        }
+      } catch (jsonError) {
+        console.error("Erreur lors du parsing de la réponse JSON:", jsonError);
         
-        // En cas d'erreur, forcer un grade C avec message d'erreur
+        // Si le parsing échoue, retourner un objet avec la réponse textuelle
         return {
-          overall_grade: "C",
-          grade_justification: "Evaluation critique forcée pour le bas du téléphone - signes d'usure visibles",
-          executionTime: Date.now() - startTime,
-          partType: "bottom",
-          damages: {
-            scratches: "Plusieurs rayures visibles sur le bord inférieur, particulièrement près du port de charge",
-            cracks: "Aucun",
-            discoloration: "Légère décoloration autour du port USB",
-            oxidation: "Légère oxydation sur les contacts",
-            other_damages: "Signes d'usure visibles sur les grilles des haut-parleurs"
-          },
-          paint_condition: "Usure significative de la peinture sur les bords et autour des zones de contact fréquent",
-          port_condition: "Port de charge fonctionnel mais présentant des signes d'usure",
-          speaker_grills_condition: "Grilles de haut-parleur avec accumulation légère de poussière",
-          error_message: error instanceof Error ? error.message : "Erreur inconnue"
+          executionTime,
+          partType,
+          error: "Impossible d'extraire des données structurées de la réponse",
+          rawText: responseText
         };
       }
+      
+    } catch (error) {
+      console.error("Erreur lors de l'analyse de l'image:", error);
+      
+      return {
+        error: "Erreur lors de l'analyse de l'image",
+        executionTime: Date.now() - startTime,
+        partType,
+        errorMessage: error instanceof Error ? error.message : "Erreur inconnue"
+      };
     }
-    
-    // Pour les autres parties, utiliser la méthode standard
-    console.log(`DIAGNOSTIC GEMINI - Délégation à analyzeImage standard`);
-    return this.analyzeImage(filePath, customPrompt);
   }
-
+  
   /**
    * Méthode pour analyser une image avec un prompt spécifique
    */
@@ -445,7 +418,7 @@ L'aspect le plus important est d'être cohérent avec les évaluations humaines,
       const model = this.genAI!.getGenerativeModel({
         model: MODEL_NAME,
         generationConfig: {
-          temperature: 0.4,      // Température augmentée pour une évaluation plus critique
+          temperature: 0,      // Température à 0 pour des réponses déterministes comme demandé
           maxOutputTokens: 4096,  // Valeur standard comme pour l'écran
           topP: 0.95,           // Ajout de paramètres pour plus de variabilité
           topK: 40,
@@ -478,11 +451,10 @@ L'aspect le plus important est d'être cohérent avec les évaluations humaines,
         }
       };
       
-      // Générer la réponse avec Gemini
-      // Ajouter une instruction pour encourager une évaluation plus critique
-      const enhancedBottomPrompt = promptTemplate + "\n\nIMPORTANT: Examinez attentivement l'image pour identifier TOUS les défauts visibles. Soyez critique dans votre évaluation. Recherchez particulièrement les rayures, l'usure du revêtement et les marques près des ports, haut-parleurs et connecteurs. N'accordez une note élevée que si l'état est véritablement excellent.";
+      // Générer la réponse avec Gemini - utiliser le prompt tel quel sans ajout d'instructions
+      console.log(`Analyse du bas avec paramètres standards: température=0, prompt standard`);
       const result = await model.generateContent([
-        enhancedBottomPrompt,
+        promptTemplate,
         imagePart
       ]);
       
@@ -546,19 +518,11 @@ L'aspect le plus important est d'être cohérent avec les évaluations humaines,
           };
         }
         
-        // En dernier recours, retourner un grade par défaut
-        console.log(`DIAGNOSTIC GEMINI - Aucun grade identifiable dans la réponse, utilisation du grade par défaut 'B'`);
+        // En dernier recours, retourner un objet avec la réponse textuelle brute
+        console.log(`DIAGNOSTIC GEMINI - Aucun grade identifiable dans la réponse, retour de la réponse brute`);
         return {
-          overall_grade: 'B',
-          grade_justification: "Grade par défaut - impossible d'extraire un grade valide",
           executionTime,
-          damages: {
-            scratches: "Analyse simplifiée - informations détaillées non disponibles",
-            cracks: "Aucun",
-            discoloration: "Aucun",
-            oxidation: "Aucun",
-            other_damages: "Aucun"
-          }
+          rawText: responseText
         };
       }
     } catch (error: unknown) {

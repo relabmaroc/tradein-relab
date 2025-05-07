@@ -679,75 +679,101 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     }
   };
   
+  // SOLUTION RADICALE - Nouvelle implémentation d'arrêt de caméra
   const stopCamera = () => {
-    console.log("Arrêt de la caméra demandé");
+    console.log("ARRÊT RADICAL de la caméra demandé");
     
-    // Arrêter l'analyse
+    // Agir sur tous les états d'abord pour garantir que l'interface se met à jour immédiatement
+    setIsCameraActive(false);
+    setImageQuality(null);
+    setDetectionStatus('waiting');
+    
+    // 1. Arrêter l'analyse
     if (analyzeIntervalRef.current) {
       clearInterval(analyzeIntervalRef.current);
       analyzeIntervalRef.current = null;
       console.log("Intervalle d'analyse arrêté");
     }
     
-    // Arrêter tous les flux liés à la caméra
-    
-    // 1. Rechercher tous les éléments vidéo dans le DOM
-    const allVideoElements = document.querySelectorAll('video');
-    allVideoElements.forEach((element) => {
-      if (element && element.srcObject) {
-        const stream = element.srcObject as MediaStream;
-        stream.getTracks().forEach(track => {
-          console.log("Arrêt de piste vidéo DOM: ", track.kind, track.id);
-          track.stop();
-        });
-        element.srcObject = null;
-      }
-    });
-    
-    // 2. Vérifier spécifiquement l'élément avec ID
-    const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
-    if (videoElement && videoElement.srcObject) {
-      const stream = videoElement.srcObject as MediaStream;
-      stream.getTracks().forEach(track => {
-        console.log("Arrêt de piste spécifique: ", track.kind, track.id);
-        track.stop();
-      });
-      videoElement.srcObject = null;
-      console.log("Flux vidéo arrêté via l'élément DOM");
-    }
-    
-    // 3. Vérifier la référence React
-    if (videoRef.current && videoRef.current.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => {
-        console.log("Arrêt de piste via référence React: ", track.kind, track.id);
-        track.stop();
-      });
-      videoRef.current.srcObject = null;
-      console.log("Flux vidéo arrêté via la référence React");
-    }
-    
-    // 4. Vérifier les flux actifs directement via l'API MediaDevices
+    // 2. Forcer le redémarrage complet du composant camera-container
     try {
-      // Cette partie est expérimentale et peut ne pas fonctionner dans tous les navigateurs
-      if (navigator.mediaDevices && 'enumerateDevices' in navigator.mediaDevices) {
-        navigator.mediaDevices.enumerateDevices()
-          .then(devices => {
-            devices.forEach(device => {
-              if (device.kind === 'videoinput') {
-                console.log("Appareil vidéo trouvé:", device.label || 'Appareil sans étiquette');
-              }
-            });
-          })
-          .catch(err => console.error("Erreur lors de l'énumération des appareils:", err));
+      const cameraContainer = document.getElementById('camera-container');
+      if (cameraContainer) {
+        // Recréer l'élément pour forcer une réinitialisation complète
+        const parent = cameraContainer.parentNode;
+        if (parent) {
+          const newContainer = document.createElement('div');
+          newContainer.id = 'camera-container';
+          newContainer.className = cameraContainer.className;
+          // Remplacer l'ancien container par le nouveau (vide)
+          parent.replaceChild(newContainer, cameraContainer);
+          console.log("Container de caméra complètement réinitialisé");
+        }
       }
     } catch (e) {
-      console.error("Erreur lors de la vérification des appareils:", e);
+      console.error("Erreur lors de la réinitialisation du container:", e);
     }
     
-    // Réinitialiser les états
-    setIsCameraActive(false);
-    setImageQuality(null);
+    // 3. Arrêter agressivement tous les tracks de médias
+    try {
+      // Essayer d'abord la référence React
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => {
+          track.stop();
+          console.log("Arrêt de piste via référence React:", track.kind, track.id);
+        });
+        // Réinitialiser complètement la source
+        videoRef.current.srcObject = null;
+        videoRef.current.src = "";
+        videoRef.current.load(); // Forcer le navigateur à réinitialiser l'élément
+      }
+      
+      // Ensuite, rechercher tous les éléments vidéo dans le DOM
+      const allVideoElements = document.querySelectorAll('video');
+      allVideoElements.forEach((element) => {
+        if (element && element.srcObject) {
+          const stream = element.srcObject as MediaStream;
+          stream.getTracks().forEach(track => {
+            track.stop();
+            console.log("Arrêt de piste vidéo DOM:", track.kind, track.id);
+          });
+          // Réinitialiser complètement la source
+          element.srcObject = null;
+          element.src = "";
+          element.load();
+        }
+      });
+      
+      // Arrêter également toutes les pistes audio qui pourraient être actives
+      const allAudioElements = document.querySelectorAll('audio');
+      allAudioElements.forEach((element) => {
+        if (element && element.srcObject) {
+          const stream = element.srcObject as MediaStream;
+          stream.getTracks().forEach(track => {
+            track.stop();
+            console.log("Arrêt de piste audio:", track.kind, track.id);
+          });
+          element.srcObject = null;
+        }
+      });
+      
+      // Dernière tentative: arrêter tous les médias actifs en utilisant getUserMedia puis arrêter immédiatement
+      navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+        .then(stream => {
+          stream.getTracks().forEach(track => {
+            track.stop();
+            console.log("Arrêt préventif de nouveau média:", track.kind, track.id);
+          });
+        })
+        .catch(() => {
+          // Ignorer les erreurs, c'est juste une tentative supplémentaire
+        });
+        
+      console.log("Caméra arrêtée avec succès avec méthode radicale");
+    } catch (e) {
+      console.error("Erreur lors de l'arrêt de la caméra:", e);
+    }
     
     console.log("Caméra arrêtée avec succès");
   };

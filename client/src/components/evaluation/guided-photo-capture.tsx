@@ -483,7 +483,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               }];
             });
             
-            // Trigger analysis immediately in photo mode
+            // Trigger analysis immediately in photo mode (but in background)
             if (captureMode === 'photo') {
               const newPhoto = { 
                 label: step.label, 
@@ -491,10 +491,20 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 preview
               };
               
-              // Lancer l'analyse immédiatement
+              // Lancer l'analyse en arrière-plan immédiatement
               setTimeout(() => {
-                analyzeCurrentPhotoImmediately(newPhoto);
-              }, 500);
+                // Utiliser submitPhotoForAnalysis directement avec runInBackground=true
+                // au lieu de analyzeCurrentPhotoImmediately
+                submitPhotoForAnalysis(newPhoto, currentStep, true)
+                  .then(result => {
+                    if (result) {
+                      console.log(`[handleFileChange] Analyse en arrière-plan réussie:`, result);
+                    }
+                  })
+                  .catch(error => {
+                    console.error(`[handleFileChange] Erreur lors de l'analyse en arrière-plan:`, error);
+                  });
+              }, 100);
             }
             
             // Move to next step automatically if not the last step

@@ -41,8 +41,32 @@ import {
   playShutterSound
 } from '@/lib/sound-effects';
 
+// Interface pour les résultats d'analyse (compatible avec différentes structures)
+interface AnalysisResult {
+  partType?: string;
+  overall_grade?: string;
+  grade?: string;
+  grade_justification?: string;
+  details?: string;
+  screen_scratch_count?: number;
+  microScratches?: number;
+  normalScratches?: number;
+  scratches_visible_from_20cm?: boolean;
+  screen_cracks_present?: boolean;
+  isCracked?: boolean;
+  defects?: string[];
+  [key: string]: any; // Pour d'autres propriétés possibles
+}
+
+interface PhotoData {
+  label: string;
+  file: File;
+  preview: string;
+  analysisResult?: AnalysisResult;
+}
+
 interface GuidedPhotoCaptureProps {
-  onComplete: (photos: { label: string; file: File; preview: string }[]) => void;
+  onComplete: (photos: PhotoData[]) => void;
   onBack: () => void;
 }
 
@@ -381,7 +405,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
   
   const [currentStep, setCurrentStep] = useState(0);
-  const [photos, setPhotos] = useState<{ label: string; file: File; preview: string }[]>([]);
+  const [photos, setPhotos] = useState<PhotoData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -440,11 +464,20 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               const existing = prev.findIndex(p => p.label === step.label);
               if (existing >= 0) {
                 const newPhotos = [...prev];
-                newPhotos[existing] = { label: step.label, file: processedFile, preview };
+                newPhotos[existing] = { 
+                  label: step.label, 
+                  file: processedFile, 
+                  preview,
+                  analysisResult: newPhotos[existing].analysisResult
+                };
                 return newPhotos;
               }
               // Otherwise add new
-              return [...prev, { label: step.label, file: processedFile, preview }];
+              return [...prev, { 
+                label: step.label, 
+                file: processedFile, 
+                preview
+              }];
             });
             
             // Move to next step automatically if not the last step
@@ -1134,7 +1167,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   };
 
   // Fonction pour soumettre une photo à l'API d'analyse appropriée
-  const submitPhotoForAnalysis = async (photo: { label: string; file: File; preview: string }, index: number) => {
+  const submitPhotoForAnalysis = async (photo: PhotoData, index: number) => {
     try {
       setIsLoading(true);
 
@@ -1702,13 +1735,35 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                           : (getPhotoForStep(currentStep)?.analysisResult?.microScratches || 0) + (getPhotoForStep(currentStep)?.analysisResult?.normalScratches || 0)}
                       </span>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex justify-between mb-1">
                       <span>Défauts:</span>
                       <span className="font-medium">
                         {getPhotoForStep(currentStep)?.analysisResult?.defects?.length > 0
                           ? `${getPhotoForStep(currentStep)?.analysisResult?.defects?.length} détecté(s)`
                           : 'Aucun'}
                       </span>
+                    </div>
+                    <div className="text-left mt-2 text-gray-500">
+                      <p className="font-medium mb-1 text-xs">Analyse IA:</p>
+                      <div className="bg-gray-50 p-2 rounded text-left max-h-24 overflow-y-auto">
+                        <p className="text-xs leading-tight">
+                          {getPhotoForStep(currentStep)?.analysisResult?.grade_justification || 
+                           getPhotoForStep(currentStep)?.analysisResult?.details ||
+                           "Analyse sans détails disponibles"}
+                        </p>
+                      </div>
+                      <details className="mt-2 text-left">
+                        <summary className="text-xs cursor-pointer hover:text-blue-600">Prompt utilisé</summary>
+                        <div className="bg-gray-50 p-2 mt-1 rounded text-left max-h-40 overflow-y-auto">
+                          <p className="text-xs leading-tight font-mono">
+                            {currentStepData.analysisPrompt ? 
+                              currentStepData.analysisPrompt.substring(0, 200) + "..." : 
+                              currentStep === 0 ? 
+                                "Analyse d'écran avec DETAILED_ANALYSIS_PROMPT" : 
+                                "Prompt spécifique à " + currentStepData.label}
+                          </p>
+                        </div>
+                      </details>
                     </div>
                   </div>
                 ) : (

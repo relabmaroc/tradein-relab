@@ -144,7 +144,44 @@ export default function ScreenAnalysisResult({ result, isLoading = false }: Scre
           {grade}
         </Badge>
       </CardHeader>
-      <CardContent className="space-y-4">
+      {/* Score mis en évidence à gauche */}
+      <div className="px-6 py-4 border-t border-b border-gray-100 bg-gray-50 flex items-center">
+        <div className="h-20 w-20 rounded-full flex items-center justify-center border-4 border-gray-200 bg-white mr-4 flex-shrink-0">
+          <span className={`text-3xl font-extrabold ${
+            grade === "A+" ? "text-green-600" : 
+            grade === "A" ? "text-green-500" : 
+            grade === "B" ? "text-blue-600" : 
+            grade === "C" ? "text-amber-600" : 
+            "text-red-600"
+          }`}>
+            {grade}
+          </span>
+        </div>
+        <div className="flex-1">
+          <span className="text-sm text-gray-500 block mb-1">Évaluation de l'état</span>
+          <div className={`text-2xl font-bold ${
+            grade === "A+" ? "text-green-600" : 
+            grade === "A" ? "text-green-500" : 
+            grade === "B" ? "text-blue-600" : 
+            grade === "C" ? "text-amber-600" : 
+            "text-red-600"
+          }`}>
+            {grade === "A+" ? "Parfait" :
+             grade === "A" ? "Excellent" :
+             grade === "B" ? "Bon" :
+             grade === "C" ? "Moyen" :
+             "Mauvais"}
+          </div>
+          <p className="text-sm text-gray-600 mt-1">
+            {grade === "A+" ? "Aucun défaut visible" :
+             grade === "A" ? "Quelques micro-rayures uniquement" :
+             grade === "B" ? "Rayures légères, non profondes" :
+             grade === "C" ? "Rayures visibles mais pas de fissures" :
+             "Écran fissuré ou cassé"}
+          </p>
+        </div>
+      </div>
+      <CardContent className="space-y-4 pt-4">
         {/* État général de l'écran */}
         <div className="flex items-center mb-2">
           {screenState.icon}

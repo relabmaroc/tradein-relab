@@ -14,6 +14,7 @@ import { BACK_ANALYSIS_PROMPT } from './prompts/back-analysis-prompt';
 import { LEFT_ANALYSIS_PROMPT } from './prompts/left-analysis-prompt';
 import { RIGHT_ANALYSIS_PROMPT } from './prompts/right-analysis-prompt';
 import { TOP_ANALYSIS_PROMPT } from './prompts/top-analysis-prompt';
+import { getBottomForcedAnalysis } from './bottom-forced-analysis-service';
 
 // Créer le dossier des uploads s'il n'existe pas
 const createUploadDir = () => {

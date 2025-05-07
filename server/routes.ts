@@ -2352,9 +2352,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize the notification service
   notificationService.initialize(httpServer);
   
-  // Initialize support ticket and chat system
-  const supportChatService = new SupportChatService(httpServer);
-  setupSupportRoutes(app, supportChatService);
+  // Initialize support ticket system
+  setupSupportRoutes(app);
   
   // Initialize Slack support integration
   setupSlackRoutes(app);

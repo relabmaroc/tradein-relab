@@ -1,5 +1,4 @@
 import { Router, Request, Response } from 'express';
-import { SupportChatService } from './support-service';
 
 // Type pour les routes d'authentification
 declare global {
@@ -11,7 +10,7 @@ declare global {
   }
 }
 
-export function setupSupportRoutes(app: any, supportChatService: SupportChatService) {
+export function setupSupportRoutes(app: any) {
   const router = Router();
 
   // Middleware d'authentification pour les routes de support

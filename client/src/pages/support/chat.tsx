@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import ChatInterface from '@/components/chat/chat-interface';
+import SlackChatInterface from '@/components/chat/slack-chat-interface';
 import NotificationList from '@/components/notifications/notification-list';
 
 export default function ChatPage() {
@@ -80,7 +80,7 @@ export default function ChatPage() {
                 </div>
                 
                 <div className="mt-6">
-                  <ChatInterface />
+                  <SlackChatInterface />
                 </div>
               </div>
             </CardContent>

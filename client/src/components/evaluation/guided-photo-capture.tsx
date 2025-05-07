@@ -1229,15 +1229,68 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Arrêter la caméra
       stopCamera();
       
-      // Passer à l'étape suivante automatiquement si ce n'est pas la dernière étape
-      if (currentStep < PHOTO_STEPS.length - 1) {
-        setTimeout(() => {
-          setCurrentStep(currentStep + 1);
-        }, 500);
-      } else {
-        // Si c'est la dernière étape, passer en mode révision
-        setIsReviewMode(true);
-      }
+      // Exécuter l'analyse sur l'image capturée
+      const processCapture = async () => {
+        try {
+          if (captureMode === 'sequential') {
+            // On lance l'analyse immédiatement après la capture pour chaque photo
+            const currentStepIndex = currentStep;
+            const currentPhoto = { label: currentStepData.label, file: processedFile, preview };
+            
+            toast({
+              title: 'Lancement de l\'analyse',
+              description: `Analyse IA de ${currentStepData.label} en cours...`,
+              variant: 'default'
+            });
+            
+            // Ajouter une pause pour que l'utilisateur voie le message
+            await new Promise(resolve => setTimeout(resolve, 200));
+            
+            // Soumettre pour analyse
+            const result = await submitPhotoForAnalysis(currentPhoto, currentStepIndex);
+            
+            if (result) {
+              // Mettre à jour la photo avec les résultats d'analyse dans le tableau
+              setPhotos(prev => {
+                const newPhotos = [...prev];
+                const existingIndex = newPhotos.findIndex(p => p.label === currentStepData.label);
+                if (existingIndex >= 0) {
+                  newPhotos[existingIndex] = { 
+                    ...newPhotos[existingIndex], 
+                    analysisResult: result 
+                  };
+                }
+                return newPhotos;
+              });
+              
+              console.log(`Analyse de ${currentStepData.label} complétée:`, result);
+            }
+          }
+          
+          // Passer à l'étape suivante automatiquement si ce n'est pas la dernière étape
+          if (currentStep < PHOTO_STEPS.length - 1) {
+            setTimeout(() => {
+              setCurrentStep(currentStep + 1);
+            }, 500);
+          } else {
+            // Si c'est la dernière étape, passer en mode révision
+            setIsReviewMode(true);
+          }
+        } catch (error) {
+          console.error("Erreur lors de l'analyse post-capture:", error);
+          // Continuer vers l'étape suivante malgré l'erreur d'analyse
+          if (currentStep < PHOTO_STEPS.length - 1) {
+            setTimeout(() => {
+              setCurrentStep(currentStep + 1);
+            }, 500);
+          } else {
+            setIsReviewMode(true);
+          }
+        }
+      };
+      
+      // Lancer le traitement
+      processCapture();
       
     } catch (error) {
       console.error('Erreur lors de la capture de la photo:', error);

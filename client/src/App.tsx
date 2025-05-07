@@ -34,6 +34,7 @@ import BackAnalyzer from "@/pages/back-analyzer";
 import CustomAnalyzer from "@/pages/custom-analyzer";
 import ScreenGrade from "@/pages/screen-grade";
 import ScoreComparison from "@/pages/score-comparison";
+import TestGemini from "@/pages/test-gemini";
 import SupportTickets from "@/pages/support/tickets";
 import TicketDetail from "@/pages/support/ticketDetail";
 import ChatSupport from "@/pages/support/chat";
@@ -49,6 +50,8 @@ function Router() {
       {/* Routes publiques */}
       <Route path="/" component={Home} />
       <Route path="/auth" component={Auth} />
+      <Route path="/test-gemini" component={TestGemini} />
+      <Route path="/custom-analyzer" component={CustomAnalyzer} />
       
       {/* Routes protégées (utilisateur connecté) */}
       <ProtectedRoute path="/evaluation" component={Evaluation} />
@@ -77,7 +80,6 @@ function Router() {
       <Route path="/score-comparison" component={ScoreComparison} />
       <Route path="/screen-analyzer" component={ScreenAnalyzer} />
       <Route path="/back-analyzer" component={BackAnalyzer} />
-      <Route path="/custom-analyzer" component={CustomAnalyzer} />
       <Route path="/screen-grade" component={ScreenGrade} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />

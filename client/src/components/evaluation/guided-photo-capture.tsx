@@ -1377,9 +1377,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
       // Sélectionner la route API en fonction de l'ID de l'étape
       const apiRoute = `/api/analyze/${step.id}`;
-      console.log(`DIAGNOSTIC - Soumission de la photo ${step.label} à la route ${apiRoute}`);
+      console.log(`DIAGNOSTIC MAJEUR - Soumission de la photo ${step.label} à la route ${apiRoute}`);
       
-      console.log(`DIAGNOSTIC - Informations sur la photo:`, {
+      console.log(`DIAGNOSTIC MAJEUR - Informations sur la photo:`, {
         label: photo.label,
         fileSize: photo.file.size,
         fileType: photo.file.type,
@@ -1391,13 +1391,23 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       formData.append('photo', photo.file);
 
       // Envoyer la photo à l'API
-      console.log(`Début de l'appel à l'API pour l'étape ${step.id}...`);
+      console.log(`DIAGNOSTIC MAJEUR - Début de l'appel à l'API pour l'étape ${step.id}...`);
+      
+      const startTime = Date.now();
       const response = await axios.post(apiRoute, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
       });
-      console.log(`Réponse reçue de l'API pour l'étape ${step.id}:`, response.status);
+      const endTime = Date.now();
+      
+      console.log(`DIAGNOSTIC MAJEUR - Réponse reçue de l'API pour l'étape ${step.id}:`, {
+        status: response.status,
+        elapsed: endTime - startTime + 'ms',
+        dataType: typeof response.data,
+        hasSuccess: response.data.success !== undefined,
+        hasResult: response.data.result !== undefined,
+      });
 
       // Vérifier le statut de la réponse
       if (response.status === 200 && response.data.success) {
@@ -1413,47 +1423,82 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           variant: 'default'
         });
 
-        console.log(`Résultat d'analyse pour ${step.label}:`, response.data.result);
+        // DIAGNOSTIC MAJEUR: Examiner en détail le résultat reçu
+        const photoResult = response.data.result;
+        console.log(`DIAGNOSTIC MAJEUR - Résultat d'analyse pour ${step.label}:`, {
+          resultType: typeof photoResult,
+          nullOrUndefined: photoResult === null || photoResult === undefined,
+          hasGrade: !!photoResult?.grade || !!photoResult?.overall_grade,
+          hasDetails: !!photoResult?.details || !!photoResult?.grade_justification,
+          scratchCount: photoResult?.screen_scratch_count !== undefined ? photoResult.screen_scratch_count : 'non défini'
+        });
         
         // IMPORTANT: Avant de retourner le résultat, mettre à jour le tableau photos
         // pour garantir que le résultat d'analyse soit bien associé à la photo
-        const photoResult = response.data.result;
         
         // Mise à jour directe du tableau des photos pour s'assurer que le résultat est enregistré
-        console.log(`DIAGNOSTIC CRITIQUE - Résultat API à associer à la photo ${step.label}:`, JSON.stringify(photoResult, null, 2));
+        console.log(`DIAGNOSTIC MAJEUR - Résultat API brut pour ${step.label}:`, JSON.stringify(photoResult, null, 2));
+        
+        // Clone locale pour vérification ultérieure
+        const analysisCopy = JSON.parse(JSON.stringify(photoResult));
         
         setPhotos(currentPhotos => {
           const updatedPhotos = [...currentPhotos];
           const photoIndex = updatedPhotos.findIndex(p => p.label === step.label);
           
           if (photoIndex !== -1) {
-            console.log(`Mise à jour de la photo ${step.label} avec le résultat d'analyse`, photoResult);
+            console.log(`DIAGNOSTIC MAJEUR - Mise à jour de la photo ${step.label} à l'index ${photoIndex} avec résultat d'analyse`);
+            
+            // Vérification préalable - voir si cette photo a déjà un résultat
+            if (updatedPhotos[photoIndex].analysisResult) {
+              console.log(`DIAGNOSTIC MAJEUR - ATTENTION: Photo ${step.label} a déjà un résultat d'analyse qui va être remplacé`);
+            }
+            
+            // Créer un nouvel objet photo plutôt que de modifier l'existant
             updatedPhotos[photoIndex] = {
               ...updatedPhotos[photoIndex],
               analysisResult: photoResult
             };
             
             // Vérification critique - Log de la photo après mise à jour
-            console.log(`DIAGNOSTIC CRITIQUE - Photo à l'index ${photoIndex} APRÈS mise à jour:`, {
+            console.log(`DIAGNOSTIC MAJEUR - Photo à l'index ${photoIndex} APRÈS mise à jour:`, {
               label: updatedPhotos[photoIndex].label,
               hasAnalysisResult: !!updatedPhotos[photoIndex].analysisResult,
               analysisResultType: updatedPhotos[photoIndex].analysisResult ? typeof updatedPhotos[photoIndex].analysisResult : 'undefined',
-              analysisGrade: updatedPhotos[photoIndex].analysisResult?.grade || 'non défini'
+              analysisGrade: updatedPhotos[photoIndex].analysisResult?.overall_grade || updatedPhotos[photoIndex].analysisResult?.grade || 'non défini'
             });
           } else {
-            console.warn(`Photo ${step.label} non trouvée dans le tableau pour la mise à jour du résultat`);
+            console.warn(`DIAGNOSTIC MAJEUR - ERREUR: Photo ${step.label} non trouvée dans le tableau photos pour la mise à jour du résultat`);
           }
           
           return updatedPhotos;
         });
         
+        // Forcer un re-rendu avec un délai pour s'assurer que le state a été mis à jour
+        setTimeout(() => {
+          // Vérifier si la mise à jour a bien été prise en compte
+          setPhotos(currentPhotos => {
+            const photoToCheck = currentPhotos.find(p => p.label === step.label);
+            
+            console.log(`DIAGNOSTIC MAJEUR - Vérification après délai pour ${step.label}:`, {
+              found: !!photoToCheck,
+              hasResult: photoToCheck ? !!photoToCheck.analysisResult : false,
+              resultMatch: photoToCheck && photoToCheck.analysisResult ? 
+                (photoToCheck.analysisResult.overall_grade === analysisCopy.overall_grade) : false
+            });
+            
+            // Retourner le même tableau (pas de modification)
+            return currentPhotos;
+          });
+        }, 500);
+        
         return photoResult;
       } else {
-        console.error(`Réponse d'API non conforme:`, response.data);
+        console.error(`DIAGNOSTIC MAJEUR - Réponse d'API non conforme:`, response.data);
         throw new Error(response.data.error || 'Erreur inconnue lors de l\'analyse');
       }
     } catch (error) {
-      console.error(`Erreur lors de l'analyse de la photo ${index}:`, error);
+      console.error(`DIAGNOSTIC MAJEUR - Erreur lors de l'analyse de la photo ${index}:`, error);
       
       // Jouer le son d'erreur si activé
       if (soundEnabled) {

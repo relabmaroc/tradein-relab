@@ -40,6 +40,7 @@ import {
   playErrorSound, 
   playShutterSound
 } from '@/lib/sound-effects';
+import { patchMediaDevicesAPI, forceStopAllMediaDevices } from '@/lib/chrome-camera-fix';
 
 // Interface pour les résultats d'analyse (compatible avec différentes structures)
 interface AnalysisResult {
@@ -843,6 +844,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Vérification de la disponibilité de la caméra
   useEffect(() => {
+    // Patcher l'API MediaDevices pour Chrome
+    try {
+      patchMediaDevicesAPI();
+      console.log("Patch MediaDevices API appliqué avec succès");
+    } catch (patchError) {
+      console.error("Erreur lors du patch de l'API caméra:", patchError);
+    }
+    
     // Vérifier d'abord si l'élément vidéo est correctement monté dans le DOM
     if (videoRef.current) {
       console.log("Élément vidéo initialisé avec succès");
@@ -865,66 +874,131 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     }
   }, []);
   
-  // Nettoyer lorsque le composant est démonté
+  // SOLUTION RADICALE: Remplacer l'API de caméra
   useEffect(() => {
-    // Définir une fonction de nettoyage qui sera utilisée à plusieurs endroits
-    const cleanupCameraResources = () => {
-      console.log("Nettoyage des ressources de la caméra - action déclenchée");
+    // Blocage complet de l'API caméra avec une variable globale
+    if (typeof window !== 'undefined' && navigator.mediaDevices) {
+      if (!window.originalGetUserMedia) {
+        console.log("[API-BLOCK] Installation du blocage de l'API caméra");
+        window.originalGetUserMedia = navigator.mediaDevices.getUserMedia;
+        window.cameraCleaned = false;
+        window.cameraShouldWork = true;
+        
+        navigator.mediaDevices.getUserMedia = async function(constraints) {
+          if (window.cameraCleaned) {
+            console.log("[API-BLOCK] TENTATIVE D'ACCÈS CAMÉRA BLOQUÉE!!!");
+            return Promise.reject(new DOMException("NotAllowedError", "L'accès à la caméra a été bloqué"));
+          }
+          
+          if (!window.cameraShouldWork) {
+            console.log("[API-BLOCK] Caméra temporairement désactivée");
+            return Promise.reject(new DOMException("NotReadableError", "La caméra est temporairement indisponible"));
+          }
+          
+          try {
+            console.log("[API-BLOCK] Accès caméra autorisé, forwarding...");
+            return await window.originalGetUserMedia.call(this, constraints);
+          } catch (error) {
+            console.error("[API-BLOCK] Erreur d'accès à la caméra:", error);
+            throw error;
+          }
+        };
+      }
+    }
+    
+    // Fonction de nettoyage complète des ressources caméra
+    const completeCleanup = () => {
+      const timestamp = new Date().toISOString();
+      console.log(`[${timestamp}] NETTOYAGE COMPLET DES RESSOURCES CAMÉRA`);
+      
+      // Bloquer temporairement tout nouvel accès
+      window.cameraShouldWork = false;
+      
+      // 1. Collecter et arrêter toutes les pistes actives
+      const allTracks: MediaStreamTrack[] = [];
+      
+      // Depuis videoRef
+      try {
+        if (videoRef.current && videoRef.current.srcObject) {
+          const stream = videoRef.current.srcObject as MediaStream;
+          stream.getTracks().forEach(track => {
+            allTracks.push(track);
+            console.log(`[${timestamp}] Ajout piste de videoRef: ${track.kind} (${track.id})`);
+          });
+          videoRef.current.srcObject = null;
+          videoRef.current.load();
+        }
+      } catch (e) {
+        console.error(`[${timestamp}] Erreur nettoyage videoRef:`, e);
+      }
+      
+      // Tous les éléments vidéo et audio du DOM
+      try {
+        document.querySelectorAll('video, audio').forEach((elem, idx) => {
+          if (elem.srcObject) {
+            const stream = elem.srcObject as MediaStream;
+            stream.getTracks().forEach(track => {
+              if (!allTracks.some(t => t.id === track.id)) {
+                allTracks.push(track);
+                console.log(`[${timestamp}] Ajout piste de DOM #${idx}: ${track.kind} (${track.id})`);
+              }
+            });
+            elem.srcObject = null;
+            (elem as HTMLMediaElement).load();
+          }
+        });
+      } catch (e) {
+        console.error(`[${timestamp}] Erreur nettoyage DOM:`, e);
+      }
+      
+      // Arrêter chaque piste
+      console.log(`[${timestamp}] Arrêt de ${allTracks.length} pistes`);
+      allTracks.forEach((track, idx) => {
+        try {
+          track.enabled = false;
+          track.stop();
+          console.log(`[${timestamp}] Piste #${idx} arrêtée: ${track.kind} (${track.id})`);
+        } catch (e) {
+          console.error(`[${timestamp}] Erreur arrêt piste #${idx}:`, e);
+        }
+      });
+      
+      // Arrêter les intervalles
       if (analyzeIntervalRef.current) {
         clearInterval(analyzeIntervalRef.current);
         analyzeIntervalRef.current = null;
       }
       
-      // Arrêter tous les flux de médias
-      if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => {
-          console.log("Arrêt de la piste: ", track.kind, track.id);
-          track.stop();
-        });
-        videoRef.current.srcObject = null;
-      }
-      
-      // Vérifier également le DOM direct
-      const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
-      if (videoElement && videoElement.srcObject) {
-        const stream = videoElement.srcObject as MediaStream;
-        stream.getTracks().forEach(track => {
-          console.log("Arrêt de la piste DOM: ", track.kind, track.id);
-          track.stop();
-        });
-        videoElement.srcObject = null;
-      }
-      
-      // Arrêter tous les flux actifs
-      navigator.mediaDevices?.getUserMedia({ audio: true, video: true })
-        .then(stream => {
-          stream.getTracks().forEach(track => {
-            track.stop();
-            console.log("Arrêt de piste active:", track.kind, track.id);
-          });
-        })
-        .catch(err => console.log("Aucun flux actif à arrêter"));
+      // Forcer un reset de l'API
+      setTimeout(() => {
+        window.cameraShouldWork = true;
+        console.log(`[${new Date().toISOString()}] Accès caméra réautorisé`);
+      }, 1000);
       
       setIsCameraActive(false);
     };
     
-    // Ajouter des écouteurs d'événements pour les cas où l'utilisateur quitte la page
-    window.addEventListener('beforeunload', cleanupCameraResources);
-    window.addEventListener('pagehide', cleanupCameraResources);
-    window.addEventListener('blur', cleanupCameraResources);
+    // Ajouter écouteurs d'événements pour nettoyage lors des changements de page
+    window.addEventListener('beforeunload', completeCleanup);
+    window.addEventListener('pagehide', completeCleanup);
     
-    // Fonction de nettoyage qui sera appelée lors du démontage
+    // Fonction de nettoyage appelée lors du démontage
     return () => {
-      console.log("Nettoyage des ressources de la caméra - composant démonté");
+      console.log("[UNMOUNT] Démontage du composant GuidedPhotoCapture");
       
-      // Supprimer les écouteurs d'événements
-      window.removeEventListener('beforeunload', cleanupCameraResources);
-      window.removeEventListener('pagehide', cleanupCameraResources);
-      window.removeEventListener('blur', cleanupCameraResources);
+      // Nettoyer les écouteurs
+      window.removeEventListener('beforeunload', completeCleanup);
+      window.removeEventListener('pagehide', completeCleanup);
       
-      // Nettoyer les ressources
-      cleanupCameraResources();
+      // Exécuter le nettoyage complet
+      completeCleanup();
+      
+      // Restaurer l'API caméra originale
+      if (window.originalGetUserMedia) {
+        navigator.mediaDevices.getUserMedia = window.originalGetUserMedia;
+        window.originalGetUserMedia = undefined;
+        console.log("[API-BLOCK] Restauration de l'API caméra originale");
+      }
     };
   }, []);
   

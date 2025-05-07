@@ -1593,6 +1593,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Logs de débogage avancés
       console.log(`DÉBOGAGE CRITIQUE - submitPhotoForAnalysis appelé pour la photo ${photo.label}, index: ${index}`);
       setIsLoading(true);
+      setIsAnalyzing(true); // Indiquer que l'analyse est en cours
 
       // Récupérer l'étape correspondante selon le mode actuel
       const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
@@ -1754,6 +1755,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       return null;
     } finally {
       setIsLoading(false);
+      // Fin de l'analyse
+      setIsAnalyzing(false);
       
       // S'assurer que la caméra est bien arrêtée après l'analyse
       if (isCameraActive) {
@@ -2356,7 +2359,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 </div>
               </div>
             ) : currentPhoto ? (
-              <div className="relative w-full h-full">
+              <div className="relative w-full h-full flex flex-col">
                 <img
                   src={currentPhoto.preview}
                   alt={`Photo ${currentStepData.label}`}
@@ -2365,6 +2368,25 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 <div className="absolute top-2 right-2 bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
                   <Check className="h-3 w-3 inline mr-1" /> Photo prise
                 </div>
+                
+                {/* Affichage du résultat d'analyse s'il existe */}
+                {currentPhoto.analysisResult && (
+                  <div className="mt-4 border-t border-gray-200 pt-4">
+                    <h5 className="text-sm font-medium mb-2">Résultat d'analyse</h5>
+                    <ScreenAnalysisResult result={currentPhoto.analysisResult} />
+                  </div>
+                )}
+                
+                {/* Indicateur de chargement d'analyse */}
+                {isAnalyzing && !currentPhoto.analysisResult && (
+                  <div className="mt-4 border-t border-gray-200 pt-4">
+                    <h5 className="text-sm font-medium mb-2">Analyse en cours...</h5>
+                    <div className="flex items-center">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
+                      <span className="text-sm text-gray-500">L'IA analyse votre photo</span>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : isCameraActive ? (
               <div className="relative w-full h-full flex flex-col">

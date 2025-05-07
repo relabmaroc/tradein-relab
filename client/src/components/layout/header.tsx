@@ -32,6 +32,7 @@ import {
   Users,
   FileText,
   PanelLeft,
+  Headphones,
 } from "lucide-react";
 import {
   Sheet,

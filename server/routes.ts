@@ -19,6 +19,7 @@ import { abTestService } from "./ab-test-service";
 import { analyzePhoneImageWithGemini } from "./gemini";
 import { getVisionService } from "./vision-service";
 import { imageUploadService } from "./image-upload-service";
+import { flexibleAnalysisService } from "./flexible-analysis-service";
 import express from "express";
 import { 
   insertTradeInSchema, 

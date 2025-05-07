@@ -6,12 +6,12 @@
 import express, { Request, Response, Router } from 'express';
 import path from 'path';
 import fs from 'fs';
-import { geminiService } from './gemini-service';
+import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
 
 // Prompts spécifiques pour chaque type d'analyse
 const ANALYSIS_PROMPTS = {
-  // Analyse d'écran - utilise le prompt détaillé par défaut dans gemini-service.ts
-  screen: undefined,
+  // Analyse d'écran - utilise directement le prompt détaillé importé
+  screen: DETAILED_ANALYSIS_PROMPT,
   
   // Analyse du dos du téléphone
   back: `

@@ -70,14 +70,14 @@ interface TestStep {
   analysisPrompt?: string; // Prompt spécifique pour l'analyse Gemini
 }
 
-// Étapes de la capture photo classique
+// Étapes de la capture photo classique - Limité à 6 tests
 const PHOTO_STEPS: TestStep[] = [
   {
-    id: 'screen',
-    label: 'Écran Blanc',
-    description: 'Prenez une photo de l\'écran blanc de l\'appareil',
+    id: 'screen-off',
+    label: 'Écran Éteint',
+    description: 'Prenez une photo de l\'écran éteint de l\'appareil',
     icon: <Smartphone className="h-8 w-8" />,
-    instruction: 'Allumez l\'appareil et affichez un écran blanc ou la page d\'accueil. Touchez l\'écran sur la prévisualisation pour faire la mise au point.'
+    instruction: 'Assurez-vous que l\'écran est éteint. Prenez une photo bien cadrée en pleine lumière pour montrer toute la surface de l\'écran.'
   },
   {
     id: 'back',
@@ -113,34 +113,6 @@ const PHOTO_STEPS: TestStep[] = [
     description: 'Prenez une photo du côté haut de l\'appareil',
     icon: <Smartphone className="h-8 w-8 rotate-180" />,
     instruction: 'Montrez le microphone secondaire et autres éléments du haut'
-  },
-  {
-    id: 'front-camera',
-    label: 'Caméra Frontale',
-    description: 'Prenez une photo de la caméra frontale',
-    icon: <Camera className="h-8 w-8" />,
-    instruction: 'Photographiez la caméra selfie pour vérifier son état'
-  },
-  {
-    id: 'back-camera',
-    label: 'Caméra Arrière',
-    description: 'Prenez une photo des caméras arrière',
-    icon: <Camera className="h-8 w-8" />,
-    instruction: 'Montrez clairement toutes les caméras arrière et leur état'
-  },
-  {
-    id: 'audio',
-    label: 'État Audio',
-    description: 'Prenez une photo de l\'écran montrant l\'état audio',
-    icon: <Mic className="h-8 w-8" />,
-    instruction: 'Affichez les réglages audio ou volume de l\'appareil'
-  },
-  {
-    id: 'connectivity',
-    label: 'État Connectivité',
-    description: 'Prenez une photo de l\'écran montrant la connectivité',
-    icon: <Wifi className="h-8 w-8" />,
-    instruction: 'Affichez les réglages Wi-Fi, Bluetooth ou réseau mobile'
   }
 ];
 

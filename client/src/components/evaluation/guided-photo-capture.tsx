@@ -1602,12 +1602,15 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   };
 
   // Fonction pour soumettre une photo à l'API d'analyse appropriée
-  const submitPhotoForAnalysis = async (photo: PhotoData, index: number) => {
+  const submitPhotoForAnalysis = async (photo: PhotoData, index: number, runInBackground = false) => {
     try {
       // Logs de débogage avancés
       console.log(`DÉBOGAGE CRITIQUE - submitPhotoForAnalysis appelé pour la photo ${photo.label}, index: ${index}`);
-      setIsLoading(true);
-      setIsAnalyzing(true); // Indiquer que l'analyse est en cours
+      // Ne déclencher les états de chargement que si nous ne sommes pas en mode arrière-plan
+      if (!runInBackground) {
+        setIsLoading(true);
+        setIsAnalyzing(true); // Indiquer que l'analyse est en cours
+      }
 
       // Récupérer l'étape correspondante selon le mode actuel
       const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
@@ -1768,9 +1771,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       
       return null;
     } finally {
-      setIsLoading(false);
-      // Fin de l'analyse
-      setIsAnalyzing(false);
+      // Ne réinitialiser les états que si nous ne sommes pas en arrière-plan
+      if (!runInBackground) {
+        setIsLoading(false);
+        // Fin de l'analyse
+        setIsAnalyzing(false);
+      }
       
       // S'assurer que la caméra est bien arrêtée après l'analyse
       if (isCameraActive) {

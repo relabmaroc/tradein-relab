@@ -1241,8 +1241,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         return [...prev, { label: currentStepData.label, file: processedFile, preview }];
       });
       
-      // Arrêter la caméra
-      stopCamera();
+      // Mettre à jour l'interface avant tout pour afficher que la caméra est désactivée
+      setIsCameraActive(false);
+      
+      // Arrêter la caméra - avec un court délai pour s'assurer que l'interface est mise à jour d'abord
+      setTimeout(() => {
+        stopCamera();
+      }, 100);
       
       // Exécuter l'analyse sur l'image capturée
       const processCapture = async () => {
@@ -1338,10 +1343,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     } finally {
       setIsLoading(false);
       
-      // Arrêter la caméra après la capture de la photo
+      // Forcément arrêter la caméra après l'analyse de la photo
       if (isCameraActive) {
-        console.log("Arrêt automatique de la caméra après capture");
-        stopCamera();
+        console.log("Arrêt automatique de la caméra après analyse");
+        setIsCameraActive(false); // Mettre à jour l'état visuel immédiatement
+        // Arrêter la caméra avec un court délai pour s'assurer que l'interface est mise à jour d'abord
+        setTimeout(() => {
+          stopCamera();
+        }, 100);
       }
     }
   };
@@ -1523,6 +1532,15 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       return null;
     } finally {
       setIsLoading(false);
+      
+      // S'assurer que la caméra est bien arrêtée après l'analyse
+      if (isCameraActive) {
+        console.log("Arrêt automatique de la caméra après analyse d'une photo");
+        setIsCameraActive(false);
+        setTimeout(() => {
+          stopCamera();
+        }, 100);
+      }
     }
   };
 

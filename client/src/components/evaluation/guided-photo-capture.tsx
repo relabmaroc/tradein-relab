@@ -511,7 +511,22 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
   const getPhotoForStep = (stepIndex: number) => {
     const step = currentSteps[stepIndex];
-    return photos.find(p => p.label === step.label);
+    if (!step) {
+      console.warn(`Étape introuvable pour l'index ${stepIndex}`);
+      return undefined;
+    }
+    
+    const photo = photos.find(p => p.label === step.label);
+    
+    // Si nous trouvons une photo mais qu'elle n'a pas de résultat d'analyse,
+    // nous allons le logger pour comprendre les problèmes d'affichage
+    if (photo && !photo.analysisResult) {
+      console.warn(`Photo ${step.label} trouvée, mais pas de résultat d'analyse`, photo);
+    } else if (photo && photo.analysisResult) {
+      console.log(`Photo ${step.label} avec analyse trouvée:`, photo.analysisResult);
+    }
+    
+    return photo;
   };
   
   // Fonction sécurisée pour obtenir le nombre de défauts
@@ -1875,6 +1890,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               
               <div className="mt-3 border border-gray-200 rounded p-3 text-center">
                 <p className="text-xs text-gray-600 font-medium">Résultat d'analyse</p>
+                <div className="bg-gray-50 p-2 rounded text-left my-2">
+                  <p className="text-xs font-mono">DEBUG: {JSON.stringify(getPhotoForStep(currentStep)?.analysisResult ? "Résultat présent" : "Aucun résultat")}</p>
+                </div>
                 {getPhotoForStep(currentStep)?.analysisResult ? (
                   <div className="mt-2 text-xs text-gray-500">
                     <div className="flex justify-between mb-1">

@@ -17,6 +17,7 @@ import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { abTestService } from "./ab-test-service";
 import { analyzePhoneImageWithGemini } from "./gemini";
+import { geminiService } from "./gemini-service";
 import { getVisionService } from "./vision-service";
 import { imageUploadService } from "./image-upload-service";
 import { flexibleAnalysisService } from "./flexible-analysis-service";
@@ -2543,33 +2544,47 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       
       // Si un prompt détaillé est fourni (pour upload-only3), l'utiliser en priorité
       if (detailedPrompt) {
-        console.log('Analyzing image with detailed prompt:', absoluteFilePath.substring(0, 50) + '...');
+        console.log('DIAGNOSTIC ANALYSE - Début analyse avec prompt détaillé, longueur prompt:', detailedPrompt.length);
+        console.log('DIAGNOSTIC ANALYSE - Fichier image:', absoluteFilePath);
+        console.log('DIAGNOSTIC ANALYSE - Premiers 100 caractères du prompt:', detailedPrompt.substring(0, 100) + '...');
         const startTime = Date.now();
         
         try {
+          console.log('DIAGNOSTIC ANALYSE - Appel de geminiService.analyzeImageWithJSON...');
           // Analyser avec le prompt détaillé qui demande un retour JSON structuré
           const rawAnalysis = await geminiService.analyzeImageWithJSON(
             absoluteFilePath,
             detailedPrompt
           );
           
+          console.log('DIAGNOSTIC ANALYSE - Réponse de geminiService reçue:', 
+                      rawAnalysis ? 'Objet présent' : 'Null ou undefined', 
+                      'Propriétés:', rawAnalysis ? Object.keys(rawAnalysis).join(', ') : 'aucune');
+          
           // Vérifier que nous avons obtenu un résultat JSON valide
-          if (rawAnalysis && rawAnalysis.screen_condition_grade) {
+          if (rawAnalysis && rawAnalysis.overall_grade) {
             const executionTime = Date.now() - startTime;
-            console.log('Detailed prompt analysis completed in ' + executionTime + 'ms');
+            console.log('DIAGNOSTIC ANALYSE - Analyse réussie en ' + executionTime + 'ms, grade:', rawAnalysis.overall_grade);
             
             // Calculer le score basé sur le grade retourné
-            const score = calculateScoreFromGrade(rawAnalysis.screen_condition_grade);
+            const score = calculateScoreFromGrade(rawAnalysis.overall_grade);
             
             evaluationResult = {
-              grade: rawAnalysis.screen_condition_grade,
+              grade: rawAnalysis.overall_grade,
               score,
               evaluationDate: new Date().toISOString(),
               explanation: 'Analyse détaillée avec le nouveau prompt',
               raw_analysis: rawAnalysis,
               executionTime
             };
+            
+            console.log('DIAGNOSTIC ANALYSE - Résultat d\'évaluation créé:', {
+              grade: evaluationResult.grade,
+              score: evaluationResult.score,
+              date: evaluationResult.evaluationDate
+            });
           } else {
+            console.error('DIAGNOSTIC ANALYSE - Format JSON invalide, reçu:', JSON.stringify(rawAnalysis).substring(0, 200));
             throw new Error('Format de réponse JSON invalide ou incomplet');
           }
         } catch (geminiError) {
@@ -2794,6 +2809,64 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   app.use('/webhook', tawkWebhookRouter);
   console.log("Tawk.to webhook endpoint initialized");
   
+  // Route de diagnostic pour tester l'API Gemini directement
+  app.get('/api/test-gemini', async (req: Request, res: Response) => {
+    console.log("DIAGNOSTIC API - Test de l'API Gemini demandé");
+    
+    try {
+      // Vérifier si le service Gemini est disponible
+      if (!geminiService.isAvailable()) {
+        console.log("DIAGNOSTIC API - Le service Gemini n'est pas disponible");
+        return res.status(500).json({
+          success: false,
+          message: "Le service Gemini n'est pas disponible. Vérifiez la clé API."
+        });
+      }
+      
+      console.log("DIAGNOSTIC API - Le service Gemini est disponible");
+      
+      // Utiliser une image de test par défaut depuis les assets du projet
+      const testImagePath = path.join(__dirname, '../test_images/screen_test.jpg');
+      
+      // Vérifier si l'image de test existe
+      if (!fs.existsSync(testImagePath)) {
+        console.log("DIAGNOSTIC API - L'image de test n'existe pas:", testImagePath);
+        return res.status(500).json({
+          success: false, 
+          message: "L'image de test n'existe pas. Vérifiez le chemin."
+        });
+      }
+      
+      console.log("DIAGNOSTIC API - Image de test trouvée, démarrage de l'analyse...");
+      
+      // Utiliser un prompt simplifié pour le test
+      const testPrompt = "Décris cette image en quelques mots et retourne un objet JSON avec un champ 'description'";
+      
+      // Appeler le service Gemini
+      const startTime = Date.now();
+      const result = await geminiService.analyzeImage(testImagePath, testPrompt);
+      const executionTime = Date.now() - startTime;
+      
+      console.log("DIAGNOSTIC API - Analyse Gemini terminée en", executionTime, "ms");
+      console.log("DIAGNOSTIC API - Résultat:", JSON.stringify(result).substring(0, 200) + "...");
+      
+      return res.status(200).json({
+        success: true,
+        message: "Test de l'API Gemini réussi",
+        executionTime,
+        result
+      });
+      
+    } catch (error) {
+      console.error("DIAGNOSTIC API - Erreur lors du test de l'API Gemini:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Erreur lors du test de l'API Gemini",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   // Nouvelles routes pour l'upload d'images simple (sans analyse)
   app.post('/api/upload-only', upload.single('image'), async (req: Request, res: Response) => {
     try {

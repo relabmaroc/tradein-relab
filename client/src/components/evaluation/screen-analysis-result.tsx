@@ -134,97 +134,34 @@ export default function ScreenAnalysisResult({ result, isLoading = false }: Scre
   const gradeColorClass = getGradeColor(grade);
 
   return (
-    <Card className="w-full">
-      <CardHeader className="pb-2 flex flex-row items-center justify-between">
-        <CardTitle className="text-lg flex items-center">
-          <Cpu className="h-5 w-5 mr-2 text-blue-600" />
-          Analyse d'écran AI
-        </CardTitle>
-        <Badge className={`text-lg font-bold px-3 py-1 ${gradeColorClass}`}>
+    <div className="flex items-center justify-start w-full">
+      <div className="h-24 w-24 rounded-full flex items-center justify-center border-4 border-gray-200 bg-white shadow-md">
+        <span className={`text-4xl font-extrabold ${
+          grade === "A+" ? "text-green-600" : 
+          grade === "A" ? "text-green-500" : 
+          grade === "B" ? "text-blue-600" : 
+          grade === "C" ? "text-amber-600" : 
+          "text-red-600"
+        }`}>
           {grade}
-        </Badge>
-      </CardHeader>
-      {/* Score mis en évidence à gauche */}
-      <div className="px-6 py-4 border-t border-b border-gray-100 bg-gray-50 flex items-center">
-        <div className="h-20 w-20 rounded-full flex items-center justify-center border-4 border-gray-200 bg-white mr-4 flex-shrink-0">
-          <span className={`text-3xl font-extrabold ${
-            grade === "A+" ? "text-green-600" : 
-            grade === "A" ? "text-green-500" : 
-            grade === "B" ? "text-blue-600" : 
-            grade === "C" ? "text-amber-600" : 
-            "text-red-600"
-          }`}>
-            {grade}
-          </span>
-        </div>
-        <div className="flex-1">
-          <span className="text-sm text-gray-500 block mb-1">Évaluation de l'état</span>
-          <div className={`text-2xl font-bold ${
-            grade === "A+" ? "text-green-600" : 
-            grade === "A" ? "text-green-500" : 
-            grade === "B" ? "text-blue-600" : 
-            grade === "C" ? "text-amber-600" : 
-            "text-red-600"
-          }`}>
-            {grade === "A+" ? "Parfait" :
-             grade === "A" ? "Excellent" :
-             grade === "B" ? "Bon" :
-             grade === "C" ? "Moyen" :
-             "Mauvais"}
-          </div>
-          <p className="text-sm text-gray-600 mt-1">
-            {grade === "A+" ? "Aucun défaut visible" :
-             grade === "A" ? "Quelques micro-rayures uniquement" :
-             grade === "B" ? "Rayures légères, non profondes" :
-             grade === "C" ? "Rayures visibles mais pas de fissures" :
-             "Écran fissuré ou cassé"}
-          </p>
-        </div>
+        </span>
       </div>
-      <CardContent className="space-y-4 pt-4">
-        {/* État général de l'écran */}
-        <div className="flex items-center mb-2">
-          {screenState.icon}
-          <span className={`ml-2 font-medium ${screenState.color}`}>
-            {screenState.text}
-          </span>
+      <div className="flex-1 ml-4">
+        <div className={`text-2xl font-bold ${
+          grade === "A+" ? "text-green-600" : 
+          grade === "A" ? "text-green-500" : 
+          grade === "B" ? "text-blue-600" : 
+          grade === "C" ? "text-amber-600" : 
+          "text-red-600"
+        }`}>
+          {grade === "A+" ? "Parfait" :
+           grade === "A" ? "Excellent" :
+           grade === "B" ? "Bon" :
+           grade === "C" ? "Moyen" :
+           "Mauvais"}
         </div>
-
-        {/* Compteur de rayures */}
-        <div className="grid grid-cols-2 gap-3 mb-4">
-          <div className="bg-gray-50 p-3 rounded-lg border border-gray-200">
-            <p className="text-xs text-gray-500 mb-1">Micro-rayures</p>
-            <p className="text-lg font-semibold">{microScratches}</p>
-          </div>
-          <div className="bg-gray-50 p-3 rounded-lg border border-gray-200">
-            <p className="text-xs text-gray-500 mb-1">Rayures visibles</p>
-            <p className="text-lg font-semibold">{normalScratches}</p>
-          </div>
-        </div>
-
-        {/* Défauts spécifiques */}
-        {defects.length > 0 && (
-          <div className="mt-3">
-            <h4 className="text-sm font-medium mb-1">Défauts détectés:</h4>
-            <ul className="text-sm space-y-1">
-              {defects.map((defect, index) => (
-                <li key={index} className="flex items-start">
-                  <X className="h-4 w-4 text-red-500 mr-1 mt-0.5 flex-shrink-0" />
-                  <span>{defect}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Justification */}
-        {justification && (
-          <div className="mt-3 bg-blue-50 p-3 rounded-lg border border-blue-100">
-            <h4 className="text-sm font-medium text-blue-700 mb-1">Détails d'analyse:</h4>
-            <p className="text-sm text-blue-600">{justification}</p>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+        {/* Pas d'infos supplémentaires - uniquement le score */}
+      </div>
+    </div>
   );
 }

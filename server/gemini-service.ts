@@ -138,8 +138,10 @@ class GeminiService {
       const model = this.genAI!.getGenerativeModel({
         model: MODEL_NAME,
         generationConfig: {
-          temperature: 0,      // Température 0 pour des réponses déterministes
+          temperature: 0.4,      // Température augmentée pour une évaluation plus critique
           maxOutputTokens: 4096, // Permettre des réponses JSON plus longues
+          topP: 0.95,           // Ajout de paramètres pour plus de variabilité
+          topK: 40,
         },
         safetySettings: [
           {
@@ -163,8 +165,10 @@ class GeminiService {
       
       // Envoyer la requête
       console.log(`Analyse avec le modèle ${MODEL_NAME}...`);
+      // Ajouter une instruction supplémentaire pour encourager une évaluation plus critique
+      const enhancedPrompt = customPrompt + "\n\nIMPORTANT: Examinez attentivement l'image pour identifier TOUS les défauts visibles. Soyez critique dans votre évaluation, ne négligez aucun défaut. N'accordez une note élevée que si l'état est véritablement excellent. Recherchez particulièrement les rayures, l'usure du revêtement et les marques près des ports et connecteurs.";
       const result = await model.generateContent([
-        customPrompt,
+        enhancedPrompt,
         {
           inlineData: {
             mimeType,
@@ -321,8 +325,10 @@ class GeminiService {
       const model = this.genAI!.getGenerativeModel({
         model: MODEL_NAME,
         generationConfig: {
-          temperature: 0.0,      // Température 0 pour des réponses déterministes
+          temperature: 0.4,      // Température augmentée pour une évaluation plus critique
           maxOutputTokens: 4096,  // Valeur standard comme pour l'écran
+          topP: 0.95,           // Ajout de paramètres pour plus de variabilité
+          topK: 40,
         },
         safetySettings: [
           {
@@ -353,8 +359,10 @@ class GeminiService {
       };
       
       // Générer la réponse avec Gemini
+      // Ajouter une instruction pour encourager une évaluation plus critique
+      const enhancedBottomPrompt = promptTemplate + "\n\nIMPORTANT: Examinez attentivement l'image pour identifier TOUS les défauts visibles. Soyez critique dans votre évaluation. Recherchez particulièrement les rayures, l'usure du revêtement et les marques près des ports, haut-parleurs et connecteurs. N'accordez une note élevée que si l'état est véritablement excellent.";
       const result = await model.generateContent([
-        promptTemplate,
+        enhancedBottomPrompt,
         imagePart
       ]);
       

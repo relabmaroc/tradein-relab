@@ -43,8 +43,8 @@ const checkAuth = (req: Request, res: Response, next: Function) => {
 router.post("/message", checkAuth, async (req: Request, res: Response) => {
   try {
     const { subject, message } = req.body;
-    const userId = req.user.id;
-    const username = req.user.username;
+    const userId = req.session.user.id;
+    const username = req.session.user.username;
 
     if (!subject || !message) {
       return res.status(400).json({ message: "Subject and message are required" });
@@ -97,7 +97,7 @@ router.post("/message", checkAuth, async (req: Request, res: Response) => {
  */
 router.get("/history", checkAuth, async (req: Request, res: Response) => {
   try {
-    const userId = req.user.id;
+    const userId = req.session.user.id;
     
     // Récupérer les messages de l'utilisateur
     const messages = userMessages.get(userId) || [];
@@ -205,10 +205,10 @@ router.post("/test-slack", async (req: Request, res: Response) => {
 router.get("/session-test", async (req: Request, res: Response) => {
   try {
     const sessionInfo = {
-      isAuthFn: !!req.isAuthenticated,
-      isAuthenticated: req.isAuthenticated ? req.isAuthenticated() : false,
-      user: req.user ? { id: req.user.id, username: req.user.username } : null,
-      session: req.session ? { id: req.session.id } : null
+      sessionUserId: req.session?.userId,
+      sessionUser: req.session?.user ? { id: req.session.user.id, username: req.session.user.username } : null,
+      sessionId: req.session?.id,
+      cookies: req.cookies
     };
     
     res.status(200).json(sessionInfo);

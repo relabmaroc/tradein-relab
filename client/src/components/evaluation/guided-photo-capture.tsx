@@ -483,6 +483,20 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               }];
             });
             
+            // Trigger analysis immediately in photo mode
+            if (captureMode === 'photo') {
+              const newPhoto = { 
+                label: step.label, 
+                file: processedFile, 
+                preview
+              };
+              
+              // Lancer l'analyse immédiatement
+              setTimeout(() => {
+                analyzeCurrentPhotoImmediately(newPhoto);
+              }, 500);
+            }
+            
             // Move to next step automatically if not the last step
             if (currentStep < currentSteps.length - 1) {
               setTimeout(() => {

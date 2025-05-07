@@ -1,0 +1,72 @@
+{
+  "contents": [
+    {
+      "parts": [
+        {
+          "text la mienne :
+
+```json
+{
+  "contents": [
+    {
+      "parts": [
+        {
+          "text": "Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez attentivement l'image fournie, qui montre le bas d": "Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez attentivement l'image fournie, qui montre le bas d'un smartphone. Votre tâche est d'évaluer l'état cosmétique de cette partie spécifique et de fournir une note (A+, A, B, C ou D) selon les critères suivants :\n\n**Échelle'un smartphone. Votre tâche est d'évaluer l'état cosmétique de cette partie spécifique et de fournir une note (A+, A, B, C ou D) selon les critères suivants :\n\n**Échelle de notation :**\n\n* **A+ :** Parfait. Aucune marque, rayure, éraflure, bosse, décoloration ou autre défaut visible. Tous les composants (port de charge, gri de notation :**\n\n* **A+ :** Parfait. Aucune marque, rayure, éraflure, bosse, décoloration ou autre défaut visible. Tous les composants (port de charge, grilles de haut-parleur, microphone, etc.) sont en parfait état.\n* **A :** Excellent. Quelques micro-rayures extrêmement fines et à peine visibles sont acceptables. Aucun autre défaut cosmétique n'est autorisé.\n* **B :** Bon.  Présence de micro-raylles de haut-parleur, microphone, etc.) sont en parfait état.\n* **A :** Excellent. Quelques micro-rayures extrêmement fines et à peine visibles sont acceptables. Aucun autre défaut cosmétique n'est autorisé.\n* **B :** Bon.  Présence de micro-rayures plus visibles et/ou de quelques rayures légères. De très petites éraflures ou imperfections mineures sur les bords sont acceptables.\n* **C :** Correct. Rayures et éraflures plus prononcées. Petits impacts, bosses ou décoloration localisée. L'usure est clairement visibleures plus visibles et/ou de quelques rayures légères. De très petites éraflures ou imperfections mineures sur les bords sont acceptables.\n* **C :** Correct. Rayures et éraflures plus prononcées. Petits impacts, bosses ou décoloration localisée. L'usure est clairement visible, mais aucun dommage structurel majeur.\n* **D :** Mauvais. Dommages importants, tels que des fissures, des éclats, des bosses profondes, une forte décoloration ou oxydation. Dommages visibles aux composants (port de charge, grilles de haut-parleur, etc, mais aucun dommage structurel majeur.\n* **D :** Mauvais. Dommages importants, tels que des fissures, des éclats, des bosses profondes, une forte décoloration ou oxydation. Dommages visibles aux composants (port de charge, grilles de haut-parleur, etc.). Déformation du cadre.\n\n**Instructions spécifiques :**\n\n* **Zone d'analyse :** Concentrez-vous exclusivement sur le bas du smartphone. Ignorez le reste de l'appareil.\n* **Détection des rayures :** Identifiez et décrivez les rayures visibles.). Déformation du cadre.\n\n**Instructions spécifiques :**\n\n* **Zone d'analyse :** Concentrez-vous exclusivement sur le bas du smartphone. Ignorez le reste de l'appareil.\n* **Détection des rayures :** Identifiez et décrivez les rayures visibles. Distinguez les micro-rayures (très fines, à peine visibles) des rayures plus profondes. Indiquez leur nombre, longueur et emplacement.\n* **Distinction cruciale entre saleté et rayures :** Portez une attention *particulière* à la distinction entre les saletés (. Distinguez les micro-rayures (très fines, à peine visibles) des rayures plus profondes. Indiquez leur nombre, longueur et emplacement.\n* **Distinction cruciale entre saleté et rayures :** Portez une attention *particulière* à la distinction entre les saletés (traces de doigts, poussière, taches) et les rayures. Les rayures sont des marques permanentes, tandis que les saletés peuvent être nettoyées. **En cas de doute, privilégiez l'hypothèse de la saleté.** Ne tenez compte que des rayures *clairement identifiées* pour l'traces de doigts, poussière, taches) et les rayures. Les rayures sont des marques permanentes, tandis que les saletés peuvent être nettoyées. **En cas de doute, privilégiez l'hypothèse de la saleté.** Ne tenez compte que des rayures *clairement identifiées* pour l'évaluation.\n* **Éraflures, impacts, décoloration, oxydation :** Notez la présence, la taille et la profondeur des éraflures, impacts ou bosses. Décrivez toute décoloration ou oxydation, en précisant sa couleur, son étendue et son emplacement précis.\névaluation.\n* **Éraflures, impacts, décoloration, oxydation :** Notez la présence, la taille et la profondeur des éraflures, impacts ou bosses. Décrivez toute décoloration ou oxydation, en précisant sa couleur, son étendue et son emplacement précis.\n* **État des composants :** Examinez attentivement l'état du port de charge, des grilles de haut-parleur, du microphone et de tout autre composant visible sur le bas du téléphone. Signalez tout dommage ou anomalie.\n* **Film protecteur :** Si un film protecteur est* **État des composants :** Examinez attentivement l'état du port de charge, des grilles de haut-parleur, du microphone et de tout autre composant visible sur le bas du téléphone. Signalez tout dommage ou anomalie.\n* **Film protecteur :** Si un film protecteur est présent, essayez d'évaluer l'état du téléphone *en dessous* du film. Si cela n'est pas possible, indiquez \"Film protecteur présent, évaluation difficile\".\n* **Preuve visuelle irréfutable :** Basez votre évaluation *uniquement* sur des preuves visuelles claires et non ambiguës. N'extrapoler pas. Si un défaut ne peut être clairement identifié comme une rayure, une éraflure, etc., ne le prenez pas en compte pour la notation.\n* **Principe de prudence :** En cas de doute sur la nature d présent, essayez d'évaluer l'état du téléphone *en dessous* du film. Si cela n'est pas possible, indiquez \"Film protecteur présent, évaluation difficile\".\n* **Preuve visuelle irréfutable :** Basez votre évaluation *uniquement* sur des preuves vis'une marque (rayure ou saleté), ou sur la gravité d'un défaut, optez pour la note la plus élevée (la moins pénalisante).\n\n**Format de la réponse :** Indiquez UNIQUEMENT la note (A+, A, B, C ou D).uelles claires et non ambiguës. N'extrapoler pas. Si un défaut ne peut être clairement identifié comme une rayure, une éraflure, etc., ne le prenez pas en compte pour la notation.\n* **Principe de prudence :** En cas de doute sur la nature d  N'ajoutez aucune autre information."
+        },
+        {
+          "inline_data": {
+            "mime_type": "image/jpeg",
+            "data": "YOUR_BASE64_ENCODED_IMAGE" // Remplacez par votre image encodée en Base'une marque (rayure ou saleté), ou sur la gravité d'un défaut, optez pour la note la plus élevée (la moins pénalisante).\n\n**Format de la réponse :** Indiquez UNIQUEMENT la note (A+, A, B, C ou D).64
+          }
+        }
+      ]
+    }
+  ],
+  "generationConfig": {
+    "temperature": 0.0, // Température BASSE essentielle pour la cohérence
+    "topK": 1,
+    "topP": 1,
+      N'ajoutez aucune autre information."
+        },
+        {
+          "inline_data": {
+            "mime_type": "image/jpeg",
+            "data": "METTEZ_ICI_VOTRE_IMAGE_ENCODEE_EN_BASE64"
+          "maxOutputTokens": 5, // Limiter la réponse à la note
+    "stopSequences": []
+  },
+  "safetySettings": [
+    {
+      "category": "HARM_CATEGORY_HARASSMENT",
+      "threshold": "BLOCK_MEDIUM_AND_ABOVE}
+        }
+      ]
+    }
+  ],
+  "generationConfig": {
+    "temperature": 0.0, // Température BASSE essentielle pour la cohérence
+    "topK": 1,
+    "topP": 1,
+    "maxOutputTokens"
+    },
+    {
+      "category": "HARM_CATEGORY_HATE_SPEECH",
+      "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+    },
+    {
+      "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+      ": 5, // Limiter la réponse à la note
+    "stopSequences": []
+  },
+  "safetySettings": [
+    {
+      "category": "HARM_CATEGORY_HARASSMENT",
+      "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+    },"threshold": "BLOCK_MEDIUM_AND_ABOVE"
+    },
+    {
+      "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+      "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+    }
+  ]
+}

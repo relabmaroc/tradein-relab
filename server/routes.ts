@@ -2826,7 +2826,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       console.log("DIAGNOSTIC API - Le service Gemini est disponible");
       
       // Utiliser une image de test par défaut depuis les assets du projet
-      const testImagePath = path.join(__dirname, '../test_images/screen_test.jpg');
+      const testImagePath = path.join(process.cwd(), '/test_images/test_screen.jpg');
       
       // Vérifier si l'image de test existe
       if (!fs.existsSync(testImagePath)) {

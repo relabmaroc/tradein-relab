@@ -131,13 +131,20 @@ router.get("/history", checkAuth, async (req: Request, res: Response) => {
  */
 async function refreshMessagesFromSlack() {
   try {
-    console.log("Refreshing messages from Slack...");
+    console.log("Début du rafraîchissement des messages depuis Slack...");
     
     // Récupérer l'historique du canal
+    console.log("Appel de l'API Slack pour récupérer l'historique du canal...");
     const history = await slackService.getChannelHistory(100);
     
+    console.log("Réponse de l'API Slack:", JSON.stringify({
+      ok: history?.ok,
+      messages_count: history?.messages?.length || 0,
+      has_more: history?.has_more
+    }));
+    
     if (!history || !history.messages) {
-      console.log("No messages found or error occurred");
+      console.log("Aucun message trouvé ou erreur lors de la récupération");
       return;
     }
     

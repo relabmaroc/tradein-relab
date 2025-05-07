@@ -72,16 +72,28 @@ export default function SlackChatInterface() {
     
     setIsRefreshing(true);
     try {
+      console.log("Demande de rafraîchissement des messages depuis l'interface...");
+      
       // Utilise le paramètre refresh=true pour forcer la récupération depuis Slack
-      const data = await fetchMessages(true);
+      const response = await fetch("/api/support/history?refresh=true");
+      
+      if (!response.ok) {
+        throw new Error(`Erreur HTTP: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      console.log("Résultat du rafraîchissement:", data);
+      
+      // Mettre à jour le cache React Query
       queryClient.setQueryData(['/api/support/history'], data);
       
       toast({
         title: "Actualisation réussie",
-        description: "Les messages ont été mis à jour depuis Slack",
+        description: `${data.length} messages récupérés depuis Slack`,
         duration: 2000,
       });
     } catch (error) {
+      console.error("Erreur lors du rafraîchissement:", error);
       toast({
         title: "Erreur d'actualisation",
         description: "Impossible de récupérer les nouveaux messages",

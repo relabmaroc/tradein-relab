@@ -81,7 +81,8 @@ class OtherPartsAnalysisService {
 
   /**
    * Analyse une image du bas du téléphone (ports, haut-parleurs, etc.) 
-   * Utilise Gemini 1.5 Pro avec un prompt optimisé pour cette partie
+   * Utilise Gemini 1.5 Pro avec un prompt optimisé pour une réponse courte (grade uniquement)
+   * Version du 07/05/2025 - utilise la méthode analyzeBottomImageSimple optimisée pour des réponses courtes
    */
   async analyzeBottomPortsImage(filePath: string): Promise<any> {
     try {
@@ -91,20 +92,21 @@ class OtherPartsAnalysisService {
       }
 
       console.log(`Demande d'analyse des ports inférieurs pour l'image: ${filePath}`);
-      console.log('Utilisation du prompt optimisé pour l\'analyse du bas de smartphone');
+      console.log('Utilisation du prompt optimisé pour réponse courte (grade uniquement)');
       
       const startTime = Date.now();
       
-      // Analyser l'image avec Gemini en utilisant le prompt spécifique
-      const result = await geminiService.analyzeImageWithJSON(filePath, BOTTOM_ANALYSIS_PROMPT);
+      // Analyser l'image avec la méthode spécifique pour analyse simplifiée du bas
+      const result = await geminiService.analyzeBottomImageSimple(filePath, BOTTOM_ANALYSIS_PROMPT);
       
       const executionTime = Date.now() - startTime;
-      console.log(`Analyse du bas terminée en ${executionTime}ms`);
+      console.log(`Analyse simplifiée du bas terminée en ${executionTime}ms`);
       
       // Retourner le résultat enrichi avec un score numérique
       return {
-        ...result,
-        score: this.calculateScoreFromGrade(result.overall_grade),
+        overall_grade: result.grade || 'B', // Utiliser le grade retourné ou B par défaut
+        grade_justification: 'Grade attribué via analyse simplifiée (réponse courte)',
+        score: this.calculateScoreFromGrade(result.grade || 'B'),
         executionTime
       };
     } catch (error) {

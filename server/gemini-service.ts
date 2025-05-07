@@ -122,6 +122,7 @@ class GeminiService {
       }
       
       console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
+      console.log(`DIAGNOSTIC GEMINI - Prompt utilisé (200 premiers caractères): ${customPrompt.substring(0, 200)}...`);
       const startTime = Date.now();
       
       // Vérifier que le fichier existe
@@ -186,15 +187,24 @@ class GeminiService {
       try {
         // Extraire le JSON de la réponse
         let jsonStr = responseText;
+        console.log(`DIAGNOSTIC GEMINI - Réponse brute reçue (longueur: ${responseText.length} caractères)`);
+        console.log(`DIAGNOSTIC GEMINI - Premiers 200 caractères de la réponse: ${responseText.substring(0, 200)}...`);
+        
         const openBrace = responseText.indexOf('{');
         const closeBrace = responseText.lastIndexOf('}');
         
+        console.log(`DIAGNOSTIC GEMINI - Accolades ouvrante à la position ${openBrace}, fermante à ${closeBrace}`);
+        
         if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
           jsonStr = responseText.substring(openBrace, closeBrace + 1);
+          console.log(`DIAGNOSTIC GEMINI - JSON extrait, longueur: ${jsonStr.length} caractères`);
+        } else {
+          console.log(`DIAGNOSTIC GEMINI - ATTENTION: Impossible d'extraire du JSON valide de la réponse`);
         }
         
         // Parser le JSON
         const parsedResponse = JSON.parse(jsonStr);
+        console.log(`DIAGNOSTIC GEMINI - JSON parsé avec succès: ${Object.keys(parsedResponse).join(', ')}`);
         
         // Ajouter le temps d'exécution
         return {

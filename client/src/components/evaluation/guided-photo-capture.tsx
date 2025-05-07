@@ -751,11 +751,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             newVideo.style.objectFit = 'cover';
             
             // Remplacer l'ancien élément par le nouveau
-            videoRef.current.parentNode.replaceChild(newVideo, videoRef.current);
-            console.log(`[${timestamp}] Élément vidéo remplacé dans le DOM`);
+            if (videoRef.current.parentNode) {
+              videoRef.current.parentNode.replaceChild(newVideo, videoRef.current);
+              console.log(`[${timestamp}] Élément vidéo remplacé dans le DOM`);
+            }
             
-            // Mettre à jour la référence React
-            videoRef.current = newVideo;
+            // Note: On ne peut pas mettre à jour directement videoRef.current car c'est une propriété en lecture seule
+            // Une alternative serait de créer un nouveau useRef(), mais cela nécessiterait une refactorisation plus large
+            // Pour l'instant, on se contente de rendre l'élément inutilisable
           }
         } catch (domError) {
           console.error(`[${timestamp}] Erreur lors du remplacement de l'élément vidéo:`, domError);
@@ -2216,10 +2219,15 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     <div className="flex justify-between mb-1">
                       <span>Défauts:</span>
                       <span className="font-medium">
-                        {getPhotoForStep(currentStep)?.analysisResult?.defects && 
-                         getPhotoForStep(currentStep)?.analysisResult?.defects.length > 0
-                          ? `${getPhotoForStep(currentStep)?.analysisResult?.defects.length} détecté(s)`
-                          : 'Aucun'}
+                        {/* Gestion sécurisée des défauts pour éviter les erreurs TypeScript */}
+                        {(() => {
+                          const photo = getPhotoForStep(currentStep);
+                          const defects = photo?.analysisResult?.defects;
+                          if (defects && Array.isArray(defects) && defects.length > 0) {
+                            return `${defects.length} détecté(s)`;
+                          }
+                          return 'Aucun';
+                        })()}
                       </span>
                     </div>
                     <div className="text-left mt-2 text-gray-500">

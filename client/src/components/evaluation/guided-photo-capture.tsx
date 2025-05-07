@@ -1680,20 +1680,42 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               
               <div className="mt-3 border border-gray-200 rounded p-3 text-center">
                 <p className="text-xs text-gray-600 font-medium">Résultat d'analyse</p>
-                <div className="mt-2 text-xs text-gray-500">
-                  <div className="flex justify-between mb-1">
-                    <span>État général:</span>
-                    <span className="font-medium text-green-600">Excellent</span>
+                {getPhotoForStep(currentStep)?.analysisResult ? (
+                  <div className="mt-2 text-xs text-gray-500">
+                    <div className="flex justify-between mb-1">
+                      <span>Grade:</span>
+                      <span className={`font-medium ${
+                        getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'A+' ? 'text-emerald-600' :
+                        getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'A' ? 'text-green-600' :
+                        getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'B' ? 'text-yellow-600' :
+                        getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'C' ? 'text-orange-600' :
+                        'text-red-600'
+                      }`}>
+                        {getPhotoForStep(currentStep)?.analysisResult?.overall_grade || getPhotoForStep(currentStep)?.analysisResult?.grade || '-'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between mb-1">
+                      <span>Rayures:</span>
+                      <span className="font-medium">
+                        {getPhotoForStep(currentStep)?.analysisResult?.screen_scratch_count !== undefined
+                          ? getPhotoForStep(currentStep)?.analysisResult?.screen_scratch_count
+                          : (getPhotoForStep(currentStep)?.analysisResult?.microScratches || 0) + (getPhotoForStep(currentStep)?.analysisResult?.normalScratches || 0)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Défauts:</span>
+                      <span className="font-medium">
+                        {getPhotoForStep(currentStep)?.analysisResult?.defects?.length > 0
+                          ? `${getPhotoForStep(currentStep)?.analysisResult?.defects?.length} détecté(s)`
+                          : 'Aucun'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex justify-between mb-1">
-                    <span>Dommages détectés:</span>
-                    <span className="font-medium">Aucun</span>
+                ) : (
+                  <div className="mt-2 text-xs text-gray-400 italic">
+                    Aucune analyse disponible
                   </div>
-                  <div className="flex justify-between">
-                    <span>Évaluation qualité:</span>
-                    <span className="font-medium text-blue-600">9/10</span>
-                  </div>
-                </div>
+                )}
                 <input
                   type="file"
                   ref={fileInputRef}

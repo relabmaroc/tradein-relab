@@ -1,0 +1,30 @@
+{
+  "overall_grade": "C",
+  "grade_justification": "L'écran présente de nombreuses rayures distinctes et visibles, indiquant une usure claire. Aucune fissure n'est observée.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 10,
+  "scratches_visible_from_20cm": true,
+  "prominent_scratches": [
+    {
+      "location": "Haut gauche",
+      "description": "Groupe de petites rayures"
+    },
+    {
+      "location": "Milieu droit",
+      "description": "Rayure longue et légère"
+    },
+    {
+      "location": "Bas gauche",
+      "description": "Rayure marquée"
+    },
+    {
+      "location": "Bas droit",
+      "description": "Petite rayure"
+    }
+  ],
+  "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'état interne de l'écran et la fonctionnalité tactile ne sont pas évalués.  Certaines marques pourraient être des reflets, mais plusieurs rayures sont clairement visibles.",
+  "executionTime": 5098,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746636732262-192132194.jpeg"
+}

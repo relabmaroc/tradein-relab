@@ -1981,6 +1981,38 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     }
   };
   
+  // Fonction pour passer à l'étape suivante et lancer l'analyse en arrière-plan
+  const handleNextStepWithAnalysis = () => {
+    // Si nous sommes en mode séquentiel et nous avons capturé une photo à l'étape actuelle
+    if (captureMode === 'sequential' && currentPhoto) {
+      console.log(`DÉBOGAGE CRITIQUE - Lancement analyse en arrière-plan pour l'étape ${currentStep}`);
+      
+      // Lancer l'analyse en arrière-plan pour ne pas bloquer l'interface
+      setTimeout(() => {
+        submitPhotoForAnalysis(currentPhoto, currentStep, true)
+          .then(result => {
+            if (result) {
+              console.log(`DÉBOGAGE CRITIQUE - Analyse en arrière-plan terminée pour ${currentPhoto.label}, grade: ${result.overall_grade || result.grade}`);
+              
+              // Mettre à jour la photo en silence
+              setPhotos(prev => {
+                const updatedPhotos = [...prev];
+                const photoIndex = updatedPhotos.findIndex(p => p.label === currentPhoto.label);
+                if (photoIndex !== -1) {
+                  updatedPhotos[photoIndex] = { ...updatedPhotos[photoIndex], analysisResult: result };
+                }
+                return updatedPhotos;
+              });
+            }
+          })
+          .catch(error => console.error(`Erreur lors de l'analyse en arrière-plan:`, error));
+      }, 100); // Délai court pour permettre à l'UI de répondre d'abord
+    }
+    
+    // Passer à l'étape suivante
+    setCurrentStep(currentStep + 1);
+  };
+  
   // Fonction pour basculer entre les modes
   const toggleCaptureMode = () => {
     // Ne pas changer de mode si une caméra est active
@@ -2426,7 +2458,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               <div className="text-center py-12 flex-1 flex items-center justify-center">
                 <div>
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                  <p className="text-gray-500">Traitement de l'image...</p>
+                  <p className="text-gray-500">Préparation des photos...</p>
                 </div>
               </div>
             ) : currentPhoto ? (
@@ -2448,8 +2480,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                   </div>
                 )}
                 
-                {/* Indicateur de chargement d'analyse */}
-                {isAnalyzing && !currentPhoto.analysisResult && (
+                {/* Indicateur de chargement d'analyse - masqué pour éviter de bloquer l'utilisateur */}
+                {false && isAnalyzing && !currentPhoto.analysisResult && (
                   <div className="mt-4 border-t border-gray-200 pt-4">
                     <h5 className="text-sm font-medium mb-2">Analyse en cours...</h5>
                     <div className="flex items-center">
@@ -2639,7 +2671,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           {currentStep < currentSteps.length - 1 && (
             <Button 
               variant="outline" 
-              onClick={() => setCurrentStep(currentStep + 1)}
+              onClick={() => handleNextStepWithAnalysis()}
               disabled={!currentPhoto}
             >
               Suivante

@@ -1355,22 +1355,29 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               analysisResult ? ' (avec analyse précédente préservée)' : ''
             }`);
             
-            toast({
-              title: 'Lancement de l\'analyse',
-              description: `Analyse IA de ${currentStepData.label} en cours...`,
-              variant: 'default'
-            });
+            // En mode sequential, on gère l'analyse ici
+            // En mode photo, cela sera géré par analyzeCurrentPhotoImmediately qui sera appelé après l'ajout de la photo
+            if (captureMode === 'sequential') {
+              toast({
+                title: 'Lancement de l\'analyse',
+                description: `Analyse IA de ${currentStepData.label} en cours...`,
+                variant: 'default'
+              });
+              
+              // Ajouter une pause pour que l'utilisateur voie le message
+              await new Promise(resolve => setTimeout(resolve, 200));
+              
+              // Soumettre pour analyse
+              console.log(`[processCapture] Envoi de la photo à analyser (mode sequential)`);
+              const result = await submitPhotoForAnalysis(currentPhoto, currentStepIndex);
+              
+              console.log(`[processCapture] Résultat reçu:`, result);
+            } else {
+              console.log(`[processCapture] Mode photo - analyse sera lancée après l'ajout de la photo`);
+            }
             
-            // Ajouter une pause pour que l'utilisateur voie le message
-            await new Promise(resolve => setTimeout(resolve, 200));
-            
-            // Soumettre pour analyse
-            console.log(`[processCapture] Envoi de la photo à analyser`);
-            const result = await submitPhotoForAnalysis(currentPhoto, currentStepIndex);
-            
-            console.log(`[processCapture] Résultat reçu:`, result);
-            
-            if (result) {
+            // Si nous sommes en mode sequential, mettre à jour le résultat
+            if (captureMode === 'sequential' && result) {
               // Mettre à jour la photo avec les résultats d'analyse dans le tableau
               setPhotos(prev => {
                 const newPhotos = [...prev];
@@ -1399,7 +1406,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               }, 100);
               
               console.log(`Analyse de ${currentStepData.label} complétée:`, result);
-            } else {
+            } else if (captureMode === 'sequential') {
               console.warn(`[processCapture] Aucun résultat reçu de l'analyse`);
             }
           
@@ -1757,6 +1764,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     // Toujours analyser les photos, peu importe le mode
     // Enlever la condition qui bloquait l'analyse en mode photo
 
+    console.log(`DÉBOGAGE CRITIQUE - analyzeAllPhotos appelé en mode "${captureMode}" avec ${photos.length} photos`);
+    
     setIsLoading(true);
     
     try {
@@ -1866,6 +1875,47 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Calculer la progression
   const progress = (photos.length / currentSteps.length) * 100;
+  
+  // Analyser la photo actuelle immédiatement après capture en mode photo
+  const analyzeCurrentPhotoImmediately = async (photo: PhotoData) => {
+    if (captureMode === 'photo') {
+      console.log(`DÉBOGAGE CRITIQUE - analyzeCurrentPhotoImmediately appelé pour ${photo.label}`);
+      try {
+        // Trouver l'index de l'étape correspondant à cette photo
+        const stepIndex = currentSteps.findIndex(step => step.label === photo.label);
+        if (stepIndex !== -1) {
+          console.log(`DÉBOGAGE CRITIQUE - Lancement analyse immédiate pour l'étape ${stepIndex}: ${photo.label}`);
+          const result = await submitPhotoForAnalysis(photo, stepIndex);
+          if (result) {
+            console.log(`DÉBOGAGE CRITIQUE - Résultat d'analyse obtenu pour ${photo.label}:`, result);
+            
+            // Mettre à jour la photo avec le résultat d'analyse
+            setPhotos(prev => {
+              const newPhotos = [...prev];
+              const photoIndex = newPhotos.findIndex(p => p.label === photo.label);
+              if (photoIndex !== -1) {
+                newPhotos[photoIndex] = { ...newPhotos[photoIndex], analysisResult: result };
+              }
+              return newPhotos;
+            });
+            
+            // Jouer un son de succès si activé
+            if (soundEnabled) {
+              playSuccessSound();
+            }
+            
+            toast({
+              title: 'Analyse complétée',
+              description: `L'analyse de ${photo.label} a été effectuée avec succès`,
+              variant: 'default'
+            });
+          }
+        }
+      } catch (error) {
+        console.error(`DÉBOGAGE CRITIQUE - Erreur lors de l'analyse immédiate:`, error);
+      }
+    }
+  };
   
   // Fonction pour basculer entre les modes
   const toggleCaptureMode = () => {

@@ -11,7 +11,7 @@ import { geminiService } from './gemini-service';
 // Prompts spécifiques pour chaque type d'analyse
 const ANALYSIS_PROMPTS = {
   // Analyse d'écran - utilise le prompt détaillé par défaut dans gemini-service.ts
-  screen: '',
+  screen: undefined,
   
   // Analyse du dos du téléphone
   back: `
@@ -157,7 +157,8 @@ export function createGeminiAnalysisRoutes(): Router {
       
       try {
         // Sélectionner le prompt approprié en fonction du type d'analyse
-        const customPrompt = ANALYSIS_PROMPTS[partType as keyof typeof ANALYSIS_PROMPTS] || '';
+        // Si undefined ou non trouvé, laissez geminiService utiliser son prompt par défaut
+        const customPrompt = ANALYSIS_PROMPTS[partType as keyof typeof ANALYSIS_PROMPTS];
         
         // Analyser l'image avec Gemini
         const analysisResult = await geminiService.analyzeImage(absoluteFilePath, customPrompt);

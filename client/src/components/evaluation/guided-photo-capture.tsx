@@ -1337,6 +1337,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       });
     } finally {
       setIsLoading(false);
+      
+      // Arrêter la caméra après la capture de la photo
+      if (isCameraActive) {
+        console.log("Arrêt automatique de la caméra après capture");
+        stopCamera();
+      }
     }
   };
   

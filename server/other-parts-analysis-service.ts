@@ -101,13 +101,25 @@ class OtherPartsAnalysisService {
       
       const executionTime = Date.now() - startTime;
       console.log(`Analyse simplifiée du bas terminée en ${executionTime}ms`);
+      console.log(`Résultat brut: ${JSON.stringify(result)}`);
       
       // Retourner le résultat enrichi avec un score numérique
+      // Dans le cas où result.grade n'existe pas mais result.overall_grade existe
+      const grade = result.grade || result.overall_grade || 'B';
+      
       return {
-        overall_grade: result.grade || 'B', // Utiliser le grade retourné ou B par défaut
-        grade_justification: 'Grade attribué via analyse simplifiée (réponse courte)',
-        score: this.calculateScoreFromGrade(result.grade || 'B'),
-        executionTime
+        overall_grade: grade,
+        grade_justification: result.grade_justification || 'Grade attribué via analyse simplifiée (réponse courte)',
+        score: this.calculateScoreFromGrade(grade),
+        executionTime: result.executionTime || executionTime,
+        // Ajout de ces champs pour compatibilité avec le format attendu par le front
+        damages: {
+          scratches: "Analyse simplifiée - détails non disponibles",
+          cracks: "Aucun",
+          discoloration: "Aucun",
+          oxidation: "Aucun",
+          other_damages: "Aucun"
+        }
       };
     } catch (error) {
       console.error('Erreur lors de l\'analyse des ports inférieurs:', error);

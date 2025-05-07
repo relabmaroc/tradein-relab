@@ -2259,71 +2259,19 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               
               <div className="mt-3 border border-gray-200 rounded p-3 text-center">
                 <p className="text-xs text-gray-600 font-medium">Résultat d'analyse</p>
-                <div className="bg-gray-50 p-2 rounded text-left my-2">
-                  <p className="text-xs font-mono">DEBUG: {JSON.stringify(getPhotoForStep(currentStep)?.analysisResult ? "Résultat présent" : "Aucun résultat")}</p>
-                  <p className="text-xs font-mono">Photos actuelles: {photos.length}</p>
-                  {getPhotoForStep(currentStep) && (
-                    <p className="text-xs font-mono">Étape: {currentStepData?.label}</p>
-                  )}
-                </div>
                 {/* Forcer un re-rendu avec photos.length comme dépendance */}
                 {photos.length > 0 && getPhotoForStep(currentStep)?.analysisResult ? (
-                  <div className="mt-2 text-xs text-gray-500">
-                    <div className="flex justify-between mb-1">
-                      <span>Grade:</span>
-                      <span className={`font-medium ${
+                  <div className="mt-2">
+                    <div className="flex justify-center items-center">
+                      <span className={`font-bold text-2xl ${
                         getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'A+' ? 'text-emerald-600' :
                         getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'A' ? 'text-green-600' :
                         getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'B' ? 'text-yellow-600' :
                         getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'C' ? 'text-orange-600' :
                         'text-red-600'
                       }`}>
-                        {getPhotoForStep(currentStep)?.analysisResult?.overall_grade || getPhotoForStep(currentStep)?.analysisResult?.grade || '-'}
+                        Grade {getPhotoForStep(currentStep)?.analysisResult?.overall_grade || getPhotoForStep(currentStep)?.analysisResult?.grade || '-'}
                       </span>
-                    </div>
-                    <div className="flex justify-between mb-1">
-                      <span>Rayures:</span>
-                      <span className="font-medium">
-                        {getPhotoForStep(currentStep)?.analysisResult?.screen_scratch_count !== undefined
-                          ? getPhotoForStep(currentStep)?.analysisResult?.screen_scratch_count
-                          : (getPhotoForStep(currentStep)?.analysisResult?.microScratches || 0) + (getPhotoForStep(currentStep)?.analysisResult?.normalScratches || 0)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between mb-1">
-                      <span>Défauts:</span>
-                      <span className="font-medium">
-                        {/* Gestion sécurisée des défauts pour éviter les erreurs TypeScript */}
-                        {(() => {
-                          const photo = getPhotoForStep(currentStep);
-                          const defects = photo?.analysisResult?.defects;
-                          if (defects && Array.isArray(defects) && defects.length > 0) {
-                            return `${defects.length} détecté(s)`;
-                          }
-                          return 'Aucun';
-                        })()}
-                      </span>
-                    </div>
-                    <div className="text-left mt-2 text-gray-500">
-                      <p className="font-medium mb-1 text-xs">Analyse IA:</p>
-                      <div className="bg-gray-50 p-2 rounded text-left max-h-24 overflow-y-auto">
-                        <p className="text-xs leading-tight">
-                          {getPhotoForStep(currentStep)?.analysisResult?.grade_justification || 
-                           getPhotoForStep(currentStep)?.analysisResult?.details ||
-                           "Analyse sans détails disponibles"}
-                        </p>
-                      </div>
-                      <details className="mt-2 text-left">
-                        <summary className="text-xs cursor-pointer hover:text-blue-600">Prompt utilisé</summary>
-                        <div className="bg-gray-50 p-2 mt-1 rounded text-left max-h-40 overflow-y-auto">
-                          <p className="text-xs leading-tight font-mono">
-                            {currentStepData?.analysisPrompt ? 
-                              currentStepData.analysisPrompt.substring(0, 200) + "..." : 
-                              currentStep === 0 ? 
-                                "Analyse d'écran avec DETAILED_ANALYSIS_PROMPT" : 
-                                "Prompt spécifique à " + (currentStepData?.label || 'cette étape')}
-                          </p>
-                        </div>
-                      </details>
                     </div>
                   </div>
                 ) : (

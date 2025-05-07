@@ -66,6 +66,7 @@ interface TestStep {
     minConfidence: number;
     autoDetect: boolean;
   };
+  analysisPrompt?: string; // Prompt spécifique pour l'analyse Gemini
 }
 
 // Étapes de la capture photo classique
@@ -142,127 +143,242 @@ const PHOTO_STEPS: TestStep[] = [
   }
 ];
 
-// Nouvelles étapes pour les tests séquentiels avec détection automatique
+// Nouvelles étapes pour les tests séquentiels avec analyse spécifique
 const SEQUENTIAL_TEST_STEPS: TestStep[] = [
   {
-    id: 'boot-screen',
-    label: 'Écran de démarrage',
-    description: 'Vérification du démarrage de l\'appareil',
+    id: 'screen-off',
+    label: 'Analyse Écran Éteint',
+    description: 'Analyse de l\'écran quand il est éteint',
     icon: <Smartphone className="h-8 w-8" />,
-    instruction: 'Allumez l\'appareil et attendez que l\'écran de démarrage apparaisse',
-    detectionCriteria: {
-      elementName: 'logo du fabricant',
-      minConfidence: 0.7,
-      autoDetect: true
-    }
+    instruction: 'Assurez-vous que l\'écran est éteint. Prenez une photo bien cadrée en pleine lumière pour montrer toute la surface de l\'écran.',
+    analysisPrompt: `Tu es un expert en grading esthétique d'écrans de téléphones mobiles. Examine attentivement cette image d'un écran éteint de téléphone mobile et évalue son état selon les critères suivants:
+
+1. Recherche de rayures (micros et profondes)
+2. Présence de saleté ou poussière
+3. Présence de fissures ou impacts
+4. État général et apparence
+
+Fournis une analyse détaillée au format JSON avec la structure suivante:
+{
+  "partType": "screen-off",
+  "score": (note de 0 à 100),
+  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
+  "details": "description détaillée de l'état",
+  "microScratches": (nombre de micro-rayures, 0 si aucune),
+  "normalScratches": (nombre de rayures normales, 0 si aucune),
+  "hasDirt": (true/false),
+  "isCracked": (true/false),
+  "hasProtector": (true/false),
+  "defects": ["liste", "des", "défauts", "détectés"]
+}
+
+Échelle de notation:
+- A+ (95-100): Parfait état, aucune rayure visible même sous angle
+- A (88-94): Excellent état, maximum 3-5 micro-rayures très fines
+- B+ (80-87): Très bon état, quelques micro-rayures et 1-2 rayures normales
+- B (75-79): Bon état, plusieurs micro-rayures et 3-4 rayures normales
+- C+ (70-74): État correct, nombreuses rayures mais pas de fissures
+- C (60-69): État moyen, rayures profondes visibles
+- D (50-59): État médiocre, présence de fissures ou impacts
+- E (<50): Mauvais état, écran fissuré ou brisé
+
+Sois particulièrement attentif aux coins et bords de l'écran où les rayures sont souvent plus visibles. Indique si l'écran semble avoir un film protecteur.`
   },
   {
-    id: 'touch-screen',
-    label: 'Écran tactile',
-    description: 'Test de l\'écran tactile',
-    icon: <Fingerprint className="h-8 w-8" />,
-    instruction: 'Ouvrez l\'application de test d\'écran tactile et suivez les instructions',
-    detectionCriteria: {
-      elementName: 'motif de test tactile',
-      minConfidence: 0.6,
-      autoDetect: true
-    }
+    id: 'back',
+    label: 'Coque',
+    description: 'Analyse de la coque arrière',
+    icon: <Smartphone className="h-8 w-8" />,
+    instruction: 'Prenez une photo bien éclairée de toute la face arrière du téléphone montrant l\'état de la coque et des caméras.',
+    analysisPrompt: `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image de la coque arrière d'un téléphone mobile et évalue son état selon les critères suivants:
+
+1. Recherche de rayures sur la coque
+2. État des objectifs de caméra
+3. Présence de bosses ou déformations
+4. Signes d'usure générale
+
+Fournis une analyse détaillée au format JSON avec la structure suivante:
+{
+  "partType": "back",
+  "score": (note de 0 à 100),
+  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
+  "details": "description détaillée de l'état",
+  "microScratches": (nombre de micro-rayures, 0 si aucune),
+  "normalScratches": (nombre de rayures normales, 0 si aucune),
+  "hasDirt": (true/false),
+  "isCracked": (true/false),
+  "cameraLensScratched": (true/false),
+  "hasDents": (true/false),
+  "defects": ["liste", "des", "défauts", "détectés"]
+}
+
+Échelle de notation:
+- A+ (95-100): Parfait état, comme neuf
+- A (88-94): Excellent état, usure minimale
+- B+ (80-87): Très bon état, quelques signes d'usure mineurs
+- B (75-79): Bon état, signes d'usure visibles mais mineurs
+- C+ (70-74): État correct, usure modérée
+- C (60-69): État moyen, signes d'usure évidents
+- D (50-59): État médiocre, usure importante
+- E (<50): Mauvais état, dommages significatifs
+
+Porte une attention particulière à l'état des capteurs de caméra et vérifie si des rayures sont présentes sur les objectifs, ce qui est un défaut majeur.`
   },
   {
-    id: 'battery-test',
-    label: 'Test batterie',
-    description: 'Vérification de l\'état de la batterie',
-    icon: <Battery className="h-8 w-8" />,
-    instruction: 'Affichez les informations de batterie dans les paramètres',
-    detectionCriteria: {
-      elementName: 'jauge de batterie',
-      minConfidence: 0.8,
-      autoDetect: true
-    }
+    id: 'top',
+    label: 'Côté Haut',
+    description: 'Analyse du côté haut',
+    icon: <Smartphone className="h-8 w-8 rotate-180" />,
+    instruction: 'Prenez une photo du côté supérieur du téléphone, montrant les boutons, ports ou haut-parleurs présents.',
+    analysisPrompt: `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image du côté supérieur d'un téléphone mobile et évalue son état selon les critères suivants:
+
+1. État du cadre et des jointures
+2. Présence de déformations ou bosses
+3. État des éléments présents (microphone, port IR, etc.)
+4. Signes d'usure générale
+
+Fournis une analyse détaillée au format JSON avec la structure suivante:
+{
+  "partType": "top",
+  "score": (note de 0 à 100),
+  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
+  "details": "description détaillée de l'état",
+  "microScratches": (nombre de micro-rayures, 0 si aucune),
+  "normalScratches": (nombre de rayures normales, 0 si aucune),
+  "hasDents": (true/false),
+  "isMisaligned": (true/false),
+  "defects": ["liste", "des", "défauts", "détectés"]
+}
+
+Échelle de notation:
+- A+ (95-100): Parfait état, comme neuf
+- A (88-94): Excellent état, usure minimale
+- B+ (80-87): Très bon état, quelques signes d'usure mineurs
+- B (75-79): Bon état, signes d'usure visibles mais mineurs
+- C+ (70-74): État correct, usure modérée
+- C (60-69): État moyen, signes d'usure évidents
+- D (50-59): État médiocre, usure importante
+- E (<50): Mauvais état, dommages significatifs
+
+Vérifie particulièrement si le cadre présente des signes d'impact ou de chute et si les joints semblent intacts, ce qui pourrait affecter l'étanchéité.`
   },
   {
-    id: 'storage-test',
-    label: 'Test stockage',
-    description: 'Vérification de l\'espace de stockage',
-    icon: <GitBranch className="h-8 w-8" />,
-    instruction: 'Affichez les informations de stockage dans les paramètres',
-    detectionCriteria: {
-      elementName: 'graphique de stockage',
-      minConfidence: 0.7,
-      autoDetect: true
-    }
+    id: 'right',
+    label: 'Côté Droit',
+    description: 'Analyse du côté droit',
+    icon: <Smartphone className="h-8 w-8 rotate-90" />,
+    instruction: 'Prenez une photo du côté droit du téléphone, montrant généralement le bouton d\'alimentation.',
+    analysisPrompt: `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image du côté droit d'un téléphone mobile et évalue son état selon les critères suivants:
+
+1. État du cadre et des jointures
+2. État des boutons (alimentation/volume)
+3. Présence de déformations ou bosses
+4. Signes d'usure générale
+
+Fournis une analyse détaillée au format JSON avec la structure suivante:
+{
+  "partType": "right",
+  "score": (note de 0 à 100),
+  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
+  "details": "description détaillée de l'état",
+  "microScratches": (nombre de micro-rayures, 0 si aucune),
+  "normalScratches": (nombre de rayures normales, 0 si aucune),
+  "hasDents": (true/false),
+  "buttonWear": (true/false),
+  "isMisaligned": (true/false),
+  "defects": ["liste", "des", "défauts", "détectés"]
+}
+
+Échelle de notation:
+- A+ (95-100): Parfait état, comme neuf
+- A (88-94): Excellent état, usure minimale
+- B+ (80-87): Très bon état, quelques signes d'usure mineurs
+- B (75-79): Bon état, signes d'usure visibles mais mineurs
+- C+ (70-74): État correct, usure modérée
+- C (60-69): État moyen, signes d'usure évidents
+- D (50-59): État médiocre, usure importante
+- E (<50): Mauvais état, dommages significatifs
+
+Vérifie particulièrement l'état des boutons et s'ils présentent des signes d'usure excessive, ce qui pourrait indiquer des problèmes fonctionnels.`
   },
   {
-    id: 'processor-test',
-    label: 'Test processeur',
-    description: 'Vérification des performances du processeur',
-    icon: <Cpu className="h-8 w-8" />,
-    instruction: 'Lancez un test de benchmark simple et montrez les résultats',
-    detectionCriteria: {
-      elementName: 'résultats de benchmark',
-      minConfidence: 0.65,
-      autoDetect: true
-    }
+    id: 'left',
+    label: 'Côté Gauche',
+    description: 'Analyse du côté gauche',
+    icon: <Smartphone className="h-8 w-8 -rotate-90" />,
+    instruction: 'Prenez une photo du côté gauche du téléphone, montrant généralement les boutons de volume ou le tiroir SIM.',
+    analysisPrompt: `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image du côté gauche d'un téléphone mobile et évalue son état selon les critères suivants:
+
+1. État du cadre et des jointures
+2. État des boutons (volume/silencieux)
+3. État du tiroir SIM si visible
+4. Présence de déformations ou bosses
+
+Fournis une analyse détaillée au format JSON avec la structure suivante:
+{
+  "partType": "left",
+  "score": (note de 0 à 100),
+  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
+  "details": "description détaillée de l'état",
+  "microScratches": (nombre de micro-rayures, 0 si aucune),
+  "normalScratches": (nombre de rayures normales, 0 si aucune),
+  "hasDents": (true/false),
+  "buttonWear": (true/false),
+  "isMisaligned": (true/false),
+  "defects": ["liste", "des", "défauts", "détectés"]
+}
+
+Échelle de notation:
+- A+ (95-100): Parfait état, comme neuf
+- A (88-94): Excellent état, usure minimale
+- B+ (80-87): Très bon état, quelques signes d'usure mineurs
+- B (75-79): Bon état, signes d'usure visibles mais mineurs
+- C+ (70-74): État correct, usure modérée
+- C (60-69): État moyen, signes d'usure évidents
+- D (50-59): État médiocre, usure importante
+- E (<50): Mauvais état, dommages significatifs
+
+Vérifie particulièrement l'état des boutons de volume et s'ils présentent des signes d'usure excessive, ainsi que l'état du tiroir SIM qui peut présenter des rayures dues aux insertions répétées.`
   },
   {
-    id: 'camera-test',
-    label: 'Test caméra',
-    description: 'Vérification du fonctionnement des caméras',
-    icon: <Camera className="h-8 w-8" />,
-    instruction: 'Ouvrez l\'application appareil photo et prenez une photo test',
-    detectionCriteria: {
-      elementName: 'interface d\'appareil photo',
-      minConfidence: 0.8,
-      autoDetect: true
-    }
-  },
-  {
-    id: 'speaker-test',
-    label: 'Test haut-parleur',
-    description: 'Vérification du fonctionnement des haut-parleurs',
-    icon: <Volume2 className="h-8 w-8" />,
-    instruction: 'Lancez un test audio et réglez le volume',
-    detectionCriteria: {
-      elementName: 'contrôles de volume',
-      minConfidence: 0.75,
-      autoDetect: true
-    }
-  },
-  {
-    id: 'connectivity-test',
-    label: 'Test connectivité',
-    description: 'Vérification des options de connectivité',
-    icon: <Wifi className="h-8 w-8" />,
-    instruction: 'Affichez les réglages Wi-Fi et Bluetooth',
-    detectionCriteria: {
-      elementName: 'écran de paramètres réseau',
-      minConfidence: 0.7,
-      autoDetect: true
-    }
-  },
-  {
-    id: 'security-test',
-    label: 'Test sécurité',
-    description: 'Vérification des options de sécurité',
-    icon: <ShieldCheck className="h-8 w-8" />,
-    instruction: 'Affichez l\'écran de sécurité et verouillage',
-    detectionCriteria: {
-      elementName: 'écran de sécurité',
-      minConfidence: 0.65,
-      autoDetect: true
-    }
-  },
-  {
-    id: 'diagnostic-test',
-    label: 'Test diagnostic',
-    description: 'Exécution du diagnostic système',
-    icon: <Wrench className="h-8 w-8" />,
-    instruction: 'Lancez l\'outil de diagnostic intégré au système',
-    detectionCriteria: {
-      elementName: 'résultats de diagnostic',
-      minConfidence: 0.8,
-      autoDetect: true
-    }
+    id: 'bottom',
+    label: 'Côté Bas',
+    description: 'Analyse du côté inférieur',
+    icon: <Smartphone className="h-8 w-8 rotate-90" />,
+    instruction: 'Prenez une photo du côté inférieur du téléphone, montrant le port de charge, les haut-parleurs et le microphone.',
+    analysisPrompt: `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image du côté inférieur d'un téléphone mobile et évalue son état selon les critères suivants:
+
+1. État du cadre et des jointures
+2. État du port de charge
+3. État des haut-parleurs et microphones
+4. Présence de saleté ou de débris
+
+Fournis une analyse détaillée au format JSON avec la structure suivante:
+{
+  "partType": "bottom",
+  "score": (note de 0 à 100),
+  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
+  "details": "description détaillée de l'état",
+  "microScratches": (nombre de micro-rayures, 0 si aucune),
+  "normalScratches": (nombre de rayures normales, 0 si aucune),
+  "hasDents": (true/false),
+  "portDamage": (true/false),
+  "hasDirt": (true/false),
+  "isMisaligned": (true/false),
+  "defects": ["liste", "des", "défauts", "détectés"]
+}
+
+Échelle de notation:
+- A+ (95-100): Parfait état, comme neuf
+- A (88-94): Excellent état, usure minimale
+- B+ (80-87): Très bon état, quelques signes d'usure mineurs
+- B (75-79): Bon état, signes d'usure visibles mais mineurs
+- C+ (70-74): État correct, usure modérée
+- C (60-69): État moyen, signes d'usure évidents
+- D (50-59): État médiocre, usure importante
+- E (<50): Mauvais état, dommages significatifs
+
+Vérifie particulièrement l'état du port de charge qui est souvent endommagé ou encrassé par l'usage quotidien, ce qui pourrait indiquer des problèmes de chargement.`
   }
 ];
 

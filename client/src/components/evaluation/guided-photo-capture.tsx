@@ -1332,21 +1332,20 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Exécuter l'analyse sur l'image capturée
       const processCapture = async () => {
         try {
-          if (captureMode === 'sequential') {
-            // On lance l'analyse immédiatement après la capture pour chaque photo
-            const currentStepIndex = currentStep;
-            
-            // Chercher si on a déjà une photo avec un résultat d'analyse pour cette étape
-            const existingPhoto = photos.find(p => p.label === currentStepData.label);
-            const analysisResult = existingPhoto?.analysisResult;
-            
-            // Créer l'objet photo en préservant les résultats d'analyse existants
-            const currentPhoto = { 
-              label: currentStepData.label, 
-              file: processedFile, 
-              preview,
-              analysisResult: analysisResult
-            };
+          // Toujours lancer l'analyse immédiatement (indépendamment du mode)
+          const currentStepIndex = currentStep;
+          
+          // Chercher si on a déjà une photo avec un résultat d'analyse pour cette étape
+          const existingPhoto = photos.find(p => p.label === currentStepData.label);
+          const analysisResult = existingPhoto?.analysisResult;
+          
+          // Créer l'objet photo en préservant les résultats d'analyse existants
+          const currentPhoto = { 
+            label: currentStepData.label, 
+            file: processedFile, 
+            preview,
+            analysisResult: analysisResult
+          };
             
             console.log(`[processCapture] Démarrage analyse pour l'étape ${currentStepIndex}: ${currentStepData.label}${
               analysisResult ? ' (avec analyse précédente préservée)' : ''
@@ -1399,7 +1398,6 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             } else {
               console.warn(`[processCapture] Aucun résultat reçu de l'analyse`);
             }
-          }
           
           // Passer à l'étape suivante automatiquement si ce n'est pas la dernière étape
           if (currentStep < PHOTO_STEPS.length - 1) {
@@ -1576,8 +1574,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     try {
       setIsLoading(true);
 
-      // Récupérer l'étape correspondante
-      const step = SEQUENTIAL_TEST_STEPS[index];
+      // Récupérer l'étape correspondante selon le mode actuel
+      const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+      const step = currentSteps[index];
       if (!step) {
         throw new Error('Étape non trouvée pour cette photo');
       }
@@ -1749,11 +1748,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
   // Fonction pour soumettre toutes les photos pour analyse
   const analyzeAllPhotos = async () => {
-    if (captureMode !== 'sequential') {
-      // Si on n'est pas en mode séquentiel, on n'a pas besoin d'analyser les photos
-      onComplete(photos);
-      return;
-    }
+    // Toujours analyser les photos, peu importe le mode
+    // Enlever la condition qui bloquait l'analyse en mode photo
 
     setIsLoading(true);
     
@@ -1771,7 +1767,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Parcourir chaque photo et l'analyser
       for (let i = 0; i < photos.length; i++) {
         const photo = photos[i];
-        const step = SEQUENTIAL_TEST_STEPS[i];
+        // Récupérer l'étape correspondante selon le mode actuel
+        const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+        const step = currentSteps[i];
         
         // Afficher un toast pour indiquer l'étape en cours
         toast({
@@ -1806,7 +1804,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       
       // Créer une copie complète de l'état actuel des photos avec les résultats d'analyse
       const photosWithResults = photos.map((photo, index) => {
-        const step = SEQUENTIAL_TEST_STEPS[index];
+        // Récupérer l'étape correspondante selon le mode actuel
+        const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+        const step = currentSteps[index];
         const result = analysisResults[step.id];
         
         // Journaliser chaque association
@@ -1848,13 +1848,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   };
 
   const handleCompleteProcess = () => {
-    // En mode séquentiel, on analyse toutes les photos
-    if (captureMode === 'sequential') {
-      analyzeAllPhotos();
-    } else {
-      // En mode photo simple, on passe simplement les photos
-      onComplete(photos);
-    }
+    // Toujours analyser les photos, quel que soit le mode
+    analyzeAllPhotos();
   };
 
   // Récupérer les étapes selon le mode actuel

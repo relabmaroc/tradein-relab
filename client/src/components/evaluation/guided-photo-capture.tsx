@@ -513,6 +513,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     const step = currentSteps[stepIndex];
     return photos.find(p => p.label === step.label);
   };
+  
+  // Fonction sécurisée pour obtenir le nombre de défauts
+  const getDefectCount = (stepIndex: number): number => {
+    const photo = getPhotoForStep(stepIndex);
+    const defects = photo?.analysisResult?.defects;
+    return defects ? defects.length : 0;
+  };
 
   const handleRetakePhoto = (stepIndex: number) => {
     setCurrentStep(stepIndex);
@@ -1738,8 +1745,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                     <div className="flex justify-between mb-1">
                       <span>Défauts:</span>
                       <span className="font-medium">
-                        {getPhotoForStep(currentStep)?.analysisResult?.defects?.length > 0
-                          ? `${getPhotoForStep(currentStep)?.analysisResult?.defects?.length} détecté(s)`
+                        {getPhotoForStep(currentStep)?.analysisResult?.defects && 
+                         getPhotoForStep(currentStep)?.analysisResult?.defects.length > 0
+                          ? `${getPhotoForStep(currentStep)?.analysisResult?.defects.length} détecté(s)`
                           : 'Aucun'}
                       </span>
                     </div>
@@ -1756,11 +1764,11 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                         <summary className="text-xs cursor-pointer hover:text-blue-600">Prompt utilisé</summary>
                         <div className="bg-gray-50 p-2 mt-1 rounded text-left max-h-40 overflow-y-auto">
                           <p className="text-xs leading-tight font-mono">
-                            {currentStepData.analysisPrompt ? 
+                            {currentStepData?.analysisPrompt ? 
                               currentStepData.analysisPrompt.substring(0, 200) + "..." : 
                               currentStep === 0 ? 
                                 "Analyse d'écran avec DETAILED_ANALYSIS_PROMPT" : 
-                                "Prompt spécifique à " + currentStepData.label}
+                                "Prompt spécifique à " + (currentStepData?.label || 'cette étape')}
                           </p>
                         </div>
                       </details>

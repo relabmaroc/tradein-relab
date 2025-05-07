@@ -25,7 +25,13 @@ const router = Router();
  * Middleware pour vérifier l'authentification
  */
 const checkAuth = (req: Request, res: Response, next: Function) => {
-  if (!req.isAuthenticated || !req.isAuthenticated()) {
+  console.log('Checking auth on support route:', {
+    sessionUserId: req.session?.userId,
+    sessionUser: req.session?.user ? { id: req.session.user.id, username: req.session.user.username } : null,
+    session: req.session ? { id: req.session.id } : null
+  });
+  
+  if (!req.session || !req.session.userId) {
     return res.status(401).json({ message: "Authentication required" });
   }
   next();
@@ -189,6 +195,25 @@ router.post("/test-slack", async (req: Request, res: Response) => {
     }
   } catch (error) {
     console.error("Error sending test message to Slack:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+
+/**
+ * Route de test pour l'authentification
+ */
+router.get("/session-test", async (req: Request, res: Response) => {
+  try {
+    const sessionInfo = {
+      isAuthFn: !!req.isAuthenticated,
+      isAuthenticated: req.isAuthenticated ? req.isAuthenticated() : false,
+      user: req.user ? { id: req.user.id, username: req.user.username } : null,
+      session: req.session ? { id: req.session.id } : null
+    };
+    
+    res.status(200).json(sessionInfo);
+  } catch (error) {
+    console.error("Error in session test:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 });

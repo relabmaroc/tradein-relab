@@ -1252,6 +1252,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             const currentStepIndex = currentStep;
             const currentPhoto = { label: currentStepData.label, file: processedFile, preview };
             
+            console.log(`[processCapture] Démarrage analyse pour l'étape ${currentStepIndex}: ${currentStepData.label}`);
+            
             toast({
               title: 'Lancement de l\'analyse',
               description: `Analyse IA de ${currentStepData.label} en cours...`,
@@ -1262,23 +1264,42 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             await new Promise(resolve => setTimeout(resolve, 200));
             
             // Soumettre pour analyse
+            console.log(`[processCapture] Envoi de la photo à analyser`);
             const result = await submitPhotoForAnalysis(currentPhoto, currentStepIndex);
+            
+            console.log(`[processCapture] Résultat reçu:`, result);
             
             if (result) {
               // Mettre à jour la photo avec les résultats d'analyse dans le tableau
               setPhotos(prev => {
                 const newPhotos = [...prev];
                 const existingIndex = newPhotos.findIndex(p => p.label === currentStepData.label);
+                
+                console.log(`[processCapture] Mise à jour de la photo ${currentStepData.label}. Index trouvé:`, existingIndex);
+                
                 if (existingIndex >= 0) {
                   newPhotos[existingIndex] = { 
                     ...newPhotos[existingIndex], 
                     analysisResult: result 
                   };
+                  console.log(`[processCapture] Photo mise à jour avec résultat:`, newPhotos[existingIndex]);
+                } else {
+                  console.warn(`[processCapture] Photo non trouvée pour la mise à jour`);
                 }
+                
                 return newPhotos;
               });
               
+              // Force un re-rendu avec un léger délai pour permettre au state de se mettre à jour
+              setTimeout(() => {
+                console.log(`[processCapture] Force re-rendu après analyse`);
+                // Un hack pour forcer le re-rendu en modifiant un état non critique
+                setDetectionStatus(prev => prev === 'waiting' ? 'waiting' : 'waiting');
+              }, 100);
+              
               console.log(`Analyse de ${currentStepData.label} complétée:`, result);
+            } else {
+              console.warn(`[processCapture] Aucun résultat reçu de l'analyse`);
             }
           }
           
@@ -1363,11 +1384,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       formData.append('photo', photo.file);
 
       // Envoyer la photo à l'API
+      console.log(`Début de l'appel à l'API pour l'étape ${step.id}...`);
       const response = await axios.post(apiRoute, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
       });
+      console.log(`Réponse reçue de l'API pour l'étape ${step.id}:`, response.status);
 
       // Vérifier le statut de la réponse
       if (response.status === 200 && response.data.success) {
@@ -1384,8 +1407,32 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         });
 
         console.log(`Résultat d'analyse pour ${step.label}:`, response.data.result);
-        return response.data.result;
+        
+        // IMPORTANT: Avant de retourner le résultat, mettre à jour le tableau photos
+        // pour garantir que le résultat d'analyse soit bien associé à la photo
+        const photoResult = response.data.result;
+        
+        // Mise à jour directe du tableau des photos pour s'assurer que le résultat est enregistré
+        setPhotos(currentPhotos => {
+          const updatedPhotos = [...currentPhotos];
+          const photoIndex = updatedPhotos.findIndex(p => p.label === step.label);
+          
+          if (photoIndex !== -1) {
+            console.log(`Mise à jour de la photo ${step.label} avec le résultat d'analyse`, photoResult);
+            updatedPhotos[photoIndex] = {
+              ...updatedPhotos[photoIndex],
+              analysisResult: photoResult
+            };
+          } else {
+            console.warn(`Photo ${step.label} non trouvée dans le tableau pour la mise à jour du résultat`);
+          }
+          
+          return updatedPhotos;
+        });
+        
+        return photoResult;
       } else {
+        console.error(`Réponse d'API non conforme:`, response.data);
         throw new Error(response.data.error || 'Erreur inconnue lors de l\'analyse');
       }
     } catch (error) {
@@ -1892,8 +1939,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 <p className="text-xs text-gray-600 font-medium">Résultat d'analyse</p>
                 <div className="bg-gray-50 p-2 rounded text-left my-2">
                   <p className="text-xs font-mono">DEBUG: {JSON.stringify(getPhotoForStep(currentStep)?.analysisResult ? "Résultat présent" : "Aucun résultat")}</p>
+                  <p className="text-xs font-mono">Photos actuelles: {photos.length}</p>
+                  {getPhotoForStep(currentStep) && (
+                    <p className="text-xs font-mono">Étape: {currentStepData?.label}</p>
+                  )}
                 </div>
-                {getPhotoForStep(currentStep)?.analysisResult ? (
+                {/* Forcer un re-rendu avec photos.length comme dépendance */}
+                {photos.length > 0 && getPhotoForStep(currentStep)?.analysisResult ? (
                   <div className="mt-2 text-xs text-gray-500">
                     <div className="flex justify-between mb-1">
                       <span>Grade:</span>

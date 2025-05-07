@@ -1,0 +1,37 @@
+{
+  "grade": "B",
+  "details": {
+    "micro_scratches": {
+      "present": true,
+      "count": 2,
+      "description": "Deux micro-rayures sont visibles près du port de charge, une verticale et une horizontale. Elles sont fines mais perceptibles à l'œil nu sur l'image."
+    },
+    "significant_scratches": {
+      "present": false,
+      "count": 0,
+      "description": "Aucune"
+    },
+    "dents_impacts": {
+      "present": false,
+      "description": "Aucun"
+    },
+    "discoloration": {
+      "present": false,
+      "description": "Aucune"
+    },
+    "oxidation": {
+      "present": false,
+      "description": "Aucune"
+    }
+  },
+  "components": {
+    "charging_port": "Apparemment en bon état, aucune anomalie visible.",
+    "speaker_grills": "Apparemment en bon état, aucune anomalie visible.",
+    "microphone": "Apparemment en bon état, aucune anomalie visible.",
+    "other_components": "Non applicable"
+  },
+  "protective_film": "Absent",
+  "executionTime": 4866,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746639220379-426082377.jpeg"
+}

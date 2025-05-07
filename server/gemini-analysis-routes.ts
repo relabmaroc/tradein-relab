@@ -12,6 +12,7 @@ import { BACK_ANALYSIS_PROMPT } from './prompts/back-analysis-prompt';
 import { BOTTOM_ANALYSIS_PROMPT } from './prompts/bottom-analysis-prompt';
 import { LEFT_ANALYSIS_PROMPT } from './prompts/left-analysis-prompt';
 import { RIGHT_ANALYSIS_PROMPT } from './prompts/right-analysis-prompt';
+import { TOP_ANALYSIS_PROMPT } from './prompts/top-analysis-prompt';
 
 // Créer le dossier des uploads s'il n'existe pas
 const createUploadDir = () => {
@@ -79,6 +80,9 @@ const ANALYSIS_PROMPTS = {
   
   // Analyse du côté droit du téléphone
   right: RIGHT_ANALYSIS_PROMPT,
+  
+  // Analyse du côté supérieur du téléphone
+  top: TOP_ANALYSIS_PROMPT,
   
   // Analyse des côtés et boutons du téléphone
   sides: `

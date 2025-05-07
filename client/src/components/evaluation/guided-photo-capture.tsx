@@ -1377,7 +1377,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
       // Sélectionner la route API en fonction de l'ID de l'étape
       const apiRoute = `/api/analyze/${step.id}`;
-      console.log(`Soumission de la photo ${step.label} à la route ${apiRoute}`);
+      console.log(`DIAGNOSTIC - Soumission de la photo ${step.label} à la route ${apiRoute}`);
+      
+      console.log(`DIAGNOSTIC - Informations sur la photo:`, {
+        label: photo.label,
+        fileSize: photo.file.size,
+        fileType: photo.file.type,
+        previewLength: photo.preview.length
+      });
 
       // Créer un FormData pour l'envoi
       const formData = new FormData();

@@ -368,13 +368,22 @@ export function configureApiRoutes(app: express.Express): void {
   // 1. Test d'écran éteint
   app.post('/api/analyze/screen-off', upload.single('photo'), async (req: Request, res: Response) => {
     try {
+      console.log('DIAGNOSTIC API - Réception requête pour /api/analyze/screen-off');
+      
       if (!req.file || !req.file.buffer) {
+        console.log('DIAGNOSTIC API - Erreur: Photo manquante dans la requête');
         return res.status(400).json({
           success: false,
           message: 'Aucune photo téléchargée',
           error: 'Photo manquante'
         });
       }
+      
+      console.log('DIAGNOSTIC API - Photo reçue:', {
+        originalname: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size
+      });
 
       // Sauvegarder le fichier dans le répertoire approprié
       const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, 'screen-off');

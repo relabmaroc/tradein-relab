@@ -108,11 +108,20 @@ class GeminiService {
    */
   async analyzeImage(filePath: string, customPrompt: string = DETAILED_ANALYSIS_PROMPT): Promise<any> {
     try {
+      console.log(`DIAGNOSTIC GEMINI - Demande d'analyse d'image reçue`);
+      
       if (!this.isAvailable()) {
+        console.log(`DIAGNOSTIC GEMINI - ERREUR: Service Gemini non disponible`);
         throw new Error('Le service Gemini API n\'est pas disponible. Vérifiez votre clé API.');
       }
       
-      console.log(`Analyse d'image en cours...`);
+      if (!apiKey) {
+        console.log(`DIAGNOSTIC GEMINI - ERREUR: Clé API Gemini manquante`);
+      } else {
+        console.log(`DIAGNOSTIC GEMINI - Clé API présente (${apiKey.substring(0, 5)}...)`);
+      }
+      
+      console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
       const startTime = Date.now();
       
       // Vérifier que le fichier existe

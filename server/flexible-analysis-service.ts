@@ -26,12 +26,15 @@ class FlexibleAnalysisService {
     outputFormat: string = 'JSON'
   ): Promise<any> {
     try {
+      console.log('DIAGNOSTIC FLEXIBLE - Début d\'analyse avec prompt personnalisé');
+      
       // Vérifier si le fichier existe
       if (!fs.existsSync(filePath)) {
+        console.log(`DIAGNOSTIC FLEXIBLE - ERREUR: Le fichier ${filePath} n'existe pas`);
         throw new Error(`Le fichier ${filePath} n'existe pas`);
       }
 
-      console.log(`Demande d'analyse avec prompt personnalisé pour l'image: ${filePath}`);
+      console.log(`DIAGNOSTIC FLEXIBLE - Demande d'analyse pour l'image: ${filePath}`);
 
       // Construire le prompt complet avec le format de sortie demandé
       let fullPrompt = customPrompt;

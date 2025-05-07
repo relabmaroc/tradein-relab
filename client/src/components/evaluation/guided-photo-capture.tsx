@@ -1635,22 +1635,40 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         throw new Error('Étape non trouvée pour cette photo');
       }
 
-      // Déterminer quelle route d'API utiliser en fonction du type de partie
-      let apiRoute = `/api/gemini-analyze`;
-      
-      // Si c'est la partie du bas (bottom), utiliser la route simplifiée pour l'analyse
+      // Si c'est la partie du bas (bottom), ignorer complètement l'analyse (juste retourner sans analyse)
       if (step.id === 'bottom') {
-        apiRoute = `/api/bottom-grade`;
-        console.log(`⚡ Gemini - Soumission de la photo du bas (${step.label}) à la route simplifiée ${apiRoute}`);
-      } else {
-        console.log(`⚡ Gemini - Soumission de la photo ${step.label} à la route standard ${apiRoute}`);
+        console.log(`⚡ AUCUNE ANALYSE - La photo du bas (${step.label}) n'est pas analysée à la demande de l'utilisateur`);
+        
+        // Pour ne pas bloquer l'interface, jouer un son de succès et afficher un toast
+        if (soundEnabled) {
+          playSuccessSound();
+        }
+        
+        toast({
+          title: 'Photo enregistrée',
+          description: `La photo du ${step.label} a été enregistrée (sans analyse)`,
+          variant: 'default'
+        });
+        
+        // Nettoyer les ressources
+        setTimeout(() => {
+          if (isCameraActive) {
+            setIsCameraActive(false);
+            stopCamera();
+          }
+        }, 100);
+        
+        return null;
       }
+      
+      // Pour toutes les autres parties, utiliser la route standard d'analyse
+      const apiRoute = `/api/gemini-analyze`;
+      console.log(`⚡ Gemini - Soumission de la photo ${step.label} à la route standard ${apiRoute}`);
       
       console.log(`📷 Informations sur la photo:`, {
         label: photo.label,
         fileSize: photo.file.size,
-        fileType: photo.file.type,
-        routeApi: apiRoute
+        fileType: photo.file.type
       });
 
       // Créer un FormData pour l'envoi

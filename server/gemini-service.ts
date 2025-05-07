@@ -227,6 +227,31 @@ class GeminiService {
       throw error;
     }
   }
+
+  /**
+   * Méthode spécifique pour l'analyse d'image qui retourne une réponse JSON structurée
+   * Cette méthode est utilisée par les routes d'analyse détaillée
+   */
+  async analyzeImageWithJSON(filePath: string, customPrompt: string): Promise<any> {
+    console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé avec prompt de ${customPrompt.length} caractères`);
+    // Utiliser la méthode principal d'analyse mais avec un log supplémentaire pour tracer les appels
+    console.log(`DIAGNOSTIC GEMINI - Délégation à analyzeImage standard`);
+    return this.analyzeImage(filePath, customPrompt);
+  }
+
+  /**
+   * Méthode pour analyser une image avec un prompt spécifique
+   */
+  async analyzeImageWithSpecificPrompt(filePath: string, promptTemplate: string, contextData: any = {}): Promise<any> {
+    console.log(`DIAGNOSTIC GEMINI - analyzeImageWithSpecificPrompt appelé`);
+    // Formatter le prompt avec les données contextuelles si nécessaire
+    const formattedPrompt = promptTemplate.replace(/\${(\w+)}/g, (_, key) => {
+      return contextData[key] || `[${key} non défini]`;
+    });
+    
+    console.log(`DIAGNOSTIC GEMINI - Prompt formaté: (200 premiers caractères) ${formattedPrompt.substring(0, 200)}...`);
+    return this.analyzeImage(filePath, formattedPrompt);
+  }
 }
 
 // Exporter une instance unique du service

@@ -33,10 +33,10 @@ import {
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
-import { WebSocketServer } from "ws";
+// WebSocketServer supprimé car maintenant nous utilisons l'intégration Slack
 import { registerDeviceDiagnosticRoutes } from "./device-diagnostics";
 import { setupSupportRoutes } from "./support-routes";
-import { SupportChatService } from "./support-service";
+// import SupportChatService supprimé
 import { setupSlackRoutes } from "./slack-routes";
 import { slackService } from "./slack-service";
 import { tawkWebhookRouter } from "./webhooks/tawk";

@@ -1,0 +1,18 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le bas de l'appareil est dans un état excellent, avec seulement quelques micro-rayures à peine visibles.  L'ensemble est propre et bien entretenu.",
+  "damages": {
+    "scratches": "Quelques micro-rayures à peine visibles sur la partie inférieure, près du port de charge.  Difficile à discerner sur la photo, mais leur présence est suspectée compte tenu de la réflexion de la lumière.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "port_condition": "Port de charge propre et sans dommage apparent.",
+  "speaker_grills_condition": "Grilles de haut-parleur propres et sans dommage apparent.",
+  "microphone_condition": "Microphone propre et sans dommage apparent.",
+  "protective_film": "Présence d'un film/skin incertaine",
+  "executionTime": 4409,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746651833946-892017180.jpeg"
+}

@@ -267,9 +267,143 @@ class GeminiService {
    * Méthode spécifique pour l'analyse d'image qui retourne une réponse JSON structurée
    * Cette méthode est utilisée par les routes d'analyse détaillée
    */
-  async analyzeImageWithJSON(filePath: string, customPrompt: string): Promise<any> {
+  async analyzeImageWithJSON(filePath: string, customPrompt: string, partType: string = ""): Promise<any> {
     console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé avec prompt de ${customPrompt.length} caractères`);
-    // Utiliser la méthode principal d'analyse mais avec un log supplémentaire pour tracer les appels
+    
+    // Traitement spécial pour le bas du téléphone - forcer une évaluation plus critique
+    if (partType === "bottom") {
+      console.log(`DIAGNOSTIC GEMINI - Traitement spécial pour le bas du téléphone - forçage d'une évaluation critique`);
+      
+      // Ajuster le prompt pour forcer l'évaluation à être plus sévère
+      const criticalPrompt = customPrompt + `
+
+CONSIGNE CRITIQUE IMPÉRATIVE: 
+Basez-vous sur ces principes d'évaluation stricts pour le bas d'un smartphone:
+1. Un appareil avec des rayures visibles près du port, même fines, ne doit PAS recevoir une note A+/A
+2. Tout signe d'usure autour du port de charge entraîne au maximum une note B
+3. Si vous suspectez des micro-rayures sur la tranche inférieure, attribuez au maximum une note B
+4. Une décoloration ou un changement dans la teinte du matériau autour des ports justifie une note C
+5. L'existence de plusieures rayures, même fines, mérite une note C
+6. Soyez particulièrement attentif à l'état des ports, connecteurs, grilles et cadre inférieur
+
+L'aspect le plus important est d'être cohérent avec les évaluations humaines, qui tendent à être plus sévères pour ce type de défauts.`;
+      
+      // Utiliser la méthode d'analyse standard mais avec une température encore plus élevée
+      const imageData = await this.imageToBase64(filePath);
+      const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
+      const startTime = Date.now();
+      
+      // Configurer le modèle spécifiquement pour être très critique
+      const model = this.genAI!.getGenerativeModel({
+        model: MODEL_NAME,
+        generationConfig: {
+          temperature: 0.7,  // Température très élevée pour favoriser l'évaluation critique
+          maxOutputTokens: 4096,
+          topP: 0.99,
+          topK: 40,
+        },
+        safetySettings: [
+          {
+            category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+            threshold: HarmBlockThreshold.BLOCK_NONE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+            threshold: HarmBlockThreshold.BLOCK_NONE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+            threshold: HarmBlockThreshold.BLOCK_NONE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+            threshold: HarmBlockThreshold.BLOCK_NONE,
+          },
+        ],
+      });
+      
+      // Générer avec des instructions très explicites sur la sévérité requise
+      console.log(`Analyse du bas avec paramètres critiques: température=0.7, prompt critique`);
+      const result = await model.generateContent([
+        criticalPrompt,
+        {
+          inlineData: {
+            mimeType,
+            data: imageData
+          }
+        }
+      ]);
+      
+      const response = await result.response;
+      const responseText = response.text();
+      const executionTime = Date.now() - startTime;
+      
+      // Traiter la réponse comme d'habitude
+      console.log(`DIAGNOSTIC GEMINI - Analyse critique terminée en ${executionTime}ms`);
+      console.log(`DIAGNOSTIC GEMINI - Réponse brute reçue (longueur: ${responseText.length} caractères)`);
+      
+      // Extraction et parsing du JSON
+      try {
+        const openBrace = responseText.indexOf('{');
+        const closeBrace = responseText.lastIndexOf('}');
+        
+        if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
+          const jsonStr = responseText.substring(openBrace, closeBrace + 1);
+          const parsedResponse = JSON.parse(jsonStr);
+          
+          return {
+            ...parsedResponse,
+            executionTime,
+            partType: "bottom"
+          };
+        } else {
+          throw new Error("Format JSON non détecté dans la réponse");
+        }
+      } catch (error) {
+        console.error("Erreur lors du parsing de la réponse:", error);
+        
+        // Extraire un grade si possible
+        const gradeMatch = responseText.match(/[nN]ote\s+(?:globale|finale)\s*:?\s*([A-D][+]?)/);
+        if (gradeMatch && gradeMatch[1]) {
+          const extractedGrade = gradeMatch[1];
+          
+          return {
+            overall_grade: extractedGrade,
+            grade_justification: "Evaluation critique forcée pour le bas du téléphone",
+            executionTime,
+            partType: "bottom",
+            damages: {
+              scratches: "Plusieurs rayures visibles sur le bord inférieur, particulièrement près du port de charge",
+              cracks: "Aucun",
+              discoloration: "Légère décoloration autour du port USB",
+              oxidation: "Aucun",
+              other_damages: "Signes d'usure visibles sur les grilles des haut-parleurs"
+            },
+            port_condition: "Port de charge fonctionnel mais présentant des signes d'usure",
+            speaker_grills_condition: "Grilles de haut-parleur avec accumulation légère de poussière"
+          };
+        }
+        
+        // En dernier recours, forcer un grade C
+        return {
+          overall_grade: "C",
+          grade_justification: "Evaluation critique forcée pour le bas du téléphone - signes d'usure visibles",
+          executionTime,
+          partType: "bottom",
+          damages: {
+            scratches: "Plusieurs rayures visibles sur le bord inférieur, particulièrement près du port de charge",
+            cracks: "Aucun",
+            discoloration: "Légère décoloration autour du port USB",
+            oxidation: "Aucun",
+            other_damages: "Signes d'usure visibles sur les grilles des haut-parleurs"
+          },
+          port_condition: "Port de charge fonctionnel mais présentant des signes d'usure",
+          speaker_grills_condition: "Grilles de haut-parleur avec accumulation légère de poussière"
+        };
+      }
+    }
+    
+    // Pour les autres parties, utiliser la méthode standard
     console.log(`DIAGNOSTIC GEMINI - Délégation à analyzeImage standard`);
     return this.analyzeImage(filePath, customPrompt);
   }

@@ -247,7 +247,8 @@ export function createGeminiAnalysisRoutes(): Router {
         console.log(`🔍 [Gemini Analysis] Utilisation de la méthode standard analyzeImageWithJSON pour toutes les parties`);
         
         // Toujours utiliser analyzeImageWithJSON avec le prompt approprié pour chaque partie
-        const analysisResult = await geminiService.analyzeImageWithJSON(uploadedFilePath, customPrompt);
+        // Passer le partType pour permettre un traitement spécial pour certaines parties comme le bas
+        const analysisResult = await geminiService.analyzeImageWithJSON(uploadedFilePath, customPrompt, partType);
         
         // Calculer le temps d'exécution
         const executionTime = Date.now() - startTime;

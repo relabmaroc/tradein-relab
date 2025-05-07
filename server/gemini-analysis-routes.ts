@@ -9,26 +9,37 @@ import fs from 'fs';
 import multer from 'multer';
 import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
 
-// Configurer le stockage pour les fichiers uploadés (dans un dossier temporaire)
+// Créer le dossier des uploads s'il n'existe pas
+const createUploadDir = () => {
+  const uploadDir = path.join(process.cwd(), 'uploads', 'gemini-analysis');
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+    console.log(`Dossier d'upload créé: ${uploadDir}`);
+  }
+  return uploadDir;
+};
+
+// Configurer le stockage pour les fichiers uploadés
 const geminiStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    // Utiliser le dossier temporaire du système qui est garanti d'exister
-    const uploadDir = path.join(process.cwd(), 'uploads', 'gemini-analysis');
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    console.log(`[Gemini Upload] Dossier de destination: ${uploadDir}`);
+    const uploadDir = createUploadDir();
+    console.log(`📁 [Upload] Destination: ${uploadDir}`);
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const filename = `analyse-${uniqueSuffix}${path.extname(file.originalname)}`;
-    console.log(`[Gemini Upload] Nom de fichier généré: ${filename}`);
+    // Générer un nom de fichier unique pour éviter les collisions
+    const timestamp = Date.now();
+    const random = Math.round(Math.random() * 1E9);
+    const extension = path.extname(file.originalname).toLowerCase();
+    const partType = req.body.partType || 'screen';
+    const filename = `${partType}-${timestamp}-${random}${extension}`;
+    
+    console.log(`📝 [Upload] Fichier: ${filename} (original: ${file.originalname})`);
     cb(null, filename);
   }
 });
 
-// Configuration de l'upload
+// Configuration de multer pour les uploads
 const geminiUpload = multer({
   storage: geminiStorage,
   limits: {
@@ -36,12 +47,14 @@ const geminiUpload = multer({
   },
   fileFilter: (req, file, cb) => {
     // Accepter seulement les images
-    if (file.mimetype.startsWith('image/')) {
-      console.log(`[Gemini Upload] Fichier accepté: ${file.originalname} (${file.mimetype})`);
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    
+    if (allowedTypes.includes(file.mimetype)) {
+      console.log(`✅ [Upload] Fichier accepté: ${file.originalname} (${file.mimetype})`);
       cb(null, true);
     } else {
-      console.log(`[Gemini Upload] Fichier rejeté: ${file.originalname} (${file.mimetype})`);
-      cb(new Error('Seules les images sont acceptées'));
+      console.log(`❌ [Upload] Fichier rejeté: ${file.originalname} (${file.mimetype})`);
+      cb(new Error('Seuls les formats JPEG, PNG et WebP sont acceptés'));
     }
   }
 });
@@ -154,11 +167,39 @@ const ANALYSIS_PROMPTS = {
 export function createGeminiAnalysisRoutes(): Router {
   const router = express.Router();
   
+  // Pour enregistrer un résultat d'analyse (utilisé pour la journalisation et le débogage)
+  const saveAnalysisResult = (partType: string, result: any, filename?: string) => {
+    try {
+      // Créer le dossier temp/analysis s'il n'existe pas
+      const tempAnalysisDir = path.join(process.cwd(), 'temp', 'analysis');
+      if (!fs.existsSync(tempAnalysisDir)) {
+        fs.mkdirSync(tempAnalysisDir, { recursive: true });
+      }
+      
+      // Nom du fichier avec timestamp pour éviter les collisions
+      const outputFilename = filename || `gemini-${partType}-${Date.now()}.json`;
+      const filePath = path.join(tempAnalysisDir, outputFilename);
+      
+      // Écrire le résultat dans un fichier JSON
+      fs.writeFileSync(filePath, JSON.stringify(result, null, 2));
+      console.log(`📊 [Gemini Analysis] Résultat enregistré: ${filePath}`);
+      
+      return filePath;
+    } catch (error) {
+      console.error(`❌ [Gemini Analysis] Erreur lors de l'enregistrement du résultat:`, error);
+      return null;
+    }
+  };
+  
   // Route optimisée pour l'analyse d'image avec Gemini API
   router.post('/api/gemini-analyze', geminiUpload.single('photo'), async (req: Request, res: Response) => {
+    console.log(`🔍 [Gemini Analysis] Nouvelle demande d'analyse reçue`);
+    const startTime = Date.now();
+    
     try {
       // Vérifier si req.file existe (défini par multer)
       if (!req.file) {
+        console.error(`❌ [Gemini Analysis] Erreur: Aucun fichier n'a été téléchargé`);
         return res.status(400).json({
           success: false,
           message: 'Fichier image requis',
@@ -166,13 +207,18 @@ export function createGeminiAnalysisRoutes(): Router {
         });
       }
       
+      // Récupérer le type de partie à analyser depuis le formulaire
       const partType = req.body.partType || 'screen';
-      const absoluteFilePath = req.file.path;
+      const uploadedFilePath = req.file.path;
+      const uploadedFilename = req.file.filename;
       
-      console.log(`[Gemini Analysis] Analyse d'image pour partie: ${partType}, fichier: ${req.file.originalname}`);
+      console.log(`📱 [Gemini Analysis] Analyse requise pour: ${partType}`);
+      console.log(`📂 [Gemini Analysis] Fichier uploadé: ${req.file.originalname} (${req.file.size} octets)`);
+      console.log(`🗄️ [Gemini Analysis] Chemin du fichier: ${uploadedFilePath}`);
       
-      // Vérifier si le fichier existe
-      if (!fs.existsSync(absoluteFilePath)) {
+      // Vérifier que le fichier a bien été uploadé et existe
+      if (!fs.existsSync(uploadedFilePath)) {
+        console.error(`❌ [Gemini Analysis] Erreur: Le fichier uploadé n'existe pas: ${uploadedFilePath}`);
         return res.status(404).json({
           success: false,
           message: 'Fichier image non trouvé',
@@ -182,6 +228,7 @@ export function createGeminiAnalysisRoutes(): Router {
       
       // Vérifier si le service Gemini est disponible
       if (!geminiService.isAvailable()) {
+        console.error(`❌ [Gemini Analysis] Erreur: Le service Gemini n'est pas disponible (clé API manquante?)`);
         return res.status(503).json({
           success: false,
           message: 'Le service Gemini n\'est pas disponible',
@@ -189,54 +236,63 @@ export function createGeminiAnalysisRoutes(): Router {
         });
       }
       
-      // Démarrer le chronomètre pour mesurer le temps d'exécution
-      const startTime = Date.now();
-      
       try {
         // Sélectionner le prompt approprié en fonction du type d'analyse
-        // Si undefined ou non trouvé, laissez geminiService utiliser son prompt par défaut
         const customPrompt = ANALYSIS_PROMPTS[partType as keyof typeof ANALYSIS_PROMPTS];
         
+        console.log(`🤖 [Gemini Analysis] Début d'analyse avec le modèle gemini-1.5-pro...`);
+        
         // Analyser l'image avec Gemini (utiliser la méthode JSON pour assurer un format cohérent)
-        console.log(`[Gemini Analysis] Utilisation de analyzeImageWithJSON pour ${partType}`);
-        const analysisResult = await geminiService.analyzeImageWithJSON(absoluteFilePath, customPrompt);
-        
-        // Enregistrer les résultats pour debug si nécessaire
-        const tempAnalysisDir = path.join(process.cwd(), 'temp', 'analysis');
-        if (!fs.existsSync(tempAnalysisDir)) {
-          fs.mkdirSync(tempAnalysisDir, { recursive: true });
-        }
-        
-        const debugFilePath = path.join(
-          tempAnalysisDir, 
-          `gemini-${partType}-analysis-${Date.now()}.json`
-        );
-        
-        fs.writeFileSync(debugFilePath, JSON.stringify(analysisResult, null, 2));
-        console.log(`[Gemini Analysis] Résultat d'analyse enregistré: ${debugFilePath}`);
+        const analysisResult = await geminiService.analyzeImageWithJSON(uploadedFilePath, customPrompt);
         
         // Calculer le temps d'exécution
         const executionTime = Date.now() - startTime;
         
-        // Retourner le résultat avec le temps d'exécution
+        // Ajouter le temps d'exécution aux résultats
+        const resultWithTiming = {
+          ...analysisResult,
+          executionTime,
+          partType,
+          imageUrl: `/uploads/gemini-analysis/${uploadedFilename}`
+        };
+        
+        // Générer un nom de fichier pour sauvegarder les résultats
+        const debugFilename = `gemini-${partType}-${path.basename(uploadedFilename)}-${Date.now()}.json`;
+        
+        // Enregistrer les résultats pour debug et suivi
+        saveAnalysisResult(partType, resultWithTiming, debugFilename);
+        
+        console.log(`✅ [Gemini Analysis] Analyse terminée en ${executionTime}ms`);
+        
+        // Retourner le résultat complet
         return res.status(200).json({
           success: true,
-          result: {
-            ...analysisResult,
-            executionTime
-          }
+          result: resultWithTiming
         });
       } catch (analysisError) {
-        console.error('[Gemini Analysis] Erreur lors de l\'analyse avec Gemini:', analysisError);
+        console.error('❌ [Gemini Analysis] Erreur pendant l\'analyse:', analysisError);
+        
+        // Enregistrer l'erreur pour debug
+        const errorResult = {
+          error: analysisError instanceof Error ? analysisError.message : 'Erreur inconnue',
+          executionTime: Date.now() - startTime,
+          partType,
+          rawText: analysisError instanceof Error ? analysisError.toString() : 'Erreur inconnue'
+        };
+        
+        // Générer un nom de fichier pour l'erreur
+        const errorFilename = `gemini-error-${partType}-${path.basename(req.file.filename)}-${Date.now()}.json`;
+        saveAnalysisResult(`${partType}-error`, errorResult, errorFilename);
+        
         return res.status(500).json({
           success: false,
           message: 'Erreur lors de l\'analyse avec Gemini',
-          error: analysisError instanceof Error ? analysisError.message : 'Erreur inconnue',
-          executionTime: Date.now() - startTime
+          error: errorResult.error,
+          executionTime: errorResult.executionTime
         });
       }
     } catch (error) {
-      console.error('[Gemini Analysis] Erreur dans la route d\'analyse:', error);
+      console.error('❌ [Gemini Analysis] Erreur générale:', error);
       res.status(500).json({
         success: false,
         message: 'Erreur lors de l\'analyse d\'image',

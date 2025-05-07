@@ -1394,10 +1394,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       console.log(`DIAGNOSTIC MAJEUR - Début de l'appel à l'API pour l'étape ${step.id}...`);
       
       const startTime = Date.now();
+      // Inclure withCredentials pour envoyer les cookies d'authentification
       const response = await axios.post(apiRoute, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
-        }
+        },
+        withCredentials: true
       });
       const endTime = Date.now();
       

@@ -1398,37 +1398,38 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 variant: 'default'
               });
               
-              // Soumettre pour analyse en mode séquentiel
-              console.log(`[processCapture] Envoi de la photo à analyser (mode sequential)`);
-              const result = await submitPhotoForAnalysis(currentPhoto, currentStepIndex);
+              // Soumettre pour analyse en mode séquentiel, en arrière-plan (non bloquant)
+              console.log(`[processCapture] Envoi de la photo à analyser en arrière-plan (mode sequential)`);
               
-              if (result) {
-                // Mettre à jour la photo avec le résultat
-                setPhotos(prev => {
-                  const newPhotos = [...prev];
-                  const updatedIndex = newPhotos.findIndex(p => p.label === currentStepData.label);
-                  
-                  if (updatedIndex >= 0) {
-                    newPhotos[updatedIndex] = { 
-                      ...newPhotos[updatedIndex], 
-                      analysisResult: result 
-                    };
+              // Lancer l'analyse en arrière-plan avec runInBackground=true
+              submitPhotoForAnalysis(currentPhoto, currentStepIndex, true)
+                .then(result => {
+                  if (result) {
+                    console.log(`[processCapture] Analyse en arrière-plan en mode séquentiel réussie:`, result);
+                  } else {
+                    console.warn(`[processCapture] Pas de résultat d'analyse en arrière-plan en mode séquentiel`);
                   }
-                  
-                  return newPhotos;
+                })
+                .catch(error => {
+                  console.error(`[processCapture] Erreur lors de l'analyse en arrière-plan:`, error);
                 });
-                
-                console.log(`[processCapture] Analyse en mode séquentiel réussie:`, result);
-              } else {
-                console.warn(`[processCapture] Pas de résultat d'analyse en mode séquentiel`);
-              }
             } else {
-              // En mode photo, lancer une analyse immédiate
-              console.log(`[processCapture] Mode photo - lancement analyse immédiate`);
+              // En mode photo, lancer une analyse en arrière-plan (non bloquante)
+              console.log(`[processCapture] Mode photo - lancement analyse en arrière-plan`);
               
-              // Appeler directement analyzeCurrentPhotoImmediately au lieu d'utiliser setTimeout
-              // pour s'assurer que l'analyse démarre immédiatement
-              analyzeCurrentPhotoImmediately(currentPhoto);
+              // Lancer l'analyse en arrière-plan via submitPhotoForAnalysis directement
+              // au lieu d'utiliser analyzeCurrentPhotoImmediately
+              submitPhotoForAnalysis(currentPhoto, currentStepIndex, true)
+                .then(result => {
+                  if (result) {
+                    console.log(`[processCapture] Analyse en arrière-plan en mode photo réussie:`, result);
+                  } else {
+                    console.warn(`[processCapture] Pas de résultat d'analyse en arrière-plan en mode photo`);
+                  }
+                })
+                .catch(error => {
+                  console.error(`[processCapture] Erreur lors de l'analyse en arrière-plan en mode photo:`, error);
+                });
             }
           
           // Passer à l'étape suivante automatiquement si ce n'est pas la dernière étape

@@ -682,161 +682,81 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // SOLUTION SPÉCIFIQUE CHROME - Nouvelle implémentation d'arrêt de caméra
   const stopCamera = () => {
-    console.log("ARRÊT SPÉCIFIQUE CHROME de la caméra demandé");
+    console.log("UTILISATION DE chrome-camera-fix POUR L'ARRÊT DE LA CAMÉRA");
     
-    // 1. Récupérer le timestamp actuel pour déboguer
     const timestamp = new Date().toISOString();
-    console.log(`[${timestamp}] Début de l'arrêt de la caméra`);
     
-    // 2. Agir sur tous les états d'abord pour garantir que l'interface se met à jour immédiatement
+    // 1. Mettre à jour les états React pour l'interface utilisateur
     setIsCameraActive(false);
     setImageQuality(null);
     setDetectionStatus('waiting');
     
-    // 3. Arrêter tous les intervalles d'analyse
+    // 2. Arrêter tous les intervalles d'analyse
     if (analyzeIntervalRef.current) {
       clearInterval(analyzeIntervalRef.current);
       analyzeIntervalRef.current = null;
       console.log(`[${timestamp}] Intervalle d'analyse arrêté`);
     }
     
-    // 4. Fonction utilitaire pour arrêter complètement un stream
-    const terminateStream = (stream: MediaStream) => {
-      if (!stream) return;
-      
-      try {
-        // Arrêter chaque piste individuellement
-        const tracks = stream.getTracks();
-        tracks.forEach(track => {
-          // Tentative d'arrêt avec plusieurs propriétés
-          try {
-            track.enabled = false;  // Désactiver d'abord
-            track.stop();           // Puis arrêter
-            console.log(`[${timestamp}] Piste arrêtée:`, track.kind, track.id, track.readyState);
-          } catch (trackError) {
-            console.error(`[${timestamp}] Erreur lors de l'arrêt d'une piste:`, trackError);
-          }
-        });
-      } catch (streamError) {
-        console.error(`[${timestamp}] Erreur lors de l'arrêt du stream:`, streamError);
-      }
-    };
-    
-    // 5. Arrêter le stream via la référence React
+    // 3. Utiliser notre module spécialisé pour forcer l'arrêt de tous les flux
     try {
-      if (videoRef.current) {
-        if (videoRef.current.srcObject) {
-          const stream = videoRef.current.srcObject as MediaStream;
-          terminateStream(stream);
-          
-          // Réinitialiser complètement la source
-          videoRef.current.srcObject = null;
-          videoRef.current.removeAttribute('srcObject');
-          videoRef.current.src = "";
-          videoRef.current.load(); // Forcer le navigateur à réinitialiser l'élément
-          
-          console.log(`[${timestamp}] srcObject vidé sur la référence React`);
-        }
-        
-        // Important pour Chrome: détacher l'élément vidéo du DOM
-        try {
-          if (videoRef.current.parentNode) {
-            // Créer un élément vidéo de remplacement
-            const newVideo = document.createElement('video');
-            newVideo.id = 'camera-stream';
-            newVideo.autoplay = true;
-            newVideo.playsInline = true;
-            newVideo.muted = true;
-            newVideo.style.width = '100%';
-            newVideo.style.height = '100%';
-            newVideo.style.objectFit = 'cover';
-            
-            // Remplacer l'ancien élément par le nouveau
-            if (videoRef.current.parentNode) {
-              videoRef.current.parentNode.replaceChild(newVideo, videoRef.current);
-              console.log(`[${timestamp}] Élément vidéo remplacé dans le DOM`);
-            }
-            
-            // Note: On ne peut pas mettre à jour directement videoRef.current car c'est une propriété en lecture seule
-            // Une alternative serait de créer un nouveau useRef(), mais cela nécessiterait une refactorisation plus large
-            // Pour l'instant, on se contente de rendre l'élément inutilisable
-          }
-        } catch (domError) {
-          console.error(`[${timestamp}] Erreur lors du remplacement de l'élément vidéo:`, domError);
-        }
-      }
-    } catch (refError) {
-      console.error(`[${timestamp}] Erreur avec la référence React:`, refError);
+      const success = forceStopAllMediaDevices();
+      console.log(`[${timestamp}] Arrêt forcé des media devices: ${success ? 'réussi' : 'échoué'}`);
+    } catch (forceError) {
+      console.error(`[${timestamp}] Erreur lors de l'arrêt forcé:`, forceError);
     }
     
-    // 6. Solution de secours: arrêter tous les éléments vidéo dans le DOM
+    // 4. Nettoyage de l'élément vidéo React en particulier
     try {
-      document.querySelectorAll('video').forEach((videoElement) => {
-        if (videoElement && videoElement.srcObject) {
-          const stream = videoElement.srcObject as MediaStream;
-          terminateStream(stream);
-          
-          // Réinitialiser l'élément
-          videoElement.srcObject = null;
-          videoElement.removeAttribute('srcObject');
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+        videoRef.current.src = "";
+        videoRef.current.load();
+        console.log(`[${timestamp}] Élément vidéo React nettoyé`);
+      }
+    } catch (refError) {
+      console.error(`[${timestamp}] Erreur lors du nettoyage de la référence vidéo:`, refError);
+    }
+    
+    // 5. Nettoyage de tous les éléments vidéo du DOM
+    try {
+      document.querySelectorAll('video').forEach((videoElement, idx) => {
+        try {
+          if (videoElement.srcObject) {
+            videoElement.srcObject = null;
+          }
           videoElement.src = "";
           videoElement.load();
-          
-          console.log(`[${timestamp}] Élément vidéo DOM nettoyé:`, videoElement.id || 'sans ID');
+          console.log(`[${timestamp}] Élément vidéo DOM #${idx} nettoyé`);
+        } catch (vidError) {
+          console.error(`[${timestamp}] Erreur lors du nettoyage de la vidéo #${idx}:`, vidError);
         }
       });
     } catch (domError) {
-      console.error(`[${timestamp}] Erreur lors du nettoyage des éléments vidéo:`, domError);
+      console.error(`[${timestamp}] Erreur lors du nettoyage des éléments DOM:`, domError);
     }
     
-    // 7. Nettoyer les éléments audio également
-    try {
-      document.querySelectorAll('audio').forEach((audioElement) => {
-        if (audioElement && audioElement.srcObject) {
-          const stream = audioElement.srcObject as MediaStream;
-          terminateStream(stream);
-          audioElement.srcObject = null;
-          audioElement.removeAttribute('srcObject');
-        }
-      });
-    } catch (audioError) {
-      console.error(`[${timestamp}] Erreur lors du nettoyage des éléments audio:`, audioError);
-    }
+    // 6. Créer et détruire un stream temporaire comme dernière solution
+    setTimeout(() => {
+      try {
+        navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+          .then(tempStream => {
+            console.log(`[${timestamp}] Stream temporaire créé, immédiatement détruit`);
+            tempStream.getTracks().forEach(track => {
+              track.stop();
+            });
+            // Forcer un nouveau nettoyage général
+            forceStopAllMediaDevices();
+          })
+          .catch(err => {
+            console.log(`[${timestamp}] Échec création stream temporaire: ${err.name}`);
+          });
+      } catch (tempError) {
+        console.error(`[${timestamp}] Erreur avec le stream temporaire:`, tempError);
+      }
+    }, 200);
     
-    // 8. Force le garbage collector à s'exécuter
-    try {
-      const forceGC = () => {
-        let arr = [];
-        for (let i = 0; i < 1000000; i++) {
-          arr.push(new Uint8Array(1000));
-        }
-        arr = [];
-      };
-      
-      // Essai de forcer le GC (peut ne pas fonctionner dans tous les navigateurs)
-      setTimeout(forceGC, 100);
-    } catch (gcError) {
-      console.error(`[${timestamp}] Erreur lors de la tentative de GC:`, gcError);
-    }
-    
-    // 9. Dernier recours spécifique à Chrome: redémarrer et arrêter immédiatement
-    try {
-      navigator.mediaDevices.getUserMedia({ audio: false, video: true })
-        .then(stream => {
-          console.log(`[${timestamp}] Stream temporaire créé pour forcer le reset`);
-          setTimeout(() => {
-            terminateStream(stream);
-            console.log(`[${timestamp}] Stream temporaire arrêté`);
-          }, 50);
-        })
-        .catch((err) => {
-          console.log(`[${timestamp}] Impossible de créer un stream temporaire:`, err.name);
-        });
-    } catch (getUserMediaError) {
-      console.error(`[${timestamp}] Erreur getUserMedia:`, getUserMediaError);
-    }
-    
-    console.log(`[${timestamp}] Processus d'arrêt de caméra terminé`);
+    console.log(`[${timestamp}] Processus d'arrêt complet terminé`);
   };
   
   // État d'initialisation et de disponibilité de l'élément vidéo

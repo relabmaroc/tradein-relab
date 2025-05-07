@@ -1,0 +1,24 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'écran présente plusieurs micro-rayures et quelques rayures distinctes, mais aucune fissure n'est visible.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 3,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [
+    {
+      "location": "Haut droit",
+      "description": "Courte, légère"
+    },
+    {
+      "location": "Milieu droit",
+      "description": "Courte, légère"
+    },
+    {
+      "location": "Bas gauche",
+      "description": "Courte, légère"
+    }
+  ],
+  "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des imperfections supplémentaires peuvent être présentes mais ne sont pas visibles sur la photo. L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts.",
+  "executionTime": 5690
+}

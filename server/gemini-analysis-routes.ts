@@ -160,8 +160,9 @@ export function createGeminiAnalysisRoutes(): Router {
         // Si undefined ou non trouvé, laissez geminiService utiliser son prompt par défaut
         const customPrompt = ANALYSIS_PROMPTS[partType as keyof typeof ANALYSIS_PROMPTS];
         
-        // Analyser l'image avec Gemini
-        const analysisResult = await geminiService.analyzeImage(absoluteFilePath, customPrompt);
+        // Analyser l'image avec Gemini (utiliser la méthode JSON pour assurer un format cohérent)
+        console.log(`[Gemini Analysis] Utilisation de analyzeImageWithJSON pour ${partType}`);
+        const analysisResult = await geminiService.analyzeImageWithJSON(absoluteFilePath, customPrompt);
         
         // Enregistrer les résultats pour debug si nécessaire
         const tempAnalysisDir = path.join(process.cwd(), 'temp', 'analysis');

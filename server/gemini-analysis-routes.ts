@@ -8,6 +8,7 @@ import path from 'path';
 import fs from 'fs';
 import multer from 'multer';
 import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
+import { BOTTOM_ANALYSIS_PROMPT } from './prompts/bottom-analysis-prompt';
 import { BACK_ANALYSIS_PROMPT } from './prompts/back-analysis-prompt';
 // Import du prompt bottom supprimé car non utilisé
 import { LEFT_ANALYSIS_PROMPT } from './prompts/left-analysis-prompt';
@@ -72,8 +73,8 @@ const ANALYSIS_PROMPTS = {
   // Analyse du dos du téléphone - utilise le nouveau prompt détaillé pour la coque arrière
   back: BACK_ANALYSIS_PROMPT,
   
-  // L'analyse du bas du téléphone a été désactivée à la demande de l'utilisateur
-  bottom: `Agissez en tant qu'évaluateur expert de l'état du bas d'un smartphone. Cette analyse a été désactivée par décision de l'utilisateur.`,
+  // Analyse du bas du téléphone - utilise le nouveau prompt détaillé pour le côté bas
+  bottom: BOTTOM_ANALYSIS_PROMPT,
   
   // Analyse du côté gauche du téléphone
   left: LEFT_ANALYSIS_PROMPT,

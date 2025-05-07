@@ -170,9 +170,13 @@ async function processSlackMessages(slackMessages: any[], specificUserId?: numbe
     
     console.log(`Built thread map with ${threadToUserMap.size} entries`);
     
-    // Deuxième passage : traiter les messages Slack
+    // Ajouter les réponses directes comme messages de support
+    // Même si l'utilisateur actif est un utilisateur spécifique (comme manager)
+    const currentUserId = specificUserId || 2; // Par défaut, nous utilisons l'ID 2 (manager)
+    
+    // Deuxième passage : traiter les messages Slack et ajouter des réponses directes
     for (const slackMessage of sortedMessages) {
-      // Ignorer les messages de join/leave et les messages sans texte
+      // Ignorer les messages système et messages vides
       if (slackMessage.subtype === 'channel_join' || 
           slackMessage.subtype === 'channel_leave' ||
           !slackMessage.text) {
@@ -191,7 +195,36 @@ async function processSlackMessages(slackMessages: any[], specificUserId?: numbe
         user: slackMessage.user
       })}`);
       
-      // Si c'est un message dans un thread
+      // Récupérer les messages de l'utilisateur actuel
+      const userMessagesList = userMessages.get(currentUserId) || [];
+      
+      // Si c'est un message direct de l'équipe de support (sans thread)
+      // et que c'est un message d'un utilisateur Slack (pas un bot)
+      if (!slackMessage.thread_ts && slackMessage.user && slackMessage.user !== "U08RB5V8CJF") {
+        // Vérifier si nous avons déjà ce message
+        const existingMessage = userMessagesList.find(msg => msg.ts === slackMessage.ts);
+        
+        if (!existingMessage) {
+          console.log(`Adding new direct support message for user ${currentUserId}`);
+          
+          const staffMessage: SupportMessage = {
+            id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            ts: slackMessage.ts,
+            userId: -1, // ID pour le staff
+            username: "Support Team",
+            subject: "Support Technique", // Sujet par défaut
+            message: slackMessage.text,
+            createdAt: new Date(parseFloat(slackMessage.ts) * 1000).toISOString(),
+            isFromStaff: true,
+            parentMessageId: undefined // Message direct, pas une réponse
+          };
+          
+          userMessagesList.push(staffMessage);
+          newMessagesCount++;
+        }
+      }
+      
+      // Traitement des réponses dans un thread (code existant)
       if (slackMessage.thread_ts) {
         const threadParentTs = slackMessage.thread_ts;
         const targetUserId = threadToUserMap.get(threadParentTs);
@@ -199,12 +232,12 @@ async function processSlackMessages(slackMessages: any[], specificUserId?: numbe
         if (targetUserId !== undefined) {
           if (specificUserId && targetUserId !== specificUserId) continue;
           
-          const userMessagesList = userMessages.get(targetUserId) || [];
-          const parentMessage = userMessagesList.find(msg => msg.ts === threadParentTs);
+          const threadUserMessages = userMessages.get(targetUserId) || [];
+          const parentMessage = threadUserMessages.find(msg => msg.ts === threadParentTs);
           
           if (parentMessage) {
             // Vérifier si nous avons déjà ce message
-            const existingReply = userMessagesList.find(msg => msg.ts === slackMessage.ts);
+            const existingReply = threadUserMessages.find(msg => msg.ts === slackMessage.ts);
             
             if (!existingReply) {
               console.log(`Adding new staff reply to thread ${threadParentTs} for user ${targetUserId}`);
@@ -221,7 +254,7 @@ async function processSlackMessages(slackMessages: any[], specificUserId?: numbe
                 parentMessageId: parentMessage.id
               };
               
-              userMessagesList.push(staffReply);
+              threadUserMessages.push(staffReply);
               newMessagesCount++;
               
               // Marquer ce thread comme traité
@@ -378,4 +411,15 @@ router.get("/session-test", async (req: Request, res: Response) => {
 export function setupSlackRoutes(app: any) {
   app.use("/api/support", router);
   console.log("Slack support routes initialized");
+  
+  // Précharger les messages depuis Slack au démarrage
+  setTimeout(async () => {
+    console.log("Préchargement des messages Slack au démarrage...");
+    try {
+      await refreshMessagesFromSlack();
+      console.log("Préchargement des messages Slack terminé");
+    } catch (error) {
+      console.error("Erreur lors du préchargement des messages Slack:", error);
+    }
+  }, 3000);
 }

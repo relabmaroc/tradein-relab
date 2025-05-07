@@ -1983,6 +1983,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Fonction pour passer à l'étape suivante et lancer l'analyse en arrière-plan
   const handleNextStepWithAnalysis = () => {
+    // Réinitialiser l'état de chargement pour éviter tout affichage de loaders
+    setIsLoading(false);
     // Si nous sommes en mode séquentiel et nous avons capturé une photo à l'étape actuelle
     if (captureMode === 'sequential' && currentPhoto) {
       console.log(`DÉBOGAGE CRITIQUE - Lancement analyse en arrière-plan pour l'étape ${currentStep}`);
@@ -2454,7 +2456,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         
         <div>
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-2 h-full flex flex-col">
-            {isLoading ? (
+            {false && isLoading ? (
               <div className="text-center py-12 flex-1 flex items-center justify-center">
                 <div>
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-2"></div>

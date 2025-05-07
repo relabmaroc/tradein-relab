@@ -80,14 +80,14 @@ let selectedTests = [
 ];
 
 // Importer notre nouveau module de routes API
-import { configureApiRoutes } from './api-routes';
+import { registerApiRoutes } from './api-routes';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Middleware pour servir les fichiers uploadés
   app.use('/uploads', express.static('uploads'));
   
   // Configurer les nouvelles routes API pour l'analyse d'écran
-  configureApiRoutes(app);
+  registerApiRoutes(app);
   
   // Setup session middleware
   const SessionStore = MemoryStore(session);

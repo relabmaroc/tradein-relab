@@ -6,12 +6,11 @@ import { screenAnalysisService } from './screen-analysis-service';
 import { otherPartsAnalysisService } from './other-parts-analysis-service';
 import { flexibleAnalysisService } from './flexible-analysis-service';
 import { simplifiedScreenService } from './simplified-screen-service';
+import { analysisHistoryService } from './analysis-history-service';
 import { DETAILED_ANALYSIS_PROMPT } from './gemini-service';
-
 import fs from 'fs';
 
 // Configuration de Multer
-// Option 1: Utilisation du stockage en mémoire pour éviter les problèmes d'accès au disque
 const memoryStorage = multer.memoryStorage();
 const upload = multer({ 
   storage: memoryStorage,
@@ -20,89 +19,8 @@ const upload = multer({
   }
 });
 
-// Fonction pour configurer les routes API
-export function configureApiRoutes(app: express.Express): void {
-  // Endpoint pour télécharger une image
-  app.post('/api/upload-image', upload.single('image'), async (req: Request, res: Response) => {
-    try {
-      console.log('Réception d\'une requête d\'upload d\'image');
-      
-      // Vérifier si un fichier a été uploadé
-      if (!req.file) {
-        console.error('Aucun fichier n\'a été téléversé dans la requête');
-        return res.status(400).json({
-          success: false,
-          message: 'Aucun fichier n\'a été téléversé',
-          error: 'Fichier manquant'
-        });
-      }
-      
-      console.log(`Fichier reçu: ${req.file.originalname}, taille: ${req.file.size} octets, mimetype: ${req.file.mimetype}, chemin temporaire: ${req.file.path}`);
-
-      // Obtenir le type de partie (écran par défaut)
-      const partType = req.body.partType || 'screen';
-      console.log(`Type de partie: ${partType}`);
-
-      // Avec memoryStorage, req.file.path n'existe pas, mais nous avons req.file.buffer
-      if (!req.file.buffer) {
-        console.error(`Le buffer du fichier est vide ou inexistant`);
-        return res.status(500).json({
-          success: false,
-          message: 'Erreur lors du traitement de l\'image',
-          error: 'Le contenu du fichier n\'a pas été reçu correctement'
-        });
-      }
-
-      // Sauvegarder le fichier dans le répertoire approprié
-      console.log('Tentative de sauvegarde du fichier depuis le buffer mémoire...');
-      const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, partType);
-      console.log(`Fichier sauvegardé avec succès à ${filePath}`);
-
-      // Retourner les informations sur le fichier sauvegardé
-      return res.status(200).json({
-        success: true,
-        partType,
-        filePath,
-        fileName,
-        fileSize: req.file.size,
-        mimeType: req.file.mimetype,
-        originalName: req.file.originalname,
-        uploadTime: new Date().toISOString(),
-        message: 'Image téléchargée avec succès'
-      });
-    } catch (error) {
-      console.error('Erreur lors de l\'upload d\'image:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Erreur lors du traitement de l\'image',
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
-
-  // Endpoint pour lister les images téléchargées
-  app.get('/api/uploads/list/:partType?', async (req: Request, res: Response) => {
-    try {
-      const partType = req.params.partType;
-      const files = await uploadService.listFiles(partType);
-
-      return res.status(200).json({
-        success: true,
-        partType: partType || 'all',
-        files,
-        count: files.length
-      });
-    } catch (error) {
-      console.error('Erreur lors de la récupération de la liste des images:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Erreur lors de la récupération de la liste des images',
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
-
-  // Endpoint pour analyser un écran
+export function registerApiRoutes(app: express.Express) {
+  // Endpoint pour analyser un écran de téléphone
   app.post('/api/analyze-screen', async (req: Request, res: Response) => {
     try {
       const { filePath } = req.body;
@@ -135,7 +53,7 @@ export function configureApiRoutes(app: express.Express): void {
       // Retourner les résultats de l'analyse
       return res.status(200).json({
         success: true,
-        message: 'Analyse terminée avec succès',
+        message: 'Analyse d\'écran terminée avec succès',
         result: analysisResult,
         executionTime: analysisResult.executionTime
       });
@@ -149,7 +67,7 @@ export function configureApiRoutes(app: express.Express): void {
     }
   });
   
-  // Endpoint pour analyser la coque arrière
+  // Endpoint pour analyser une coque arrière
   app.post('/api/analyze-back', async (req: Request, res: Response) => {
     try {
       const { filePath } = req.body;
@@ -268,7 +186,6 @@ export function configureApiRoutes(app: express.Express): void {
       const absoluteFilePath = path.join(process.cwd(), filePath);
 
       console.log(`Demande d'analyse personnalisée pour l'image: ${absoluteFilePath}`);
-      console.log(`Prompt utilisé: ${prompt.substring(0, 100)}...`);
 
       // Vérifier si le service d'analyse est disponible
       if (!flexibleAnalysisService.isAvailable()) {
@@ -279,24 +196,19 @@ export function configureApiRoutes(app: express.Express): void {
         });
       }
 
-      // Analyser l'image avec le prompt personnalisé
+      // Analyser l'image avec un prompt personnalisé
+      const format = outputFormat || 'text';
       const analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
-        absoluteFilePath, 
+        absoluteFilePath,
         prompt,
-        outputFormat
+        format
       );
-
-      // Si le résultat contient une note, calculer le score
-      if (analysisResult.overall_grade) {
-        analysisResult.score = flexibleAnalysisService.calculateScoreFromGrade(analysisResult.overall_grade);
-      }
 
       // Retourner les résultats de l'analyse
       return res.status(200).json({
         success: true,
         message: 'Analyse personnalisée terminée avec succès',
-        result: analysisResult,
-        executionTime: analysisResult.executionTime
+        result: analysisResult
       });
     } catch (error) {
       console.error('Erreur lors de l\'analyse personnalisée:', error);
@@ -363,521 +275,10 @@ export function configureApiRoutes(app: express.Express): void {
     }
   });
 
-  // ROUTES DE TESTS SÉQUENTIELS - Chaque test a sa route dédiée
-  
-  // 1. Test d'écran éteint
-  app.post('/api/analyze/screen-off', upload.single('photo'), async (req: Request, res: Response) => {
-    try {
-      console.log('DIAGNOSTIC API - Réception requête pour /api/analyze/screen-off');
-      
-      if (!req.file || !req.file.buffer) {
-        console.log('DIAGNOSTIC API - Erreur: Photo manquante dans la requête');
-        return res.status(400).json({
-          success: false,
-          message: 'Aucune photo téléchargée',
-          error: 'Photo manquante'
-        });
-      }
-      
-      console.log('DIAGNOSTIC API - Photo reçue:', {
-        originalname: req.file.originalname,
-        mimetype: req.file.mimetype,
-        size: req.file.size
-      });
+  // NOTE: Les routes de tests séquentiels (/api/analyze/screen-off, /api/analyze/back, etc.)
+  // ont été déplacées vers routes.ts et nécessitent une authentification pour être utilisées
+  // Voir server/routes.ts pour les implémentations authentifiées
 
-      // Sauvegarder le fichier dans le répertoire approprié
-      const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, 'screen-off');
-      const absoluteFilePath = path.join(process.cwd(), filePath);
-      
-      console.log(`Demande d'analyse d'écran éteint pour l'image: ${fileName}`);
-
-      // Utiliser le prompt officiel d'analyse d'écran depuis gemini-service.ts
-      // Ajouter simplement la partie spécifique au test dans la structure de réponse
-      let screenOffPrompt = DETAILED_ANALYSIS_PROMPT;
-      
-      // Ajouter partType directement dans le format de réponse JSON
-      screenOffPrompt = screenOffPrompt.replace(
-        `"overall_grade": "A+|A|B|C|D"`,
-        `"partType": "screen-off",\n  "overall_grade": "A+|A|B|C|D"`
-      );
-
-      // Vérifier si le service d'analyse est disponible
-      if (!flexibleAnalysisService.isAvailable()) {
-        return res.status(503).json({
-          success: false,
-          message: 'Le service d\'analyse n\'est pas disponible',
-          error: 'Services IA non configurés'
-        });
-      }
-
-      // Analyser l'image avec le prompt spécifique à l'écran éteint
-      console.log('DÉBOGAGE CRITIQUE - Appel à Gemini pour analyse de screen-off - Chemin du fichier:', absoluteFilePath);
-      
-      // Ajout d'un try/catch spécifique pour isoler l'erreur potentielle
-      let analysisResult;
-      try {
-        analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
-          absoluteFilePath,
-          screenOffPrompt,
-          'JSON'
-        );
-        console.log('DÉBOGAGE CRITIQUE - Analyse Gemini réussie pour screen-off:', typeof analysisResult);
-      } catch (analyzeError) {
-        console.error('DÉBOGAGE CRITIQUE - ERREUR Analyse Gemini pour screen-off:', analyzeError);
-        throw analyzeError;
-      }
-      
-      // Nettoyer le fichier temporaire après l'analyse
-      // Note: Nous gardons le fichier dans le répertoire uploads plutôt que de le supprimer
-      // fs.unlinkSync(absoluteFilePath);
-
-      // Retourner les résultats de l'analyse
-      return res.status(200).json({
-        success: true,
-        message: 'Analyse d\'écran éteint terminée avec succès',
-        partType: 'screen-off',
-        result: analysisResult,
-        fileName,
-        filePath
-      });
-    } catch (error) {
-      console.error('Erreur lors de l\'analyse d\'écran éteint:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Erreur lors de l\'analyse de l\'image',
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
-  
-  // 2. Test de la coque arrière
-  app.post('/api/analyze/back', upload.single('photo'), async (req: Request, res: Response) => {
-    try {
-      if (!req.file || !req.file.buffer) {
-        return res.status(400).json({
-          success: false,
-          message: 'Aucune photo téléchargée',
-          error: 'Photo manquante'
-        });
-      }
-
-      // Sauvegarder le fichier dans le répertoire approprié
-      const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, 'back');
-      const absoluteFilePath = path.join(process.cwd(), filePath);
-      
-      console.log(`Demande d'analyse de la coque arrière pour l'image: ${fileName}`);
-
-      // Prompt spécifique pour la coque arrière
-      const backPrompt = `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image de la coque arrière d'un téléphone mobile et évalue son état selon les critères suivants:
-
-1. Recherche de rayures sur la coque
-2. État des objectifs de caméra
-3. Présence de bosses ou déformations
-4. Signes d'usure générale
-
-Fournis une analyse détaillée au format JSON avec la structure suivante:
-{
-  "partType": "back",
-  "score": (note de 0 à 100),
-  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
-  "details": "description détaillée de l'état",
-  "microScratches": (nombre de micro-rayures, 0 si aucune),
-  "normalScratches": (nombre de rayures normales, 0 si aucune),
-  "hasDirt": (true/false),
-  "isCracked": (true/false),
-  "cameraLensScratched": (true/false),
-  "hasDents": (true/false),
-  "defects": ["liste", "des", "défauts", "détectés"]
-}
-
-Échelle de notation:
-- A+ (95-100): Parfait état, comme neuf
-- A (88-94): Excellent état, usure minimale
-- B+ (80-87): Très bon état, quelques signes d'usure mineurs
-- B (75-79): Bon état, signes d'usure visibles mais mineurs
-- C+ (70-74): État correct, usure modérée
-- C (60-69): État moyen, signes d'usure évidents
-- D (50-59): État médiocre, usure importante
-- E (<50): Mauvais état, dommages significatifs
-
-Porte une attention particulière à l'état des capteurs de caméra et vérifie si des rayures sont présentes sur les objectifs, ce qui est un défaut majeur.`;
-
-      // Vérifier si le service d'analyse est disponible
-      if (!flexibleAnalysisService.isAvailable()) {
-        return res.status(503).json({
-          success: false,
-          message: 'Le service d\'analyse n\'est pas disponible',
-          error: 'Services IA non configurés'
-        });
-      }
-
-      // Analyser l'image avec le prompt spécifique à la coque arrière
-      const analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
-        absoluteFilePath,
-        backPrompt,
-        'JSON'
-      );
-      
-      // Retourner les résultats de l'analyse
-      return res.status(200).json({
-        success: true,
-        message: 'Analyse de la coque arrière terminée avec succès',
-        partType: 'back',
-        result: analysisResult,
-        fileName,
-        filePath
-      });
-    } catch (error) {
-      console.error('Erreur lors de l\'analyse de la coque arrière:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Erreur lors de l\'analyse de l\'image',
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
-  
-  // 3. Test du côté supérieur
-  app.post('/api/analyze/top', upload.single('photo'), async (req: Request, res: Response) => {
-    try {
-      if (!req.file || !req.file.buffer) {
-        return res.status(400).json({
-          success: false,
-          message: 'Aucune photo téléchargée',
-          error: 'Photo manquante'
-        });
-      }
-
-      // Sauvegarder le fichier dans le répertoire approprié
-      const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, 'top');
-      const absoluteFilePath = path.join(process.cwd(), filePath);
-      
-      console.log(`Demande d'analyse du côté supérieur pour l'image: ${fileName}`);
-
-      // Prompt spécifique pour le côté supérieur
-      const topPrompt = `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image du côté supérieur d'un téléphone mobile et évalue son état selon les critères suivants:
-
-1. État du cadre et des jointures
-2. Présence de déformations ou bosses
-3. État des éléments présents (microphone, port IR, etc.)
-4. Signes d'usure générale
-
-Fournis une analyse détaillée au format JSON avec la structure suivante:
-{
-  "partType": "top",
-  "score": (note de 0 à 100),
-  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
-  "details": "description détaillée de l'état",
-  "microScratches": (nombre de micro-rayures, 0 si aucune),
-  "normalScratches": (nombre de rayures normales, 0 si aucune),
-  "hasDents": (true/false),
-  "isMisaligned": (true/false),
-  "defects": ["liste", "des", "défauts", "détectés"]
-}
-
-Échelle de notation:
-- A+ (95-100): Parfait état, comme neuf
-- A (88-94): Excellent état, usure minimale
-- B+ (80-87): Très bon état, quelques signes d'usure mineurs
-- B (75-79): Bon état, signes d'usure visibles mais mineurs
-- C+ (70-74): État correct, usure modérée
-- C (60-69): État moyen, signes d'usure évidents
-- D (50-59): État médiocre, usure importante
-- E (<50): Mauvais état, dommages significatifs
-
-Vérifie particulièrement si le cadre présente des signes d'impact ou de chute et si les joints semblent intacts, ce qui pourrait affecter l'étanchéité.`;
-
-      // Vérifier si le service d'analyse est disponible
-      if (!flexibleAnalysisService.isAvailable()) {
-        return res.status(503).json({
-          success: false,
-          message: 'Le service d\'analyse n\'est pas disponible',
-          error: 'Services IA non configurés'
-        });
-      }
-
-      // Analyser l'image avec le prompt spécifique au côté supérieur
-      const analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
-        absoluteFilePath,
-        topPrompt,
-        'JSON'
-      );
-      
-      // Retourner les résultats de l'analyse
-      return res.status(200).json({
-        success: true,
-        message: 'Analyse du côté supérieur terminée avec succès',
-        partType: 'top',
-        result: analysisResult,
-        fileName,
-        filePath
-      });
-    } catch (error) {
-      console.error('Erreur lors de l\'analyse du côté supérieur:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Erreur lors de l\'analyse de l\'image',
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
-  
-  // 4. Test du côté droit
-  app.post('/api/analyze/right', upload.single('photo'), async (req: Request, res: Response) => {
-    try {
-      if (!req.file || !req.file.buffer) {
-        return res.status(400).json({
-          success: false,
-          message: 'Aucune photo téléchargée',
-          error: 'Photo manquante'
-        });
-      }
-
-      // Sauvegarder le fichier dans le répertoire approprié
-      const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, 'right');
-      const absoluteFilePath = path.join(process.cwd(), filePath);
-      
-      console.log(`Demande d'analyse du côté droit pour l'image: ${fileName}`);
-
-      // Prompt spécifique pour le côté droit
-      const rightPrompt = `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image du côté droit d'un téléphone mobile et évalue son état selon les critères suivants:
-
-1. État du cadre et des jointures
-2. État des boutons (alimentation/volume)
-3. Présence de déformations ou bosses
-4. Signes d'usure générale
-
-Fournis une analyse détaillée au format JSON avec la structure suivante:
-{
-  "partType": "right",
-  "score": (note de 0 à 100),
-  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
-  "details": "description détaillée de l'état",
-  "microScratches": (nombre de micro-rayures, 0 si aucune),
-  "normalScratches": (nombre de rayures normales, 0 si aucune),
-  "hasDents": (true/false),
-  "buttonWear": (true/false),
-  "isMisaligned": (true/false),
-  "defects": ["liste", "des", "défauts", "détectés"]
-}
-
-Échelle de notation:
-- A+ (95-100): Parfait état, comme neuf
-- A (88-94): Excellent état, usure minimale
-- B+ (80-87): Très bon état, quelques signes d'usure mineurs
-- B (75-79): Bon état, signes d'usure visibles mais mineurs
-- C+ (70-74): État correct, usure modérée
-- C (60-69): État moyen, signes d'usure évidents
-- D (50-59): État médiocre, usure importante
-- E (<50): Mauvais état, dommages significatifs
-
-Vérifie particulièrement l'état des boutons et s'ils présentent des signes d'usure excessive, ce qui pourrait indiquer des problèmes fonctionnels.`;
-
-      // Vérifier si le service d'analyse est disponible
-      if (!flexibleAnalysisService.isAvailable()) {
-        return res.status(503).json({
-          success: false,
-          message: 'Le service d\'analyse n\'est pas disponible',
-          error: 'Services IA non configurés'
-        });
-      }
-
-      // Analyser l'image avec le prompt spécifique au côté droit
-      const analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
-        absoluteFilePath,
-        rightPrompt,
-        'JSON'
-      );
-      
-      // Retourner les résultats de l'analyse
-      return res.status(200).json({
-        success: true,
-        message: 'Analyse du côté droit terminée avec succès',
-        partType: 'right',
-        result: analysisResult,
-        fileName,
-        filePath
-      });
-    } catch (error) {
-      console.error('Erreur lors de l\'analyse du côté droit:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Erreur lors de l\'analyse de l\'image',
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
-  
-  // 5. Test du côté gauche
-  app.post('/api/analyze/left', upload.single('photo'), async (req: Request, res: Response) => {
-    try {
-      if (!req.file || !req.file.buffer) {
-        return res.status(400).json({
-          success: false,
-          message: 'Aucune photo téléchargée',
-          error: 'Photo manquante'
-        });
-      }
-
-      // Sauvegarder le fichier dans le répertoire approprié
-      const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, 'left');
-      const absoluteFilePath = path.join(process.cwd(), filePath);
-      
-      console.log(`Demande d'analyse du côté gauche pour l'image: ${fileName}`);
-
-      // Prompt spécifique pour le côté gauche
-      const leftPrompt = `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image du côté gauche d'un téléphone mobile et évalue son état selon les critères suivants:
-
-1. État du cadre et des jointures
-2. État des boutons (volume/silencieux)
-3. État du tiroir SIM si visible
-4. Présence de déformations ou bosses
-
-Fournis une analyse détaillée au format JSON avec la structure suivante:
-{
-  "partType": "left",
-  "score": (note de 0 à 100),
-  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
-  "details": "description détaillée de l'état",
-  "microScratches": (nombre de micro-rayures, 0 si aucune),
-  "normalScratches": (nombre de rayures normales, 0 si aucune),
-  "hasDents": (true/false),
-  "buttonWear": (true/false),
-  "isMisaligned": (true/false),
-  "defects": ["liste", "des", "défauts", "détectés"]
-}
-
-Échelle de notation:
-- A+ (95-100): Parfait état, comme neuf
-- A (88-94): Excellent état, usure minimale
-- B+ (80-87): Très bon état, quelques signes d'usure mineurs
-- B (75-79): Bon état, signes d'usure visibles mais mineurs
-- C+ (70-74): État correct, usure modérée
-- C (60-69): État moyen, signes d'usure évidents
-- D (50-59): État médiocre, usure importante
-- E (<50): Mauvais état, dommages significatifs
-
-Vérifie particulièrement l'état des boutons de volume et s'ils présentent des signes d'usure excessive, ainsi que l'état du tiroir SIM qui peut présenter des rayures dues aux insertions répétées.`;
-
-      // Vérifier si le service d'analyse est disponible
-      if (!flexibleAnalysisService.isAvailable()) {
-        return res.status(503).json({
-          success: false,
-          message: 'Le service d\'analyse n\'est pas disponible',
-          error: 'Services IA non configurés'
-        });
-      }
-
-      // Analyser l'image avec le prompt spécifique au côté gauche
-      const analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
-        absoluteFilePath,
-        leftPrompt,
-        'JSON'
-      );
-      
-      // Retourner les résultats de l'analyse
-      return res.status(200).json({
-        success: true,
-        message: 'Analyse du côté gauche terminée avec succès',
-        partType: 'left',
-        result: analysisResult,
-        fileName,
-        filePath
-      });
-    } catch (error) {
-      console.error('Erreur lors de l\'analyse du côté gauche:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Erreur lors de l\'analyse de l\'image',
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
-  
-  // 6. Test du côté inférieur
-  app.post('/api/analyze/bottom', upload.single('photo'), async (req: Request, res: Response) => {
-    try {
-      if (!req.file || !req.file.buffer) {
-        return res.status(400).json({
-          success: false,
-          message: 'Aucune photo téléchargée',
-          error: 'Photo manquante'
-        });
-      }
-
-      // Sauvegarder le fichier dans le répertoire approprié
-      const { filePath, fileName } = await uploadService.saveFileFromBuffer(req.file, 'bottom');
-      const absoluteFilePath = path.join(process.cwd(), filePath);
-      
-      console.log(`Demande d'analyse du côté inférieur pour l'image: ${fileName}`);
-
-      // Prompt spécifique pour le côté inférieur
-      const bottomPrompt = `Tu es un expert en grading esthétique de téléphones mobiles. Examine attentivement cette image du côté inférieur d'un téléphone mobile et évalue son état selon les critères suivants:
-
-1. État du cadre et des jointures
-2. État du port de charge
-3. État des haut-parleurs et microphones
-4. Présence de saleté ou de débris
-
-Fournis une analyse détaillée au format JSON avec la structure suivante:
-{
-  "partType": "bottom",
-  "score": (note de 0 à 100),
-  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
-  "details": "description détaillée de l'état",
-  "microScratches": (nombre de micro-rayures, 0 si aucune),
-  "normalScratches": (nombre de rayures normales, 0 si aucune),
-  "hasDents": (true/false),
-  "portDamage": (true/false),
-  "hasDirt": (true/false),
-  "isMisaligned": (true/false),
-  "defects": ["liste", "des", "défauts", "détectés"]
-}
-
-Échelle de notation:
-- A+ (95-100): Parfait état, comme neuf
-- A (88-94): Excellent état, usure minimale
-- B+ (80-87): Très bon état, quelques signes d'usure mineurs
-- B (75-79): Bon état, signes d'usure visibles mais mineurs
-- C+ (70-74): État correct, usure modérée
-- C (60-69): État moyen, signes d'usure évidents
-- D (50-59): État médiocre, usure importante
-- E (<50): Mauvais état, dommages significatifs
-
-Vérifie particulièrement l'état du port de charge qui est souvent endommagé ou encrassé par l'usage quotidien, ce qui pourrait indiquer des problèmes de chargement.`;
-
-      // Vérifier si le service d'analyse est disponible
-      if (!flexibleAnalysisService.isAvailable()) {
-        return res.status(503).json({
-          success: false,
-          message: 'Le service d\'analyse n\'est pas disponible',
-          error: 'Services IA non configurés'
-        });
-      }
-
-      // Analyser l'image avec le prompt spécifique au côté inférieur
-      const analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
-        absoluteFilePath,
-        bottomPrompt,
-        'JSON'
-      );
-      
-      // Retourner les résultats de l'analyse
-      return res.status(200).json({
-        success: true,
-        message: 'Analyse du côté inférieur terminée avec succès',
-        partType: 'bottom',
-        result: analysisResult,
-        fileName,
-        filePath
-      });
-    } catch (error) {
-      console.error('Erreur lors de l\'analyse du côté inférieur:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Erreur lors de l\'analyse de l\'image',
-        error: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
+  // Retourne le app pour permettre le chaînage
+  return app;
 }

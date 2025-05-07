@@ -1484,6 +1484,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     setIsLoading(true);
     
     try {
+      // DIAGNOSTIC IMPORTANT: Vérification préliminaire des photos
+      console.log('DIAGNOSTIC CRITIQUE - État initial des photos avant analyse:', photos.map(p => ({
+        label: p.label,
+        fileSize: p.file.size,
+        hasAnalysisResult: !!p.analysisResult
+      })));
+      
       // Tableau pour stocker les résultats
       const analysisResults: Record<string, any> = {};
       
@@ -1499,23 +1506,51 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           variant: 'default'
         });
         
+        console.log(`DIAGNOSTIC CRITIQUE - Début analyse photo ${i+1}/${photos.length}: ${step.label}`);
+        
         // Soumettre la photo pour analyse
         const result = await submitPhotoForAnalysis(photo, i);
+        
+        console.log(`DIAGNOSTIC CRITIQUE - Résultat analyse ${step.label}:`, result ? 'Obtenu' : 'Non obtenu');
         
         // Stocker le résultat
         if (result) {
           analysisResults[step.id] = result;
+          console.log(`DIAGNOSTIC CRITIQUE - Stocké résultat pour ${step.id}:`, result);
         }
       }
       
-      // Créer une copie des photos avec les résultats d'analyse
+      // DIAGNOSTIC: Afficher l'état actuel des photos après les analyses individuelles
+      console.log('DIAGNOSTIC CRITIQUE - État des photos après les analyses individuelles:', photos.map(p => ({
+        label: p.label,
+        hasAnalysisResult: !!p.analysisResult,
+        resultType: p.analysisResult ? typeof p.analysisResult : 'undefined'
+      })));
+      
+      // DIAGNOSTIC: Afficher les résultats récupérés
+      console.log('DIAGNOSTIC CRITIQUE - Résultats d\'analyse collectés:', analysisResults);
+      
+      // Créer une copie complète de l'état actuel des photos avec les résultats d'analyse
       const photosWithResults = photos.map((photo, index) => {
         const step = SEQUENTIAL_TEST_STEPS[index];
+        const result = analysisResults[step.id];
+        
+        // Journaliser chaque association
+        console.log(`DIAGNOSTIC CRITIQUE - Associant ${photo.label} avec résultat:`, 
+          result ? { gradeAvailable: !!result.grade || !!result.overall_grade } : 'aucun résultat');
+        
         return {
           ...photo,
-          analysisResult: analysisResults[step.id] || null
+          analysisResult: result || photo.analysisResult || null // Préserver tout résultat existant
         };
       });
+      
+      // DIAGNOSTIC: Vérifier que les résultats sont correctement associés
+      console.log('DIAGNOSTIC CRITIQUE - Photos à envoyer au parent:', photosWithResults.map(p => ({
+        label: p.label,
+        hasAnalysisResult: !!p.analysisResult,
+        resultGrade: p.analysisResult?.grade || p.analysisResult?.overall_grade || 'non défini'
+      })));
       
       // Afficher un toast final
       toast({
@@ -1525,7 +1560,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       });
       
       // Appeler la fonction de complétion avec les photos enrichies
-      onComplete(photosWithResults as any);
+      onComplete(photosWithResults);
     } catch (error) {
       console.error('Erreur lors de l\'analyse des photos:', error);
       toast({

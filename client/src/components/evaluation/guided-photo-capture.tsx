@@ -1597,6 +1597,19 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       const formData = new FormData();
       formData.append('photo', photo.file);
       formData.append('partType', step.id);
+      
+      // Validation supplémentaire du FormData
+      console.log(`DIAGNOSTIC CRITIQUE - FormData créé avec:`, {
+        photoName: photo.file.name,
+        photoSize: photo.file.size,
+        photoType: photo.file.type,
+        partType: step.id
+      });
+      
+      // Vérification du contenu du FormData (pour debug)
+      for (const pair of (formData as any).entries()) {
+        console.log(`DIAGNOSTIC CRITIQUE - FormData contient: ${pair[0]} = ${pair[1] instanceof File ? pair[1].name : pair[1]}`);
+      }
 
       // Envoyer la photo à l'API
       console.log(`DIAGNOSTIC MAJEUR - Début de l'appel à l'API pour l'étape ${step.id}...`);

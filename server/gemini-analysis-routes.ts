@@ -6,7 +6,39 @@
 import express, { Request, Response, Router } from 'express';
 import path from 'path';
 import fs from 'fs';
+import multer from 'multer';
 import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
+
+// Configurer le stockage pour les fichiers uploadés
+const geminiStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const uploadDir = path.join(process.cwd(), 'uploads', 'gemini-analysis');
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`);
+  }
+});
+
+// Configuration de l'upload
+const geminiUpload = multer({
+  storage: geminiStorage,
+  limits: {
+    fileSize: 10 * 1024 * 1024 // 10MB max
+  },
+  fileFilter: (req, file, cb) => {
+    // Accepter seulement les images
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Seules les images sont acceptées'));
+    }
+  }
+});
 
 // Prompts spécifiques pour chaque type d'analyse
 const ANALYSIS_PROMPTS = {
@@ -117,7 +149,7 @@ export function createGeminiAnalysisRoutes(): Router {
   const router = express.Router();
   
   // Route optimisée pour l'analyse d'image avec Gemini API
-  router.post('/api/gemini-analyze', async (req: Request, res: Response) => {
+  router.post('/api/gemini-analyze', geminiUpload.single('photo'), async (req: Request, res: Response) => {
     try {
       // Vérifier si req.file existe (défini par multer)
       if (!req.file) {

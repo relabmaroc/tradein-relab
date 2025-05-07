@@ -1,6 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
-import { Send, User, Bot } from 'lucide-react';
+import { Send, User, Bot, RefreshCw } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormField, FormItem, FormControl } from '@/components/ui/form';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 // Schéma de validation pour le formulaire de chat
 const chatFormSchema = z.object({
@@ -38,8 +38,10 @@ interface ChatMessage {
 export default function SlackChatInterface() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [subject] = useState('Support Technique'); // Sujet par défaut
+  const [isRefreshing, setIsRefreshing] = useState(false);
   
   // Form
   const form = useForm<ChatFormValues>({
@@ -56,7 +58,31 @@ export default function SlackChatInterface() {
       .then(res => res.json())
       .catch(() => []),
     enabled: !!user,
+    refetchInterval: 5000, // Actualise toutes les 5 secondes
   });
+  
+  // Rafraîchir manuellement les messages
+  const handleRefresh = async () => {
+    if (isRefreshing) return;
+    
+    setIsRefreshing(true);
+    try {
+      await refetch();
+      toast({
+        title: "Actualisation réussie",
+        description: "Les messages ont été mis à jour",
+        duration: 2000,
+      });
+    } catch (error) {
+      toast({
+        title: "Erreur d'actualisation",
+        description: "Impossible de récupérer les nouveaux messages",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   // Mutation pour envoyer un message
   const sendMessageMutation = useMutation({
@@ -123,9 +149,21 @@ export default function SlackChatInterface() {
               </div>
             </div>
           </div>
-          <Badge variant="outline" className="font-normal">
-            Intégration Slack
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              title="Actualiser les messages"
+              className="h-8 w-8"
+            >
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            </Button>
+            <Badge variant="outline" className="font-normal">
+              Intégration Slack
+            </Badge>
+          </div>
         </div>
       </CardHeader>
       

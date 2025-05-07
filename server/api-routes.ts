@@ -6,6 +6,7 @@ import { screenAnalysisService } from './screen-analysis-service';
 import { otherPartsAnalysisService } from './other-parts-analysis-service';
 import { flexibleAnalysisService } from './flexible-analysis-service';
 import { simplifiedScreenService } from './simplified-screen-service';
+import { DETAILED_ANALYSIS_PROMPT } from './gemini-service';
 
 import fs from 'fs';
 

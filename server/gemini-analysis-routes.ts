@@ -238,7 +238,20 @@ export function createGeminiAnalysisRoutes(): Router {
       
       try {
         // Sélectionner le prompt approprié en fonction du type d'analyse
-        const customPrompt = ANALYSIS_PROMPTS[partType as keyof typeof ANALYSIS_PROMPTS];
+        // Gérer spécifiquement l'écran éteint qui doit utiliser le même prompt que l'écran normal
+        let customPrompt;
+        
+        if (partType === 'screen-off') {
+          console.log(`🔍 [Gemini Analysis] Détecté type "screen-off", utilisation du prompt pour "screen"`);
+          customPrompt = ANALYSIS_PROMPTS['screen'];
+        } else {
+          customPrompt = ANALYSIS_PROMPTS[partType as keyof typeof ANALYSIS_PROMPTS];
+        }
+        
+        if (!customPrompt) {
+          console.warn(`⚠️ [Gemini Analysis] Aucun prompt trouvé pour le type "${partType}", utilisation du prompt par défaut pour "screen"`);
+          customPrompt = ANALYSIS_PROMPTS['screen'];
+        }
         
         console.log(`🤖 [Gemini Analysis] Début d'analyse avec le modèle gemini-1.5-pro...`);
         

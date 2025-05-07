@@ -297,7 +297,7 @@ L'aspect le plus important est d'être cohérent avec les évaluations humaines,
       const model = this.genAI!.getGenerativeModel({
         model: MODEL_NAME,
         generationConfig: {
-          temperature: 0.7,  // Température très élevée pour favoriser l'évaluation critique
+          temperature: 0,  // Température à 0 pour des réponses déterministes comme demandé
           maxOutputTokens: 4096,
           topP: 0.99,
           topK: 40,
@@ -323,7 +323,7 @@ L'aspect le plus important est d'être cohérent avec les évaluations humaines,
       });
       
       // Générer avec des instructions très explicites sur la sévérité requise
-      console.log(`Analyse du bas avec paramètres critiques: température=0.7, prompt critique`);
+      console.log(`Analyse du bas avec paramètres critiques: température=0, prompt critique`);
       const result = await model.generateContent([
         criticalPrompt,
         {

@@ -1,0 +1,13 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le bas du téléphone semble être en excellent état.  Quelques marques sont visibles, mais elles pourraient être de la poussière ou des reflets.  Par principe de prudence, la note A est attribuée.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "Le port de charge, les grilles de haut-parleur et le microphone semblent être en bon état.  Aucune anomalie n'est visible sur la photo.  Il y a quelques marques près du port de charge, mais il est difficile de déterminer avec certitude s'il s'agit de rayures ou de saleté.  Par principe de prudence, on considère qu'il s'agit de saleté.",
+  "executionTime": 4364,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746646538906-148613816.jpeg"
+}

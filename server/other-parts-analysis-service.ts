@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { geminiService } from './gemini-service';
-// L'import du prompt du bas a été supprimé car cette analyse n'est plus utilisée
+import { BOTTOM_ANALYSIS_PROMPT } from './prompts/bottom-analysis-prompt';
 
 // Prompt d'analyse pour les coques (dos) de téléphone
 const BACK_ANALYSIS_PROMPT = `
@@ -80,8 +80,8 @@ class OtherPartsAnalysisService {
   }
 
   /**
-   * Cette méthode ne fait plus d'analyse du bas du téléphone (désactivée par l'utilisateur)
-   * Elle renvoie simplement un résultat prédéfini de grade B
+   * Analyse une image du bas du téléphone (ports, haut-parleurs, etc.) 
+   * Utilise Gemini 1.5 Pro avec un prompt optimisé pour cette partie
    */
   async analyzeBottomPortsImage(filePath: string): Promise<any> {
     try {
@@ -90,16 +90,22 @@ class OtherPartsAnalysisService {
         throw new Error(`Le fichier ${filePath} n'existe pas`);
       }
 
-      console.log(`Demande d'analyse des ports inférieurs pour l'image: ${filePath} (DÉSACTIVÉE)`);
-      console.log('L\'analyse du bas du téléphone a été désactivée comme demandé par l\'utilisateur');
+      console.log(`Demande d'analyse des ports inférieurs pour l'image: ${filePath}`);
+      console.log('Utilisation du prompt optimisé pour l\'analyse du bas de smartphone');
       
-      // Renvoyer un résultat prédéfini - grade B par défaut
+      const startTime = Date.now();
+      
+      // Analyser l'image avec Gemini en utilisant le prompt spécifique
+      const result = await geminiService.analyzeImageWithJSON(filePath, BOTTOM_ANALYSIS_PROMPT);
+      
+      const executionTime = Date.now() - startTime;
+      console.log(`Analyse du bas terminée en ${executionTime}ms`);
+      
+      // Retourner le résultat enrichi avec un score numérique
       return {
-        overall_grade: 'B',
-        grade_justification: 'L\'analyse du bas du téléphone a été désactivée. Grade B attribué par défaut.',
-        ports_condition: 'Non analysé - fonctionnalité désactivée',
-        score: 70,
-        executionTime: 0
+        ...result,
+        score: this.calculateScoreFromGrade(result.overall_grade),
+        executionTime
       };
     } catch (error) {
       console.error('Erreur lors de l\'analyse des ports inférieurs:', error);

@@ -1635,30 +1635,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         throw new Error('Étape non trouvée pour cette photo');
       }
 
-      // Si c'est la partie du bas (bottom), ignorer complètement l'analyse (juste retourner sans analyse)
+      // Pour le côté bas du téléphone, on utilise l'api-routes standard avec un prompt optimisé
       if (step.id === 'bottom') {
-        console.log(`⚡ AUCUNE ANALYSE - La photo du bas (${step.label}) n'est pas analysée à la demande de l'utilisateur`);
-        
-        // Pour ne pas bloquer l'interface, jouer un son de succès et afficher un toast
-        if (soundEnabled) {
-          playSuccessSound();
-        }
-        
-        toast({
-          title: 'Photo enregistrée',
-          description: `La photo du ${step.label} a été enregistrée (sans analyse)`,
-          variant: 'default'
-        });
-        
-        // Nettoyer les ressources
-        setTimeout(() => {
-          if (isCameraActive) {
-            setIsCameraActive(false);
-            stopCamera();
-          }
-        }, 100);
-        
-        return null;
+        console.log(`⚡ Analyse du bas (${step.label}) - Utilisation du prompt optimisé pour la partie inférieure`);
       }
       
       // Pour toutes les autres parties, utiliser la route standard d'analyse

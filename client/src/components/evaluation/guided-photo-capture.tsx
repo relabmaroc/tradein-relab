@@ -1314,7 +1314,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         const existing = prev.findIndex(p => p.label === currentStepData.label);
         if (existing >= 0) {
           const newPhotos = [...prev];
-          newPhotos[existing] = { label: currentStepData.label, file: processedFile, preview };
+          // Préserver le résultat d'analyse existant s'il existe
+          newPhotos[existing] = { 
+            label: currentStepData.label, 
+            file: processedFile, 
+            preview,
+            analysisResult: newPhotos[existing].analysisResult
+          };
           return newPhotos;
         }
         // Sinon ajouter une nouvelle
@@ -1329,9 +1335,22 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           if (captureMode === 'sequential') {
             // On lance l'analyse immédiatement après la capture pour chaque photo
             const currentStepIndex = currentStep;
-            const currentPhoto = { label: currentStepData.label, file: processedFile, preview };
             
-            console.log(`[processCapture] Démarrage analyse pour l'étape ${currentStepIndex}: ${currentStepData.label}`);
+            // Chercher si on a déjà une photo avec un résultat d'analyse pour cette étape
+            const existingPhoto = photos.find(p => p.label === currentStepData.label);
+            const analysisResult = existingPhoto?.analysisResult;
+            
+            // Créer l'objet photo en préservant les résultats d'analyse existants
+            const currentPhoto = { 
+              label: currentStepData.label, 
+              file: processedFile, 
+              preview,
+              analysisResult: analysisResult
+            };
+            
+            console.log(`[processCapture] Démarrage analyse pour l'étape ${currentStepIndex}: ${currentStepData.label}${
+              analysisResult ? ' (avec analyse précédente préservée)' : ''
+            }`);
             
             toast({
               title: 'Lancement de l\'analyse',

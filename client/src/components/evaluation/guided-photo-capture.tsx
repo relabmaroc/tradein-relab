@@ -1599,9 +1599,13 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
 
       // Envoyer la photo à l'API
       console.log(`DIAGNOSTIC MAJEUR - Début de l'appel à l'API pour l'étape ${step.id}...`);
+      // Log pour résoudre le problème de l'appel API
+      window.console.log(`📡 ANALYSE DEBUG - Appel API: ${apiRoute} avec fichier:`, photo.file);
       
       const startTime = Date.now();
+      
       // Inclure withCredentials pour envoyer les cookies d'authentification
+      window.console.log(`📡 ANALYSE DEBUG - Tentative d'appel à ${apiRoute}`);
       const response = await axios.post(apiRoute, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
@@ -1610,16 +1614,19 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       });
       const endTime = Date.now();
       
+      const responseData = response;
+      window.console.log(`📡 ANALYSE DEBUG - Réponse reçue:`, responseData.status);
+      
       console.log(`DIAGNOSTIC MAJEUR - Réponse reçue de l'API pour l'étape ${step.id}:`, {
-        status: response.status,
+        status: responseData.status,
         elapsed: endTime - startTime + 'ms',
-        dataType: typeof response.data,
-        hasSuccess: response.data.success !== undefined,
-        hasResult: response.data.result !== undefined,
+        dataType: typeof responseData.data,
+        hasSuccess: responseData.data.success !== undefined,
+        hasResult: responseData.data.result !== undefined,
       });
 
       // Vérifier le statut de la réponse
-      if (response.status === 200 && response.data.success) {
+      if (responseData.status === 200 && responseData.data.success) {
         // Jouer le son de succès si activé
         if (soundEnabled) {
           playSuccessSound();
@@ -1633,7 +1640,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         });
 
         // DIAGNOSTIC MAJEUR: Examiner en détail le résultat reçu
-        const photoResult = response.data.result;
+        const photoResult = responseData.data.result;
         console.log(`DIAGNOSTIC MAJEUR - Résultat d'analyse pour ${step.label}:`, {
           resultType: typeof photoResult,
           nullOrUndefined: photoResult === null || photoResult === undefined,
@@ -1703,8 +1710,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         
         return photoResult;
       } else {
-        console.error(`DIAGNOSTIC MAJEUR - Réponse d'API non conforme:`, response.data);
-        throw new Error(response.data.error || 'Erreur inconnue lors de l\'analyse');
+        console.error(`DIAGNOSTIC MAJEUR - Réponse d'API non conforme:`, responseData.data);
+        throw new Error(responseData.data.error || 'Erreur inconnue lors de l\'analyse');
       }
     } catch (error) {
       console.error(`DIAGNOSTIC MAJEUR - Erreur lors de l'analyse de la photo ${index}:`, error);

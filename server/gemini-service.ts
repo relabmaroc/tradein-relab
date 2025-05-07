@@ -290,42 +290,39 @@ class GeminiService {
    */
 
   /**
-   * Analyse simplifiée et ultra-optimisée du bas du téléphone
-   * Utilise une configuration spécifique pour obtenir uniquement le grade
-   * Implémenté selon les spécifications du 07/05/2025
+   * Analyse du bas du téléphone avec les mêmes paramètres que les autres analyses
+   * Utilise exactement la même configuration que l'analyse de l'écran pour compatibilité
+   * Version du 07/05/2025 - paramètres standards
    */
   async analyzeBottomImageSimple(filePath: string, promptTemplate: string): Promise<any> {
     try {
-      console.log(`DIAGNOSTIC GEMINI - analyzeBottomImageSimple appelé (version simplifiée)`);
-      console.log(`DIAGNOSTIC GEMINI - Configuration ultra-optimisée pour analyse du bas`);
+      console.log(`DIAGNOSTIC GEMINI - analyzeBottomImageSimple appelé (configuration standard)`);
       
-      // Vérifications de disponibilité
+      // Vérifier que le service est disponible
       if (!this.isAvailable()) {
         throw new Error('Le service Gemini n\'est pas initialisé');
       }
       
-      // Vérification du fichier
+      // Vérifier que le fichier existe
       if (!fs.existsSync(filePath)) {
         throw new Error(`Le fichier image ${filePath} n'existe pas`);
       }
       
-      // Préparation de l'image
+      // Lire et encoder l'image en base64
       const imageBase64 = await this.imageToBase64(filePath);
       const startTime = Date.now();
       console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
-      console.log(`DIAGNOSTIC GEMINI - Prompt utilisé: prompt simplifié pour le bas du téléphone`);
+      console.log(`DIAGNOSTIC GEMINI - Prompt utilisé (200 premiers caractères): \n${promptTemplate.substring(0, 200)}...`);
       
-      // Type MIME
+      // Extension du fichier pour déterminer le type MIME
       const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
       
-      // Configuration ultra-optimisée pour réponse courte
+      // Configuration standard identique à l'analyse de l'écran
       const model = this.genAI!.getGenerativeModel({
         model: MODEL_NAME,
         generationConfig: {
-          temperature: 0.0,        // Température 0 pour des réponses déterministes
-          maxOutputTokens: 1,      // Limiter à 1-2 tokens pour obtenir uniquement A, B, C, D ou A+
-          topK: 1,                 // Optimisation pour réponses courtes
-          topP: 1,                 // Optimisation pour réponses courtes
+          temperature: 0.0,      // Température 0 pour des réponses déterministes
+          maxOutputTokens: 4096,  // Valeur standard comme pour l'écran
         },
         safetySettings: [
           {
@@ -347,7 +344,7 @@ class GeminiService {
         ],
       });
       
-      // Format de l'image
+      // Préparer les données pour la génération
       const imagePart = {
         inlineData: {
           mimeType,
@@ -355,7 +352,7 @@ class GeminiService {
         }
       };
       
-      // Exécution
+      // Générer la réponse avec Gemini
       const result = await model.generateContent([
         promptTemplate,
         imagePart
@@ -366,34 +363,42 @@ class GeminiService {
       const response = await result.response;
       const responseText = response.text().trim();
       
-      // Temps d'exécution
+      // Calculer le temps d'exécution
       const executionTime = Date.now() - startTime;
       console.log(`Analyse terminée en ${executionTime}ms`);
       
       console.log(`DIAGNOSTIC GEMINI - Réponse brute reçue: "${responseText}"`);
       
-      // Validation du grade
+      // Si la réponse est un simple grade, retourner le format attendu
       const gradeRegex = /^[A-D](\+)?$/;
       if (gradeRegex.test(responseText)) {
-        console.log(`DIAGNOSTIC GEMINI - Grade valide détecté: ${responseText}`);
-        // Retourne une structure simplifiée avec le grade uniquement
+        console.log(`DIAGNOSTIC GEMINI - Réponse simple détectée: grade "${responseText}"`);
+        
         return {
           overall_grade: responseText,
-          grade: responseText,  // Format alternatif pour compatibilité
-          grade_justification: "Analyse simplifiée du bas - évaluation optimisée",
+          grade_justification: "Évaluation du bas du téléphone",
           executionTime,
-          // Champs vides requis pour compatibilité avec l'interface
           damages: {
-            scratches: "Non applicable - analyse simplifiée",
+            scratches: "Analyse simplifiée - informations détaillées non disponibles",
             cracks: "Aucun",
             discoloration: "Aucun",
             oxidation: "Aucun",
             other_damages: "Aucun"
           }
         };
-      } else {
-        console.log(`DIAGNOSTIC GEMINI - Réponse ne correspond pas à un grade valide`);
-        // Tentative d'extraction d'un grade
+      } 
+      
+      // Si c'est une réponse JSON
+      try {
+        // Tenter de parser comme JSON
+        const jsonResult = JSON.parse(responseText);
+        console.log(`DIAGNOSTIC GEMINI - Réponse JSON détectée et parsée avec succès`);
+        return {
+          ...jsonResult,
+          executionTime
+        };
+      } catch (error) {
+        // Si ce n'est pas du JSON, extraire un grade si possible
         const gradeMatch = responseText.match(/[A-D](\+)?/);
         if (gradeMatch) {
           const extractedGrade = gradeMatch[0];
@@ -401,11 +406,10 @@ class GeminiService {
           
           return {
             overall_grade: extractedGrade,
-            grade: extractedGrade,
-            grade_justification: "Analyse simplifiée du bas - grade extrait",
+            grade_justification: "Grade extrait de la réponse textuelle",
             executionTime,
             damages: {
-              scratches: "Non applicable - analyse simplifiée",
+              scratches: "Analyse simplifiée - informations détaillées non disponibles",
               cracks: "Aucun",
               discoloration: "Aucun",
               oxidation: "Aucun",
@@ -414,15 +418,14 @@ class GeminiService {
           };
         }
         
-        // Grade par défaut en cas d'échec
-        console.log(`DIAGNOSTIC GEMINI - Aucun grade trouvé, utilisation du grade par défaut 'B'`);
+        // En dernier recours, retourner un grade par défaut
+        console.log(`DIAGNOSTIC GEMINI - Aucun grade identifiable dans la réponse, utilisation du grade par défaut 'B'`);
         return {
           overall_grade: 'B',
-          grade: 'B',
-          grade_justification: "Grade par défaut (B) - analyse simplifiée",
+          grade_justification: "Grade par défaut - impossible d'extraire un grade valide",
           executionTime,
           damages: {
-            scratches: "Non applicable - analyse simplifiée",
+            scratches: "Analyse simplifiée - informations détaillées non disponibles",
             cracks: "Aucun",
             discoloration: "Aucun",
             oxidation: "Aucun",

@@ -61,7 +61,7 @@ export default function SlackChatInterface() {
   // Récupération de l'historique des messages
   const { data: messages = [], isLoading, refetch } = useQuery({
     queryKey: ['/api/support/history'],
-    queryFn: () => fetchMessages(false),
+    queryFn: () => fetchMessages(true), // Utiliser refresh=true par défaut pour forcer la mise à jour depuis Slack
     enabled: !!user,
     refetchInterval: 5000, // Actualise toutes les 5 secondes
   });

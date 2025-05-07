@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { performAdvancedImageAnalysis } from '@/lib/image-analyzer';
+import axios from 'axios';
 import {
   Camera,
   ChevronLeft,
@@ -1066,12 +1067,145 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     return results;
   };
 
-  const handleCompleteProcess = () => {
-    // Ajouter ici les métadonnées des tests aux photos
-    const photosWithMetadata = [...photos];
+  // Fonction pour soumettre une photo à l'API d'analyse appropriée
+  const submitPhotoForAnalysis = async (photo: { label: string; file: File; preview: string }, index: number) => {
+    try {
+      setIsLoading(true);
+
+      // Récupérer l'étape correspondante
+      const step = SEQUENTIAL_TEST_STEPS[index];
+      if (!step) {
+        throw new Error('Étape non trouvée pour cette photo');
+      }
+
+      // Sélectionner la route API en fonction de l'ID de l'étape
+      const apiRoute = `/api/analyze/${step.id}`;
+      console.log(`Soumission de la photo ${step.label} à la route ${apiRoute}`);
+
+      // Créer un FormData pour l'envoi
+      const formData = new FormData();
+      formData.append('photo', photo.file);
+
+      // Envoyer la photo à l'API
+      const response = await axios.post(apiRoute, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
+      // Vérifier le statut de la réponse
+      if (response.status === 200 && response.data.success) {
+        // Jouer le son de succès si activé
+        if (soundEnabled) {
+          playSuccessSound();
+        }
+
+        // Afficher un toast de succès
+        toast({
+          title: 'Analyse réussie',
+          description: `L'analyse de ${step.label} a été effectuée avec succès`,
+          variant: 'default'
+        });
+
+        console.log(`Résultat d'analyse pour ${step.label}:`, response.data.result);
+        return response.data.result;
+      } else {
+        throw new Error(response.data.error || 'Erreur inconnue lors de l\'analyse');
+      }
+    } catch (error) {
+      console.error(`Erreur lors de l'analyse de la photo ${index}:`, error);
+      
+      // Jouer le son d'erreur si activé
+      if (soundEnabled) {
+        playErrorSound();
+      }
+      
+      // Afficher un toast d'erreur
+      toast({
+        title: 'Erreur d\'analyse',
+        description: error instanceof Error ? error.message : 'Erreur inconnue lors de l\'analyse',
+        variant: 'destructive'
+      });
+      
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Fonction pour soumettre toutes les photos pour analyse
+  const analyzeAllPhotos = async () => {
+    if (captureMode !== 'sequential') {
+      // Si on n'est pas en mode séquentiel, on n'a pas besoin d'analyser les photos
+      onComplete(photos);
+      return;
+    }
+
+    setIsLoading(true);
     
-    // Dans un cas réel, on passerait aussi les résultats des tests
-    onComplete(photosWithMetadata);
+    try {
+      // Tableau pour stocker les résultats
+      const analysisResults: Record<string, any> = {};
+      
+      // Parcourir chaque photo et l'analyser
+      for (let i = 0; i < photos.length; i++) {
+        const photo = photos[i];
+        const step = SEQUENTIAL_TEST_STEPS[i];
+        
+        // Afficher un toast pour indiquer l'étape en cours
+        toast({
+          title: `Analyse en cours (${i+1}/${photos.length})`,
+          description: `Analyse de ${step.label}...`,
+          variant: 'default'
+        });
+        
+        // Soumettre la photo pour analyse
+        const result = await submitPhotoForAnalysis(photo, i);
+        
+        // Stocker le résultat
+        if (result) {
+          analysisResults[step.id] = result;
+        }
+      }
+      
+      // Créer une copie des photos avec les résultats d'analyse
+      const photosWithResults = photos.map((photo, index) => {
+        const step = SEQUENTIAL_TEST_STEPS[index];
+        return {
+          ...photo,
+          analysisResult: analysisResults[step.id] || null
+        };
+      });
+      
+      // Afficher un toast final
+      toast({
+        title: 'Analyse terminée',
+        description: `Toutes les photos ont été analysées avec succès`,
+        variant: 'default'
+      });
+      
+      // Appeler la fonction de complétion avec les photos enrichies
+      onComplete(photosWithResults as any);
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse des photos:', error);
+      toast({
+        title: 'Erreur d\'analyse',
+        description: error instanceof Error ? error.message : 'Erreur inconnue lors de l\'analyse',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCompleteProcess = () => {
+    // En mode séquentiel, on analyse toutes les photos
+    if (captureMode === 'sequential') {
+      analyzeAllPhotos();
+    } else {
+      // En mode photo simple, on passe simplement les photos
+      onComplete(photos);
+    }
   };
 
   // Récupérer les étapes selon le mode actuel

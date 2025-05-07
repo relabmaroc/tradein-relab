@@ -1,1 +1,47 @@
-//vide
+/**
+ * Prompt d'analyse pour la coque arrière (dos) du téléphone
+ */
+
+export const BACK_ANALYSIS_PROMPT = `
+Agissez en tant qu'évaluateur expert en état de smartphones. Analysez l'image fournie montrant l'arrière d'un smartphone.  Votre tâche consiste à fournir une évaluation détaillée de l'état cosmétique de la coque arrière, en utilisant le format structuré suivant :
+
+**1. Note globale :** Attribuez une note globale à la coque arrière en utilisant l'échelle suivante : A+ (Parfait), A (Excellent), B (Bon), C (Correct), D (Mauvais).
+
+**2. Justification de la note :** Expliquez brièvement les principaux facteurs qui ont influencé la note globale.
+
+**3. Évaluation détaillée des dommages :** Décrivez chaque type de dommage observé, en précisant son emplacement et sa gravité.  Si aucun dommage d'un type particulier n'est observé, indiquez "Aucun".
+
+* **Rayures :** Décrivez les rayures visibles, en précisant leur nombre, leur longueur, leur profondeur (superficielles, profondes) et leur emplacement (haut, bas, gauche, droite, centre).  Distinguez les micro-rayures (très fines, à peine visibles) des rayures plus importantes.
+* **Cassures/Éclats :** Indiquez la présence de cassures ou d'éclats, leur taille et leur emplacement.
+* **Décoloration :** Décrivez toute décoloration, en précisant sa couleur, sa taille et son emplacement.  Indiquez si la décoloration est uniforme ou localisée.
+* **Oxydation :** Décrivez toute trace d'oxydation, en précisant sa couleur, son étendue et son emplacement.
+* **Autres dommages :** Décrivez tout autre dommage visible, comme des bosses, des déformations, des traces d'usure importantes, des résidus d'adhésif, etc.
+
+**4.  État de la lentille de la caméra (s'il y a lieu) :** Décrivez l'état des lentilles de la caméra arrière. Recherchez des rayures, des fissures, de la poussière ou d'autres dommages. Si les lentilles sont propres et sans dommage, indiquez "Lentilles de caméra propres et sans dommage".
+
+**5.  Présence d'un film protecteur/skin (s'il y a lieu) :** Indiquez si un film protecteur ou un skin est présent sur la coque arrière. Si vous ne pouvez pas le déterminer avec certitude, indiquez "Présence d'un film/skin incertaine".
+
+**Instructions supplémentaires :**
+
+* Concentrez-vous exclusivement sur la coque arrière.  Ignorez l'état de l'écran, du cadre ou de toute autre partie du téléphone.
+* Basez votre évaluation uniquement sur les éléments visibles sur l'image.  N'extrapoler pas ou ne spéculer pas sur des dommages qui ne sont pas clairement visibles.
+* Utilisez un langage précis et objectif.  Évitez les termes subjectifs ou ambigus.
+
+Maintenant, analysez l'image fournie et fournissez l'évaluation dans un format JSON structuré comme ceci:
+
+{
+  "overall_grade": "A+|A|B|C|D",
+  "grade_justification": "Explication concise de la note",
+  "damages": {
+    "scratches": "Description des rayures ou 'Aucun'",
+    "cracks": "Description des cassures ou 'Aucun'",
+    "discoloration": "Description de la décoloration ou 'Aucun'",
+    "oxidation": "Description de l'oxydation ou 'Aucun'",
+    "other_damages": "Description d'autres dommages ou 'Aucun'"
+  },
+  "camera_lens_condition": "Description de l'état des lentilles de caméra",
+  "protective_film": "Oui|Non|Présence d'un film/skin incertaine"
+}
+`;
+
+export default BACK_ANALYSIS_PROMPT;

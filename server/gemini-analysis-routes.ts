@@ -8,6 +8,7 @@ import path from 'path';
 import fs from 'fs';
 import multer from 'multer';
 import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
+import { BACK_ANALYSIS_PROMPT } from './prompts/back-analysis-prompt';
 
 // Créer le dossier des uploads s'il n'existe pas
 const createUploadDir = () => {
@@ -64,38 +65,8 @@ const ANALYSIS_PROMPTS = {
   // Analyse d'écran - utilise directement le prompt détaillé importé
   screen: DETAILED_ANALYSIS_PROMPT,
   
-  // Analyse du dos du téléphone
-  back: `
-  Agissez en tant qu'évaluateur expert de l'état du dos (coque arrière) des smartphones. Analysez l'image fournie.
-  
-  ## ÉCHELLE DE NOTATION :
-  * **A+ :** État parfait. Aucune rayure, choc ou défaut visible.
-  * **A :** Présence uniquement de micro-rayures très fines, visibles uniquement sous certains angles. Aucun choc ou dommage visible.
-  * **B :** Présence de quelques rayures visibles et/ou de légers signes d'usure, mais sans chocs ou enfoncements.
-  * **C :** Rayures multiples clairement visibles et/ou signes d'usure prononcés, et/ou présence de 1-2 petits chocs/enfoncements.
-  * **D :** Dommages importants: multiples chocs/enfoncements, fissures, ou parties manquantes.
-  
-  ## TÂCHES D'ANALYSE :
-  1. **Grade de la coque arrière :** Attribuez une note parmi A+, A, B, C ou D.
-  2. **Justification :** Expliquez brièvement pourquoi vous avez attribué cette note.
-  3. **Évaluation détaillée :**
-     * **Rayures :** Indiquez le nombre approximatif et la visibilité des rayures.
-     * **Chocs/enfoncements :** Précisez leur nombre, emplacement et taille approximative.
-     * **Autres dommages :** Décrivez tout autre dommage visible (décoloration, parties manquantes, etc.)
-  
-  Formatez votre réponse en JSON avec la structure suivante:
-  {
-    "overall_grade": "A+|A|B|C|D",
-    "grade_justification": "Brève explication",
-    "scratch_count": number,
-    "scratch_locations": "Description de l'emplacement des rayures principales",
-    "dents_present": boolean,
-    "dent_count": number,
-    "dent_description": "Description de l'emplacement et taille des chocs",
-    "other_damage": "Description d'autres dommages si présents",
-    "limitations": "Limitations de cette analyse basée sur l'image fournie"
-  }
-  `,
+  // Analyse du dos du téléphone - utilise le nouveau prompt détaillé pour la coque arrière
+  back: BACK_ANALYSIS_PROMPT,
   
   // Analyse des côtés et boutons du téléphone
   sides: `

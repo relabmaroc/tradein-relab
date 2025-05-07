@@ -1635,14 +1635,22 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         throw new Error('Étape non trouvée pour cette photo');
       }
 
-      // Utiliser la route d'analyse Gemini
-      const apiRoute = `/api/gemini-analyze`;
-      console.log(`⚡ Gemini - Soumission de la photo ${step.label} à la route ${apiRoute}`);
+      // Déterminer quelle route d'API utiliser en fonction du type de partie
+      let apiRoute = `/api/gemini-analyze`;
+      
+      // Si c'est la partie du bas (bottom), utiliser la route simplifiée pour l'analyse
+      if (step.id === 'bottom') {
+        apiRoute = `/api/bottom-grade`;
+        console.log(`⚡ Gemini - Soumission de la photo du bas (${step.label}) à la route simplifiée ${apiRoute}`);
+      } else {
+        console.log(`⚡ Gemini - Soumission de la photo ${step.label} à la route standard ${apiRoute}`);
+      }
       
       console.log(`📷 Informations sur la photo:`, {
         label: photo.label,
         fileSize: photo.file.size,
-        fileType: photo.file.type
+        fileType: photo.file.type,
+        routeApi: apiRoute
       });
 
       // Créer un FormData pour l'envoi
@@ -1697,7 +1705,20 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         });
 
         // DIAGNOSTIC MAJEUR: Examiner en détail le résultat reçu
-        const photoResult = responseData.data.result;
+        let photoResult = responseData.data.result;
+        
+        // Pour le "bottom" avec l'API simplifiée, il se peut que nous recevions juste une chaîne de grade
+        // Dans ce cas, transformer en objet conforme au format attendu
+        if (step.id === 'bottom' && typeof photoResult === 'string') {
+          console.log(`DIAGNOSTIC MAJEUR - Reçu un grade simplifié pour ${step.label}: "${photoResult}"`);
+          photoResult = {
+            grade: photoResult,
+            overall_grade: photoResult,
+            part_type: "bottom",
+            details: `Grade simplifié: ${photoResult}`
+          };
+        }
+        
         console.log(`DIAGNOSTIC MAJEUR - Résultat d'analyse pour ${step.label}:`, {
           resultType: typeof photoResult,
           nullOrUndefined: photoResult === null || photoResult === undefined,

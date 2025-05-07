@@ -665,30 +665,76 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   };
   
   const stopCamera = () => {
+    console.log("Arrêt de la caméra demandé");
+    
     // Arrêter l'analyse
     if (analyzeIntervalRef.current) {
       clearInterval(analyzeIntervalRef.current);
       analyzeIntervalRef.current = null;
+      console.log("Intervalle d'analyse arrêté");
     }
     
-    // Essayer de trouver l'élément vidéo par ID d'abord
-    const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+    // Arrêter tous les flux liés à la caméra
     
-    // Arrêter le flux vidéo - vérifier les deux possibilités d'élément vidéo
+    // 1. Rechercher tous les éléments vidéo dans le DOM
+    const allVideoElements = document.querySelectorAll('video');
+    allVideoElements.forEach((element) => {
+      if (element && element.srcObject) {
+        const stream = element.srcObject as MediaStream;
+        stream.getTracks().forEach(track => {
+          console.log("Arrêt de piste vidéo DOM: ", track.kind, track.id);
+          track.stop();
+        });
+        element.srcObject = null;
+      }
+    });
+    
+    // 2. Vérifier spécifiquement l'élément avec ID
+    const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
     if (videoElement && videoElement.srcObject) {
       const stream = videoElement.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.stop());
+      stream.getTracks().forEach(track => {
+        console.log("Arrêt de piste spécifique: ", track.kind, track.id);
+        track.stop();
+      });
       videoElement.srcObject = null;
       console.log("Flux vidéo arrêté via l'élément DOM");
-    } else if (videoRef.current && videoRef.current.srcObject) {
+    }
+    
+    // 3. Vérifier la référence React
+    if (videoRef.current && videoRef.current.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.stop());
+      stream.getTracks().forEach(track => {
+        console.log("Arrêt de piste via référence React: ", track.kind, track.id);
+        track.stop();
+      });
       videoRef.current.srcObject = null;
       console.log("Flux vidéo arrêté via la référence React");
     }
     
+    // 4. Vérifier les flux actifs directement via l'API MediaDevices
+    try {
+      // Cette partie est expérimentale et peut ne pas fonctionner dans tous les navigateurs
+      if (navigator.mediaDevices && 'enumerateDevices' in navigator.mediaDevices) {
+        navigator.mediaDevices.enumerateDevices()
+          .then(devices => {
+            devices.forEach(device => {
+              if (device.kind === 'videoinput') {
+                console.log("Appareil vidéo trouvé:", device.label || 'Appareil sans étiquette');
+              }
+            });
+          })
+          .catch(err => console.error("Erreur lors de l'énumération des appareils:", err));
+      }
+    } catch (e) {
+      console.error("Erreur lors de la vérification des appareils:", e);
+    }
+    
+    // Réinitialiser les états
     setIsCameraActive(false);
     setImageQuality(null);
+    
+    console.log("Caméra arrêtée avec succès");
   };
   
   // État d'initialisation et de disponibilité de l'élément vidéo
@@ -720,8 +766,64 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Nettoyer lorsque le composant est démonté
   useEffect(() => {
+    // Définir une fonction de nettoyage qui sera utilisée à plusieurs endroits
+    const cleanupCameraResources = () => {
+      console.log("Nettoyage des ressources de la caméra - action déclenchée");
+      if (analyzeIntervalRef.current) {
+        clearInterval(analyzeIntervalRef.current);
+        analyzeIntervalRef.current = null;
+      }
+      
+      // Arrêter tous les flux de médias
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => {
+          console.log("Arrêt de la piste: ", track.kind, track.id);
+          track.stop();
+        });
+        videoRef.current.srcObject = null;
+      }
+      
+      // Vérifier également le DOM direct
+      const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+      if (videoElement && videoElement.srcObject) {
+        const stream = videoElement.srcObject as MediaStream;
+        stream.getTracks().forEach(track => {
+          console.log("Arrêt de la piste DOM: ", track.kind, track.id);
+          track.stop();
+        });
+        videoElement.srcObject = null;
+      }
+      
+      // Arrêter tous les flux actifs
+      navigator.mediaDevices?.getUserMedia({ audio: true, video: true })
+        .then(stream => {
+          stream.getTracks().forEach(track => {
+            track.stop();
+            console.log("Arrêt de piste active:", track.kind, track.id);
+          });
+        })
+        .catch(err => console.log("Aucun flux actif à arrêter"));
+      
+      setIsCameraActive(false);
+    };
+    
+    // Ajouter des écouteurs d'événements pour les cas où l'utilisateur quitte la page
+    window.addEventListener('beforeunload', cleanupCameraResources);
+    window.addEventListener('pagehide', cleanupCameraResources);
+    window.addEventListener('blur', cleanupCameraResources);
+    
+    // Fonction de nettoyage qui sera appelée lors du démontage
     return () => {
-      stopCamera();
+      console.log("Nettoyage des ressources de la caméra - composant démonté");
+      
+      // Supprimer les écouteurs d'événements
+      window.removeEventListener('beforeunload', cleanupCameraResources);
+      window.removeEventListener('pagehide', cleanupCameraResources);
+      window.removeEventListener('blur', cleanupCameraResources);
+      
+      // Nettoyer les ressources
+      cleanupCameraResources();
     };
   }, []);
   

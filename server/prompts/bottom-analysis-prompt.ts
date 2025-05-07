@@ -24,7 +24,7 @@ Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez atten
 * **Preuve visuelle irréfutable :** Basez votre évaluation *uniquement* sur des preuves visuelles claires et non ambiguës. N'extrapoler pas. Si un défaut ne peut être clairement identifié comme une rayure, une éraflure, etc., ne le prenez pas en compte pour la notation.
 * **Principe de prudence :** En cas de doute sur la nature d'une marque (rayure ou saleté), ou sur la gravité d'un défaut, optez pour la note la plus élevée (la moins pénalisante).
 
-**Format de la réponse :** Pour assurer la compatibilité avec le système, vous devez fournir votre réponse au format JSON ci-dessous. Cependant, appliquez strictement le principe de prudence et répondez uniquement avec la note la plus élevée justifiée par les preuves visuelles irréfutables :
+**Format de la réponse :** Fournissez votre évaluation au format JSON exactement comme ci-dessous :
 
 {
   "overall_grade": "A+|A|B|C|D",
@@ -33,7 +33,7 @@ Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez atten
   "screen_cracks_description": "Description des fissures ou 'Aucun observé'",
   "screen_scratch_count": 0,
   "scratches_visible_from_20cm": false,
-  "prominent_scratches": [],
+  "prominent_scratches": ["Description des rayures les plus visibles"],
   "assessment_notes": "Notes supplémentaires sur l'évaluation, incluant l'état des composants (port de charge, haut-parleurs, microphone, etc.)"
 }
 `;

@@ -28,6 +28,7 @@ import {
   AlertTriangle,
   Download
 } from 'lucide-react';
+import ScreenAnalysisResult from './screen-analysis-result';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
@@ -412,6 +413,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showScanFlash, setShowScanFlash] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [imageQuality, setImageQuality] = useState<{
     isGoodQuality: boolean;
     brightness: number;

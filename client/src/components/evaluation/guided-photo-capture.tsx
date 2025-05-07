@@ -124,38 +124,59 @@ const SEQUENTIAL_TEST_STEPS: TestStep[] = [
     description: 'Analyse de l\'écran quand il est éteint',
     icon: <Smartphone className="h-8 w-8" />,
     instruction: 'Assurez-vous que l\'écran est éteint. Prenez une photo bien cadrée en pleine lumière pour montrer toute la surface de l\'écran.',
-    analysisPrompt: `Tu es un expert en grading esthétique d'écrans de téléphones mobiles. Examine attentivement cette image d'un écran éteint de téléphone mobile et évalue son état selon les critères suivants:
+    analysisPrompt: `
+Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre tâche est d'attribuer une note basée uniquement sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation officielle.
 
-1. Recherche de rayures (micros et profondes)
-2. Présence de saleté ou poussière
-3. Présence de fissures ou impacts
-4. État général et apparence
+## ÉCHELLE DE NOTATION DE L'ÉCRAN :
 
-Fournis une analyse détaillée au format JSON avec la structure suivante:
+* **A+ :** État parfait. Aucune micro-rayure, rayure ou défaut visible.
+* **A :** Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.
+* **B :** Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures distinctes mais non profondes.
+* **C :** Présence de nombreuses rayures distinctes et visibles, potentiellement certaines plus profondes. Usure claire. Pas de fissures.
+* **D :** Présence d'au moins une fissure ou un éclat visible sur le verre de l'écran.
+
+## RÈGLES IMPORTANTES :
+
+1. Toute fissure ou éclat entraîne automatiquement la note 'D', ignorant les autres rayures.
+2. Concentrez-vous EXCLUSIVEMENT sur la surface vitrée de l'écran. Ignorez l'état du cadre, de la caméra ou d'autres parties du téléphone pour cette notation.
+3. Basez la note uniquement sur les preuves clairement visibles dans l'image.
+
+## INSTRUCTIONS SUPPLÉMENTAIRES POUR UNE ÉVALUATION OBJECTIVE :
+
+* **Interprétation stricte :** Interprétez l'échelle de notation de manière stricte et littérale. Ne faites pas d'hypothèses ou d'interprétations subjectives sur l'état de l'écran.
+* **Preuves claires et non ambiguës :** Basez votre note uniquement sur des preuves visuelles claires et non ambiguës de rayures ou de défauts sur l'écran. Si une marque est discutable ou ne peut être identifiée de manière définitive comme une rayure, ne la prenez pas en compte pour abaisser la note.
+* **Distinction entre les rayures et les artefacts :** Faites attention à distinguer les rayures réelles sur la surface en verre de l'écran des marques qui pourraient être des reflets de lumière, des ombres ou des artefacts de l'arrière-plan. Ne considérez que les marques clairement identifiables comme des rayures sur l'écran lui-même.
+* **Cohérence :** Appliquez l'échelle de notation de manière cohérente. Évitez les variations subjectives dans l'interprétation des grades.
+
+## TÂCHES D'ANALYSE :
+
+1. **Grade de l'écran :** Attribuez une note unique selon le barème ci-dessus.
+2. **Justification du grade :** Expliquez brièvement pourquoi vous avez attribué cette note.
+3. **Évaluation détaillée des dommages :**
+   * **Fissures/Éclats :** Indiquez si des fissures ou éclats sont visibles sur l'écran. Si aucun, indiquez "Aucun observé".
+   * **Rayures d'écran :**
+     * Comptez le nombre de rayures CLAIREMENT distinctes sur l'écran.
+     * Déterminez si les rayures sont visibles à plus de 20 cm de distance.
+     * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques (ex: longue, courte, légère, marquée, diagonale) des rayures les plus prominentes.
+   * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible sur l'écran.
+4. **Limites :** Indiquez brièvement que l'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible.
+
+Analysez l'image maintenant selon ces instructions.
+
+Formatez votre réponse en JSON avec la structure suivante :
 {
-  "partType": "screen-off",
-  "score": (note de 0 à 100),
-  "grade": (grade selon l'échelle: "A+", "A", "B+", "B", "C+", "C", "D", "E"),
-  "details": "description détaillée de l'état",
-  "microScratches": (nombre de micro-rayures, 0 si aucune),
-  "normalScratches": (nombre de rayures normales, 0 si aucune),
-  "hasDirt": (true/false),
-  "isCracked": (true/false),
-  "hasProtector": (true/false),
-  "defects": ["liste", "des", "défauts", "détectés"]
+  "overall_grade": "A+|A|B|C|D",
+  "grade_justification": "Brève explication",
+  "screen_cracks_present": boolean,
+  "screen_cracks_description": "Description ou 'Aucun observé'",
+  "screen_scratch_count": number,
+  "scratches_visible_from_20cm": boolean,
+  "prominent_scratches": [
+    { "location": "emplacement", "description": "caractéristiques" }
+  ],
+  "assessment_notes": "Notes supplémentaires incluant les limites"
 }
-
-Échelle de notation:
-- A+ (95-100): Parfait état, aucune rayure visible même sous angle
-- A (88-94): Excellent état, maximum 3-5 micro-rayures très fines
-- B+ (80-87): Très bon état, quelques micro-rayures et 1-2 rayures normales
-- B (75-79): Bon état, plusieurs micro-rayures et 3-4 rayures normales
-- C+ (70-74): État correct, nombreuses rayures mais pas de fissures
-- C (60-69): État moyen, rayures profondes visibles
-- D (50-59): État médiocre, présence de fissures ou impacts
-- E (<50): Mauvais état, écran fissuré ou brisé
-
-Sois particulièrement attentif aux coins et bords de l'écran où les rayures sont souvent plus visibles. Indique si l'écran semble avoir un film protecteur.`
+`
   },
   {
     id: 'back',

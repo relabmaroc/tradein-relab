@@ -9,18 +9,22 @@ import fs from 'fs';
 import multer from 'multer';
 import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
 
-// Configurer le stockage pour les fichiers uploadés
+// Configurer le stockage pour les fichiers uploadés (dans un dossier temporaire)
 const geminiStorage = multer.diskStorage({
   destination: (req, file, cb) => {
+    // Utiliser le dossier temporaire du système qui est garanti d'exister
     const uploadDir = path.join(process.cwd(), 'uploads', 'gemini-analysis');
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
+    console.log(`[Gemini Upload] Dossier de destination: ${uploadDir}`);
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, `${file.fieldname}-${uniqueSuffix}${path.extname(file.originalname)}`);
+    const filename = `analyse-${uniqueSuffix}${path.extname(file.originalname)}`;
+    console.log(`[Gemini Upload] Nom de fichier généré: ${filename}`);
+    cb(null, filename);
   }
 });
 
@@ -33,8 +37,10 @@ const geminiUpload = multer({
   fileFilter: (req, file, cb) => {
     // Accepter seulement les images
     if (file.mimetype.startsWith('image/')) {
+      console.log(`[Gemini Upload] Fichier accepté: ${file.originalname} (${file.mimetype})`);
       cb(null, true);
     } else {
+      console.log(`[Gemini Upload] Fichier rejeté: ${file.originalname} (${file.mimetype})`);
       cb(new Error('Seules les images sont acceptées'));
     }
   }

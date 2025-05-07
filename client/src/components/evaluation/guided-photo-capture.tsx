@@ -1900,6 +1900,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     if (captureMode === 'photo') {
       console.log(`DÉBOGAGE CRITIQUE - analyzeCurrentPhotoImmediately appelé pour ${photo.label}`);
       try {
+        // Indiquer que l'analyse est en cours
+        setIsAnalyzing(true);
+        
         // Trouver l'index de l'étape correspondant à cette photo
         const stepIndex = currentSteps.findIndex(step => step.label === photo.label);
         console.log(`DÉBOGAGE CRITIQUE - Recherche de l'étape pour ${photo.label}, index trouvé: ${stepIndex}`);
@@ -1907,6 +1910,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         
         if (stepIndex !== -1) {
           console.log(`DÉBOGAGE CRITIQUE - Lancement analyse immédiate pour l'étape ${stepIndex}: ${photo.label}`);
+          
+          // Afficher un toast pour indiquer que l'analyse est en cours
+          toast({
+            title: 'Analyse en cours',
+            description: `Analyse de ${photo.label} avec l'IA...`,
+            variant: 'default'
+          });
+          
           const result = await submitPhotoForAnalysis(photo, stepIndex);
           if (result) {
             console.log(`DÉBOGAGE CRITIQUE - Résultat d'analyse obtenu pour ${photo.label}:`, result);
@@ -1938,6 +1949,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         }
       } catch (error) {
         console.error(`DÉBOGAGE CRITIQUE - Erreur lors de l'analyse immédiate:`, error);
+        toast({
+          title: 'Erreur d\'analyse',
+          description: error instanceof Error ? error.message : 'Une erreur s\'est produite lors de l\'analyse',
+          variant: 'destructive'
+        });
+      } finally {
+        // Toujours réinitialiser l'état d'analyse à la fin
+        setIsAnalyzing(false);
       }
     }
   };
@@ -2089,6 +2108,38 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                         </div>
                       )}
                     </div>
+                    
+                    {/* Affichage des résultats d'analyse */}
+                    {photo && photo.analysisResult && (
+                      <div className="p-3 border-t border-gray-200 bg-white">
+                        {step.id === 'screen-off' ? (
+                          <div className="mt-2">
+                            <h4 className="text-sm font-medium mb-2">Résultat d'analyse d'écran</h4>
+                            <ScreenAnalysisResult result={photo.analysisResult} />
+                          </div>
+                        ) : (
+                          <div>
+                            <div className="flex justify-between items-center mb-1">
+                              <span className="text-sm font-medium">Résultat d'analyse</span>
+                              <Badge variant="outline" className={`${
+                                photo.analysisResult.grade === 'A+' || photo.analysisResult.grade === 'A' || photo.analysisResult.overall_grade === 'A+' || photo.analysisResult.overall_grade === 'A' 
+                                  ? 'bg-green-50 text-green-700 border-green-200'
+                                  : photo.analysisResult.grade === 'B' || photo.analysisResult.overall_grade === 'B'
+                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                  : 'bg-amber-50 text-amber-700 border-amber-200'
+                              }`}>
+                                {photo.analysisResult.overall_grade || photo.analysisResult.grade || '?'}
+                              </Badge>
+                            </div>
+                            {(photo.analysisResult.defects && photo.analysisResult.defects.length > 0) && (
+                              <p className="text-xs text-gray-500">
+                                {photo.analysisResult.defects.length} problème(s) détecté(s)
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
                     
                     {/* Afficher les informations de test pour le mode séquentiel */}
                     {captureMode === 'sequential' && testCriteria && photo && (

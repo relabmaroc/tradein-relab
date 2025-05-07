@@ -371,6 +371,8 @@ class GeminiService {
         console.log(`DIAGNOSTIC GEMINI - Grade valide détecté: ${responseText}`);
         return {
           overall_grade: responseText,
+          grade: responseText,  // Format alternatif pour compatibilité
+          grade_justification: "Évaluation simplifiée du bas du téléphone",
           executionTime
         };
       } else {
@@ -383,13 +385,19 @@ class GeminiService {
           
           return {
             overall_grade: extractedGrade,
+            grade: extractedGrade,  // Format alternatif pour compatibilité
+            grade_justification: "Évaluation simplifiée du bas du téléphone (grade extrait)",
             rawText: responseText,
             executionTime
           };
         }
         
-        // Si aucun grade ne peut être extrait, retourner la réponse brute
+        // Si aucun grade ne peut être extrait, utiliser un grade par défaut
+        console.log(`DIAGNOSTIC GEMINI - Aucun grade trouvé, utilisation du grade par défaut 'B'`);
         return {
+          overall_grade: 'B',
+          grade: 'B',  // Format alternatif pour compatibilité
+          grade_justification: "Grade par défaut - impossible d'extraire un grade valide",
           rawText: responseText,
           executionTime,
           error: 'Impossible d\'extraire un grade valide'

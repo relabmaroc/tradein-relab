@@ -1582,15 +1582,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         throw new Error('Étape non trouvée pour cette photo');
       }
 
-      // Utiliser la route /api/gemini-analyze comme demandé
+      // Utiliser la route d'analyse Gemini
       const apiRoute = `/api/gemini-analyze`;
-      console.log(`DIAGNOSTIC MAJEUR - Soumission de la photo ${step.label} à la route ${apiRoute}`);
+      console.log(`⚡ Gemini - Soumission de la photo ${step.label} à la route ${apiRoute}`);
       
-      console.log(`DIAGNOSTIC MAJEUR - Informations sur la photo:`, {
+      console.log(`📷 Informations sur la photo:`, {
         label: photo.label,
         fileSize: photo.file.size,
-        fileType: photo.file.type,
-        previewLength: photo.preview.length
+        fileType: photo.file.type
       });
 
       // Créer un FormData pour l'envoi
@@ -1598,28 +1597,16 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       formData.append('photo', photo.file);
       formData.append('partType', step.id);
       
-      // Validation supplémentaire du FormData
-      console.log(`DIAGNOSTIC CRITIQUE - FormData créé avec:`, {
-        photoName: photo.file.name,
-        photoSize: photo.file.size,
-        photoType: photo.file.type,
-        partType: step.id
+      // Log simplifié du FormData
+      console.log(`📦 Données envoyées:`, {
+        partType: step.id,
+        photoName: photo.file.name
       });
       
-      // Vérification du contenu du FormData (pour debug)
-      for (const pair of (formData as any).entries()) {
-        console.log(`DIAGNOSTIC CRITIQUE - FormData contient: ${pair[0]} = ${pair[1] instanceof File ? pair[1].name : pair[1]}`);
-      }
-
-      // Envoyer la photo à l'API
-      console.log(`DIAGNOSTIC MAJEUR - Début de l'appel à l'API pour l'étape ${step.id}...`);
-      // Log pour résoudre le problème de l'appel API
-      window.console.log(`📡 ANALYSE DEBUG - Appel API: ${apiRoute} avec fichier:`, photo.file);
+      // Envoyer la photo à l'API Gemini
+      console.log(`🔄 Début de l'appel à l'API Gemini...`);
       
       const startTime = Date.now();
-      
-      // Inclure withCredentials pour envoyer les cookies d'authentification
-      window.console.log(`📡 ANALYSE DEBUG - Tentative d'appel à ${apiRoute}`);
       const response = await axios.post(apiRoute, formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
@@ -1629,7 +1616,10 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       const endTime = Date.now();
       
       const responseData = response;
-      window.console.log(`📡 ANALYSE DEBUG - Réponse reçue:`, responseData.status);
+      console.log(`✅ Réponse reçue:`, {
+        status: responseData.status,
+        temps: (endTime - startTime) + 'ms'
+      });
       
       console.log(`DIAGNOSTIC MAJEUR - Réponse reçue de l'API pour l'étape ${step.id}:`, {
         status: responseData.status,

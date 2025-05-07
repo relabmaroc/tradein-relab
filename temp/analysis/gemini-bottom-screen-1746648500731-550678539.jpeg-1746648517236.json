@@ -1,0 +1,13 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le téléphone semble être en très bon état, avec des signes minimes d'utilisation.  L'évaluation est limitée par la qualité de l'image et l'absence de tests fonctionnels.",
+  "charging_port_condition": "Apparemment propre, sans débris visibles.",
+  "speaker_condition": "Grilles des haut-parleurs propres, sans dommage apparent.",
+  "damage_present": false,
+  "oxidation_signs": false,
+  "dust_debris_level": "None",
+  "assessment_notes": "L'évaluation est basée uniquement sur une inspection visuelle d'une seule image.  Il est impossible de confirmer pleinement la fonctionnalité sans tests physiques.  Une inspection plus approfondie et des tests fonctionnels sont recommandés pour une évaluation définitive.",
+  "executionTime": 4293,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746648500731-550678539.jpeg"
+}

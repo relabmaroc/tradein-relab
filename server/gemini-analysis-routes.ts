@@ -8,7 +8,6 @@ import path from 'path';
 import fs from 'fs';
 import multer from 'multer';
 import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
-import { BACK_ANALYSIS_PROMPT } from './prompts/back-analysis-prompt';
 
 // Créer le dossier des uploads s'il n'existe pas
 const createUploadDir = () => {

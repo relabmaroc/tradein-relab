@@ -1420,6 +1420,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         const photoResult = response.data.result;
         
         // Mise à jour directe du tableau des photos pour s'assurer que le résultat est enregistré
+        console.log(`DIAGNOSTIC CRITIQUE - Résultat API à associer à la photo ${step.label}:`, JSON.stringify(photoResult, null, 2));
+        
         setPhotos(currentPhotos => {
           const updatedPhotos = [...currentPhotos];
           const photoIndex = updatedPhotos.findIndex(p => p.label === step.label);
@@ -1430,6 +1432,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               ...updatedPhotos[photoIndex],
               analysisResult: photoResult
             };
+            
+            // Vérification critique - Log de la photo après mise à jour
+            console.log(`DIAGNOSTIC CRITIQUE - Photo à l'index ${photoIndex} APRÈS mise à jour:`, {
+              label: updatedPhotos[photoIndex].label,
+              hasAnalysisResult: !!updatedPhotos[photoIndex].analysisResult,
+              analysisResultType: updatedPhotos[photoIndex].analysisResult ? typeof updatedPhotos[photoIndex].analysisResult : 'undefined',
+              analysisGrade: updatedPhotos[photoIndex].analysisResult?.grade || 'non défini'
+            });
           } else {
             console.warn(`Photo ${step.label} non trouvée dans le tableau pour la mise à jour du résultat`);
           }

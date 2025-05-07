@@ -411,11 +411,21 @@ export function configureApiRoutes(app: express.Express): void {
       }
 
       // Analyser l'image avec le prompt spécifique à l'écran éteint
-      const analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
-        absoluteFilePath,
-        screenOffPrompt,
-        'JSON'
-      );
+      console.log('DÉBOGAGE CRITIQUE - Appel à Gemini pour analyse de screen-off - Chemin du fichier:', absoluteFilePath);
+      
+      // Ajout d'un try/catch spécifique pour isoler l'erreur potentielle
+      let analysisResult;
+      try {
+        analysisResult = await flexibleAnalysisService.analyzeImageWithCustomPrompt(
+          absoluteFilePath,
+          screenOffPrompt,
+          'JSON'
+        );
+        console.log('DÉBOGAGE CRITIQUE - Analyse Gemini réussie pour screen-off:', typeof analysisResult);
+      } catch (analyzeError) {
+        console.error('DÉBOGAGE CRITIQUE - ERREUR Analyse Gemini pour screen-off:', analyzeError);
+        throw analyzeError;
+      }
       
       // Nettoyer le fichier temporaire après l'analyse
       // Note: Nous gardons le fichier dans le répertoire uploads plutôt que de le supprimer

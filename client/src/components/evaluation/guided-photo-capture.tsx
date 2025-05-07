@@ -1889,11 +1889,17 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   
   // Analyser la photo actuelle immédiatement après capture en mode photo
   const analyzeCurrentPhotoImmediately = async (photo: PhotoData) => {
+    // Ajout d'un log pour voir si cette fonction est appelée, peu importe le mode
+    console.log(`🔍🔍🔍 DÉBOGAGE SUPER CRITIQUE - analyzeCurrentPhotoImmediately appelé pour ${photo.label}, mode: ${captureMode}`);
+    
     if (captureMode === 'photo') {
       console.log(`DÉBOGAGE CRITIQUE - analyzeCurrentPhotoImmediately appelé pour ${photo.label}`);
       try {
         // Trouver l'index de l'étape correspondant à cette photo
         const stepIndex = currentSteps.findIndex(step => step.label === photo.label);
+        console.log(`DÉBOGAGE CRITIQUE - Recherche de l'étape pour ${photo.label}, index trouvé: ${stepIndex}`);
+        console.log(`DÉBOGAGE CRITIQUE - Steps disponibles:`, currentSteps.map(s => s.label));
+        
         if (stepIndex !== -1) {
           console.log(`DÉBOGAGE CRITIQUE - Lancement analyse immédiate pour l'étape ${stepIndex}: ${photo.label}`);
           const result = await submitPhotoForAnalysis(photo, stepIndex);
@@ -1906,6 +1912,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               const photoIndex = newPhotos.findIndex(p => p.label === photo.label);
               if (photoIndex !== -1) {
                 newPhotos[photoIndex] = { ...newPhotos[photoIndex], analysisResult: result };
+                console.log(`DÉBOGAGE CRITIQUE - Photo mise à jour avec le résultat d'analyse:`, newPhotos[photoIndex]);
+              } else {
+                console.log(`DÉBOGAGE CRITIQUE - Photo non trouvée dans la liste pour mise à jour, label: ${photo.label}`);
               }
               return newPhotos;
             });

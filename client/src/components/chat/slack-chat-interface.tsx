@@ -51,26 +51,34 @@ export default function SlackChatInterface() {
     },
   });
 
+  // Fonction pour récupérer les messages avec le paramètre refresh
+  const fetchMessages = async (refresh = false) => {
+    const url = refresh ? '/api/support/history?refresh=true' : '/api/support/history';
+    const response = await apiRequest('GET', url);
+    return response.json();
+  };
+
   // Récupération de l'historique des messages
   const { data: messages = [], isLoading, refetch } = useQuery({
     queryKey: ['/api/support/history'],
-    queryFn: () => apiRequest('GET', '/api/support/history')
-      .then(res => res.json())
-      .catch(() => []),
+    queryFn: () => fetchMessages(false),
     enabled: !!user,
     refetchInterval: 5000, // Actualise toutes les 5 secondes
   });
   
-  // Rafraîchir manuellement les messages
+  // Rafraîchir manuellement les messages depuis Slack
   const handleRefresh = async () => {
     if (isRefreshing) return;
     
     setIsRefreshing(true);
     try {
-      await refetch();
+      // Utilise le paramètre refresh=true pour forcer la récupération depuis Slack
+      const data = await fetchMessages(true);
+      queryClient.setQueryData(['/api/support/history'], data);
+      
       toast({
         title: "Actualisation réussie",
-        description: "Les messages ont été mis à jour",
+        description: "Les messages ont été mis à jour depuis Slack",
         duration: 2000,
       });
     } catch (error) {

@@ -1,0 +1,26 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'écran présente des micro-rayures et quelques rayures distinctes, mais pas profondes, justifiant une note B. Aucune fissure n'est observée.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 3,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [
+    {
+      "location": "Milieu droit",
+      "description": "Rayure verticale légère"
+    },
+    {
+      "location": "Bas droit",
+      "description": "Rayure courte et légère"
+    },
+    {
+      "location": "Haut droit",
+      "description": "Rayure courte et légère"
+    }
+  ],
+  "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Des micro-rayures sont présentes sur toute la surface de l'écran.  L'angle de la photo rend difficile l'évaluation précise de la profondeur des rayures.  Il est possible que des imperfections supplémentaires soient présentes mais non visibles sur cette image.",
+  "executionTime": 5147,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746638526146-590722504.jpeg"
+}

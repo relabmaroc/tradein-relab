@@ -1,0 +1,16 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état, sans dommage majeur visible. Quelques micro-rayures peuvent être présentes, mais elles sont difficiles à discerner sur la photo.",
+  "damages": {
+    "scratches": "Possibilité de micro-rayures, difficilement visibles sur la photo.  Aucune rayure significative n'est observée.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Présence d'un film/skin incertaine",
+  "executionTime": 3393,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746638510030-752158846.jpeg"
+}

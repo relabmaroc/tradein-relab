@@ -10,6 +10,7 @@ import multer from 'multer';
 import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
 import { BACK_ANALYSIS_PROMPT } from './prompts/back-analysis-prompt';
 import { BOTTOM_ANALYSIS_PROMPT } from './prompts/bottom-analysis-prompt';
+import { LEFT_ANALYSIS_PROMPT } from './prompts/left-analysis-prompt';
 
 // Créer le dossier des uploads s'il n'existe pas
 const createUploadDir = () => {
@@ -71,6 +72,9 @@ const ANALYSIS_PROMPTS = {
   
   // Analyse du bas du téléphone (ports de charge, haut-parleurs, etc.)
   bottom: BOTTOM_ANALYSIS_PROMPT,
+  
+  // Analyse du côté gauche du téléphone
+  left: LEFT_ANALYSIS_PROMPT,
   
   // Analyse des côtés et boutons du téléphone
   sides: `

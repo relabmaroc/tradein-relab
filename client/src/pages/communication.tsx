@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Bell, Ticket, Headphones } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChatSupportModal } from "@/components/chat/chat-support-modal";
+import ChatSupportModal from "@/components/chat/chat-support-modal";
 import { TicketSupportModal } from "@/components/support/ticket-support-modal";
 import { useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";

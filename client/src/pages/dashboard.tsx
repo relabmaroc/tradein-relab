@@ -132,23 +132,30 @@ export default function Dashboard() {
                   </div>
                 </Link>
                 
-                <Link href="/support/chat">
-                  <div className="border rounded-lg p-4 hover:bg-gray-50 transition-colors flex items-center cursor-pointer shadow-sm hover:shadow-md">
-                    <div className="bg-green-100 p-3 rounded-full mr-4">
-                      <Headphones className="h-5 w-5 text-green-600" />
-                    </div>
-                    <div>
-                      <h5 className="font-medium">Chat Support</h5>
-                      <p className="text-sm text-gray-500">Discutez en direct avec notre équipe</p>
-                      <div className="mt-2 flex items-center">
-                        <span className="bg-green-500 text-white text-xs px-2 py-0.5 rounded-full">
-                          <span className="mr-1 inline-block h-2 w-2 rounded-full bg-white animate-pulse"></span>
-                          Disponible
-                        </span>
-                      </div>
+                <div 
+                  className="border rounded-lg p-4 hover:bg-gray-50 transition-colors flex items-center cursor-pointer shadow-sm hover:shadow-md"
+                  onClick={() => {
+                    // Ouvrir le modal de chat Slack
+                    const chatSupportModal = document.getElementById('chat-support-modal');
+                    if (chatSupportModal) {
+                      (chatSupportModal as any).showModal();
+                    }
+                  }}
+                >
+                  <div className="bg-green-100 p-3 rounded-full mr-4">
+                    <Headphones className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <h5 className="font-medium">Chat Support</h5>
+                    <p className="text-sm text-gray-500">Discutez en direct avec notre équipe</p>
+                    <div className="mt-2 flex items-center">
+                      <span className="bg-green-500 text-white text-xs px-2 py-0.5 rounded-full">
+                        <span className="mr-1 inline-block h-2 w-2 rounded-full bg-white animate-pulse"></span>
+                        Disponible
+                      </span>
                     </div>
                   </div>
-                </Link>
+                </div>
               </div>
             </div>
             

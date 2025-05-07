@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import Header from "./header";
-import { TawkDirectChat } from "./tawk-direct-chat";
+// Remplacé TawkDirectChat par ChatSupportModal
+import ChatSupportModal from "@/components/chat/chat-support-modal";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -9,8 +10,8 @@ interface MainLayoutProps {
 export default function MainLayout({ children }: MainLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Intégration directe du chat Tawk.to */}
-      <TawkDirectChat />
+      {/* Intégration du chat Slack via modal */}
+      <ChatSupportModal />
       
       <Header />
       <main className="flex-1">

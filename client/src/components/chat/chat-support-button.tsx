@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Headphones } from 'lucide-react';
-import { ChatSupportModal } from './chat-support-modal';
+import ChatSupportModal from './chat-support-modal';
 
 interface ChatSupportButtonProps {
   className?: string;

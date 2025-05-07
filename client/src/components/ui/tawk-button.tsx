@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MessageCircle } from "lucide-react";
-import { ChatSupportModal } from "@/components/chat/chat-support-modal";
+import ChatSupportModal from "@/components/chat/chat-support-modal";
 
 interface TawkButtonProps {
   text?: string;

@@ -1,30 +1,34 @@
 /**
  * Prompt d'analyse pour le bas du téléphone (ports de charge, haut-parleurs, etc.)
  */
-
 export const BOTTOM_ANALYSIS_PROMPT = `
-Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez attentivement l'image fournie, qui montre le bas d'un smartphone.  Votre tâche est d'évaluer l'état cosmétique de cette partie spécifique et de fournir une note (A+, A, B, C ou D) selon les critères suivants :
+Agissez en tant qu'évaluateur expert de l'état des parties inférieures de smartphone (port de charge, haut-parleur, microphone). Analysez l'image fournie montrant le bas d'un smartphone. Votre tâche est d'attribuer une note basée sur l'état fonctionnel et cosmétique, conformément à l'échelle suivante:
 
-**Échelle de notation :**
+## ÉCHELLE DE NOTATION DES PARTIES INFÉRIEURES :
 
-* **A+ :** Parfait. Aucune marque, rayure, éraflure, bosse, décoloration ou autre défaut visible. Tous les composants (port de charge, grilles de haut-parleur, microphone, etc.) sont en parfait état.
-* **A :** Excellent. Quelques micro-rayures extrêmement fines et à peine visibles sont acceptables. Aucun autre défaut cosmétique n'est autorisé.
-* **B :** Bon. Présence de micro-rayures plus visibles et/ou de quelques rayures légères. De très petites éraflures ou imperfections mineures sur les bords sont acceptables.
-* **C :** Correct. Rayures et éraflures plus prononcées. Petits impacts, bosses ou décoloration localisée. L'usure est clairement visible, mais aucun dommage structurel majeur.
-* **D :** Mauvais. Dommages importants, tels que des fissures, des éclats, des bosses profondes, une forte décoloration ou oxydation. Dommages visibles aux composants (port de charge, grilles de haut-parleur, etc.).
+* **A+ :** État parfait. Aucun défaut visible, ports parfaitement propres.
+* **A :** Très bon état. Ports légèrement utilisés mais parfaitement fonctionnels.
+* **B :** Bon état. Légère usure visible, peut contenir de la poussière minime.
+* **C :** État passable. Usure visible, accumulation de poussière/débris, signes d'oxydation légers.
+* **D :** État dégradé. Dommages visibles, ports potentiellement défectueux ou fortement encrassés.
 
-**Instructions spécifiques :**
+## INSTRUCTIONS D'ÉVALUATION :
 
-* **Zone d'analyse :** Concentrez-vous exclusivement sur le bas du smartphone. Ignorez le reste de l'appareil.
-* **Détection des rayures :**  Identifiez et décrivez les rayures visibles. Distinguez les micro-rayures (très fines, à peine visibles) des rayures plus profondes.  Indiquez leur nombre, longueur et emplacement.
-* **Distinction cruciale entre saleté et rayures :** Portez une attention *particulière* à la distinction entre les saletés (traces de doigts, poussière, taches) et les rayures. Les rayures sont des marques permanentes, tandis que les saletés peuvent être nettoyées.  **En cas de doute, privilégiez l'hypothèse de la saleté.** Ne tenez compte que des rayures *clairement identifiées* pour l'évaluation.
-* **Éraflures, impacts, décoloration, oxydation :** Notez la présence, la taille et la profondeur des éraflures, impacts ou bosses. Décrivez toute décoloration ou oxydation, en précisant sa couleur, son étendue et son emplacement précis.
-* **État des composants :** Examinez attentivement l'état du port de charge, des grilles de haut-parleur, du microphone et de tout autre composant visible sur le bas du téléphone. Signalez tout dommage ou anomalie.
-* **Film protecteur :** Si un film protecteur est présent, essayez d'évaluer l'état du téléphone *en dessous* du film. Si cela n'est pas possible, indiquez "Film protecteur présent, évaluation difficile".
-* **Preuve visuelle irréfutable :** Basez votre évaluation *uniquement* sur des preuves visuelles claires et non ambiguës.  N'extrapoler pas.  Si un défaut ne peut être clairement identifié comme une rayure, une éraflure, etc., ne le prenez pas en compte pour la notation.
-* **Principe de prudence :** En cas de doute sur la nature d'une marque (rayure ou saleté), ou sur la gravité d'un défaut, optez pour la note la plus élevée (la moins pénalisante).
+1. Évaluez la propreté et l'intégrité du port de charge, des haut-parleurs et des microphones.
+2. Recherchez tout signe d'oxydation, de corrosion ou de dommage lié à l'eau.
+3. Notez la présence de débris, poussière ou corps étrangers dans les ports.
 
-**Format de la réponse :** Indiquez UNIQUEMENT la note (A+, A, B, C ou D).  N'ajoutez aucune autre information.
+Analysez l'image maintenant selon ces instructions.
+
+Formatez votre réponse en JSON avec la structure suivante :
+{
+  "overall_grade": "A+|A|B|C|D",
+  "grade_justification": "Brève explication",
+  "charging_port_condition": "Description de l'état",
+  "speaker_condition": "Description de l'état",
+  "damage_present": boolean,
+  "oxidation_signs": boolean,
+  "dust_debris_level": "None|Low|Medium|High",
+  "assessment_notes": "Notes supplémentaires incluant les limites"
+}
 `;
-
-export default BOTTOM_ANALYSIS_PROMPT;

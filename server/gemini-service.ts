@@ -289,14 +289,6 @@ class GeminiService {
    * Cette méthode limite les tokens de sortie à 5 pour obtenir uniquement le grade
    */
 
-  /**
-   * Lire et encoder une image en base64
-   */
-  private imageToBase64(filePath: string): string {
-    const imageBuffer = fs.readFileSync(filePath);
-    return imageBuffer.toString('base64');
-  }
-
   async analyzeBottomImageSimple(filePath: string, promptTemplate: string): Promise<any> {
     try {
       console.log(`DIAGNOSTIC GEMINI - analyzeBottomImageSimple appelé`);
@@ -313,7 +305,7 @@ class GeminiService {
       }
       
       // Lire et encoder l'image en base64
-      const imageData = await this.imageToBase64(filePath);
+      const imageBase64 = await this.imageToBase64(filePath);
       const startTime = Date.now();
       console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
       console.log(`DIAGNOSTIC GEMINI - Prompt utilisé (200 premiers caractères): \n${promptTemplate.substring(0, 200)}...`);
@@ -348,15 +340,18 @@ class GeminiService {
         ],
       });
       
+      // Préparer les données pour la génération
+      const imagePart = {
+        inlineData: {
+          mimeType,
+          data: imageBase64
+        }
+      };
+      
       // Générer la réponse avec Gemini
       const result = await model.generateContent([
         promptTemplate,
-        {
-          inlineData: {
-            mimeType,
-            data: imageData
-          }
-        }
+        imagePart
       ]);
       
       console.log(`Analyse réussie avec le modèle ${MODEL_NAME}`);

@@ -2261,37 +2261,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 </div>
               )}
               
-              <div className="mt-3 border border-gray-200 rounded p-3 text-center">
-                <p className="text-xs text-gray-600 font-medium">Résultat d'analyse</p>
-                {/* Forcer un re-rendu avec photos.length comme dépendance */}
-                {photos.length > 0 && getPhotoForStep(currentStep)?.analysisResult ? (
-                  <div className="mt-2">
-                    <div className="flex justify-center items-center">
-                      <span className={`font-bold text-2xl ${
-                        getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'A+' ? 'text-emerald-600' :
-                        getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'A' ? 'text-green-600' :
-                        getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'B' ? 'text-yellow-600' :
-                        getPhotoForStep(currentStep)?.analysisResult?.overall_grade === 'C' ? 'text-orange-600' :
-                        'text-red-600'
-                      }`}>
-                        Grade {getPhotoForStep(currentStep)?.analysisResult?.overall_grade || getPhotoForStep(currentStep)?.analysisResult?.grade || '-'}
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-2 text-xs text-gray-400 italic">
-                    Aucune analyse disponible
-                  </div>
-                )}
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  className="hidden"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  disabled={isLoading}
-                />
-              </div>
+              <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                accept="image/*"
+                onChange={handleFileChange}
+                disabled={isLoading}
+              />
             </div>
           </div>
         </div>

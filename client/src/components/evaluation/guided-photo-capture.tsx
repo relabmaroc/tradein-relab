@@ -1582,8 +1582,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         throw new Error('Étape non trouvée pour cette photo');
       }
 
-      // Sélectionner la route API en fonction de l'ID de l'étape
-      const apiRoute = `/api/analyze/${step.id}`;
+      // Utiliser la route /api/gemini-analyze comme demandé
+      const apiRoute = `/api/gemini-analyze`;
       console.log(`DIAGNOSTIC MAJEUR - Soumission de la photo ${step.label} à la route ${apiRoute}`);
       
       console.log(`DIAGNOSTIC MAJEUR - Informations sur la photo:`, {
@@ -1596,6 +1596,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Créer un FormData pour l'envoi
       const formData = new FormData();
       formData.append('photo', photo.file);
+      formData.append('partType', step.id);
 
       // Envoyer la photo à l'API
       console.log(`DIAGNOSTIC MAJEUR - Début de l'appel à l'API pour l'étape ${step.id}...`);

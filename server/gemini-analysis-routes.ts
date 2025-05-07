@@ -119,27 +119,26 @@ export function createGeminiAnalysisRoutes(): Router {
   // Route optimisée pour l'analyse d'image avec Gemini API
   router.post('/api/gemini-analyze', async (req: Request, res: Response) => {
     try {
-      const { filePath, partType = 'screen' } = req.body;
-      
-      if (!filePath) {
+      // Vérifier si req.file existe (défini par multer)
+      if (!req.file) {
         return res.status(400).json({
           success: false,
-          message: 'Chemin de fichier requis',
-          error: 'filePath est requis'
+          message: 'Fichier image requis',
+          error: 'Aucun fichier n\'a été téléchargé'
         });
       }
       
-      // Convertir le chemin relatif en chemin absolu
-      const absoluteFilePath = path.join(process.cwd(), filePath);
+      const partType = req.body.partType || 'screen';
+      const absoluteFilePath = req.file.path;
       
-      console.log(`[Gemini Analysis] Analyse d'image pour partie: ${partType}, fichier: ${path.basename(filePath)}`);
+      console.log(`[Gemini Analysis] Analyse d'image pour partie: ${partType}, fichier: ${req.file.originalname}`);
       
       // Vérifier si le fichier existe
       if (!fs.existsSync(absoluteFilePath)) {
         return res.status(404).json({
           success: false,
           message: 'Fichier image non trouvé',
-          error: `Le fichier ${filePath} n'existe pas`
+          error: `Le fichier téléchargé n'existe pas ou a été supprimé`
         });
       }
       
@@ -172,7 +171,7 @@ export function createGeminiAnalysisRoutes(): Router {
         
         const debugFilePath = path.join(
           tempAnalysisDir, 
-          `gemini-${partType}-${path.basename(filePath)}-${Date.now()}.json`
+          `gemini-${partType}-analysis-${Date.now()}.json`
         );
         
         fs.writeFileSync(debugFilePath, JSON.stringify(analysisResult, null, 2));

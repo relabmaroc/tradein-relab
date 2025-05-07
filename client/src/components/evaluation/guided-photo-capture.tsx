@@ -447,7 +447,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         playShutterSound();
       }
       
-      setIsLoading(true);
+      // Ne pas bloquer l'interface pendant le traitement
+      // setIsLoading(true); // Commenté pour ne pas bloquer
       try {
         const selectedFile = e.target.files[0];
         
@@ -1618,10 +1619,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Logs de débogage avancés
       console.log(`DÉBOGAGE CRITIQUE - submitPhotoForAnalysis appelé pour la photo ${photo.label}, index: ${index}`);
       // Ne déclencher les états de chargement que si nous ne sommes pas en mode arrière-plan
+      // Mais nous n'activons plus ces indicateurs même en mode normal pour éviter tout blocage
+      // Nous utilisons une analyse non bloquante dans tous les cas
+      /*
       if (!runInBackground) {
         setIsLoading(true);
         setIsAnalyzing(true); // Indiquer que l'analyse est en cours
       }
+      */
 
       // Récupérer l'étape correspondante selon le mode actuel
       const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
@@ -1782,12 +1787,10 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       
       return null;
     } finally {
-      // Ne réinitialiser les états que si nous ne sommes pas en arrière-plan
-      if (!runInBackground) {
-        setIsLoading(false);
-        // Fin de l'analyse
-        setIsAnalyzing(false);
-      }
+      // Toujours réinitialiser isLoading pour s'assurer qu'il n'y a jamais de blocage
+      setIsLoading(false);
+      // Réinitialiser aussi isAnalyzing pour éviter tout blocage
+      setIsAnalyzing(false);
       
       // S'assurer que la caméra est bien arrêtée après l'analyse
       if (isCameraActive) {
@@ -2459,7 +2462,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 className="hidden"
                 accept="image/*"
                 onChange={handleFileChange}
-                disabled={isLoading}
+                disabled={false} // Ne plus désactiver pendant l'analyse
               />
             </div>
           </div>

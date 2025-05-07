@@ -1355,8 +1355,26 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               analysisResult ? ' (avec analyse précédente préservée)' : ''
             }`);
             
-            // En mode sequential, on gère l'analyse ici
-            // En mode photo, cela sera géré par analyzeCurrentPhotoImmediately qui sera appelé après l'ajout de la photo
+            // D'abord, ajouter ou mettre à jour la photo dans la liste
+            setPhotos(prev => {
+              const newPhotos = [...prev];
+              const existingIndex = newPhotos.findIndex(p => p.label === currentStepData.label);
+              
+              if (existingIndex >= 0) {
+                // Remplacer l'existante
+                newPhotos[existingIndex] = currentPhoto;
+              } else {
+                // Ajouter la nouvelle
+                newPhotos.push(currentPhoto);
+              }
+              
+              return newPhotos;
+            });
+
+            // IMPORTANT: Attendre un bref délai pour s'assurer que l'état est mis à jour
+            await new Promise(resolve => setTimeout(resolve, 50));
+            
+            // Traitement d'analyse selon le mode
             if (captureMode === 'sequential') {
               toast({
                 title: 'Lancement de l\'analyse',
@@ -1364,50 +1382,37 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 variant: 'default'
               });
               
-              // Ajouter une pause pour que l'utilisateur voie le message
-              await new Promise(resolve => setTimeout(resolve, 200));
-              
-              // Soumettre pour analyse
+              // Soumettre pour analyse en mode séquentiel
               console.log(`[processCapture] Envoi de la photo à analyser (mode sequential)`);
               const result = await submitPhotoForAnalysis(currentPhoto, currentStepIndex);
               
-              console.log(`[processCapture] Résultat reçu:`, result);
+              if (result) {
+                // Mettre à jour la photo avec le résultat
+                setPhotos(prev => {
+                  const newPhotos = [...prev];
+                  const updatedIndex = newPhotos.findIndex(p => p.label === currentStepData.label);
+                  
+                  if (updatedIndex >= 0) {
+                    newPhotos[updatedIndex] = { 
+                      ...newPhotos[updatedIndex], 
+                      analysisResult: result 
+                    };
+                  }
+                  
+                  return newPhotos;
+                });
+                
+                console.log(`[processCapture] Analyse en mode séquentiel réussie:`, result);
+              } else {
+                console.warn(`[processCapture] Pas de résultat d'analyse en mode séquentiel`);
+              }
             } else {
-              console.log(`[processCapture] Mode photo - analyse sera lancée après l'ajout de la photo`);
-            }
-            
-            // Si nous sommes en mode sequential, mettre à jour le résultat
-            if (captureMode === 'sequential' && result) {
-              // Mettre à jour la photo avec les résultats d'analyse dans le tableau
-              setPhotos(prev => {
-                const newPhotos = [...prev];
-                const existingIndex = newPhotos.findIndex(p => p.label === currentStepData.label);
-                
-                console.log(`[processCapture] Mise à jour de la photo ${currentStepData.label}. Index trouvé:`, existingIndex);
-                
-                if (existingIndex >= 0) {
-                  newPhotos[existingIndex] = { 
-                    ...newPhotos[existingIndex], 
-                    analysisResult: result 
-                  };
-                  console.log(`[processCapture] Photo mise à jour avec résultat:`, newPhotos[existingIndex]);
-                } else {
-                  console.warn(`[processCapture] Photo non trouvée pour la mise à jour`);
-                }
-                
-                return newPhotos;
-              });
+              // En mode photo, lancer une analyse immédiate
+              console.log(`[processCapture] Mode photo - lancement analyse immédiate`);
               
-              // Force un re-rendu avec un léger délai pour permettre au state de se mettre à jour
-              setTimeout(() => {
-                console.log(`[processCapture] Force re-rendu après analyse`);
-                // Un hack pour forcer le re-rendu en modifiant un état non critique
-                setDetectionStatus(prev => prev === 'waiting' ? 'waiting' : 'waiting');
-              }, 100);
-              
-              console.log(`Analyse de ${currentStepData.label} complétée:`, result);
-            } else if (captureMode === 'sequential') {
-              console.warn(`[processCapture] Aucun résultat reçu de l'analyse`);
+              // Appeler directement analyzeCurrentPhotoImmediately au lieu d'utiliser setTimeout
+              // pour s'assurer que l'analyse démarre immédiatement
+              analyzeCurrentPhotoImmediately(currentPhoto);
             }
           
           // Passer à l'étape suivante automatiquement si ce n'est pas la dernière étape
@@ -1863,8 +1868,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   };
 
   const handleCompleteProcess = () => {
-    // Toujours analyser les photos, quel que soit le mode
-    analyzeAllPhotos();
+    // En mode "photo", on n'analyse plus à la fin car l'analyse est réalisée immédiatement après chaque capture
+    if (captureMode === 'sequential') {
+      analyzeAllPhotos();
+    } else {
+      // Juste passer à l'étape suivante en mode photo
+      console.log('DÉBOGAGE CRITIQUE - Complétion du processus en mode photo - pas d\'analyse globale');
+      onComplete(photos);
+    }
   };
 
   // Récupérer les étapes selon le mode actuel

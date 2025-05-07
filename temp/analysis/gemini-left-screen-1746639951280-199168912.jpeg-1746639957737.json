@@ -1,0 +1,34 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Le côté gauche du téléphone présente plusieurs micro-rayures visibles et quelques rayures plus prononcées, justifiant une note de B.  L'usure est visible, mais il n'y a aucun dommage structurel.",
+  "micro_scratches": {
+    "present": true,
+    "count": 10,
+    "description": "Multiples micro-rayures sont visibles sur toute la surface du côté gauche, principalement concentrées autour des boutons de volume."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Deux rayures plus prononcées sont visibles près du bouton de volume supérieur. Elles sont fines mais plus longues que les micro-rayures."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact ou bosse visible."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration ou oxydation visible."
+  },
+  "components": {
+    "buttons": "Les boutons de volume et le bouton silencieux semblent être en bon état et correctement alignés.",
+    "port_covers": "Aucun cache de port n'est visible sur ce côté.",
+    "sim_tray": "Le tiroir SIM n'est pas visible sur ce côté."
+  },
+  "defects": [
+    "Rayures près du bouton de volume"
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie. Un examen physique plus approfondi pourrait révéler des imperfections supplémentaires.",
+  "executionTime": 6297,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746639951280-199168912.jpeg"
+}

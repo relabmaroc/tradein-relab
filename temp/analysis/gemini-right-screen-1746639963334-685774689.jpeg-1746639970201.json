@@ -1,0 +1,35 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Présence de plusieurs micro-rayures visibles le long du côté droit et d'une rayure plus prononcée près du bouton de volume.  Aucun autre défaut n'est visible.",
+  "micro_scratches": {
+    "present": true,
+    "count": 10,
+    "description": "Plusieurs micro-rayures sont visibles le long du côté droit, principalement concentrées autour du bouton de volume et du tiroir SIM. Elles sont plus visibles sous un certain éclairage."
+  },
+  "scratches": {
+    "present": true,
+    "count": 1,
+    "description": "Une rayure plus prononcée est visible juste au-dessus du bouton de volume. Elle est plus longue et plus profonde que les micro-rayures."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact ou bosse visible."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration ou oxydation visible."
+  },
+  "components": {
+    "buttons": "Les boutons de volume semblent en bon état, sans dommage apparent.",
+    "port_covers": "Le tiroir SIM semble intact et correctement inséré.",
+    "other_features": "Aucun autre composant n'est visible sur ce côté."
+  },
+  "defects": [
+    "Rayure au-dessus du bouton de volume",
+    "Micro-rayures le long du côté"
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie. Un examen physique plus approfondi pourrait révéler des défauts supplémentaires non visibles sur la photo.",
+  "executionTime": 6711,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746639963334-685774689.jpeg"
+}

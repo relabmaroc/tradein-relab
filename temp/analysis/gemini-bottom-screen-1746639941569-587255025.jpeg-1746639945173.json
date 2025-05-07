@@ -1,0 +1,37 @@
+{
+  "grade": "A",
+  "details": {
+    "micro_scratches": {
+      "present": false,
+      "count": 0,
+      "description": "Aucune"
+    },
+    "significant_scratches": {
+      "present": false,
+      "count": 0,
+      "description": "Aucune"
+    },
+    "dents_impacts": {
+      "present": false,
+      "description": "Aucun"
+    },
+    "discoloration": {
+      "present": false,
+      "description": "Aucune"
+    },
+    "oxidation": {
+      "present": false,
+      "description": "Aucune"
+    }
+  },
+  "components": {
+    "charging_port": "Apparemment en parfait état",
+    "speaker_grills": "Apparemment en parfait état",
+    "microphone": "Apparemment en parfait état",
+    "other_components": "Non applicable"
+  },
+  "protective_film": "Incertain",
+  "executionTime": 3602,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746639941569-587255025.jpeg"
+}

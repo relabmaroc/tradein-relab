@@ -102,15 +102,19 @@ router.get("/history", checkAuth, async (req: Request, res: Response) => {
     // Vérifier si nous avons besoin de rafraîchir depuis Slack
     const shouldRefreshFromSlack = req.query.refresh === 'true';
     
+    console.log(`Getting message history for user ${userId}, refresh=${shouldRefreshFromSlack}`);
+    
     // Si demandé ou à intervalles réguliers, récupérer les derniers messages de Slack
     if (shouldRefreshFromSlack) {
+      console.log("Force refresh requested, getting messages from Slack");
       await refreshMessagesFromSlack();
     }
     
     // Récupérer les messages de l'utilisateur
     const messages = userMessages.get(userId) || [];
+    console.log(`Found ${messages.length} messages for user ${userId}`);
     
-    // Trier par date de création (plus récent en premier)
+    // Trier par date de création (plus ancien en premier pour ordre chronologique)
     const sortedMessages = [...messages].sort(
       (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
     );
@@ -144,28 +148,35 @@ async function refreshMessagesFromSlack() {
       // Ignorer les messages sans texte
       if (!slackMessage.text) continue;
       
-      // Pour les réponses dans un thread
-      if (slackMessage.thread_ts && slackMessage.thread_ts !== slackMessage.ts) {
-        // Chercher le message parent dans notre stockage
-        let parentFoundInUserMessages = false;
-        
+      // Traiter tous les messages, pas seulement les réponses de thread
+      // Chercher les messages qui pourraient être des réponses
+      let parentFoundInUserMessages = false;
+      
+      // D'abord, chercher si c'est une réponse dans un thread
+      if (slackMessage.thread_ts) {
         for (const [userId, messages] of userMessages.entries()) {
+          console.log(`Checking userId ${userId} for thread matches with ${slackMessage.thread_ts}`);
+          
           const parentMessage = messages.find(msg => msg.ts === slackMessage.thread_ts);
           
           if (parentMessage) {
+            console.log(`Found parent message: ${parentMessage.id} in user ${userId}`);
+            
             // Vérifier si nous avons déjà ce message
             const existingReply = messages.find(msg => msg.ts === slackMessage.ts);
             
-            if (!existingReply && !slackMessage.bot_id) {
-              // C'est une nouvelle réponse d'un humain que nous n'avons pas encore
+            if (!existingReply) {
+              console.log(`This is a new message from Slack with ts=${slackMessage.ts}`);
+              
+              // C'est une nouvelle réponse que nous n'avons pas encore
               const staffReply: SupportMessage = {
                 id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
                 ts: slackMessage.ts,
                 userId: -1, // ID pour le staff
-                username: slackMessage.user ? "Support Team" : "Bot",
+                username: "Support Team",
                 subject: parentMessage.subject,
-                message: slackMessage.text,
-                createdAt: new Date((slackMessage.ts * 1000) || Date.now()).toISOString(),
+                message: slackMessage.text || "(message vide)",
+                createdAt: new Date().toISOString(),
                 isFromStaff: true,
                 parentMessageId: parentMessage.id
               };
@@ -173,7 +184,9 @@ async function refreshMessagesFromSlack() {
               // Ajouter à l'historique
               messages.push(staffReply);
               newMessagesCount++;
-              console.log(`Added staff reply to user ${userId}'s history`);
+              console.log(`Added staff reply to user ${userId}'s history:`, staffReply);
+            } else {
+              console.log(`Message with ts=${slackMessage.ts} already exists in history`);
             }
             
             parentFoundInUserMessages = true;

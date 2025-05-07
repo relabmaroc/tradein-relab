@@ -129,10 +129,28 @@ class SlackService {
    */
   async getChannelHistory(limit: number = 100): Promise<any> {
     try {
+      console.log(`Requesting Slack channel history for channel ${this.defaultChannel}, limit=${limit}`);
+      
       const result = await this.slack.conversations.history({
         channel: this.defaultChannel,
         limit
       });
+      
+      console.log(`Slack channel history received: ${result.messages ? result.messages.length : 0} messages`);
+      
+      if (result.messages && result.messages.length > 0) {
+        console.log("Sample messages:");
+        result.messages.slice(0, 3).forEach((msg: any, i: number) => {
+          console.log(`Message ${i}:`, {
+            ts: msg.ts,
+            thread_ts: msg.thread_ts,
+            text: msg.text ? msg.text.substring(0, 50) + '...' : '(no text)',
+            user: msg.user,
+            bot_id: msg.bot_id,
+            has_replies: !!msg.thread_ts,
+          });
+        });
+      }
       
       return result;
     } catch (error) {

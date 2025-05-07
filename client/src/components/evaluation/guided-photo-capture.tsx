@@ -1327,53 +1327,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         return [...prev, { label: currentStepData.label, file: processedFile, preview }];
       });
       
-      // OPTIMISATION CHROME: Ajout d'un processus plus agressif pour l'arrêt de la caméra
-      console.log(`[${new Date().toISOString()}] Démarrage du processus d'arrêt de caméra après capture`);
-      
-      // 1. Mettre à jour l'état pour déclencher un rendu qui détachera l'élément vidéo du DOM
-      setIsCameraActive(false);
-      
-      // 2. Stopper le stream immédiatement
-      try {
-        if (videoRef.current && videoRef.current.srcObject) {
-          const stream = videoRef.current.srcObject as MediaStream;
-          const tracks = stream.getTracks();
-          tracks.forEach(track => {
-            track.enabled = false; // Désactiver d'abord
-            track.stop();          // Puis arrêter
-            console.log(`[${new Date().toISOString()}] Piste arrêtée immédiatement:`, track.kind, track.readyState);
-          });
-          
-          // Vider la source immédiatement
-          videoRef.current.srcObject = null;
-          videoRef.current.load();
-        }
-      } catch (e) {
-        console.error("Erreur lors de l'arrêt immédiat:", e);
-      }
-      
-      // 3. Appeler stopCamera avec délai pour assurer une destruction complète
-      setTimeout(() => {
-        stopCamera();
-        
-        // 4. Forcer une deuxième passe d'arrêt pour Chrome
-        setTimeout(() => {
-          // Rechercher et arrêter tout élément vidéo encore actif
-          document.querySelectorAll('video').forEach(vid => {
-            if (vid.srcObject) {
-              try {
-                const stream = vid.srcObject as MediaStream;
-                stream.getTracks().forEach(t => t.stop());
-                vid.srcObject = null;
-                vid.load();
-                console.log(`[${new Date().toISOString()}] Nettoyage secondaire réussi`);
-              } catch (e) {
-                console.error("Erreur nettoyage secondaire:", e);
-              }
-            }
-          });
-        }, 200);
-      }, 100);
+      // NE PAS arrêter la caméra maintenant - on attend d'abord l'envoi de l'image
       
       // Exécuter l'analyse sur l'image capturée
       const processCapture = async () => {
@@ -1471,11 +1425,110 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       
       // Forcément arrêter la caméra après l'analyse de la photo
       if (isCameraActive) {
-        console.log("Arrêt automatique de la caméra après analyse");
-        setIsCameraActive(false); // Mettre à jour l'état visuel immédiatement
-        // Arrêter la caméra avec un court délai pour s'assurer que l'interface est mise à jour d'abord
+        // NOUVELLE SOLUTION SPÉCIALE CHROME: Arrêt complet de la caméra APRÈS l'analyse
+        const timestamp = new Date().toISOString();
+        console.log(`[${timestamp}] ARRÊT SPÉCIFIQUE CHROME de la caméra demandé`);
+        
+        // 1. COLLECT: Récupérer tous les streams actifs de toutes les sources possibles
+        const allTracks: MediaStreamTrack[] = [];
+        
+        try {
+          // Méthode 1: depuis videoRef.current
+          if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => {
+              allTracks.push(track);
+              console.log(`[${timestamp}] Piste via videoRef ajoutée: ${track.kind}`);
+            });
+          }
+          
+          // Méthode 2: depuis l'élément DOM
+          const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
+          if (videoElement && videoElement.srcObject) {
+            const stream = videoElement.srcObject as MediaStream;
+            stream.getTracks().forEach(track => {
+              // Éviter les doublons
+              if (!allTracks.includes(track)) {
+                allTracks.push(track);
+                console.log(`[${timestamp}] Piste via DOM ajoutée: ${track.kind}`);
+              }
+            });
+          }
+          
+          // Méthode 3: explorer tous les éléments vidéo du DOM
+          document.querySelectorAll('video').forEach((vid, idx) => {
+            if (vid.srcObject) {
+              const stream = vid.srcObject as MediaStream;
+              stream.getTracks().forEach(track => {
+                // Éviter les doublons
+                if (!allTracks.includes(track)) {
+                  allTracks.push(track);
+                  console.log(`[${timestamp}] Piste via élement ${idx} ajoutée: ${track.kind}`);
+                }
+              });
+            }
+          });
+          
+          console.log(`[${timestamp}] Total de ${allTracks.length} pistes trouvées à arrêter`);
+        } catch (collectErr) {
+          console.error(`[${timestamp}] Erreur lors de la collecte des pistes:`, collectErr);
+        }
+        
+        // 2. STOP: Arrêter toutes les pistes collectées
+        allTracks.forEach((track, idx) => {
+          try {
+            track.enabled = false;
+            track.stop();
+            console.log(`[${timestamp}] Piste arrêtée:`, track.kind, track.id, track.readyState);
+          } catch (trackErr) {
+            console.error(`[${timestamp}] Erreur lors de l'arrêt de la piste ${idx}:`, trackErr);
+          }
+        });
+        
+        // 3. CLEAN: Vider toutes les références de flux
+        try {
+          // Nettoyer videoRef
+          if (videoRef.current) {
+            videoRef.current.pause();
+            videoRef.current.srcObject = null;
+            videoRef.current.src = "";
+            videoRef.current.load();
+          }
+          
+          // Nettoyer tous les éléments vidéo
+          document.querySelectorAll('video').forEach(vid => {
+            vid.pause();
+            vid.srcObject = null;
+            vid.src = "";
+            vid.load();
+          });
+        } catch (cleanErr) {
+          console.error(`[${timestamp}] Erreur lors du nettoyage des éléments vidéo:`, cleanErr);
+        }
+        
+        // 4. UPDATE: Mettre à jour l'état
+        console.log(`[${timestamp}] Intervalle d'analyse arrêté`);
+        setIsCameraActive(false);
+        
+        // 5. FORCE RESET: Forcer un court cycle getUserMedia/stop 
         setTimeout(() => {
+          try {
+            navigator.mediaDevices.getUserMedia({ video: true })
+              .then(tempStream => {
+                console.log(`[${timestamp}] Stream temporaire créé pour force-reset`);
+                tempStream.getTracks().forEach(t => {
+                  t.stop();
+                  console.log(`[${timestamp}] Piste temporaire arrêtée: ${t.kind}`);
+                });
+              })
+              .catch(err => console.log(`[${timestamp}] Force-reset échoué: ${err.name}`));
+          } catch (resetErr) {
+            console.error(`[${timestamp}] Erreur lors du force-reset:`, resetErr);
+          }
+          
+          // Appel traditionnel à stopCamera pour compléter
           stopCamera();
+          console.log(`[${timestamp}] Processus d'arrêt de caméra terminé`);
         }, 100);
       }
     }

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { geminiService } from './gemini-service';
-import { BOTTOM_ANALYSIS_PROMPT } from './prompts/bottom-analysis-prompt';
+// L'import du prompt du bas a été supprimé car cette analyse n'est plus utilisée
 
 // Prompt d'analyse pour les coques (dos) de téléphone
 const BACK_ANALYSIS_PROMPT = `
@@ -80,7 +80,8 @@ class OtherPartsAnalysisService {
   }
 
   /**
-   * Analyse une image de la partie inférieure du téléphone (port de charge, etc.)
+   * Cette méthode ne fait plus d'analyse du bas du téléphone (désactivée par l'utilisateur)
+   * Elle renvoie simplement un résultat prédéfini de grade B
    */
   async analyzeBottomPortsImage(filePath: string): Promise<any> {
     try {
@@ -89,15 +90,16 @@ class OtherPartsAnalysisService {
         throw new Error(`Le fichier ${filePath} n'existe pas`);
       }
 
-      console.log(`Demande d'analyse des ports inférieurs pour l'image: ${filePath}`);
-
-      // Analyser l'image avec Gemini
-      const result = await geminiService.analyzeImage(filePath, BOTTOM_ANALYSIS_PROMPT);
-      console.log('Résultat brut de l\'analyse des ports:', JSON.stringify(result, null, 2));
+      console.log(`Demande d'analyse des ports inférieurs pour l'image: ${filePath} (DÉSACTIVÉE)`);
+      console.log('L\'analyse du bas du téléphone a été désactivée comme demandé par l\'utilisateur');
       
+      // Renvoyer un résultat prédéfini - grade B par défaut
       return {
-        ...result,
-        score: this.calculateScoreFromGrade(result.overall_grade)
+        overall_grade: 'B',
+        grade_justification: 'L\'analyse du bas du téléphone a été désactivée. Grade B attribué par défaut.',
+        ports_condition: 'Non analysé - fonctionnalité désactivée',
+        score: 70,
+        executionTime: 0
       };
     } catch (error) {
       console.error('Erreur lors de l\'analyse des ports inférieurs:', error);

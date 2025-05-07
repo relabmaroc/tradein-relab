@@ -6,6 +6,7 @@ import { screenAnalysisService } from './screen-analysis-service';
 import { otherPartsAnalysisService } from './other-parts-analysis-service';
 import { flexibleAnalysisService } from './flexible-analysis-service';
 import { simplifiedScreenService } from './simplified-screen-service';
+import { simplifiedBottomService } from './simplified-bottom-service';
 import { analysisHistoryService } from './analysis-history-service';
 import { DETAILED_ANALYSIS_PROMPT } from './gemini-service';
 import fs from 'fs';
@@ -280,5 +281,55 @@ export function registerApiRoutes(app: express.Express) {
   // Voir server/routes.ts pour les implémentations authentifiées
 
   // Retourne le app pour permettre le chaînage
+  // Endpoint pour analyse du bas de téléphone simplifiée (retourne uniquement la note)
+  app.post('/api/bottom-grade', async (req: Request, res: Response) => {
+    try {
+      const { filePath } = req.body;
+
+      if (!filePath) {
+        return res.status(400).json({
+          success: false,
+          message: 'Chemin de fichier requis',
+          error: 'filePath est requis'
+        });
+      }
+
+      // Convertir le chemin relatif en chemin absolu
+      const absoluteFilePath = path.join(process.cwd(), filePath);
+
+      console.log(`Demande d'analyse simplifiée du bas pour l'image: ${absoluteFilePath}`);
+
+      // Vérifier si le service d'analyse est disponible
+      if (!simplifiedBottomService.isAvailable()) {
+        return res.status(503).json({
+          success: false,
+          message: 'Le service d\'analyse n\'est pas disponible',
+          error: 'Services IA non configurés'
+        });
+      }
+
+      // Analyser l'image du bas du téléphone et obtenir le grade
+      const result = await simplifiedBottomService.analyzeBottomImage(absoluteFilePath);
+      
+      // Retourner la note et le score
+      return res.status(200).json({
+        success: true,
+        message: 'Analyse simplifiée du bas terminée avec succès',
+        result: {
+          grade: result.overall_grade,
+          score: result.score
+        },
+        executionTime: result.executionTime
+      });
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse simplifiée du bas:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur lors de l\'analyse de l\'image',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+
   return app;
 }

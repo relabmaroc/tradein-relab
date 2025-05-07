@@ -283,6 +283,129 @@ class GeminiService {
     console.log(`DIAGNOSTIC GEMINI - Prompt formaté: (200 premiers caractères) ${formattedPrompt.substring(0, 200)}...`);
     return this.analyzeImage(filePath, formattedPrompt);
   }
+  
+  /**
+   * Méthode spécifique pour l'analyse du bas de l'appareil avec réponse simplifiée (grade uniquement)
+   * Cette méthode limite les tokens de sortie à 5 pour obtenir uniquement le grade
+   */
+
+  /**
+   * Lire et encoder une image en base64
+   */
+  private imageToBase64(filePath: string): string {
+    const imageBuffer = fs.readFileSync(filePath);
+    return imageBuffer.toString('base64');
+  }
+
+  async analyzeBottomImageSimple(filePath: string, promptTemplate: string): Promise<any> {
+    try {
+      console.log(`DIAGNOSTIC GEMINI - analyzeBottomImageSimple appelé`);
+      console.log(`DIAGNOSTIC GEMINI - Analyse simple du bas avec limite de tokens à 5`);
+      
+      // Vérifier que le service est disponible
+      if (!this.isAvailable()) {
+        throw new Error('Le service Gemini n\'est pas initialisé');
+      }
+      
+      // Vérifier que le fichier existe
+      if (!fs.existsSync(filePath)) {
+        throw new Error(`Le fichier image ${filePath} n'existe pas`);
+      }
+      
+      // Lire et encoder l'image en base64
+      const imageData = await this.imageToBase64(filePath);
+      const startTime = Date.now();
+      console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
+      console.log(`DIAGNOSTIC GEMINI - Prompt utilisé (200 premiers caractères): \n${promptTemplate.substring(0, 200)}...`);
+      
+      // Extension du fichier pour déterminer le type MIME
+      const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
+      
+      // Configuration du modèle avec safety settings et limite de tokens de sortie à 5
+      const model = this.genAI!.getGenerativeModel({
+        model: MODEL_NAME,
+        generationConfig: {
+          temperature: 0.0,      // Température 0 pour des réponses déterministes
+          maxOutputTokens: 5,    // Limiter à 5 tokens pour obtenir uniquement le grade
+        },
+        safetySettings: [
+          {
+            category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+            threshold: HarmBlockThreshold.BLOCK_NONE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+            threshold: HarmBlockThreshold.BLOCK_NONE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+            threshold: HarmBlockThreshold.BLOCK_NONE,
+          },
+          {
+            category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+            threshold: HarmBlockThreshold.BLOCK_NONE,
+          },
+        ],
+      });
+      
+      // Générer la réponse avec Gemini
+      const result = await model.generateContent([
+        promptTemplate,
+        {
+          inlineData: {
+            mimeType,
+            data: imageData
+          }
+        }
+      ]);
+      
+      console.log(`Analyse réussie avec le modèle ${MODEL_NAME}`);
+      
+      const response = await result.response;
+      const responseText = response.text().trim();
+      
+      // Calculer le temps d'exécution
+      const executionTime = Date.now() - startTime;
+      console.log(`Analyse terminée en ${executionTime}ms`);
+      
+      console.log(`DIAGNOSTIC GEMINI - Réponse brute reçue: "${responseText}"`);
+      
+      // Vérifier que la réponse correspond à un grade valide (A+, A, B, C ou D)
+      const gradeRegex = /^[A-D](\+)?$/;
+      if (gradeRegex.test(responseText)) {
+        console.log(`DIAGNOSTIC GEMINI - Grade valide détecté: ${responseText}`);
+        return {
+          overall_grade: responseText,
+          executionTime
+        };
+      } else {
+        console.log(`DIAGNOSTIC GEMINI - Réponse ne correspond pas à un grade valide`);
+        // Essayer d'extraire un grade de la réponse
+        const gradeMatch = responseText.match(/[A-D](\+)?/);
+        if (gradeMatch) {
+          const extractedGrade = gradeMatch[0];
+          console.log(`DIAGNOSTIC GEMINI - Grade extrait du texte: "${extractedGrade}"`);
+          
+          return {
+            overall_grade: extractedGrade,
+            rawText: responseText,
+            executionTime
+          };
+        }
+        
+        // Si aucun grade ne peut être extrait, retourner la réponse brute
+        return {
+          rawText: responseText,
+          executionTime,
+          error: 'Impossible d\'extraire un grade valide'
+        };
+      }
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.error('Erreur lors de l\'analyse simplifiée du bas:', errorMessage);
+      throw error;
+    }
+  }
 }
 
 // Exporter une instance unique du service

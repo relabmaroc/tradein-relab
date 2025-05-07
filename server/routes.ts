@@ -42,6 +42,7 @@ import { setupSlackRoutes } from "./slack-routes";
 import { slackService } from "./slack-service";
 import { tawkWebhookRouter } from "./webhooks/tawk";
 import { ZodError } from "zod";
+import { createGeminiAnalysisRoutes } from "./gemini-analysis-routes";
 
 // Setup storage for file uploads
 const storage_config = multer.diskStorage({
@@ -88,6 +89,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Configurer les nouvelles routes API pour l'analyse d'écran
   registerApiRoutes(app);
+  
+  // Ajouter les routes d'analyse Gemini optimisées
+  const geminiAnalysisRoutes = createGeminiAnalysisRoutes();
+  app.use(geminiAnalysisRoutes);
+  console.log("Routes d'analyse Gemini initialisées");
   
   // Setup session middleware
   const SessionStore = MemoryStore(session);

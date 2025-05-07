@@ -134,9 +134,9 @@ export default function ScreenAnalysisResult({ result, isLoading = false }: Scre
   const gradeColorClass = getGradeColor(grade);
 
   return (
-    <div className="flex items-center justify-start w-full">
-      <div className="h-24 w-24 rounded-full flex items-center justify-center border-4 border-gray-200 bg-white shadow-md">
-        <span className={`text-4xl font-extrabold ${
+    <div className="flex flex-col items-center justify-center w-full">
+      <div className="h-32 w-32 rounded-full flex items-center justify-center border-4 border-gray-200 bg-white shadow-md mb-2">
+        <span className={`text-5xl font-extrabold ${
           grade === "A+" ? "text-green-600" : 
           grade === "A" ? "text-green-500" : 
           grade === "B" ? "text-blue-600" : 
@@ -146,21 +146,18 @@ export default function ScreenAnalysisResult({ result, isLoading = false }: Scre
           {grade}
         </span>
       </div>
-      <div className="flex-1 ml-4">
-        <div className={`text-2xl font-bold ${
-          grade === "A+" ? "text-green-600" : 
-          grade === "A" ? "text-green-500" : 
-          grade === "B" ? "text-blue-600" : 
-          grade === "C" ? "text-amber-600" : 
-          "text-red-600"
-        }`}>
-          {grade === "A+" ? "Parfait" :
-           grade === "A" ? "Excellent" :
-           grade === "B" ? "Bon" :
-           grade === "C" ? "Moyen" :
-           "Mauvais"}
-        </div>
-        {/* Pas d'infos supplémentaires - uniquement le score */}
+      <div className={`text-xl font-bold mt-2 ${
+        grade === "A+" ? "text-green-600" : 
+        grade === "A" ? "text-green-500" : 
+        grade === "B" ? "text-blue-600" : 
+        grade === "C" ? "text-amber-600" : 
+        "text-red-600"
+      }`}>
+        {grade === "A+" ? "Parfait" :
+         grade === "A" ? "Excellent" :
+         grade === "B" ? "Bon" :
+         grade === "C" ? "Moyen" :
+         "Mauvais"}
       </div>
     </div>
   );

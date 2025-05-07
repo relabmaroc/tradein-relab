@@ -243,17 +243,11 @@ export function createGeminiAnalysisRoutes(): Router {
         
         console.log(`🤖 [Gemini Analysis] Début d'analyse avec le modèle gemini-1.5-pro...`);
         
-        // Déterminer la méthode d'analyse en fonction du type d'analyse
-        let analysisResult;
+        // Utiliser la même méthode d'analyse pour toutes les parties, y compris le bas
+        console.log(`🔍 [Gemini Analysis] Utilisation de la méthode standard analyzeImageWithJSON pour toutes les parties`);
         
-        // Pour le bas du téléphone, utiliser la méthode simplifiée qui retourne uniquement le grade
-        if (partType === 'bottom') {
-          console.log(`🔍 [Gemini Analysis] Utilisation de la méthode simplifiée pour l'analyse du bas du téléphone`);
-          analysisResult = await geminiService.analyzeBottomImageSimple(uploadedFilePath, customPrompt);
-        } else {
-          // Pour les autres parties, utiliser la méthode JSON standard
-          analysisResult = await geminiService.analyzeImageWithJSON(uploadedFilePath, customPrompt);
-        }
+        // Toujours utiliser analyzeImageWithJSON avec le prompt approprié pour chaque partie
+        const analysisResult = await geminiService.analyzeImageWithJSON(uploadedFilePath, customPrompt);
         
         // Calculer le temps d'exécution
         const executionTime = Date.now() - startTime;

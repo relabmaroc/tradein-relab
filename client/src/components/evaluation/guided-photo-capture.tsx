@@ -1332,6 +1332,10 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Exécuter l'analyse sur l'image capturée
       const processCapture = async () => {
         try {
+          // Ajouter des logs de débogage pour comprendre pourquoi l'analyse ne se déclenche pas
+          console.log(`DÉBOGAGE CRITIQUE - processCapture appelé en mode "${captureMode}"`);
+          console.log(`DÉBOGAGE CRITIQUE - étape courante: ${currentStep}, label: ${currentStepData.label}`);
+          
           // Toujours lancer l'analyse immédiatement (indépendamment du mode)
           const currentStepIndex = currentStep;
           
@@ -1572,6 +1576,8 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
   // Fonction pour soumettre une photo à l'API d'analyse appropriée
   const submitPhotoForAnalysis = async (photo: PhotoData, index: number) => {
     try {
+      // Logs de débogage avancés
+      console.log(`DÉBOGAGE CRITIQUE - submitPhotoForAnalysis appelé pour la photo ${photo.label}, index: ${index}`);
       setIsLoading(true);
 
       // Récupérer l'étape correspondante selon le mode actuel

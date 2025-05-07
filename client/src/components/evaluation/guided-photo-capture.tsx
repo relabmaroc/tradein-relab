@@ -767,7 +767,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         // Vérification plus appropriée - vérifie si mediaDevices est défini ET si getUserMedia existe
         if (navigator.mediaDevices && 'getUserMedia' in navigator.mediaDevices) {
           console.log("API Caméra disponible dans ce navigateur");
-          // On ne force pas le démarrage automatique pour laisser l'utilisateur choisir
+          // On ne démarre PAS la caméra automatiquement - l'utilisateur doit cliquer sur le bouton
         } else {
           console.log("API Caméra non disponible dans ce navigateur");
         }

@@ -183,34 +183,65 @@ class GeminiService {
       const executionTime = Date.now() - startTime;
       console.log(`Analyse terminée en ${executionTime}ms`);
       
-      // Traiter la réponse JSON
+      // Traiter la réponse
       try {
-        // Extraire le JSON de la réponse
-        let jsonStr = responseText;
         console.log(`DIAGNOSTIC GEMINI - Réponse brute reçue (longueur: ${responseText.length} caractères)`);
         console.log(`DIAGNOSTIC GEMINI - Premiers 200 caractères de la réponse: ${responseText.substring(0, 200)}...`);
         
+        // Vérifier si la réponse contient des accolades (format JSON)
         const openBrace = responseText.indexOf('{');
         const closeBrace = responseText.lastIndexOf('}');
         
-        console.log(`DIAGNOSTIC GEMINI - Accolades ouvrante à la position ${openBrace}, fermante à ${closeBrace}`);
-        
+        // Si la réponse semble être au format JSON
         if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
-          jsonStr = responseText.substring(openBrace, closeBrace + 1);
+          console.log(`DIAGNOSTIC GEMINI - Accolades ouvrante à la position ${openBrace}, fermante à ${closeBrace}`);
+          const jsonStr = responseText.substring(openBrace, closeBrace + 1);
           console.log(`DIAGNOSTIC GEMINI - JSON extrait, longueur: ${jsonStr.length} caractères`);
-        } else {
-          console.log(`DIAGNOSTIC GEMINI - ATTENTION: Impossible d'extraire du JSON valide de la réponse`);
+          
+          // Parser le JSON
+          const parsedResponse = JSON.parse(jsonStr);
+          console.log(`DIAGNOSTIC GEMINI - JSON parsé avec succès: ${Object.keys(parsedResponse).join(', ')}`);
+          
+          // Ajouter le temps d'exécution
+          return {
+            ...parsedResponse,
+            executionTime
+          };
+        } 
+        // Si la réponse semble être juste une note (A+, A, B, C ou D)
+        else if (/^[A-D]\+?$/.test(responseText.trim())) {
+          const grade = responseText.trim();
+          console.log(`DIAGNOSTIC GEMINI - Réponse simple détectée: grade "${grade}"`);
+          
+          // Retourner un objet avec le grade
+          return {
+            overall_grade: grade,
+            executionTime
+          };
         }
-        
-        // Parser le JSON
-        const parsedResponse = JSON.parse(jsonStr);
-        console.log(`DIAGNOSTIC GEMINI - JSON parsé avec succès: ${Object.keys(parsedResponse).join(', ')}`);
-        
-        // Ajouter le temps d'exécution
-        return {
-          ...parsedResponse,
-          executionTime
-        };
+        // Si le format n'est pas reconnu
+        else {
+          console.log(`DIAGNOSTIC GEMINI - ATTENTION: Format de réponse non reconnu`);
+          
+          // Essayer d'extraire un grade du texte (A+, A, B, C, D)
+          const gradeMatch = responseText.match(/[A-D]\+?/);
+          if (gradeMatch) {
+            const extractedGrade = gradeMatch[0];
+            console.log(`DIAGNOSTIC GEMINI - Grade extrait du texte: "${extractedGrade}"`);
+            
+            return {
+              overall_grade: extractedGrade,
+              rawText: responseText,
+              executionTime
+            };
+          }
+          
+          // Retourner le texte brut
+          return {
+            rawText: responseText,
+            executionTime
+          };
+        }
       } catch (jsonError) {
         console.error('Impossible de parser le JSON de la réponse Gemini:', jsonError);
         

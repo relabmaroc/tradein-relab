@@ -1,0 +1,15 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Présence de quelques micro-rayures visibles et d'une éraflure plus prononcée sur le bord supérieur.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [
+    "Éraflure sur le bord supérieur"
+  ],
+  "assessment_notes": "Quelques micro-rayures sont visibles sur la tranche supérieure du téléphone. Une éraflure plus prononcée, probablement due à un impact léger, est également présente sur le bord supérieur.  Aucun dommage n'est visible sur le microphone. L'état des autres composants sur le haut du téléphone n'est pas clairement visible sur l'image.",
+  "executionTime": 3937,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746799085433-88870923.jpeg"
+}

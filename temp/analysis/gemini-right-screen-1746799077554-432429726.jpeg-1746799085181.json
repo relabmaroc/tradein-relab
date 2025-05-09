@@ -1,0 +1,35 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Le côté droit du téléphone présente plusieurs micro-rayures visibles et une rayure plus prononcée près du bouton de volume.  L'usure est visible, mais il n'y a pas de dommage structurel.",
+  "micro_scratches": {
+    "present": true,
+    "count": 10,
+    "description": "Plusieurs micro-rayures sont visibles le long du bord droit, principalement concentrées autour du bouton de volume et du plateau SIM. Elles sont plus visibles sous un certain éclairage."
+  },
+  "scratches": {
+    "present": true,
+    "count": 1,
+    "description": "Une rayure plus prononcée est visible juste au-dessus du bouton de volume. Elle est plus longue et plus profonde que les micro-rayures."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact ou bosse visible."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration ou oxydation visible."
+  },
+  "components": {
+    "buttons": "Les boutons de volume semblent en bon état, sans dommage apparent.",
+    "port_covers": "Le plateau SIM semble également en bon état.",
+    "other_features": "RAS"
+  },
+  "defects": [
+    "Rayure au-dessus du bouton de volume",
+    "Micro-rayures le long du bord"
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie. Un examen physique plus approfondi pourrait révéler des imperfections supplémentaires.  Il est possible que certaines marques soient de la saleté, mais compte tenu de la qualité de l'image, il est difficile de le déterminer avec certitude. Par précaution, ces marques ont été considérées comme des micro-rayures.",
+  "executionTime": 7624,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746799077554-432429726.jpeg"
+}

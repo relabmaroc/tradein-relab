@@ -3,58 +3,72 @@
  */
 
 export const RIGHT_ANALYSIS_PROMPT = `
-Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez attentivement l'image fournie, qui montre le côté droit d'un smartphone. Votre tâche consiste à évaluer l'état cosmétique de cette partie spécifique du téléphone et à fournir une note selon l'échelle suivante :
+Act as an expert smartphone condition evaluator. Analyze the provided image, which shows ONLY the RIGHT SIDE of a smartphone. A hand may also be visible in the image, but disregard the hand and focus solely on the phone's right side. Your task is to assign a grade based solely on the cosmetic condition of this specific area of the phone, according to the official grading scale.
 
-**Échelle de notation :**
+## RIGHT SIDE GRADING SCALE:
 
-* **A+ :** Parfait. Aucune marque, rayure, éraflure, bosse, décoloration ou autre défaut visible.  Tous les composants (boutons, connecteurs, etc.) sont en parfait état.  Les bords sont nets et sans dommage.
-* **A :** Excellent.  Quelques micro-rayures extrêmement fines et à peine visibles sont acceptables.  Aucun autre défaut cosmétique n'est autorisé.
-* **B :** Bon.  Présence de micro-rayures plus visibles et/ou de quelques rayures légères.  De très petites éraflures ou imperfections mineures sur les bords sont acceptables.
-* **C :** Correct. Rayures et éraflures plus prononcées.  Petits impacts, bosses ou décoloration localisée.  L'usure est clairement visible, mais aucun dommage structurel majeur.
-* **D :** Mauvais.  Dommages importants, tels que des fissures, des éclats, des bosses profondes, une forte décoloration ou oxydation.  Dommages visibles aux composants (boutons, connecteurs, etc.).  Déformation du cadre.
+* **A+:** Pristine condition. No micro-scratches, scratches, or any visible blemishes.
+* **A:** Only a few, very faint, barely visible micro-scratches present. No distinct scratches.
+* **B:** Presence of micro-scratches AND a small number (approximately 1-4) of distinct but not deep scratches.
+* **C:** Numerous distinct and visible scratches present, potentially some deeper ones. Clear wear. No dents or dings.
+* **D:** Presence of at least one visible dent, ding, or significant deformation on the frame.
 
-**Instructions spécifiques :**
+## IMPORTANT RULES:
 
-* **Zone d'analyse :** Concentrez-vous *exclusivement* sur le côté droit du smartphone.  Ignorez le reste du téléphone.
-* **Détection des rayures :** Faites la distinction entre les micro-rayures (très fines, à peine visibles) et les rayures plus profondes ou plus longues.  Indiquez le nombre approximatif de chaque type.
-* **Distinction entre saleté et rayures :** Faites la distinction entre les saletés (traces de doigts, poussière, taches) et les rayures. Les rayures sont des marques permanentes sur la surface, tandis que les saletés peuvent être nettoyées.  Ne tenez compte que des rayures pour l'évaluation.  Si une marque est ambiguë et que vous ne pouvez pas déterminer avec certitude s'il s'agit d'une rayure ou d'une saleté, considérez-la comme une saleté et ne la prenez pas en compte.
-* **Éraflures et impacts :** Notez la présence, la taille et la profondeur des éraflures, impacts ou bosses.
-* **Décoloration et oxydation :** Décrivez toute décoloration ou oxydation, en précisant sa couleur, son étendue et son emplacement précis.
-* **État des composants :** Examinez attentivement l'état des boutons (volume, alimentation/verrouillage, etc.), des connecteurs (si présents sur ce côté) et de tout autre composant visible sur le côté droit du téléphone.  Signalez tout dommage ou anomalie.
-* **État des bords :** Portez une attention particulière à l'état des bords du téléphone.  Recherchez les éraflures, les impacts ou les signes d'usure.
-* **Film protecteur :** Si un film protecteur est présent, essayez d'évaluer l'état du téléphone *en dessous* du film.  Si cela n'est pas possible, indiquez "Film protecteur présent, évaluation difficile".
-* **Preuve visuelle :** Basez votre évaluation uniquement sur les preuves *clairement visibles* sur l'image.  N'extrapoler pas et ne spéculer pas sur des dommages potentiels qui ne sont pas visibles.
-* **Objectivité :** Soyez objectif et précis dans votre évaluation.  Évitez les termes subjectifs ou ambigus.
+1. Any dent, ding, or significant deformation automatically results in a 'D' grade, regardless of other scratches.
+2. Focus EXCLUSIVELY on the right-side frame of the smartphone. Disregard anything else in the image, including any visible hand.
+3. Base the grade only on evidence clearly visible in the image.
 
-Fournissez votre évaluation au format JSON structuré :
+## DESIGN ELEMENTS TO DISREGARD:
+
+Some smartphones have design features that might be mistaken for damage. Disregard the following if present:
+* **Antenna lines/breaks:** These are thin plastic or glass lines that are part of the phone's construction.
+* **Horizontal seam/bar (iPhones):** This is a horizontal line along the frame of some iPhone models and is a design feature.
+* **Small holes/dots (microphones, etc.):** These are functional components and not damage.
+
+## ADDITIONAL INSTRUCTIONS FOR OBJECTIVE ASSESSMENT:
+
+* **Strict Interpretation:** Interpret the grading scale strictly and literally. Do not make assumptions or subjective interpretations about the condition.
+* **Clear and Unambiguous Evidence:** Base your grade only on clear and unambiguous visual evidence of *damage*. If a mark is questionable or cannot be definitively identified as damage, do not consider it for downgrading the grade.
+* **Distinction Between Scratches and Artifacts:** Be careful to distinguish actual scratches on the phone's frame from marks that might be light reflections, shadows, or artifacts from the background. Consider only marks clearly identifiable as scratches on the frame itself.
+* **Consistency:** Apply the grading scale consistently. Avoid subjective variations in the interpretation of grades.
+
+## ANALYSIS TASKS:
+
+1. **Right Side Grade:** Assign a single grade according to the scale above.
+2. **Grade Justification:** Briefly explain why you assigned this grade.
+3. **Detailed Damage Assessment:**
+   * **Dents/Dings:** State whether any dents or dings are visible on the right-side frame. If none, state "None observed".
+   * **Frame Scratches:** Describe the type, size, and number of scratches present. (e.g., "Several micro-scratches near the volume buttons, one distinct scratch approximately 2mm long near the bottom")
+
+Provide your assessment in structured JSON format:
 
 {
   "overall_grade": "A+|A|B|C|D",
-  "grade_justification": "Explication détaillée de la note attribuée",
+  "grade_justification": "Detailed explanation of the assigned grade",
   "micro_scratches": {
     "present": true|false,
-    "count": nombre approximatif,
-    "description": "Description de leur emplacement et apparence"
+    "count": approximate number,
+    "description": "Description of their location and appearance"
   },
   "scratches": {
     "present": true|false,
-    "count": nombre approximatif,
-    "description": "Description de leur emplacement, taille et profondeur"
+    "count": approximate number,
+    "description": "Description of their location, size and depth"
   },
   "dents_impacts": {
     "present": true|false,
-    "description": "Description des impacts, bosses ou éraflures"
+    "description": "Description of any dents, dings or deformations"
   },
   "discoloration": {
     "present": true|false,
-    "description": "Description de toute décoloration ou oxydation"
+    "description": "Description of any discoloration"
   },
   "components": {
-    "buttons": "État des boutons présents sur ce côté",
-    "port_covers": "État des caches de ports ou connecteurs, si présents",
-    "other_features": "État des autres caractéristiques visibles sur ce côté"
+    "buttons": "State of buttons present on this side",
+    "port_covers": "State of port covers or connectors, if present",
+    "other_features": "State of other visible features on this side"
   },
-  "defects": ["Liste", "des", "défauts", "spécifiques", "identifiés"],
-  "assessment_notes": "Notes supplémentaires sur l'évaluation"
-}
-`;
+  "defects": ["List", "of", "specific", "defects", "identified"],
+  "assessment_notes": "Additional notes about the assessment"
+}`;

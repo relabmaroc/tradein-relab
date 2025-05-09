@@ -68,10 +68,11 @@ Indiquez si un film ou skin est détecté. Si non vérifiable, répondez : "Pré
 - Si un doute persiste sur la gravité d'un défaut, penchez pour une **note inférieure** afin de respecter les standards exigeants des clients finaux.
 
 🔍 **Éléments de design à ignorer :**
-- **Ligne/jointure horizontale sur le bord inférieur :** De nombreux smartphones ont une ligne horizontale qui est un élément de design où deux parties du cadre se rejoignent. Ne confondez pas cela avec une rayure ou un dommage.
+- **Lignes/jointures horizontales sur le bord inférieur :** De nombreux smartphones ont des lignes horizontales qui sont des éléments de design où deux parties du cadre se rejoignent. Ces lignes peuvent apparaître à différents endroits sur le bord inférieur. Ne confondez pas cela avec des rayures ou des dommages.
+- **Alignements de trous/ouvertures :** Les séries de petits trous alignés (comme visible sur votre image) sont des haut-parleurs, microphones ou autres éléments fonctionnels et font partie du design du téléphone.
 - **Points d'injection du moule :** Petits points ou lignes qui peuvent apparaître comme de minuscules bosses/marques sur le cadre mais qui font partie du processus de fabrication.
 - **Lignes/zones d'antenne :** Lignes ou bandes en plastique ou en verre qui font partie de la construction du téléphone.
-- **Petits trous/points (microphones, etc.) :** Ce sont des composants fonctionnels et non des dommages.
+- **Vis et fixations :** Petits éléments métalliques circulaires ou hexagonaux qui maintiennent les composants du téléphone ensemble.
 
 👆 **Éléments temporaires à ignorer :**
 - **Empreintes digitales/traces :** Ignorez toutes empreintes digitales ou marques huileuses. Ces éléments sont temporaires et peuvent être facilement nettoyés.

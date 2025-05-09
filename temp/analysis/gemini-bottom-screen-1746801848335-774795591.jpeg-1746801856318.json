@@ -1,0 +1,19 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Présence de légères rayures visibles à l'œil nu sur la tranche inférieure et autour du port de charge.  L'usure, bien que minime, exclut une note supérieure.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures superficielles sont visibles sur la tranche inférieure, principalement concentrées près du coin inférieur droit.  Une rayure plus prononcée, d'environ 2mm de long, est présente sur la tranche inférieure, à proximité immédiate du port de charge.  D'autres micro-rayures sont visibles autour du port, suggérant une insertion répétée de câble.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition présente une légère usure autour du port de charge, probablement due à l'insertion répétée d'un câble. Le reste de la peinture semble intact, sans écaillage ni perte de brillance notable.",
+  "port_condition": "Le port de charge ne présente pas de signe d'oxydation ni de dommage structurel visible.  L'alignement semble correct.  La présence de micro-rayures autour de l'ouverture suggère une utilisation régulière.",
+  "speaker_grills_condition": "Les grilles de haut-parleur semblent propres et alignées, sans dommage apparent.",
+  "microphone_condition": "Le microphone semble en bon état, sans obstruction ni dommage visible.",
+  "protective_film": "Présence incertaine",
+  "executionTime": 7662,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746801848335-774795591.jpeg"
+}

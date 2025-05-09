@@ -28,6 +28,15 @@ Some smartphones have design features that might be mistaken for damage. Disrega
 * **Small holes/dots (microphones, etc.):** These are functional components and not damage.  
 
 
+## TEMPORARY ELEMENTS TO DISREGARD:
+
+The following temporary elements should NOT be considered as damage:
+* **Fingerprints/smudges:** Disregard any fingerprints, smudges, or oily marks. These are temporary and can be easily cleaned.
+* **Dust particles:** Tiny specks of dust are not damage and should be ignored.
+* **Water droplets:** If there appear to be small water droplets, these are temporary and not damage.
+* **Lint or fabric fibers:** These are not damage to the device.
+* **Reflections of light:** Reflections might sometimes appear as marks but are not actual damage.
+
 ## ADDITIONAL INSTRUCTIONS FOR OBJECTIVE ASSESSMENT:
 
 * **Strict Interpretation:** Interpret the grading scale strictly and literally. Do not make assumptions or subjective interpretations about the condition.

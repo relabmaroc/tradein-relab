@@ -1,0 +1,35 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "The left side of the phone exhibits several micro-scratches and a few more distinct scratches, thus qualifying for a 'B' grade. No dents or dings are observed.",
+  "micro_scratches": {
+    "present": true,
+    "count": 10,
+    "description": "Multiple micro-scratches are visible along the frame, particularly concentrated near the buttons and the bottom edge."
+  },
+  "scratches": {
+    "present": true,
+    "count": 3,
+    "description": "Three distinct scratches are present: one near the top above the buttons, one below the buttons, and one near the bottom edge. These scratches are not deep but are clearly visible."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "None observed"
+  },
+  "components": {
+    "buttons": "Buttons appear to be in good condition, no visible damage.",
+    "port_covers": "Not applicable - no port covers visible on this side.",
+    "sim_tray": "SIM tray appears to be flush with the frame and undamaged."
+  },
+  "defects": [
+    "Micro-scratches along the frame",
+    "Distinct scratches near top, middle, and bottom"
+  ],
+  "assessment_notes": "The assessment is based solely on the provided image of the left side of the phone. The overall condition of the device may differ.",
+  "executionTime": 6317,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746803164304-670884392.jpeg"
+}

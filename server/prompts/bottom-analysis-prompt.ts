@@ -67,6 +67,19 @@ Indiquez si un film ou skin est détecté. Si non vérifiable, répondez : "Pré
 - Utilisez un **langage technique, précis, objectif, sans spéculation**.  
 - Si un doute persiste sur la gravité d'un défaut, penchez pour une **note inférieure** afin de respecter les standards exigeants des clients finaux.
 
+🔍 **Éléments de design à ignorer :**
+- **Ligne/jointure horizontale sur le bord inférieur :** De nombreux smartphones ont une ligne horizontale qui est un élément de design où deux parties du cadre se rejoignent. Ne confondez pas cela avec une rayure ou un dommage.
+- **Points d'injection du moule :** Petits points ou lignes qui peuvent apparaître comme de minuscules bosses/marques sur le cadre mais qui font partie du processus de fabrication.
+- **Lignes/zones d'antenne :** Lignes ou bandes en plastique ou en verre qui font partie de la construction du téléphone.
+- **Petits trous/points (microphones, etc.) :** Ce sont des composants fonctionnels et non des dommages.
+
+👆 **Éléments temporaires à ignorer :**
+- **Empreintes digitales/traces :** Ignorez toutes empreintes digitales ou marques huileuses. Ces éléments sont temporaires et peuvent être facilement nettoyés.
+- **Particules de poussière :** Les minuscules particules de poussière ne sont pas des dommages et doivent être ignorées.
+- **Gouttelettes d'eau :** S'il semble y avoir de petites gouttelettes d'eau, celles-ci sont temporaires et ne constituent pas un dommage.
+- **Peluches ou fibres textiles :** Il ne s'agit pas de dommages à l'appareil.
+- **Reflets de lumière :** Les reflets peuvent parfois apparaître comme des marques mais ne sont pas des dommages réels.
+
 ---
 
 📦 **Réponse attendue au format JSON :**

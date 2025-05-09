@@ -21,12 +21,36 @@ Act as an expert smartphone condition evaluator. Analyze the provided image, whi
 
 ## DESIGN ELEMENTS TO DISREGARD:
 
-Some smartphones have design features that might be mistaken for damage. Disregard the following if present:
-* **Antenna lines/breaks:** These are thin plastic or glass lines that are part of the phone's construction.
-* **Horizontal seam/bar/line:** This is a horizontal line along the frame (often near the top) of many smartphone models and is a design feature where two parts of the frame join together.
-* **Small holes/dots (microphones, etc.):** These are functional components and not damage.
-* **Mold injection points:** Small dots or lines that may appear as tiny bumps/dents on the frame but are actually part of the manufacturing process.
-* **Side buttons contours:** The outline or edges surrounding buttons are design elements and not damage.
+Many smartphones have design features that are often mistaken for damage. It is EXTREMELY IMPORTANT to disregard ALL of the following elements when evaluating the device, as they are intentional parts of the phone's design:
+
+* **Seams and joining lines:** These appear as straight horizontal or vertical lines that run across the frame. They are especially common at:
+  * Near the top of the frame
+  * Near the bottom of the frame
+  * Around buttons
+  * Between different materials (like where metal meets glass)
+  * These seams are deliberate design elements where different parts of the phone's chassis join together.
+
+* **Antenna lines/bands:** These appear as thin plastic or glass lines that typically run perpendicular to the frame edges. They may look like hairline cracks but are essential for the phone's connectivity.
+
+* **Button surroundings:** The area around buttons often has:
+  * A slight depression or raised border
+  * A change in texture or material
+  * A visible seam around the button
+  * These are design elements, not damage.
+
+* **Micro cutouts and ports:** Small holes, slits or cutouts used for:
+  * Microphones
+  * Speakers
+  * Sensors
+  * These precision-cut openings are functional elements.
+
+* **Manufacturing markers:** These include:
+  * Mold injection points (tiny raised dots)
+  * Regulatory markings (tiny engraved text/numbers)
+  * Serial number etching
+  * These subtle marks are part of the manufacturing process.
+
+* **Material transitions:** Where different materials meet (like metal frame to glass), there will be a clear line or edge that should never be considered a scratch or damage.
 
 ## TEMPORARY ELEMENTS TO DISREGARD:
 

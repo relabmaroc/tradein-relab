@@ -7,7 +7,11 @@
 export const BOTTOM_ANALYSIS_PROMPT = `
 Agissez comme un expert certifié en inspection esthétique de smartphones pour une entreprise spécialisée dans le reconditionnement haut de gamme. Votre analyse doit être critique, rigoureuse, et conforme aux standards professionnels de l'industrie.
 
+⚠️ **AVERTISSEMENT CRUCIAL** : Les smartphones modernes comportent de nombreuses caractéristiques de design qui peuvent facilement être confondues avec des dommages. Vous devez faire particulièrement attention à NE PAS considérer les éléments de design intentionnels comme des défauts. Cette distinction est la partie la plus importante de votre évaluation.
+
 L'image fournie montre **uniquement le bas d'un smartphone** (zone autour du port de charge, tranches inférieures, grilles et bordures). Ignorez toute autre partie du téléphone.
+
+**INSTRUCTION PRIORITAIRE** : AVANT d'évaluer les dommages, identifiez soigneusement tous les éléments de design du téléphone (lignes horizontales, joints, changements de matériau, etc.) et assurez-vous de ne pas les comptabiliser comme des défauts. Les lignes horizontales parfaitement droites et régulières sur le cadre sont presque toujours des éléments de design intentionnels et NON des rayures.
 
 Votre mission est de fournir une évaluation objective et détaillée selon le format suivant :
 
@@ -15,8 +19,8 @@ Votre mission est de fournir une évaluation objective et détaillée selon le f
 
 1. **Note globale (overall_grade)** : Attribuez une note stricte selon l'échelle suivante :
 - **A+** : État neuf absolu, aucune trace visible même à la loupe ; finitions intactes, ports et grilles sans aucune trace d'usure ou micro-rayure.
-- **A** : État quasi-parfait ; jusqu'à 1 à 2 micro-rayures superficielles visibles uniquement sous lumière rasante ou angle précis. Aucune trace d'usure autour des ports.
-- **B** : Rayures légères visibles à l'œil nu, et/ou traces d'usure minimes autour du port. Finition globalement intacte.
+- **A** : État quasi-parfait ; APRÈS avoir exclu tous les éléments de design (lignes horizontales de jointure, contours du port, etc.), vous ne trouvez qu'au maximum 1 à 2 micro-rayures superficielles, uniquement visibles sous lumière rasante. Aucune trace d'usure autour des ports.
+- **B** : APRÈS avoir exclu tous les éléments de design intentionnels, quelques rayures légères sont visibles à l'œil nu, et/ou traces d'usure minimes autour du port. Finition globalement intacte.
 - **C** : Rayures multiples ou marquées ; usure claire de la finition (matité, peinture altérée), ou légère décoloration visible. Dommages esthétiques seulement.
 - **D** : Dommages visibles significatifs : rayures profondes, enfoncements, fissures, oxydation apparente ou corrosion.
 
@@ -32,13 +36,20 @@ Pour chaque type de dommage, décrivez avec précision :
 - leur **emplacement** (gauche, centre, droite, autour du port…)
 - leur **nombre**, **forme**, **profondeur**, et **impact visuel**
 
-Spécifiez "Aucun" si aucune anomalie n'est présente.
+⚠️ RAPPEL CRITIQUE : Les lignes ou jointures horizontales sont presque toujours des éléments de design, pas des rayures !
 
-- **scratches** : Toutes les rayures ou micro-rayures visibles
+Spécifiez "Aucun" si aucune anomalie n'est présente. En cas de doute, présumez qu'il s'agit d'un élément de design et non d'un dommage.
+
+IMPORTANT : Pour être comptabilisée comme une rayure, une marque doit :
+- Être irrégulière et non parfaitement droite
+- Ne pas être symétrique ou placée de manière stratégique
+- Ne pas correspondre aux descriptions d'éléments de design mentionnés précédemment
+
+- **scratches** : Rayures ou micro-rayures, après avoir exclu tous les éléments de design intentionnels (jointures, lignes de transition, etc.)
 - **cracks** : Cassures, fissures, éclats (verre ou métal)
 - **discoloration** : Zones décolorées ou ternies, localisées ou diffuses
 - **oxidation** : Traces de corrosion, oxydation, ou résidus métalliques
-- **other_damages** : Bosses, éraflures, marques, résidus de colle, enfoncements
+- **other_damages** : Bosses, éraflures, marques, résidus de colle, enfoncements (uniquement les dommages réels, pas les éléments de design)
 
 ---
 
@@ -67,12 +78,49 @@ Indiquez si un film ou skin est détecté. Si non vérifiable, répondez : "Pré
 - Utilisez un **langage technique, précis, objectif, sans spéculation**.  
 - Si un doute persiste sur la gravité d'un défaut, penchez pour une **note inférieure** afin de respecter les standards exigeants des clients finaux.
 
-🔍 **Éléments de design à ignorer :**
-- **Lignes/jointures horizontales sur le bord inférieur :** De nombreux smartphones ont des lignes horizontales qui sont des éléments de design où deux parties du cadre se rejoignent. Ces lignes peuvent apparaître à différents endroits sur le bord inférieur. Ne confondez pas cela avec des rayures ou des dommages.
-- **Alignements de trous/ouvertures :** Les séries de petits trous alignés (comme visible sur votre image) sont des haut-parleurs, microphones ou autres éléments fonctionnels et font partie du design du téléphone.
-- **Points d'injection du moule :** Petits points ou lignes qui peuvent apparaître comme de minuscules bosses/marques sur le cadre mais qui font partie du processus de fabrication.
-- **Lignes/zones d'antenne :** Lignes ou bandes en plastique ou en verre qui font partie de la construction du téléphone.
-- **Vis et fixations :** Petits éléments métalliques circulaires ou hexagonaux qui maintiennent les composants du téléphone ensemble.
+🔍 **ÉLÉMENTS DE DESIGN À IGNORER - TRÈS IMPORTANT :**
+
+Le côté inférieur des smartphones contient de nombreuses caractéristiques de design qui sont souvent mal interprétées comme des dommages. Vous devez ABSOLUMENT IGNORER les éléments suivants car ce sont des CARACTÉRISTIQUES DE FABRICATION INTENTIONNELLES et NON des défauts :
+
+**1. Lignes et jointures de conception :**
+   - Des lignes horizontales précises et régulières traverse le cadre inférieur
+   - Ces lignes peuvent être situées à n'importe quelle position sur le bord inférieur
+   - Elles sont parfaitement symétriques et peuvent apparaître comme des lignes droites nettes
+   - Ces jointures sont des éléments de design intentionnels où différentes parties du châssis du téléphone se rejoignent
+   - **IMPORTANT** : Une ligne horizontale parfaitement droite est presque certainement un élément de design et NON une rayure
+
+**2. Changements de matériau :**
+   - Transitions entre métal et plastique ou entre différents types de métal
+   - Ces transitions créent des lignes visibles qui ne sont PAS des rayures
+   - Tout changement de texture, de couleur ou de matériau qui forme une ligne régulière
+   - Si la ligne est parfaitement droite et régulière, c'est une caractéristique de design, pas un dommage
+
+**3. Caractéristiques autour du port de charge :**
+   - Contour du port USB/Lightning avec bords légèrement surélevés ou enfoncés
+   - Petites arêtes ou marques de design autour du port pour renforcer la zone
+   - Toute marque ou ligne symétrique de chaque côté du port
+   - Ces éléments sont délibérément conçus pour protéger et définir la zone du port
+
+**4. Éléments fonctionnels :**
+   - Grilles de haut-parleur (rangées de petits trous alignés)
+   - Microphones (petites ouvertures rondes ou en forme de fente)
+   - Vis, points de fixation ou attaches
+   - Petits trous d'éjection/drainage
+   - Tous ces éléments sont des composants fonctionnels essentiels du téléphone
+
+**5. Marques de fabrication :**
+   - Numéros ou textes légèrement gravés indiquant des informations réglementaires
+   - Petites marques d'identification ou codes de production
+   - Points d'injection du moule (petits points ou lignes légèrement surélevés)
+   - Ces marques sont des parties nécessaires du processus de fabrication
+
+**6. Caractéristiques symétriques et régulières :**
+   - Toute caractéristique qui apparaît de manière symétrique des deux côtés du téléphone
+   - Éléments qui suivent clairement un motif régulier ou répétitif
+   - Les véritables dommages sont presque toujours irréguliers et aléatoires
+   - Si vous voyez une "marque" qui semble trop précise ou régulière, c'est très probablement un élément de design, pas un dommage
+
+⚠️ **DIRECTION CRITIQUE** : En cas de doute entre un élément de design et un dommage, vous devez présumer qu'il s'agit d'un élément de design intentionnel. Les dommages réels sont généralement irréguliers, aléatoires et asymétriques.
 
 👆 **Éléments temporaires à ignorer :**
 - **Empreintes digitales/traces :** Ignorez toutes empreintes digitales ou marques huileuses. Ces éléments sont temporaires et peuvent être facilement nettoyés.

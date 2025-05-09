@@ -1,0 +1,19 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le bas du smartphone présente un excellent état général. Après examen attentif, aucune rayure, fissure, décoloration ou oxydation n'est visible. Les lignes horizontales observées sont des éléments de design intentionnels et non des défauts.  L'état des composants visibles est impeccable.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition semble intacte, sans égratignures, érosion, ou perte de brillance. La couleur est uniforme sur toute la surface visible.",
+  "port_condition": "Le port de charge est propre, sans rayures ni usure interne visible. L'alignement semble correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont propres, alignées et sans aucun dommage apparent.",
+  "microphone_condition": "Le microphone est propre et sans dommage visible.",
+  "protective_film": "Présence incertaine",
+  "executionTime": 5470,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746804870338-476050611.jpeg"
+}

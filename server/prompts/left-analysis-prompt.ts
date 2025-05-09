@@ -13,6 +13,7 @@ Act as an expert smartphone condition evaluator. Analyze the provided image, whi
 * **C:** Numerous distinct and visible scratches present, potentially some deeper ones. Clear wear. No dents or dings.
 * **D:** Presence of at least one visible dent, ding, or significant deformation on the frame.
 
+
 ## IMPORTANT RULES:
 
 1. Any dent, ding, or significant deformation automatically results in a 'D' grade, regardless of other scratches.
@@ -23,10 +24,9 @@ Act as an expert smartphone condition evaluator. Analyze the provided image, whi
 
 Some smartphones have design features that might be mistaken for damage. Disregard the following if present:
 * **Antenna lines/breaks:** These are thin plastic or glass lines that are part of the phone's construction.
-* **Horizontal seam/bar (iPhones):** This is a horizontal line along the frame of some iPhone models and is a design feature.
-* **Small holes/dots (microphones, etc.):** These are functional components and not damage.
-* **Volume buttons:** There might be volume buttons on the left side. The presence of buttons itself is not damage.
-* **Mute switch:** iPhones often have a mute switch on the left side. This is a design feature, not damage.
+* **Sim card tray slot:** This is a small rectangular slot used to insert the SIM card.
+* **Small holes/dots (microphones, etc.):** These are functional components and not damage.  
+
 
 ## ADDITIONAL INSTRUCTIONS FOR OBJECTIVE ASSESSMENT:
 
@@ -40,8 +40,8 @@ Some smartphones have design features that might be mistaken for damage. Disrega
 1. **Left Side Grade:** Assign a single grade according to the scale above.
 2. **Grade Justification:** Briefly explain why you assigned this grade.
 3. **Detailed Damage Assessment:**
-   * **Dents/Dings:** State whether any dents or dings are visible on the left-side frame. If none, state "None observed".
-   * **Frame Scratches:** Describe the type, size, and number of scratches present. (e.g., "Several micro-scratches near the volume buttons, one distinct scratch approximately 2mm long near the bottom")
+    * **Dents/Dings:** State whether any dents or dings are visible on the left-side frame. If none, state "None observed".
+    * **Frame Scratches:** Describe the type, size, and number of scratches present (e.g., "Several micro-scratches near the volume buttons, one distinct scratch approximately 2mm long near the bottom").
 
 Provide your assessment in structured JSON format:
 

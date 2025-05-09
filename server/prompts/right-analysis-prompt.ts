@@ -23,8 +23,10 @@ Act as an expert smartphone condition evaluator. Analyze the provided image, whi
 
 Some smartphones have design features that might be mistaken for damage. Disregard the following if present:
 * **Antenna lines/breaks:** These are thin plastic or glass lines that are part of the phone's construction.
-* **Horizontal seam/bar (iPhones):** This is a horizontal line along the frame of some iPhone models and is a design feature.
+* **Horizontal seam/bar/line:** This is a horizontal line along the frame (often near the top) of many smartphone models and is a design feature where two parts of the frame join together.
 * **Small holes/dots (microphones, etc.):** These are functional components and not damage.
+* **Mold injection points:** Small dots or lines that may appear as tiny bumps/dents on the frame but are actually part of the manufacturing process.
+* **Side buttons contours:** The outline or edges surrounding buttons are design elements and not damage.
 
 ## TEMPORARY ELEMENTS TO DISREGARD:
 

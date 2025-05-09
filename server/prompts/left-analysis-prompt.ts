@@ -25,7 +25,9 @@ Act as an expert smartphone condition evaluator. Analyze the provided image, whi
 Some smartphones have design features that might be mistaken for damage. Disregard the following if present:
 * **Antenna lines/breaks:** These are thin plastic or glass lines that are part of the phone's construction.
 * **Sim card tray slot:** This is a small rectangular slot used to insert the SIM card.
-* **Small holes/dots (microphones, etc.):** These are functional components and not damage.  
+* **Small holes/dots (microphones, etc.):** These are functional components and not damage.
+* **Horizontal seam/line at the top of the frame:** Many smartphones have a horizontal line near the top of the frame that might look like a scratch but is actually a design element. This is where two parts of the phone's frame join together.
+* **Mold injection points:** Small dots or lines that may appear as tiny bumps/dents on the frame but are actually part of the manufacturing process.
 
 
 ## TEMPORARY ELEMENTS TO DISREGARD:

@@ -1,0 +1,13 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le haut du téléphone est en excellent état. Aucune rayure, éraflure ou bosse n'est visible. Les boutons semblent en parfait état. Le bord supérieur présente une très légère imperfection, potentiellement une micro-rayure, mais elle est à peine visible et n'affecte pas significativement l'aspect général.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "Le microphone et les autres composants sur le haut du téléphone semblent en parfait état.  L'arête supérieure présente une très légère marque près du coin droit, difficile à qualifier avec certitude de rayure ou d'imperfection de fabrication.  Dans le doute, elle est considérée comme une micro-rayure, justifiant la note A plutôt que A+.",
+  "executionTime": 5452,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746802630159-318790263.jpeg"
+}

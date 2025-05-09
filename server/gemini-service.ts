@@ -332,7 +332,14 @@ class GeminiService {
         const closeBrace = responseText.lastIndexOf('}');
         
         if (openBrace !== -1 && closeBrace !== -1 && openBrace < closeBrace) {
-          const jsonStr = responseText.substring(openBrace, closeBrace + 1);
+          let jsonStr = responseText.substring(openBrace, closeBrace + 1);
+          
+          // Correction pour gérer les plages comme "2-3" dans les comptages
+          jsonStr = jsonStr.replace(/"count":\s*(\d+)-(\d+)/g, (match, num1, num2) => {
+            // Utilise la valeur maximale de la plage
+            return `"count": ${num2}`;
+          });
+          
           const parsedResponse = JSON.parse(jsonStr);
           
           return {

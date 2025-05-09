@@ -1,0 +1,7 @@
+{
+  "executionTime": 6066,
+  "partType": "right",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "```json\n{\n  \"overall_grade\": \"A\",\n  \"grade_justification\": \"The right side of the phone exhibits a few extremely faint micro-scratches, barely visible even upon close inspection.  No distinct scratches, dents, or dings are observed.\",\n  \"micro_scratches\": {\n    \"present\": true,\n    \"count\": 2-3,\n    \"description\": \"A few extremely faint micro-scratches are visible along the frame, primarily near the center. They are very difficult to see and do not detract significantly from the overall appearance.\"\n  },\n  \"scratches\": {\n    \"present\": false,\n    \"count\": 0,\n    \"description\": \"No distinct scratches are observed.\"\n  },\n  \"dents_impacts\": {\n    \"present\": false,\n    \"description\": \"None observed\"\n  },\n  \"discoloration\": {\n    \"present\": false,\n    \"description\": \"No discoloration observed.\"\n  },\n  \"components\": {\n    \"buttons\": \"The volume buttons appear to be in good condition, with no visible damage.\",\n    \"port_covers\": \"Not applicable - no port covers visible on this side.\",\n    \"other_features\": \"The mute switch appears to be in good condition.\"\n  },\n  \"defects\": [],\n  \"assessment_notes\": \"The right side of the phone is in excellent cosmetic condition, with only minimal signs of wear consistent with careful handling.\"\n}\n```",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746802623754-887332304.jpeg"
+}

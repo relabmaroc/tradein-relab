@@ -1,0 +1,39 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "La tranche gauche présente quelques micro-rayures superficielles, notamment près du bouton de volume.  Aucun impact ou rayure profonde n'est visible. L'état général est très bon, proche du neuf après un nettoyage.",
+  "micro_scratches": {
+    "present": true,
+    "count": 3,
+    "description": "Trois micro-rayures superficielles sont visibles près du bouton de volume. Elles sont très fines et ne modifient pas la topographie de la surface."
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "Aucune rayure profonde ou distincte n'est observée."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée."
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Des traces de doigts et quelques petites salissures sont visibles sur la surface. Ces éléments sont temporaires et peuvent être nettoyés."
+  },
+  "components": {
+    "buttons": "Les boutons de volume semblent en parfait état, sans dommage apparent.",
+    "port_covers": "Aucun couvercle de port n'est visible sur ce côté.",
+    "sim_tray": "L'état du tiroir SIM ne peut être évalué à partir de cette image."
+  },
+  "defects": [],
+  "assessment_notes": "L'évaluation est basée sur une seule image. Un examen physique complet est nécessaire pour une évaluation définitive.",
+  "etat_general": "Très bon état général avec quelques micro-rayures superficielles près du bouton de volume.",
+  "defauts_observes": "Micro-rayures superficielles",
+  "grade_final": "A",
+  "executionTime": 8453,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747055006366-318915567.jpeg"
+}

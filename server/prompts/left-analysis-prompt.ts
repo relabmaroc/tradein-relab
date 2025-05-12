@@ -45,6 +45,14 @@ Tu vas analyser l'image fournie qui montre uniquement la tranche gauche d'un iPh
      * Variations intentionnelles de texture ou de finition du métal
    - Ces éléments sont des caractéristiques normales du téléphone et NE DOIVENT PAS être comptés comme des défauts
 
+6. IMPORTANT - Caractéristiques spécifiques du TITANE (iPhone 15 Pro et ultérieurs) :
+   - Si tu identifies que l'appareil est un iPhone 15 Pro/Pro Max ou plus récent, sache qu'il possède un cadre en TITANE avec des caractéristiques spécifiques:
+     * Texture brossée naturelle avec un motif de micro-grain intentionnel qui peut ressembler à de très fines lignes parallèles
+     * Surface mate qui capture plus facilement les traces de doigts et crée des contrastes visuels qui ne sont PAS des rayures
+     * Le titane crée des reflets et variations de luminosité qui peuvent être confondus avec des micro-rayures
+     * Le titane est plus résistant aux rayures que l'aluminium - les vraies rayures sont généralement plus définies et moins fréquentes
+   - Sois particulièrement vigilant pour ne pas confondre la texture naturelle du titane ou les traces de doigts avec des défauts permanents
+
 ÉCHELLE DE NOTATION - Utilise ces critères équilibrés :
 - A+ : Quasiment neuf. Aucun défaut permanent visible ou quelques micro-rayures très superficielles visibles uniquement sous un éclairage spécifique. Aspect presque parfait.
 - A : Très bon état. 1-3 micro-rayures visibles mais superficielles. Aucun impact, aucune déformation.

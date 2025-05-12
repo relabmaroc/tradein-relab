@@ -1,0 +1,19 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le téléphone présente un excellent état général. Après examen attentif, aucune rayure, fissure, décoloration ou oxydation n'est visible sur la partie inférieure du châssis, le port de charge, les grilles de haut-parleur ou le microphone. Les lignes horizontales observées sont des éléments de design intentionnels et non des défauts.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition semble intacte et uniforme, sans égratignures, érosion, ou perte de brillance.  Aucune anomalie n'est détectée autour du port de charge.",
+  "port_condition": "Le port de charge est propre, sans rayures ni oxydation. L'alignement semble correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont propres, non obstruées et correctement alignées. Aucun dommage n'est visible.",
+  "microphone_condition": "Le microphone semble en parfait état, sans obstruction ni dommage.",
+  "protective_film": "Présence incertaine",
+  "executionTime": 6129,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1746805528642-802621776.jpeg"
+}

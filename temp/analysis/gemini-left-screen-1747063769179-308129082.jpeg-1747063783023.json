@@ -1,0 +1,44 @@
+{
+  "material": "aluminium",
+  "material_justification": "Bien que le bouton d'action de l'iPhone 15 Pro/Max soit visible, le motif de lignes parallèles brossées, caractéristique essentielle du titane, n'est pas clairement visible sur l'image. La surface semble plutôt lisse et présente des reflets plus proches de l'aluminium anodisé.  Par défaut et conformément à la directive, en l'absence d'une confirmation visuelle sans équivoque du titane brossé, l'aluminium est privilégié.",
+  "overall_grade": "B",
+  "grade_justification": "Le téléphone présente plusieurs micro-rayures et quelques rayures plus marquées, mais aucune bosse ou impact significatif.  L'état général reste bon malgré ces marques d'usure.",
+  "micro_scratches": {
+    "present": true,
+    "count": 6,
+    "description": "Micro-rayures principalement concentrées sur la partie centrale de la tranche, entre les boutons et le tiroir SIM.  Elles sont relativement superficielles et visibles sous certains angles de lumière."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Deux rayures plus prononcées sont visibles : une près du bouton du haut et une autre plus longue sous le bouton d'action.  Elles ne sont pas très profondes mais clairement distinctes des micro-rayures."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée"
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Traces de doigts et quelques salissures sont visibles sur toute la surface de la tranche. Ces éléments sont temporaires et peuvent être nettoyés."
+  },
+  "components": {
+    "buttons": "Les boutons de volume et le bouton d'action semblent en bon état, sans dommage apparent.",
+    "port_covers": "Aucun port visible sur cette tranche.",
+    "sim_tray": "Le tiroir SIM semble en bon état, sans signe d'endommagement."
+  },
+  "defects": [
+    "Micro-rayures",
+    "Rayures"
+  ],
+  "assessment_notes": "L'absence de la texture brossée caractéristique du titane a été déterminante dans l'identification du matériau.  L'évaluation des défauts a pris en compte cette identification et s'est concentrée sur les marques permanentes, en excluant les traces de doigts et salissures. La présence du bouton d'action suggère un iPhone 15 Pro/Max, mais sans la texture du titane visible, la directive impose d'identifier comme aluminium.",
+  "etat_general": "Bon état général avec quelques micro-rayures et deux rayures plus marquées, mais sans impact ni déformation.",
+  "defauts_observes": "Micro-rayures et rayures",
+  "grade_final": "B",
+  "executionTime": 13639,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747063769179-308129082.jpeg"
+}

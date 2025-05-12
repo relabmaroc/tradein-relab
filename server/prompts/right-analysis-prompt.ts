@@ -8,6 +8,15 @@ export const RIGHT_ANALYSIS_PROMPT = `
 
 • CRITICAL SAFETY DIRECTIVE: Identification of "brushed titanium" material is STRICTLY PROHIBITED except in cases explicitly authorized below.
 • By DEFAULT, all phones MUST be identified as "anodized aluminum".
+
+• MATERIAL IDENTIFICATION CHARACTERISTICS:
+  - **Brushed titanium**: matte finish with visible texture, low-reflective surface, soft reflections, slightly grainy appearance.
+    Shows visible greasy marks but these are often superficial and cleanable.
+  - **Polished stainless steel**: extremely shiny surface, clear mirror effect, sharp distorting reflections.
+    Smooth and prone to scratches, reflections can often be confused with defects.
+  - **Anodized aluminum**: satin or matte surface, no visible texture. Little to no bright reflections, uniform appearance.
+    May appear more marked at certain angles due to light diffusion.
+
 • Identification as "brushed titanium" is ONLY allowed if the image shows WITHOUT ANY POSSIBLE DOUBT the following characteristic:
   1. CLEARLY VISIBLE brushed parallel lines pattern on a significant portion of the surface (at least 30%)
 • If this criterion is absent or uncertain, identification MUST be "anodized aluminum"

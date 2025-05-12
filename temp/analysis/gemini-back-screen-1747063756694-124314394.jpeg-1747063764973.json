@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La surface arrière est lisse, brillante et réfléchissante, avec une apparence uniforme.  Elle ne présente pas la texture brossée caractéristique du titane, ni l'effet miroir intense de l'acier inoxydable. L'absence de texture visible exclut l'aluminium anodisé. La forme et la disposition du bloc caméra, ainsi que le logo Apple, suggèrent qu'il s'agit d'un iPhone récent, ce qui renforce l'identification comme verre.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état, avec seulement quelques micro-rayures superficielles.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles sont visibles sur la surface vitrée, principalement concentrées dans la partie inférieure.  Ces rayures sont très fines et à peine visibles sous un éclairage normal.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Présence d'un film/skin incertaine",
+  "assessment_notes": "L'identification du matériau comme verre a été cruciale pour l'évaluation des dommages. Les micro-rayures observées sont typiques de l'usure normale du verre et n'affectent pas significativement l'aspect général de l'appareil.  L'absence de rayures profondes, de cassures ou d'autres dommages justifie la note 'A'.",
+  "executionTime": 8089,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747063756694-124314394.jpeg"
+}

@@ -1,0 +1,34 @@
+{
+  "material": "aluminum",
+  "material_justification": "The frame appears smooth with a metallic sheen, reflecting light uniformly.  No visible brushed parallel lines pattern is present, which is a critical characteristic of brushed titanium. The flat edges and the presence of what appears to be a mute switch suggest this is likely a pre-iPhone 15 model, further supporting the identification as aluminum. The overall appearance is consistent with anodized aluminum.",
+  "overall_grade": "B",
+  "grade_justification": "The right side exhibits some micro-scratches and a few more distinct scratches, but no dents or dings are observed. This aligns with the 'B' grade criteria.",
+  "micro_scratches": {
+    "present": true,
+    "count": 10,
+    "description": "Multiple faint micro-scratches are scattered along the right side, particularly noticeable near the mute switch and volume buttons."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Two distinct scratches are visible: one near the top, above the volume buttons, and another longer one near the bottom of the frame."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "No discoloration observed."
+  },
+  "components": {
+    "buttons": "The volume buttons and mute switch appear to be in good condition, with no visible damage.",
+    "port_covers": "Not applicable",
+    "other_features": "None observed"
+  },
+  "defects": [],
+  "assessment_notes": "The absence of the distinct brushed titanium pattern and the overall reflective nature of the frame led to the identification as anodized aluminum. The assessment focused solely on the visible right side of the device, disregarding the hand and any reflections or temporary marks like fingerprints. The scratches present were clearly distinguishable from the underlying material's natural appearance.",
+  "executionTime": 10188,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747063773940-181194084.jpeg"
+}

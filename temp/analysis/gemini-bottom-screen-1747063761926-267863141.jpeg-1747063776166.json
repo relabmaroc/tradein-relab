@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Le matériau est identifié comme du titane brossé en raison de la présence d'un port USB-C, de la finition mate et de ce qui semble être un motif de lignes parallèles brossées sur la surface du cadre, bien que la visibilité de ce motif soit légèrement altérée par les reflets et l'angle de la photo. La présence des trous de haut-parleur alignés et du microphone correspond également au design de l'iPhone 15 Pro/Pro Max. L'absence de reflets brillants et nets exclut l'aluminium et l'acier inoxydable.",
+  "overall_grade": "B",
+  "grade_justification": "Malgré l'état général correct du téléphone, la présence de quelques marques légères sur le cadre inférieur justifie une note B.  L'usure est minime, mais dépasse le seuil pour une note A.",
+  "damages": {
+    "scratches": "Deux micro-rayures superficielles sont visibles sur le bord inférieur du cadre, près du coin droit.  Elles sont fines et courtes, mais perceptibles à l'œil nu sous un certain angle. Une autre micro-rayure est présente sur la tranche inférieure, à gauche du port USB-C.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition du cadre présente une légère usure à certains endroits, notamment près des micro-rayures mentionnées.  L'aspect général reste mat et uniforme, sans décoloration ni érosion significative.",
+  "port_condition": "Le port USB-C semble en bon état, sans rayures ni obstruction visible. L'alignement est correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont propres et alignées, sans dommage apparent.",
+  "microphone_condition": "Le microphone semble en bon état, sans obstruction ni dommage visible.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "L'identification du matériau comme titane brossé a influencé l'évaluation des dommages. Les micro-rayures sur le titane sont considérées plus sérieusement que sur l'aluminium en raison de la résistance supérieure du titane aux rayures.  Si le matériau avait été de l'aluminium, la note aurait pu être A- compte tenu de la superficialité des marques. La confirmation visuelle du modèle exact (15 Pro/Pro Max) permettrait une identification plus certaine du matériau et une évaluation plus précise.",
+  "executionTime": 13579,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747063761926-267863141.jpeg"
+}

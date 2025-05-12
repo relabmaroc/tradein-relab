@@ -1,0 +1,15 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La couleur mate, la texture légèrement rugueuse et l'absence de reflets brillants caractéristiques de l'aluminium indiquent un matériau comme le titane. La légère texture visible sur l'image correspond à la finition brossée du titane utilisée sur les iPhone 15 Pro et ultérieurs.  L'aspect général et la forme du bord supérieur correspondent également à la conception de ces modèles.",
+  "overall_grade": "A+",
+  "grade_justification": "Aucune rayure, éraflure, bosse ou autre défaut n'est visible sur le haut du téléphone. La finition brossée du titane est intacte. L'identification correcte du matériau comme titane brossé a permis de ne pas confondre la texture naturelle avec des rayures.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "L'état des boutons et du microphone semble parfait. Aucun dommage n'est visible sur les bords. L'identification du matériau comme titane brossé a été cruciale pour cette évaluation, car la texture de ce matériau peut être facilement confondue avec des micro-rayures.  L'absence de rayures profondes ou de marques qui rompent le motif brossé confirme l'excellent état du téléphone.",
+  "executionTime": 7439,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747058971105-485370648.jpeg"
+}

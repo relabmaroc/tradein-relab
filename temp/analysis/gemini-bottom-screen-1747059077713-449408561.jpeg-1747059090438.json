@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La texture mate et légèrement rugueuse, combinée à la couleur et aux reflets subtils, est caractéristique du titane brossé utilisé sur les modèles d'iPhone haut de gamme. L'absence de brillance intense confirme qu'il ne s'agit pas d'aluminium poli. La couleur et la texture ne correspondent pas à l'acier inoxydable.",
+  "overall_grade": "B",
+  "grade_justification": "Après avoir exclu les lignes de jointure et les éléments de design autour du port de charge, quelques micro-rayures superficielles sont visibles sur le cadre inférieur, notamment près du port et sur la tranche inférieure. Ces marques, bien que légères, sont suffisantes pour déclasser l'appareil à un B selon nos standards exigeants.",
+  "damages": {
+    "scratches": "Micro-rayures superficielles dispersées sur la tranche inférieure, principalement concentrées près du port de charge.  Ces rayures sont fines et courtes, visibles sous un éclairage rasant.  Leur impact visuel est minime, mais perceptible lors d'une inspection minutieuse.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition en titane brossé présente une légère usure, cohérente avec une utilisation normale.  Des micro-abrasions superficielles sont visibles à certains angles, notamment près du port.  La texture brossée reste globalement intacte, sans érosion ni écaillage significatif.",
+  "port_condition": "Le port de charge est propre, sans obstruction ni dommage visible.  L'alignement est correct.  Aucune trace d'oxydation ou d'usure interne n'est détectée.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont propres, alignées et sans dommage.",
+  "microphone_condition": "Le microphone est propre et sans dommage apparent.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "L'identification du matériau comme titane brossé a été cruciale pour l'évaluation. La texture naturelle du titane et sa propension à capturer les traces de doigts ont été prises en compte pour distinguer les éléments de design des dommages réels.  Les micro-rayures observées, bien que légères, justifient la note B compte tenu des standards élevés appliqués aux appareils reconditionnés haut de gamme.  Un nettoyage professionnel pourrait potentiellement améliorer l'aspect général.",
+  "executionTime": 12705,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747059077713-449408561.jpeg"
+}

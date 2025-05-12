@@ -1,0 +1,41 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La couleur légèrement mate, l'absence de reflets brillants typiques de l'aluminium poli, et la subtile texture visible sur la surface suggèrent fortement du titane brossé.  De plus, la forme du téléphone et la présence du bouton de sourdine physique indiquent un modèle d'iPhone 15 Pro ou ultérieur, connus pour utiliser du titane.",
+  "overall_grade": "A",
+  "grade_justification": "Malgré la présence de quelques micro-rayures, l'état général de la tranche est très bon.  L'absence de rayures profondes, d'impacts ou de décoloration justifie un grade A. La tolérance spéciale aux motifs sur le titane brossé a été appliquée.",
+  "micro_scratches": {
+    "present": true,
+    "count": 3,
+    "description": "Quelques micro-rayures superficielles sont visibles principalement au centre de la tranche, près des boutons de volume. Elles sont très fines et peu profondes."
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "Aucune rayure profonde ou distincte n'est observée."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée."
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Des traces de doigts et quelques petites particules de poussière sont visibles sur la surface. Ces éléments sont temporaires et peuvent être nettoyés."
+  },
+  "components": {
+    "buttons": "Les boutons de volume et le bouton de sourdine semblent en parfait état de fonctionnement, sans dommage apparent.",
+    "port_covers": "Aucun couvercle de port n'est visible sur cette tranche.",
+    "sim_tray": "Le tiroir SIM semble intact et correctement aligné."
+  },
+  "defects": [],
+  "assessment_notes": "L'identification du matériau comme titane brossé a été cruciale pour l'évaluation.  Les motifs inhérents au titane brossé ont été pris en compte pour ne pas les confondre avec des rayures.  L'absence de défauts significatifs malgré les micro-rayures, combinée à la nature résistante du titane, justifie le grade A.",
+  "etat_general": "Tranche gauche en très bon état avec quelques micro-rayures superficielles.",
+  "defauts_observes": "aucun",
+  "grade_final": "A",
+  "executionTime": 11883,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747058961940-842775022.jpeg"
+}

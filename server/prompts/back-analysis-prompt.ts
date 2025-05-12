@@ -61,6 +61,8 @@ Analysez l'image fournie montrant l'arrière d'un smartphone. Votre tâche consi
 Maintenant, analysez l'image fournie et fournissez l'évaluation dans un format JSON structuré comme ceci:
 
 {
+  "material": "titane brossé|aluminium|acier inoxydable|verre|céramique|plastique|autre",
+  "material_justification": "Explication détaillée de comment vous avez identifié ce matériau basée sur les caractéristiques visuelles",
   "overall_grade": "A+|A|B|C|D",
   "grade_justification": "Explication concise de la note",
   "damages": {
@@ -71,7 +73,8 @@ Maintenant, analysez l'image fournie et fournissez l'évaluation dans un format 
     "other_damages": "Description d'autres dommages ou 'Aucun'"
   },
   "camera_lens_condition": "Description de l'état des lentilles de caméra",
-  "protective_film": "Oui|Non|Présence d'un film/skin incertaine"
+  "protective_film": "Oui|Non|Présence d'un film/skin incertaine",
+  "assessment_notes": "Notes supplémentaires sur l'évaluation, y compris comment l'identification du matériau a influencé votre notation"
 }
 `;
 

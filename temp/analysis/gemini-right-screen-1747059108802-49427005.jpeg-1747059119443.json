@@ -1,0 +1,34 @@
+{
+  "material": "brushed titanium",
+  "material_justification": "The frame exhibits a matte finish with fine, vertical lines characteristic of brushed titanium. The color and reflectivity also align with titanium.",
+  "overall_grade": "A",
+  "grade_justification": "The right side of the frame shows some extremely faint micro-scratches consistent with minor wear, but no distinct or deep scratches are visible. The brushed titanium finish makes it difficult to discern between the natural texture and potential micro-abrasions, but applying the special tolerance for this material, the observed imperfections do not warrant a lower grade than A.",
+  "micro_scratches": {
+    "present": true,
+    "count": "A few, difficult to quantify due to the brushed texture",
+    "description": "Faint micro-scratches are visible across the surface, primarily in the middle section of the frame.  It is difficult to definitively distinguish these from the inherent texture of the brushed titanium."
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "No distinct scratches are observed."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "No discoloration observed."
+  },
+  "components": {
+    "buttons": "Volume buttons and mute switch appear to be in good condition, with no visible damage to their surfaces or surrounding areas.",
+    "port_covers": "Not applicable - no ports visible on this side.",
+    "other_features": "None observed."
+  },
+  "defects": [],
+  "assessment_notes": "The brushed titanium finish requires careful examination to differentiate between the natural grain and potential damage.  While some extremely faint markings are present, they are consistent with minor wear and tear and do not detract significantly from the overall appearance.  The grade is assigned as 'A' considering the material-specific tolerance for micro-abrasions on brushed titanium.",
+  "executionTime": 10623,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747059108802-49427005.jpeg"
+}

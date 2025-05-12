@@ -1,0 +1,34 @@
+{
+  "material": "brushed titanium",
+  "material_justification": "The frame exhibits the characteristic matte finish and subtle vertical grain of brushed titanium, consistent with iPhone 15 Pro/Max models. The color and reflectivity also align with titanium.",
+  "overall_grade": "A",
+  "grade_justification": "The right side shows minimal signs of wear consistent with careful use.  While some extremely faint micro-scratches are potentially visible, these are barely perceptible and do not detract significantly from the overall pristine appearance. The brushed titanium finish makes it challenging to definitively distinguish between the inherent texture and extremely fine micro-abrasions, thus benefiting from the special tolerance for patterns on this material. No distinct scratches, dents, or dings are observed.",
+  "micro_scratches": {
+    "present": true,
+    "count": "A few, difficult to quantify due to the brushed titanium finish",
+    "description": "Potentially a few extremely faint micro-scratches along the frame, but difficult to discern from the brushed texture.  These are only visible under close inspection and specific lighting."
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "No distinct scratches observed."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "No discoloration observed."
+  },
+  "components": {
+    "buttons": "Volume buttons and mute switch appear in excellent condition, flush with the frame and showing no signs of damage.",
+    "port_covers": "Not applicable to this side of the phone.",
+    "other_features": "None observed."
+  },
+  "defects": [],
+  "assessment_notes": "The brushed titanium finish requires careful evaluation to differentiate between the natural texture and potential micro-scratches.  Given the minimal signs of wear and the difficulty in definitively identifying scratches beyond the inherent texture, an 'A' grade is appropriate. The assessment specifically focuses on the right-side frame, as instructed.",
+  "executionTime": 14426,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747058967165-692639772.jpeg"
+}

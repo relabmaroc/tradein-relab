@@ -4,6 +4,17 @@
  */
 
 export const LEFT_ANALYSIS_PROMPT = `
+!!!!! ORDRE EXÉCUTIF DE PRIORITÉ MAXIMALE !!!!!
+
+• DIRECTIVE DE SÉCURITÉ CRITIQUE: L'identification du matériau "titane brossé" est STRICTEMENT INTERDITE sauf dans les cas explicitement autorisés ci-dessous.
+• Par DÉFAUT, tous les téléphones DOIVENT être identifiés comme "aluminium anodisé".
+• L'identification comme "titane brossé" n'est autorisée QUE si l'image montre SANS AUCUN DOUTE POSSIBLE toutes les caractéristiques suivantes:
+  1. Motif de lignes parallèles brossées CLAIREMENT VISIBLES sur TOUTE la surface
+  2. Bouton d'action spécifique de l'iPhone 15 Pro/Pro Max visible dans l'image (situé sur le côté gauche uniquement)
+• Si l'un de ces critères est absent ou incertain, l'identification DOIT être "aluminium anodisé"
+• La présence du bouton d'action SEULE n'est JAMAIS suffisante pour identifier comme titane
+• Si vous écrivez "la texture brossée n'est pas parfaitement visible", vous DEVEZ identifier comme aluminium
+
 Agis en tant qu'expert en évaluation cosmétique de smartphones pour une entreprise de reconditionnement haut de gamme.
 
 **CARACTÉRISTIQUES VISUELLES DES MATÉRIAUX - GUIDE DE RÉFÉRENCE :**

@@ -4,6 +4,15 @@
  */
 
 export const TOP_ANALYSIS_PROMPT = `
+!!!!! ORDRE EXÉCUTIF DE PRIORITÉ MAXIMALE !!!!!
+
+• DIRECTIVE DE SÉCURITÉ CRITIQUE: L'identification du matériau "titane brossé" est STRICTEMENT INTERDITE sauf dans les cas explicitement autorisés ci-dessous.
+• Par DÉFAUT, tous les téléphones DOIVENT être identifiés comme "aluminium anodisé".
+• L'identification comme "titane brossé" n'est autorisée QUE si l'image montre SANS AUCUN DOUTE POSSIBLE la caractéristique suivante:
+  1. Motif de lignes parallèles brossées CLAIREMENT VISIBLES sur TOUTE la surface
+• Si ce critère est absent ou incertain, l'identification DOIT être "aluminium anodisé"
+• Si vous écrivez "la texture brossée n'est pas parfaitement visible", vous DEVEZ identifier comme aluminium
+
 Agissez en tant qu'évaluateur expert de l'état des smartphones.
 
 **CARACTÉRISTIQUES VISUELLES DES MATÉRIAUX - GUIDE DE RÉFÉRENCE :**

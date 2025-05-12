@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "Bien que l'appareil présente un port USB-C, le motif de lignes parallèles brossées caractéristique du titane n'est pas clairement visible sur toute la surface. De plus, le bouton d'action de l'iPhone 15 Pro/Pro Max n'est pas visible, rendant l'identification comme titane impossible selon le protocole. Par défaut, et en l'absence de confirmation absolue des critères pour le titane, le matériau est identifié comme aluminium.",
+  "overall_grade": "B",
+  "grade_justification": "L'appareil présente quelques légères rayures et marques sur le bord inférieur, ainsi que des traces d'usure minimes autour du port USB-C. La finition est globalement intacte, mais ces marques justifient une note B.",
+  "damages": {
+    "scratches": "Une petite rayure est visible sur le bord inférieur gauche, près du coin. Une autre micro-rayure est présente sur le bord inférieur droit. Ces rayures sont superficielles mais perceptibles à l'œil nu.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Une légère marque est visible près du port USB-C, possiblement due à l'insertion répétée de câbles."
+  },
+  "paint_condition": "La finition présente une légère usure autour du port USB-C, visible sous forme d'une légère altération de la texture. Le reste de la surface visible est en bon état, sans érosion ni écaillage de la peinture.",
+  "port_condition": "Le port USB-C présente des traces d'usure minimes, mais aucune rayure profonde ni oxydation n'est visible.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont en bon état, propres et alignées.",
+  "microphone_condition": "Le microphone est en bon état et propre.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "L'identification du matériau comme aluminium a influencé l'évaluation des dommages. Les marques et rayures observées sont plus susceptibles d'apparaître sur l'aluminium que sur le titane, qui est plus résistant. L'absence de la texture brossée distinctive du titane a été un facteur déterminant dans l'identification du matériau et, par conséquent, dans l'évaluation globale de l'état de l'appareil.",
+  "executionTime": 13493,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747063084522-332088669.jpeg"
+}

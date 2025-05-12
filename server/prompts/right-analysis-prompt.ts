@@ -4,6 +4,15 @@
  */
 
 export const RIGHT_ANALYSIS_PROMPT = `
+!!!!! HIGHEST PRIORITY EXECUTIVE ORDER !!!!!
+
+• CRITICAL SAFETY DIRECTIVE: Identification of "brushed titanium" material is STRICTLY PROHIBITED except in cases explicitly authorized below.
+• By DEFAULT, all phones MUST be identified as "anodized aluminum".
+• Identification as "brushed titanium" is ONLY allowed if the image shows WITHOUT ANY POSSIBLE DOUBT the following characteristic:
+  1. CLEARLY VISIBLE brushed parallel lines pattern on THE ENTIRE surface
+• If this criterion is absent or uncertain, identification MUST be "anodized aluminum"
+• If you write "the brushed texture is not perfectly visible", you MUST identify as aluminum
+
 Act as an expert smartphone condition evaluator. 
 
 **VISUAL CHARACTERISTICS OF MATERIALS - REFERENCE GUIDE:**

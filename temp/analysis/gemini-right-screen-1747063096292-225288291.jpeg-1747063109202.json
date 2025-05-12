@@ -1,0 +1,34 @@
+{
+  "material": "brushed titanium",
+  "material_justification": "The phone has a matte finish with a visible micro-grooved texture, characteristic of brushed titanium. The flat edges and what appears to be a USB-C port suggest this is an iPhone 15 Pro/Pro Max, the primary models using this material.  It lacks the high reflectivity of stainless steel and the smooth surface of aluminum.",
+  "overall_grade": "A",
+  "grade_justification": "The right side shows some faint micro-scratches consistent with minor wear, but no deep scratches, dents, or dings are visible. The marks observed are consistent with the expected appearance of a brushed titanium finish after some use and do not detract significantly from the overall appearance.",
+  "micro_scratches": {
+    "present": true,
+    "count": 6,
+    "description": "A few faint, barely visible micro-scratches are scattered along the right side, primarily in the middle section of the frame. These are very superficial and do not break the brushed texture pattern."
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "No distinct or deep scratches are observed on the right-side frame."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "No discoloration is observed."
+  },
+  "components": {
+    "buttons": "The volume buttons and mute switch appear to be in good condition, with no visible damage or defects.",
+    "port_covers": "Not applicable - no port covers visible on this side.",
+    "other_features": "No other remarkable features are visible on this side."
+  },
+  "defects": [],
+  "assessment_notes": "The assessment considered the specific characteristics of brushed titanium, such as its matte finish and tendency to show fingerprints and minor surface marks. The observed micro-scratches are minimal and consistent with normal use, not exceeding the threshold for a grade A.  The absence of deeper scratches or damage justifies the A grade. The flat edges and apparent USB-C port strongly suggest this is an iPhone 15 Pro/Pro Max, confirming the titanium identification.",
+  "executionTime": 11597,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747063096292-225288291.jpeg"
+}

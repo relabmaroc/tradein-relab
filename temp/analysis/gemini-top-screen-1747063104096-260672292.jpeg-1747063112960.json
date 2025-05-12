@@ -1,0 +1,15 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Le matériau est identifié comme du titane brossé en raison de sa finition mate distinctive, de l'absence de reflets nets et brillants comme on le verrait sur l'aluminium, et de la présence de bords plats. De plus, la couleur correspond aux tons plus sombres typiques du titane.  L'acier inoxydable est exclu car il serait beaucoup plus réfléchissant. L'aluminium brillant est exclu car il aurait des reflets nets et une surface parfaitement lisse. La forme générale et les boutons suggèrent un iPhone récent, compatible avec l'utilisation du titane.",
+  "overall_grade": "A+",
+  "grade_justification": "Aucune rayure, éraflure, bosse ou autre défaut n'est visible sur le haut du téléphone. Les bords sont nets et en parfait état. Les boutons semblent également en parfait état.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "L'état du microphone et des autres capteurs sur le haut du téléphone semble parfait.  L'identification du matériau comme titane brossé a influencé l'évaluation car les variations de luminosité et les reflets inhérents à ce matériau n'ont pas été considérés comme des défauts. La jointure horizontale sur le bord supérieur est un élément de design et non un dommage.",
+  "executionTime": 8818,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747063104096-260672292.jpeg"
+}

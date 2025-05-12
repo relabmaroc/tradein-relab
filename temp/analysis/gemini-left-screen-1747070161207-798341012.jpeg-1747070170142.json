@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Surface mate avec des reflets diffus, absence de brillance intense comme sur l'acier inoxydable.  La couleur et l'aspect général correspondent au titane des iPhone 15 Pro/Pro Max.  Absence de bouton Action, mais la photo ne montre pas la totalité de la tranche inférieure.",
+  "overall_grade": "B",
+  "grade_justification": "Présence de plusieurs micro-rayures visibles le long de la tranche, notamment près des boutons de volume.  L'état général reste correct, mais les défauts sont perceptibles.",
+  "damages": {
+    "scratches": "Micro-rayures diffuses sur la tranche, plus concentrées près des boutons de volume.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas d'abrasion visible.",
+  "button_condition": "Apparent bon état, aucune déformation ou anomalie visible.",
+  "sim_tray_condition": "Apparent bon état, affleurant correctement.",
+  "antenna_lines_condition": "Non visibles sur cette portion de l'appareil.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du titane est basée sur l'aspect visuel et la couleur, mais la confirmation définitive nécessiterait une inspection physique et la vérification de la présence/absence du bouton Action.  Les micro-rayures pourraient être atténuées par un polissage léger adapté au titane.",
+  "executionTime": 8762,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747070161207-798341012.jpeg"
+}

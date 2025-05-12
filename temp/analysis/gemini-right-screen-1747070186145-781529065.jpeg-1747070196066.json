@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets relativement nets.  Aucune texture de brossage n'est visible. La couleur correspond à une teinte argentée foncée typique de l'aluminium anodisé. L'absence de reflets déformants exclut l'acier inoxydable poli.",
+  "overall_grade": "B",
+  "grade_justification": "Plusieurs micro-rayures sont visibles sur la tranche, notamment vers le centre.  Bien qu'elles ne soient pas profondes, elles sont suffisamment nombreuses pour justifier un grade B. Le bouton power semble en bon état.",
+  "damages": {
+    "scratches": "Micro-rayures diffuses sur la partie centrale de la tranche droite.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas d'abrasion visible.",
+  "button_condition": "Bon état, aucune anomalie visible.",
+  "antenna_lines_condition": "Non applicable, non visibles sur cette image.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'éclairage de la photo rend difficile l'évaluation précise de la profondeur des micro-rayures. Un examen physique sous différents angles serait idéal pour confirmer le grade B.",
+  "executionTime": 9201,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747070186145-781529065.jpeg"
+}

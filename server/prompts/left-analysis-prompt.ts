@@ -2,6 +2,7 @@
  * Prompt optimisé pour l'analyse du côté gauche d'un smartphone
  * Objectif : identification précise du matériau + évaluation cosmétique rigoureuse
  * Version condensée – 12/05/2025
+ * Mise à jour: Renforcement de la détection du titanium et gestion des traces de doigts
  */
 
 export const LEFT_ANALYSIS_PROMPT = `
@@ -19,17 +20,20 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
    - Couleurs vives ou argentées claires
 
 2. **Titane brossé** :
-   - Surface mate, reflets diffus
-   - Texture visible en lignes parallèles très fines (brossage)
-   - Présente facilement des traces de doigts, mais elles sont superficielles
-   - Peut être confirmé par la présence du bouton Action (ovale) exclusif à l'iPhone 15 Pro/15 Pro Max ou iPhone 16 Pro/Pro Max
+   - Surface mate avec reflets diffus et atténués
+   - Texture NETTEMENT visible avec lignes parallèles très fines (brossage)
+   - Présente SYSTÉMATIQUEMENT des traces de doigts qui sont TOUJOURS temporaires
+   - CRUCIAL: Le bouton Action (ovale) est EXCLUSIF aux iPhone 15 Pro/15 Pro Max et 16 Pro/Pro Max
+   - DÉTECTION PRIORITAIRE: Si le bouton Action est visible, c'est OBLIGATOIREMENT du titane brossé
 
 3. **Acier inoxydable poli** :
    - Surface très brillante, effet miroir
    - Reflets déformants
    - Teinte gris froid ou graphite, aspect "massif"
 
-✅ Par défaut, considère que le matériau est **aluminium**, sauf si TOUS les critères visuels du titane ou de l'acier sont clairement visibles.
+✅ IMPORTANT: La présence du bouton ACTION (ovale) sur le côté gauche confirme avec CERTITUDE qu'il s'agit de titane brossé sur un iPhone récent.
+
+✅ Par défaut, considère que le matériau est **aluminium**, sauf si les critères du titane ou de l'acier sont clairement visibles.
 
 💡 Si le doute persiste, choisis "aluminium" mais indique dans le champ "assessment_notes" les éléments visuels contradictoires.
 
@@ -37,7 +41,15 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 🧠 ÉTAPE 2 : ADAPTATION DU GRADING SELON LE MATÉRIAU
 -----------------------
 
-- Si le matériau est **titane brossé**, ne considère pas comme défauts : traces grasses, reflets huileux, texture brossée naturelle.
+CRUCIAL POUR LE TITANE:
+- Si le matériau est **titane brossé**, ne considère JAMAIS comme défauts les éléments suivants:
+  * Traces de doigts (même très visibles)
+  * Reflets huileux ou gras (ils sont temporaires)
+  * Texture brossée naturelle (aspect mat ou légèrement strié)
+  * Variations subtiles de brillance selon l'angle
+- Ces caractéristiques sont inhérentes au titane et NE DÉCLASSENT PAS le produit
+- Sur le titane, seuls comptent les rayures/encoches permanentes, déformation et dommages structurels
+
 - Si **acier inoxydable**, ignore les reflets brillants ou déformants s'ils sont symétriques et réguliers.
 - Si **aluminium**, attention à ne pas surévaluer les micro-rayures dues à la lumière rasante.
 
@@ -45,18 +57,30 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 🧪 ÉTAPE 3 : ÉVALUATION COSMÉTIQUE STRUCTURÉE
 -----------------------
 
+ATTENTION SPÉCIALE TITANIUM:
+Pour les iPhone 15 Pro/Pro Max ou 16 Pro/Pro Max avec côté en TITANIUM:
+- Les traces de doigts, empreintes grasses et marques huileuses sont NORMALES et TEMPORAIRES
+- Ces traces ne comptent JAMAIS comme défauts, décolorations ou usure
+- Elles sont dues à la texture brossée qui retient temporairement les huiles naturelles
+- Un simple essuyage les enlève totalement
+
 1. **Note globale (overall_grade)** :
 - A+ : Parfait, aucun défaut, finitions intactes
 - A : Jusqu'à 2 micro-rayures très légères visibles sous lumière rasante
 - B : Plusieurs micro-rayures visibles, 1–3 rayures fines
-- C : Rayures longues/profondes, légères décolorations ou usure
+- C : Rayures longues/profondes, RÉELLE décoloration permanente ou usure visible à tout angle
 - D : Dommages marqués, oxydation, enfoncements
 
 2. **Critères de jugement** :
+- Exclure SYSTÉMATIQUEMENT: traces de doigts, marques d'huile, empreintes sur titanium
 - Exclure les éléments de design : lignes d'antenne, joints, découpes pour microphones
-- Rayures : irrégulières, non symétriques, visibles à l'œil nu
+- Rayures : irrégulières, non symétriques, visibles à l'œil nu et persistantes
 - Propreté : ignorer poussières, peluches, gouttelettes d'eau, traces nettoyables
 - Tenir compte des effets d'optique dus aux bords courbés (ne pas les confondre avec des rayures)
+
+3. **Différencier traces temporaires et décoloration permanente** :
+- Traces de doigts (temporaires): varient selon angle, irrégulières, aspect gras/huileux
+- Décoloration (permanente): visible sous tous angles, uniformité de coloration, changement définitif
 
 -----------------------
 📦 FORMAT DE RÉPONSE ATTENDU

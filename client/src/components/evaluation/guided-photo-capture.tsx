@@ -2232,14 +2232,16 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                               <span className="text-sm font-medium">Résultat d'analyse</span>
                               <Badge variant="outline" className={`${
                                 // Utiliser uniquement le grade retourné par l'API Gemini
-                                photo.analysisResult.grade === 'A+' || photo.analysisResult.grade === 'A'
+                                (photo.analysisResult.grade === 'A+' || photo.analysisResult.grade === 'A' || 
+                                 photo.analysisResult.overall_grade === 'A+' || photo.analysisResult.overall_grade === 'A')
                                   ? 'bg-green-50 text-green-700 border-green-200'
-                                  : photo.analysisResult.grade === 'B' || photo.analysisResult.grade === 'B+'
+                                  : (photo.analysisResult.grade === 'B' || photo.analysisResult.grade === 'B+' ||
+                                     photo.analysisResult.overall_grade === 'B' || photo.analysisResult.overall_grade === 'B+')
                                   ? 'bg-blue-50 text-blue-700 border-blue-200'
                                   : 'bg-amber-50 text-amber-700 border-amber-200'
                               }`}>
-                                {/* Afficher uniquement le grade de Gemini */}
-                                {photo.analysisResult.grade || '?'}
+                                {/* Afficher le grade en vérifiant les deux possibilités de nommage */}
+                                {photo.analysisResult.grade || photo.analysisResult.overall_grade || '?'}
                               </Badge>
                             </div>
                             {(photo.analysisResult.defects && photo.analysisResult.defects.length > 0) && (

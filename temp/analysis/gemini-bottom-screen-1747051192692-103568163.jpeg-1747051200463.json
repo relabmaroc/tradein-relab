@@ -1,0 +1,19 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Après examen minutieux et exclusion des éléments de design intentionnels (lignes de jointure, contours du port, grilles de haut-parleur), de légères traces d'usure sont visibles sur la tranche inférieure, notamment une petite marque près du coin inférieur droit.  Bien que subtiles, ces marques justifient une note B selon les standards exigeants du reconditionnement haut de gamme.",
+  "damages": {
+    "scratches": "Une petite marque/éraflure est visible sur la tranche inférieure droite, près du coin.  Elle est superficielle et n'affecte pas la couleur de la finition, mais est perceptible sous un éclairage direct.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun autre dommage notable n'est visible."
+  },
+  "paint_condition": "La finition présente une légère usure localisée sur la tranche inférieure droite, comme mentionné précédemment. Le reste de la peinture visible semble en bon état, sans écaillage ni décoloration apparente. Cependant, une inspection plus approfondie avec un éclairage optimal serait nécessaire pour confirmer l'absence totale de micro-rayures sur toute la surface.",
+  "port_condition": "Le port de charge semble propre et en bon état, sans rayures ni oxydation visibles. L'alignement semble correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont alignées et propres, sans dommage apparent.",
+  "microphone_condition": "Le microphone semble en bon état, sans obstruction ni dommage visible.",
+  "protective_film": "Présence incertaine",
+  "executionTime": 7606,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747051192692-103568163.jpeg"
+}

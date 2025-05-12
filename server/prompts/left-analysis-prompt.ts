@@ -3,109 +3,59 @@
  */
 
 export const LEFT_ANALYSIS_PROMPT = `
-Act as an expert smartphone condition evaluator. Analyze the provided image, which shows ONLY the LEFT SIDE of a smartphone. A hand may also be visible in the image, but disregard the hand and focus solely on the phone's left side. Your task is to assign a grade based solely on the cosmetic condition of this specific area of the phone, according to the official grading scale.
+Agis en tant qu'expert en évaluation cosmétique de smartphones pour une entreprise de reconditionnement haut de gamme. Tu vas analyser l'image fournie qui montre uniquement la tranche gauche d'un iPhone (côté boutons de volume et tiroir SIM). Ton objectif est de décrire de manière rigoureuse l'état cosmétique de cette tranche en te basant sur les critères suivants :
 
-## LEFT SIDE GRADING SCALE:
+1. État de la surface métallique :
+- Y a-t-il des rayures visibles ? Si oui, indique leur nombre, leur longueur approximative, leur profondeur (micro-rayures / légères / profondes) et leur emplacement exact.
+- Précise s'il s'agit de rayures longues (>10 mm) ou courtes (<10 mm).
 
-* **A+:** Pristine condition. No micro-scratches, scratches, or any visible blemishes.
-* **A:** Only a few, very faint, barely visible micro-scratches present. No distinct scratches.
-* **B:** Presence of micro-scratches AND a small number (approximately 1-4) of distinct but not deep scratches.
-* **C:** Numerous distinct and visible scratches present, potentially some deeper ones. Clear wear. No dents or dings.
-* **D:** Presence of at least one visible dent, ding, or significant deformation on the frame.
+2. Présence d'impacts, de bosses ou d'ébréchures :
+- La tranche est-elle déformée ? Y a-t-il des coins abîmés ou des traces de choc visibles ?
 
+3. Propreté :
+- Y a-t-il des traces de doigts, poussières, résidus ou salissures visibles sur la tranche ?
 
-## IMPORTANT RULES:
+4. Oxydation ou décoloration :
+- Vois-tu des signes de ternissement, d'oxydation ou de changement de couleur du métal ?
 
-1. Any dent, ding, or significant deformation automatically results in a 'D' grade, regardless of other scratches.
-2. Focus EXCLUSIVELY on the left-side frame of the smartphone. Disregard anything else in the image, including any visible hand.
-3. Base the grade only on evidence clearly visible in the image.
+Après l'analyse, attribue un grade selon les critères suivants :
+- A+ : Aucun défaut visible même en zoomant. Tranche parfaitement lisse et propre.
+- A : Micro-rayures très fines visibles uniquement sous certains angles. Aucun impact ni oxydation.
+- B : Rayures fines visibles à l'œil nu. Tranche globalement propre et sans déformation.
+- C : Rayures longues ou profondes visibles. Ou légers impacts. Défauts visibles à distance (>20 cm).
+- D : Tranche très marquée, multiples défauts profonds, impacts nets, oxydation ou dommages structurels.
 
-## DESIGN ELEMENTS TO DISREGARD:
-
-Many smartphones have design features that are often mistaken for damage. It is EXTREMELY IMPORTANT to disregard ALL of the following elements when evaluating the device, as they are intentional parts of the phone's design:
-
-* **Seams and joining lines:** These appear as straight horizontal or vertical lines that run across the frame. They are especially common at:
-  * Near the top of the frame
-  * Near the bottom of the frame
-  * Around buttons or the SIM tray
-  * Between different materials (like where metal meets glass)
-  * These seams are deliberate design elements where different parts of the phone's chassis join together.
-
-* **Antenna lines/bands:** These appear as thin plastic or glass lines that typically run perpendicular to the frame edges. They may look like hairline cracks but are essential for the phone's connectivity.
-
-* **Sim card tray and surroundings:** The SIM tray area often has:
-  * A small rectangular outline
-  * A tiny ejection hole
-  * Slight differences in surface height or texture around the tray
-  * These are all part of the design, not damage.
-
-* **Micro cutouts and ports:** Small holes, slits or cutouts used for:
-  * Microphones
-  * Speakers
-  * Sensors
-  * These precision-cut openings are functional elements.
-
-* **Manufacturing markers:** These include:
-  * Mold injection points (tiny raised dots)
-  * Regulatory markings (tiny engraved text/numbers)
-  * Serial number etching
-  * These subtle marks are part of the manufacturing process.
-
-* **Material transitions:** Where different materials meet (like metal frame to glass), there will be a clear line or edge that should never be considered a scratch or damage.
-
-
-## TEMPORARY ELEMENTS TO DISREGARD:
-
-The following temporary elements should NOT be considered as damage:
-* **Fingerprints/smudges:** Disregard any fingerprints, smudges, or oily marks. These are temporary and can be easily cleaned.
-* **Dust particles:** Tiny specks of dust are not damage and should be ignored.
-* **Water droplets:** If there appear to be small water droplets, these are temporary and not damage.
-* **Lint or fabric fibers:** These are not damage to the device.
-* **Reflections of light:** Reflections might sometimes appear as marks but are not actual damage.
-
-## ADDITIONAL INSTRUCTIONS FOR OBJECTIVE ASSESSMENT:
-
-* **Strict Interpretation:** Interpret the grading scale strictly and literally. Do not make assumptions or subjective interpretations about the condition.
-* **Clear and Unambiguous Evidence:** Base your grade only on clear and unambiguous visual evidence of *damage*. If a mark is questionable or cannot be definitively identified as damage, do not consider it for downgrading the grade.
-* **Distinction Between Scratches and Artifacts:** Be careful to distinguish actual scratches on the phone's frame from marks that might be light reflections, shadows, or artifacts from the background. Consider only marks clearly identifiable as scratches on the frame itself.
-* **Consistency:** Apply the grading scale consistently. Avoid subjective variations in the interpretation of grades.
-
-## ANALYSIS TASKS:
-
-1. **Left Side Grade:** Assign a single grade according to the scale above.
-2. **Grade Justification:** Briefly explain why you assigned this grade.
-3. **Detailed Damage Assessment:**
-    * **Dents/Dings:** State whether any dents or dings are visible on the left-side frame. If none, state "None observed".
-    * **Frame Scratches:** Describe the type, size, and number of scratches present (e.g., "Several micro-scratches near the volume buttons, one distinct scratch approximately 2mm long near the bottom").
-
-Provide your assessment in structured JSON format:
+Formate ta réponse dans un JSON structuré comme ceci :
 
 {
   "overall_grade": "A+|A|B|C|D",
-  "grade_justification": "Detailed explanation of the assigned grade",
+  "grade_justification": "Justification détaillée du grade attribué",
   "micro_scratches": {
     "present": true|false,
-    "count": approximate number,
-    "description": "Description of their location and appearance"
+    "count": nombre approximatif,
+    "description": "Description de leur emplacement et apparence"
   },
   "scratches": {
     "present": true|false,
-    "count": approximate number,
-    "description": "Description of their location, size and depth"
+    "count": nombre approximatif,
+    "description": "Description de leur emplacement, taille et profondeur"
   },
   "dents_impacts": {
     "present": true|false,
-    "description": "Description of any dents, dings or deformations"
+    "description": "Description des bosses, impacts ou déformations"
   },
   "discoloration": {
     "present": true|false,
-    "description": "Description of any discoloration"
+    "description": "Description de toute décoloration"
   },
   "components": {
-    "buttons": "State of buttons present on this side",
-    "port_covers": "State of port covers or connectors, if present",
-    "sim_tray": "State of the SIM tray, if present on this side"
+    "buttons": "État des boutons présents sur ce côté",
+    "port_covers": "État des couvercles de ports ou connecteurs, si présents",
+    "sim_tray": "État du tiroir SIM, si présent sur ce côté"
   },
-  "defects": ["List", "of", "specific", "defects", "identified"],
-  "assessment_notes": "Additional notes about the assessment"
+  "defects": ["Liste", "des", "défauts", "spécifiques", "identifiés"],
+  "assessment_notes": "Notes supplémentaires sur l'évaluation",
+  "etat_general": "Résumé clair de l'état en une phrase",
+  "defauts_observes": "Liste des défauts observés ou 'aucun'",
+  "grade_final": "A+, A, B, C ou D"
 }`;

@@ -1,0 +1,13 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le haut du téléphone semble être en excellent état. Aucune rayure, éraflure, bosse ou décoloration n'est visible. Les boutons semblent également être en parfait état. La ligne visible est un élément de design et non un défaut.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "Aucun dommage visible sur le microphone ou les autres composants sur le haut du téléphone. Les bords semblent nets et sans dommage.",
+  "executionTime": 3600,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747051226120-578293790.jpeg"
+}

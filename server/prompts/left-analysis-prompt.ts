@@ -36,6 +36,15 @@ Tu vas analyser l'image fournie qui montre uniquement la tranche gauche d'un iPh
    - Changements de couleur non uniformes qui ne disparaissent pas au nettoyage
    - Zones ternies ou décolorées qui suggèrent une corrosion ou une altération chimique
 
+5. Éléments décoratifs vs défauts - IMPORTANT :
+   - ATTENTION : Ne confonds PAS les éléments de design intentionnels avec des défauts
+   - Les iPhones comportent des éléments décoratifs/fonctionnels comme:
+     * Lignes d'antenne (fines lignes horizontales plastiques)
+     * Joints entre différentes parties du châssis (lignes régulières)
+     * Découpes pour les microphones et haut-parleurs
+     * Variations intentionnelles de texture ou de finition du métal
+   - Ces éléments sont des caractéristiques normales du téléphone et NE DOIVENT PAS être comptés comme des défauts
+
 ÉCHELLE DE NOTATION - Utilise ces critères équilibrés :
 - A+ : Quasiment neuf. Aucun défaut permanent visible ou quelques micro-rayures très superficielles visibles uniquement sous un éclairage spécifique. Aspect presque parfait.
 - A : Très bon état. 1-3 micro-rayures visibles mais superficielles. Aucun impact, aucune déformation.

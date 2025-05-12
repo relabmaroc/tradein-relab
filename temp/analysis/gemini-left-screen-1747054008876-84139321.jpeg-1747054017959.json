@@ -1,0 +1,43 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Présence de plusieurs micro-rayures et de quelques rayures plus prononcées, mais aucun impact ou déformation majeure. L'état général reste bon malgré ces marques d'usure.",
+  "micro_scratches": {
+    "present": true,
+    "count": 6,
+    "description": "Principalement concentrées sur la partie centrale de la tranche, entre les boutons de volume et le tiroir SIM.  Quelques micro-rayures également visibles près du bord supérieur."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Deux rayures plus distinctes sont visibles : une au-dessus du bouton de volume du bas, et une autre plus longue et plus prononcée sous le tiroir SIM.  Ces rayures sont fines mais clairement visibles sous la lumière."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée"
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Traces de doigts visibles sur toute la surface de la tranche, notamment près des boutons.  Présence également de quelques particules de poussière."
+  },
+  "components": {
+    "buttons": "Les boutons de volume semblent en bon état et alignés correctement.",
+    "port_covers": "Aucun port visible sur cette tranche.",
+    "sim_tray": "Le tiroir SIM semble en bon état, sans signe de dommage."
+  },
+  "defects": [
+    "Micro-rayures sur la partie centrale",
+    "Rayure au-dessus du bouton volume du bas",
+    "Rayure sous le tiroir SIM"
+  ],
+  "assessment_notes": "L'état général de la tranche est bon malgré les micro-rayures et les deux rayures plus marquées. Un nettoyage permettrait d'améliorer significativement l'aspect visuel.",
+  "etat_general": "La tranche gauche présente des micro-rayures et deux rayures plus prononcées, mais aucun impact ni déformation.",
+  "defauts_observes": "Micro-rayures et deux rayures",
+  "grade_final": "B",
+  "executionTime": 8915,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747054008876-84139321.jpeg"
+}

@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La texture mate et légèrement rugueuse, combinée à la couleur et aux reflets subtils, est caractéristique du titane brossé utilisé sur les modèles iPhone 15 Pro et ultérieurs.  L'absence de brillance intense de l'aluminium poli ou de l'acier inoxydable confirme cette identification.",
+  "overall_grade": "B",
+  "grade_justification": "Après avoir exclu les lignes de jointure et la texture naturelle du titane brossé, quelques micro-rayures superficielles sont visibles sur le bord inférieur, notamment près du port de charge. Ces marques, bien que légères, sont suffisantes pour déclasser l'appareil à un B selon nos standards exigeants.",
+  "damages": {
+    "scratches": "Micro-rayures superficielles sur le bord inférieur, concentrées près du port de charge.  Ces rayures sont fines et ne perturbent pas significativement la texture brossée du titane, mais sont visibles sous un éclairage rasant.  Leur impact visuel est minime.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition en titane brossé est globalement en bon état, avec une texture uniforme.  Les micro-rayures mentionnées précédemment n'altèrent pas significativement l'aspect général de la finition.",
+  "port_condition": "Le port de charge présente des traces d'utilisation minimes, sans rayures ni oxydation visibles.  L'alignement est correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont propres et alignées, sans dommage apparent.",
+  "microphone_condition": "Le microphone semble en bon état, sans obstruction ni dommage visible.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "L'identification du matériau comme titane brossé a été cruciale pour l'évaluation. La texture naturelle du titane a été soigneusement distinguée des rayures réelles.  Les micro-rayures observées, bien que légères, justifient la note B compte tenu de nos standards élevés pour les appareils reconditionnés haut de gamme.  Un nettoyage professionnel pourrait potentiellement améliorer l'aspect général.",
+  "executionTime": 10692,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747060660333-829528419.jpeg"
+}

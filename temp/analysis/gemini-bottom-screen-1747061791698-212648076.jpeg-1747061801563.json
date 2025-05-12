@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Le port USB-C, les bords plats et l'aspect mat du cadre métallique suggèrent fortement un iPhone 15 Pro/Pro Max, les seuls modèles Apple utilisant du titane brossé.  L'absence de reflets nets et brillants comme sur l'aluminium, combinée à une surface qui semble légèrement texturée, renforce cette identification. La couleur sombre du cadre correspond également aux finitions titane typiques.",
+  "overall_grade": "A",
+  "grade_justification": "Après avoir exclu les éléments de design intentionnels (lignes de jointure, contour du port USB-C, grilles de haut-parleur), aucune rayure, fissure ou dommage significatif n'est visible.  Quelques traces superficielles sont présentes, probablement des empreintes digitales, mais celles-ci ne sont pas considérées comme des dommages car elles sont nettoyables.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition semble intacte, sans usure ni altération visible de la couleur ou de la texture.  L'aspect mat est uniforme sur toute la surface visible.",
+  "port_condition": "Le port USB-C semble propre et en bon état, sans rayure ni dommage visible. L'alignement semble correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont propres, alignées et sans dommage.",
+  "microphone_condition": "Le microphone semble en bon état, sans obstruction ni dommage visible.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "L'identification du matériau comme titane brossé a été cruciale pour l'évaluation.  Les traces visibles sur la surface sont cohérentes avec les caractéristiques de ce matériau (capture des empreintes) et ne sont donc pas considérées comme des défauts.  L'absence de rayures profondes ou d'autres dommages justifie la note A.",
+  "executionTime": 9710,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747061791698-212648076.jpeg"
+}

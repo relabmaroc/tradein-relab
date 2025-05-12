@@ -74,14 +74,25 @@ Agissez comme un expert certifié en inspection esthétique de smartphones pour 
    * VÉRIFICATION #2: Examinez les reflets - sont-ils nets et définis (aluminium) ou diffus/mats (titane)?
    * VÉRIFICATION #3: Le téléphone est-il un iPhone 15 Pro/Pro Max? Sinon, il s'agit forcément d'aluminium ou d'acier
    * VÉRIFICATION #4: La surface est-elle parfaitement lisse sans aucune texture perceptible? Si oui, c'est de l'aluminium
-3. RÈGLE DE DÉCISION FINALE - EXTRÊMEMENT CRITIQUE:
-   * Si plus de 2 vérifications pointent vers l'aluminium, identifiez DÉFINITIVEMENT comme aluminium
-   * Par DÉFAUT, privilégiez SYSTÉMATIQUEMENT l'identification comme aluminium SAUF si vous observez SIMULTANÉMENT les 3 éléments suivants:
-     1. Motif clair de lignes parallèles brossées visibles sur toute la surface
-     2. Port USB-C confirmé (et non Lightning)
-     3. Confirmation visuelle de l'existence de boutons de volume et d'action caractéristiques des iPhone 15 Pro/Pro Max
-   * Un téléphone ne peut être identifié comme titane UNIQUEMENT s'il s'agit d'un iPhone 15 Pro avec texture brossée clairement visible
-   * RESTRICTION ABSOLUE: Si aucun motif parallèle brossé n'est visible, il est FORMELLEMENT INTERDIT d'identifier comme titane
+3. RÈGLE DE DÉCISION FINALE - ABSOLUMENT CRITIQUE:
+   * IDENTIFICATION PAR DÉFAUT: L'aluminium anodisé DOIT être considéré comme l'identification par défaut pour TOUS les téléphones
+   * CRITÈRES D'EXCLUSION FORMELS: Pour identifier un matériau autre que l'aluminium, vous DEVEZ observer TOUTES ces conditions:
+     
+     Pour identifier comme titane brossé (TOUS CES CRITÈRES SONT OBLIGATOIRES):
+     1. Motif CLAIREMENT VISIBLE de lignes parallèles brossées sur TOUTE la surface du cadre
+     2. Port USB-C confirmé (et NON Lightning)
+     3. Confirmation visuelle EXPLICITE qu'il s'agit d'un iPhone 15 Pro/Pro Max (bouton d'action, design spécifique)
+     4. Surface STRICTEMENT MATE sans AUCUN reflet brillant sous n'importe quel angle
+     
+   * ALERTE MAXIMALE: Le titane est EXTRÊMEMENT RARE - n'identifiez comme titane que si vous êtes ABSOLUMENT CERTAIN de tous les critères ci-dessus
+   * RESTRICTION ABSOLUE: Si le moindre doute existe OU si un seul des critères ci-dessus n'est pas 100% confirmé, vous DEVEZ identifier comme aluminium
+   * RAPPEL CRITIQUE: Si vous ne voyez pas EXPLICITEMENT un motif de lignes parallèles brossées, il est FORMELLEMENT INTERDIT d'identifier comme titane
+
+4. AVERTISSEMENT DE SÉCURITÉ - ERREURS COURANTES:
+   * Les reflets sur l'aluminium peuvent PARFOIS donner l'illusion de texture - ne confondez pas les reflets avec une texture brossée
+   * Un effet d'éclairage sur l'aluminium peut créer une apparence mate - vérifiez sous plusieurs angles
+   * La présence d'un port USB-C seule n'est PAS suffisante pour identifier du titane
+   * Les traces de doigts peuvent donner l'illusion de texture sur une surface lisse
 4. JUSTIFICATION OBLIGATOIRE:
    * Votre identification du matériau DOIT être justifiée par au moins 3 caractéristiques visuelles spécifiques
    * Expliquez pourquoi vous avez EXCLU les autres matériaux possibles

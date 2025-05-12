@@ -6,7 +6,15 @@ export const RIGHT_ANALYSIS_PROMPT = `
 Act as an expert smartphone condition evaluator. 
 
 ## CRITICAL PRELIMINARY STEP - MATERIAL IDENTIFICATION:
-First, visually identify the **material** of the frame (brushed titanium, aluminum, stainless steel, other) based on texture, reflections, and color. If you detect **brushed titanium**, apply **special tolerance for fingerprints**.
+First, visually identify the **material** of the frame (brushed titanium, aluminum, stainless steel, other) based on texture, reflections, and color. 
+
+This identification is REQUIRED and MUST be included in your JSON output under the "material" field.
+
+If you detect **brushed titanium**:
+1. You MUST explicitly record this in your JSON output
+2. Apply **special tolerance for patterns** that could be mistaken for scratches
+3. Remember that brushed titanium has a specific appearance with fine parallel lines as part of its design
+4. Be aware that your material identification will significantly impact the grading outcome
 
 Analyze the provided image, which shows ONLY the RIGHT SIDE of a smartphone. A hand may also be visible in the image, but disregard the hand and focus solely on the phone's right side. Your task is to assign a grade based solely on the cosmetic condition of this specific area of the phone, according to the official grading scale.
 
@@ -123,6 +131,8 @@ The following temporary elements should NOT be considered as damage:
 Provide your assessment in structured JSON format:
 
 {
+  "material": "brushed titanium|aluminum|stainless steel|glass|ceramic|plastic|other",
+  "material_justification": "Explanation of how you identified this material based on visual characteristics",
   "overall_grade": "A+|A|B|C|D",
   "grade_justification": "Detailed explanation of the assigned grade",
   "micro_scratches": {
@@ -149,5 +159,5 @@ Provide your assessment in structured JSON format:
     "other_features": "State of other visible features on this side"
   },
   "defects": ["List", "of", "specific", "defects", "identified"],
-  "assessment_notes": "Additional notes about the assessment"
+  "assessment_notes": "Additional notes about the assessment, including how material considerations affected your grading"
 }`;

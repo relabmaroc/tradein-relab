@@ -1,0 +1,32 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "The right side of the frame exhibits a combination of micro-scratches and a few more distinct scratches, consistent with a 'B' grade. No dents or dings are observed.",
+  "micro_scratches": {
+    "present": true,
+    "count": "Numerous",
+    "description": "Micro-scratches are visible across the majority of the right-side frame, particularly concentrated towards the center and lower portions. They appear as faint, hairline marks under the current lighting conditions."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Two more distinct scratches are present. One is located near the bottom of the frame, and the other is slightly above the volume buttons. Both are relatively short and shallow, but clearly visible against the brushed titanium finish."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "None observed"
+  },
+  "components": {
+    "buttons": "The volume buttons and mute switch appear to be in good cosmetic condition, with no visible damage to their surfaces or surrounding areas.",
+    "port_covers": "Not applicable",
+    "other_features": "None observed"
+  },
+  "defects": [],
+  "assessment_notes": "The frame material appears to be brushed titanium, based on the color, texture, and matte finish. The special tolerance for fingerprints on titanium frames has been considered during this assessment. Some of the lighter marks may be fingerprints or smudges, but the two identified scratches are clearly distinct from the natural texture of the titanium.",
+  "executionTime": 8483,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747057868871-254157600.jpeg"
+}

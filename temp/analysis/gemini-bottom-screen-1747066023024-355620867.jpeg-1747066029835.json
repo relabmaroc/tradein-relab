@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et une couleur vive (bleu foncé).  L'absence de texture visible de brossage et de reflets déformants exclut le titane et l'acier inoxydable.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche inférieure présente un excellent état général.  On observe une ou deux micro-rayures extrêmement légères, uniquement visibles sous un angle précis avec la lumière rasante.  L'état général est proche du parfait.",
+  "damages": {
+    "scratches": "Une ou deux micro-rayures très légères sur la tranche inférieure.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Excellent état, aucune altération de la peinture visible.",
+  "port_condition": "Le port de charge semble en parfait état, sans rayures ni oxydation.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et non obstruées.",
+  "microphone_condition": "Le microphone semble propre et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucun doute sur le matériau. L'évaluation a été réalisée en tenant compte des reflets et de la lumière ambiante pour ne pas surévaluer les micro-rayures.",
+  "executionTime": 6809,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747066023024-355620867.jpeg"
+}

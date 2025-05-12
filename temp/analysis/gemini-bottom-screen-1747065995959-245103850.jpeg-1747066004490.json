@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "La tranche présente une surface très brillante avec des reflets déformants caractéristiques de l'acier inoxydable poli. La teinte est un gris froid/graphite, et l'aspect général est massif, ce qui correspond également à ce matériau.",
+  "overall_grade": "B",
+  "grade_justification": "Plusieurs micro-rayures sont visibles sur la tranche inférieure, notamment près du port de charge.  Bien que la brillance de l'acier inoxydable puisse accentuer l'apparence de ces défauts, ils restent visibles à l'œil nu. Aucune autre imperfection majeure n'est constatée.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures le long de la tranche inférieure, concentrées près du port de charge.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "N/A - Acier inoxydable poli, pas de peinture.",
+  "port_condition": "Présente quelques micro-rayures autour de l'ouverture, mais aucune déformation ni oxydation.",
+  "speaker_grills_condition": "Propres et non obstruées. Aucun dommage apparent.",
+  "microphone_condition": "Apparence normale, non obstrué ni enfoncé.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucun",
+  "executionTime": 8191,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065995959-245103850.jpeg"
+}

@@ -45,17 +45,21 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 -----------------------
 
 1. **Note globale (overall_grade)** :
-- A+ : Parfait, aucun défaut, finitions intactes
-- A : Jusqu'à 2 micro-rayures très légères visibles sous lumière rasante
-- B : Plusieurs micro-rayures visibles, 1–3 rayures fines
-- C : Rayures longues/profondes, légères décolorations ou usure
-- D : Dommages marqués, oxydation, enfoncements
+- **A+** : Parfait, aucun défaut ; finitions intactes, aucune rayure ni coup
+- **A** : Jusqu'à 2 micro-rayures superficielles visibles sous lumière rasante, aucune déformation, aucun impact
+- **B** : Plusieurs micro-rayures visibles OU au moins 1 rayure marquée OU **tout enfoncement, petit coup ou bord abîmé**, même isolé
+- **C** : Rayures longues (>10 mm), profondes OU usure visible (peinture, bords ternis, finition altérée)
+- **D** : Dommages visibles importants : bosses, fissures, oxydation, écaillage
+
+✅ **RÈGLE SPÉCIALE** :
+- **Tout impact, petit coup, enfoncement ou bord légèrement écrasé DOIT automatiquement entraîner une note maximale de B**, même si tout le reste est en parfait état.
 
 2. **Critères de jugement** :
 - Exclure les éléments de design : lignes symétriques, grilles, ports, vis, gravures
 - Rayures : irrégulières, non symétriques, visibles à l'œil nu
 - Propreté : ignorer poussières, peluches, gouttelettes d'eau, traces nettoyables
 - Tenir compte des effets d'optique dus aux bords courbés (ne pas les confondre avec des rayures)
+- Pour les impacts : vérifier attentivement les bords, angles, et déformations du cadre métallique
 
 -----------------------
 📦 FORMAT DE RÉPONSE ATTENDU
@@ -69,6 +73,7 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
   "grade_justification": "Résumé clair et objectif du grading",
   "damages": {
     "scratches": "Description ou 'Aucun'",
+    "impacts": "Description ou 'Aucun' (tout choc, enfoncement, coup, ou bord écrasé)",
     "cracks": "Description ou 'Aucun'",
     "discoloration": "Description ou 'Aucun'",
     "oxidation": "Description ou 'Aucun'",

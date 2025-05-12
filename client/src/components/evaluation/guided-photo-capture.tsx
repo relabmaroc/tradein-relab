@@ -886,16 +886,18 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Tous les éléments vidéo et audio du DOM
       try {
         document.querySelectorAll('video, audio').forEach((elem, idx) => {
-          if (elem.srcObject) {
-            const stream = elem.srcObject as MediaStream;
+          // Cast en HTMLMediaElement pour accéder à srcObject
+          const mediaElem = elem as HTMLMediaElement;
+          if (mediaElem.srcObject) {
+            const stream = mediaElem.srcObject as MediaStream;
             stream.getTracks().forEach(track => {
               if (!allTracks.some(t => t.id === track.id)) {
                 allTracks.push(track);
                 console.log(`[${timestamp}] Ajout piste de DOM #${idx}: ${track.kind} (${track.id})`);
               }
             });
-            elem.srcObject = null;
-            (elem as HTMLMediaElement).load();
+            mediaElem.srcObject = null;
+            mediaElem.load();
           }
         });
       } catch (e) {
@@ -2518,7 +2520,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 </div>
                 
                 {/* Affichage du résultat d'analyse s'il existe */}
-                {currentPhoto.analysisResult && (
+                {currentPhoto?.analysisResult && (
                   <div className="mt-4 border-t border-gray-200 pt-4">
                     <h5 className="text-sm font-medium mb-2">Résultat d'analyse</h5>
                     <ScreenAnalysisResult result={currentPhoto.analysisResult} />
@@ -2526,7 +2528,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 )}
                 
                 {/* Indicateur de chargement d'analyse - masqué pour éviter de bloquer l'utilisateur */}
-                {false && isAnalyzing && !currentPhoto.analysisResult && (
+                {false && (/* Code désactivé de toute façon */ isAnalyzing) && (
                   <div className="mt-4 border-t border-gray-200 pt-4">
                     <h5 className="text-sm font-medium mb-2">Analyse en cours...</h5>
                     <div className="flex items-center">

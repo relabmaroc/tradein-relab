@@ -1,0 +1,37 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Présence de quelques rayures fines visibles à l'œil nu, notamment près du bouton de volume.  L'appareil est globalement propre et sans déformation majeure.",
+  "micro_scratches": {
+    "present": true,
+    "count": 5,
+    "description": "Micro-rayures très fines dispersées sur la tranche, principalement concentrées près des boutons de volume. Difficiles à voir sans zoomer."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Deux rayures fines, d'environ 5mm de long, sont visibles près du bouton de volume du bas.  Elles semblent superficielles."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact, bosse ou déformation visible sur la tranche."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration ou oxydation apparente."
+  },
+  "components": {
+    "buttons": "Les boutons de volume semblent en bon état, sans dommage apparent.",
+    "port_covers": "Aucun port visible sur cette tranche.",
+    "sim_tray": "Le tiroir SIM semble correctement aligné et sans dommage."
+  },
+  "defects": [
+    "Rayures fines près du bouton de volume"
+  ],
+  "assessment_notes": "L'état général de la tranche est bon malgré la présence de quelques rayures fines. Un polissage léger pourrait potentiellement les atténuer.",
+  "etat_general": "Tranche en bon état avec quelques rayures fines visibles.",
+  "defauts_observes": "Rayures fines",
+  "grade_final": "B",
+  "executionTime": 7448,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747052279769-108838962.jpeg"
+}

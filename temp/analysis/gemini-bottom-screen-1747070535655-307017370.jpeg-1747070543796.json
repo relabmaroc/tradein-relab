@@ -1,0 +1,23 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Surface mate avec reflets diffus. Texture en lignes parallèles fines caractéristique du brossage. Présence de traces de doigts superficielles, typiques du titane, qui changent d'apparence avec l'angle de vue.",
+  "overall_grade": "A",
+  "grade_justification": "Deux micro-rayures superficielles sont visibles près du port de charge sous un certain angle.  Aucune déformation, impact, ou usure de la finition n'est visible. Les traces de doigts sont normales pour le titane brossé et ne sont pas considérées comme des défauts.",
+  "damages": {
+    "scratches": "Deux micro-rayures superficielles près du port de charge.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Intacte - aucune usure ou altération visible.",
+  "port_condition": "Bon état, quelques micro-rayures à proximité.",
+  "speaker_grills_condition": "Propres et non obstruées.",
+  "microphone_condition": "Apparence normale, non obstrué ni enfoncé.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucune remarque particulière. La finition mate et les traces de doigts superficielles confirment le titane brossé.",
+  "executionTime": 7469,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747070535655-307017370.jpeg"
+}

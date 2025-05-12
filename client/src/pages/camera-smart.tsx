@@ -383,16 +383,8 @@ export default function CameraSmart() {
       };
     } catch (error) {
       console.error(`Erreur lors de l'analyse de ${partType}:`, error);
-      // Retourner un résultat par défaut en cas d'erreur
-      return {
-        part: partType,
-        grade: "C",
-        score: 70,
-        scratches: 0,
-        hasDirt: false,
-        hasProtector: false,
-        justification: "L'analyse automatique n'a pas pu être complétée. Vérification manuelle recommandée."
-      };
+      // Renvoyer l'erreur au lieu de produire des données fallback
+      throw new Error(`Échec de l'analyse pour ${partType}. Veuillez réessayer.`);
     }
   };
   
@@ -428,15 +420,25 @@ export default function CameraSmart() {
       // Analyser chaque photo capturée
       for (const [partType, photoUrl] of Object.entries(capturedPhotos)) {
         if (photoUrl) {
-          toast({
-            title: `Analyse en cours (${analysisResults.length + 1}/${Object.values(capturedPhotos).filter(Boolean).length})`,
-            description: `Analyse de ${PHOTO_TYPES.find(type => type.id === partType)?.title || partType}...`,
-          });
-          
-          // En mode réel, nous ferions un appel à l'API Gemini pour chaque photo
-          // Pour ce prototype, nous utilisons la fonction simulée
-          const result = await analyzePhotoWithGemini(partType, photoUrl);
-          analysisResults.push(result);
+          try {
+            toast({
+              title: `Analyse en cours (${analysisResults.length + 1}/${Object.values(capturedPhotos).filter(Boolean).length})`,
+              description: `Analyse de ${PHOTO_TYPES.find(type => type.id === partType)?.title || partType}...`,
+            });
+            
+            // Appel à l'API Gemini pour chaque photo capturée
+            const result = await analyzePhotoWithGemini(partType, photoUrl);
+            analysisResults.push(result);
+          } catch (analyzeError) {
+            // Si une analyse échoue, arrêter le processus complet et afficher l'erreur
+            toast({
+              title: "Erreur d'analyse",
+              description: `L'analyse de ${PHOTO_TYPES.find(type => type.id === partType)?.title || partType} a échoué. ${analyzeError.message}`,
+              variant: "destructive"
+            });
+            setIsUploading(false);
+            return; // Arrêter le processus d'analyse
+          }
         }
       }
       

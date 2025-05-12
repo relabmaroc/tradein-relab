@@ -3,7 +3,12 @@
  */
 
 export const TOP_ANALYSIS_PROMPT = `
-Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez attentivement l'image fournie, qui montre le haut d'un smartphone. Votre tâche consiste à évaluer l'état cosmétique de cette partie spécifique du téléphone et à fournir une note selon l'échelle suivante :
+Agissez en tant qu'évaluateur expert de l'état des smartphones.
+
+**ÉTAPE PRÉLIMINAIRE CRITIQUE - IDENTIFICATION DU MATÉRIAU :**
+Tout d'abord, identifiez visuellement le **matériau** du cadre (titane brossé, aluminium, acier inoxydable, autre) en vous basant sur la texture, les reflets et la couleur. Si vous détectez du **titane brossé**, appliquez une **tolérance spéciale aux traces de doigts**.
+
+Analysez attentivement l'image fournie, qui montre le haut d'un smartphone. Votre tâche consiste à évaluer l'état cosmétique de cette partie spécifique du téléphone et à fournir une note selon l'échelle suivante :
 
 **Échelle de notation :**
 

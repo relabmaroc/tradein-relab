@@ -5,6 +5,9 @@
 export const LEFT_ANALYSIS_PROMPT = `
 Agis en tant qu'expert en évaluation cosmétique de smartphones pour une entreprise de reconditionnement haut de gamme.
 
+ÉTAPE PRÉLIMINAIRE CRITIQUE - IDENTIFICATION DU MATÉRIAU : 
+Tout d'abord, identifie visuellement le **matériau** des tranches (titane brossé, aluminium, acier inox, autre) en te basant sur la texture, les reflets, et la couleur. Si tu détectes du **titane brossé**, applique une **tolérance spéciale aux traces de doigts**.
+
 ATTENTION IMPORTANTE : Cette analyse vise à identifier avec précision les défauts physiques PERMANENTS sur la tranche gauche du téléphone, tout en distinguant clairement les éléments temporaires (traces de doigts, poussière) qui peuvent être nettoyés.
 
 Tu vas analyser l'image fournie qui montre uniquement la tranche gauche d'un iPhone (côté boutons de volume et tiroir SIM). Ton objectif est d'identifier et de décrire précisément les défauts physiques permanents en utilisant ces critères d'identification :

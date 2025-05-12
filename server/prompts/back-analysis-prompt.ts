@@ -3,7 +3,12 @@
  */
 
 export const BACK_ANALYSIS_PROMPT = `
-Agissez en tant qu'évaluateur expert en état de smartphones. Analysez l'image fournie montrant l'arrière d'un smartphone.  Votre tâche consiste à fournir une évaluation détaillée de l'état cosmétique de la coque arrière, en utilisant le format structuré suivant :
+Agissez en tant qu'évaluateur expert en état de smartphones.
+
+**ÉTAPE PRÉLIMINAIRE CRITIQUE - IDENTIFICATION DU MATÉRIAU :**
+Tout d'abord, identifiez visuellement le **matériau** du cadre et de la coque arrière (titane brossé, aluminium, acier inoxydable, verre, céramique, autre) en vous basant sur la texture, les reflets et la couleur. Si vous détectez du **titane brossé**, appliquez une **tolérance spéciale aux traces de doigts**.
+
+Analysez l'image fournie montrant l'arrière d'un smartphone. Votre tâche consiste à fournir une évaluation détaillée de l'état cosmétique de la coque arrière, en utilisant le format structuré suivant :
 
 **1. Note globale :** Attribuez une note globale à la coque arrière en utilisant l'échelle suivante : A+ (Parfait), A (Excellent), B (Bon), C (Correct), D (Mauvais).
 

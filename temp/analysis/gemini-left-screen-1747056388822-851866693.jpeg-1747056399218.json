@@ -1,0 +1,42 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Présence de plusieurs micro-rayures et de quelques rayures plus prononcées, justifiant un grade B.  L'absence d'impacts significatifs et de décoloration empêche un classement inférieur.",
+  "micro_scratches": {
+    "present": true,
+    "count": 6,
+    "description": "Plusieurs micro-rayures sont visibles sur la tranche, principalement concentrées autour des boutons de volume et du tiroir SIM. Elles sont plus visibles sous un éclairage direct."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Deux rayures plus distinctes sont présentes : une au-dessus du bouton de volume du haut, et une autre plus longue sous le tiroir SIM.  Elles ne sont pas très profondes mais restent visibles."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée."
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Des traces de doigts et quelques petites particules de poussière sont visibles sur la surface de la tranche. Ces éléments sont temporaires et peuvent être nettoyés."
+  },
+  "components": {
+    "buttons": "Les boutons de volume et le bouton latéral semblent en bon état, sans dommage apparent.",
+    "port_covers": "Aucun couvercle de port n'est visible sur ce côté.",
+    "sim_tray": "Le tiroir SIM semble en bon état, sans signe d'endommagement."
+  },
+  "defects": [
+    "Micro-rayures",
+    "Rayures"
+  ],
+  "assessment_notes": "L'appareil présente des signes d'utilisation normale avec des micro-rayures et quelques rayures plus marquées. Après nettoyage, l'aspect général devrait être nettement amélioré.",
+  "etat_general": "La tranche gauche présente des micro-rayures et deux rayures plus prononcées, mais aucun impact ni décoloration.",
+  "defauts_observes": "Micro-rayures et rayures",
+  "grade_final": "B",
+  "executionTime": 9751,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747056388822-851866693.jpeg"
+}

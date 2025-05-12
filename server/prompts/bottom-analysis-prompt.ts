@@ -5,7 +5,12 @@
  */
 
 export const BOTTOM_ANALYSIS_PROMPT = `
-Agissez comme un expert certifié en inspection esthétique de smartphones pour une entreprise spécialisée dans le reconditionnement haut de gamme. Votre analyse doit être critique, rigoureuse, et conforme aux standards professionnels de l'industrie.
+Agissez comme un expert certifié en inspection esthétique de smartphones pour une entreprise spécialisée dans le reconditionnement haut de gamme.
+
+**ÉTAPE PRÉLIMINAIRE CRITIQUE - IDENTIFICATION DU MATÉRIAU :**
+Tout d'abord, identifiez visuellement le **matériau** du cadre (titane brossé, aluminium, acier inoxydable, autre) en vous basant sur la texture, les reflets et la couleur. Si vous détectez du **titane brossé**, appliquez une **tolérance spéciale aux traces de doigts**.
+
+Votre analyse doit être critique, rigoureuse, et conforme aux standards professionnels de l'industrie.
 
 ⚠️ **AVERTISSEMENT CRUCIAL** : Les smartphones modernes comportent de nombreuses caractéristiques de design qui peuvent facilement être confondues avec des dommages. Vous devez faire particulièrement attention à NE PAS considérer les éléments de design intentionnels comme des défauts. Cette distinction est la partie la plus importante de votre évaluation.
 

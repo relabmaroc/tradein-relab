@@ -1,0 +1,19 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'appareil présente des signes d'usure mineurs, notamment des micro-rayures sur le cadre inférieur et autour du port de charge, visibles à l'œil nu sous un éclairage direct.  Ces marques, bien que légères, dépassent le seuil pour une note A.  Les lignes horizontales sur le cadre sont identifiées comme des éléments de design intentionnels et non comme des dommages.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures superficielles sont présentes sur le cadre inférieur, principalement concentrées autour du port de charge.  Ces rayures sont légères mais visibles sous un éclairage direct.  Une micro-rayure plus prononcée est observée sur le bord inférieur droit, près du coin.  Dimensions approximatives : 1-2mm de longueur. Impact visuel minimal.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition du cadre inférieur présente une légère usure, cohérente avec les micro-rayures observées.  La brillance d'origine est légèrement altérée dans les zones affectées, mais aucun écaillage ni pelage n'est visible.",
+  "port_condition": "Le port de charge présente des micro-rayures internes mineures, suggérant une utilisation normale.  Aucun dommage structurel ni oxydation n'est apparent.  L'alignement semble correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont propres et alignées. Aucun dommage n'est visible.",
+  "microphone_condition": "Le microphone semble en bon état, sans dommage apparent.",
+  "protective_film": "Présence incertaine",
+  "executionTime": 9418,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747056399427-245618411.jpeg"
+}

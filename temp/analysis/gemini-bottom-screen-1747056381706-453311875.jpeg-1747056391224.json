@@ -1,0 +1,19 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Le téléphone présente des signes d'usure mineurs le long du bord inférieur, notamment de légères éraflures et des micro-rayures sur la finition, visibles sous un certain éclairage.  Bien que les lignes horizontales soient des éléments de design et non des dommages, la finition présente des imperfections subtiles qui empêchent une note supérieure.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles sont visibles le long du bord inférieur, principalement concentrées près du coin inférieur.  Ces rayures sont fines et ne perturbent pas significativement la finition, mais sont détectables sous un éclairage rasant.  Leur impact visuel est minime.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "De légères éraflures sont présentes le long du bord inférieur, suggérant un contact avec des surfaces abrasives.  Ces marques sont superficielles et n'affectent pas la structure du téléphone."
+  },
+  "paint_condition": "La finition présente de légères imperfections le long du bord inférieur, notamment des micro-rayures et des éraflures superficielles.  La brillance d'origine est légèrement altérée dans certaines zones, indiquant une usure mineure.  L'état général de la peinture reste cependant acceptable.",
+  "port_condition": "Le port de charge semble être en bon état, sans signe d'usure interne visible ni d'oxydation.  L'alignement semble correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont propres et alignées correctement, sans dommage apparent.",
+  "microphone_condition": "Le microphone semble être en bon état, sans obstruction ni dommage visible.",
+  "protective_film": "Présence incertaine",
+  "executionTime": 9345,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747056381706-453311875.jpeg"
+}

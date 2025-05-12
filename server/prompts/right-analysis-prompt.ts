@@ -3,7 +3,12 @@
  */
 
 export const RIGHT_ANALYSIS_PROMPT = `
-Act as an expert smartphone condition evaluator. Analyze the provided image, which shows ONLY the RIGHT SIDE of a smartphone. A hand may also be visible in the image, but disregard the hand and focus solely on the phone's right side. Your task is to assign a grade based solely on the cosmetic condition of this specific area of the phone, according to the official grading scale.
+Act as an expert smartphone condition evaluator. 
+
+## CRITICAL PRELIMINARY STEP - MATERIAL IDENTIFICATION:
+First, visually identify the **material** of the frame (brushed titanium, aluminum, stainless steel, other) based on texture, reflections, and color. If you detect **brushed titanium**, apply **special tolerance for fingerprints**.
+
+Analyze the provided image, which shows ONLY the RIGHT SIDE of a smartphone. A hand may also be visible in the image, but disregard the hand and focus solely on the phone's right side. Your task is to assign a grade based solely on the cosmetic condition of this specific area of the phone, according to the official grading scale.
 
 ## RIGHT SIDE GRADING SCALE:
 

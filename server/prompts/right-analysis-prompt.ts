@@ -15,16 +15,19 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 
 1. **Aluminium anodisé** :
    - Surface satinée ou brillante, sans texture visible
-   - Reflets nets, réguliers
-   - Couleurs vives ou argentées claires
+   - Reflets nets, réguliers, souvent brillants
+   - Couleurs vives ou argentées claires 
    - Aspect homogène, sans grain visible
+   - Texture lisse au toucher (sur l'image: aspect visuel uniforme)
 
-2. **Titane brossé** :
+2. **Titane brossé** (critères d'identification précis):
    - Surface mate avec reflets diffus et atténués
-   - Texture visible: minuscules lignes parallèles très fines (brossage)
-   - Accumule TRÈS facilement les traces de doigts (aspect gras caractéristique)
-   - Teinte grise plus foncée et plus chaude que l'aluminium
-   - Présent uniquement sur les iPhone 15 Pro/Pro Max (côté droit)
+   - TEXTURE DISTINCTIVE: fines lignes parallèles (grain du brossage) visibles sous certains angles
+   - RÉACTION À LA LUMIÈRE: reflète la lumière de façon douce, non brillante
+   - CARACTÉRISTIQUE CLÉ: accumule TRÈS facilement les traces de doigts (aspect gras caractéristique)
+   - TEINTE: gris plus foncé et plus chaud que l'aluminium (souvent gris-brun ou gris-bleu)
+   - PRÉSENCE LIMITÉE: uniquement sur iPhone 15 Pro/Pro Max
+   - INDICE POUR CÔTÉ DROIT: chercher également le bouton d'action spécifique aux modèles en titane
 
 3. **Acier inoxydable poli** :
    - Surface très brillante, effet miroir
@@ -42,8 +45,21 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 - Si le matériau est **titane brossé** :
   * Ne considère JAMAIS comme défauts : traces de doigts, marques huileuses, reflets gras, texture brossée naturelle
   * Ces caractéristiques sont NORMALES sur titane et ne doivent PAS réduire le grade
-  * Une surface en titane avec uniquement des traces de doigts doit rester en grade A ou A+
+  * Une surface en titane avec uniquement des traces de doigts doit OBLIGATOIREMENT rester en grade A ou A+
   * Seules les rayures mécaniques/abrasions permanentes sont à considérer comme défauts
+
+  COMPARAISON VISUELLE DES MARQUES SUR TITANE:
+  • Traces de doigts normales (NE PAS pénaliser):
+    → Aspect: Zones plus sombres, comme des "ombres" grasses
+    → Forme: Suivent généralement la forme des doigts, taches arrondies
+    → Emplacement: Sur les zones de préhension (où l'on tient le téléphone)
+    → Symétrie: Souvent plusieurs traces similaires regroupées
+  
+  • Rayures réelles (à pénaliser):
+    → Aspect: Lignes précises, parfois brillantes, coupant à travers le grain du titane
+    → Forme: Traits nets, souvent droits ou avec angles vifs
+    → Emplacement: Peuvent apparaître n'importe où, même zones peu manipulées
+    → Particularité: Créent parfois une rupture visible dans la continuité du grain brossé
   
   DISTINCTION CRUCIALE TRACES DE DOIGTS vs RAYURES SUR TITANE:
   • Traces de doigts (NORMALES, à IGNORER):
@@ -102,18 +118,30 @@ IMPORTANT: Pour l'aluminium, n'attribue pas un grade B si les micro-rayures sont
 ⚠️ TEST VISUEL DE VÉRIFICATION POUR LE TITANE
 -----------------------
 
-Si tu as identifié le matériau comme étant du titane brossé, applique ce test visuel rapide pour vérifier que tu ne confonds pas traces de doigts et rayures:
+Si tu as identifié le matériau comme étant du titane brossé, applique ces TESTS VISUELS pour vérifier que tu ne confonds pas traces de doigts et rayures:
 
-1. Observe la zone "suspecte" - est-ce qu'elle présente:
-   - Une forme organique/irrégulière/arrondie → probablement une trace de doigt (IGNORER)
-   - Une ligne nette et droite → potentiellement une rayure (ÉVALUER)
+1. TEST DE FORME ET PATTERN:
+   - Forme organique/irrégulière/arrondie → trace de doigt (IGNORER)
+   - Ligne nette, droite, précise → potentiellement une rayure (ÉVALUER)
 
-2. Vérifie si cette marque:
-   - Change d'aspect/visibilité selon l'angle → probablement une trace de doigt (IGNORER)
-   - Reste visible sous tous les angles → probablement une rayure (ÉVALUER)
+2. TEST DE LUMINOSITÉ ET ANGLE:
+   - La marque change d'intensité/visibilité selon l'angle → trace de doigt (IGNORER)
+   - Reste visible sous tous les angles, même contraste → rayure (ÉVALUER)
 
-3. En cas de doute, considère la règle selon laquelle:
-   Dans 95% des cas, les marques sombres sur titane sont des traces de doigts normales et NON des défauts
+3. TEST DE DISTRIBUTION:
+   - Présence sur zone de contact logique (où les doigts touchent) → probablement trace de doigt
+   - Présence sur zone peu accessible aux doigts → plus susceptible d'être une rayure
+
+4. TEST D'HOMOGÉNÉITÉ:
+   - Aspect "gras" uniforme, sans discontinuité → trace de doigt
+   - Interruption nette du grain, avec début et fin définis → rayure 
+
+5. TEST DE CONTEXTE:
+   - Marques similaires sur d'autres zones de préhension → probablement traces de doigts
+   - Marque isolée, sans pattern logique → potentiellement une rayure
+
+6. RÈGLE EN CAS DE DOUTE:
+   Dans 95% des cas, les marques sombres/brillantes sur titane sont des traces de doigts NORMALES et NON des défauts
 
 -----------------------
 📦 FORMAT DE RÉPONSE ATTENDU

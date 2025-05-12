@@ -27,15 +27,7 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
 * **Distinction entre les rayures et les artefacts :** Faites attention à distinguer les rayures réelles sur la surface en verre de l'écran des marques qui pourraient être des reflets de lumière, des ombres ou des artefacts de l'arrière-plan. Ne considérez que les marques clairement identifiables comme des rayures sur l'écran lui-même. 
 * **Attention particulière aux bords :** Les bords de l'écran présentent souvent des réflexions de lumière qui peuvent ressembler à des rayures. Soyez particulièrement vigilant dans ces zones et ne comptabilisez que les défauts dont vous êtes absolument certain qu'il s'agit de rayures physiques et non de simples effets lumineux.
 * **Profondeur et longueur des rayures :** Pour qu'une rayure soit comptabilisée comme "distincte", elle doit obligatoirement être suffisamment profonde pour créer une démarcation claire et permanente sur la surface de l'écran, ET avoir une longueur significative d'au moins 5-7 mm (soit environ 5% de la largeur d'un écran standard). Les marques superficielles, les rayures courtes (moins de 5 mm), ou celles qui n'affectent que le revêtement oléophobe, doivent être classées comme micro-rayures et non comme rayures distinctes, quelle que soit leur visibilité. La longueur est un critère déterminant : même si une rayure est visible, si elle mesure moins de 5 mm, elle doit être considérée comme une micro-rayure.
-* **Film protecteur :** Il est ESSENTIEL de déterminer si un film protecteur est présent sur l'écran, car cela affecte significativement l'évaluation. EXAMINEZ ATTENTIVEMENT les indices suivants qui indiquent la présence d'un film protecteur :
-  1. Bords visibles du film (regardez spécifiquement les coins et autour des découpes pour la caméra/boutons)
-  2. Bulles d'air ou irrégularités entre le film et la surface
-  3. Texture différente du verre normal (aspect plus plastique, mat, ou comportement différent face à la lumière)
-  4. Reflets différents de ceux d'un écran en verre (souvent plus diffus ou multiples)
-  5. Épaisseur supplémentaire visible sur les bords
-  6. Rayures ou marques qui semblent superficielles et n'affectent pas le verre en dessous
-  7. Découpes imparfaites autour des éléments de l'écran
-CHERCHEZ ACTIVEMENT ces indices, et si TOUT DOUTE existe, privilégiez l'hypothèse qu'un film protecteur est présent et indiquez-le clairement. Les rayures sur un film protecteur sont moins graves que celles sur l'écran lui-même.
+
 * **Cohérence :** Appliquez l'échelle de notation de manière cohérente. Évitez les variations subjectives dans l'interprétation des grades.
 
 ## TÂCHES D'ANALYSE :
@@ -50,16 +42,7 @@ CHERCHEZ ACTIVEMENT ces indices, et si TOUT DOUTE existe, privilégiez l'hypoth�
      * IMPORTANT : Les rayures petites, courtes ou légères doivent toujours être classées comme micro-rayures, même si elles sont visibles.
      * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques UNIQUEMENT des rayures longues, profondes et distinctes.
    * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible sur l'écran.
-   * **Film protecteur :** Déterminez OBLIGATOIREMENT si un film protecteur est présent sur l'écran. Cherchez ACTIVEMENT : 
-     1. Des bords visibles du film (surtout aux coins et autour des découpes)
-     2. Des bulles d'air ou irrégularités entre le film et l'écran
-     3. Une texture différente du verre (plus plastique ou mate)
-     4. Des reflets différents du verre standard (plus diffus)
-     5. Une épaisseur supplémentaire visible sur les bords
-     6. Des rayures superficielles qui n'affectent pas le verre
-     7. Des découpes imparfaites autour des éléments
-     
-     IMPORTANT : Si vous détectez un film protecteur ou si vous avez le MOINDRE DOUTE, considérez qu'un film est présent et indiquez-le clairement comme "film protecteur présent". En cas d'incertitude, privilégiez toujours l'hypothèse qu'un film est présent.
+
 4. **Limites :** Indiquez brièvement que l'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible.
 
 Analysez l'image maintenant selon ces instructions.
@@ -74,8 +57,6 @@ Formatez votre réponse en JSON avec la structure suivante :
   "prominent_scratches": [
     { "location": "emplacement", "description": "caractéristiques" }
   ],
-  "protective_film_present": boolean,
-  "protective_film_notes": "Description du film protecteur ou 'Aucun observé'",
   "assessment_notes": "Notes supplémentaires incluant les limites"
 }
 `;

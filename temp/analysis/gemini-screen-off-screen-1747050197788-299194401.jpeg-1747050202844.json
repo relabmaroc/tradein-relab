@@ -1,0 +1,14 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "L'écran présente quelques micro-rayures très fines, à peine visibles, mais aucune rayure distincte ou fissure n'est observée.  L'état général de l'écran est excellent.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "protective_film_present": true,
+  "protective_film_notes": "Il est difficile de confirmer avec certitude la présence d'un film protecteur à partir de l'image fournie. Cependant, par principe de précaution et en suivant les instructions, je considère qu'un film protecteur est présent car il y a des reflets qui pourraient indiquer sa présence.  En cas de doute, il est préférable de supposer qu'un film est présent.",
+  "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran du smartphone.  L'état interne et fonctionnel du téléphone n'a pas été évalué.",
+  "executionTime": 5052,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747050197788-299194401.jpeg"
+}

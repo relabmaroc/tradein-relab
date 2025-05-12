@@ -44,6 +44,29 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
   * Ces caractéristiques sont NORMALES sur titane et ne doivent PAS réduire le grade
   * Une surface en titane avec uniquement des traces de doigts doit rester en grade A ou A+
   * Seules les rayures mécaniques/abrasions permanentes sont à considérer comme défauts
+  
+  DISTINCTION CRUCIALE TRACES DE DOIGTS vs RAYURES SUR TITANE:
+  • Traces de doigts (NORMALES, à IGNORER):
+    - Aspect: Zones plus sombres ou brillantes selon l'angle de lumière, apparence grasse/huileuse
+    - Distribution: Souvent en forme d'empreintes ou motifs organiques/arrondis
+    - Étendue: Couvrent généralement des zones plus larges, pas linéaires
+    - Variabilité: Changent d'apparence selon l'angle de vue ou l'éclairage
+    - Aspect temporaire: Peuvent être essuyées facilement
+    - Exemples: Zones plus foncées autour des boutons, taches en forme d'empreinte, voile sombre qui disparaît et réapparaît selon l'angle
+
+  • Rayures (défauts RÉELS, à ÉVALUER):
+    - Aspect: Lignes claires ou sombres selon l'angle, contraste net avec la surface
+    - Forme: Nettement linéaires, droites ou courbes précises
+    - Profondeur: Peuvent créer un relief tangible ou une interruption visible du grain du titane
+    - Permanence: Visibles sous tous les angles, ne changent pas avec l'éclairage
+    - Caractère: Ne peuvent pas être effacées par simple essuyage
+    - Exemples: Lignes fines et droites, marques de frottement nettes, interruptions visibles dans la texture du titane
+    
+  • Cas PIÈGE - ne pas confondre avec rayures:
+    - Reflets irisés ou colorés sur titane (normal)
+    - Zones d'ombre naturelles dues au grain du titane (normal)
+    - Variations de teinte selon l'angle de la lumière (normal)
+    - Traces huileuses en forme de trainée horizontale (trace de doigt, normal)
 
 - Si **acier inoxydable** :
   * Ignore les reflets brillants ou déformants s'ils sont symétriques et réguliers
@@ -74,6 +97,23 @@ IMPORTANT: Pour l'aluminium, n'attribue pas un grade B si les micro-rayures sont
 - DISTINCTION CRITIQUE : 
   * Traces temporaires (à IGNORER): traces de doigts, marques huileuses, empreintes, voile gras
   * Défauts permanents (à ÉVALUER): rayures, abrasions, éraflures qui restent après nettoyage
+
+-----------------------
+⚠️ TEST VISUEL DE VÉRIFICATION POUR LE TITANE
+-----------------------
+
+Si tu as identifié le matériau comme étant du titane brossé, applique ce test visuel rapide pour vérifier que tu ne confonds pas traces de doigts et rayures:
+
+1. Observe la zone "suspecte" - est-ce qu'elle présente:
+   - Une forme organique/irrégulière/arrondie → probablement une trace de doigt (IGNORER)
+   - Une ligne nette et droite → potentiellement une rayure (ÉVALUER)
+
+2. Vérifie si cette marque:
+   - Change d'aspect/visibilité selon l'angle → probablement une trace de doigt (IGNORER)
+   - Reste visible sous tous les angles → probablement une rayure (ÉVALUER)
+
+3. En cas de doute, considère la règle selon laquelle:
+   Dans 95% des cas, les marques sombres sur titane sont des traces de doigts normales et NON des défauts
 
 -----------------------
 📦 FORMAT DE RÉPONSE ATTENDU

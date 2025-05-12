@@ -52,6 +52,24 @@ Many smartphones have design features that are often mistaken for damage. It is 
 
 * **Material transitions:** Where different materials meet (like metal frame to glass), there will be a clear line or edge that should never be considered a scratch or damage.
 
+## SPECIAL CONSIDERATIONS FOR TITANIUM FRAMES (iPhone 15 Pro and newer):
+
+If you identify that the device is an iPhone 15 Pro/Pro Max or newer model, be aware that it has a TITANIUM frame with specific characteristics:
+
+* **Brushed texture:** The titanium has an intentional brushed finish with a micro-grain pattern that may look like very fine parallel lines. This is NOT damage.
+
+* **Matte surface characteristics:** The matte titanium surface:
+  * Captures fingerprints more visibly than aluminum
+  * Creates visual contrasts that are NOT scratches
+  * Produces reflections and brightness variations that might be confused with micro-scratches
+
+* **Material properties:** Titanium is more scratch-resistant than aluminum - true scratches on titanium are generally:
+  * More defined and less frequent
+  * Have sharper edges than the natural texture
+  * Appear as distinct lines that break the uniformity of the brushed pattern
+
+Be EXTREMELY CAREFUL not to mistake the natural titanium texture or fingerprints for permanent defects. When in doubt about whether a mark is the natural titanium finish or an actual scratch, err on the side of considering it part of the design.
+
 ## TEMPORARY ELEMENTS TO DISREGARD:
 
 The following temporary elements should NOT be considered as damage:

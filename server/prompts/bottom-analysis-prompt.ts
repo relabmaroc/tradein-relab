@@ -140,6 +140,19 @@ Le côté inférieur des smartphones contient de nombreuses caractéristiques de
 
 ⚠️ **DIRECTION CRITIQUE** : Après avoir identifié tous les éléments de design, soyez attentif aux véritables dommages comme les bosses, rayures irrégulières, et décolorations. Si vous observez ce qui semble être un dommage réel, ne l'ignorez pas. Les dommages réels sont généralement irréguliers, aléatoires et asymétriques, tandis que les éléments de design sont réguliers, symétriques et intentionnels.
 
+**7. IMPORTANT - Caractéristiques spécifiques du TITANE (iPhone 15 Pro et ultérieurs) :**
+Si vous identifiez que l'appareil est un iPhone 15 Pro/Pro Max ou un modèle plus récent, sachez qu'il possède un cadre en TITANE avec des caractéristiques visuelles particulières :
+   - **Texture brossée naturelle** : Le titane présente une finition brossée avec un motif de micro-grain intentionnel qui peut ressembler à de très fines lignes parallèles. Ce n'est PAS un dommage.
+   - **Surface mate spécifique** : 
+     * Capture les empreintes digitales de façon plus visible que l'aluminium
+     * Crée des contrastes de luminosité qui ne sont PAS des rayures
+     * Produit des reflets et variations de luminosité qui peuvent être facilement confondus avec des micro-rayures
+   - **Différence avec l'aluminium** : Le titane est plus résistant aux rayures - les vraies rayures sur le titane sont généralement :
+     * Plus définies et moins fréquentes
+     * Ont des bords plus nets que la texture naturelle
+     * Apparaissent comme des lignes distinctes qui rompent l'uniformité du motif brossé
+   - **Prudence extrême requise** : Ne confondez PAS la texture naturelle du titane ou les traces de doigts sur celui-ci avec des défauts permanents. En cas de doute sur la nature d'une marque sur le titane, considérez qu'il s'agit de la texture naturelle.
+
 👆 **Éléments temporaires à ignorer :**
 - **Empreintes digitales/traces :** Ignorez toutes empreintes digitales ou marques huileuses. Ces éléments sont temporaires et peuvent être facilement nettoyés.
 - **Particules de poussière :** Les minuscules particules de poussière ne sont pas des dommages et doivent être ignorées.

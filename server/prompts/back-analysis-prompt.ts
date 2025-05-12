@@ -27,6 +27,24 @@ Agissez en tant qu'évaluateur expert en état de smartphones. Analysez l'image 
 * Basez votre évaluation uniquement sur les éléments visibles sur l'image.  N'extrapoler pas ou ne spéculer pas sur des dommages qui ne sont pas clairement visibles.
 * Utilisez un langage précis et objectif.  Évitez les termes subjectifs ou ambigus.
 
+**IMPORTANT - Caractéristiques spécifiques du TITANE (iPhone 15 Pro et ultérieurs) :**
+* Si vous identifiez que l'appareil est un iPhone 15 Pro/Pro Max ou un modèle plus récent, sachez que la bordure visible autour du verre arrière est en TITANE avec des caractéristiques spécifiques :
+  * **Texture brossée intentionnelle :** Le titane présente une finition brossée avec un motif de micro-grain qui peut ressembler à de très fines lignes parallèles. Ce n'est PAS un dommage.
+  * **Comportement spécifique face aux traces :** 
+    * Capture les empreintes digitales de façon plus visible que l'aluminium
+    * Crée des contrastes de luminosité qui NE SONT PAS des rayures
+    * Produit des reflets et variations de luminosité qui peuvent être confondus avec des micro-rayures
+  * **Caractéristiques des vraies rayures sur titane :** Les vraies rayures sur ce matériau sont généralement :
+    * Plus définies et moins fréquentes que sur l'aluminium
+    * Ont des bords plus nets que la texture naturelle
+    * Apparaissent comme des lignes distinctes qui rompent l'uniformité du motif brossé
+* Soyez TRÈS PRUDENT pour ne pas confondre la texture naturelle du titane ou les traces de doigts avec des défauts permanents. En cas de doute, considérez qu'il s'agit de la texture normale du matériau.
+
+**Rappel concernant les éléments temporaires :**
+* Les traces de doigts, empreintes, et marques huileuses ne sont PAS des défauts
+* La poussière, les peluches et autres débris superficiels ne sont PAS des défauts
+* Les reflets de lumière ou variations d'éclairage ne sont PAS des défauts
+
 Maintenant, analysez l'image fournie et fournissez l'évaluation dans un format JSON structuré comme ceci:
 
 {

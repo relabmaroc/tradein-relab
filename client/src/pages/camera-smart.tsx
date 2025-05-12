@@ -340,72 +340,147 @@ export default function CameraSmart() {
     }
   };
   
-  const analyzePhotos = () => {
+  // Fonction pour analyser une photo individuelle
+  const analyzePhotoWithGemini = async (partType: string, photoUrl: string) => {
+    try {
+      const base64Image = photoUrl.split(',')[1];
+      
+      const response = await fetch('/api/gemini-analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          base64Image,
+          partType: mapPartTypeToGeminiType(partType)
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Erreur lors de l'analyse: ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      
+      if (!data.success) {
+        throw new Error(data.error || "Erreur lors de l'analyse");
+      }
+      
+      return {
+        part: partType,
+        grade: data.result.overall_grade || data.result.grade || "B",
+        score: data.result.score || calculateScoreFromGrade(data.result.overall_grade || data.result.grade || "B"),
+        scratches: data.result.scratches_count || data.result.normalScratches || 0,
+        microScratches: data.result.micro_scratches_count || data.result.microScratches || 0,
+        hasDirt: data.result.dirt_present || data.result.hasDirt || false,
+        hasProtector: data.result.screen_protector_present || data.result.hasProtector || false,
+        isCracked: data.result.cracks_present || data.result.isCracked || false,
+        // Utiliser les différents champs de justification selon ce qui est disponible
+        justification: data.result.grade_justification || 
+                      data.result.assessment_notes || 
+                      data.result.assessment_summary || 
+                      `Analyse automatique de ${PHOTO_TYPES.find(type => type.id === partType)?.title || partType}`
+      };
+    } catch (error) {
+      console.error(`Erreur lors de l'analyse de ${partType}:`, error);
+      // Retourner un résultat par défaut en cas d'erreur
+      return {
+        part: partType,
+        grade: "C",
+        score: 70,
+        scratches: 0,
+        hasDirt: false,
+        hasProtector: false,
+        justification: "L'analyse automatique n'a pas pu être complétée. Vérification manuelle recommandée."
+      };
+    }
+  };
+  
+  const mapPartTypeToGeminiType = (partType: string): string => {
+    switch (partType) {
+      case "screen": return "screen";
+      case "back": return "back";
+      case "sideRight": return "right";
+      case "sideLeft": return "left";
+      case "bottom": return "bottom";
+      default: return partType;
+    }
+  };
+  
+  const calculateScoreFromGrade = (grade: string): number => {
+    const scores: Record<string, number> = {
+      "A+": 98, "A": 93, "A-": 90,
+      "B+": 88, "B": 83, "B-": 80,
+      "C+": 78, "C": 73, "C-": 70,
+      "D+": 68, "D": 63, "D-": 60,
+      "E": 50
+    };
+    return scores[grade] || 75;
+  };
+
+  const analyzePhotos = async () => {
     setIsUploading(true);
     
-    // Simuler une analyse des photos
-    setTimeout(() => {
-      const simulatedResults = {
-        overallGrade: "A",
-        overallScore: 92,
-        details: [
-          { 
-            part: "screen", 
-            grade: "A+", 
-            score: 95, 
-            scratches: 0, 
-            hasDirt: false, 
-            hasProtector: true, 
-            justification: "L'écran est en parfait état sans aucune rayure visible. Surface très propre avec film protecteur intact. Aucun défaut notable."
-          },
-          { 
-            part: "back", 
-            grade: "A", 
-            score: 90, 
-            scratches: 1, 
-            hasDirt: false, 
-            hasProtector: false,
-            justification: "Excellente condition avec une légère rayure près du logo. La peinture est parfaitement intacte sans décoloration. Matériau d'origine en très bon état."
-          },
-          { 
-            part: "sideRight", 
-            grade: "A-", 
-            score: 89, 
-            scratches: 1, 
-            hasDirt: false, 
-            hasProtector: false,
-            justification: "Le côté droit présente une petite rayure près du bouton d'allumage. Boutons en bon état de fonctionnement. Pas de décoloration ou d'usure significative."
-          },
-          { 
-            part: "sideLeft", 
-            grade: "B+", 
-            score: 87, 
-            scratches: 2, 
-            hasDirt: true, 
-            hasProtector: false,
-            justification: "Deux rayures visibles sur le cadre. Présence de traces de saleté. Quelques marques d'usure au niveau du port de charge mais sans impacts ou déformations."
-          },
-          { 
-            part: "bottom", 
-            grade: "A", 
-            score: 91, 
-            scratches: 0, 
-            hasDirt: true, 
-            hasProtector: false,
-            justification: "Le bas de l'appareil est en très bon état malgré quelques traces de saleté près des haut-parleurs. Aucune rayure visible. Port de charge sans dommage."
-          }
-        ]
-      };
+    try {
+      // Tableau pour stocker tous les résultats d'analyse
+      const analysisResults = [];
       
-      setResults(simulatedResults);
-      setIsUploading(false);
+      // Analyser chaque photo capturée
+      for (const [partType, photoUrl] of Object.entries(capturedPhotos)) {
+        if (photoUrl) {
+          toast({
+            title: `Analyse en cours (${analysisResults.length + 1}/${Object.values(capturedPhotos).filter(Boolean).length})`,
+            description: `Analyse de ${PHOTO_TYPES.find(type => type.id === partType)?.title || partType}...`,
+          });
+          
+          // En mode réel, nous ferions un appel à l'API Gemini pour chaque photo
+          // Pour ce prototype, nous utilisons la fonction simulée
+          const result = await analyzePhotoWithGemini(partType, photoUrl);
+          analysisResults.push(result);
+        }
+      }
+      
+      // Calculer le score global et le grade à partir des résultats individuels
+      const overallScore = Math.round(
+        analysisResults.reduce((sum, result) => sum + result.score, 0) / analysisResults.length
+      );
+      
+      // Déterminer le grade global basé sur le score
+      let overallGrade = "C";
+      if (overallScore >= 95) overallGrade = "A+";
+      else if (overallScore >= 90) overallGrade = "A";
+      else if (overallScore >= 87) overallGrade = "A-";
+      else if (overallScore >= 83) overallGrade = "B+";
+      else if (overallScore >= 80) overallGrade = "B";
+      else if (overallScore >= 77) overallGrade = "B-";
+      else if (overallScore >= 73) overallGrade = "C+";
+      else if (overallScore >= 70) overallGrade = "C";
+      else if (overallScore >= 60) overallGrade = "D";
+      else overallGrade = "E";
+      
+      // Mettre à jour les résultats
+      setResults({
+        overallGrade,
+        overallScore,
+        details: analysisResults
+      });
+      
       setShowResults(true);
       
       toast({
         title: "Analyse terminée",
         description: "L'évaluation esthétique a été complétée avec succès.",
       });
-    }, 2000);
+    } catch (error) {
+      console.error("Erreur lors de l'analyse des photos:", error);
+      toast({
+        title: "Erreur d'analyse",
+        description: "Une erreur est survenue lors de l'analyse des photos.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+    }
   };
   
   const newAnalysis = () => {
@@ -529,6 +604,14 @@ export default function CameraSmart() {
                           <span className="font-semibold">{detail.score}/100</span>
                         </div>
                         <Progress value={detail.score} className="h-1.5 mb-3" />
+                        
+                        {/* Justification de l'analyse */}
+                        {detail.justification && (
+                          <div className="mb-3 pb-3 border-b border-gray-100">
+                            <div className="text-sm font-medium text-gray-700 mb-1">Justification:</div>
+                            <p className="text-sm text-gray-600">{detail.justification}</p>
+                          </div>
+                        )}
                         
                         <div className="grid grid-cols-2 gap-x-3 gap-y-2 mt-3 text-sm">
                           <div>

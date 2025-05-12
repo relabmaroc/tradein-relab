@@ -523,7 +523,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             }
           }
         };
-        reader.readAsDataURL(processedFile);
+        reader.readAsDataURL(processedFileForPreview); // Utiliser le fichier prétraité pour l'affichage seulement
       } catch (error) {
         console.error('Error processing image:', error);
         toast({
@@ -1333,11 +1333,15 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       // Créer un fichier à partir du blob
       const file = new File([blob], `photo_${currentStepData.id}.jpg`, { type: 'image/jpeg' });
       
-      // Prétraiter l'image
-      const processedFile = await preprocessImage(file);
+      // IMPORTANT: On utilise le fichier original sans prétraitement pour l'analyse
+      // pour préserver la qualité de l'image originale
+      const originalFile = file;
       
-      // Créer une URL de prévisualisation
-      const preview = URL.createObjectURL(processedFile);
+      // On crée quand même une version prétraitée UNIQUEMENT pour l'aperçu dans l'interface
+      const processedFileForPreview = await preprocessImage(file);
+      
+      // Créer une URL de prévisualisation (utiliser le fichier prétraité juste pour l'affichage)
+      const preview = URL.createObjectURL(processedFileForPreview);
       
       // Ajouter la photo à notre collection
       setPhotos(prev => {
@@ -1348,14 +1352,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           // Préserver le résultat d'analyse existant s'il existe
           newPhotos[existing] = { 
             label: currentStepData.label, 
-            file: processedFile, 
+            file: originalFile, // Utiliser le fichier original non prétraité pour l'analyse
             preview,
             analysisResult: newPhotos[existing].analysisResult
           };
           return newPhotos;
         }
         // Sinon ajouter une nouvelle
-        return [...prev, { label: currentStepData.label, file: processedFile, preview }];
+        return [...prev, { label: currentStepData.label, file: originalFile, preview }];
       });
       
       // NE PAS arrêter la caméra maintenant - on attend d'abord l'envoi de l'image
@@ -1377,7 +1381,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
           // Créer l'objet photo en préservant les résultats d'analyse existants
           const currentPhoto = { 
             label: currentStepData.label, 
-            file: processedFile, 
+            file: originalFile, // Utiliser le fichier original non prétraité pour l'analyse
             preview,
             analysisResult: analysisResult
           };
@@ -1405,6 +1409,9 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             // IMPORTANT: Attendre un bref délai pour s'assurer que l'état est mis à jour
             await new Promise(resolve => setTimeout(resolve, 50));
             
+            // S'assurer que le currentPhoto utilise bien le fichier original
+            currentPhoto.file = originalFile; // Redondant mais pour être sûr
+            
             // Traitement d'analyse selon le mode
             if (captureMode === 'sequential') {
               toast({
@@ -1414,7 +1421,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               });
               
               // Soumettre pour analyse en mode séquentiel, en arrière-plan (non bloquant)
-              console.log(`[processCapture] Envoi de la photo à analyser en arrière-plan (mode sequential)`);
+              console.log(`[processCapture] Envoi de la photo originale (non prétraitée) à analyser en arrière-plan (mode sequential)`);
               
               // Lancer l'analyse en arrière-plan avec runInBackground=true
               submitPhotoForAnalysis(currentPhoto, currentStepIndex, true)
@@ -1430,7 +1437,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 });
             } else {
               // En mode photo, lancer une analyse en arrière-plan (non bloquante)
-              console.log(`[processCapture] Mode photo - lancement analyse en arrière-plan`);
+              console.log(`[processCapture] Mode photo - lancement analyse en arrière-plan avec l'image originale (non prétraitée)`);
               
               // Lancer l'analyse en arrière-plan via submitPhotoForAnalysis directement
               // au lieu d'utiliser analyzeCurrentPhotoImmediately

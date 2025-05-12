@@ -8,45 +8,63 @@ Agissez en tant qu'évaluateur expert en état de smartphones.
 
 **CARACTÉRISTIQUES VISUELLES DES MATÉRIAUX - GUIDE DE RÉFÉRENCE :**
 
-1. **Aluminium brillant**
-   * Apparence : Surface lisse et réfléchissante avec un éclat métallique prononcé
+1. **Aluminium anodisé/brillant**
+   * Apparence : Surface lisse, satinée ou brillante avec un éclat métallique prononcé, SANS texture visible
    * Reflets : Réfléchit la lumière de manière uniforme, créant des reflets nets et brillants
+   * Texture : Surface LISSE sans grain visible même en gros plan
    * Couleur : Généralement argenté clair ou couleurs vives (or, bleu, rouge, etc.) avec une finition uniforme
    * Marques distinctives : Les rayures apparaissent clairement contrastées sur la surface lisse
+   * Aspect visuel global : Aspect uniforme, peu ou pas de reflets brillants selon l'angle
    * Modèles courants : iPhone standard (non-Pro), certains modèles Samsung, etc.
+   * CRITIQUE : Les reflets sur l'aluminium sont NETS et DÉFINIS, pas diffus
 
 2. **Titane brossé**
-   * Apparence : Surface mate avec texture micro-rainurée visible (lignes parallèles fines)
-   * Reflets : Diffuse la lumière plutôt que de la réfléchir directement, aspect satiné
-   * Couleur : Tons généralement plus sombres et plus profonds (gris titane, noir sidéral)
-   * Marques distinctives : Texture naturelle qui peut masquer de légères rayures
-   * Modèles courants : Uniquement iPhone 15 Pro/Pro Max et modèles ultérieurs
+   * Apparence : Surface STRICTEMENT MATE avec texture micro-rainurée clairement visible (lignes parallèles fines)
+   * Reflets : DIFFUSE la lumière plutôt que de la réfléchir, aspect granuleux sous certains angles
+   * Texture : Surface avec grain perceptible, MICRO-RUGUEUSE au toucher
+   * Couleur : Tons plus sombres et profonds (gris titane, noir sidéral) avec aspect moins "métallique"
+   * Caractéristique distinctive CRITIQUE : Présente TOUJOURS un motif de lignes parallèles visibles
+   * Traces : Montre facilement des traces grasses mais elles restent superficielles
+   * Modèles courants : UNIQUEMENT iPhone 15 Pro/Pro Max, aucun autre modèle Apple
+   * IMPORTANT : Le véritable titane brossé est RARE et n'existe que sur très peu de modèles récents
 
-3. **Acier inoxydable**
-   * Apparence : Plus brillant que le titane mais moins que l'aluminium poli
-   * Reflets : Semi-réfléchissant avec un aspect plus dense et "solide"
+3. **Acier inoxydable poli**
+   * Apparence : Surface EXTRÊMEMENT BRILLANTE avec effet miroir prononcé
+   * Reflets : Effet miroir clair, reflets nets et déformants très visibles
+   * Texture : Parfaitement lisse
+   * Aspect : Plus "lourd" visuellement et plus "solide" que l'aluminium
    * Couleur : Argenté avec une teinte légèrement plus grise/bleutée que l'aluminium
-   * Marques distinctives : Surface très lisse mais avec un aspect plus "substantiel"
-   * Modèles courants : iPhone 12/13/14 Pro, certains Samsung Galaxy
+   * Modèles courants : iPhone 12/13/14 Pro, certains Samsung Galaxy de gamme haute
 
 4. **Verre**
    * Apparence : Surface extrêmement lisse et parfaitement plane
    * Reflets : Produit des reflets très nets, comme un miroir
+   * Texture : AUCUNE texture perceptible, parfaitement lisse
    * Sensation : Froid au toucher, texture glissante
-   * Caractéristiques : Peut être mat ou brillant selon le traitement
+   * Caractéristiques : Peut être mat (dépoli) ou brillant selon le traitement
+   * Distinction critique : Contrairement au métal, le verre a une transparence ou translucidité variable
 
 **DIFFÉRENCIATION CRITIQUE ENTRE MATÉRIAUX SIMILAIRES :**
 
-1. **Aluminium brillant vs Titane brossé**
-   * L'aluminium brillant RÉFLÉCHIT la lumière comme un miroir, le titane la DIFFUSE
-   * L'aluminium a une surface LISSE au toucher, le titane a une texture MICRORUGUEUSE perceptible
-   * L'aluminium est plus LÉGER visuellement, le titane a un aspect plus DENSE et PREMIUM
-   * Le titane brossé présente TOUJOURS un motif de fines lignes directionnelles parallèles
+1. **Aluminium brillant vs Titane brossé - POINTS ESSENTIELS :**
+   * L'aluminium brillant RÉFLÉCHIT la lumière de façon nette comme un miroir, le titane la DIFFUSE créant un aspect plus granuleux
+   * L'aluminium a une surface PARFAITEMENT LISSE sans texture visible, le titane a TOUJOURS une texture MICRORUGUEUSE avec lignes visibles
+   * POINT CRITIQUE : Le titane brossé présente SYSTÉMATIQUEMENT un motif de fines lignes directionnelles parallèles qui ne sont PAS des rayures
+   * Le titane a un aspect nettement plus MAT avec une surface NON RÉFLÉCHISSANTE
+   * IMPORTANT : Si aucun motif de brossage n'est visible sur la surface, il ne s'agit PAS de titane brossé
+   * CRITICAL : Le titane existe UNIQUEMENT sur les iPhone 15 Pro/Pro Max et les modèles ultérieurs
 
 2. **Aluminium brillant vs Acier inoxydable**
-   * L'acier est plus LOURD visuellement et semble plus "solide" que l'aluminium
-   * L'acier a des reflets plus PROFONDS et moins "superficiels" que l'aluminium
+   * L'acier inoxydable a un effet miroir BEAUCOUP plus prononcé que l'aluminium anodisé
+   * L'acier inoxydable crée des reflets BEAUCOUP plus intenses et déformants
+   * L'acier a un aspect nettement plus "premium" et plus "massif" visuellement
    * L'aluminium a souvent des couleurs plus VIVES, l'acier reste dans les tons ARGENTÉS/GRIS
+
+3. **Consignes d'ajustement selon le matériau identifié :**
+   * Si vous détectez du **titane brossé**, **ne considérez pas comme des défauts** les traces de doigts, reflets huileux ou marques de surface superficielles si elles sont probablement nettoyables.
+   * Si vous détectez de l'**acier inoxydable poli**, **ignorez les reflets brillants**, les déformations visuelles causées par l'effet miroir ou les empreintes non incrustées.
+   * Si vous détectez de l'**aluminium anodisé**, faites attention à ne pas surévaluer les micro-rayures visibles uniquement à cause de la lumière diffusée ; considérez uniquement celles qui sont bien marquées.
+   * Si vous détectez du **verre**, distinguez bien les **reflets de lumière** (non défauts) des véritables rayures (défauts).
 
 **INDICES SPÉCIFIQUES AU MODÈLE DE TÉLÉPHONE :**
 

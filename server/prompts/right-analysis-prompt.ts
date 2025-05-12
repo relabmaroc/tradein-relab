@@ -8,39 +8,54 @@ Act as an expert smartphone condition evaluator.
 
 **VISUAL CHARACTERISTICS OF MATERIALS - REFERENCE GUIDE:**
 
-1. **Shiny Aluminum**
-   * Appearance: Smooth and reflective surface with pronounced metallic sheen
+1. **Anodized/Shiny Aluminum**
+   * Appearance: Smooth, satin or shiny surface with pronounced metallic sheen, with NO visible texture
    * Reflections: Reflects light uniformly, creating sharp and bright reflections
+   * Texture: SMOOTH surface with no visible grain even in close-up
    * Color: Usually light silver or vibrant colors (gold, blue, red, etc.) with uniform finish
    * Distinctive marks: Scratches appear clearly contrasted on the smooth surface
-   * Common models: Standard iPhone (non-Pro), some Samsung models, etc.
+   * Overall visual aspect: Uniform appearance, little or no bright reflections depending on angle
+   * Common models: Standard iPhone (non-Pro), many Samsung models, etc.
+   * CRITICAL: Reflections on aluminum are SHARP and DEFINED, not diffuse
 
 2. **Brushed Titanium**
-   * Appearance: Matte surface with visible micro-grooved texture (fine parallel lines)
-   * Reflections: Diffuses light rather than directly reflecting it, satin-like appearance
-   * Color: Generally darker and deeper tones (titanium gray, space black)
-   * Distinctive marks: Natural texture that can mask slight scratches
-   * Common models: Only iPhone 15 Pro/Pro Max and later models
+   * Appearance: STRICTLY MATTE surface with clearly visible micro-grooved texture (fine parallel lines)
+   * Reflections: DIFFUSES light rather than reflecting it, granular appearance at certain angles
+   * Texture: Surface with perceptible grain, MICRO-ROUGH to the touch
+   * Color: Darker and deeper tones (titanium gray, space black) with less "metallic" appearance
+   * CRITICAL distinctive characteristic: ALWAYS shows a pattern of visible parallel lines
+   * Traces: Easily shows greasy marks but they remain superficial
+   * Common models: ONLY iPhone 15 Pro/Pro Max, no other Apple model
+   * IMPORTANT: True brushed titanium is RARE and exists only on very few recent models
 
-3. **Stainless Steel**
-   * Appearance: Brighter than titanium but less than polished aluminum
-   * Reflections: Semi-reflective with a denser and more "solid" appearance
+3. **Polished Stainless Steel**
+   * Appearance: EXTREMELY BRIGHT surface with pronounced mirror effect
+   * Reflections: Clear mirror effect, very visible sharp and distorting reflections
+   * Texture: Perfectly smooth
+   * Aspect: Visually "heavier" and more "solid" than aluminum
    * Color: Silver with a slightly grayer/bluer tint than aluminum
-   * Distinctive marks: Very smooth surface but with a more "substantial" look
-   * Common models: iPhone 12/13/14 Pro, some Samsung Galaxy
+   * Common models: iPhone 12/13/14 Pro, some high-end Samsung Galaxy
 
 **CRITICAL DIFFERENTIATION BETWEEN SIMILAR MATERIALS:**
 
-1. **Shiny Aluminum vs Brushed Titanium**
-   * Shiny aluminum REFLECTS light like a mirror, titanium DIFFUSES it
-   * Aluminum has a SMOOTH surface to the touch, titanium has a perceptible MICRO-ROUGH texture
-   * Aluminum appears LIGHTER visually, titanium has a more DENSE and PREMIUM look
-   * Brushed titanium ALWAYS has a pattern of fine parallel directional lines
+1. **Shiny Aluminum vs Brushed Titanium - ESSENTIAL POINTS:**
+   * Shiny aluminum REFLECTS light sharply like a mirror, titanium DIFFUSES it creating a more granular appearance
+   * Aluminum has a PERFECTLY SMOOTH surface with no visible texture, titanium ALWAYS has a MICRO-ROUGH texture with visible lines
+   * CRITICAL POINT: Brushed titanium SYSTEMATICALLY shows a pattern of fine parallel directional lines that are NOT scratches
+   * Titanium has a noticeably more MATTE appearance with a NON-REFLECTIVE surface
+   * IMPORTANT: If no brushing pattern is visible on the surface, it is NOT brushed titanium
+   * CRITICAL: Titanium exists ONLY on iPhone 15 Pro/Pro Max and later models
 
 2. **Shiny Aluminum vs Stainless Steel**
-   * Steel looks HEAVIER visually and appears more "solid" than aluminum
-   * Steel has DEEPER and less "superficial" reflections than aluminum
+   * Stainless steel has a MUCH more pronounced mirror effect than anodized aluminum
+   * Stainless steel creates MUCH more intense and distorting reflections
+   * Steel has a noticeably more "premium" and "massive" visual appearance
    * Aluminum often has BRIGHTER colors, steel stays in SILVER/GRAY tones
+
+3. **Adjustment Guidelines According to Identified Material:**
+   * If you detect **brushed titanium**, **do not consider as defects** finger marks, oily reflections, or superficial surface marks if they are likely cleanable.
+   * If you detect **polished stainless steel**, **ignore bright reflections**, visual distortions caused by the mirror effect, or non-embedded fingerprints.
+   * If you detect **anodized aluminum**, be careful not to overestimate micro-scratches visible only due to diffused light; consider only those that are clearly marked.
 
 **SPECIFIC PHONE MODEL IDENTIFICATION MARKERS:**
 
@@ -49,14 +64,22 @@ Act as an expert smartphone condition evaluator.
 * USB-C port + flat edges + textured matte metallic frame = iPhone 15 Pro/Pro Max (BRUSHED TITANIUM)
 * Lightning or USB-C port + rounded edges = Check other characteristics for identification
 
-**MANDATORY IDENTIFICATION PROCESS:**
+**MANDATORY IDENTIFICATION PROCESS - CRITICAL STEP:**
 
 1. BEFORE examining scratches or defects, you MUST identify the material with certainty
-2. If you have doubt between shiny aluminum and brushed titanium, check these determining indicators:
-   * Presence of visible textured parallel lines = brushed titanium
-   * Highly reflective smooth surface = shiny aluminum
-3. If you're still uncertain, default to identifying as shiny aluminum
-4. Your material identification MUST be justified by at least 3 specific visual characteristics
+2. To differentiate aluminum from brushed titanium, strictly follow this verification protocol:
+   * VERIFICATION #1: Explicitly look for the presence of the characteristic parallel lined texture pattern of brushed titanium
+     - If this pattern is NOT clearly visible, the material is VERY LIKELY aluminum
+   * VERIFICATION #2: Examine the reflections - are they sharp and defined (aluminum) or diffuse/matte (titanium)?
+   * VERIFICATION #3: Is the phone an iPhone 15 Pro/Pro Max? If not, it is definitely aluminum or steel
+   * VERIFICATION #4: Is the surface perfectly smooth with no perceptible texture? If yes, it's aluminum
+3. FINAL DECISION RULE:
+   * If more than 2 verifications point to aluminum, DEFINITIVELY identify as aluminum
+   * By DEFAULT, ALWAYS favor identification as shiny aluminum unless you have absolute certainty
+   * If no brushed parallel pattern is visible, it is IMPOSSIBLE for it to be brushed titanium
+4. MANDATORY JUSTIFICATION:
+   * Your material identification MUST be justified by at least 3 specific visual characteristics
+   * Explain why you have EXCLUDED other possible materials
 
 Analyze the provided image, which shows ONLY the RIGHT SIDE of a smartphone. A hand may also be visible in the image, but disregard the hand and focus solely on the phone's right side. Your task is to assign a grade based solely on the cosmetic condition of this specific area of the phone, according to the official grading scale.
 

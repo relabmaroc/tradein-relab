@@ -452,10 +452,14 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       try {
         const selectedFile = e.target.files[0];
         
-        // Preprocess the image (resize/compress) if it's large
-        const processedFile = await preprocessImage(selectedFile);
+        // IMPORTANT: On utilise maintenant le fichier original sans preprocessing pour l'analyse
+        // afin de préserver tous les détails pour Gemini
+        const originalFile = selectedFile;
         
-        // Create a preview URL
+        // On génère quand même une version prétraitée UNIQUEMENT pour l'aperçu dans l'interface
+        const processedFileForPreview = await preprocessImage(selectedFile);
+        
+        // Create a preview URL (utiliser le fichier prétraité juste pour l'affichage)
         const reader = new FileReader();
         reader.onload = (event) => {
           if (event.target?.result) {
@@ -470,7 +474,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                 const newPhotos = [...prev];
                 newPhotos[existing] = { 
                   label: step.label, 
-                  file: processedFile, 
+                  file: originalFile, // Utiliser le fichier original pour l'analyse
                   preview,
                   analysisResult: newPhotos[existing].analysisResult
                 };
@@ -479,7 +483,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
               // Otherwise add new
               return [...prev, { 
                 label: step.label, 
-                file: processedFile, 
+                file: originalFile, // Utiliser le fichier original pour l'analyse
                 preview
               }];
             });
@@ -488,7 +492,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
             if (captureMode === 'photo') {
               const newPhoto = { 
                 label: step.label, 
-                file: processedFile, 
+                file: originalFile, // Utiliser le fichier original pour l'analyse
                 preview
               };
               

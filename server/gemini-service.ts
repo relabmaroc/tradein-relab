@@ -27,6 +27,7 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
 * **Distinction entre les rayures et les artefacts :** Faites attention à distinguer les rayures réelles sur la surface en verre de l'écran des marques qui pourraient être des reflets de lumière, des ombres ou des artefacts de l'arrière-plan. Ne considérez que les marques clairement identifiables comme des rayures sur l'écran lui-même. 
 * **Attention particulière aux bords :** Les bords de l'écran présentent souvent des réflexions de lumière qui peuvent ressembler à des rayures. Soyez particulièrement vigilant dans ces zones et ne comptabilisez que les défauts dont vous êtes absolument certain qu'il s'agit de rayures physiques et non de simples effets lumineux.
 * **Profondeur et longueur des rayures :** Pour qu'une rayure soit comptabilisée comme "distincte", elle doit obligatoirement être suffisamment profonde pour créer une démarcation claire et permanente sur la surface de l'écran, ET avoir une longueur significative d'au moins 5-7 mm (soit environ 5% de la largeur d'un écran standard). Les marques superficielles, les rayures courtes (moins de 5 mm), ou celles qui n'affectent que le revêtement oléophobe, doivent être classées comme micro-rayures et non comme rayures distinctes, quelle que soit leur visibilité. La longueur est un critère déterminant : même si une rayure est visible, si elle mesure moins de 5 mm, elle doit être considérée comme une micro-rayure.
+* **Film protecteur :** Il est crucial de déterminer si les rayures observées sont sur un film protecteur ou sur l'écran lui-même. Si un film protecteur est présent (identifiable par ses bords, des bulles d'air, ou une texture différente du verre), analysez l'état du film mais indiquez clairement "film protecteur présent" dans votre évaluation. Les rayures sur un film protecteur sont moins graves que celles sur l'écran lui-même, car le film peut être remplacé.
 * **Cohérence :** Appliquez l'échelle de notation de manière cohérente. Évitez les variations subjectives dans l'interprétation des grades.
 
 ## TÂCHES D'ANALYSE :
@@ -41,6 +42,7 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
      * IMPORTANT : Les rayures petites, courtes ou légères doivent toujours être classées comme micro-rayures, même si elles sont visibles.
      * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques UNIQUEMENT des rayures longues, profondes et distinctes.
    * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible sur l'écran.
+   * **Film protecteur :** Déterminez si un film protecteur est présent sur l'écran. Recherchez des indices comme des bulles d'air, des bords visibles du film, une texture différente du verre standard, ou des reflets particuliers. Si un film protecteur est détecté, indiquez clairement "film protecteur" dans votre évaluation.
 4. **Limites :** Indiquez brièvement que l'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible.
 
 Analysez l'image maintenant selon ces instructions.
@@ -55,6 +57,8 @@ Formatez votre réponse en JSON avec la structure suivante :
   "prominent_scratches": [
     { "location": "emplacement", "description": "caractéristiques" }
   ],
+  "protective_film_present": boolean,
+  "protective_film_notes": "Description du film protecteur ou 'Aucun observé'",
   "assessment_notes": "Notes supplémentaires incluant les limites"
 }
 `;

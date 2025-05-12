@@ -36,7 +36,12 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 🧠 ÉTAPE 2 : ADAPTATION DU GRADING SELON LE MATÉRIAU
 -----------------------
 
-- Si le matériau est **titane brossé**, ne considère pas comme défauts : traces grasses, reflets huileux, texture brossée naturelle.
+- Si le matériau est **titane brossé** :
+  * Ne considère JAMAIS comme défauts : traces de doigts, marques grasses, reflets huileux, texture brossée naturelle
+  * Les traces de doigts/huile sur titane ont un aspect caractéristique : zones plus sombres avec contours irréguliers en forme d'empreintes
+  * Ces traces changent légèrement d'apparence selon l'angle, sont "posées" sur la surface (et non intégrées dans le matériau)
+  * CRUCIAL : NE PAS confondre ces traces normales avec une décoloration permanente ou une usure de finition
+
 - Si **acier inoxydable**, ignore les reflets brillants ou déformants s'ils sont symétriques et réguliers.
 - Si **aluminium**, attention à ne pas surévaluer les micro-rayures dues à la lumière rasante.
 

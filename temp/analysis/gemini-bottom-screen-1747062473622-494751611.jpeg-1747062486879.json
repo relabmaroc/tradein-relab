@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Le port USB-C, les bords plats et l'aspect mat du cadre métallique suggèrent fortement un iPhone 15 Pro/Pro Max, les seuls modèles Apple utilisant du titane brossé.  L'absence de reflets nets et brillants comme sur l'aluminium, combinée à un aspect globalement mat, renforce cette identification. La couleur sombre du cadre correspond également aux finitions titane typiques. Bien que la texture brossée ne soit pas parfaitement visible sur l'image, la combinaison des autres caractéristiques visuelles permet de conclure avec une forte probabilité qu'il s'agit de titane.",
+  "overall_grade": "A",
+  "grade_justification": "Après avoir exclu les éléments de design intentionnels (lignes de jointure, contour du port USB-C, grilles de haut-parleur), aucune rayure, fissure, ou dommage significatif n'est visible.  Quelques traces superficielles sont présentes, mais elles semblent être des empreintes digitales ou des résidus nettoyables, ce qui est courant sur le titane brossé et n'affecte pas la note A.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition semble intacte, sans érosion ni écaillage visible.  L'aspect légèrement irrégulier sur certaines zones est probablement dû à la texture naturelle du titane brossé et à la présence d'empreintes digitales, et non à une altération de la peinture.",
+  "port_condition": "Le port USB-C semble propre et en bon état, sans rayures ni dommage apparent. L'alignement semble correct.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont alignées et ne présentent aucun dommage visible (enfoncement, obstruction, etc.).",
+  "microphone_condition": "Le microphone semble en bon état, sans obstruction ni dommage apparent.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "L'identification du matériau comme titane brossé a été cruciale pour l'évaluation.  Les traces visibles sur l'image ont été interprétées comme des résidus superficiels typiques de ce matériau, et non comme des rayures, ce qui a permis de maintenir la note A.  Si le matériau avait été identifié à tort comme de l'aluminium, ces mêmes traces auraient pu être considérées comme des micro-rayures, impactant négativement la note.  L'absence de reflets nets et brillants, caractéristique de l'aluminium, a confirmé l'identification comme titane.",
+  "executionTime": 12923,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747062473622-494751611.jpeg"
+}

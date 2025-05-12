@@ -18,9 +18,8 @@ export const TOP_ANALYSIS_PROMPT = `
     Peut paraître plus marqué sous certains angles à cause de la diffusion de lumière.
 
 • L'identification comme "titane brossé" n'est autorisée QUE si l'image montre SANS AUCUN DOUTE POSSIBLE la caractéristique suivante:
-  1. Motif de lignes parallèles brossées CLAIREMENT VISIBLES sur une partie significative de la surface (au moins 30%)
+  1. Finition mate avec texture visible, surface peu réfléchissante, reflets doux, aspect légèrement granuleux
 • Si ce critère est absent ou incertain, l'identification DOIT être "aluminium anodisé"
-• Si vous écrivez "la texture brossée n'est pas parfaitement visible", vous DEVEZ identifier comme aluminium
 
 Agissez en tant qu'évaluateur expert de l'état des smartphones.
 

@@ -18,9 +18,8 @@ export const RIGHT_ANALYSIS_PROMPT = `
     May appear more marked at certain angles due to light diffusion.
 
 • Identification as "brushed titanium" is ONLY allowed if the image shows WITHOUT ANY POSSIBLE DOUBT the following characteristic:
-  1. CLEARLY VISIBLE brushed parallel lines pattern on a significant portion of the surface (at least 30%)
+  1. Matte finish with visible texture, low-reflective surface, soft reflections, slightly grainy appearance
 • If this criterion is absent or uncertain, identification MUST be "anodized aluminum"
-• If you write "the brushed texture is not perfectly visible", you MUST identify as aluminum
 
 Act as an expert smartphone condition evaluator. 
 

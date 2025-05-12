@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "Surface lisse et brillante avec des reflets nets, couleur vive (bleu foncé). Absence de texture brossée visible et l'aspect général ne correspond pas à l'acier inoxydable poli.",
+  "overall_grade": "B",
+  "grade_justification": "Présence d'un petit impact/enfoncement sur la tranche inférieure, près du port de charge.  Malgré l'absence d'autres défauts visibles, cet impact seul impose un grade B maximum.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Petit impact/enfoncement sur la tranche inférieure près du port de charge.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas d'usure ni de décoloration visible.",
+  "port_condition": "Bon état, aucune rayure ni oxydation visible.",
+  "speaker_grills_condition": "Propres et non obstruées.",
+  "microphone_condition": "Apparence normale, non obstrué ni enfoncé.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucun",
+  "executionTime": 6290,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747069378079-669193308.jpeg"
+}

@@ -1,0 +1,41 @@
+{
+  "overall_grade": "C",
+  "grade_justification": "L'écran présente de nombreuses rayures distinctes et profondes clairement visibles, justifiant une note C. Aucune fissure n'est observée.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 7,
+  "prominent_scratches": [
+    {
+      "location": "Centre gauche",
+      "description": "Rayure longue et profonde"
+    },
+    {
+      "location": "Haut gauche",
+      "description": "Rayure longue et profonde"
+    },
+    {
+      "location": "Milieu",
+      "description": "Rayure longue et profonde"
+    },
+    {
+      "location": "Centre droit",
+      "description": "Rayure longue et profonde"
+    },
+    {
+      "location": "Bas gauche",
+      "description": "Rayure longue et profonde"
+    },
+    {
+      "location": "Bas centre",
+      "description": "Rayure longue et profonde"
+    },
+    {
+      "location": "Bas droit",
+      "description": "Rayure longue et profonde"
+    }
+  ],
+  "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Les reflets et les ombres ont été soigneusement pris en compte pour ne comptabiliser que les rayures réelles. Seules les rayures longues (plus de 5-7mm) et profondes ont été comptabilisées dans le 'screen_scratch_count'. Les micro-rayures, bien que nombreuses, ne sont pas le facteur déterminant pour la note C, car la présence de rayures distinctes et profondes est suffisante pour justifier cette note.",
+  "executionTime": 7074,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747069503543-994757983.jpeg"
+}

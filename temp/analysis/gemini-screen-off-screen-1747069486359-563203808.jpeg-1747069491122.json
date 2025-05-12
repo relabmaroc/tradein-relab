@@ -1,0 +1,12 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "Présence de multiples fissures sur l'écran.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Plusieurs fissures sont visibles sur les bords de l'écran, notamment en haut à gauche, en bas à gauche et en bas à droite.  D'autres petites fissures ou éclats semblent également présents sur la surface de l'écran.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'état du cadre, des boutons ou d'autres composants n'a pas été pris en compte.  La présence de fissures entraîne automatiquement une note 'D', conformément à l'échelle de notation.",
+  "executionTime": 4433,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747069486359-563203808.jpeg"
+}

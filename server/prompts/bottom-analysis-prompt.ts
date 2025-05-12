@@ -49,7 +49,13 @@ IMPORTANT : Pour être comptabilisée comme une rayure, une marque doit :
 - Ne pas être symétrique ou placée de manière stratégique
 - Ne pas correspondre aux descriptions d'éléments de design mentionnés précédemment
 
-- **scratches** : Rayures ou micro-rayures, après avoir exclu tous les éléments de design intentionnels (jointures, lignes de transition, etc.)
+- **scratches** : EXAMINEZ MINUTIEUSEMENT toute la surface visible pour détecter les rayures ou micro-rayures, après avoir exclu tous les éléments de design intentionnels (jointures, lignes de transition, etc.). Recherchez spécifiquement :
+  * Les micro-rayures superficielles (même les plus fines qui ne sont visibles qu'à certains angles de lumière)
+  * Les marques légères qui perturbent la régularité de la surface
+  * Les rayures sur les bords ou les coins, souvent négligées
+  * Les zones où la finition semble altérée par de multiples rayures fines
+  
+  IMPORTANT : Même les micro-rayures très subtiles doivent être identifiées et décrites. La présence de plusieurs micro-rayures peut justifier une note B même si elles sont individuellement peu visibles.
 - **cracks** : Cassures, fissures, éclats (verre ou métal)
 - **discoloration** : Zones décolorées ou ternies, localisées ou diffuses
 - **oxidation** : Traces de corrosion, oxydation, ou résidus métalliques
@@ -58,7 +64,15 @@ IMPORTANT : Pour être comptabilisée comme une rayure, une marque doit :
 ---
 
 4. **État de la finition/peinture (paint_condition)**  
-Évaluez l'intégrité de la peinture ou de la finition (égratignures, érosion, brillance perdue, écaillage), en insistant sur les zones de frottement (bords et contours du port).
+Évaluez TRÈS ATTENTIVEMENT l'intégrité de la peinture ou de la finition. EXAMINEZ MINUTIEUSEMENT les aspects suivants :
+- Micro-rayures superficielles (même les plus fines qui captent la lumière)
+- Égratignures ou petites abrasions sur la surface
+- Zones où la brillance originale a été altérée (aspects mats)
+- Petites marques d'usure ou traces de frottement
+- Érosion de la couche de peinture
+- Écaillage ou pelage de la finition
+
+IMPORTANT : Même les dommages mineurs à la peinture doivent être identifiés. Soyez particulièrement vigilant aux zones où la lumière révèle une texture irrégulière ou des traces fines. Ces défauts sont souvent subtils mais significatifs pour l'évaluation. Si vous voyez une surface qui n'est pas parfaitement uniforme, cela indique probablement une usure de la peinture.
 
 ---
 

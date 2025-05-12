@@ -1,0 +1,37 @@
+{
+  "overall_grade": "C",
+  "grade_justification": "L'écran présente de nombreuses rayures profondes et distinctes clairement visibles, justifiant une note C.  Aucune fissure n'est observée.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 7,
+  "prominent_scratches": [
+    {
+      "location": "Bord supérieur gauche",
+      "description": "Rayure profonde et distincte d'environ 1 cm"
+    },
+    {
+      "location": "Milieu gauche",
+      "description": "Rayure profonde et distincte d'environ 1.5 cm"
+    },
+    {
+      "location": "Bord inférieur gauche",
+      "description": "Rayure profonde et distincte d'environ 1 cm"
+    },
+    {
+      "location": "Bord supérieur droit",
+      "description": "Rayure profonde et distincte d'environ 0.5 cm"
+    },
+    {
+      "location": "Milieu droit",
+      "description": "Rayure profonde et distincte d'environ 1 cm"
+    },
+    {
+      "location": "Bord inférieur droit",
+      "description": "Deux rayures profondes et distinctes d'environ 1 cm chacune"
+    }
+  ],
+  "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  Bien que de nombreuses micro-rayures soient présentes, la présence de rayures profondes et distinctes est le facteur déterminant pour la note C.  L'état du cadre, de la caméra ou d'autres parties du téléphone n'a pas été pris en compte.",
+  "executionTime": 7974,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747050718844-602853022.jpeg"
+}

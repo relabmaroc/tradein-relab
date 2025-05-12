@@ -17,11 +17,14 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
    - Surface satinée ou brillante, sans texture visible
    - Reflets nets, réguliers
    - Couleurs vives ou argentées claires
+   - Aspect homogène, sans grain visible
 
 2. **Titane brossé** :
-   - Surface mate, reflets diffus
-   - Texture visible en lignes parallèles très fines (brossage)
-   - Présente facilement des traces de doigts, mais elles sont superficielles
+   - Surface mate avec reflets diffus et atténués
+   - Texture visible: minuscules lignes parallèles très fines (brossage)
+   - Accumule TRÈS facilement les traces de doigts (aspect gras caractéristique)
+   - Teinte grise plus foncée et plus chaude que l'aluminium
+   - Présent uniquement sur les iPhone 15 Pro/Pro Max (côté droit)
 
 3. **Acier inoxydable poli** :
    - Surface très brillante, effet miroir
@@ -36,9 +39,19 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 🧠 ÉTAPE 2 : ADAPTATION DU GRADING SELON LE MATÉRIAU
 -----------------------
 
-- Si le matériau est **titane brossé**, ne considère pas comme défauts : traces grasses, reflets huileux, texture brossée naturelle.
-- Si **acier inoxydable**, ignore les reflets brillants ou déformants s'ils sont symétriques et réguliers.
-- Si **aluminium**, attention à ne pas surévaluer les micro-rayures dues à la lumière rasante.
+- Si le matériau est **titane brossé** :
+  * Ne considère JAMAIS comme défauts : traces de doigts, marques huileuses, reflets gras, texture brossée naturelle
+  * Ces caractéristiques sont NORMALES sur titane et ne doivent PAS réduire le grade
+  * Une surface en titane avec uniquement des traces de doigts doit rester en grade A ou A+
+  * Seules les rayures mécaniques/abrasions permanentes sont à considérer comme défauts
+
+- Si **acier inoxydable** :
+  * Ignore les reflets brillants ou déformants s'ils sont symétriques et réguliers
+  * Sois particulièrement attentif aux micro-rayures (plus visibles sur l'acier poli)
+
+- Si **aluminium** :
+  * Attention à ne pas surévaluer les micro-rayures superficielles dues à la lumière rasante
+  * Les micro-rayures légères sont normales sur l'aluminium et ne justifient pas un grade B
 
 -----------------------
 🧪 ÉTAPE 3 : ÉVALUATION COSMÉTIQUE STRUCTURÉE
@@ -46,16 +59,21 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 
 1. **Note globale (overall_grade)** :
 - A+ : Parfait, aucun défaut, finitions intactes
-- A : Jusqu'à 2 micro-rayures très légères visibles sous lumière rasante
-- B : Plusieurs micro-rayures visibles, 1–3 rayures fines
+- A : Jusqu'à 4-5 micro-rayures très légères visibles uniquement sous lumière rasante
+- B : Plusieurs micro-rayures clairement visibles OU 1-3 rayures fines mais distinctes
 - C : Rayures longues/profondes, légères décolorations ou usure
 - D : Dommages marqués, oxydation, enfoncements
+
+IMPORTANT: Pour l'aluminium, n'attribue pas un grade B si les micro-rayures sont superficielles et visibles uniquement sous certains angles d'éclairage. Les micro-rayures légères sont normales sur l'aluminium et ne justifient pas de déclassement en B si elles sont peu profondes.
 
 2. **Critères de jugement** :
 - Exclure les éléments de design : lignes d'antenne, joints, découpes pour microphones
 - Rayures : irrégulières, non symétriques, visibles à l'œil nu
 - Propreté : ignorer poussières, peluches, gouttelettes d'eau, traces nettoyables
 - Tenir compte des effets d'optique dus aux bords courbés (ne pas les confondre avec des rayures)
+- DISTINCTION CRITIQUE : 
+  * Traces temporaires (à IGNORER): traces de doigts, marques huileuses, empreintes, voile gras
+  * Défauts permanents (à ÉVALUER): rayures, abrasions, éraflures qui restent après nettoyage
 
 -----------------------
 📦 FORMAT DE RÉPONSE ATTENDU

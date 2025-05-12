@@ -1901,11 +1901,21 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
         
         // Journaliser chaque association
         console.log(`DIAGNOSTIC CRITIQUE - Associant ${photo.label} avec résultat:`, 
-          result ? { gradeAvailable: !!result.grade || !!result.overall_grade } : 'aucun résultat');
+          result ? { gradeAvailable: !!result.grade } : 'aucun résultat');
+        
+        // Si nous avons un résultat mais pas de grade, et qu'il y a un overall_grade,
+        // copier overall_grade vers grade pour standardiser
+        let finalResult = result;
+        if (finalResult && !finalResult.grade && finalResult.overall_grade) {
+          finalResult = {
+            ...finalResult,
+            grade: finalResult.overall_grade
+          };
+        }
         
         return {
           ...photo,
-          analysisResult: result || photo.analysisResult || null // Préserver tout résultat existant
+          analysisResult: finalResult || photo.analysisResult || null // Préserver tout résultat existant
         };
       });
       
@@ -1913,7 +1923,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       console.log('DIAGNOSTIC CRITIQUE - Photos à envoyer au parent:', photosWithResults.map(p => ({
         label: p.label,
         hasAnalysisResult: !!p.analysisResult,
-        resultGrade: p.analysisResult?.grade || p.analysisResult?.overall_grade || 'non défini'
+        resultGrade: p.analysisResult?.grade || 'non défini'
       })));
       
       // Afficher un toast final
@@ -2221,18 +2231,15 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                             <div className="flex justify-between items-center mb-1">
                               <span className="text-sm font-medium">Résultat d'analyse</span>
                               <Badge variant="outline" className={`${
-                                // Utiliser la grade API renvoyé prioritairement par l'API pour la coloration
-                                // Correction pour résoudre le bug d'affichage du côté droit où le grade "A" était affiché comme "B"
-                                // Le grade est stocké de différentes façons selon le type d'analyse, donc on vérifie plusieurs propriétés
-                                photo.analysisResult.grade === 'A+' || photo.analysisResult.grade === 'A' || 
-                                photo.analysisResult.overall_grade === 'A+' || photo.analysisResult.overall_grade === 'A' 
+                                // Utiliser uniquement le grade retourné par l'API Gemini
+                                photo.analysisResult.grade === 'A+' || photo.analysisResult.grade === 'A'
                                   ? 'bg-green-50 text-green-700 border-green-200'
-                                  : photo.analysisResult.grade === 'B' || photo.analysisResult.overall_grade === 'B'
+                                  : photo.analysisResult.grade === 'B' || photo.analysisResult.grade === 'B+'
                                   ? 'bg-blue-50 text-blue-700 border-blue-200'
                                   : 'bg-amber-50 text-amber-700 border-amber-200'
                               }`}>
-                                {/* Utiliser prioritairement le grade, puis overall_grade comme fallback */}
-                                {photo.analysisResult.grade || photo.analysisResult.overall_grade || '?'}
+                                {/* Afficher uniquement le grade de Gemini */}
+                                {photo.analysisResult.grade || '?'}
                               </Badge>
                             </div>
                             {(photo.analysisResult.defects && photo.analysisResult.defects.length > 0) && (

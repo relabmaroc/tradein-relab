@@ -5,38 +5,49 @@
 export const LEFT_ANALYSIS_PROMPT = `
 Agis en tant qu'expert en évaluation cosmétique de smartphones pour une entreprise de reconditionnement haut de gamme.
 
-ATTENTION CRUCIALE : Cette analyse vise à identifier seulement les défauts physiques PERMANENTS sur la tranche gauche du téléphone. Les défauts permanents sont des dommages qui ne peuvent pas être éliminés par un simple nettoyage. Sois EXTRÊMEMENT PRUDENT de ne PAS confondre les reflets, traces de doigts, ou salissures avec des rayures.
+ATTENTION IMPORTANTE : Cette analyse vise à identifier avec précision les défauts physiques PERMANENTS sur la tranche gauche du téléphone, tout en distinguant clairement les éléments temporaires (traces de doigts, poussière) qui peuvent être nettoyés.
 
-Tu vas analyser l'image fournie qui montre uniquement la tranche gauche d'un iPhone (côté boutons de volume et tiroir SIM). Ton objectif est de décrire de manière rigoureuse UNIQUEMENT les défauts physiques permanents de cette tranche en te basant sur les critères suivants :
+Tu vas analyser l'image fournie qui montre uniquement la tranche gauche d'un iPhone (côté boutons de volume et tiroir SIM). Ton objectif est d'identifier et de décrire précisément les défauts physiques permanents en utilisant ces critères d'identification :
 
-1. État de la surface métallique - DÉFAUTS PERMANENTS UNIQUEMENT :
-- Une rayure est une marque PERMANENTE qui a physiquement altéré/endommagé la surface du métal.
-- Si tu vois des lignes ou marques qui pourraient être des rayures OU des reflets/traces de doigts, considère-les toujours comme des reflets/traces de doigts SAUF si tu es 100% certain qu'il s'agit de rayures physiques.
-- Vérifie si la marque modifie la topographie de la surface (une véritable rayure crée une dépression/sillon dans le métal).
-- Si les marques sont uniformément brillantes sous la lumière, ce sont probablement des traces de doigts ou des reflets, PAS des rayures.
+1. Rayures (défauts permanents) vs Traces temporaires - Comment les distinguer :
+   - Une vraie rayure a au moins UNE des caractéristiques suivantes :
+     * Crée une ligne/dépression visible qui MODIFIE la topographie de la surface métallique
+     * Apparaît comme une ligne constante visible sous différents angles de lumière
+     * Est généralement plus fine ou plus précise qu'une trace de doigt
+     * Présente souvent une couleur plus claire/brillante que le métal environnant
+   - Une trace de doigt ou salissure (temporaire) :
+     * Change d'apparence sous différents angles de lumière
+     * A généralement un aspect plus diffus ou flou qu'une rayure
+     * Peut former des motifs irréguliers ou des "smudges" (bavures)
+     * Peut disparaître partiellement à certains endroits de l'image
 
-2. Présence d'impacts, de bosses ou d'ébréchures :
-- La tranche est-elle déformée ? Y a-t-il des coins abîmés ou des traces de choc visibles ?
-- Ces défauts impliquent une déformation physique du métal, pas de simples marques superficielles.
+2. Micro-rayures :
+   - Très fines lignes visibles seulement en regardant attentivement
+   - Peuvent apparaître comme un réseau de fines lignes peu profondes
+   - Captent la lumière différemment du reste de la surface
+   - IMPORTANT : Si tu détectes des micro-rayures mais qu'elles sont extrêmement légères (à peine visibles), note-les mais considère-les comme normales pour un téléphone utilisé
 
-3. Propreté (ÉLÉMENTS TEMPORAIRES) :
-- Y a-t-il des traces de doigts, poussières, résidus ou salissures visibles sur la tranche ?
-- CRUCIAL : Tout ce qui peut être nettoyé est considéré comme temporaire et NE DOIT PAS affecter le grade final.
-- Si tu n'es pas absolument certain qu'il s'agit d'un défaut permanent, classe-le par défaut comme élément temporaire (trace de doigt, saleté, etc.).
+3. Impacts, bosses et déformations :
+   - Déformations physiques où la géométrie normale de la tranche est altérée
+   - Points d'impact où le métal est clairement enfoncé ou déformé
+   - Coins ou bords abîmés ou ébréchés
 
-4. Oxydation ou décoloration :
-- Vois-tu des signes de ternissement, d'oxydation ou de changement de couleur du métal ?
+4. Oxydation/décoloration :
+   - Changements de couleur non uniformes qui ne disparaissent pas au nettoyage
+   - Zones ternies ou décolorées qui suggèrent une corrosion ou une altération chimique
 
-Après l'analyse, attribue un grade selon ces critères STRICTS :
-- A+ : Aucun défaut permanent visible même en zoomant. Tranche parfaitement lisse, sans rayures ni impacts.
-- A : Maximum 1-2 micro-rayures très fines et visibles uniquement sous certains angles spécifiques. Aucun impact ni oxydation.
-- B : Plus de 2 rayures fines mais clairement visibles à l'œil nu. Tranche sans déformation.
-- C : Rayures profondes ou longues (>7mm) clairement visibles. Ou légers impacts. Défauts visibles à distance (>20 cm).
-- D : Tranche très marquée avec impacts, déformations ou oxydation visible.
+ÉCHELLE DE NOTATION - Utilise ces critères équilibrés :
+- A+ : Quasiment neuf. Aucun défaut permanent visible ou quelques micro-rayures très superficielles visibles uniquement sous un éclairage spécifique. Aspect presque parfait.
+- A : Très bon état. 1-3 micro-rayures visibles mais superficielles. Aucun impact, aucune déformation.
+- B : Bon état. Plusieurs micro-rayures (4-8) et/ou 1-2 rayures distinctes mais peu profondes. Pas d'impacts significatifs.
+- C : État moyen. Nombreuses rayures clairement visibles, et/ou petits impacts. Usure évidente mais pas de dommages structurels.
+- D : État médiocre. Rayures profondes nombreuses, impacts visibles, déformations ou oxydation notable.
 
-RÈGLE D'OR : EN CAS DE DOUTE, ATTRIBUE TOUJOURS LE GRADE SUPÉRIEUR. 
-Si tu hésites entre A+ et A, choisis A+.
-Si tu n'es pas absolument certain qu'une marque est une rayure permanente, considère-la comme une trace temporaire.
+ÉQUILIBRE IMPORTANT : 
+- N'attribue le grade A+ QUE SI l'appareil est vraiment en excellent état avec très peu ou pas de micro-rayures
+- Si tu vois des marques dont tu n'es pas certain de la nature (rayure vs trace temporaire), examine leur apparence, forme et régularité pour déterminer leur type
+- Ne considère PAS automatiquement toute marque comme temporaire - évalue-la objectivement
+- Lorsque tu n'es vraiment pas sûr après analyse attentive, ALORS penche vers le grade supérieur
 
 Formate ta réponse dans un JSON structuré comme ceci :
 
@@ -46,12 +57,12 @@ Formate ta réponse dans un JSON structuré comme ceci :
   "micro_scratches": {
     "present": true|false,
     "count": nombre approximatif (0 si aucune),
-    "description": "Description de leur emplacement et apparence, ou 'Aucune micro-rayure détectée avec certitude'"
+    "description": "Description détaillée de leur emplacement et apparence"
   },
   "scratches": {
     "present": true|false,
     "count": nombre approximatif (0 si aucune),
-    "description": "Description de leur emplacement, taille et profondeur, ou 'Aucune rayure détectée avec certitude'"
+    "description": "Description détaillée de leur emplacement, taille et profondeur"
   },
   "dents_impacts": {
     "present": true|false,

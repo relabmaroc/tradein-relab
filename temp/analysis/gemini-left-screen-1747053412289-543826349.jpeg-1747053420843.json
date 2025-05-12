@@ -1,0 +1,39 @@
+{
+  "overall_grade": "A+",
+  "grade_justification": "Aucun défaut permanent n'est visible sur la tranche gauche de l'appareil. Les marques visibles semblent être des reflets ou des traces de doigts, qui peuvent être nettoyés.",
+  "micro_scratches": {
+    "present": false,
+    "count": 0,
+    "description": "Aucune micro-rayure détectée avec certitude"
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "Aucune rayure détectée avec certitude"
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée"
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Traces de doigts visibles sur la surface de la tranche."
+  },
+  "components": {
+    "buttons": "Les boutons de volume et le bouton silencieux semblent en bon état et correctement alignés.",
+    "port_covers": "Aucun couvercle de port visible sur ce côté.",
+    "sim_tray": "Le tiroir SIM semble en bon état et correctement inséré."
+  },
+  "defects": [],
+  "assessment_notes": "L'évaluation est basée sur une photo. Un examen physique pourrait révéler des micro-défauts non visibles sur l'image.  Priorité donnée à la règle 'en cas de doute, attribuer le grade supérieur'.",
+  "etat_general": "La tranche gauche de l'appareil est en excellent état, sans aucun défaut permanent visible.",
+  "defauts_observes": "aucun",
+  "grade_final": "A+",
+  "executionTime": 7095,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747053412289-543826349.jpeg"
+}

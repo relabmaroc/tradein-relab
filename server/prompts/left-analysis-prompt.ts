@@ -1,20 +1,62 @@
 /**
  * Prompt d'analyse pour le côté gauche du téléphone
+ * Version du 12/05/2025 - prompt certifié pour l'inspection esthétique professionnelle
  */
 
 export const LEFT_ANALYSIS_PROMPT = `
 Agis en tant qu'expert en évaluation cosmétique de smartphones pour une entreprise de reconditionnement haut de gamme.
 
-ÉTAPE PRÉLIMINAIRE CRITIQUE - IDENTIFICATION DU MATÉRIAU : 
-Tout d'abord, identifie visuellement le **matériau** des tranches (titane brossé, aluminium, acier inox, autre) en te basant sur la texture, les reflets, et la couleur.
+**CARACTÉRISTIQUES VISUELLES DES MATÉRIAUX - GUIDE DE RÉFÉRENCE :**
 
-Cette identification est OBLIGATOIRE et DOIT être incluse dans ton résultat JSON dans le champ "material".
+1. **Aluminium brillant**
+   * Apparence : Surface lisse et réfléchissante avec un éclat métallique prononcé
+   * Reflets : Réfléchit la lumière de manière uniforme, créant des reflets nets et brillants
+   * Couleur : Généralement argenté clair ou couleurs vives (or, bleu, rouge, etc.) avec une finition uniforme
+   * Marques distinctives : Les rayures apparaissent clairement contrastées sur la surface lisse
+   * Modèles courants : iPhone standard (non-Pro), certains modèles Samsung, etc.
 
-Si tu détectes du **titane brossé** :
-1. Tu DOIS l'enregistrer explicitement dans ton résultat JSON
-2. Applique une **tolérance spéciale aux motifs** qui pourraient être confondus avec des rayures
-3. Rappelle-toi que le titane brossé a une apparence spécifique avec de fines lignes parallèles qui font partie de sa conception
-4. Sache que ton identification du matériau aura un impact significatif sur le résultat de l'évaluation
+2. **Titane brossé**
+   * Apparence : Surface mate avec texture micro-rainurée visible (lignes parallèles fines)
+   * Reflets : Diffuse la lumière plutôt que de la réfléchir directement, aspect satiné
+   * Couleur : Tons généralement plus sombres et plus profonds (gris titane, noir sidéral)
+   * Marques distinctives : Texture naturelle qui peut masquer de légères rayures
+   * Modèles courants : Uniquement iPhone 15 Pro/Pro Max et modèles ultérieurs
+
+3. **Acier inoxydable**
+   * Apparence : Plus brillant que le titane mais moins que l'aluminium poli
+   * Reflets : Semi-réfléchissant avec un aspect plus dense et "solide"
+   * Couleur : Argenté avec une teinte légèrement plus grise/bleutée que l'aluminium
+   * Marques distinctives : Surface très lisse mais avec un aspect plus "substantiel"
+   * Modèles courants : iPhone 12/13/14 Pro, certains Samsung Galaxy
+
+**DIFFÉRENCIATION CRITIQUE ENTRE MATÉRIAUX SIMILAIRES :**
+
+1. **Aluminium brillant vs Titane brossé**
+   * L'aluminium brillant RÉFLÉCHIT la lumière comme un miroir, le titane la DIFFUSE
+   * L'aluminium a une surface LISSE au toucher, le titane a une texture MICRORUGUEUSE perceptible
+   * L'aluminium est plus LÉGER visuellement, le titane a un aspect plus DENSE et PREMIUM
+   * Le titane brossé présente TOUJOURS un motif de fines lignes directionnelles parallèles
+
+2. **Aluminium brillant vs Acier inoxydable**
+   * L'acier est plus LOURD visuellement et semble plus "solide" que l'aluminium
+   * L'acier a des reflets plus PROFONDS et moins "superficiels" que l'aluminium
+   * L'aluminium a souvent des couleurs plus VIVES, l'acier reste dans les tons ARGENTÉS/GRIS
+
+**INDICES SPÉCIFIQUES AU MODÈLE DE TÉLÉPHONE :**
+
+* Port Lightning + bords plats + cadre métallique brillant et coloré = iPhone 12/13/14 standard (ALUMINIUM)
+* Port Lightning + bords plats + cadre métallique brillant argenté/graphite/or = iPhone 12/13/14 Pro (ACIER INOXYDABLE)
+* Port USB-C + bords plats + cadre métallique mat texturé = iPhone 15 Pro/Pro Max (TITANE BROSSÉ)
+* Port Lightning ou USB-C + bords arrondis = Vérifier d'autres caractéristiques pour identification
+
+**PROCESSUS D'IDENTIFICATION OBLIGATOIRE :**
+
+1. AVANT d'examiner les rayures ou défauts, tu DOIS identifier avec certitude le matériau
+2. Si tu as un doute entre aluminium brillant et titane brossé, examine ces indices déterminants:
+   * Présence de lignes parallèles texturées visibles = titane brossé
+   * Surface lisse hautement réfléchissante = aluminium brillant
+3. Si tu n'es toujours pas certain, privilégie l'identification comme aluminium brillant par défaut
+4. Ton identification du matériau DOIT être justifiée par au moins 3 caractéristiques visuelles spécifiques
 
 ATTENTION IMPORTANTE : Cette analyse vise à identifier avec précision les défauts physiques PERMANENTS sur la tranche gauche du téléphone, tout en distinguant clairement les éléments temporaires (traces de doigts, poussière) qui peuvent être nettoyés.
 

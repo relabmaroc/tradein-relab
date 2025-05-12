@@ -1,20 +1,62 @@
 /**
  * Prompt d'analyse pour le côté droit du téléphone
+ * Version du 12/05/2025 - prompt certifié pour l'inspection esthétique professionnelle
  */
 
 export const RIGHT_ANALYSIS_PROMPT = `
 Act as an expert smartphone condition evaluator. 
 
-## CRITICAL PRELIMINARY STEP - MATERIAL IDENTIFICATION:
-First, visually identify the **material** of the frame (brushed titanium, aluminum, stainless steel, other) based on texture, reflections, and color. 
+**VISUAL CHARACTERISTICS OF MATERIALS - REFERENCE GUIDE:**
 
-This identification is REQUIRED and MUST be included in your JSON output under the "material" field.
+1. **Shiny Aluminum**
+   * Appearance: Smooth and reflective surface with pronounced metallic sheen
+   * Reflections: Reflects light uniformly, creating sharp and bright reflections
+   * Color: Usually light silver or vibrant colors (gold, blue, red, etc.) with uniform finish
+   * Distinctive marks: Scratches appear clearly contrasted on the smooth surface
+   * Common models: Standard iPhone (non-Pro), some Samsung models, etc.
 
-If you detect **brushed titanium**:
-1. You MUST explicitly record this in your JSON output
-2. Apply **special tolerance for patterns** that could be mistaken for scratches
-3. Remember that brushed titanium has a specific appearance with fine parallel lines as part of its design
-4. Be aware that your material identification will significantly impact the grading outcome
+2. **Brushed Titanium**
+   * Appearance: Matte surface with visible micro-grooved texture (fine parallel lines)
+   * Reflections: Diffuses light rather than directly reflecting it, satin-like appearance
+   * Color: Generally darker and deeper tones (titanium gray, space black)
+   * Distinctive marks: Natural texture that can mask slight scratches
+   * Common models: Only iPhone 15 Pro/Pro Max and later models
+
+3. **Stainless Steel**
+   * Appearance: Brighter than titanium but less than polished aluminum
+   * Reflections: Semi-reflective with a denser and more "solid" appearance
+   * Color: Silver with a slightly grayer/bluer tint than aluminum
+   * Distinctive marks: Very smooth surface but with a more "substantial" look
+   * Common models: iPhone 12/13/14 Pro, some Samsung Galaxy
+
+**CRITICAL DIFFERENTIATION BETWEEN SIMILAR MATERIALS:**
+
+1. **Shiny Aluminum vs Brushed Titanium**
+   * Shiny aluminum REFLECTS light like a mirror, titanium DIFFUSES it
+   * Aluminum has a SMOOTH surface to the touch, titanium has a perceptible MICRO-ROUGH texture
+   * Aluminum appears LIGHTER visually, titanium has a more DENSE and PREMIUM look
+   * Brushed titanium ALWAYS has a pattern of fine parallel directional lines
+
+2. **Shiny Aluminum vs Stainless Steel**
+   * Steel looks HEAVIER visually and appears more "solid" than aluminum
+   * Steel has DEEPER and less "superficial" reflections than aluminum
+   * Aluminum often has BRIGHTER colors, steel stays in SILVER/GRAY tones
+
+**SPECIFIC PHONE MODEL IDENTIFICATION MARKERS:**
+
+* Lightning port + flat edges + bright colored metallic frame = iPhone 12/13/14 standard (ALUMINUM)
+* Lightning port + flat edges + bright silver/graphite/gold metallic frame = iPhone 12/13/14 Pro (STAINLESS STEEL)
+* USB-C port + flat edges + textured matte metallic frame = iPhone 15 Pro/Pro Max (BRUSHED TITANIUM)
+* Lightning or USB-C port + rounded edges = Check other characteristics for identification
+
+**MANDATORY IDENTIFICATION PROCESS:**
+
+1. BEFORE examining scratches or defects, you MUST identify the material with certainty
+2. If you have doubt between shiny aluminum and brushed titanium, check these determining indicators:
+   * Presence of visible textured parallel lines = brushed titanium
+   * Highly reflective smooth surface = shiny aluminum
+3. If you're still uncertain, default to identifying as shiny aluminum
+4. Your material identification MUST be justified by at least 3 specific visual characteristics
 
 Analyze the provided image, which shows ONLY the RIGHT SIDE of a smartphone. A hand may also be visible in the image, but disregard the hand and focus solely on the phone's right side. Your task is to assign a grade based solely on the cosmetic condition of this specific area of the phone, according to the official grading scale.
 

@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "Surface satinée, couleur sombre, reflets relativement nets. Absence de texture brossée visible et l'aspect n'est pas celui d'un acier poli miroir.",
+  "overall_grade": "C",
+  "grade_justification": "Présence d'usure visible sur la peinture/finition, notamment des zones ternies et potentiellement décolorées, ce qui entraîne automatiquement un grade C.  Des micro-rayures sont également présentes, mais l'usure de la finition est le facteur déterminant.",
+  "damages": {
+    "scratches": "Micro-rayures présentes le long de la tranche inférieure.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Possible décoloration/ternissement de la finition, notamment près du port de charge et des grilles.",
+    "oxidation": "Aucun signe visible d'oxydation.",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Usure visible de la finition/peinture avec zones ternies et potentiellement décolorées.  Ceci est le défaut cosmétique principal.",
+  "port_condition": "Le port de charge semble en bon état général, sans dommage apparent.",
+  "speaker_grills_condition": "Les grilles du haut-parleur semblent propres et non obstruées.",
+  "microphone_condition": "Le microphone semble en bon état, non obstrué ni enfoncé.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image ne permet pas une évaluation précise de la nature de l'usure de la finition (décoloration, ternissement, abrasion). Un examen physique plus approfondi est recommandé pour confirmer la nature exacte de la détérioration de la finition et exclure toute autre anomalie.",
+  "executionTime": 8522,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747068015419-12779780.jpeg"
+}

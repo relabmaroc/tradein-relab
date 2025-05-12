@@ -1,0 +1,23 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Surface mate avec des reflets diffus. La texture en lignes parallèles fines est caractéristique du titane brossé.  La photo montre également des traces qui semblent être des empreintes de doigts, superficielles, typiques de ce matériau.",
+  "overall_grade": "B",
+  "grade_justification": "Présence d'un petit impact/enfoncement visible près du port de charge. Bien que le reste de la tranche semble en bon état, cet impact seul dégrade la note à B.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Petit impact/enfoncement près du port de charge.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état, pas d'altération visible.",
+  "port_condition": "Bon état général, aucune rayure ou oxydation visible.",
+  "speaker_grills_condition": "Propres, non obstruées, aucun dommage apparent.",
+  "microphone_condition": "Net, non obstrué, aucun dommage apparent.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucune remarque particulière.",
+  "executionTime": 7165,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747068432690-117133980.jpeg"
+}

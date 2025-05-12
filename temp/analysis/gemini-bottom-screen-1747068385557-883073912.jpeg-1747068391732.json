@@ -1,0 +1,23 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "Surface très brillante avec des reflets déformants visibles. Teinte gris froid/graphite. Aspect massif et poli.",
+  "overall_grade": "B",
+  "grade_justification": "Présence d'un petit impact/enfoncement sur le bord inférieur gauche, près du coin. Bien que le reste de la tranche semble en bon état, cet impact unique dégrade la note à B.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Petit impact/enfoncement sur le bord inférieur gauche, près du coin.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Aucun signe d'usure ou d'altération de la finition.",
+  "port_condition": "Bon état, aucune rayure ni oxydation visible.",
+  "speaker_grills_condition": "Propres et non obstruées.",
+  "microphone_condition": "Net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucun",
+  "executionTime": 5845,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747068385557-883073912.jpeg"
+}

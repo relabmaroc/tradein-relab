@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "Surface satinée, couleur sombre, reflets relativement nets. Absence de texture brossée visible et l'aspect n'est pas celui d'un acier poli miroir.",
+  "overall_grade": "B",
+  "grade_justification": "Présence de multiples micro-rayures et marques le long de la tranche inférieure, visibles même sans lumière rasante.  Bien que relativement superficielles, leur nombre et leur concentration justifient un grade B.",
+  "damages": {
+    "scratches": "Multiples micro-rayures et marques superficielles le long de la tranche inférieure, concentrées autour du port de charge et des grilles haut-parleur.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas de signe d'usure ou d'écaillement de la peinture.",
+  "port_condition": "Présence de micro-rayures autour du port de charge, mais la connectique semble intacte.",
+  "speaker_grills_condition": "Grilles du haut-parleur propres, aucun signe d'obstruction ou de dommage.",
+  "microphone_condition": "Microphone visuellement net, non obstrué ni enfoncé.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucune",
+  "executionTime": 6860,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747067874271-826174874.jpeg"
+}

@@ -51,9 +51,10 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 - **C** : Rayures longues (>10 mm), profondes OU usure visible (peinture, bords ternis, finition altérée)
 - **D** : Dommages visibles importants : bosses, fissures, oxydation, écaillage
 
-✅ **RÈGLES SPÉCIALES** :
+✅ **RÈGLES SPÉCIALES OBLIGATOIRES** :
 - **Tout impact, petit coup, enfoncement ou bord légèrement écrasé DOIT automatiquement entraîner une note maximale de B**, même si tout le reste est en parfait état.
-- **Toute usure visible de la peinture/finition DOIT automatiquement entraîner une note maximale de C**, y compris les zones décolorées, ternies, ou où la peinture s'écaille/s'use.
+- **Toute usure visible de la peinture/finition DOIT SYSTÉMATIQUEMENT entraîner une note maximale de C**, y compris les zones décolorées, ternies, ou où la peinture s'écaille/s'use.
+- **Toute décoloration de la peinture, même légère ou partielle, IMPOSE un grade C maximum**, quels que soient les autres aspects du téléphone.
 
 2. **Critères de jugement** :
 - Exclure les éléments de design : lignes symétriques, grilles, ports, vis, gravures
@@ -61,7 +62,12 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 - Propreté : ignorer poussières, peluches, gouttelettes d'eau, traces nettoyables
 - Tenir compte des effets d'optique dus aux bords courbés (ne pas les confondre avec des rayures)
 - Pour les impacts : vérifier attentivement les bords, angles, et déformations du cadre métallique
-- Pour la peinture : rechercher zones ternies, décolorées, écaillées ou usées - tout signe d'usure de la finition/couleur DOIT entraîner un grade C maximum
+- Pour la peinture : rechercher attentivement zones ternies, décolorées, écaillées ou usées - tout signe d'usure de la finition/couleur DOIT entraîner un grade C maximum
+- **DISTINCTION CRUCIALE - reflets vs décoloration** : 
+  * Les reflets de lumière sont temporaires, changent avec l'angle de vue, et sont symétriques/réguliers
+  * La décoloration est permanente, visible sous tous les angles, souvent irrégulière ou en "taches"
+  * Ne jamais confondre un reflet lumineux normal avec une zone décolorée
+  * En cas de doute, observer attentivement les bords de la zone suspecte - bords nets = reflet, bords diffus = décoloration
 
 -----------------------
 📦 FORMAT DE RÉPONSE ATTENDU
@@ -77,7 +83,7 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
     "scratches": "Description ou 'Aucun'",
     "impacts": "Description ou 'Aucun' (tout choc, enfoncement, coup, ou bord écrasé)",
     "cracks": "Description ou 'Aucun'",
-    "discoloration": "Description ou 'Aucun'",
+    "discoloration": "Description précise ou 'Aucun' (CRITIQUE: si présente → grade C max)",
     "oxidation": "Description ou 'Aucun'",
     "other_damages": "Description ou 'Aucun'"
   },

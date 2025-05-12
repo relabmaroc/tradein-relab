@@ -349,11 +349,51 @@ export default function CameraSmart() {
         overallGrade: "A",
         overallScore: 92,
         details: [
-          { part: "screen", grade: "A+", score: 95, scratches: 0, hasDirt: false, hasProtector: true },
-          { part: "back", grade: "A", score: 90, scratches: 1, hasDirt: false, hasProtector: false },
-          { part: "sideRight", grade: "A-", score: 89, scratches: 1, hasDirt: false, hasProtector: false },
-          { part: "sideLeft", grade: "B+", score: 87, scratches: 2, hasDirt: true, hasProtector: false },
-          { part: "bottom", grade: "A", score: 91, scratches: 0, hasDirt: true, hasProtector: false }
+          { 
+            part: "screen", 
+            grade: "A+", 
+            score: 95, 
+            scratches: 0, 
+            hasDirt: false, 
+            hasProtector: true, 
+            justification: "L'écran est en parfait état sans aucune rayure visible. Surface très propre avec film protecteur intact. Aucun défaut notable."
+          },
+          { 
+            part: "back", 
+            grade: "A", 
+            score: 90, 
+            scratches: 1, 
+            hasDirt: false, 
+            hasProtector: false,
+            justification: "Excellente condition avec une légère rayure près du logo. La peinture est parfaitement intacte sans décoloration. Matériau d'origine en très bon état."
+          },
+          { 
+            part: "sideRight", 
+            grade: "A-", 
+            score: 89, 
+            scratches: 1, 
+            hasDirt: false, 
+            hasProtector: false,
+            justification: "Le côté droit présente une petite rayure près du bouton d'allumage. Boutons en bon état de fonctionnement. Pas de décoloration ou d'usure significative."
+          },
+          { 
+            part: "sideLeft", 
+            grade: "B+", 
+            score: 87, 
+            scratches: 2, 
+            hasDirt: true, 
+            hasProtector: false,
+            justification: "Deux rayures visibles sur le cadre. Présence de traces de saleté. Quelques marques d'usure au niveau du port de charge mais sans impacts ou déformations."
+          },
+          { 
+            part: "bottom", 
+            grade: "A", 
+            score: 91, 
+            scratches: 0, 
+            hasDirt: true, 
+            hasProtector: false,
+            justification: "Le bas de l'appareil est en très bon état malgré quelques traces de saleté près des haut-parleurs. Aucune rayure visible. Port de charge sans dommage."
+          }
         ]
       };
       

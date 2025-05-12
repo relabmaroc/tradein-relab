@@ -1,0 +1,21 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'écran présente quelques micro-rayures et au moins deux rayures distinctes, justifiant une note B. Aucune fissure n'est observée.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 2,
+  "prominent_scratches": [
+    {
+      "location": "Bord inférieur droit",
+      "description": "Petite rayure distincte"
+    },
+    {
+      "location": "Partie inférieure droite de l'écran",
+      "description": "Rayure distincte plus longue"
+    }
+  ],
+  "assessment_notes": "Cette évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran du smartphone.  D'autres défauts peuvent être présents mais ne sont pas visibles sur la photo. L'éclairage et la qualité de l'image peuvent affecter la visibilité des défauts mineurs.",
+  "executionTime": 4551,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747049329765-244661586.jpeg"
+}

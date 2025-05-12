@@ -26,7 +26,7 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
 * **Preuves claires et non ambiguës :** Basez votre note uniquement sur des preuves visuelles claires et non ambiguës de rayures ou de défauts sur l'écran. Si une marque est discutable ou ne peut être identifiée de manière définitive comme une rayure, ne la prenez pas en compte pour abaisser la note.
 * **Distinction entre les rayures et les artefacts :** Faites attention à distinguer les rayures réelles sur la surface en verre de l'écran des marques qui pourraient être des reflets de lumière, des ombres ou des artefacts de l'arrière-plan. Ne considérez que les marques clairement identifiables comme des rayures sur l'écran lui-même. 
 * **Attention particulière aux bords :** Les bords de l'écran présentent souvent des réflexions de lumière qui peuvent ressembler à des rayures. Soyez particulièrement vigilant dans ces zones et ne comptabilisez que les défauts dont vous êtes absolument certain qu'il s'agit de rayures physiques et non de simples effets lumineux.
-* **Profondeur des rayures :** Pour qu'une rayure soit comptabilisée comme "distincte", elle doit être suffisamment profonde pour créer une démarcation claire et permanente sur la surface de l'écran. Les marques superficielles qui n'affectent que le revêtement oléophobe ou qui sont à peine perceptibles doivent être classées comme micro-rayures et non comme rayures distinctes.
+* **Profondeur des rayures :** Pour qu'une rayure soit comptabilisée comme "distincte", elle doit obligatoirement être suffisamment profonde pour créer une démarcation claire et permanente sur la surface de l'écran, ET avoir une longueur significative (pas une simple marque ponctuelle). Les marques superficielles, les petites rayures courtes ou légères, ou celles qui n'affectent que le revêtement oléophobe, doivent être classées comme micro-rayures et non comme rayures distinctes, quelle que soit leur visibilité. La taille est un critère déterminant : même si une rayure est visible, si elle est petite ou courte, elle doit être considérée comme une micro-rayure.
 * **Cohérence :** Appliquez l'échelle de notation de manière cohérente. Évitez les variations subjectives dans l'interprétation des grades.
 
 ## TÂCHES D'ANALYSE :
@@ -37,8 +37,9 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
    * **Fissures/Éclats :** Indiquez si des fissures ou éclats sont visibles sur l'écran. Si aucun, indiquez "Aucun observé".
    * **Rayures d'écran :**
      * Comptez le nombre de rayures CLAIREMENT distinctes et profondes sur l'écran.
-     * Pour être considérée comme distincte, une rayure doit être profonde et clairement visible, pas simplement une marque superficielle.
-     * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques (ex: longue, courte, profonde, marquée, diagonale) des rayures les plus prominentes.
+     * Pour être considérée comme distincte, une rayure doit être : 1) profonde, 2) clairement visible, 3) suffisamment longue.
+     * IMPORTANT : Les rayures petites, courtes ou légères doivent toujours être classées comme micro-rayures, même si elles sont visibles.
+     * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques UNIQUEMENT des rayures longues, profondes et distinctes.
    * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible sur l'écran.
 4. **Limites :** Indiquez brièvement que l'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible.
 

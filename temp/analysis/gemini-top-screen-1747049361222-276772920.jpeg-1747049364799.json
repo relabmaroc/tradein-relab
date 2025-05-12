@@ -1,0 +1,13 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le haut du téléphone semble être en excellent état. Aucune rayure, éraflure, bosse ou autre défaut n'est visible. La jointure horizontale est un élément de design et non un dommage.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "Aucun dommage visible sur le microphone ou les autres composants du haut du téléphone. Les bords semblent nets et sans dommage.",
+  "executionTime": 3420,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747049361222-276772920.jpeg"
+}

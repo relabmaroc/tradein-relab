@@ -1,0 +1,39 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Le téléphone présente un très bon état général avec des micro-rayures légères, conformes à une utilisation normale.  La tolérance spéciale pour les traces de doigts sur le titane brossé est appliquée.",
+  "micro_scratches": {
+    "present": true,
+    "count": 3,
+    "description": "Quelques micro-rayures très superficielles sont visibles sur la partie centrale de la tranche, principalement entre les boutons de volume et le tiroir SIM. Elles sont à peine perceptibles et ne dégradent pas significativement l'aspect général."
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "Aucune rayure distincte ou profonde n'est observée."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée."
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Des traces de doigts sont visibles sur toute la surface de la tranche.  Ceci est normal pour le titane brossé et peut être facilement nettoyé."
+  },
+  "components": {
+    "buttons": "Les boutons de volume et le bouton latéral semblent en parfait état, sans aucun signe d'usure ou de dommage.",
+    "port_covers": "Aucun couvercle de port n'est visible sur ce côté.",
+    "sim_tray": "Le tiroir SIM semble en bon état, sans rayures ni déformations visibles."
+  },
+  "defects": [],
+  "assessment_notes": "Le matériau de la tranche est identifié comme du titane brossé, compte tenu de son aspect mat et de sa couleur. La tolérance aux traces de doigts est donc appliquée. L'appareil est en excellent état cosmétique, malgré les quelques micro-rayures superficielles qui sont considérées comme normales pour un téléphone utilisé.",
+  "etat_general": "Très bon état général avec quelques micro-rayures superficielles.",
+  "defauts_observes": "Micro-rayures superficielles",
+  "grade_final": "A",
+  "executionTime": 10186,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747057185254-626286754.jpeg"
+}

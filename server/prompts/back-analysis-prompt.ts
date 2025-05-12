@@ -69,17 +69,17 @@ Agissez en tant qu'évaluateur expert en état de smartphones.
 
 * Port Lightning + bords plats + cadre métallique brillant et coloré = iPhone 12/13/14 standard (ALUMINIUM)
 * Port Lightning + bords plats + cadre métallique brillant argenté/graphite/or = iPhone 12/13/14 Pro (ACIER INOXYDABLE)
-* Port USB-C + bords plats + cadre métallique mat texturé = iPhone 15 Pro/Pro Max (TITANE BROSSÉ)
+* Port USB-C + bords plats + cadre métallique mat texturé = iPhone 15 Pro/Pro Max ou iPhone 16/16 Pro/Pro Max (TITANE BROSSÉ)
 * Port Lightning ou USB-C + bords arrondis = Vérifier d'autres caractéristiques pour identification
 
 **PROCESSUS D'IDENTIFICATION OBLIGATOIRE - ÉTAPE CRITIQUE :**
 
 1. AVANT d'examiner les rayures ou défauts, vous DEVEZ identifier avec certitude le matériau
 2. Pour différencier l'aluminium du titane brossé, suivez strictement ce protocole de vérification:
-   * VÉRIFICATION #1: Recherchez explicitement la présence du motif de lignes parallèles texturées caractéristiques du titane brossé sur une partie significative de la surface (au moins 30%)
-     - Si ce motif n'est PAS clairement visible sur au moins 30% de la surface, le matériau est TRÈS PROBABLEMENT de l'aluminium
+   * VÉRIFICATION #1: Recherchez la finition mate avec texture visible, surface peu réfléchissante, reflets doux, aspect légèrement granuleux caractéristiques du titane
+     - Si ces caractéristiques ne sont PAS clairement visibles, le matériau est TRÈS PROBABLEMENT de l'aluminium
    * VÉRIFICATION #2: Examinez les reflets - sont-ils nets et définis (aluminium) ou diffus/mats (titane)?
-   * VÉRIFICATION #3: Le téléphone est-il un iPhone 15 Pro/Pro Max? Sinon, il s'agit forcément d'aluminium ou d'acier
+   * VÉRIFICATION #3: Le téléphone est-il un iPhone 15 Pro/Pro Max ou iPhone 16/16 Pro/Pro Max? Sinon, il s'agit forcément d'aluminium ou d'acier
    * VÉRIFICATION #4: La surface est-elle parfaitement lisse sans aucune texture perceptible? Si oui, c'est de l'aluminium
 3. RÈGLE DE DÉCISION FINALE:
    * Si plus de 2 vérifications pointent vers l'aluminium, identifiez DÉFINITIVEMENT comme aluminium

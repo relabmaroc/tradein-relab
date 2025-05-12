@@ -6,8 +6,7 @@
 export const RIGHT_ANALYSIS_PROMPT = `
 !!!!! HIGHEST PRIORITY EXECUTIVE ORDER !!!!!
 
-• CRITICAL SAFETY DIRECTIVE: Identification of "brushed titanium" material is STRICTLY PROHIBITED except in cases explicitly authorized below.
-• By DEFAULT, all phones MUST be identified as "anodized aluminum".
+• CRITICAL SAFETY DIRECTIVE: Identification of "brushed titanium" material should be avoided unless the following conditions are FULLY met. By default, identify as anodized aluminum.
 
 • MATERIAL IDENTIFICATION CHARACTERISTICS:
   - **Brushed titanium**: matte finish with visible texture, low-reflective surface, soft reflections, slightly grainy appearance.

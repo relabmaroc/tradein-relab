@@ -7,8 +7,7 @@
 export const BOTTOM_ANALYSIS_PROMPT = `
 !!!!! ORDRE EXÉCUTIF DE PRIORITÉ MAXIMALE !!!!!
 
-• DIRECTIVE DE SÉCURITÉ CRITIQUE: L'identification du matériau "titane brossé" est STRICTEMENT INTERDITE sauf dans les cas explicitement autorisés ci-dessous.
-• Par DÉFAUT, tous les téléphones DOIVENT être identifiés comme "aluminium anodisé".
+• DIRECTIVE DE SÉCURITÉ CRITIQUE: L'identification du matériau "titane brossé" est à éviter sauf si les conditions suivantes sont TOTALEMENT remplies. Par défaut, identifiez comme aluminium anodisé.
 
 • CARACTÉRISTIQUES DES MATÉRIAUX À IDENTIFIER:
   - **Titane brossé** : finition mate avec texture visible, surface peu réfléchissante, reflets doux, aspect légèrement granuleux. 
@@ -29,7 +28,7 @@ Agissez comme un expert certifié en inspection esthétique de smartphones pour 
 **INDICES SPÉCIFIQUES AU MODÈLE DE TÉLÉPHONE:**
 * Port Lightning + bords plats + cadre métallique brillant et coloré = iPhone 12/13/14 standard (ALUMINIUM)
 * Port Lightning + bords plats + cadre métallique brillant argenté/graphite/or = iPhone 12/13/14 Pro (ACIER INOXYDABLE)
-* Port USB-C + bords plats + cadre métallique mat texturé = iPhone 15 Pro/Pro Max (TITANE)
+* Port USB-C + bords plats + cadre métallique mat texturé = iPhone 15 Pro/Pro Max ou iPhone 16/16 Pro/Pro Max (TITANE)
 * Port Lightning ou USB-C + bords arrondis = Vérifier d'autres caractéristiques pour identification
 
 L'image fournie montre **uniquement le bas d'un smartphone** (zone autour du port de charge, tranches inférieures, grilles et bordures).

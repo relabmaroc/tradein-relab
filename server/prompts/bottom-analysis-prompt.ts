@@ -74,10 +74,14 @@ Agissez comme un expert certifié en inspection esthétique de smartphones pour 
    * VÉRIFICATION #2: Examinez les reflets - sont-ils nets et définis (aluminium) ou diffus/mats (titane)?
    * VÉRIFICATION #3: Le téléphone est-il un iPhone 15 Pro/Pro Max? Sinon, il s'agit forcément d'aluminium ou d'acier
    * VÉRIFICATION #4: La surface est-elle parfaitement lisse sans aucune texture perceptible? Si oui, c'est de l'aluminium
-3. RÈGLE DE DÉCISION FINALE:
+3. RÈGLE DE DÉCISION FINALE - EXTRÊMEMENT CRITIQUE:
    * Si plus de 2 vérifications pointent vers l'aluminium, identifiez DÉFINITIVEMENT comme aluminium
-   * Par DÉFAUT, privilégiez TOUJOURS l'identification comme aluminium brillant à moins d'avoir une certitude absolue
-   * Si aucun motif parallèle brossé n'est visible, il est IMPOSSIBLE qu'il s'agisse de titane brossé
+   * Par DÉFAUT, privilégiez SYSTÉMATIQUEMENT l'identification comme aluminium SAUF si vous observez SIMULTANÉMENT les 3 éléments suivants:
+     1. Motif clair de lignes parallèles brossées visibles sur toute la surface
+     2. Port USB-C confirmé (et non Lightning)
+     3. Confirmation visuelle de l'existence de boutons de volume et d'action caractéristiques des iPhone 15 Pro/Pro Max
+   * Un téléphone ne peut être identifié comme titane UNIQUEMENT s'il s'agit d'un iPhone 15 Pro avec texture brossée clairement visible
+   * RESTRICTION ABSOLUE: Si aucun motif parallèle brossé n'est visible, il est FORMELLEMENT INTERDIT d'identifier comme titane
 4. JUSTIFICATION OBLIGATOIRE:
    * Votre identification du matériau DOIT être justifiée par au moins 3 caractéristiques visuelles spécifiques
    * Expliquez pourquoi vous avez EXCLU les autres matériaux possibles

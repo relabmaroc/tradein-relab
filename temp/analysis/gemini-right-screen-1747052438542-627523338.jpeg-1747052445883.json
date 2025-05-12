@@ -1,0 +1,32 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "The right side of the phone appears to have a few extremely faint micro-scratches, primarily along the lower portion of the frame. These are barely visible and do not detract significantly from the overall appearance.  No distinct scratches, dents, or dings are observed.",
+  "micro_scratches": {
+    "present": true,
+    "count": "A few (less than 5)",
+    "description": "Very faint micro-scratches are visible along the lower portion of the right-side frame. They are difficult to see and only noticeable under close inspection."
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "No distinct scratches are observed."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "No discoloration observed."
+  },
+  "components": {
+    "buttons": "The volume buttons and silent switch appear to be in good condition, with no visible damage or defects.",
+    "port_covers": "Not applicable - no port covers visible on this side.",
+    "other_features": "No other notable features are visible on this side."
+  },
+  "defects": [],
+  "assessment_notes": "The assessment is based solely on the provided image and focuses exclusively on the right-side frame of the smartphone.  The seam lines near the top and bottom edges, as well as around the buttons, are recognized as design elements and not considered damage.",
+  "executionTime": 7176,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747052438542-627523338.jpeg"
+}

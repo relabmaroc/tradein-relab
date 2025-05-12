@@ -1,0 +1,23 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "Surface très brillante avec des reflets déformants visibles. Teinte gris froid/graphite. Aspect massif et poli.",
+  "overall_grade": "B",
+  "grade_justification": "Présence d'un petit impact/enfoncement sur le bord inférieur gauche, près du microphone.  Malgré l'aspect général brillant, ce défaut isolé abaisse la note à B.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Petit impact/enfoncement sur le bord inférieur gauche, près du microphone.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Intacte",
+  "port_condition": "Bon état, aucune rayure ni oxydation visible.",
+  "speaker_grills_condition": "Propres et non obstruées.",
+  "microphone_condition": "Apparemment fonctionnel, malgré la proximité de l'impact.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'impact, bien que petit, est suffisamment marqué pour être considéré comme un défaut affectant la note globale.  Une inspection plus approfondie avec une loupe pourrait être nécessaire pour évaluer précisément la profondeur de l'impact.",
+  "executionTime": 6622,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747066992961-744554738.jpeg"
+}

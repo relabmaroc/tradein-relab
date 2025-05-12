@@ -51,8 +51,9 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 - **C** : Rayures longues (>10 mm), profondes OU usure visible (peinture, bords ternis, finition altérée)
 - **D** : Dommages visibles importants : bosses, fissures, oxydation, écaillage
 
-✅ **RÈGLE SPÉCIALE** :
+✅ **RÈGLES SPÉCIALES** :
 - **Tout impact, petit coup, enfoncement ou bord légèrement écrasé DOIT automatiquement entraîner une note maximale de B**, même si tout le reste est en parfait état.
+- **Toute usure visible de la peinture/finition DOIT automatiquement entraîner une note maximale de C**, y compris les zones décolorées, ternies, ou où la peinture s'écaille/s'use.
 
 2. **Critères de jugement** :
 - Exclure les éléments de design : lignes symétriques, grilles, ports, vis, gravures
@@ -60,6 +61,7 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 - Propreté : ignorer poussières, peluches, gouttelettes d'eau, traces nettoyables
 - Tenir compte des effets d'optique dus aux bords courbés (ne pas les confondre avec des rayures)
 - Pour les impacts : vérifier attentivement les bords, angles, et déformations du cadre métallique
+- Pour la peinture : rechercher zones ternies, décolorées, écaillées ou usées - tout signe d'usure de la finition/couleur DOIT entraîner un grade C maximum
 
 -----------------------
 📦 FORMAT DE RÉPONSE ATTENDU

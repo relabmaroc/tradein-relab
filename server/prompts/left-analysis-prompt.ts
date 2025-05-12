@@ -53,6 +53,17 @@ Tu vas analyser l'image fournie qui montre uniquement la tranche gauche d'un iPh
      * Le titane est plus résistant aux rayures que l'aluminium - les vraies rayures sont généralement plus définies et moins fréquentes
    - Sois particulièrement vigilant pour ne pas confondre la texture naturelle du titane ou les traces de doigts avec des défauts permanents
 
+7. ATTENTION - Considérations sur la COURBURE du cadre :
+   - Les bordures des iPhones récents (particulièrement les modèles Pro) présentent une courbure intentionnelle qui affecte l'apparence :
+     * La courbure crée des reflets dynamiques qui changent selon l'angle de vue et NE SONT PAS des rayures
+     * Les jeux de lumière sur les surfaces courbées peuvent créer des lignes visuelles qui sont des effets optiques et non des défauts
+     * La texture du titane/métal peut apparaître différemment sur les parties courbées vs les sections planes
+   - Pour évaluer correctement les surfaces courbées :
+     * Une vraie rayure reste visible sous différents angles et éclairages
+     * Les effets optiques dus à la courbure disparaissent ou se déplacent quand l'angle change
+     * Examine l'ensemble de la courbure pour confirmer si une marque est un défaut réel ou un simple reflet
+   - Ne confonds PAS les effets visuels naturels créés par la courbure avec des défauts permanents
+
 ÉCHELLE DE NOTATION - Utilise ces critères équilibrés :
 - A+ : Quasiment neuf. Aucun défaut permanent visible ou quelques micro-rayures très superficielles visibles uniquement sous un éclairage spécifique. Aspect presque parfait.
 - A : Très bon état. 1-3 micro-rayures visibles mais superficielles. Aucun impact, aucune déformation.

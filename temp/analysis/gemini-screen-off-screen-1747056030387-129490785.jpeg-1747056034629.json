@@ -1,0 +1,12 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "Une fissure est visible en bas à droite de l'écran, ce qui entraîne automatiquement une note 'D'.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Une fissure est visible en bas à droite de l'écran.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  D'autres défauts peuvent être présents mais ne sont pas visibles sur l'image.",
+  "executionTime": 4072,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747056030387-129490785.jpeg"
+}

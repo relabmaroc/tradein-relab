@@ -1,0 +1,42 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "Présence de plusieurs micro-rayures et d'une rayure plus prononcée près du bouton de volume.  L'état général reste bon, sans impacts ni déformations.",
+  "micro_scratches": {
+    "present": true,
+    "count": 6,
+    "description": "Micro-rayures dispersées sur la tranche, principalement concentrées entre les boutons de volume et le tiroir SIM.  Elles sont relativement superficielles et ne modifient pas significativement la texture du métal."
+  },
+  "scratches": {
+    "present": true,
+    "count": 1,
+    "description": "Une rayure plus prononcée est visible juste au-dessus du bouton de volume inférieur. Elle est fine mais plus distincte que les micro-rayures environnantes."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée."
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Traces de doigts visibles sur toute la surface de la tranche.  Ces marques sont temporaires et peuvent être nettoyées."
+  },
+  "components": {
+    "buttons": "Les boutons de volume semblent en bon état, sans dommage apparent.",
+    "port_covers": "Aucun couvercle de port n'est visible sur cette tranche.",
+    "sim_tray": "Le tiroir SIM semble en bon état, sans signe d'endommagement."
+  },
+  "defects": [
+    "Micro-rayures",
+    "Rayure au-dessus du bouton volume inférieur"
+  ],
+  "assessment_notes": "L'appareil semble être un iPhone 15 Pro ou ultérieur, compte tenu du design et de la finition mate.  La texture du titane peut accentuer l'apparence des traces de doigts et des micro-rayures.  Après nettoyage, l'état général devrait s'améliorer visuellement.",
+  "etat_general": "Bon état général avec quelques micro-rayures et une rayure plus prononcée, mais sans impacts ni déformations.",
+  "defauts_observes": "Micro-rayures et une rayure plus prononcée",
+  "grade_final": "B",
+  "executionTime": 10054,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747056069143-629222547.jpeg"
+}

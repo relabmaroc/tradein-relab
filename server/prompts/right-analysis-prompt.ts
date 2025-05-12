@@ -70,6 +70,27 @@ If you identify that the device is an iPhone 15 Pro/Pro Max or newer model, be a
 
 Be EXTREMELY CAREFUL not to mistake the natural titanium texture or fingerprints for permanent defects. When in doubt about whether a mark is the natural titanium finish or an actual scratch, err on the side of considering it part of the design.
 
+## CURVED FRAME CONSIDERATIONS:
+
+Recent iPhone models (especially Pro versions) have intentionally curved edges that create specific visual effects:
+
+* **Dynamic reflections:** The curved surfaces create reflections that:
+  * Change as viewing angle changes
+  * May appear as lines or streaks that are NOT scratches
+  * Create light/dark patterns that can be mistaken for damage
+
+* **Optical effects vs. real damage:**
+  * Real scratches remain visible at different angles and lighting conditions
+  * Optical effects from the curvature shift or disappear when the viewing angle changes
+  * The curved areas display different texture appearances compared to flat sections
+
+* **Proper assessment technique:**
+  * Examine the entire curved surface under different angles to verify if a mark is consistent
+  * A true scratch will maintain its position and appearance when viewed from different angles
+  * Do not confuse the natural light patterns created by curved surfaces with actual damage
+
+Be particularly attentive when evaluating curved areas of the frame, as they are especially prone to visual artifacts that may be misinterpreted as damage.
+
 ## TEMPORARY ELEMENTS TO DISREGARD:
 
 The following temporary elements should NOT be considered as damage:

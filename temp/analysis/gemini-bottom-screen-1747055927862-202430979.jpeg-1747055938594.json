@@ -1,0 +1,19 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'appareil présente quelques légères marques d'usure sur le bord inférieur, notamment de minuscules éraflures près du port de charge et sur les grilles de haut-parleur. Ces marques sont superficielles mais visibles à l'œil nu sous un éclairage direct. La finition brossée du titane rend l'identification des micro-rayures difficile, mais les marques observées dépassent la texture naturelle du matériau.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles sont présentes sur le bord inférieur, principalement concentrées autour du port de charge. Une éraflure légèrement plus prononcée est visible sur la grille de haut-parleur droite.  Ces marques sont légères mais perturbent la régularité de la finition brossée du titane.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Une minuscule marque, possiblement une éraflure, est visible près du bord du port de charge. Elle est peu profonde et n'affecte pas la fonctionnalité du port."
+  },
+  "paint_condition": "La finition brossée du titane présente de légères traces d'usure, notamment de minuscules éraflures qui captent la lumière sous certains angles.  La brillance d'origine est globalement intacte, mais les marques mentionnées précédemment altèrent légèrement l'uniformité de la surface.",
+  "port_condition": "Le port de charge semble propre et correctement aligné. Aucune trace d'oxydation ou d'usure interne n'est visible.  Cependant, la présence de micro-rayures autour du port suggère une utilisation antérieure.",
+  "speaker_grills_condition": "Les grilles de haut-parleur sont correctement alignées. La grille droite présente une petite éraflure superficielle. La grille gauche semble intacte.",
+  "microphone_condition": "Le microphone semble en bon état, sans dommage visible.",
+  "protective_film": "Présence incertaine",
+  "executionTime": 10575,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747055927862-202430979.jpeg"
+}

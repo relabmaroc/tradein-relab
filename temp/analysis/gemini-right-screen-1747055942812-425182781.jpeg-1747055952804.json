@@ -1,0 +1,35 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "The right side of the phone exhibits a combination of micro-scratches and a few distinct, albeit light, scratches, thus qualifying for a 'B' grade. No dents or dings are observed.",
+  "micro_scratches": {
+    "present": true,
+    "count": "Numerous",
+    "description": "Micro-scratches are visible across the majority of the right-side frame, particularly noticeable under direct light. They appear as fine, hairline marks consistent with typical wear."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Two distinct scratches are observed. One is located near the bottom of the frame, and the other is slightly above the mute switch. Both are relatively short and shallow."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "None observed"
+  },
+  "components": {
+    "buttons": "The volume buttons and mute switch appear to be in good condition, with no visible damage to their surfaces or surrounding areas.",
+    "port_covers": "Not applicable",
+    "other_features": "No other notable features are visible on this side of the phone."
+  },
+  "defects": [
+    "Micro-scratches across the right-side frame",
+    "Two small scratches on the right-side frame"
+  ],
+  "assessment_notes": "The phone appears to be an iPhone 15 Pro or Pro Max, judging by the titanium frame and button placement. The assessment carefully considered the natural brushed texture of the titanium frame to differentiate it from actual scratches. The observed scratches are distinct from the brushed finish and are considered damage.",
+  "executionTime": 9976,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747055942812-425182781.jpeg"
+}

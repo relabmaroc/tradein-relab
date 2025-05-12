@@ -153,6 +153,22 @@ Si vous identifiez que l'appareil est un iPhone 15 Pro/Pro Max ou un modèle plu
      * Apparaissent comme des lignes distinctes qui rompent l'uniformité du motif brossé
    - **Prudence extrême requise** : Ne confondez PAS la texture naturelle du titane ou les traces de doigts sur celui-ci avec des défauts permanents. En cas de doute sur la nature d'une marque sur le titane, considérez qu'il s'agit de la texture naturelle.
 
+**8. CRITIQUE - Considérations spécifiques sur la COURBURE des bords :**
+Si l'appareil présente des bords arrondis ou courbés (comme la plupart des modèles récents), tenez compte de ces facteurs essentiels :
+   - **Comportement optique des surfaces courbées** :
+     * Les surfaces courbées créent des effets de lumière complexes qui peuvent ressembler à des rayures mais n'en sont PAS
+     * Ces reflets changent dynamiquement avec l'angle de vision et l'éclairage
+     * Sur les bords courbés, la texture du matériau peut apparaître visuellement différente que sur les sections planes
+   - **Distinction critique** :
+     * Un véritable défaut (rayure, éraflure) reste visible et stable sous différents angles
+     * Les effets visuels dus à la courbure se déplacent ou disparaissent quand l'angle change
+     * Les transitions d'ombre à lumière sur une surface courbée peuvent créer l'illusion de lignes
+   - **Méthodologie d'évaluation correcte** :
+     * Analysez soigneusement toute la zone courbée pour déterminer si une marque est uniforme et constante
+     * Soyez particulièrement vigilant aux zones de transition entre surfaces planes et courbées
+     * Les zones courbées nécessitent une attention particulière car elles sont plus susceptibles d'être mal interprétées
+   - **IMPORTANT** : Ne déclassez PAS un appareil en raison d'effets visuels naturels créés par la géométrie intentionnelle du cadre
+
 👆 **Éléments temporaires à ignorer :**
 - **Empreintes digitales/traces :** Ignorez toutes empreintes digitales ou marques huileuses. Ces éléments sont temporaires et peuvent être facilement nettoyés.
 - **Particules de poussière :** Les minuscules particules de poussière ne sont pas des dommages et doivent être ignorées.

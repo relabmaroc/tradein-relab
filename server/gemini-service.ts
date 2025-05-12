@@ -36,7 +36,6 @@ Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Anal
    * **Fissures/Éclats :** Indiquez si des fissures ou éclats sont visibles sur l'écran. Si aucun, indiquez "Aucun observé".
    * **Rayures d'écran :**
      * Comptez le nombre de rayures CLAIREMENT distinctes sur l'écran.
-     * Déterminez si les rayures sont visibles à plus de 20 cm de distance.
      * Décrivez l'emplacement (ex: haut gauche, bas droit, milieu) et les caractéristiques (ex: longue, courte, légère, marquée, diagonale) des rayures les plus prominentes.
    * **Autres dommages visibles :** Notez tout autre dommage cosmétique clairement visible sur l'écran.
 4. **Limites :** Indiquez brièvement que l'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible.
@@ -50,7 +49,6 @@ Formatez votre réponse en JSON avec la structure suivante :
   "screen_cracks_present": boolean,
   "screen_cracks_description": "Description ou 'Aucun observé'",
   "screen_scratch_count": number,
-  "scratches_visible_from_20cm": boolean,
   "prominent_scratches": [
     { "location": "emplacement", "description": "caractéristiques" }
   ],

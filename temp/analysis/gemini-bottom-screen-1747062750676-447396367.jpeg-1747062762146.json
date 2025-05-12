@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "Bien que le téléphone présente un port USB-C, le motif de lignes parallèles brossées caractéristique du titane n'est pas clairement visible sur toute la surface. De plus, le bouton d'action de l'iPhone 15 Pro/Pro Max n'est pas visible pour confirmer le modèle.  Conformément à la directive de sécurité, en l'absence de confirmation explicite de TOUS les critères requis pour le titane, l'identification par défaut est l'aluminium.",
+  "overall_grade": "B",
+  "grade_justification": "Après avoir exclu les lignes de jointure comme éléments de design, quelques micro-rayures et marques légères restent visibles sur le bord inférieur, justifiant une note B.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles sont présentes sur le bord inférieur, principalement concentrées près du port USB-C.  Ces rayures sont légères et n'affectent pas significativement l'aspect général, mais sont visibles sous un éclairage direct. Une petite marque est également visible sur le bord gauche, près de la grille du haut-parleur.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition semble globalement intacte, sans érosion ni écaillage apparent. Cependant, les micro-rayures mentionnées précédemment indiquent une légère usure de la surface.",
+  "port_condition": "Le port USB-C semble propre et en bon état, sans dommage visible. L'alignement est correct.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et alignées, sans dommage apparent.",
+  "microphone_condition": "Le microphone semble en bon état, sans obstruction ni dommage visible.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "L'identification du matériau comme aluminium a influencé l'évaluation des dommages. Les micro-rayures observées sont plus susceptibles d'être considérées comme des dommages sur une surface en aluminium que sur du titane brossé, où une certaine texture est attendue.  L'absence de confirmation visuelle du motif de brossage et du bouton d'action spécifique à l'iPhone 15 Pro/Pro Max a conduit à l'identification comme aluminium, conformément aux directives strictes.",
+  "executionTime": 11158,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747062750676-447396367.jpeg"
+}

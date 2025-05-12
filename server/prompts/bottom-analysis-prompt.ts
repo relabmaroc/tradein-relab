@@ -194,6 +194,8 @@ Si l'appareil présente des bords arrondis ou courbés (comme la plupart des mod
 📦 **Réponse attendue au format JSON :**
 \`\`\`json
 {
+  "material": "titane brossé|aluminium|acier inoxydable|verre|céramique|plastique|autre",
+  "material_justification": "Explication détaillée de comment vous avez identifié ce matériau basée sur les caractéristiques visuelles",
   "overall_grade": "A",
   "grade_justification": "Justification claire et factuelle",
   "damages": {
@@ -207,7 +209,8 @@ Si l'appareil présente des bords arrondis ou courbés (comme la plupart des mod
   "port_condition": "État précis du port de charge",
   "speaker_grills_condition": "État des grilles bas (gauche/droite)",
   "microphone_condition": "État visuel du microphone bas",
-  "protective_film": "Présent / Absent / Présence incertaine"
+  "protective_film": "Présent / Absent / Présence incertaine",
+  "assessment_notes": "Notes supplémentaires sur l'évaluation, y compris comment l'identification du matériau a influencé votre notation"
 }
 \`\`\`
 `;

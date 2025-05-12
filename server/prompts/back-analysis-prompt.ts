@@ -21,9 +21,7 @@ Agissez en tant qu'évaluateur expert en état de smartphones.
 2. **Titane brossé**
    * Apparence : Finition MATE avec texture visible, surface peu réfléchissante
    * Reflets : DOUX, diffuse la lumière plutôt que de la réfléchir, aspect légèrement granuleux
-   * Texture : Présente un motif de lignes parallèles visibles sur une partie significative de la surface (au moins 30%)
    * Couleur : Tons plus sombres et profonds (gris titane, noir sidéral) avec aspect moins "métallique"
-   * Caractéristique distinctive CRITIQUE : Présente motif de lignes parallèles visibles sur une partie significative de la surface (au moins 30%)
    * Traces : Présente facilement des traces grasses visibles, mais celles-ci sont souvent superficielles et nettoyables
    * Modèles courants : UNIQUEMENT iPhone 15 Pro/Pro Max, aucun autre modèle Apple
    * IMPORTANT : Le véritable titane brossé est RARE et n'existe que sur très peu de modèles récents

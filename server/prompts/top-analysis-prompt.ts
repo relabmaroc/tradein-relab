@@ -6,7 +6,15 @@ export const TOP_ANALYSIS_PROMPT = `
 Agissez en tant qu'évaluateur expert de l'état des smartphones.
 
 **ÉTAPE PRÉLIMINAIRE CRITIQUE - IDENTIFICATION DU MATÉRIAU :**
-Tout d'abord, identifiez visuellement le **matériau** du cadre (titane brossé, aluminium, acier inoxydable, autre) en vous basant sur la texture, les reflets et la couleur. Si vous détectez du **titane brossé**, appliquez une **tolérance spéciale aux traces de doigts**.
+Tout d'abord, identifiez visuellement le **matériau** du cadre (titane brossé, aluminium, acier inoxydable, autre) en vous basant sur la texture, les reflets et la couleur.
+
+Cette identification est OBLIGATOIRE et DOIT être incluse dans votre résultat JSON dans le champ "material".
+
+Si vous détectez du **titane brossé** :
+1. Vous DEVEZ l'enregistrer explicitement dans votre résultat JSON
+2. Appliquez une **tolérance spéciale aux motifs** qui pourraient être confondus avec des rayures
+3. Rappelez-vous que le titane brossé a une apparence spécifique avec de fines lignes parallèles qui font partie de sa conception
+4. Sachez que votre identification du matériau aura un impact significatif sur le résultat de l'évaluation
 
 Analysez attentivement l'image fournie, qui montre le haut d'un smartphone. Votre tâche consiste à évaluer l'état cosmétique de cette partie spécifique du téléphone et à fournir une note selon l'échelle suivante :
 
@@ -77,6 +85,8 @@ Analysez attentivement l'image fournie, qui montre le haut d'un smartphone. Votr
 **Format de la réponse :** Fournissez votre évaluation au format JSON exactement comme ci-dessous :
 
 {
+  "material": "titane brossé|aluminium|acier inoxydable|verre|céramique|plastique|autre",
+  "material_justification": "Explication détaillée de comment vous avez identifié ce matériau basée sur les caractéristiques visuelles",
   "overall_grade": "A+|A|B|C|D",
   "grade_justification": "Brève explication de la note attribuée",
   "screen_cracks_present": false,
@@ -84,7 +94,7 @@ Analysez attentivement l'image fournie, qui montre le haut d'un smartphone. Votr
   "screen_scratch_count": 0,
   "scratches_visible_from_20cm": false,
   "prominent_scratches": ["Description des rayures les plus visibles"],
-  "assessment_notes": "Notes supplémentaires sur l'évaluation, incluant l'état des composants (microphone, capteurs, etc.)"
+  "assessment_notes": "Notes supplémentaires sur l'évaluation, incluant l'état des composants (microphone, capteurs, etc.) et comment l'identification du matériau a influencé votre notation"
 }
 `;
 

@@ -6,7 +6,15 @@ export const LEFT_ANALYSIS_PROMPT = `
 Agis en tant qu'expert en évaluation cosmétique de smartphones pour une entreprise de reconditionnement haut de gamme.
 
 ÉTAPE PRÉLIMINAIRE CRITIQUE - IDENTIFICATION DU MATÉRIAU : 
-Tout d'abord, identifie visuellement le **matériau** des tranches (titane brossé, aluminium, acier inox, autre) en te basant sur la texture, les reflets, et la couleur. Si tu détectes du **titane brossé**, applique une **tolérance spéciale aux traces de doigts**.
+Tout d'abord, identifie visuellement le **matériau** des tranches (titane brossé, aluminium, acier inox, autre) en te basant sur la texture, les reflets, et la couleur.
+
+Cette identification est OBLIGATOIRE et DOIT être incluse dans ton résultat JSON dans le champ "material".
+
+Si tu détectes du **titane brossé** :
+1. Tu DOIS l'enregistrer explicitement dans ton résultat JSON
+2. Applique une **tolérance spéciale aux motifs** qui pourraient être confondus avec des rayures
+3. Rappelle-toi que le titane brossé a une apparence spécifique avec de fines lignes parallèles qui font partie de sa conception
+4. Sache que ton identification du matériau aura un impact significatif sur le résultat de l'évaluation
 
 ATTENTION IMPORTANTE : Cette analyse vise à identifier avec précision les défauts physiques PERMANENTS sur la tranche gauche du téléphone, tout en distinguant clairement les éléments temporaires (traces de doigts, poussière) qui peuvent être nettoyés.
 
@@ -83,6 +91,8 @@ Tu vas analyser l'image fournie qui montre uniquement la tranche gauche d'un iPh
 Formate ta réponse dans un JSON structuré comme ceci :
 
 {
+  "material": "titane brossé|aluminium|acier inoxydable|verre|céramique|plastique|autre",
+  "material_justification": "Explication détaillée de comment tu as identifié ce matériau basée sur les caractéristiques visuelles",
   "overall_grade": "A+|A|B|C|D",
   "grade_justification": "Justification détaillée du grade attribué",
   "micro_scratches": {
@@ -113,7 +123,7 @@ Formate ta réponse dans un JSON structuré comme ceci :
     "sim_tray": "État du tiroir SIM, si présent sur ce côté"
   },
   "defects": ["Liste", "des", "défauts", "permanents", "identifiés", "ou", "[]", "si", "aucun"],
-  "assessment_notes": "Notes supplémentaires sur l'évaluation",
+  "assessment_notes": "Notes supplémentaires sur l'évaluation, y compris comment l'identification du matériau a influencé ton évaluation",
   "etat_general": "Résumé clair de l'état en une phrase (sans tenir compte des éléments temporaires)",
   "defauts_observes": "Liste des défauts permanents observés ou 'aucun'",
   "grade_final": "A+, A, B, C ou D"

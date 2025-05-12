@@ -6,7 +6,15 @@ export const BACK_ANALYSIS_PROMPT = `
 Agissez en tant qu'évaluateur expert en état de smartphones.
 
 **ÉTAPE PRÉLIMINAIRE CRITIQUE - IDENTIFICATION DU MATÉRIAU :**
-Tout d'abord, identifiez visuellement le **matériau** du cadre et de la coque arrière (titane brossé, aluminium, acier inoxydable, verre, céramique, autre) en vous basant sur la texture, les reflets et la couleur. Si vous détectez du **titane brossé**, appliquez une **tolérance spéciale aux traces de doigts**.
+Tout d'abord, identifiez visuellement le **matériau** du cadre et de la coque arrière (titane brossé, aluminium, acier inoxydable, verre, céramique, autre) en vous basant sur la texture, les reflets et la couleur.
+
+Cette identification est OBLIGATOIRE et DOIT être incluse dans votre résultat JSON dans le champ "material".
+
+Si vous détectez du **titane brossé** :
+1. Vous DEVEZ l'enregistrer explicitement dans votre résultat JSON
+2. Appliquez une **tolérance spéciale aux motifs** qui pourraient être confondus avec des rayures
+3. Rappelez-vous que le titane brossé a une apparence spécifique avec de fines lignes parallèles qui font partie de sa conception
+4. Sachez que votre identification du matériau aura un impact significatif sur le résultat de l'évaluation
 
 Analysez l'image fournie montrant l'arrière d'un smartphone. Votre tâche consiste à fournir une évaluation détaillée de l'état cosmétique de la coque arrière, en utilisant le format structuré suivant :
 

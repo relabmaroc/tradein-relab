@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus, et non des reflets nets comme sur l'aluminium anodisé.  La couleur est un gris moyen, plutôt qu'un argent clair. Bien que le brossage ne soit pas distinctement visible sur la photo, l'absence de brillance et la teinte suggèrent fortement le titane.",
+  "overall_grade": "B",
+  "grade_justification": "Plusieurs micro-rayures sont visibles sur la tranche inférieure, notamment près du port de charge et des grilles haut-parleurs.  Ces rayures sont suffisamment prononcées pour être visibles sans lumière rasante, justifiant un grade B.",
+  "damages": {
+    "scratches": "Micro-rayures concentrées près du port de charge et des grilles haut-parleurs.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas d'altération visible.",
+  "port_condition": "Présence de micro-rayures autour du port, mais aucune déformation ni oxydation.",
+  "speaker_grills_condition": "Propres et non obstruées, quelques micro-rayures autour des orifices.",
+  "microphone_condition": "Apparence normale, non obstrué ni enfoncé.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'angle de la photo et la qualité de l'image rendent difficile l'identification formelle du brossage du titane. Cependant, l'aspect général et la teinte correspondent davantage au titane qu'à l'aluminium ou l'acier inoxydable.",
+  "executionTime": 8885,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065124536-697512297.jpeg"
+}

@@ -1,0 +1,15 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface du cadre présente un aspect lisse et des reflets nets, caractéristiques de l'aluminium anodisé.  Aucun motif de brossage, typique du titane, n'est visible. De plus, l'aspect général et la couleur correspondent à l'aluminium anodisé brillant utilisé sur les iPhones standard. L'absence de l'effet miroir intense exclut l'acier inoxydable.",
+  "overall_grade": "A+",
+  "grade_justification": "Aucune rayure, éraflure, bosse ou autre défaut n'est visible sur le haut du téléphone. Tous les composants semblent en parfait état.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "L'état du haut du téléphone est impeccable. Les boutons, le microphone et les autres composants semblent en parfait état.  L'identification comme aluminium anodisé a permis d'exclure les potentielles confusions entre la texture du titane brossé et des micro-rayures. La surface lisse et uniforme confirme l'absence de défauts.",
+  "executionTime": 7658,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065241873-746896136.jpeg"
+}

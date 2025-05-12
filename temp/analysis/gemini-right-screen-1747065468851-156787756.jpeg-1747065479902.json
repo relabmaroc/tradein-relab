@@ -1,0 +1,38 @@
+{
+  "material": "brushed titanium",
+  "material_justification": "The phone has flat edges, a USB-C port (visible at the bottom), and a matte finish. These features, combined with the visible texture and lack of sharp reflections, strongly suggest a brushed titanium frame consistent with the iPhone 15 Pro/Pro Max models. The absence of a high-gloss finish rules out stainless steel, and the visible texture eliminates anodized aluminum.",
+  "overall_grade": "B",
+  "grade_justification": "The right side exhibits some micro-scratches and a few more distinct scratches, but no dents or dings are observed. This aligns with the 'B' grade criteria.",
+  "micro_scratches": {
+    "present": true,
+    "count": 6,
+    "description": "Several faint micro-scratches are visible along the middle section of the right side, primarily concentrated near the SIM tray slot."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Two small but distinct scratches are present: one near the top, above the volume buttons, and another near the bottom, below the SIM tray slot. These scratches are visible but not deep."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "None observed"
+  },
+  "discoloration": {
+    "present": false,
+    "description": "No discoloration observed."
+  },
+  "components": {
+    "buttons": "The volume buttons and mute switch appear to be in good condition, with no visible damage.",
+    "port_covers": "Not applicable",
+    "other_features": "The SIM tray slot appears intact."
+  },
+  "defects": [
+    "Micro-scratches near SIM tray slot",
+    "Small scratch above volume buttons",
+    "Small scratch below SIM tray slot"
+  ],
+  "assessment_notes": "The matte finish of the brushed titanium makes micro-scratches slightly more apparent than they would be on a polished surface. However, the observed scratches are distinct enough to be considered beyond the natural texture of the material.  Special care was taken to differentiate between the inherent brushed texture of the titanium and actual scratches. The identified scratches break the uniformity of the brushed pattern and are visible under different angles, confirming they are not simply reflections or artifacts.",
+  "executionTime": 10719,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065468851-156787756.jpeg"
+}

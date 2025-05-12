@@ -1,0 +1,44 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Le téléphone présente le bouton d'action spécifique à l'iPhone 15 Pro/Pro Max, situé sur la tranche gauche. De plus, la finition est mate, peu réfléchissante avec des reflets doux. On observe un aspect légèrement granuleux et des traces grasses superficielles, caractéristiques du titane brossé. L'absence de reflets nets et brillants exclut l'aluminium et l'acier inoxydable.",
+  "overall_grade": "B",
+  "grade_justification": "Malgré la présence de plusieurs micro-rayures et de quelques rayures plus marquées, l'état général reste bon.  L'absence d'impacts ou de déformations significatives justifie un grade B.",
+  "micro_scratches": {
+    "present": true,
+    "count": 6,
+    "description": "Plusieurs micro-rayures sont visibles sur toute la longueur de la tranche, principalement concentrées autour du bouton d'action et du bouton de volume. Elles sont plus visibles sous certains angles de lumière mais restent superficielles."
+  },
+  "scratches": {
+    "present": true,
+    "count": 2,
+    "description": "Deux rayures plus prononcées sont présentes : une au-dessus du bouton d'action et une autre sous le bouton de volume. Elles sont fines mais plus profondes que les micro-rayures."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée."
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Des traces de doigts et des salissures sont visibles sur toute la surface de la tranche. Ces éléments sont temporaires et peuvent être nettoyés."
+  },
+  "components": {
+    "buttons": "Les boutons de volume et le bouton d'action semblent en bon état, sans dommage apparent.",
+    "port_covers": "Aucun port n'est visible sur cette tranche.",
+    "sim_tray": "Le tiroir SIM semble en bon état, sans rayure ni déformation."
+  },
+  "defects": [
+    "Micro-rayures",
+    "Rayures"
+  ],
+  "assessment_notes": "L'identification du matériau comme titane brossé a influencé l'évaluation des défauts. Les traces et les micro-rayures sont plus visibles sur le titane que sur l'aluminium, mais elles sont aussi souvent moins profondes.  J'ai pris en compte la nature du matériau pour différencier les traces superficielles des véritables rayures.",
+  "etat_general": "La tranche présente des micro-rayures et deux rayures plus marquées, mais aucun impact ni déformation.",
+  "defauts_observes": "Micro-rayures et rayures",
+  "grade_final": "B",
+  "executionTime": 12387,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065461161-652748344.jpeg"
+}

@@ -1,0 +1,41 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Le téléphone présente le bouton d'action spécifique à l'iPhone 15 Pro/Pro Max, situé sur la tranche gauche. De plus, la finition est mate, peu réfléchissante avec des reflets doux. On observe un aspect légèrement granuleux, caractéristique du titane brossé.  L'absence de reflets nets et brillants exclut l'aluminium anodisé et l'acier inoxydable poli.",
+  "overall_grade": "A",
+  "grade_justification": "Le téléphone présente quelques micro-rayures superficielles, notamment près du bouton d'action et du tiroir SIM. Cependant, ces marques sont mineures et n'affectent pas significativement l'aspect général du téléphone.  L'absence d'impacts, de bosses ou de décoloration justifie un grade A.",
+  "micro_scratches": {
+    "present": true,
+    "count": 3,
+    "description": "Trois micro-rayures superficielles sont visibles : une près du bouton d'action, une autre au-dessus du tiroir SIM et une troisième en dessous du bouton de volume inférieur."
+  },
+  "scratches": {
+    "present": false,
+    "count": 0,
+    "description": "Aucune rayure profonde ou significative n'est détectée."
+  },
+  "dents_impacts": {
+    "present": false,
+    "description": "Aucun impact détecté."
+  },
+  "discoloration": {
+    "present": false,
+    "description": "Aucune décoloration détectée."
+  },
+  "dirt_fingerprints": {
+    "present": true,
+    "description": "Des traces de doigts et quelques petites salissures sont visibles sur la surface du titane, notamment au centre de la tranche. Ces éléments sont temporaires et peuvent être nettoyés."
+  },
+  "components": {
+    "buttons": "Les boutons de volume et le bouton d'action semblent en bon état, sans dommage apparent.",
+    "port_covers": "Aucun couvercle de port n'est visible sur cette tranche.",
+    "sim_tray": "Le tiroir SIM semble en bon état, sans rayure ni dommage."
+  },
+  "defects": [],
+  "assessment_notes": "L'identification du matériau comme titane brossé a été cruciale pour l'évaluation. La texture naturelle du titane et sa propension à capturer les traces de doigts ont été prises en compte pour ne pas les confondre avec des défauts. Les micro-rayures observées sont légères et cohérentes avec une utilisation normale d'un iPhone 15 Pro/Pro Max.",
+  "etat_general": "Très bon état général avec quelques micro-rayures superficielles.",
+  "defauts_observes": "Micro-rayures superficielles",
+  "grade_final": "A",
+  "executionTime": 12140,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065203550-969598008.jpeg"
+}

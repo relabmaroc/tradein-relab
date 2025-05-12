@@ -1,0 +1,15 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente des reflets nets et définis, caractéristiques de l'aluminium.  Il n'y a aucune texture visible de brossage, ce qui exclut le titane. L'effet miroir n'est pas assez prononcé pour être de l'acier inoxydable. Les bords plats suggèrent un iPhone récent, mais l'absence de texture brossée exclut les modèles en titane (15 Pro et ultérieurs).",
+  "overall_grade": "A",
+  "grade_justification": "Le haut du téléphone semble en excellent état.  Quelques micro-rayures sont potentiellement visibles, mais elles sont extrêmement fines et ne dégradent pas significativement l'aspect général.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "L'état général du haut du téléphone est excellent.  Les composants (microphone) semblent intacts.  L'identification comme aluminium a influencé la notation car les micro-rayures potentiellement présentes sont moins préoccupantes sur l'aluminium que sur le titane, compte tenu de la résistance supérieure de ce dernier aux rayures.  L'absence de texture de brossage a été déterminante pour exclure le titane.",
+  "executionTime": 7547,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065474937-601353179.jpeg"
+}

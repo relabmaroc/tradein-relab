@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "Surface très brillante avec des reflets déformants visibles. La teinte est un gris froid/graphite, donnant un aspect massif.  L'absence de texture visible exclut le titane brossé.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche inférieure présente un excellent état général. On observe une ou deux micro-rayures très légères, uniquement visibles sous un certain angle.  L'état général est proche du parfait.",
+  "damages": {
+    "scratches": "Une ou deux micro-rayures très légères sur la tranche.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Excellent état, aucune altération visible.",
+  "port_condition": "Parfait état, aucune rayure ni oxydation.",
+  "speaker_grills_condition": "Propres et non obstruées.",
+  "microphone_condition": "Net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucun",
+  "executionTime": 5732,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065454426-540789618.jpeg"
+}

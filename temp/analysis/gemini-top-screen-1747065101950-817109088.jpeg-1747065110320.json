@@ -1,0 +1,15 @@
+{
+  "material": "aluminium",
+  "material_justification": "Le matériau est identifié comme aluminium en raison de l'absence du motif de lignes parallèles texturées caractéristique du titane brossé.  La surface semble lisse et présente des reflets plus nets que diffus, ce qui est typique de l'aluminium. De plus, la couleur et l'aspect général correspondent à l'aluminium anodisé.  L'absence de l'aspect mat et de la texture micro-rainurée exclut le titane brossé. L'absence de reflets intenses et déformants exclut l'acier inoxydable poli.",
+  "overall_grade": "B",
+  "grade_justification": "Le téléphone présente quelques micro-rayures visibles et de légères marques d'usure sur le bord supérieur, justifiant une note de B.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "scratches_visible_from_20cm": false,
+  "prominent_scratches": [],
+  "assessment_notes": "Le bord supérieur présente quelques micro-rayures et de légères marques d'usure.  Le microphone et les autres composants semblent en bon état.  L'identification du matériau comme aluminium a influencé la notation car les micro-rayures sont plus visibles sur l'aluminium que sur le titane brossé.  Aucune rayure profonde n'est observée.",
+  "executionTime": 7699,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747065101950-817109088.jpeg"
+}

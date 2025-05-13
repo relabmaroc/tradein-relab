@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, X, AlertTriangle, Shield, Cpu, Cog, CircleAlert } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import GradeDisplay from "./grade-display";
 
 interface AnalysisResult {
   partType?: string;
@@ -71,24 +72,6 @@ export default function ScreenAnalysisResult({ result, isLoading = false }: Scre
   const isCracked = result.isCracked || result.screen_cracks_present || false;
   const defects = result.defects || [];
 
-  // Déterminer la couleur de la note
-  const getGradeColor = (grade: string) => {
-    switch (grade) {
-      case "A+":
-        return "text-green-600 bg-green-50 border-green-200";
-      case "A":
-        return "text-green-600 bg-green-50 border-green-200";
-      case "B":
-        return "text-blue-600 bg-blue-50 border-blue-200";
-      case "C":
-        return "text-amber-600 bg-amber-50 border-amber-200";
-      case "D":
-        return "text-red-600 bg-red-50 border-red-200";
-      default:
-        return "text-gray-600 bg-gray-50 border-gray-200";
-    }
-  };
-
   // Déterminer l'état global de l'écran
   const getScreenState = () => {
     if (isCracked) {
@@ -131,34 +114,14 @@ export default function ScreenAnalysisResult({ result, isLoading = false }: Scre
   };
 
   const screenState = getScreenState();
-  const gradeColorClass = getGradeColor(grade);
 
   return (
     <div className="flex flex-col items-center justify-center w-full">
-      <div className="h-32 w-32 rounded-full flex items-center justify-center border-4 border-gray-200 bg-white shadow-md mb-2">
-        <span className={`text-5xl font-extrabold ${
-          grade === "A+" ? "text-green-600" : 
-          grade === "A" ? "text-green-500" : 
-          grade === "B" ? "text-blue-600" : 
-          grade === "C" ? "text-amber-600" : 
-          "text-red-600"
-        }`}>
-          {grade}
-        </span>
-      </div>
-      <div className={`text-xl font-bold mt-2 ${
-        grade === "A+" ? "text-green-600" : 
-        grade === "A" ? "text-green-500" : 
-        grade === "B" ? "text-blue-600" : 
-        grade === "C" ? "text-amber-600" : 
-        "text-red-600"
-      }`}>
-        {grade === "A+" ? "Parfait" :
-         grade === "A" ? "Excellent" :
-         grade === "B" ? "Bon" :
-         grade === "C" ? "Moyen" :
-         "Mauvais"}
-      </div>
+      <GradeDisplay 
+        grade={grade} 
+        size="large" 
+        showLabel={true}
+      />
     </div>
   );
 }

@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface plutôt satinée avec des reflets nets et une couleur sombre, ce qui correspond aux caractéristiques de l'aluminium anodisé.  L'absence de texture brossée visible exclut le titane, et l'absence de reflets déformants intenses exclut l'acier inoxydable poli.",
+  "overall_grade": "B",
+  "grade_justification": "Plusieurs micro-rayures sont visibles le long de la tranche, notamment près du bouton power et vers le bas du téléphone.  Ces rayures sont suffisamment prononcées pour être visibles sans lumière rasante, justifiant un grade B.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures le long de la tranche, concentrées près du bouton power et en bas du téléphone.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas d'altération ni d'abrasion visible.",
+  "button_condition": "Le bouton power semble en bon état, aucune anomalie visible.",
+  "antenna_lines_condition": "Non applicable, non visible sur cette image.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucune remarque particulière.",
+  "executionTime": 7029,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747128985021-281481653.jpeg"
+}

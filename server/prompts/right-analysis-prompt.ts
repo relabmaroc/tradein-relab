@@ -19,9 +19,10 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
    - Couleurs vives ou argentées claires
 
 2. **Titane brossé** :
-   - Surface mate, reflets diffus
-   - Texture visible en lignes parallèles très fines (brossage)
-   - Présente facilement des traces de doigts, mais elles sont superficielles
+   - Surface mate avec reflets diffus et atténués
+   - Texture NETTEMENT visible avec lignes parallèles très fines (brossage)
+   - Présente SYSTÉMATIQUEMENT des traces de doigts qui sont TOUJOURS temporaires
+   - Teinte gris naturel légèrement plus foncé que l'aluminium
 
 3. **Acier inoxydable poli** :
    - Surface très brillante, effet miroir

@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Présence du bouton Action (ovale), aspect mat avec reflets diffus et atténués, traces de doigts visibles (caractéristique du titane).",
+  "overall_grade": "A",
+  "grade_justification": "Légères traces d'utilisation visibles sous forme de micro-rayures près du bouton volume bas, mais globalement en excellent état. Les traces de doigts et reflets sont inhérents au titane et ne sont pas considérés comme défauts.",
+  "damages": {
+    "scratches": "Micro-rayures légères près du bouton volume bas.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Excellent état, aucune altération visible.",
+  "button_condition": "Boutons volume et Action en parfait état de fonctionnement apparent.",
+  "sim_tray_condition": "Tiroir SIM correctement inséré, aucun défaut visible.",
+  "antenna_lines_condition": "Non visibles sur cette image.",
+  "protective_film": "Absent",
+  "assessment_notes": "La texture brossée du titane est normale. Les traces de doigts et reflets huileux sont temporaires et ne déclassent pas le produit.",
+  "executionTime": 7239,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1747128759846-823354143.jpeg"
+}

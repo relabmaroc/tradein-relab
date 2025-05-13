@@ -34,10 +34,17 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 💡 Si le doute persiste, choisis "aluminium" mais indique dans le champ "assessment_notes" les éléments visuels contradictoires.
 
 -----------------------
-🧠 ÉTAPE 2 : ADAPTATION DU GRADING SELON LE MATÉRIAU
+🔎 ÉTAPE 2 : CONSIDÉRATIONS MATÉRIAU-SPÉCIFIQUES
 -----------------------
 
-- Si le matériau est **titane brossé**, ne considère pas comme défauts : traces grasses, reflets huileux, texture brossée naturelle.
+- Si le matériau est **titane brossé**, ne considère JAMAIS comme défauts les éléments suivants:
+  * Traces de doigts (même très visibles)
+  * Reflets huileux ou gras (ils sont temporaires)
+  * Texture brossée naturelle (aspect mat ou légèrement strié)
+  * Variations subtiles de brillance selon l'angle
+- Ces caractéristiques sont inhérentes au titane et NE DÉCLASSENT PAS le produit
+- Sur le titane, seuls comptent les rayures/encoches permanentes, déformation et dommages structurels
+
 - Si **acier inoxydable**, ignore les reflets brillants ou déformants s'ils sont symétriques et réguliers.
 - Si **aluminium**, attention à ne pas surévaluer les micro-rayures dues à la lumière rasante.
 
@@ -45,18 +52,30 @@ Avant de noter l'état cosmétique, identifie le matériau de la tranche visible
 🧪 ÉTAPE 3 : ÉVALUATION COSMÉTIQUE STRUCTURÉE
 -----------------------
 
+ATTENTION SPÉCIALE TITANIUM:
+Pour les iPhone 15 Pro/Pro Max ou 16 Pro/Pro Max avec côté en TITANIUM:
+- Les traces de doigts, empreintes grasses et marques huileuses sont NORMALES et TEMPORAIRES
+- Ces traces ne comptent JAMAIS comme défauts, décolorations ou usure
+- Elles sont dues à la texture brossée qui retient temporairement les huiles naturelles
+- Un simple essuyage les enlève totalement
+
 1. **Note globale (overall_grade)** :
 - A+ : Parfait, aucun défaut, finitions intactes
 - A : Jusqu'à 2 micro-rayures très légères visibles sous lumière rasante
 - B : Plusieurs micro-rayures visibles, 1–3 rayures fines
-- C : Rayures longues/profondes, légères décolorations ou usure
+- C : Rayures longues/profondes, RÉELLE décoloration permanente ou usure visible à tout angle
 - D : Dommages marqués, oxydation, enfoncements
 
 2. **Critères de jugement** :
+- Exclure SYSTÉMATIQUEMENT: traces de doigts, marques d'huile, empreintes sur titanium
 - Exclure les éléments de design : lignes d'antenne, joints, découpes pour microphones
-- Rayures : irrégulières, non symétriques, visibles à l'œil nu
+- Rayures : irrégulières, non symétriques, visibles à l'œil nu et persistantes
 - Propreté : ignorer poussières, peluches, gouttelettes d'eau, traces nettoyables
 - Tenir compte des effets d'optique dus aux bords courbés (ne pas les confondre avec des rayures)
+
+3. **Différencier traces temporaires et décoloration permanente** :
+- Traces de doigts (temporaires): varient selon angle, irrégulières, aspect gras/huileux
+- Décoloration (permanente): visible sous tous angles, uniformité de coloration, changement définitif
 
 -----------------------
 📦 FORMAT DE RÉPONSE ATTENDU

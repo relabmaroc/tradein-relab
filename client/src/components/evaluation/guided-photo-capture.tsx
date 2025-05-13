@@ -28,6 +28,7 @@ import {
   AlertTriangle,
   Download
 } from 'lucide-react';
+import GradeDisplay from './grade-display';
 import ScreenAnalysisResult from './screen-analysis-result';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -2228,21 +2229,12 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
                           </div>
                         ) : (
                           <div>
-                            <div className="flex justify-between items-center mb-1">
+                            <div className="flex justify-between items-center mb-2">
                               <span className="text-sm font-medium">Résultat d'analyse</span>
-                              <Badge variant="outline" className={`${
-                                // Utiliser uniquement le grade retourné par l'API Gemini
-                                (photo.analysisResult.grade === 'A+' || photo.analysisResult.grade === 'A' || 
-                                 photo.analysisResult.overall_grade === 'A+' || photo.analysisResult.overall_grade === 'A')
-                                  ? 'bg-green-50 text-green-700 border-green-200'
-                                  : (photo.analysisResult.grade === 'B' || photo.analysisResult.grade === 'B+' ||
-                                     photo.analysisResult.overall_grade === 'B' || photo.analysisResult.overall_grade === 'B+')
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                  : 'bg-amber-50 text-amber-700 border-amber-200'
-                              }`}>
-                                {/* Afficher le grade en vérifiant les deux possibilités de nommage */}
-                                {photo.analysisResult.grade || photo.analysisResult.overall_grade || '?'}
-                              </Badge>
+                              <GradeDisplay 
+                                grade={photo.analysisResult.grade || photo.analysisResult.overall_grade || '?'} 
+                                size="small" 
+                              />
                             </div>
                             {(photo.analysisResult.defects && photo.analysisResult.defects.length > 0) && (
                               <p className="text-xs text-gray-500">

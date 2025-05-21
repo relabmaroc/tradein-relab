@@ -729,43 +729,101 @@ export default function PricingManagement() {
               </CardContent>
             </Card>
             
-            {/* Guide des données et KPI pour recommandations */}
-            <div className="mb-6 p-4 rounded-lg border border-blue-200 bg-blue-50">
-              <div className="pb-2 border-b border-blue-200 mb-4">
-                <div className="text-lg font-medium flex items-center text-blue-800">
+            {/* Guide des données et KPI pour recommandations - styled like the screenshot */}
+            <div className="mb-6 bg-blue-50 rounded-lg border border-blue-100 overflow-hidden">
+              <div className="p-4 border-b border-blue-100">
+                <div className="text-blue-800 font-medium flex items-center">
                   <AlertCircle className="w-5 h-5 mr-2 text-blue-600" />
                   Guide des données et calcul des recommandations
                 </div>
               </div>
-              <div className="space-y-4">
+              
+              <div className="p-4 space-y-6">
+                {/* Données à soumettre section */}
                 <div>
-                  <h3 className="text-md font-semibold mb-2 text-blue-700">📥 Données à soumettre (format requis)</h3>
-                  <ul className="list-disc pl-5 space-y-1 text-sm">
-                    <li><span className="font-semibold">device_model</span>: modèle de l'appareil (str)</li>
-                    <li><span className="font-semibold">storage</span>: capacité de stockage (str, ex: "128GB")</li>
-                    <li><span className="font-semibold">condition</span>: état général (str, ex: "B")</li>
-                    <li><span className="font-semibold">quantity_in_stock</span>: stock actuel (int)</li>
-                    <li><span className="font-semibold">resale_price</span>: prix moyen de revente constaté (float)</li>
-                    <li><span className="font-semibold">sell_through_rate</span>: taux d'écoulement (decimal: 0.7 ou str: "70%")</li>
-                    <li><span className="font-semibold">days_in_stock</span>: nombre de jours en stock (int)</li>
-                    <li><span className="font-semibold">resale_channel</span>: canal de revente principal (str)</li>
-                    <li><span className="font-semibold">battery_health</span>: état batterie (decimal: 0.85 ou str: "85%")</li>
-                    <li><span className="font-semibold">defects</span>: description des défauts (str)</li>
+                  <div className="flex items-center mb-3 text-blue-700">
+                    <div className="flex-shrink-0 mr-2 text-blue-500">📥</div>
+                    <h3 className="font-semibold">Données à soumettre (format requis)</h3>
+                  </div>
+                  
+                  <ul className="space-y-2">
+                    {[
+                      { name: "device_model", desc: "modèle de l'appareil (str)" },
+                      { name: "storage", desc: "capacité de stockage (str, ex: \"128GB\")" },
+                      { name: "condition", desc: "état général (str, ex: \"B\")" },
+                      { name: "quantity_in_stock", desc: "stock actuel (int)" },
+                      { name: "resale_price", desc: "prix moyen de revente constaté (float)" },
+                      { name: "sell_through_rate", desc: "taux d'écoulement (decimal: 0.7 ou str: \"70%\")" },
+                      { name: "days_in_stock", desc: "nombre de jours en stock (int)" },
+                      { name: "resale_channel", desc: "canal de revente principal (str)" },
+                      { name: "battery_health", desc: "état batterie (decimal: 0.85 ou str: \"85%\")" },
+                      { name: "defects", desc: "description des défauts (str)" }
+                    ].map(item => (
+                      <li key={item.name} className="flex items-start">
+                        <span className="mr-2">•</span>
+                        <div>
+                          <span className="font-semibold">{item.name}</span>: {item.desc}
+                        </div>
+                      </li>
+                    ))}
                   </ul>
                 </div>
+                
+                {/* KPI calculés section */}
                 <div>
-                  <h3 className="text-md font-semibold mb-2 text-blue-700">📊 KPI calculés automatiquement</h3>
-                  <ul className="list-disc pl-5 space-y-1 text-sm">
-                    <li><span className="font-semibold">Stock Pressure Ratio</span>: quantity_in_stock / sell_through_rate
-                      <ul className="list-disc pl-5 text-xs mt-1">
-                        <li>Si &gt; 4 → surstock → application d'une décote</li>
-                      </ul>
+                  <div className="flex items-center mb-3 text-blue-700">
+                    <div className="flex-shrink-0 mr-2 text-blue-500">📊</div>
+                    <h3 className="font-semibold">KPI calculés automatiquement</h3>
+                  </div>
+                  
+                  <ul className="space-y-2">
+                    <li className="flex items-start">
+                      <span className="mr-2">•</span>
+                      <div>
+                        <span className="font-semibold">Stock Pressure Ratio</span>: quantity_in_stock / sell_through_rate
+                        <ul className="mt-1 ml-4">
+                          <li className="flex items-start">
+                            <span className="mr-2 text-xs">•</span>
+                            <span className="text-xs">Si &gt; 4 → surstock → application d'une décote</span>
+                          </li>
+                        </ul>
+                      </div>
                     </li>
-                    <li><span className="font-semibold">Aging Penalty</span>: pénalité si days_in_stock &gt; 30</li>
-                    <li><span className="font-semibold">Battery Coefficient</span>: malus si battery_health &lt; 85%</li>
-                    <li><span className="font-semibold">Defect Penalty</span>: pénalité selon nature du défaut</li>
-                    <li><span className="font-semibold">Resale Channel Coefficient</span>: multiplicateur selon canal (ex: Back Market = 1.05)</li>
-                    <li><span className="font-semibold">Margin Ratio</span>: vérifie que resale_price / tradein_offer reste entre 1.3 et 1.6</li>
+                    
+                    <li className="flex items-start">
+                      <span className="mr-2">•</span>
+                      <div>
+                        <span className="font-semibold">Aging Penalty</span>: pénalité si days_in_stock &gt; 30
+                      </div>
+                    </li>
+                    
+                    <li className="flex items-start">
+                      <span className="mr-2">•</span>
+                      <div>
+                        <span className="font-semibold">Battery Coefficient</span>: malus si battery_health &lt; 85%
+                      </div>
+                    </li>
+                    
+                    <li className="flex items-start">
+                      <span className="mr-2">•</span>
+                      <div>
+                        <span className="font-semibold">Defect Penalty</span>: pénalité selon nature du défaut
+                      </div>
+                    </li>
+                    
+                    <li className="flex items-start">
+                      <span className="mr-2">•</span>
+                      <div>
+                        <span className="font-semibold">Resale Channel Coefficient</span>: multiplicateur selon canal (ex: Back Market = 1.05)
+                      </div>
+                    </li>
+                    
+                    <li className="flex items-start">
+                      <span className="mr-2">•</span>
+                      <div>
+                        <span className="font-semibold">Margin Ratio</span>: vérifie que resale_price / tradein_offer reste entre 1.3 et 1.6
+                      </div>
+                    </li>
                   </ul>
                 </div>
               </div>

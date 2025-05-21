@@ -471,7 +471,7 @@ export default function Evaluation() {
         
         if (part.partType === 'back' && part.score < 70) {
           // Le dos de l'appareil est endommagé
-          const backRepairCost = getRepairCost('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          const backRepairCost = getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
           repairCosts.push({
             part: 'Coque arrière',
             cost: backRepairCost,
@@ -559,7 +559,7 @@ export default function Evaluation() {
           }
           
           if (componentType) {
-            const repairCost = getRepairCost(componentType, tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+            const repairCost = getRepairCostSync(componentType, tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
             if (repairCost > 0) {
               repairCosts.push({
                 part: componentName,

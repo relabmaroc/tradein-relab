@@ -231,16 +231,21 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           console.log(`TRAITEMENT TEST CAMERA - Emoji détecté: ${globalStatus}`);
           
           // Mise à jour explicite du statut en fonction de l'emoji - FORCER le statut
-          if (globalStatus === "✅") {
+          // Utilisation de includes au lieu de l'égalité stricte pour gérer les variations d'encodage des émojis
+          if (globalStatus.includes("✅")) {
             status = "functional"; // Si c'est un coche vert, c'est forcément fonctionnel
             console.log(`TRAITEMENT TEST CAMERA - Statut forcé à 'functional' car emoji ✅`);
-          } else if (globalStatus === "⚠️") {
+          } else if (globalStatus.includes("⚠")) {
             status = "minor_issue";
             console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'minor_issue' car emoji ⚠️`);
-          } else if (globalStatus === "❌") {
+          } else if (globalStatus.includes("❌")) {
             status = "defect";
             console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car emoji ❌`);
           }
+          
+          // Log du statut final pour débogage
+          console.log(`TRAITEMENT TEST CAMERA - Statut final: ${status}`);
+          
           
           // Extraction améliorée des anomalies/défauts
           let defects: string[] = [];
@@ -334,13 +339,6 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
         // la détection explicite basée sur l'emoji d'état global qu'on fait plus haut.
         // Ne PAS rechercher des émojis/mots n'importe où dans le texte, car cela peut 
         // les détecter dans les descriptions plutôt que dans l'état officiel.
-        
-        // Dernière vérification pour la cohérence - si le statut est encore "unknown" à ce stade
-        // alors qu'on a détecté un émoji ✅, on force le statut à "functional"
-        if (status === "unknown" && globalStatus === "✅") {
-          status = "functional";
-          console.log("Forçage final du statut à 'functional' car on a émoji ✅ mais statut inconnu");
-        }
 
         // Extraction des composants pour screen_white_analysis
         if (testType === "screen_white_analysis") {

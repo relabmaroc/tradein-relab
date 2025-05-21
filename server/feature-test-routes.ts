@@ -103,13 +103,15 @@ OU SINON:
 - Statut : Défectueux
 - [défaut 1 en 3-5 mots]
 - [défaut 2 en 3-5 mots]
-- [si applicable] Doute écran remplacé
+- Doute écran remplacé
 
 N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
 NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET UTILISE UNIQUEMENT LES TERMES "OK" OU "Défectueux" (PAS D'ÉMOJIS).
 JUSTE 2-4 LIGNES MAXIMUM.
 
-Analyse visuelle de l'écran : Évalue attentivement la teinte et l'uniformité de l'image. Des différences de teinte, des variations de luminosité ou une qualité d'affichage inférieure peuvent indiquer un écran non-original ou remplacé. Si tu suspectes un écran non original, ajoute "Doute écran remplacé" comme défaut.
+Analyse visuelle de l'écran : Évalue attentivement la teinte et l'uniformité de l'image. Des différences de teinte, des variations de luminosité ou une qualité d'affichage inférieure peuvent indiquer un écran non-original ou remplacé. 
+
+IMPORTANT: Si tu suspectes un écran non original ou remplacé (teinte anormale, luminosité inégale, qualité inférieure), tu DOIS IMPÉRATIVEMENT ajouter EXACTEMENT la ligne "- Doute écran remplacé" dans la réponse.
 
 IMPORTANT: UTILISE UNIQUEMENT CES TERMES TECHNIQUES POUR DÉCRIRE LES DÉFAUTS:
 - Burn-in OLED

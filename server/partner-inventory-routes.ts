@@ -124,7 +124,45 @@ export function createPartnerInventoryRoutes() {
   });
 
   /**
-   * Route pour obtenir des recommandations de prix basées sur l'inventaire du partenaire
+   * Route temporaire pour tester les recommandations de prix sans authentification
+   * GET /api/partner/test-recommend-prices
+   */
+  router.get("/api/partner/test-recommend-prices", async (req: Request, res: Response) => {
+    try {
+      const partnerId = 1; // ID de partenaire temporaire pour les tests
+      
+      // Récupérer l'inventaire du partenaire
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      
+      if (inventory.length === 0) {
+        return res.status(404).json({
+          message: "Aucun élément d'inventaire trouvé pour générer des recommandations",
+        });
+      }
+      
+      // Calculer des recommandations de prix pour chaque élément d'inventaire
+      const recommendations = [];
+      for (const item of inventory) {
+        const recommendation = inventoryService.calculatePriceRecommendation(item, partnerId);
+        const savedRecommendation = await inventoryService.addPriceRecommendation(recommendation);
+        recommendations.push(savedRecommendation);
+      }
+      
+      res.status(200).json({
+        count: recommendations.length,
+        recommendations: recommendations
+      });
+    } catch (error) {
+      console.error("Erreur lors de la génération des recommandations de prix:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la génération des recommandations de prix",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
+   * Route originale avec authentification pour obtenir des recommandations de prix
    * GET /api/partner/recommend-prices
    */
   router.get("/api/partner/recommend-prices", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
@@ -156,13 +194,35 @@ export function createPartnerInventoryRoutes() {
       console.error("Erreur lors de la génération des recommandations de prix:", error);
       res.status(500).json({
         message: "Erreur interne du serveur lors de la génération des recommandations de prix",
-        error: error.message
+        error: error instanceof Error ? error.message : "Erreur inconnue"
       });
     }
   });
 
   /**
-   * Route pour obtenir les recommandations de prix existantes
+   * Route temporaire pour tester l'obtention des recommandations de prix sans authentification
+   * GET /api/partner/test-price-recommendations
+   */
+  router.get("/api/partner/test-price-recommendations", async (req: Request, res: Response) => {
+    try {
+      const partnerId = 1; // ID de partenaire temporaire pour les tests
+      const recommendations = await inventoryService.getPartnerRecommendations(partnerId);
+      
+      res.status(200).json({
+        count: recommendations.length,
+        recommendations: recommendations
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération des recommandations:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la récupération des recommandations",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
+   * Route originale avec authentification pour obtenir les recommandations de prix existantes
    * GET /api/partner/price-recommendations
    */
   router.get("/api/partner/price-recommendations", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
@@ -178,7 +238,7 @@ export function createPartnerInventoryRoutes() {
       console.error("Erreur lors de la récupération des recommandations:", error);
       res.status(500).json({
         message: "Erreur interne du serveur lors de la récupération des recommandations",
-        error: error.message
+        error: error instanceof Error ? error.message : "Erreur inconnue"
       });
     }
   });

@@ -84,8 +84,15 @@ interface TradeInData {
     basePrice: number;
     adjustments: Array<{
       factor: string;
-      impact: number; // ajustement en pourcentage ou en valeur absolue
+      impact: number; // décote en pourcentage ou valeur absolue
+      isPercentage: boolean; // true si l'impact est un pourcentage, false si c'est une valeur absolue
       description: string;
+      category: string; // 'cosmetic', 'functional', 'technical', 'repair'
+    }>;
+    repairCosts: Array<{
+      part: string;
+      cost: number;
+      needsReplacement: boolean;
     }>;
     finalPrice: number;
   };
@@ -353,99 +360,345 @@ export default function Evaluation() {
 
   /**
    * Calcule le prix en fonction des analyses structurées
+   * Utilise le modèle de décote avec un prix de base maximal
    */
   const calculateEvaluationValue = () => {
     if (!tradeInData.deviceInfo) return 0;
     
-    // Utiliser les facteurs d'évaluation existants pour le prix de base
+    // Obtenir le prix de base maximal pour l'appareil
     const factors = calculateValuationFactors();
     if (!factors) return 500; // Prix par défaut si pas de facteurs
     
     let basePrice = factors.baseValue;
-    let adjustments = [...factors.adjustments];
+    let finalPrice = basePrice;
+    
+    // Liste des décotes à appliquer
+    const adjustments = [];
+    
+    // Liste des coûts de réparation
+    const repairCosts = [];
     
     // Obtenir les données d'analyse organisées
     const categoryAnalyses = organizeAnalysisData();
     
-    // Calculer le prix ajusté en fonction des analyses
-    let adjustedPrice = basePrice;
-    
-    // 1. Appliquer les ajustements par catégorie
-    categoryAnalyses.forEach(category => {
-      // Facteur d'ajustement basé sur le score de la catégorie
-      const categoryFactor = (category.score / 100);
-      // Impact de cette catégorie sur le prix (pondération * prix de base)
-      const categoryImpact = category.weightInPricing * basePrice;
-      // Prix ajusté pour cette catégorie
-      const categoryAdjustedPrice = categoryImpact * categoryFactor;
-      // Réduction de prix due à l'état
-      const priceReduction = categoryImpact - categoryAdjustedPrice;
+    // 1. Appliquer les décotes par grade cosmétique
+    const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
+    if (cosmeticCategory) {
+      const grade = cosmeticCategory.grade;
+      let cosmeticDecote = 0;
+      let isPercentage = true;
       
-      if (category.score < 90) {
-        adjustedPrice -= priceReduction;
+      // Appliquer la décote en fonction du grade
+      switch(grade) {
+        case 'A+':
+          // Aucune décote pour un état parfait
+          break;
+        case 'A':
+          cosmeticDecote = 5; // 5% de décote
+          break;
+        case 'A-':
+          cosmeticDecote = 8; // 8% de décote
+          break;  
+        case 'B+':
+          cosmeticDecote = 10; // 10% de décote
+          break;
+        case 'B':
+          cosmeticDecote = 15; // 15% de décote
+          break;
+        case 'B-':
+          cosmeticDecote = 20; // 20% de décote
+          break;
+        case 'C+':
+          cosmeticDecote = 25; // 25% de décote
+          break;
+        case 'C':
+          cosmeticDecote = 30; // 30% de décote
+          break;
+        case 'C-':
+          cosmeticDecote = 35; // 35% de décote
+          break;
+        case 'D+':
+          cosmeticDecote = 40; // 40% de décote
+          break;
+        case 'D':
+          cosmeticDecote = 45; // 45% de décote
+          break;
+        case 'D-':
+          cosmeticDecote = 50; // 50% de décote
+          break;
+        case 'E':
+          cosmeticDecote = 60; // 60% de décote
+          break;
+        default:
+          cosmeticDecote = 30; // Décote par défaut
+      }
+      
+      if (cosmeticDecote > 0) {
+        // Appliquer la décote cosmétique en pourcentage
+        const decoteValue = (basePrice * cosmeticDecote) / 100;
+        finalPrice -= decoteValue;
         
-        // Ajouter l'ajustement à la liste des facteurs d'ajustement
         adjustments.push({
-          factor: `État ${category.category.toLowerCase()} (${category.grade})`,
-          amount: Math.round(priceReduction),
-          positive: false
+          factor: `Grade cosmétique ${grade}`,
+          impact: cosmeticDecote,
+          isPercentage: true,
+          description: `Décote de ${cosmeticDecote}% pour l'état cosmétique`,
+          category: 'cosmetic'
         });
       }
-    });
-    
-    // 2. Vérifier les problèmes critiques qui pourraient réduire considérablement la valeur
-    
-    // Vérifier si l'écran est fissuré ou gravement endommagé
-    const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
-    const screenPart = cosmeticCategory?.parts.find(part => part.partType === 'screen');
-    if (screenPart && screenPart.score < 60) {
-      adjustedPrice = Math.round(adjustedPrice * 0.7);
-      adjustments.push({
-        factor: 'Écran gravement endommagé',
-        amount: Math.round(basePrice * 0.3),
-        positive: false
+      
+      // Vérifier s'il y a des défauts spécifiques qui nécessitent des coûts de réparation
+      cosmeticCategory.parts.forEach(part => {
+        if (part.partType === 'screen' && part.score < 60) {
+          // L'écran est gravement endommagé et nécessite un remplacement
+          const screenRepairCost = getRepairCost('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          repairCosts.push({
+            part: 'Écran',
+            cost: screenRepairCost,
+            needsReplacement: true
+          });
+          
+          adjustments.push({
+            factor: 'Écran endommagé',
+            impact: screenRepairCost,
+            isPercentage: false,
+            description: 'Coût de remplacement de l\'écran',
+            category: 'repair'
+          });
+          
+          finalPrice -= screenRepairCost;
+        }
+        
+        if (part.partType === 'back' && part.score < 70) {
+          // Le dos de l'appareil est endommagé
+          const backRepairCost = getRepairCost('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          repairCosts.push({
+            part: 'Coque arrière',
+            cost: backRepairCost,
+            needsReplacement: true
+          });
+          
+          adjustments.push({
+            factor: 'Coque arrière endommagée',
+            impact: backRepairCost,
+            isPercentage: false,
+            description: 'Coût de remplacement de la coque arrière',
+            category: 'repair'
+          });
+          
+          finalPrice -= backRepairCost;
+        }
       });
     }
     
-    // Vérifier les verrous de sécurité
+    // 2. Appliquer les décotes pour les problèmes fonctionnels
+    const functionalCategory = categoryAnalyses.find(cat => cat.category === 'Fonctionnel');
+    if (functionalCategory) {
+      const grade = functionalCategory.grade;
+      let functionalDecote = 0;
+      
+      // Appliquer la décote en fonction du grade fonctionnel
+      switch(grade) {
+        case 'A+':
+        case 'A':
+        case 'A-':
+          // Aucune décote pour les grades A
+          break;
+        case 'B+':
+        case 'B':
+        case 'B-':
+          functionalDecote = 15; // 15% de décote
+          break;
+        case 'C+':
+        case 'C':
+        case 'C-':
+          functionalDecote = 30; // 30% de décote
+          break;
+        case 'D+':
+        case 'D':
+        case 'D-':
+          functionalDecote = 50; // 50% de décote
+          break;
+        case 'E':
+          functionalDecote = 70; // 70% de décote
+          break;
+        default:
+          functionalDecote = 20;
+      }
+      
+      if (functionalDecote > 0) {
+        // Appliquer la décote fonctionnelle en pourcentage
+        const decoteValue = (basePrice * functionalDecote) / 100;
+        finalPrice -= decoteValue;
+        
+        adjustments.push({
+          factor: `Grade fonctionnel ${grade}`,
+          impact: functionalDecote,
+          isPercentage: true,
+          description: `Décote de ${functionalDecote}% pour les problèmes fonctionnels`,
+          category: 'functional'
+        });
+      }
+      
+      // Vérifier les défauts spécifiques des fonctionnalités qui nécessitent réparation
+      functionalCategory.parts.forEach(part => {
+        if (part.score < 50) {
+          let componentType = '';
+          let componentName = '';
+          
+          // Déterminer le type de composant
+          if (part.partType.includes('Caméra')) {
+            componentType = 'camera';
+            componentName = part.partType;
+          } else if (part.partType.includes('Batterie')) {
+            componentType = 'battery';
+            componentName = 'Batterie';
+          } else if (part.partType.includes('Bouton') || part.partType.includes('Port')) {
+            componentType = 'button';
+            componentName = part.partType;
+          }
+          
+          if (componentType) {
+            const repairCost = getRepairCost(componentType, tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+            if (repairCost > 0) {
+              repairCosts.push({
+                part: componentName,
+                cost: repairCost,
+                needsReplacement: true
+              });
+              
+              // Pour éviter les doubles pénalités, nous n'appliquons pas le coût de réparation
+              // si nous avons déjà appliqué une décote fonctionnelle significative
+              if (functionalDecote < 30) {
+                finalPrice -= repairCost;
+                
+                adjustments.push({
+                  factor: `${componentName} défectueux`,
+                  impact: repairCost,
+                  isPercentage: false,
+                  description: `Coût de réparation de ${componentName}`,
+                  category: 'repair'
+                });
+              }
+            }
+          }
+        }
+      });
+    }
+    
+    // 3. Appliquer les décotes techniques
     const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');
-    const securityPart = technicalCategory?.parts.find(part => part.partType === 'Sécurité iCloud');
-    if (securityPart && securityPart.score < 50) {
-      adjustedPrice = Math.round(adjustedPrice * 0.1);
-      adjustments.push({
-        factor: 'Appareil verrouillé',
-        amount: Math.round(basePrice * 0.9),
-        positive: false
-      });
-    }
-    
-    // 3. Appliquer des bonus pour un excellent état
-    const allScoresHighQuality = categoryAnalyses.every(cat => cat.score >= 90);
-    if (allScoresHighQuality) {
-      const bonus = Math.round(basePrice * 0.1);
-      adjustedPrice += bonus;
-      adjustments.push({
-        factor: 'Excellent état général',
-        amount: bonus,
-        positive: true
+    if (technicalCategory) {
+      // Vérifier les verrous de sécurité - pénalité majeure
+      const securityPart = technicalCategory.parts.find(part => part.partType === 'Sécurité iCloud');
+      if (securityPart && securityPart.score < 50) {
+        // L'appareil est verrouillé, décote de 90%
+        const decoteValue = (basePrice * 90) / 100;
+        finalPrice -= decoteValue;
+        
+        adjustments.push({
+          factor: 'Appareil verrouillé (iCloud)',
+          impact: 90,
+          isPercentage: true,
+          description: 'Appareil lié à un compte iCloud, valeur très réduite',
+          category: 'technical'
+        });
+      }
+      
+      // Batterie
+      const batteryPart = technicalCategory.parts.find(part => part.partType === 'Batterie');
+      if (batteryPart && batteryPart.score < 80) {
+        // Déterminer la décote en fonction de la capacité de la batterie
+        const batteryCapacity = batteryPart.score;
+        let batteryDecote = 0;
+        
+        if (batteryCapacity < 50) {
+          batteryDecote = 20; // 20% de décote pour une batterie très dégradée
+        } else if (batteryCapacity < 65) {
+          batteryDecote = 15; // 15% de décote
+        } else if (batteryCapacity < 80) {
+          batteryDecote = 10; // 10% de décote
+        }
+        
+        if (batteryDecote > 0) {
+          const decoteValue = (basePrice * batteryDecote) / 100;
+          finalPrice -= decoteValue;
+          
+          adjustments.push({
+            factor: 'Batterie dégradée',
+            impact: batteryDecote,
+            isPercentage: true,
+            description: `Batterie à ${batteryCapacity}% de capacité, décote de ${batteryDecote}%`,
+            category: 'technical'
+          });
+        }
+      }
+      
+      // Composants non originaux
+      technicalCategory.parts.forEach(part => {
+        if (part.partType.includes('original') && part.score < 50) {
+          // Composant non original, appliquer une décote
+          const componentName = part.partType.replace(' original', '');
+          const decote = 5; // 5% de décote par composant non original
+          
+          const decoteValue = (basePrice * decote) / 100;
+          finalPrice -= decoteValue;
+          
+          adjustments.push({
+            factor: `${componentName} non original`,
+            impact: decote,
+            isPercentage: true,
+            description: `Composant de remplacement non authentique`,
+            category: 'technical'
+          });
+        }
       });
     }
     
     // Garantir un prix minimum
     const minimumPrice = 50;
-    adjustedPrice = Math.max(minimumPrice, adjustedPrice);
+    finalPrice = Math.max(minimumPrice, finalPrice);
     
     // Arrondir à la dizaine la plus proche
-    adjustedPrice = Math.round(adjustedPrice / 10) * 10;
+    finalPrice = Math.round(finalPrice / 10) * 10;
     
-    // Mettre à jour les facteurs de prix sans modifier directement l'état
+    // Mettre à jour les facteurs de prix
     const pricingFactors = {
       basePrice: basePrice,
       adjustments: adjustments,
-      finalPrice: adjustedPrice
+      repairCosts: repairCosts,
+      finalPrice: finalPrice
     };
     
-    return adjustedPrice;
+    // Stocker les facteurs de prix dans les données
+    setTradeInData(prev => ({
+      ...prev,
+      pricingFactors,
+      evaluationValue: finalPrice
+    }));
+    
+    return finalPrice;
+  };
+  
+  /**
+   * Récupère le coût de réparation pour un composant spécifique
+   * Dans une implémentation réelle, ces données viendraient de l'API
+   */
+  const getRepairCost = (componentType: string, deviceType?: string, deviceModel?: string): number => {
+    // Valeurs par défaut en attendant l'intégration avec l'API
+    const defaultCosts = {
+      screen: 150,
+      back: 80,
+      camera: 100,
+      battery: 70,
+      button: 40,
+      speaker: 50
+    };
+    
+    // Dans une implémentation réelle, il faudrait interroger l'API pour obtenir les coûts réels
+    // basés sur le modèle d'appareil et le type de composant
+    
+    return defaultCosts[componentType as keyof typeof defaultCosts] || 0;
   };
 
   // Upload photo mutation

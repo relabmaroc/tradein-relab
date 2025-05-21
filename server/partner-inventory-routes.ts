@@ -141,6 +141,21 @@ export function createPartnerInventoryRoutes() {
       const partnerId = 1; // ID de partenaire temporaire pour les tests
       const recommendations = await inventoryService.getPartnerRecommendations(partnerId);
       
+      // Vérifier s'il y a des recommandations
+      if (recommendations.length === 0) {
+        // S'il n'y en a pas, essayer de générer automatiquement
+        await inventoryService.generateRecommendationsForPartner(partnerId);
+        // Récupérer à nouveau après génération
+        const freshRecommendations = await inventoryService.getPartnerRecommendations(partnerId);
+        
+        return res.status(200).json({
+          count: freshRecommendations.length,
+          message: "Recommandations générées automatiquement",
+          recommendations: freshRecommendations
+        });
+      }
+      
+      // Retourner les recommandations existantes
       res.status(200).json({
         count: recommendations.length,
         recommendations: recommendations

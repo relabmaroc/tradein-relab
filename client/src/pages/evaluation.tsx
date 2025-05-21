@@ -534,12 +534,12 @@ export default function Evaluation() {
                   }));
                 }}
                 onContinue={() => {
-                  // Quand l'utilisateur clique sur Continuer, passer à l'étape d'évaluation
-                  setCurrentStep(3);
+                  // Passer à l'étape de photographie de l'appareil (tests cosmétiques)
+                  setCurrentStep(1);
                   
                   toast({
-                    title: "Évaluation en cours",
-                    description: "Affichage des résultats complets d'évaluation",
+                    title: "Prochaine étape",
+                    description: "Veuillez prendre des photos de l'appareil pour l'évaluation cosmétique",
                   });
                 }}
                 onSkip={() => setCurrentStep(1)}

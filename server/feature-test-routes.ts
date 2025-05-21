@@ -114,6 +114,29 @@ export function createFeatureTestRoutes(): Router {
         // Par défaut, nous assumons que tout est fonctionnel sauf indication contraire
         let status = "functional";
         let details = geminiResult.trim();
+        
+        // Traiter les réponses pour les rendre plus concises
+        if (testType.startsWith("camera_test_") || testType === "screen_white_analysis") {
+          // Extraire juste l'essentiel: statut global et liste de défauts
+          const statusMatch = details.match(/État global\s*:\s*([✅⚠️❌])/);
+          const globalStatus = statusMatch ? statusMatch[1] : "✅";
+          
+          // Extraire les défauts listés
+          let defects: string[] = [];
+          // Chercher tout ce qui ressemble à une liste de défauts
+          if (details.includes("Défauts détectés")) {
+            const defectsSection = details.split("Défauts détectés")[1];
+            // Extraire les éléments de liste courts (limiter à 20 caractères chacun)
+            defectsSection.replace(/[▪•\-\*]\s*([^,\n\.]+)/g, (_, defect) => {
+              defects.push(defect.trim().substring(0, 20));
+              return "";
+            });
+          }
+          
+          // Reconstruire un message très concis
+          details = `- État global : ${globalStatus}\n- Défauts : ${defects.length > 0 ? defects.join(", ") : "Aucun"}`;
+        }
+        
         let components = {};
 
         // Détection des problèmes dans la réponse

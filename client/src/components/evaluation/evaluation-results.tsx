@@ -13,12 +13,20 @@ interface EvaluationResultsProps {
   };
   evaluationValue: number;
   valuationFactors?: {
-    baseValue: number;
+    basePrice: number;
     adjustments: Array<{
       factor: string;
-      amount: number;
-      positive: boolean;
+      impact: number;
+      isPercentage: boolean;
+      description: string;
+      category: string;
     }>;
+    repairCosts?: Array<{
+      part: string;
+      cost: number;
+      needsReplacement: boolean;
+    }>;
+    finalPrice: number;
   };
   onBack: () => void;
   onAccept: () => void;
@@ -91,9 +99,9 @@ export default function EvaluationResults({
   
   // Calcul de la valeur de reprise basée sur les tests et l'état de l'appareil
   const calculateAdjustedValue = () => {
-    const baseValue = valuationFactors?.baseValue || 500;
+    const basePrice = valuationFactors?.basePrice || 500;
     const scoreMultiplier = overallScore / 100;
-    return Math.round(baseValue * scoreMultiplier);
+    return Math.round(basePrice * scoreMultiplier);
   };
 
   return (
@@ -136,19 +144,44 @@ export default function EvaluationResults({
                 <ul className="mt-2 text-sm text-gray-600 space-y-1">
                   <li className="flex items-start">
                     <span className="text-green-500 font-bold mr-1">+</span>
-                    <span>Base model value: ${valuationFactors.baseValue.toFixed(2)}</span>
+                    <span>Prix de base de l'appareil: ${valuationFactors.basePrice.toFixed(2)}</span>
                   </li>
                   
+                  {/* Affichage des ajustements (décotes) */}
                   {valuationFactors.adjustments.map((adjustment, index) => (
                     <li key={index} className="flex items-start">
-                      <span className={adjustment.positive ? 'text-green-500 font-bold mr-1' : 'text-red-500 font-bold mr-1'}>
-                        {adjustment.positive ? '+' : '-'}
-                      </span>
+                      <span className="text-red-500 font-bold mr-1">-</span>
                       <span>
-                        {adjustment.factor}: {adjustment.positive ? '+' : '-'}${Math.abs(adjustment.amount).toFixed(2)}
+                        {adjustment.factor}: {adjustment.isPercentage 
+                          ? `${adjustment.impact}%` 
+                          : `${adjustment.impact.toFixed(2)}€`} 
+                        <span className="text-gray-400 text-xs ml-1">({adjustment.description})</span>
                       </span>
                     </li>
                   ))}
+                  
+                  {/* Affichage des coûts de réparation si présents */}
+                  {valuationFactors.repairCosts && valuationFactors.repairCosts.length > 0 && (
+                    <li className="pt-2 border-t border-gray-100 mt-2">
+                      <span className="font-medium">Coûts de réparation:</span>
+                      <ul className="ml-4 mt-1 space-y-1">
+                        {valuationFactors.repairCosts.map((repair, idx) => (
+                          <li key={idx} className="flex items-start">
+                            <span className="text-red-500 font-bold mr-1">-</span>
+                            <span>
+                              {repair.part}: ${repair.cost.toFixed(2)}
+                              {repair.needsReplacement && <span className="text-xs ml-1">(Remplacement nécessaire)</span>}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  )}
+                  
+                  {/* Prix final après toutes les décotes */}
+                  <li className="pt-2 border-t border-gray-100 mt-2 font-medium">
+                    Prix final après ajustements: ${valuationFactors.finalPrice.toFixed(2)}
+                  </li>
                 </ul>
               </div>
             )}

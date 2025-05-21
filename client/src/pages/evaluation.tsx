@@ -451,7 +451,7 @@ export default function Evaluation() {
       cosmeticCategory.parts.forEach(part => {
         if (part.partType === 'screen' && part.score < 60) {
           // L'écran est gravement endommagé et nécessite un remplacement
-          const screenRepairCost = getRepairCost('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          const screenRepairCost = getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
           repairCosts.push({
             part: 'Écran',
             cost: screenRepairCost,
@@ -681,12 +681,64 @@ export default function Evaluation() {
   };
   
   /**
-   * Récupère le coût de réparation pour un composant spécifique
-   * Dans une implémentation réelle, ces données viendraient de l'API
+   * Récupère le coût de réparation pour un composant spécifique 
+   * depuis l'API des coûts de réparation
    */
-  const getRepairCost = (componentType: string, deviceType?: string, deviceModel?: string): number => {
-    // Valeurs par défaut en attendant l'intégration avec l'API
-    const defaultCosts = {
+  const getRepairCost = async (componentType: string, deviceType?: string, deviceModel?: string): Promise<number> => {
+    try {
+      // Récupérer les coûts de réparation depuis l'API
+      const response = await apiRequest('GET', '/api/admin/pricing/repairs');
+      const repairCosts = await response.json();
+      
+      // Rechercher le coût correspondant au type d'appareil et au type de composant
+      const matchingRepair = repairCosts.find((repair: any) => {
+        return (
+          (!deviceType || repair.deviceType === deviceType || repair.deviceType === 'All') &&
+          (!deviceModel || repair.deviceModel === deviceModel || repair.deviceModel === 'All') &&
+          repair.repairType.toLowerCase().includes(componentType.toLowerCase())
+        );
+      });
+      
+      if (matchingRepair) {
+        return matchingRepair.cost;
+      }
+      
+      // Valeurs par défaut si aucun coût n'est trouvé dans l'API
+      const defaultCosts: Record<string, number> = {
+        screen: 150,
+        back: 80,
+        camera: 100,
+        battery: 70,
+        button: 40,
+        speaker: 50
+      };
+      
+      return defaultCosts[componentType] || 0;
+      
+    } catch (error) {
+      console.error('Erreur lors de la récupération des coûts de réparation:', error);
+      
+      // Valeurs par défaut en cas d'erreur
+      const fallbackCosts: Record<string, number> = {
+        screen: 150,
+        back: 80,
+        camera: 100,
+        battery: 70,
+        button: 40,
+        speaker: 50
+      };
+      
+      return fallbackCosts[componentType] || 0;
+    }
+  };
+  
+  /**
+   * Version synchrone pour le calcul immédiat (utilise des valeurs par défaut)
+   * À utiliser dans le calcul du prix lorsque les données API ne sont pas encore disponibles
+   */
+  const getRepairCostSync = (componentType: string, deviceType?: string, deviceModel?: string): number => {
+    // Valeurs par défaut si l'API n'est pas disponible immédiatement
+    const defaultCosts: Record<string, number> = {
       screen: 150,
       back: 80,
       camera: 100,
@@ -695,10 +747,7 @@ export default function Evaluation() {
       speaker: 50
     };
     
-    // Dans une implémentation réelle, il faudrait interroger l'API pour obtenir les coûts réels
-    // basés sur le modèle d'appareil et le type de composant
-    
-    return defaultCosts[componentType as keyof typeof defaultCosts] || 0;
+    return defaultCosts[componentType] || 0;
   };
 
   // Upload photo mutation

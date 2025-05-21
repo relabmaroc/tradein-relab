@@ -377,15 +377,15 @@ export default function Evaluation() {
         
         {/* Progress Tracker */}
         <ProgressTracker
-          currentStep={currentStep === 0 ? 0 : currentStep - 1} // Ajuster l'affichage du tracker
-          totalSteps={5}
-          labels={["Photo", "Analysis", "Features", "Valuation", "Document"]}
+          currentStep={currentStep}
+          totalSteps={6}
+          labels={["Rapport", "Photo", "Analysis", "Features", "Valuation", "Document"]}
           onStepClick={(step) => {
             // En mode démo, on permet d'accéder directement à n'importe quelle étape
             console.log(`Navigation directe vers l'étape ${step}`);
             
-            // Ajuster le step pour compenser la suppression de l'étape "Rapport"
-            const adjustedStep = step + 1;
+            // Si l'étape 0.5 (rapport de photos) est active, on doit gérer ce cas spécial
+            const adjustedStep = step >= 1 ? step : (step === 0 ? 0 : 0.5);
             
             // En mode démo, on précharge des données fictives si nécessaire pour chaque étape
             if (adjustedStep >= 1 && !tradeInData.deviceInfo) {

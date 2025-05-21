@@ -146,13 +146,6 @@ const PHOTO_STEPS: TestStep[] = [
 // Nouvelles étapes pour les tests séquentiels avec analyse spécifique
 const SEQUENTIAL_TEST_STEPS: TestStep[] = [
   {
-    id: 'diagnostic-report',
-    label: 'Rapport Diagnostic',
-    description: 'Téléchargez une capture d\'écran du rapport de diagnostic',
-    icon: <FileText className="h-8 w-8" />,
-    instruction: 'Téléchargez une capture d\'écran du rapport de diagnostic de l\'appareil pour une analyse automatique des composants.',
-  },
-  {
     id: 'screen-off',
     label: 'Analyse Écran Éteint',
     description: 'Analyse de l\'écran quand il est éteint',

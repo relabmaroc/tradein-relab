@@ -338,6 +338,97 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
     setActiveTab('results');
   };
 
+  // Analyser plusieurs images avec l'IA (pour le test de caméra avec différents zooms)
+  const analyzeMultipleImages = async (formData: FormData, testId: string) => {
+    try {
+      setIsAnalyzing(true);
+      
+      // Ajouter l'ID du test au FormData
+      formData.append('test_id', testId);
+      
+      // Envoyer à l'API (en production, ce serait un vrai appel API)
+      // const response = await fetch('/api/analyze-multiple-images', {
+      //   method: 'POST',
+      //   body: formData
+      // });
+      
+      // Simuler l'analyse - plus longue car analyse de plusieurs images
+      await new Promise(resolve => setTimeout(resolve, 5000));
+      
+      // Résultat simulé pour le test de caméra avec analyse des trois objectifs
+      const simulatedResult: TestResult = {
+        status: Math.random() > 0.9 ? 'minor_issue' : 'functional',
+        details: "Analyse complète des 3 objectifs de la caméra arrière.",
+        components: {
+          "ultra-grand-angle-0.5x": {
+            status: Math.random() > 0.9 ? 'minor_issue' : 'functional',
+            details: Math.random() > 0.9 
+              ? "Légère perte de netteté sur les bords de l'image, mais fonctionnel."
+              : "Ultra grand-angle avec bonne netteté et clarté."
+          },
+          "grand-angle-1x": {
+            status: 'functional',
+            details: "Objectif principal avec excellente mise au point et rendu des couleurs."
+          },
+          "téléobjectif-2-3x": {
+            status: Math.random() > 0.8 ? 'minor_issue' : 'functional',
+            details: Math.random() > 0.8 
+              ? "Légère traces de poussière détectées, nettoyage recommandé."
+              : "Téléobjectif avec bonne qualité d'image, sans défauts visibles."
+          }
+        }
+      };
+      
+      // Mise à jour de l'état des tests
+      setTests(prev => 
+        prev.map(t => 
+          t.test_id === testId 
+            ? { ...t, status: 'completed', result: simulatedResult } 
+            : t
+        )
+      );
+      
+      // Mettre à jour le test sélectionné
+      setSelectedTest(prev => 
+        prev && prev.test_id === testId 
+          ? { ...prev, status: 'completed', result: simulatedResult } 
+          : prev
+      );
+      
+      toast({
+        title: "Analyse multi-caméras complétée",
+        description: "L'évaluation des trois objectifs de la caméra a été effectuée avec succès."
+      });
+      
+    } catch (error) {
+      console.error("Erreur lors de l'analyse des images :", error);
+      
+      // Mise à jour de l'état des tests
+      setTests(prev => 
+        prev.map(t => 
+          t.test_id === testId 
+            ? { ...t, status: 'failed' } 
+            : t
+        )
+      );
+      
+      // Mettre à jour le test sélectionné
+      setSelectedTest(prev => 
+        prev && prev.test_id === testId 
+          ? { ...prev, status: 'failed' } 
+          : prev
+      );
+      
+      toast({
+        title: "Erreur d'analyse",
+        description: "Une erreur est survenue lors de l'analyse des images.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
   // Analyser l'image avec l'IA
   const analyzeImage = async (file: File, testId: string) => {
     try {
@@ -795,14 +886,35 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-0 border-t">
                       {/* Colonne gauche: Image capturée */}
                       <div className="bg-black aspect-video md:aspect-auto md:h-full relative overflow-hidden">
-                        {selectedTest.imageUrl && (
+                        {selectedTest.test_id === 'camera_test' && selectedTest.imageUrls && selectedTest.imageUrls.length > 0 ? (
+                          <div className="grid grid-cols-1 gap-2 p-4 bg-black">
+                            <h3 className="text-white text-center mb-2 font-medium">Photos des 3 objectifs</h3>
+                            <div className="grid grid-cols-3 gap-2">
+                              {selectedTest.imageUrls.map((url, index) => (
+                                <div key={index} className="flex flex-col items-center">
+                                  <div className="bg-gray-800 rounded-md overflow-hidden">
+                                    <img 
+                                      src={url} 
+                                      alt={`Zoom ${index === 0 ? '0.5X' : index === 1 ? '1X' : '2X/3X'}`}
+                                      className="w-full aspect-square object-cover"
+                                    />
+                                  </div>
+                                  <span className="text-xs text-white mt-1">
+                                    {index === 0 ? 'Ultra grand-angle (0.5X)' : 
+                                     index === 1 ? 'Grand-angle (1X)' : 
+                                     'Téléobjectif (2X/3X)'}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : selectedTest.imageUrl ? (
                           <img 
                             src={selectedTest.imageUrl} 
                             alt={selectedTest.test_name}
                             className="w-full h-full object-contain"
                           />
-                        )}
-                        {!selectedTest.imageUrl && (
+                        ) : (
                           <div className="flex items-center justify-center h-full">
                             <ImageIcon className="h-16 w-16 text-muted-foreground/50" />
                           </div>

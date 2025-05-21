@@ -544,42 +544,91 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
           }
         };
       } else if (testId === 'camera_test_wide') {
+        // Générer des défauts aléatoires pour tester
+        const hasFocusIssue = Math.random() > 0.9;
+        const hasDustSpec = Math.random() > 0.9;
+        
+        // Construire la liste des défauts
+        const defects = [];
+        if (hasFocusIssue) defects.push("Mise au point légèrement imprécise");
+        if (hasDustSpec) defects.push("Petite trace de poussière visible");
+        
+        // Déterminer le statut global en fonction des défauts
+        let status: 'functional' | 'minor_issue' | 'defect' | 'unknown' = 'functional';
+        if (defects.length > 0) {
+          status = 'minor_issue';
+        }
+        
+        // Message de détails en fonction des défauts détectés
+        let details = "";
+        if (defects.length === 0) {
+          details = "Grand-angle principal (1X): excellente netteté et précision des couleurs. Aucun défaut visible.";
+        } else {
+          details = `Défauts détectés sur le grand-angle principal (1X): ${defects.join(", ")}.`;
+        }
+        
         simulatedResult = {
-          status: 'functional',
-          details: "Grand-angle principal (1X): excellente netteté et précision des couleurs. L'objectif principal fonctionne parfaitement.",
+          status,
+          details,
           components: {
             "netteté": {
-              status: 'functional',
-              details: "Très bonne mise au point et détails fins"
+              status: hasFocusIssue ? 'minor_issue' : 'functional',
+              details: hasFocusIssue ? "Mise au point légèrement imprécise" : "Très bonne mise au point et détails fins"
             },
             "couleurs": {
               status: 'functional',
               details: "Reproduction fidèle des couleurs"
             },
             "lentille": {
-              status: 'functional',
-              details: "Lentille propre sans défauts"
+              status: hasDustSpec ? 'minor_issue' : 'functional',
+              details: hasDustSpec ? "Petite trace de poussière visible" : "Lentille propre sans défauts"
             }
           }
         };
       } else if (testId === 'camera_test_telephoto') {
+        // Générer des défauts aléatoires pour tester
+        const hasFocusDefect = Math.random() > 0.9;
+        const hasDustDefect = Math.random() > 0.85;
+        const hasStrongBlur = Math.random() > 0.95;
+        
+        // Construire la liste des défauts
+        const defects = [];
+        if (hasFocusDefect) defects.push("Problèmes de mise au point");
+        if (hasDustDefect) defects.push("Traces de poussière visibles");
+        if (hasStrongBlur) defects.push("Flou important sur toute l'image");
+        
+        // Déterminer le statut global en fonction des défauts
+        let status: 'functional' | 'minor_issue' | 'defect' | 'unknown' = 'functional';
+        if (hasStrongBlur) {
+          status = 'defect';
+        } else if (hasFocusDefect || hasDustDefect) {
+          status = 'minor_issue';
+        }
+        
+        // Message de détails en fonction des défauts détectés
+        let details = "";
+        if (defects.length === 0) {
+          details = "Téléobjectif (2X/3X): bonne netteté et détails préservés même en zoom. Aucun défaut visible.";
+        } else {
+          details = `Défauts détectés sur le téléobjectif (2X/3X): ${defects.join(", ")}.`;
+        }
+        
         simulatedResult = {
-          status: Math.random() > 0.8 ? 'defect' : 'functional',
-          details: Math.random() > 0.8 
-            ? "Téléobjectif (2X/3X): image floue avec problèmes de mise au point. Présence de poussière ou défaut possible sur l'objectif."
-            : "Téléobjectif (2X/3X): bonne netteté et détails préservés même en zoom. Excellent état de fonctionnement.",
+          status,
+          details,
           components: {
             "netteté": {
-              status: Math.random() > 0.8 ? 'defect' : 'functional',
-              details: Math.random() > 0.8 ? "Problèmes de mise au point" : "Mise au point précise"
+              status: (hasStrongBlur || hasFocusDefect) ? (hasStrongBlur ? 'defect' : 'minor_issue') : 'functional',
+              details: hasStrongBlur ? "Flou important sur toute l'image" : 
+                      (hasFocusDefect ? "Problèmes de mise au point" : "Mise au point précise")
             },
             "couleurs": {
               status: 'functional',
               details: "Bonne reproduction des couleurs"
             },
             "lentille": {
-              status: Math.random() > 0.8 ? 'defect' : 'functional',
-              details: Math.random() > 0.8 ? "Traces de poussière visibles" : "Lentille propre"
+              status: hasDustDefect ? 'minor_issue' : 'functional',
+              details: hasDustDefect ? "Traces de poussière visibles" : "Lentille propre"
             }
           }
         };

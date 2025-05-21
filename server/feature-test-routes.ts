@@ -118,23 +118,19 @@ IMPORTANT: UTILISE UNIQUEMENT CES TERMES TECHNIQUES POUR DÉCRIRE LES DÉFAUTS:
 - Écran non calibré
 - Variations de luminosité`;
       } else if (testType === "camera_test_ultra_wide") {
-        instructions = `Tu vois une photo prise avec la caméra arrière d'un iPhone.
+        instructions = `Voici une photo prise par l'iPhone avec sa caméra arrière.
 
-Analyse MINUTIEUSEMENT la qualité de cette image. Recherche attentivement les défauts visibles comme les taches, zones floues, déformations ou marques sur l'image.
-
-Vérifie avec précision :
-- Netteté (mise au point correcte ou floue)
+Analyse :
+- Netteté de l'image
+- Précision de la mise au point
 - Fidélité des couleurs
-- Présence de poussière, tache ou flou localisé
-- Uniformité et équilibre général
-- Marques visibles à n'importe quel endroit
-- Qualité générale de l'objectif
+- Présence de flou partiel ou de taches
+- Problèmes de lentille (poussière, rayure)
 
-Format de réponse STRICT :
-- Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
-- Liste précise des défauts visuels (s'il y en a)
-
-IMPORTANT: Si tu vois des taches, des marques ou tout autre défaut même mineur, tu DOIS les signaler et utiliser ❌`;
+Résultat attendu :
+- État global : ✅ / ⚠️ / ❌
+- Anomalies détectées
+- Recommandation : OK / nettoyage / remplacement`;
       } else if (testType === "camera_test_wide") {
         instructions = `Analyse cette photo prise avec l'objectif principal (1X) d'un iPhone.
 
@@ -233,42 +229,90 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           }
           
           // Si le JSON n'a pas pu être analysé, on revient à l'approche textuelle
-          // Extraire juste l'essentiel: statut global et liste de défauts
-          const statusMatch = details.match(/État global\s*:\s*([✅⚠️❌])/i) || details.match(/global\s*:\s*([✅⚠️❌])/i);
-          const globalStatus = statusMatch ? statusMatch[1] : "✅";
           
-          // Extraire les défauts listés
+          // Extraction spécifique pour les prompts d'analyse de caméra incluant des emojis
+          const statusEmoji = details.match(/État global\s*:\s*([✅⚠️❌])/i) || 
+                              details.match(/statut\s*:\s*([✅⚠️❌])/i) || 
+                              details.match(/global\s*:\s*([✅⚠️❌])/i);
+          
+          const globalStatus = statusEmoji ? statusEmoji[1] : "✅";
+          
+          // Mise à jour du statut en fonction de l'emoji
+          if (globalStatus === "⚠️") {
+            status = "minor_issue";
+          } else if (globalStatus === "❌") {
+            status = "defect";
+          }
+          
+          // Extraction améliorée des anomalies/défauts
           let defects: string[] = [];
-          // Chercher tout ce qui ressemble à une liste de défauts
-          if (details.toLowerCase().includes("défauts détectés") || details.toLowerCase().includes("anomalies") || details.toLowerCase().includes("defects")) {
-            // Diviser le texte pour extraire la partie contenant les défauts
-            const defectsSection = details.split(/défauts détectés|anomalies|defects/i)[1] || "";
+          
+          // Chercher les sections d'anomalies
+          let anomaliesSection = "";
+          
+          // Patterns possibles selon les différents formats de prompt
+          if (details.includes("Anomalies détectées")) {
+            anomaliesSection = details.split("Anomalies détectées")[1].split("Recommandation")[0];
+          } else if (details.includes("Défauts :")) {
+            anomaliesSection = details.split("Défauts :")[1].split("\n")[0];
+          } else if (details.toLowerCase().includes("défauts détectés")) {
+            anomaliesSection = details.split(/défauts détectés/i)[1];
+          } else if (details.includes("Liste des défauts visuels")) {
+            anomaliesSection = details.split("Liste des défauts visuels")[1];
+          } else if (details.includes("Liste précise des défauts")) {
+            anomaliesSection = details.split("Liste précise des défauts")[1];
+          }
+          
+          // Traitement de la section d'anomalies
+          if (anomaliesSection && anomaliesSection.trim() && !anomaliesSection.toLowerCase().includes("aucun")) {
+            // Chercher des items listés avec tirets ou puces
+            const bulletPointMatches = anomaliesSection.match(/[•\-\*]\s*([^\n]+)/g);
+            if (bulletPointMatches) {
+              bulletPointMatches.forEach(match => {
+                const cleanedMatch = match.replace(/^[•\-\*]\s*/, "").trim();
+                if (cleanedMatch && !cleanedMatch.toLowerCase().includes("aucun")) {
+                  defects.push(cleanedMatch);
+                }
+              });
+            }
             
-            // Extraire d'abord les éléments de liste classiques
-            defectsSection.replace(/[▪•\-\*]\s*([^,\n\.]+)/g, (_, defect) => {
-              defects.push(defect.trim().substring(0, 20));
-              return "";
-            });
+            // Si on n'a pas trouvé d'items avec des puces mais qu'il y a du texte, le prendre en entier
+            if (defects.length === 0 && anomaliesSection.trim() && 
+                !anomaliesSection.toLowerCase().includes("aucun")) {
+              // Diviser par virgules ou points pour trouver les défauts individuels
+              anomaliesSection.split(/[,\.\n]/).forEach(part => {
+                const cleaned = part.trim();
+                if (cleaned && cleaned.length > 3 && !cleaned.toLowerCase().includes("aucun")) {
+                  defects.push(cleaned);
+                }
+              });
+            }
+          }
+          
+          // Recherche plus large si aucun défaut n'a été trouvé malgré un statut négatif
+          if (defects.length === 0 && (globalStatus === "⚠️" || globalStatus === "❌")) {
+            // Chercher des mots-clés typiques de défauts dans l'ensemble du texte
+            const defectKeywords = ["flou", "tache", "poussière", "rayure", "distorsion", "pixel", 
+                                   "taches", "marques", "déformation", "uniformité", "traces",
+                                   "points", "décoloration", "colorimétrie", "mise au point", "focus"];
             
-            // Si aucun défaut n'a été trouvé avec le pattern de liste, essayer de trouver des défauts dans le texte
-            if (defects.length === 0) {
-              // Chercher des mots-clés typiques de défauts
-              const defectKeywords = ["flou", "tache", "poussière", "rayure", "distorsion", "pixel", 
-                                     "burn-in", "rémanence", "zones fantômes", "pixels morts", "jaunissement", 
-                                     "taches sombres", "écran non calibré", "variations de luminosité",
-                                     "uniformité", "brûlure", "colorimétrie", "mise au point", "focus"];
-              
-              for (const keyword of defectKeywords) {
-                if (defectsSection.toLowerCase().includes(keyword)) {
-                  // Extraire une fenêtre de 30 caractères autour du mot-clé
-                  const index = defectsSection.toLowerCase().indexOf(keyword);
-                  const start = Math.max(0, index - 5);
-                  const end = Math.min(defectsSection.length, index + keyword.length + 15);
-                  const context = defectsSection.substring(start, end);
-                  defects.push(context.trim());
+            for (const keyword of defectKeywords) {
+              if (details.toLowerCase().includes(keyword)) {
+                // Chercher la phrase contenant ce mot-clé
+                const sentences = details.split(/[.!?]\s+/);
+                for (const sentence of sentences) {
+                  if (sentence.toLowerCase().includes(keyword)) {
+                    defects.push(sentence.trim());
+                    break;
+                  }
                 }
               }
             }
+          }
+          
+          // Si on a toujours un statut négatif sans défauts identifiés
+          if (defects.length === 0 && (globalStatus === "⚠️" || globalStatus === "❌")) {
+            defects.push("Défauts visuels détectés");
           }
           
           // Reconstruire un message très concis

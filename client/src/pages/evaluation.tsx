@@ -303,9 +303,34 @@ export default function Evaluation() {
 
   // Handle feature checklist submission
   const handleFeatureSubmit = (checklist: Record<string, boolean>) => {
+    // Structurer les données de test pour l'affichage
+    const testResults = [
+      { name: 'État de l\'écran', status: checklist['screen-working'] ? 'success' : 'failure', details: checklist['screen-working'] ? 'Fonctionnel' : 'Défectueux' },
+      { name: 'Tactile', status: checklist['touchscreen-working'] ? 'success' : 'failure', details: checklist['touchscreen-working'] ? 'Fonctionnel' : 'Défectueux' },
+      { name: 'Boutons physiques', status: checklist['buttons-working'] ? 'success' : 'failure', details: checklist['buttons-working'] ? 'Fonctionnels' : 'Défectueux' },
+      { name: 'État général', status: checklist['case-good'] ? 'success' : 'failure', details: checklist['case-good'] ? 'Bon état' : 'Endommagé' },
+      { name: 'Caméra', status: checklist['camera-working'] ? 'success' : 'failure', details: checklist['camera-working'] ? 'Fonctionnelle' : 'Défectueuse' },
+      { name: 'Batterie', status: checklist['holds-charge'] ? 'success' : 'failure', details: checklist['holds-charge'] ? 'Bonne autonomie' : 'Faible autonomie' },
+      { name: 'Démarrage', status: checklist['powers-on'] ? 'success' : 'failure', details: checklist['powers-on'] ? 'Normal' : 'Problématique' }
+    ];
+    
+    // Grouper les tests par catégorie
+    const structuredTestResults = {
+      "Écran": testResults.filter(t => t.name.includes('écran') || t.name.includes('Tactile')),
+      "Boutons et ports": [testResults.find(t => t.name.includes('Boutons'))].filter(Boolean),
+      "Caméras": [testResults.find(t => t.name.includes('Caméra'))].filter(Boolean),
+      "Batterie et système": [
+        testResults.find(t => t.name.includes('Batterie')),
+        testResults.find(t => t.name.includes('Démarrage'))
+      ].filter(Boolean),
+      "État général": [testResults.find(t => t.name.includes('État général'))].filter(Boolean)
+    };
+    
     setTradeInData(prev => ({
       ...prev,
-      checklist
+      checklist,
+      testResults: testResults,
+      structuredTestResults: structuredTestResults
     }));
     
     // Calculate evaluation value based on checklist and device info
@@ -316,8 +341,7 @@ export default function Evaluation() {
       evaluationValue
     }));
     
-    // Move to analysis report step instead of valuation
-    // Nous allons directement à l'étape 3 (évaluation) au lieu de 2.5 qui a été supprimé
+    // Aller directement à l'étape d'évaluation
     setCurrentStep(3);
   };
 
@@ -574,6 +598,8 @@ export default function Evaluation() {
                 onAccept={handleAcceptOffer}
                 onDecline={handleDeclineOffer}
                 tradeInId={tradeInData.tradeInId}
+                testResults={tradeInData.testResults}
+                structuredTestResults={tradeInData.structuredTestResults}
               />
               
               {/* Afficher le bouton de diagnostic si on a un trade-in ID */}

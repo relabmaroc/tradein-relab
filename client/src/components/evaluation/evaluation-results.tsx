@@ -24,6 +24,8 @@ interface EvaluationResultsProps {
   onAccept: () => void;
   onDecline: () => void;
   tradeInId?: number;
+  testResults?: any; // Résultats des tests de l'appareil
+  structuredTestResults?: Record<string, any[]>; // Résultats de tests structurés par catégorie
 }
 
 // Interface pour les résultats des tests de fonctionnalités
@@ -40,7 +42,9 @@ export default function EvaluationResults({
   onBack,
   onAccept,
   onDecline,
-  tradeInId
+  tradeInId,
+  testResults,
+  structuredTestResults
 }: EvaluationResultsProps) {
   const handleProcessed = (result: any) => {
     // After processing is complete through either real-time diagnostics or admin validation
@@ -48,8 +52,8 @@ export default function EvaluationResults({
     onAccept();
   };
   
-  // Résultats de tests structurés par catégorie
-  const featureTestCategories = {
+  // Utiliser les résultats de tests fournis ou les valeurs par défaut
+  const featureTestCategories = structuredTestResults || {
     "Écran": [
       { name: 'État de l\'écran', status: 'success', details: 'Aucun défaut visible détecté' },
       { name: 'Tactile', status: 'success', details: 'Totalement fonctionnel' },
@@ -78,15 +82,14 @@ export default function EvaluationResults({
   };
   
   // Tous les tests dans un tableau plat pour calculer le score
-  const allTests = Object.values(featureTestCategories).flat();
+  const allTests = testResults || Object.values(featureTestCategories).flat();
   
   // Calcul du score global basé sur les résultats des tests
   const successCount = allTests.filter(test => test.status === 'success').length;
   const totalTests = allTests.length;
   const overallScore = Math.round((successCount / totalTests) * 100);
   
-  // Calcul de la valeur de reprise basée sur les tests
-  // La valeur de base est ajustée en fonction du score global et des tests critiques
+  // Calcul de la valeur de reprise basée sur les tests et l'état de l'appareil
   const calculateAdjustedValue = () => {
     const baseValue = valuationFactors?.baseValue || 500;
     const scoreMultiplier = overallScore / 100;

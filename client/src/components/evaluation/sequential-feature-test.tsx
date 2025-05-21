@@ -62,9 +62,9 @@ const SEQUENTIAL_TESTS: PhotoTest[] = [
   },
   {
     test_id: "camera_test",
-    test_name: "Test de la caméra arrière",
-    description: "Prendre une photo prise avec la caméra arrière, sur un objet net à distance moyenne.",
-    ai_prompt: "Analyze the camera photo for focus quality, sharpness, color balance, and any signs of dust or blur. Classify the camera as functional or defective.",
+    test_name: "Test des caméras arrière",
+    description: "Prendre une photo avec chaque niveau de zoom (0.5X, 1X et 2X/3X) pour tester tous les objectifs de la caméra arrière.",
+    ai_prompt: "Analyser les photos prises avec les différents objectifs (ultra grand-angle 0.5X, grand-angle 1X, téléobjectif 2X/3X) pour vérifier la netteté, la mise au point, et détecter tout défaut potentiel.",
     status: "pending"
   },
   {

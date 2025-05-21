@@ -24,36 +24,25 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
 
   const uploadMutation = useMutation({
     mutationFn: async (data: any) => {
-      // Si nous avons des données transformées d'Excel, les envoyer directement comme JSON
-      if (uploadData && !file) {
-        const jsonData = { items: uploadData };
-        const response = await apiRequest('POST', '/api/partner/upload_inventory_json', jsonData, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || 'Une erreur est survenue lors de l\'upload');
+      try {
+        // Si nous avons des données transformées d'Excel, les envoyer directement comme JSON
+        if (uploadData && !file) {
+          const jsonData = { items: uploadData };
+          const response = await apiRequest('POST', '/api/partner/upload-inventory', jsonData);
+          return await response.json();
+        } else if (file) {
+          // Pour les fichiers JSON, on lit d'abord le contenu
+          const text = await file.text();
+          const jsonData = JSON.parse(text);
+          
+          const response = await apiRequest('POST', '/api/partner/upload-inventory', jsonData);
+          return await response.json();
+        } else {
+          throw new Error('Aucune donnée à importer');
         }
-        
-        return await response.json();
-      } else {
-        // Sinon, on utilise FormData pour les fichiers JSON
-        const formData = new FormData();
-        if (file) {
-          formData.append('file', file);
-        }
-        
-        const response = await apiRequest('POST', '/api/partner/upload_inventory_json', formData);
-        
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || 'Une erreur est survenue lors de l\'upload');
-        }
-        
-        return await response.json();
+      } catch (error: any) {
+        console.error("Erreur lors de l'upload:", error);
+        throw new Error(error.message || "Une erreur s'est produite lors de l'importation");
       }
     },
     onSuccess: () => {

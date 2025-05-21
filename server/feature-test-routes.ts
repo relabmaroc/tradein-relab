@@ -154,19 +154,25 @@ Exemples de défauts possibles:
 
 OBLIGATION: Ne fournis AUCUNE explication, introduction ou conclusion. UNIQUEMENT le format demandé.`;
       } else if (testType === "camera_test_telephoto") {
-        instructions = `Tu vois une photo prise avec le téléobjectif (2X/3X) arrière d'un iPhone.
+        instructions = `INSTRUCTION: Analyse cette photo prise avec le téléobjectif (2X/3X) arrière d'un iPhone.
 
-Analyse uniquement la qualité de cette image. Fournis une réponse concise, sous forme de bullet points. Ne donne aucune explication, aucun commentaire technique.
+IMPORTANT: Réponds UNIQUEMENT avec le format suivant, sans texte supplémentaire:
 
-Vérifie :
-- Netteté (mise au point correcte ou floue)
-- Fidélité des couleurs
-- Présence de poussière, tache ou flou localisé
-- Uniformité et équilibre général
+- Statut : ✅ Photo nette et propre
+OU
+- Statut : ❌ Défauts détectés
+- Défaut 1 (très bref, max 5 mots)
+- Défaut 2 (si applicable)
+- Etc.
 
-Format de réponse :
-- Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
-- Liste des défauts visuels (s'il y en a)`;
+Exemples de défauts possibles:
+- Mise au point floue
+- Couleurs incorrectes
+- Poussière visible sur objectif
+- Tache/flou localisé dans l'image
+- Déséquilibre de luminosité
+
+OBLIGATION: Ne fournis AUCUNE explication, introduction ou conclusion. UNIQUEMENT le format demandé.`;
       } else if (testType === "final_diagnostic_summary") {
         instructions = "Extrais et interprète le rapport de diagnostic complet affiché sur l'image. Résume clairement l'état de tous les composants et signale les problèmes critiques. Formate le résultat comme une liste de vérification de composants (✅ / ❌ / ⚠️).";
       }

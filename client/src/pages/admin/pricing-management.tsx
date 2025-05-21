@@ -92,7 +92,7 @@ export default function PricingManagement() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await apiRequest("POST", "/api/admin/pricing/devices/upload", formData, true);
+      const res = await apiRequest("POST", "/api/admin/pricing/devices/upload", formData);
       return res.json();
     },
     onSuccess: () => {
@@ -116,7 +116,7 @@ export default function PricingManagement() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await apiRequest("POST", "/api/admin/pricing/repairs/upload", formData, true);
+      const res = await apiRequest("POST", "/api/admin/pricing/repairs/upload", formData);
       return res.json();
     },
     onSuccess: () => {
@@ -140,7 +140,7 @@ export default function PricingManagement() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await apiRequest("POST", "/api/admin/pricing/grades/upload", formData, true);
+      const res = await apiRequest("POST", "/api/admin/pricing/grades/upload", formData);
       return res.json();
     },
     onSuccess: () => {
@@ -188,7 +188,7 @@ export default function PricingManagement() {
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Erreur de téléchargement",
         description: "Impossible de télécharger le modèle.",
@@ -198,7 +198,7 @@ export default function PricingManagement() {
   };
   
   // Fetch partner inventory data
-  const { data: partnerInventoryData, isLoading: isLoadingInventory } = useQuery({
+  const { data: partnerInventoryData, isLoading: isLoadingInventory } = useQuery<InventoryData>({
     queryKey: ["/api/partner/inventory"],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/partner/inventory");
@@ -228,7 +228,7 @@ export default function PricingManagement() {
         description: "Les recommandations de prix ont été générées avec succès.",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast({
         title: "Erreur",
         description: error.message || "Une erreur est survenue lors de la génération des recommandations.",
@@ -236,6 +236,40 @@ export default function PricingManagement() {
       });
     },
   });
+  
+  // Types pour les données d'inventaire et recommandations
+  interface InventoryItem {
+    id: number;
+    deviceModel: string;
+    storage: string;
+    condition: string;
+    quantityInStock: number;
+    resalePrice: number;
+    sellThroughRate: string;
+    daysInStock: number;
+    resaleChannel: string;
+    batteryHealth: string;
+    defects?: string;
+  }
+  
+  interface PriceRecommendation {
+    id: number;
+    deviceModel: string;
+    storage: string;
+    condition: string;
+    recommendedPrice: number;
+    reason: string;
+    approved: boolean | null;
+    inventory: any;
+  }
+  
+  interface InventoryData {
+    items: InventoryItem[];
+  }
+  
+  interface RecommendationsData {
+    recommendations: PriceRecommendation[];
+  }
   
   // Approve/reject recommendation mutations
   const approveRecommendationMutation = useMutation({
@@ -255,7 +289,7 @@ export default function PricingManagement() {
         description: "La recommandation de prix a été approuvée avec succès.",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast({
         title: "Erreur",
         description: error.message || "Une erreur est survenue lors de l'approbation.",
@@ -281,7 +315,7 @@ export default function PricingManagement() {
         description: "La recommandation de prix a été rejetée avec succès.",
       });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast({
         title: "Erreur",
         description: error.message || "Une erreur est survenue lors du rejet.",

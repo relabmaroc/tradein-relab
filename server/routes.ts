@@ -21,6 +21,7 @@ import { geminiService } from "./gemini-service";
 import { getVisionService } from "./vision-service";
 import { imageUploadService } from "./image-upload-service";
 import { flexibleAnalysisService } from "./flexible-analysis-service";
+import { registerReportAnalysisRoutes } from "./report-analysis-routes";
 import express from "express";
 import { 
   insertTradeInSchema, 
@@ -2790,6 +2791,10 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       });
     }
   });
+  
+  // Enregistrer les routes d'analyse de rapports
+  registerReportAnalysisRoutes(app);
+  console.log("Routes d'analyse de rapports initialisées");
   
   // Create HTTP server and setup WebSockets
   const httpServer = createServer(app);

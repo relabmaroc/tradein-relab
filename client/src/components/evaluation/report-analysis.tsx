@@ -72,7 +72,7 @@ export default function ReportAnalysis({
   const { toast } = useToast();
 
   // Gérer le téléchargement du rapport
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -88,47 +88,49 @@ export default function ReportAnalysis({
 
     setIsUploading(true);
 
-    // Créer un URL pour l'image
-    const imageUrl = URL.createObjectURL(file);
-    setUploadedImage(imageUrl);
+    try {
+      // Créer un URL pour l'image (aperçu local)
+      const imageUrl = URL.createObjectURL(file);
+      setUploadedImage(imageUrl);
 
-    // Simuler l'analyse du rapport (dans une application réelle, vous feriez une requête API ici)
-    setTimeout(() => {
-      // Données simulées basées sur la capture d'écran fournie
-      const mockReportData: DeviceReport = {
-        model: "iPhone14,2",
-        serial: "J7X9V7N7TL",
-        imei: "350060428843544",
-        ios: "18.3.2",
-        batteryHealth: "Unknown",
-        batteryCapacity: 57,
-        batteryCycles: 0,
-        batteryStatus: "Charging",
-        storageTotal: 128.0,
-        storageAvailable: 102.4,
-        storageUsed: 25.6,
-        storagePercentage: 20.0,
-        securityStatus: {
-          iCloudLock: "Unlocked",
-          findMyiPhone: "Disabled",
-          carrierLock: "Unlocked"
-        },
-        componentAuthenticity: {
-          display: "Original",
-          frontCamera: "Original",
-          rearCamera: "Original",
-          battery: "Non-Original"
-        }
-      };
+      // Préparer les données pour l'upload
+      const formData = new FormData();
+      formData.append('reportImage', file);
 
-      setReportData(mockReportData);
-      setIsUploading(false);
-
-      toast({
-        title: "Rapport analysé",
-        description: "Le rapport a été analysé avec succès.",
+      // Envoyer l'image au serveur pour analyse
+      console.log('Envoi de l\'image au serveur pour analyse...');
+      const response = await fetch('/api/report/analyze', {
+        method: 'POST',
+        body: formData,
       });
-    }, 1500);
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Erreur lors de l\'analyse du rapport');
+      }
+
+      const data = await response.json();
+      console.log('Réponse du serveur:', data);
+
+      if (data.success && data.result) {
+        setReportData(data.result);
+        toast({
+          title: "Rapport analysé",
+          description: `Analyse terminée en ${data.executionTime ? (data.executionTime/1000).toFixed(1) + 's' : 'quelques secondes'}.`,
+        });
+      } else {
+        throw new Error(data.error || 'Aucun résultat d\'analyse');
+      }
+    } catch (error) {
+      console.error('Erreur d\'analyse:', error);
+      toast({
+        title: "Erreur d'analyse",
+        description: error instanceof Error ? error.message : "Une erreur s'est produite lors de l'analyse du rapport.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (

@@ -33,6 +33,37 @@ interface ValueRange {
   max: number;
 }
 
+// Type pour les résultats de test individuels
+interface TestResult {
+  name: string;
+  status: 'pending' | 'success' | 'failure';
+  details?: string;
+  score?: number;
+  grade?: string; // A, B, C, etc.
+}
+
+// Type pour les résultats d'analyse par partie/composant
+interface PartAnalysis {
+  partType: string; // 'screen', 'back', 'frame', etc.
+  grade: string;
+  score: number;
+  defects: string[];
+  scratches?: number;
+  hasDirt?: boolean;
+  hasProtector?: boolean;
+  details?: string;
+  photoUrl?: string;
+}
+
+// Type des analyses groupées par catégorie
+interface CategoryAnalysis {
+  category: string; // 'Cosmetic', 'Functional', 'Technical'
+  score: number;
+  grade: string;
+  weightInPricing: number; // Pourcentage d'influence sur le prix final
+  parts: PartAnalysis[];
+}
+
 interface TradeInData {
   photoFile?: File;
   photoUrl?: string;
@@ -43,11 +74,26 @@ interface TradeInData {
   checklist?: Record<string, boolean>;
   evaluationValue?: number;
   tradeInId?: number;
-  // For guided photo capture
+  // Résultats de test et d'analyses
+  testResults?: TestResult[];
+  structuredTestResults?: Record<string, TestResult[]>;
+  partAnalysis?: PartAnalysis[];
+  categoryAnalysis?: CategoryAnalysis[];
+  reportData?: any; // Données brutes du rapport diagnostic
+  pricingFactors?: {
+    basePrice: number;
+    adjustments: Array<{
+      factor: string;
+      impact: number; // ajustement en pourcentage ou en valeur absolue
+      description: string;
+    }>;
+    finalPrice: number;
+  };
+  // Pour la saisie guidée des photos
   multiplePhotos?: { label: string; file: File; preview: string }[];
   useGuidedCapture?: boolean;
   captureMode?: 'photo' | 'sequential';
-  // For diagnostic video
+  // Pour le diagnostic vidéo
   diagnosticData?: {
     testResults: Array<{
       name: string;
@@ -120,25 +166,286 @@ export default function Evaluation() {
     };
   };
 
-  // Calculate final evaluation value
+  /**
+   * Organise les résultats d'analyse en catégories structurées
+   * @returns Données d'analyse organisées par catégorie
+   */
+  const organizeAnalysisData = () => {
+    // Structure pour contenir les données organisées
+    const categorizedData: CategoryAnalysis[] = [
+      {
+        category: 'Cosmétique',
+        score: 0,
+        grade: 'N/A',
+        weightInPricing: 0.3, // 30% d'influence sur le prix
+        parts: []
+      },
+      {
+        category: 'Fonctionnel',
+        score: 0,
+        grade: 'N/A',
+        weightInPricing: 0.4, // 40% d'influence sur le prix
+        parts: []
+      },
+      {
+        category: 'Technique',
+        score: 0,
+        grade: 'N/A',
+        weightInPricing: 0.3, // 30% d'influence sur le prix
+        parts: []
+      }
+    ];
+
+    // 1. Organiser les analyses cosmétiques (partAnalysis)
+    if (tradeInData.partAnalysis && tradeInData.partAnalysis.length > 0) {
+      const cosmeticCategory = categorizedData.find(cat => cat.category === 'Cosmétique');
+      cosmeticCategory.parts = [...tradeInData.partAnalysis];
+      
+      // Calculer le score moyen et attribuer un grade
+      const avgScore = cosmeticCategory.parts.reduce((sum, part) => sum + part.score, 0) / cosmeticCategory.parts.length;
+      cosmeticCategory.score = Math.round(avgScore);
+      cosmeticCategory.grade = getGradeFromScore(avgScore);
+    }
+    
+    // 2. Organiser les analyses fonctionnelles (testResults)
+    if (tradeInData.testResults && tradeInData.testResults.length > 0) {
+      const functionalCategory = categorizedData.find(cat => cat.category === 'Fonctionnel');
+      
+      // Convertir les testResults en format PartAnalysis pour uniformité
+      functionalCategory.parts = tradeInData.testResults.map(test => ({
+        partType: test.name,
+        grade: test.status === 'success' ? 'A' : (test.status === 'failure' ? 'E' : 'C'),
+        score: test.status === 'success' ? 100 : (test.status === 'failure' ? 0 : 50),
+        defects: test.status === 'failure' ? [test.details || 'Défectueux'] : [],
+        details: test.details || ''
+      }));
+      
+      // Calculer le score moyen et attribuer un grade
+      const successCount = tradeInData.testResults.filter(test => test.status === 'success').length;
+      const functionalScore = (successCount / tradeInData.testResults.length) * 100;
+      functionalCategory.score = Math.round(functionalScore);
+      functionalCategory.grade = getGradeFromScore(functionalScore);
+    }
+    
+    // 3. Organiser les analyses techniques (reportData)
+    if (tradeInData.reportData) {
+      const technicalCategory = categorizedData.find(cat => cat.category === 'Technique');
+      const reportData = tradeInData.reportData;
+      
+      // Créer des analyses techniques à partir des données du rapport
+      const technicalParts: PartAnalysis[] = [];
+      
+      // Batterie
+      if (reportData.batteryCapacity !== undefined) {
+        technicalParts.push({
+          partType: 'Batterie',
+          grade: getGradeFromScore(reportData.batteryCapacity),
+          score: reportData.batteryCapacity,
+          defects: reportData.batteryCapacity < 80 ? [`Capacité réduite (${reportData.batteryCapacity}%)`] : [],
+          details: `Capacité: ${reportData.batteryCapacity}%, Cycles: ${reportData.batteryCycles || 'N/A'}`
+        });
+      }
+      
+      // Composants authentiques
+      if (reportData.componentAuthenticity) {
+        const auth = reportData.componentAuthenticity;
+        
+        // Écran
+        technicalParts.push({
+          partType: 'Écran original',
+          grade: auth.display === 'Original' ? 'A' : 'E',
+          score: auth.display === 'Original' ? 100 : 0,
+          defects: auth.display !== 'Original' ? ['Composant non original'] : [],
+          details: `État: ${auth.display}`
+        });
+        
+        // Caméra frontale
+        technicalParts.push({
+          partType: 'Caméra frontale',
+          grade: auth.frontCamera === 'Original' ? 'A' : 'E',
+          score: auth.frontCamera === 'Original' ? 100 : 0,
+          defects: auth.frontCamera !== 'Original' ? ['Composant non original'] : [],
+          details: `État: ${auth.frontCamera}`
+        });
+        
+        // Caméra arrière
+        technicalParts.push({
+          partType: 'Caméra arrière',
+          grade: auth.rearCamera === 'Original' ? 'A' : 'E',
+          score: auth.rearCamera === 'Original' ? 100 : 0,
+          defects: auth.rearCamera !== 'Original' ? ['Composant non original'] : [],
+          details: `État: ${auth.rearCamera}`
+        });
+        
+        // Batterie (origine)
+        technicalParts.push({
+          partType: 'Batterie originale',
+          grade: auth.battery === 'Original' ? 'A' : 'E',
+          score: auth.battery === 'Original' ? 100 : 0,
+          defects: auth.battery !== 'Original' ? ['Composant non original'] : [],
+          details: `État: ${auth.battery}`
+        });
+      }
+      
+      // Sécurité
+      if (reportData.securityStatus) {
+        const sec = reportData.securityStatus;
+        
+        technicalParts.push({
+          partType: 'Sécurité iCloud',
+          grade: sec.iCloudLock === 'Unlocked' ? 'A' : 'E',
+          score: sec.iCloudLock === 'Unlocked' ? 100 : 0,
+          defects: sec.iCloudLock !== 'Unlocked' ? ['Appareil verrouillé'] : [],
+          details: `État: ${sec.iCloudLock}`
+        });
+        
+        technicalParts.push({
+          partType: 'Find My iPhone',
+          grade: sec.findMyiPhone === 'Disabled' ? 'A' : 'C',
+          score: sec.findMyiPhone === 'Disabled' ? 100 : 50,
+          defects: sec.findMyiPhone !== 'Disabled' ? ['Service activé'] : [],
+          details: `État: ${sec.findMyiPhone}`
+        });
+      }
+      
+      // Stockage
+      if (reportData.storagePercentage !== undefined) {
+        const storageScore = 100 - reportData.storagePercentage;
+        technicalParts.push({
+          partType: 'Espace disponible',
+          grade: getGradeFromScore(storageScore),
+          score: storageScore,
+          defects: storageScore < 60 ? ['Stockage très utilisé'] : [],
+          details: `${reportData.storageAvailable}GB libres sur ${reportData.storageTotal}GB`
+        });
+      }
+      
+      // Ajouter les analyses techniques à la catégorie
+      technicalCategory.parts = technicalParts;
+      
+      // Calculer le score moyen et attribuer un grade
+      const avgScore = technicalParts.reduce((sum, part) => sum + part.score, 0) / technicalParts.length;
+      technicalCategory.score = Math.round(avgScore);
+      technicalCategory.grade = getGradeFromScore(avgScore);
+    }
+    
+    return categorizedData;
+  };
+  
+  /**
+   * Convertit un score numérique en grade alphabétique
+   */
+  const getGradeFromScore = (score: number): string => {
+    if (score >= 97) return 'A+';
+    if (score >= 93) return 'A';
+    if (score >= 90) return 'A-';
+    if (score >= 87) return 'B+';
+    if (score >= 83) return 'B';
+    if (score >= 80) return 'B-';
+    if (score >= 77) return 'C+';
+    if (score >= 73) return 'C';
+    if (score >= 70) return 'C-';
+    if (score >= 67) return 'D+';
+    if (score >= 63) return 'D';
+    if (score >= 60) return 'D-';
+    return 'E';
+  };
+
+  /**
+   * Calcule le prix en fonction des analyses structurées
+   */
   const calculateEvaluationValue = () => {
-    if (!tradeInData.valueRange) return 0;
+    if (!tradeInData.deviceInfo) return 0;
     
+    // Utiliser les facteurs d'évaluation existants pour le prix de base
     const factors = calculateValuationFactors();
-    if (!factors) return Math.floor((tradeInData.valueRange.min + tradeInData.valueRange.max) / 2);
+    if (!factors) return 500; // Prix par défaut si pas de facteurs
     
-    let value = factors.baseValue;
+    let basePrice = factors.baseValue;
+    let adjustments = [...factors.adjustments];
     
-    // Apply adjustments
-    factors.adjustments.forEach(adjustment => {
-      if (adjustment.positive) {
-        value += adjustment.amount;
-      } else {
-        value -= adjustment.amount;
+    // Obtenir les données d'analyse organisées
+    const categoryAnalyses = organizeAnalysisData();
+    
+    // Calculer le prix ajusté en fonction des analyses
+    let adjustedPrice = basePrice;
+    
+    // 1. Appliquer les ajustements par catégorie
+    categoryAnalyses.forEach(category => {
+      // Facteur d'ajustement basé sur le score de la catégorie
+      const categoryFactor = (category.score / 100);
+      // Impact de cette catégorie sur le prix (pondération * prix de base)
+      const categoryImpact = category.weightInPricing * basePrice;
+      // Prix ajusté pour cette catégorie
+      const categoryAdjustedPrice = categoryImpact * categoryFactor;
+      // Réduction de prix due à l'état
+      const priceReduction = categoryImpact - categoryAdjustedPrice;
+      
+      if (category.score < 90) {
+        adjustedPrice -= priceReduction;
+        
+        // Ajouter l'ajustement à la liste des facteurs d'ajustement
+        adjustments.push({
+          factor: `État ${category.category.toLowerCase()} (${category.grade})`,
+          amount: Math.round(priceReduction),
+          positive: false
+        });
       }
     });
     
-    return value;
+    // 2. Vérifier les problèmes critiques qui pourraient réduire considérablement la valeur
+    
+    // Vérifier si l'écran est fissuré ou gravement endommagé
+    const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
+    const screenPart = cosmeticCategory?.parts.find(part => part.partType === 'screen');
+    if (screenPart && screenPart.score < 60) {
+      adjustedPrice = Math.round(adjustedPrice * 0.7);
+      adjustments.push({
+        factor: 'Écran gravement endommagé',
+        amount: Math.round(basePrice * 0.3),
+        positive: false
+      });
+    }
+    
+    // Vérifier les verrous de sécurité
+    const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');
+    const securityPart = technicalCategory?.parts.find(part => part.partType === 'Sécurité iCloud');
+    if (securityPart && securityPart.score < 50) {
+      adjustedPrice = Math.round(adjustedPrice * 0.1);
+      adjustments.push({
+        factor: 'Appareil verrouillé',
+        amount: Math.round(basePrice * 0.9),
+        positive: false
+      });
+    }
+    
+    // 3. Appliquer des bonus pour un excellent état
+    const allScoresHighQuality = categoryAnalyses.every(cat => cat.score >= 90);
+    if (allScoresHighQuality) {
+      const bonus = Math.round(basePrice * 0.1);
+      adjustedPrice += bonus;
+      adjustments.push({
+        factor: 'Excellent état général',
+        amount: bonus,
+        positive: true
+      });
+    }
+    
+    // Garantir un prix minimum
+    const minimumPrice = 50;
+    adjustedPrice = Math.max(minimumPrice, adjustedPrice);
+    
+    // Arrondir à la dizaine la plus proche
+    adjustedPrice = Math.round(adjustedPrice / 10) * 10;
+    
+    // Mettre à jour les facteurs de prix sans modifier directement l'état
+    const pricingFactors = {
+      basePrice: basePrice,
+      adjustments: adjustments,
+      finalPrice: adjustedPrice
+    };
+    
+    return adjustedPrice;
   };
 
   // Upload photo mutation

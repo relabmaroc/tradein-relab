@@ -297,7 +297,7 @@ export default function TestPricing() {
                       ? getScreenGradeDiscount(selectedGrade) 
                       : selectedPart === 'back' 
                         ? getBackGradeDiscount(selectedGrade) 
-                        : getGeneralGradeDiscount(selectedGrade))) / 100)}€
+                        : getScreenGradeDiscount(selectedGrade))) / 100)}€
                   </div>
                 </div>
               </div>
@@ -322,7 +322,7 @@ export default function TestPricing() {
                   ? getScreenGradeDiscount(selectedGrade) 
                   : selectedPart === 'back' 
                     ? getBackGradeDiscount(selectedGrade) 
-                    : getGeneralGradeDiscount(selectedGrade))) / 100)}€ - {getDefaultRepairCost(selectedPart)}€
+                    : getScreenGradeDiscount(selectedGrade))) / 100)}€ - {getDefaultRepairCost(selectedPart)}€
               </div>
             </div>
           </CardContent>

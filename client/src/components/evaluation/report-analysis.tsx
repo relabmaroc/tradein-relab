@@ -15,21 +15,23 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 
 interface ReportAnalysisProps {
-  photoUrl: string | null;
-  deviceInfo: {
+  photoUrl?: string | null;
+  deviceInfo?: {
     deviceType: string;
     deviceModel: string;
     serialNumber: string;
     specifications: Record<string, string>;
     condition: string;
   };
-  valueRange: {
+  valueRange?: {
     min: number;
     max: number;
   };
-  description: string;
-  onBack: () => void;
-  onContinue: () => void;
+  description?: string;
+  onBack?: () => void;
+  onContinue?: () => void;
+  onAnalysisComplete?: (reportData: DeviceReport) => void;
+  onSkip?: () => void;
 }
 
 interface DeviceReport {
@@ -64,7 +66,9 @@ export default function ReportAnalysis({
   valueRange,
   description,
   onBack,
-  onContinue
+  onContinue,
+  onAnalysisComplete,
+  onSkip
 }: ReportAnalysisProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -113,11 +117,17 @@ export default function ReportAnalysis({
       console.log('Réponse du serveur:', data);
 
       if (data.success && data.result) {
-        setReportData(data.result);
+        const resultData = data.result;
+        setReportData(resultData);
         toast({
           title: "Rapport analysé",
           description: `Analyse terminée en ${data.executionTime ? (data.executionTime/1000).toFixed(1) + 's' : 'quelques secondes'}.`,
         });
+        
+        // Si une fonction de rappel est fournie, l'appeler avec les données analysées
+        if (onAnalysisComplete) {
+          onAnalysisComplete(resultData);
+        }
       } else {
         throw new Error(data.error || 'Aucun résultat d\'analyse');
       }
@@ -139,6 +149,19 @@ export default function ReportAnalysis({
       <div className="mt-2 max-w-xl text-sm text-gray-500">
         <p>Téléchargez une capture d'écran de diagnostic pour obtenir une analyse détaillée.</p>
       </div>
+      
+      {/* Bouton Ignorer/Passer cette étape */}
+      {onSkip && (
+        <div className="mt-2">
+          <Button 
+            variant="outline" 
+            onClick={onSkip}
+            className="text-sm text-gray-500"
+          >
+            Passer cette étape
+          </Button>
+        </div>
+      )}
       
       <div className="mt-5">
         <div className="flex flex-col lg:flex-row gap-6">

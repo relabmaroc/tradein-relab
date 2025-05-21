@@ -266,13 +266,13 @@ export default function Evaluation() {
     }
     
     // Move to photo report generation
-    setCurrentStep(0.5);
+    setCurrentStep(1.5);
   };
   
   // Handle photo report completion
   const handlePhotoReportComplete = () => {
     // Move to regular flow
-    setCurrentStep(1);
+    setCurrentStep(2);
   };
   
   // Handle diagnostic video capture completion

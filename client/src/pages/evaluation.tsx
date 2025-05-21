@@ -378,7 +378,7 @@ export default function Evaluation() {
         <ProgressTracker
           currentStep={currentStep}
           totalSteps={6}
-          labels={["Photo", "Analysis", "Features", "Rapport", "Valuation", "Document"]}
+          labels={["Rapport", "Photo", "Analysis", "Features", "Valuation", "Document"]}
           onStepClick={(step) => {
             // En mode démo, on permet d'accéder directement à n'importe quelle étape
             console.log(`Navigation directe vers l'étape ${step}`);
@@ -442,8 +442,36 @@ export default function Evaluation() {
 
       <Card className="shadow overflow-hidden">
         <CardContent className="px-4 py-5 sm:p-6">
-          {/* Guided Photo Capture */}
+          {/* Report Analysis */}
           {currentStep === 0 && (
+            <div className="space-y-6">
+              <ReportAnalysis
+                onAnalysisComplete={(reportData) => {
+                  console.log("Rapport analysé:", reportData);
+                  setTradeInData(prev => ({
+                    ...prev,
+                    deviceInfo: {
+                      ...prev.deviceInfo,
+                      deviceModel: reportData.model || prev.deviceInfo?.deviceModel || '',
+                      serialNumber: reportData.serial || prev.deviceInfo?.serialNumber || '',
+                      specifications: {
+                        ...prev.deviceInfo?.specifications,
+                        'iOS Version': reportData.ios || '',
+                        'Batterie': reportData.batteryHealth || '',
+                        'Stockage': `${reportData.storageTotal}GB (${reportData.storagePercentage}% utilisé)`,
+                        'IMEI': reportData.imei || ''
+                      }
+                    }
+                  }));
+                  setCurrentStep(1);
+                }}
+                onSkip={() => setCurrentStep(1)}
+              />
+            </div>
+          )}
+          
+          {/* Guided Photo Capture */}
+          {currentStep === 1 && (
             <GuidedPhotoCapture
               onComplete={handleMultiplePhotoCapture}
               onBack={() => setLocation('/')}
@@ -451,7 +479,7 @@ export default function Evaluation() {
           )}
           
           {/* Photo Report Generation (after guided capture) */}
-          {currentStep === 0.5 && (
+          {currentStep === 1.5 && (
             <div>
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold">Récapitulatif des photos et tests</h2>

@@ -132,42 +132,33 @@ Résultat attendu :
 - Anomalies détectées
 - Recommandation : OK / nettoyage / remplacement`;
       } else if (testType === "camera_test_wide") {
-        instructions = `Analyse cette photo prise avec l'objectif principal (1X) d'un iPhone.
+        instructions = `Voici une photo prise par l'iPhone avec sa caméra arrière.
 
-Évalue uniquement les critères essentiels:
-- Netteté
-- Clarté d'image
-- Précision des couleurs
-- Problèmes visibles avec l'objectif
-- Qualité générale
-
-IMPORTANT: RÉPONDS STRICTEMENT DANS CE FORMAT:
-
-- Statut : ✅ Photo nette et propre
-
-OU:
-
-- Statut : ❌ Défauts détectés
-- [défaut 1 en 3-5 mots maximum]
-- [défaut 2 en 3-5 mots maximum]
-
-AUCUN AUTRE TEXTE. AUCUNE EXPLICATION. UTILISE EXACTEMENT CE FORMAT.
-PAS D'ASTÉRISQUES, PAS DE GRAS, UNIQUEMENT TIRETS ET EMOJIS COMME INDIQUÉ.
-MAXIMUM 3 LIGNES DE TEXTE.`;
-      } else if (testType === "camera_test_telephoto") {
-        instructions = `Tu vois une photo prise avec la caméra arrière d'un iPhone.
-
-Analyse uniquement la qualité de cette image. Fournis une réponse concise, sous forme de bullet points. Ne donne aucune explication, aucun commentaire technique.
-
-Vérifie :
-- Netteté (mise au point correcte ou floue)
+Analyse :
+- Netteté de l'image
+- Précision de la mise au point
 - Fidélité des couleurs
-- Présence de poussière, tache ou flou localisé
-- Uniformité et équilibre général
+- Présence de flou partiel ou de taches
+- Problèmes de lentille (poussière, rayure)
 
-Format de réponse :
-- Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
-- Liste des défauts visuels (s'il y en a)`;
+Résultat attendu :
+- État global : ✅ / ⚠️ / ❌
+- Anomalies détectées
+- Recommandation : OK / nettoyage / remplacement`;
+      } else if (testType === "camera_test_telephoto") {
+        instructions = `Voici une photo prise par l'iPhone avec sa caméra arrière.
+
+Analyse :
+- Netteté de l'image
+- Précision de la mise au point
+- Fidélité des couleurs
+- Présence de flou partiel ou de taches
+- Problèmes de lentille (poussière, rayure)
+
+Résultat attendu :
+- État global : ✅ / ⚠️ / ❌
+- Anomalies détectées
+- Recommandation : OK / nettoyage / remplacement`;
       } else if (testType === "final_diagnostic_summary") {
         instructions = `RÉPONDS EXACTEMENT DANS CE FORMAT:
 

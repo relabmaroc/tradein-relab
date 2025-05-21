@@ -18,7 +18,8 @@ import {
   Smartphone,
   RefreshCw,
   ThumbsUp,
-  ThumbsDown
+  ThumbsDown,
+  AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -728,6 +729,48 @@ export default function PricingManagement() {
               </CardContent>
             </Card>
             
+            {/* Guide des données et KPI pour recommandations */}
+            <div className="mb-6 p-4 rounded-lg border border-blue-200 bg-blue-50">
+              <div className="pb-2 border-b border-blue-200 mb-4">
+                <div className="text-lg font-medium flex items-center text-blue-800">
+                  <AlertCircle className="w-5 h-5 mr-2 text-blue-600" />
+                  Guide des données et calcul des recommandations
+                </div>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-md font-semibold mb-2 text-blue-700">📥 Données à soumettre (format requis)</h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                    <li><span className="font-semibold">device_model</span>: modèle de l'appareil (str)</li>
+                    <li><span className="font-semibold">storage</span>: capacité de stockage (str, ex: "128GB")</li>
+                    <li><span className="font-semibold">condition</span>: état général (str, ex: "B")</li>
+                    <li><span className="font-semibold">quantity_in_stock</span>: stock actuel (int)</li>
+                    <li><span className="font-semibold">resale_price</span>: prix moyen de revente constaté (float)</li>
+                    <li><span className="font-semibold">sell_through_rate</span>: taux d'écoulement (decimal: 0.7 ou str: "70%")</li>
+                    <li><span className="font-semibold">days_in_stock</span>: nombre de jours en stock (int)</li>
+                    <li><span className="font-semibold">resale_channel</span>: canal de revente principal (str)</li>
+                    <li><span className="font-semibold">battery_health</span>: état batterie (decimal: 0.85 ou str: "85%")</li>
+                    <li><span className="font-semibold">defects</span>: description des défauts (str)</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-md font-semibold mb-2 text-blue-700">📊 KPI calculés automatiquement</h3>
+                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                    <li><span className="font-semibold">Stock Pressure Ratio</span>: quantity_in_stock / sell_through_rate
+                      <ul className="list-disc pl-5 text-xs mt-1">
+                        <li>Si &gt; 4 → surstock → application d'une décote</li>
+                      </ul>
+                    </li>
+                    <li><span className="font-semibold">Aging Penalty</span>: pénalité si days_in_stock &gt; 30</li>
+                    <li><span className="font-semibold">Battery Coefficient</span>: malus si battery_health &lt; 85%</li>
+                    <li><span className="font-semibold">Defect Penalty</span>: pénalité selon nature du défaut</li>
+                    <li><span className="font-semibold">Resale Channel Coefficient</span>: multiplicateur selon canal (ex: Back Market = 1.05)</li>
+                    <li><span className="font-semibold">Margin Ratio</span>: vérifie que resale_price / tradein_offer reste entre 1.3 et 1.6</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
             {/* Liste des recommandations */}
             <Card>
               <CardHeader>

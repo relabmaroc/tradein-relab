@@ -270,25 +270,44 @@ class GeminiService {
   /**
    * Méthode spécifique pour l'analyse d'image qui retourne une réponse JSON structurée
    * Cette méthode est utilisée par les routes d'analyse détaillée
-   * @param filePath Chemin vers le fichier image à analyser
    */
-  async analyzeImageWithJSONFile(filePath: string, customPrompt: string, partType: string = ""): Promise<any> {
-    console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSONFile appelé avec prompt de ${customPrompt.length} caractères et partType="${partType}"`);
+  async analyzeImageWithJSON(filePath: string, customPrompt: string, partType: string = ""): Promise<any> {
+    console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé avec prompt de ${customPrompt.length} caractères et partType="${partType}"`);
     
-    // Vérifier que le service est disponible
-    if (!this.isAvailable()) {
-      throw new Error('Le service Gemini n\'est pas initialisé');
-    }
-    
-    // Vérifier que le fichier existe
-    if (!fs.existsSync(filePath)) {
-      throw new Error(`Le fichier image ${filePath} n'existe pas`);
-    }
-    
-    // Convertir l'image en base64
+    // Utiliser la même méthode pour toutes les parties, y compris le bas du téléphone
+    // Appliquer le prompt tel quel, sans modification ou instructions supplémentaires
     const imageData = await this.imageToBase64(filePath);
     const mimeType = path.extname(filePath).toLowerCase() === '.png' ? 'image/png' : 'image/jpeg';
     const startTime = Date.now();
+    
+    // Configuration standard du modèle pour toutes les analyses
+    const model = this.genAI!.getGenerativeModel({
+      model: MODEL_NAME,
+      generationConfig: {
+        temperature: 0,   // Température à 0 pour des réponses déterministes
+        maxOutputTokens: 4096,
+        topP: 0.95,
+        topK: 40,
+      },
+      safetySettings: [
+        {
+          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+      ],
+    });
     
     console.log(`Analyse de la partie "${partType}" avec température=0, prompt standard`);
     
@@ -520,104 +539,6 @@ class GeminiService {
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
       console.error('Erreur lors de l\'analyse simplifiée du bas:', errorMessage);
-      throw error;
-    }
-  }
-  
-  /**
-   * Analyse une image avec un prompt spécifique et retourne les résultats au format JSON
-   * Utilisé spécifiquement pour l'extraction de données techniques à partir d'un écran de diagnostic
-   * Paramètres configurés pour réduire au maximum l'hallucination et favoriser l'extraction de données précises
-   */
-  async analyzeImageWithJSON(partType: string, imageBase64: string, promptTemplate: string): Promise<any> {
-    try {
-      console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé pour "${partType}"`);
-      
-      // Vérifier que le service est disponible
-      if (!this.isAvailable()) {
-        throw new Error('Le service Gemini n\'est pas initialisé');
-      }
-      
-      const startTime = Date.now();
-      console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
-      console.log(`DIAGNOSTIC GEMINI - Prompt utilisé (200 premiers caractères): \n${promptTemplate.substring(0, 200)}...`);
-      
-      // Forcer une température basse pour les extractions de données techniques
-      const temperature = partType === 'technical' ? 0 : 0.2;
-      
-      // Configuration optimisée pour l'extraction de données précises
-      const model = this.genAI!.getGenerativeModel({
-        model: MODEL_NAME,
-        generationConfig: {
-          temperature,        // Température très basse pour des réponses déterministes lors d'extraction de données
-          maxOutputTokens: 4096,  // Allocation suffisante pour extraire toutes les données
-          topP: 0.95,
-          topK: 40,
-        },
-        safetySettings: [
-          {
-            category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-          {
-            category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-            threshold: HarmBlockThreshold.BLOCK_NONE,
-          },
-        ],
-      });
-      
-      // Préparer les données pour la génération
-      const imagePart = {
-        inlineData: {
-          mimeType: 'image/jpeg', // Par défaut JPEG pour les données encodées en base64
-          data: imageBase64
-        }
-      };
-      
-      // Générer la réponse avec Gemini
-      console.log(`Analyse ${partType} avec température=${temperature}`);
-      const result = await model.generateContent([
-        promptTemplate,
-        imagePart
-      ]);
-      
-      console.log(`Analyse réussie avec le modèle ${MODEL_NAME}`);
-      
-      const response = await result.response;
-      const responseText = response.text().trim();
-      
-      // Calculer le temps d'exécution
-      const executionTime = Date.now() - startTime;
-      console.log(`Analyse terminée en ${executionTime}ms`);
-      
-      console.log(`DIAGNOSTIC GEMINI - Réponse brute reçue (longueur: ${responseText.length})`);
-      
-      // Essayer d'extraire JSON de la réponse
-      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        try {
-          const jsonResult = JSON.parse(jsonMatch[0]);
-          console.log(`DIAGNOSTIC GEMINI - JSON extrait et parsé avec succès`);
-          return jsonResult;
-        } catch (error) {
-          console.error('Erreur lors du parsing JSON:', error);
-          throw new Error('Le format JSON retourné par Gemini est invalide');
-        }
-      } else {
-        console.error('Aucun JSON trouvé dans la réponse');
-        throw new Error('Aucun JSON trouvé dans la réponse de Gemini');
-      }
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error(`Erreur lors de l'analyse d'image avec JSON (${partType}):`, errorMessage);
       throw error;
     }
   }

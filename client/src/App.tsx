@@ -34,7 +34,6 @@ import BackAnalyzer from "@/pages/back-analyzer";
 import CustomAnalyzer from "@/pages/custom-analyzer";
 import ScreenGrade from "@/pages/screen-grade";
 import ScoreComparison from "@/pages/score-comparison";
-import TechnicalAnalysis from "@/pages/technical-analysis";
 import TestGemini from "@/pages/test-gemini";
 import TestGeminiPrompt from "@/pages/test-gemini-prompt";
 import SupportTickets from "@/pages/support/tickets";
@@ -84,7 +83,6 @@ function Router() {
       <Route path="/screen-analyzer" component={ScreenAnalyzer} />
       <Route path="/back-analyzer" component={BackAnalyzer} />
       <Route path="/screen-grade" component={ScreenGrade} />
-      <Route path="/technical-analysis" component={TechnicalAnalysis} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Dashboard} />
       

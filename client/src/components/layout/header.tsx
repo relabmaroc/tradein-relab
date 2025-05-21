@@ -103,16 +103,6 @@ export default function Header() {
           </Link>
         </NavigationMenuItem>
       );
-
-      links.push(
-        <NavigationMenuItem key="technical-analysis">
-          <Link href="/technical-analysis">
-            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
-              Analyse Technique
-            </NavigationMenuLink>
-          </Link>
-        </NavigationMenuItem>
-      );
       
       links.push(
         <NavigationMenuItem key="communication">

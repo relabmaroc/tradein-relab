@@ -96,17 +96,20 @@ export function createFeatureTestRoutes(): Router {
       if (testType === "screen_white_analysis") {
         instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
 
-- Statut : ✅ Écran parfaitement uniforme
+- Statut : OK
 
 OU SINON:
 
-- Statut : ❌ Défauts détectés
+- Statut : Défectueux
 - [défaut 1 en 3-5 mots]
 - [défaut 2 en 3-5 mots]
+- [si applicable] Doute écran remplacé
 
 N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
-NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
-JUSTE 2-3 LIGNES MAXIMUM.
+NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET UTILISE UNIQUEMENT LES TERMES "OK" OU "Défectueux" (PAS D'ÉMOJIS).
+JUSTE 2-4 LIGNES MAXIMUM.
+
+Analyse visuelle de l'écran : Évalue attentivement la teinte et l'uniformité de l'image. Des différences de teinte, des variations de luminosité ou une qualité d'affichage inférieure peuvent indiquer un écran non-original ou remplacé. Si tu suspectes un écran non original, ajoute "Doute écran remplacé" comme défaut.
 
 IMPORTANT: UTILISE UNIQUEMENT CES TERMES TECHNIQUES POUR DÉCRIRE LES DÉFAUTS:
 - Burn-in OLED
@@ -116,7 +119,10 @@ IMPORTANT: UTILISE UNIQUEMENT CES TERMES TECHNIQUES POUR DÉCRIRE LES DÉFAUTS:
 - Jaunissement
 - Taches sombres
 - Écran non calibré
-- Variations de luminosité`;
+- Variations de luminosité
+- Teinte non uniforme
+- Doute écran remplacé
+- Qualité inférieure`;
       } else if (testType === "camera_test_ultra_wide") {
         instructions = `Voici une photo prise par l'iPhone avec sa caméra arrière.
 

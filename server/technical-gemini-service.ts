@@ -41,6 +41,10 @@ class TechnicalGeminiService {
    * Vérifie si le service est disponible
    */
   public isAvailable(): boolean {
+    if (this.genAI === null) {
+      // Si le service n'est pas encore initialisé, essayer de l'initialiser
+      this.initialize();
+    }
     return this.genAI !== null;
   }
   

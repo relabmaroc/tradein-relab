@@ -150,57 +150,46 @@ export default function TechnicalAnalysis() {
     setIsAnalyzing(true);
     
     try {
-      // Dans une version réelle, vous enverriez l'image à votre API pour analyse
-      // Pour cette démo, nous simulons un résultat
+      // Convertir l'image en fichier pour l'envoyer à l'API
+      const blob = await fetch(imageDataUrl).then(r => r.blob());
+      const file = new File([blob], "technical-screen.jpg", { type: "image/jpeg" });
       
-      // Simuler un délai d'analyse
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Créer un FormData pour envoyer l'image
+      const formData = new FormData();
+      formData.append('photo', file);
       
-      // Données simulées basées sur l'image d'exemple
-      const mockResult: TechnicalAnalysisResult = {
-        deviceInfo: {
-          model: "iPhone14,2",
-          serial: "J7X9V7N7TL",
-          imei: "350060428843544",
-          ios: "18.3.2"
-        },
-        batteryStatus: {
-          level: 52,
-          health: "Unknown",
-          cycles: 0,
-          status: "Charging"
-        },
-        storageInfo: {
-          total: "128.0 GB",
-          available: "102.4 GB",
-          used: "25.6 GB",
-          percentage: 20
-        },
-        securityStatus: {
-          icloudLock: "Unlocked",
-          findMyIphone: "Disabled",
-          carrierLock: "Unlocked"
-        },
-        componentAuthenticity: {
-          display: "Original",
-          frontCamera: "Original",
-          rearCamera: "Original",
-          battery: "Non-Original"
-        }
-      };
+      // Envoyer l'image à l'API pour analyse
+      console.log('Envoi de l\'image pour analyse technique...');
+      const response = await fetch('/api/technical-analysis/analyze', {
+        method: 'POST',
+        body: formData,
+      });
       
-      setAnalysisResult(mockResult);
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Erreur lors de l\'analyse');
+      }
+      
+      // Traiter la réponse
+      const data = await response.json();
+      if (!data.success) {
+        throw new Error(data.message || 'Erreur lors de l\'analyse');
+      }
+      
+      // Extraire les résultats de l'analyse
+      const result = data.result as TechnicalAnalysisResult;
+      setAnalysisResult(result);
       
       toast({
         title: "Analyse terminée",
         description: "Les informations de l'appareil ont été extraites avec succès.",
       });
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erreur lors de l\'analyse:', error);
       toast({
         title: "Erreur d'analyse",
-        description: "Impossible d'extraire les informations de l'appareil.",
+        description: error.message || "Impossible d'extraire les informations de l'appareil.",
         variant: "destructive"
       });
     } finally {

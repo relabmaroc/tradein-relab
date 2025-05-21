@@ -271,6 +271,74 @@ class GeminiService {
    * Méthode spécifique pour l'analyse d'image qui retourne une réponse JSON structurée
    * Cette méthode est utilisée par les routes d'analyse détaillée
    */
+  /**
+   * Méthode pour analyser une image avec des instructions spécifiques fournies
+   * Utilisée par les tests fonctionnels séquentiels
+   */
+  async analyzeImageWithInstructions(imageBase64: string, instructions: string): Promise<string> {
+    console.log(`DIAGNOSTIC GEMINI - analyzeImageWithInstructions appelé avec ${instructions.substring(0, 50)}...`);
+    
+    if (!this.isAvailable()) {
+      throw new Error('Le service Gemini API n\'est pas disponible. Vérifiez votre clé API.');
+    }
+    
+    const startTime = Date.now();
+    const mimeType = 'image/jpeg'; // Par défaut
+    
+    // Configuration du modèle optimisée pour l'analyse fonctionnelle
+    const model = this.genAI!.getGenerativeModel({
+      model: MODEL_NAME,
+      generationConfig: {
+        temperature: 0.1,      // Température basse pour une évaluation plus cohérente
+        maxOutputTokens: 4096, // Permettre des réponses détaillées
+        topP: 0.95,
+      },
+      safetySettings: [
+        {
+          category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+        {
+          category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+          threshold: HarmBlockThreshold.BLOCK_NONE,
+        },
+      ],
+    });
+    
+    try {
+      // Envoyer la requête avec les instructions spécifiques
+      const result = await model.generateContent([
+        instructions,
+        {
+          inlineData: {
+            mimeType,
+            data: imageBase64
+          }
+        }
+      ]);
+      
+      const response = await result.response;
+      const responseText = response.text();
+      const executionTime = Date.now() - startTime;
+      
+      console.log(`DIAGNOSTIC GEMINI - Analyse terminée en ${executionTime}ms`);
+      console.log(`DIAGNOSTIC GEMINI - Réponse (premiers 100 caractères): ${responseText.substring(0, 100)}...`);
+      
+      return responseText;
+    } catch (error) {
+      console.error('Erreur lors de l\'analyse d\'image avec instructions:', error);
+      throw error;
+    }
+  }
+
   async analyzeImageWithJSON(filePath: string, customPrompt: string, partType: string = ""): Promise<any> {
     console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé avec prompt de ${customPrompt.length} caractères et partType="${partType}"`);
     

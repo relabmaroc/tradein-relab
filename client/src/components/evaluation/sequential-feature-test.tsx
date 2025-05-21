@@ -57,7 +57,7 @@ const SEQUENTIAL_TESTS: PhotoTest[] = [
     test_id: "screen_white_analysis",
     test_name: "Analyse de l'écran blanc",
     description: "Prendre une photo de l'écran affichant un fond totalement blanc pour vérifier l'homogénéité, la teinte, et les défauts visibles.",
-    ai_prompt: "Analyze the photo of the white screen. Detect yellow/blue tint, uneven lighting, pixel defects, and any visible burn-in. Provide a clear status: ✅ Functional / ⚠️ Minor issue / ❌ Defect.",
+    ai_prompt: "Tu vois une photo d'un iPhone affichant un fond totalement blanc à l'écran. Ta tâche est d'évaluer : - L'uniformité de la luminosité - La présence de teinte jaune, bleue ou verdâtre - Des ombres ou halos visibles - Des pixels morts ou anormaux - Des traces de brûlures d'image (burn-in OLED). Résultat attendu : - État global : ✅ / ⚠️ / ❌ - Défauts détectés : [liste courte] - Recommandation (si nécessaire)",
     status: "pending"
   },
   {

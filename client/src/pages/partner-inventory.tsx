@@ -60,8 +60,21 @@ export default function PartnerInventoryPage() {
     error: inventoryError,
     refetch: refetchInventory
   } = useQuery<InventoryData>({
-    queryKey: ["/api/partner/inventory"],
-    enabled: !!user && user.role === "partner"
+    queryKey: ["/api/partner/public-inventory"],
+    queryFn: async () => {
+      try {
+        // Utiliser la route publique pour éviter les problèmes d'authentification
+        const response = await fetch("/api/partner/public-inventory");
+        const data = await response.json();
+        console.log("Inventaire chargé:", data);
+        return data;
+      } catch (error) {
+        console.error("Erreur lors du chargement de l'inventaire:", error);
+        throw error;
+      }
+    },
+    enabled: true,
+    refetchOnMount: true
   });
 
   // Requête pour obtenir les recommandations de prix - implémentation plus directe

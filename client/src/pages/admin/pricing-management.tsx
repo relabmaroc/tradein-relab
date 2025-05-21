@@ -2,6 +2,11 @@ import { useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { UploadInventoryForm } from "@/components/partner/upload-inventory-form";
+import { InventoryList } from "@/components/partner/inventory-list";
+import { RecommendationsList } from "@/components/partner/recommendations-list";
 import {
   Upload,
   Download,
@@ -10,7 +15,10 @@ import {
   PlusCircle,
   Check,
   ChevronDown,
-  Smartphone
+  Smartphone,
+  RefreshCw,
+  ThumbsUp,
+  ThumbsDown
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -169,9 +177,7 @@ export default function PricingManagement() {
 
   const handleDownloadTemplate = async (type: string) => {
     try {
-      const res = await apiRequest("GET", `/api/admin/pricing/${type}/template`, null, false, {
-        responseType: "blob"
-      });
+      const res = await apiRequest("GET", `/api/admin/pricing/${type}/template`);
       
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
@@ -190,16 +196,110 @@ export default function PricingManagement() {
       });
     }
   };
+  
+  // Fetch partner inventory data
+  const { data: partnerInventoryData, isLoading: isLoadingInventory } = useQuery({
+    queryKey: ["/api/partner/inventory"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/partner/inventory");
+      return await res.json();
+    },
+  });
+  
+  // Fetch price recommendations data
+  const { data: recommendationsData, isLoading: isLoadingRecommendations } = useQuery({
+    queryKey: ["/api/partner/recommendations"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/partner/recommendations");
+      return await res.json();
+    },
+  });
+  
+  // Generate price recommendations mutation
+  const generateRecommendationsMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/partner/generate-recommendations");
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/recommendations"] });
+      toast({
+        title: "Recommandations générées",
+        description: "Les recommandations de prix ont été générées avec succès.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Une erreur est survenue lors de la génération des recommandations.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Approve/reject recommendation mutations
+  const approveRecommendationMutation = useMutation({
+    mutationFn: async ({ deviceModel, storage, condition }: { deviceModel: string, storage: string, condition: string }) => {
+      const res = await apiRequest("POST", "/api/partner/validate-recommendation", {
+        deviceModel,
+        storage,
+        condition,
+        approved: true
+      });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/recommendations"] });
+      toast({
+        title: "Recommandation approuvée",
+        description: "La recommandation de prix a été approuvée avec succès.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Une erreur est survenue lors de l'approbation.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const rejectRecommendationMutation = useMutation({
+    mutationFn: async ({ deviceModel, storage, condition }: { deviceModel: string, storage: string, condition: string }) => {
+      const res = await apiRequest("POST", "/api/partner/validate-recommendation", {
+        deviceModel,
+        storage,
+        condition,
+        approved: false
+      });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/recommendations"] });
+      toast({
+        title: "Recommandation rejetée",
+        description: "La recommandation de prix a été rejetée avec succès.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Une erreur est survenue lors du rejet.",
+        variant: "destructive",
+      });
+    },
+  });
 
   return (
     <div className="container mx-auto py-6">
       <h1 className="text-3xl font-bold mb-6">Gestion des Prix</h1>
       
       <Tabs defaultValue={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid grid-cols-3 mb-6">
+        <TabsList className="grid grid-cols-4 mb-6">
           <TabsTrigger value="device-pricing">Prix des Appareils</TabsTrigger>
           <TabsTrigger value="repair-costs">Coûts de Réparation</TabsTrigger>
           <TabsTrigger value="grade-discounts">Décotes par Grade</TabsTrigger>
+          <TabsTrigger value="partner-inventory">Inventaire Partenaires</TabsTrigger>
         </TabsList>
         
         {/* Tab: Prix des Appareils */}
@@ -507,6 +607,112 @@ export default function PricingManagement() {
                     )}
                   </TableBody>
                 </Table>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+        
+        {/* Tab: Inventaire Partenaires */}
+        <TabsContent value="partner-inventory">
+          <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Upload Inventaire */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <FileSpreadsheet className="mr-2 h-5 w-5" />
+                    Import d'Inventaire Partenaire
+                  </CardTitle>
+                  <CardDescription>
+                    Importez les données d'inventaire de vos partenaires reconditionneurs pour générer des recommandations de prix dynamiques.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <UploadInventoryForm 
+                    onSuccess={() => {
+                      queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] });
+                      toast({
+                        title: "Inventaire importé",
+                        description: "Les données d'inventaire ont été importées avec succès.",
+                      });
+                    }} 
+                  />
+                </CardContent>
+              </Card>
+              
+              {/* Générer des recommandations */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Settings className="mr-2 h-5 w-5" />
+                    Recommandations de Prix
+                  </CardTitle>
+                  <CardDescription>
+                    Générez des recommandations intelligentes de prix de reprise basées sur les inventaires des partenaires.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Les recommandations sont calculées en fonction de plusieurs facteurs tels que la quantité en stock, le taux de rotation, 
+                    les jours en stock, l'état de la batterie et les défauts signalés.
+                  </p>
+                  <Button 
+                    onClick={() => generateRecommendationsMutation.mutate()}
+                    disabled={generateRecommendationsMutation.isPending || !partnerInventoryData || !partnerInventoryData.items || partnerInventoryData.items.length === 0}
+                    className="mt-4 w-full"
+                  >
+                    {generateRecommendationsMutation.isPending ? (
+                      <>
+                        <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                        Génération en cours...
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                        Générer des recommandations
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+            
+            {/* Liste d'inventaire */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Inventaire des Partenaires</CardTitle>
+                <CardDescription>
+                  Données d'inventaire des partenaires reconditionneurs.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <InventoryList 
+                  data={partnerInventoryData} 
+                  isLoading={isLoadingInventory} 
+                  error={null} 
+                />
+              </CardContent>
+            </Card>
+            
+            {/* Liste des recommandations */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recommandations de Prix de Reprise</CardTitle>
+                <CardDescription>
+                  Recommandations dynamiques de prix de reprise basées sur les données d'inventaire.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <RecommendationsList 
+                  data={recommendationsData} 
+                  isLoading={isLoadingRecommendations} 
+                  error={null}
+                  onApprove={(deviceModel, storage, condition) => 
+                    approveRecommendationMutation.mutate({ deviceModel, storage, condition })}
+                  onReject={(deviceModel, storage, condition) => 
+                    rejectRecommendationMutation.mutate({ deviceModel, storage, condition })}
+                  isPending={approveRecommendationMutation.isPending || rejectRecommendationMutation.isPending}
+                />
               </CardContent>
             </Card>
           </div>

@@ -535,21 +535,19 @@ export default function Evaluation() {
             </div>
           )}
 
-          {/* Step 2: Report Analysis */}
+          {/* Étape 1: Photographie de l'appareil - Remplace 'ReportAnalysis' dupliqué */}
           {currentStep === 1 && (
-            <ReportAnalysis
-              photoUrl={tradeInData.photoUrl || null}
-              deviceInfo={tradeInData.deviceInfo || {
-                deviceType: '',
-                deviceModel: '',
-                serialNumber: '',
-                specifications: {},
-                condition: ''
-              }}
-              valueRange={tradeInData.valueRange || { min: 0, max: 0 }}
-              description={tradeInData.description || ''}
+            <GuidedPhotoCapture
               onBack={() => setCurrentStep(0.5)}
-              onContinue={() => setCurrentStep(2)}
+              onContinue={(photos) => {
+                setTradeInData(prev => ({
+                  ...prev,
+                  multiplePhotos: photos,
+                }));
+                setCurrentStep(2);
+              }}
+              deviceType={tradeInData.deviceInfo?.deviceType}
+              deviceModel={tradeInData.deviceInfo?.deviceModel}
             />
           )}
 
@@ -562,27 +560,7 @@ export default function Evaluation() {
             />
           )}
 
-          {/* Étape 2.5: Analyse de Rapport */}
-          {currentStep === 2.5 && (
-            <div>
-              <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Analyse de Rapport</h3>
-              <ReportAnalysis
-              hideTitle={true}
-              photoUrl={tradeInData.photoUrl || null}
-              deviceInfo={tradeInData.deviceInfo || {
-                deviceType: "",
-                deviceModel: "",
-                serialNumber: "",
-                specifications: {},
-                condition: ""
-              }}
-              valueRange={tradeInData.valueRange || { min: 0, max: 0 }}
-              description={tradeInData.description || ""}
-              onBack={() => setCurrentStep(2)}
-              onContinue={() => setCurrentStep(3)}
-            />
-            </div>
-          )}
+          {/* On supprime l'étape 2.5 qui créait un doublon */}
 
           {/* Step 4: Evaluation */}
           {currentStep === 3 && (

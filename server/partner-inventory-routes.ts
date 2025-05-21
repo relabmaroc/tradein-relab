@@ -3,6 +3,7 @@ import { authenticate, authorize } from "./auth";
 import { inventoryService } from "./inventory-service";
 import { uploadInventoryJsonSchema, priceRecommendationApprovalSchema } from "../shared/schema/inventory";
 import { ZodError } from "zod";
+import { getPricingCoefficients, savePricingCoefficients, PricingCoefficients } from "./pricing-coefficients-service";
 
 /**
  * Crée les routes pour la gestion de l'inventaire des partenaires et les recommandations de prix

@@ -502,19 +502,40 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
           }
         };
       } else if (testId === 'camera_test_ultra_wide') {
+        // Générer des défauts aléatoires pour tester
+        const hasEdgeDistortion = Math.random() > 0.8;
+        const hasColorIssue = Math.random() > 0.9;
+        
+        // Construire la liste des défauts
+        const defects = [];
+        if (hasEdgeDistortion) defects.push("Distorsion sur les bords");
+        if (hasColorIssue) defects.push("Légère teinte froide");
+        
+        // Déterminer le statut global en fonction des défauts
+        let status: 'functional' | 'minor_issue' | 'defect' | 'unknown' = 'functional';
+        if (defects.length > 0) {
+          status = 'minor_issue';
+        }
+        
+        // Message de détails en fonction des défauts détectés
+        let details = "";
+        if (defects.length === 0) {
+          details = "Ultra grand-angle (0.5X): bonne netteté globale avec excellente couverture de champ. Aucun défaut visible.";
+        } else {
+          details = `Défauts détectés sur l'ultra grand-angle (0.5X): ${defects.join(", ")}.`;
+        }
+        
         simulatedResult = {
-          status: Math.random() > 0.9 ? 'minor_issue' : 'functional',
-          details: Math.random() > 0.9 
-            ? "Ultra grand-angle (0.5X): légère distorsion sur les bords et netteté réduite. Objectif fonctionnel avec limitations mineures."
-            : "Ultra grand-angle (0.5X): bonne netteté globale avec excellente couverture de champ. Aucun défaut visible.",
+          status,
+          details,
           components: {
             "netteté": {
-              status: Math.random() > 0.9 ? 'minor_issue' : 'functional',
-              details: "Netteté acceptable, légèrement réduite sur les bords"
+              status: hasEdgeDistortion ? 'minor_issue' : 'functional',
+              details: hasEdgeDistortion ? "Netteté réduite sur les bords" : "Bonne netteté"
             },
             "couleurs": {
-              status: 'functional',
-              details: "Bonne reproduction des couleurs"
+              status: hasColorIssue ? 'minor_issue' : 'functional',
+              details: hasColorIssue ? "Légère teinte froide" : "Bonne reproduction des couleurs"
             },
             "lentille": {
               status: 'functional',

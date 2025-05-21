@@ -253,6 +253,31 @@ export default function PricingManagement() {
     },
   });
   
+  // Update price coefficients mutation
+  const updatePriceCoefficientsMutation = useMutation({
+    mutationFn: async (coefficientsData: typeof coefficients) => {
+      const res = await apiRequest("POST", "/api/partner/update-pricing-coefficients", coefficientsData);
+      return await res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Coefficients mis à jour",
+        description: "Les coefficients de prix ont été mis à jour avec succès.",
+      });
+      // Si l'inventaire est déjà chargé, générer de nouvelles recommandations avec les nouveaux coefficients
+      if (partnerInventoryData?.items?.length > 0) {
+        generateRecommendationsMutation.mutate();
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Une erreur est survenue lors de la mise à jour des coefficients.",
+        variant: "destructive",
+      });
+    },
+  });
+  
   // Types pour les données d'inventaire et recommandations
   interface InventoryItem {
     id: number;
@@ -965,7 +990,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="1.6" 
                         className="max-w-[100px]"
-                        defaultValue="1.6"
+                        value={coefficients.marginRatioMax.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          marginRatioMax: parseFloat(e.target.value) || 1.6
+                        })}
                         step="0.1"
                         min="1.2"
                         max="2.5"
@@ -978,16 +1007,9 @@ export default function PricingManagement() {
                   <Button 
                     type="button" 
                     className="bg-primary"
+                    disabled={updatePriceCoefficientsMutation.isPending}
                     onClick={() => {
-                      toast({
-                        title: "Coefficients mis à jour",
-                        description: "Les coefficients de prix ont été mis à jour et seront utilisés pour les futures recommandations.",
-                      });
-                      
-                      // Si un inventaire est déjà chargé, on peut regénérer immédiatement les recommandations
-                      if (partnerInventoryData?.items?.length > 0) {
-                        generateRecommendationsMutation.mutate();
-                      }
+                      updatePriceCoefficientsMutation.mutate(coefficients);
                     }}
                   >
                     <RefreshCw className="mr-2 h-4 w-4" />

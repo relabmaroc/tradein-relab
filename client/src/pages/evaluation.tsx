@@ -14,6 +14,7 @@ import GuidedPhotoCapture from "@/components/evaluation/guided-photo-capture";
 import PhotoReport from "@/components/evaluation/photo-report-generation";
 import ReportAnalysis from "@/components/evaluation/report-analysis";
 import FeatureTest from "@/components/evaluation/feature-test";
+import SequentialFeatureTest from "@/components/evaluation/sequential-feature-test";
 import EvaluationResults from "@/components/evaluation/evaluation-results";
 import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
@@ -552,11 +553,12 @@ export default function Evaluation() {
             />
           )}
 
-          {/* Step 3: Feature Test */}
+          {/* Step 3: Feature Test (Séquentiel) */}
           {currentStep === 2 && (
-            <FeatureTest
+            <SequentialFeatureTest
               onBack={() => setCurrentStep(1)}
               onContinue={handleFeatureSubmit}
+              deviceInfo={tradeInData.deviceInfo}
             />
           )}
 

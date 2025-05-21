@@ -47,13 +47,31 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
         throw new Error(error.message || "Une erreur s'est produite lors de l'importation");
       }
     },
-    onSuccess: () => {
+    onSuccess: async (data) => {
       queryClient.invalidateQueries({ queryKey: ['/api/partner/inventory'] });
-      toast({
-        title: "Upload réussi",
-        description: "Votre inventaire a été mis à jour avec succès.",
-        variant: "default",
-      });
+      
+      // Générer automatiquement des recommandations de prix après un upload réussi
+      try {
+        // Appeler l'API pour générer des recommandations
+        await apiRequest("GET", "/api/partner/recommend-prices");
+        
+        // Invalider le cache des recommandations pour forcer un rafraîchissement
+        queryClient.invalidateQueries({ queryKey: ['/api/partner/price-recommendations'] });
+        
+        toast({
+          title: "Upload et recommandations générées",
+          description: "Votre inventaire a été mis à jour et de nouvelles recommandations de prix ont été générées.",
+          variant: "default",
+        });
+      } catch (error) {
+        console.error("Erreur lors de la génération automatique des recommandations:", error);
+        toast({
+          title: "Upload réussi, mais erreur pour les recommandations",
+          description: "Votre inventaire a été mis à jour, mais nous n'avons pas pu générer automatiquement les recommandations de prix.",
+          variant: "default",
+        });
+      }
+      
       setFile(null);
       setIsFileValid(null);
       setValidationMessage('');

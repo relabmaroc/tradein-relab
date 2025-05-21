@@ -181,10 +181,8 @@ export default function PartnerInventoryPage() {
                 <UploadInventoryForm 
                   onSuccess={() => {
                     refetchInventory();
-                    toast({
-                      title: "Upload réussi",
-                      description: "Votre inventaire a été uploadé avec succès.",
-                    });
+                    refetchRecommendations();
+                    setActiveTab("recommendations");
                   }}
                 />
               </CardContent>

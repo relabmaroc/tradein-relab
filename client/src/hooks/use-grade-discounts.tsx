@@ -9,7 +9,7 @@ export interface GradeDiscount {
   gradeName: string;
   discountPercentage: number;
   description: string;
-  partType?: 'screen' | 'back' | 'general'; // Type de composant (écran, coque, général)
+  partType?: 'screen' | 'back'; // Type de composant (écran ou coque)
 }
 
 /**
@@ -27,9 +27,9 @@ export function useGradeDiscounts() {
   /**
    * Fonction pour obtenir le pourcentage de décote pour un grade spécifique
    * @param grade Le grade (A+, A, B, etc.)
-   * @param partType Optionnel: Type de composant ('screen', 'back', 'general')
+   * @param partType Type de composant ('screen' ou 'back')
    */
-  const getDiscountForGrade = (grade: string, partType: 'screen' | 'back' | 'general' = 'general'): number => {
+  const getDiscountForGrade = (grade: string, partType: 'screen' | 'back' = 'screen'): number => {
     if (!gradeDiscounts || gradeDiscounts.length === 0) {
       return getDefaultDiscountForGrade(grade, partType);
     }
@@ -45,16 +45,6 @@ export function useGradeDiscounts() {
       return matchingDiscount.discountPercentage;
     }
 
-    // Essayer de trouver une décote générale pour ce grade
-    const generalDiscount = gradeDiscounts.find(discount => 
-      discount.gradeName.toLowerCase() === grade.toLowerCase() && 
-      (!discount.partType || discount.partType === 'general')
-    );
-
-    if (generalDiscount) {
-      return generalDiscount.discountPercentage;
-    }
-
     // Retourner une décote par défaut si aucune correspondance n'est trouvée
     return getDefaultDiscountForGrade(grade, partType);
   };
@@ -64,16 +54,7 @@ export function useGradeDiscounts() {
    * @param grade Le grade (A+, A, B, etc.)
    * @param partType Type de composant ('screen', 'back', 'general')
    */
-  const getDefaultDiscountForGrade = (grade: string, partType: 'screen' | 'back' | 'general' = 'general'): number => {
-    // Table des décotes par défaut par grade pour les composants généraux
-    const generalDiscounts: Record<string, number> = {
-      'A+': 0,
-      'A': 5,
-      'B': 15,
-      'C': 30,
-      'D': 45
-    };
-    
+  const getDefaultDiscountForGrade = (grade: string, partType: 'screen' | 'back' = 'screen'): number => {
     // Table des décotes par défaut pour l'écran (plus élevées car l'écran est crucial)
     const screenDiscounts: Record<string, number> = {
       'A+': 0,
@@ -93,14 +74,10 @@ export function useGradeDiscounts() {
     };
     
     // Sélectionner la bonne table en fonction du type de composant
-    switch (partType) {
-      case 'screen':
-        return screenDiscounts[grade] || 40; // 40% par défaut pour l'écran
-      case 'back':
-        return backDiscounts[grade] || 25; // 25% par défaut pour la coque
-      case 'general':
-      default:
-        return generalDiscounts[grade] || 30; // 30% par défaut pour les composants généraux
+    if (partType === 'screen') {
+      return screenDiscounts[grade] || 40; // 40% par défaut pour l'écran
+    } else {
+      return backDiscounts[grade] || 25; // 25% par défaut pour la coque
     }
   };
 
@@ -156,10 +133,6 @@ export function useGradeDiscounts() {
   const getBackGradeDiscount = (grade: string): number => {
     return getDiscountForGrade(grade, 'back');
   };
-  
-  const getGeneralGradeDiscount = (grade: string): number => {
-    return getDiscountForGrade(grade, 'general');
-  };
 
   return {
     gradeDiscounts,
@@ -170,7 +143,6 @@ export function useGradeDiscounts() {
     getGradeDescription,
     // Fonctions spécifiques par composant
     getScreenGradeDiscount,
-    getBackGradeDiscount,
-    getGeneralGradeDiscount
+    getBackGradeDiscount
   };
 }

@@ -25,7 +25,7 @@ export default function TestPricing() {
   
   // Utiliser nos hooks de tarification
   const { getDefaultRepairCost } = useRepairCosts();
-  const { getDiscountForGrade, getScreenGradeDiscount, getBackGradeDiscount, getGeneralGradeDiscount } = useGradeDiscounts();
+  const { getDiscountForGrade, getScreenGradeDiscount, getBackGradeDiscount } = useGradeDiscounts();
   const { getBasePrice, calculateTotalPrice } = useDevicePricing();
   
   // Grades disponibles pour le test (simplifiés selon les standards de la plateforme)
@@ -80,7 +80,6 @@ export default function TestPricing() {
     // Calculer les décotes en fonction du grade et du type de composant
     const screenDiscount = getScreenGradeDiscount(selectedGrade);
     const backDiscount = getBackGradeDiscount(selectedGrade);
-    const generalDiscount = getGeneralGradeDiscount(selectedGrade);
     
     // Appliquer la décote appropriée en fonction du composant sélectionné
     let appliedDiscount;
@@ -89,7 +88,9 @@ export default function TestPricing() {
     } else if (selectedPart === 'back') {
       appliedDiscount = backDiscount;
     } else {
-      appliedDiscount = generalDiscount;
+      // Pour les autres composants, on applique soit la décote écran soit coque 
+      // selon le type de composant (ici on utilise la décote écran par défaut)
+      appliedDiscount = screenDiscount;
     }
     
     const decoteValue = (basePrice * appliedDiscount) / 100;
@@ -216,14 +217,6 @@ export default function TestPricing() {
                   </div>
                 </div>
                 
-                <div className="flex items-center justify-between p-2 bg-background rounded border">
-                  <div>
-                    <div className="text-xs text-muted-foreground">Décote générale</div>
-                    <div className="font-medium">{selectedGrade}</div>
-                  </div>
-                  <Badge variant="destructive">-{getGeneralGradeDiscount(selectedGrade)}%</Badge>
-                </div>
-                
                 <div className="text-xs text-muted-foreground mt-2 italic">
                   Les décotes sont plus élevées pour l'écran (composant critique) et moins élevées pour la coque (impact esthétique).
                 </div>
@@ -294,7 +287,7 @@ export default function TestPricing() {
                       ? getScreenGradeDiscount(selectedGrade) 
                       : selectedPart === 'back' 
                         ? getBackGradeDiscount(selectedGrade) 
-                        : getGeneralGradeDiscount(selectedGrade)}%
+                        : getScreenGradeDiscount(selectedGrade)}%
                   </Badge>
                 </div>
                 <div className="flex justify-between items-center">

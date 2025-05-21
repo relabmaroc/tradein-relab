@@ -776,19 +776,39 @@ export default function PricingManagement() {
                     Recommandations de prix basées sur l'inventaire des partenaires et les coefficients configurés.
                   </CardDescription>
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/partner/recommendations"] })}
-                  disabled={isLoadingRecommendations}
-                >
-                  {isLoadingRecommendations ? (
-                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                  )}
-                  Actualiser
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="default" 
+                    size="sm"
+                    onClick={() => generateRecommendationsMutation.mutate()}
+                    disabled={generateRecommendationsMutation.isPending || !partnerInventoryData || !partnerInventoryData.items || partnerInventoryData.items.length === 0}
+                  >
+                    {generateRecommendationsMutation.isPending ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        Génération...
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2" />
+                        Générer
+                      </>
+                    )}
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/partner/recommendations"] })}
+                    disabled={isLoadingRecommendations}
+                  >
+                    {isLoadingRecommendations ? (
+                      <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                    )}
+                    Actualiser
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="p-0">
                 {isLoadingRecommendations ? (

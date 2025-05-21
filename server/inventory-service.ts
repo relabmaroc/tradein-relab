@@ -290,38 +290,6 @@ class InventoryService {
       return [];
     }
   }
-  
-  /**
-   * Génère automatiquement des recommandations de prix pour tous les éléments d'inventaire d'un partenaire
-   * @param partnerId L'ID du partenaire
-   */
-  async generateRecommendationsForPartner(partnerId: number): Promise<PriceRecommendation[]> {
-    try {
-      // Récupérer l'inventaire du partenaire
-      const inventory = await this.getPartnerInventory(partnerId);
-      
-      // Supprimer les anciennes recommandations du partenaire
-      await db.delete(priceRecommendations).where(eq(priceRecommendations.partnerId, partnerId));
-      
-      // Générer de nouvelles recommandations pour chaque élément d'inventaire
-      const recommendations: PriceRecommendation[] = [];
-      
-      for (const item of inventory) {
-        // Calculer la recommandation de prix pour cet élément
-        const recommendation = this.calculatePriceRecommendation(item, partnerId);
-        
-        // Ajouter la recommandation dans la base de données
-        const newRecommendation = await this.addPriceRecommendation(recommendation);
-        recommendations.push(newRecommendation);
-      }
-      
-      return recommendations;
-    } catch (error) {
-      console.error("Erreur lors de la génération des recommandations:", error);
-      // Retourner un tableau vide en cas d'erreur
-      return [];
-    }
-  }
 }
 
 export const inventoryService = new InventoryService();

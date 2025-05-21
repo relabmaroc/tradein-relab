@@ -237,7 +237,29 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           // Détermination du statut basé sur les correspondances
           let globalStatusText = "OK"; // Statut par défaut
           
-          if (defectMatch) {
+          // RÉTROCOMPATIBILITÉ avec les émojis pendant la transition
+          const emojiMatch = details.match(/[Ss]tatut\s*:\s*([✅⚠️❌])/i) || 
+                             details.match(/[Éée]tat global\s*:\s*([✅⚠️❌])/i) || 
+                             details.match(/global\s*:\s*([✅⚠️❌])/i);
+                             
+          // Vérifier d'abord la présence d'émojis (rétrocompatibilité)
+          if (emojiMatch) {
+            if (emojiMatch[1].includes("❌")) {
+              globalStatusText = "Défectueux";
+              status = "defect";
+              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car émoji ❌ détecté`);
+            } else if (emojiMatch[1].includes("⚠")) {
+              globalStatusText = "Problème mineur";
+              status = "minor_issue";
+              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'minor_issue' car émoji ⚠️ détecté`);
+            } else if (emojiMatch[1].includes("✅")) {
+              globalStatusText = "OK";
+              status = "functional";
+              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'functional' car émoji ✅ détecté`);
+            }
+          } 
+          // Sinon, on cherche les mots-clés textuels
+          else if (defectMatch) {
             globalStatusText = "Défectueux";
             status = "defect";
             console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car texte "${defectMatch[1]}" détecté`);
@@ -250,9 +272,17 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
             status = "functional";
             console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'functional' car texte "${statusMatch[1]}" détecté`);
           } else {
-            // Si aucun statut n'est clairement identifié dans le texte
-            console.log(`TRAITEMENT TEST CAMERA - Aucun mot-clé de statut trouvé, statut par défaut: 'functional'`);
-            status = "functional";
+            // Détection supplémentaire pour les mots "défauts détectés"
+            if (details.toLowerCase().includes("défauts détectés") || 
+                details.toLowerCase().includes("anomalies détectées")) {
+              globalStatusText = "Défectueux";
+              status = "defect";
+              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car phrase contenant "défauts détectés" ou "anomalies détectées"`);
+            } else {
+              // Si aucun statut n'est clairement identifié dans le texte
+              console.log(`TRAITEMENT TEST CAMERA - Aucun indicateur de statut trouvé, statut par défaut: 'functional'`);
+              status = "functional";
+            }
           }
           
           // Log du statut final pour débogage

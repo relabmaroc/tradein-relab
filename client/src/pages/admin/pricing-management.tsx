@@ -782,7 +782,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="10" 
                         className="max-w-[100px]"
-                        defaultValue="10"
+                        value={coefficients.stockPressurePenalty.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          stockPressurePenalty: parseFloat(e.target.value) || 10
+                        })}
                         min="1"
                         max="50"
                       />
@@ -803,7 +807,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="30" 
                         className="max-w-[100px]"
-                        defaultValue="30" 
+                        value={coefficients.agingDaysThreshold.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          agingDaysThreshold: parseFloat(e.target.value) || 30
+                        })}
                       />
                       <span className="text-sm text-muted-foreground">jours → décote de</span>
                       <Input 
@@ -811,7 +819,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="5" 
                         className="max-w-[100px]"
-                        defaultValue="5"
+                        value={coefficients.agingPenalty.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          agingPenalty: parseFloat(e.target.value) || 5
+                        })}
                         min="1"
                         max="30"
                       />
@@ -832,7 +844,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="85" 
                         className="max-w-[100px]"
-                        defaultValue="85" 
+                        value={coefficients.batteryThreshold.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          batteryThreshold: parseFloat(e.target.value) || 85
+                        })}
                       />
                       <span className="text-sm text-muted-foreground">% → malus de</span>
                       <Input 
@@ -840,7 +856,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="8" 
                         className="max-w-[100px]"
-                        defaultValue="8"
+                        value={coefficients.batteryPenalty.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          batteryPenalty: parseFloat(e.target.value) || 8
+                        })}
                         min="1"
                         max="20"
                       />
@@ -861,7 +881,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="0.95" 
                         className="max-w-[100px]"
-                        defaultValue="0.95"
+                        value={coefficients.defectCoefficient.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          defectCoefficient: parseFloat(e.target.value) || 0.95
+                        })}
                         step="0.01"
                         min="0.5"
                         max="1.0"
@@ -883,7 +907,11 @@ export default function PricingManagement() {
                           type="number" 
                           placeholder="1.05" 
                           className="max-w-[100px]"
-                          defaultValue="1.05"
+                          value={coefficients.channelBackMarket.toString()}
+                          onChange={(e) => setCoefficients({
+                            ...coefficients,
+                            channelBackMarket: parseFloat(e.target.value) || 1.05
+                          })}
                           step="0.01"
                           min="0.8"
                           max="1.2"
@@ -896,7 +924,11 @@ export default function PricingManagement() {
                           type="number" 
                           placeholder="1.10" 
                           className="max-w-[100px]"
-                          defaultValue="1.10"
+                          value={coefficients.channelAmazon.toString()}
+                          onChange={(e) => setCoefficients({
+                            ...coefficients,
+                            channelAmazon: parseFloat(e.target.value) || 1.10
+                          })}
                           step="0.01"
                           min="0.8"
                           max="1.2"
@@ -918,7 +950,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="1.3" 
                         className="max-w-[100px]"
-                        defaultValue="1.3"
+                        value={coefficients.marginRatioMin.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          marginRatioMin: parseFloat(e.target.value) || 1.3
+                        })}
                         step="0.1"
                         min="1.1"
                         max="2.0"
@@ -939,7 +975,21 @@ export default function PricingManagement() {
                 </div>
 
                 <div className="mt-6 flex justify-end">
-                  <Button type="button" className="bg-primary">
+                  <Button 
+                    type="button" 
+                    className="bg-primary"
+                    onClick={() => {
+                      toast({
+                        title: "Coefficients mis à jour",
+                        description: "Les coefficients de prix ont été mis à jour et seront utilisés pour les futures recommandations.",
+                      });
+                      
+                      // Si un inventaire est déjà chargé, on peut regénérer immédiatement les recommandations
+                      if (partnerInventoryData?.items?.length > 0) {
+                        generateRecommendationsMutation.mutate();
+                      }
+                    }}
+                  >
                     <RefreshCw className="mr-2 h-4 w-4" />
                     Mettre à jour les coefficients
                   </Button>

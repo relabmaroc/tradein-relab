@@ -1,0 +1,36 @@
+Warning: validateDOMNesting(...): <a> cannot appear as a descendant of &lt;a&gt;.
+    at a
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=786d0e57:42:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:79:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:56:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=786d0e57:42:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:79:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:56:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-TPYHSINA.js?v=786d0e57:51:15
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-navigation-menu.js?v=786d0e57:735:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-navigation-menu.js?v=786d0e57:413:13
+    at a
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=786d0e57:337:18
+    at li
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=786d0e57:42:13
+    at Provider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=786d0e57:38:15)
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-navigation-menu.js?v=786d0e57:286:13
+    at ul
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=786d0e57:42:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:79:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:56:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=786d0e57:42:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:79:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:56:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-TPYHSINA.js?v=786d0e57:39:15
+    at Provider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-OXZDJRWN.js?v=786d0e57:38:15)
+    at CollectionProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-TPYHSINA.js?v=786d0e57:29:13)
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-navigation-menu.js?v=786d0e57:726:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:79:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2K77HOHX.js?v=786d0e57:56:13
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-TPYHSINA.js?v=786d0e57:39:15
+    at div
+    at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-AXMZZQ2X.js?v=786d0e57:42:13
+    at…
+Erreur lors de l&#x27;upload: 
+Error {}

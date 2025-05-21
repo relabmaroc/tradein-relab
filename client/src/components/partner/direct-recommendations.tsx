@@ -320,7 +320,7 @@ export function DirectRecommendations({
                       </Tooltip>
                     </TooltipProvider>
                   </TableCell>
-                  <TableCell>{getStatusBadge(rec.approved)}</TableCell>
+                  <TableCell>{getDecisionBadge(rec.approved)}</TableCell>
                   <TableCell>
                     {rec.approved === null && (
                       <div className="flex flex-col md:flex-row gap-2">

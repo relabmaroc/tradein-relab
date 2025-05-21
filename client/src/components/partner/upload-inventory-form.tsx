@@ -334,16 +334,37 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
             return undefined;
           };
           
+          // Récupérer les valeurs brutes
+          let sellThroughRateRaw = getPropertyValue(item, 'sellThroughRate') || '0%';
+          let batteryHealthRaw = getPropertyValue(item, 'batteryHealth') || '100%';
+          
+          // Convertir les pourcentages string en nombres décimaux
+          let sellThroughRate = sellThroughRateRaw;
+          if (typeof sellThroughRateRaw === 'string' && sellThroughRateRaw.endsWith('%')) {
+            sellThroughRate = parseFloat(sellThroughRateRaw) / 100;
+          } else if (typeof sellThroughRateRaw === 'number') {
+            // Si c'est déjà un nombre, s'assurer qu'il est au format décimal si > 1
+            sellThroughRate = sellThroughRateRaw > 1 ? sellThroughRateRaw / 100 : sellThroughRateRaw;
+          }
+          
+          let batteryHealth = batteryHealthRaw;
+          if (typeof batteryHealthRaw === 'string' && batteryHealthRaw.endsWith('%')) {
+            batteryHealth = parseFloat(batteryHealthRaw) / 100;
+          } else if (typeof batteryHealthRaw === 'number') {
+            // Si c'est déjà un nombre, s'assurer qu'il est au format décimal si > 1
+            batteryHealth = batteryHealthRaw > 1 ? batteryHealthRaw / 100 : batteryHealthRaw;
+          }
+          
           return {
             deviceModel: getPropertyValue(item, 'deviceModel'),
             storage: getPropertyValue(item, 'storage'),
             condition: getPropertyValue(item, 'condition'),
             quantityInStock: Number(getPropertyValue(item, 'quantityInStock')),
             resalePrice: Number(getPropertyValue(item, 'resalePrice')),
-            sellThroughRate: getPropertyValue(item, 'sellThroughRate') || '0%',
+            sellThroughRate: sellThroughRate,
             daysInStock: Number(getPropertyValue(item, 'daysInStock')) || 0,
             resaleChannel: getPropertyValue(item, 'resaleChannel') || 'Unknown',
-            batteryHealth: getPropertyValue(item, 'batteryHealth') || '100%',
+            batteryHealth: batteryHealth,
             defects: getPropertyValue(item, 'defects') || ''
           };
         });

@@ -167,9 +167,9 @@ Pour chaque composant visible sur l'écran de diagnostic:
 OU
 - [Nom du composant] : ❌ Défectueux
 OU 
-- [Nom du composant] : ⚠️ Problème mineur
+- [Nom du composant] : Problème mineur
 
-LISTE TOUS LES COMPOSANTS MENTIONNÉS DANS L'IMAGE. UTILISE UNIQUEMENT LES SYMBOLES ✅, ❌ ou ⚠️.
+LISTE TOUS LES COMPOSANTS MENTIONNÉS DANS L'IMAGE. UTILISE UNIQUEMENT LES TERMES "OK", "Problème mineur", ou "Défectueux" ET NON DES ÉMOJIS.
 PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
       }
 

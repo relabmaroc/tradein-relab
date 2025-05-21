@@ -47,8 +47,8 @@ export function DirectRecommendations({
     setError(null);
 
     try {
-      // Essayer d'abord l'API test qui ne nécessite pas d'authentification
-      const response = await fetch("/api/partner/recommendations");
+      // Utiliser la route qui fonctionne (test-price-recommendations)
+      const response = await fetch("/api/partner/test-price-recommendations");
       if (!response.ok) {
         throw new Error(`Erreur de chargement: ${response.statusText}`);
       }

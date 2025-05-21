@@ -615,18 +615,29 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
                     </div>
                     
                     {/* Vérification pour Doute écran remplacé */}
-                    {currentTest.test_id === "screen_white_analysis" && 
-                     currentTest.result.details && 
-                     currentTest.result.details.toLowerCase().includes("doute écran remplacé") && (
-                      <div className="mt-4">
-                        <Alert variant="destructive">
-                          <AlertTriangle className="h-4 w-4" />
-                          <AlertTitle>Écran potentiellement non original</AlertTitle>
-                          <AlertDescription>
-                            L'analyse suggère que l'écran pourrait avoir été remplacé par un écran non original.
-                          </AlertDescription>
-                        </Alert>
-                      </div>
+                    {currentTest.test_id === "screen_white_analysis" && (
+                      <>
+                        <div className="p-2 bg-gray-100 rounded mb-2 text-xs">
+                          <p>Debug - Contenu de details: {JSON.stringify(currentTest.result.details)}</p>
+                          <p>Test for 'doute': {currentTest.result.details && currentTest.result.details.toLowerCase().includes('doute') ? 'TROUVÉ!' : 'Non trouvé'}</p>
+                          <p>Test for 'écran remplacé': {currentTest.result.details && currentTest.result.details.toLowerCase().includes('écran remplacé') ? 'TROUVÉ!' : 'Non trouvé'}</p>
+                        </div>
+                        
+                        {currentTest.result.details && 
+                         (currentTest.result.details.toLowerCase().includes('doute écran remplacé') || 
+                          currentTest.result.details.toLowerCase().includes('doute') && 
+                          currentTest.result.details.toLowerCase().includes('remplacé')) && (
+                          <div className="mt-4">
+                            <Alert variant="destructive">
+                              <AlertTriangle className="h-4 w-4" />
+                              <AlertTitle>Écran potentiellement non original</AlertTitle>
+                              <AlertDescription>
+                                L'analyse suggère que l'écran pourrait avoir été remplacé par un écran non original.
+                              </AlertDescription>
+                            </Alert>
+                          </div>
+                        )}
+                      </>
                     )}
                     
                     {/* Détails des composants - seulement pour les tests autres que l'écran blanc */}

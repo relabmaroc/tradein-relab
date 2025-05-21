@@ -474,22 +474,67 @@ export default function Evaluation() {
               <ReportAnalysis
                 onAnalysisComplete={(reportData) => {
                   console.log("Rapport analysé:", reportData);
+                  
+                  // Création des données de test pour l'évaluation finale
+                  const testResults = [
+                    { name: 'Capacité batterie', status: reportData.batteryCapacity > 80 ? 'success' : 'failure', details: `${reportData.batteryCapacity}%` },
+                    { name: 'Écran original', status: reportData.componentAuthenticity?.display === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.display || 'Non vérifié' },
+                    { name: 'Caméra principale', status: reportData.componentAuthenticity?.rearCamera === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.rearCamera || 'Non vérifié' },
+                    { name: 'Caméra frontale', status: reportData.componentAuthenticity?.frontCamera === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.frontCamera || 'Non vérifié' },
+                    { name: 'Batterie originale', status: reportData.componentAuthenticity?.battery === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.battery || 'Non vérifié' },
+                    { name: 'Stockage disponible', status: reportData.storagePercentage < 90 ? 'success' : 'failure', details: `${reportData.storageAvailable}GB libre` },
+                    { name: 'Verrou iCloud', status: reportData.securityStatus?.iCloudLock === 'Unlocked' ? 'success' : 'failure', details: reportData.securityStatus?.iCloudLock || 'Non vérifié' }
+                  ];
+                  
+                  // Organisation des tests par catégorie
+                  const structuredTestResults = {
+                    "Batterie": [
+                      testResults.find(t => t.name === 'Capacité batterie'),
+                      testResults.find(t => t.name === 'Batterie originale')
+                    ].filter(Boolean),
+                    "Écran": [
+                      testResults.find(t => t.name === 'Écran original')
+                    ].filter(Boolean),
+                    "Caméras": [
+                      testResults.find(t => t.name === 'Caméra principale'),
+                      testResults.find(t => t.name === 'Caméra frontale')
+                    ].filter(Boolean),
+                    "Stockage": [
+                      testResults.find(t => t.name === 'Stockage disponible')
+                    ].filter(Boolean),
+                    "Sécurité": [
+                      testResults.find(t => t.name === 'Verrou iCloud')
+                    ].filter(Boolean)
+                  };
+                  
+                  // Calcul du score global basé sur les résultats des tests
+                  const successCount = testResults.filter(test => test.status === 'success').length;
+                  const evaluationValue = Math.round(successCount / testResults.length * 500) + 200;
+                  
                   setTradeInData(prev => ({
                     ...prev,
                     deviceInfo: {
-                      ...prev.deviceInfo,
-                      deviceModel: reportData.model || prev.deviceInfo?.deviceModel || '',
-                      serialNumber: reportData.serial || prev.deviceInfo?.serialNumber || '',
+                      deviceType: 'Apple',
+                      deviceModel: reportData.model || '',
+                      serialNumber: reportData.serial || '',
                       specifications: {
                         ...prev.deviceInfo?.specifications,
                         'iOS Version': reportData.ios || '',
                         'Batterie': reportData.batteryHealth || '',
                         'Stockage': `${reportData.storageTotal}GB (${reportData.storagePercentage}% utilisé)`,
                         'IMEI': reportData.imei || ''
-                      }
-                    }
+                      },
+                      condition: 'Good'
+                    },
+                    valueRange: { min: 350, max: 650 },
+                    reportData: reportData,
+                    testResults: testResults,
+                    structuredTestResults: structuredTestResults,
+                    evaluationValue: evaluationValue
                   }));
-                  setCurrentStep(1);
+                  
+                  // Passer directement à l'étape d'évaluation
+                  setCurrentStep(3);
                 }}
                 onSkip={() => setCurrentStep(1)}
               />

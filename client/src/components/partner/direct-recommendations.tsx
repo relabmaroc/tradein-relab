@@ -290,6 +290,7 @@ export function DirectRecommendations({
                 <TableHead className="text-right">Prix actuel</TableHead>
                 <TableHead className="text-right">Prix recommandé</TableHead>
                 <TableHead>Variation</TableHead>
+                <TableHead>Motif</TableHead>
                 <TableHead>Statut</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
@@ -303,10 +304,24 @@ export function DirectRecommendations({
                   <TableCell className="text-right">{rec.inventory?.resalePrice?.toLocaleString('fr-FR') || '-'} €</TableCell>
                   <TableCell className="text-right">{rec.recommendedPrice.toLocaleString('fr-FR')} €</TableCell>
                   <TableCell>{getPriceComparisonIcon(rec)}</TableCell>
+                  <TableCell className="max-w-[250px]">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="line-clamp-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                            {rec.reason}
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="max-w-md">
+                          <p>{rec.reason}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </TableCell>
                   <TableCell>{getStatusBadge(rec.approved)}</TableCell>
                   <TableCell>
                     {rec.approved === null && (
-                      <div className="flex space-x-2">
+                      <div className="flex flex-col md:flex-row gap-2">
                         <Button 
                           variant="outline" 
                           size="sm" 

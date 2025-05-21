@@ -293,8 +293,8 @@ export function DirectRecommendations({
                 <TableHead className="text-right">Prix recommandé</TableHead>
                 <TableHead>Variation</TableHead>
                 <TableHead>Motif</TableHead>
-                <TableHead>Décision</TableHead>
                 <TableHead>Actions</TableHead>
+                <TableHead>Décision</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -320,51 +320,43 @@ export function DirectRecommendations({
                       </Tooltip>
                     </TooltipProvider>
                   </TableCell>
-                  <TableCell>{getDecisionBadge(rec.approved)}</TableCell>
                   <TableCell>
-                    {rec.approved === null && (
-                      <div className="flex flex-col md:flex-row gap-2">
-                        {(userRole === "admin" || userRole === "mid_admin" || userRole === "manager") ? (
-                          <>
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700"
-                              onClick={() => onApprove(rec.deviceModel, rec.storage, rec.condition)}
-                              disabled={isPending}
-                            >
-                              <CheckCircle2 className="h-4 w-4 mr-1" />
-                              Approuver
-                            </Button>
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="bg-red-50 border-red-200 hover:bg-red-100 text-red-700"
-                              onClick={() => onReject(rec.deviceModel, rec.storage, rec.condition)}
-                              disabled={isPending}
-                            >
-                              <XCircle className="h-4 w-4 mr-1" />
-                              Rejeter
-                            </Button>
-                          </>
-                        ) : (
-                          <div className="text-sm text-muted-foreground">
-                            En attente d'approbation par le manager
-                          </div>
-                        )}
+                    {rec.approved === null && (userRole === "admin" || userRole === "mid_admin" || userRole === "manager") && (
+                      <div className="flex flex-col sm:flex-row gap-2 whitespace-nowrap">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700"
+                          onClick={() => onApprove(rec.deviceModel, rec.storage, rec.condition)}
+                          disabled={isPending}
+                        >
+                          <CheckCircle2 className="h-4 w-4 mr-1" />
+                          Approuver
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="bg-red-50 border-red-200 hover:bg-red-100 text-red-700"
+                          onClick={() => onReject(rec.deviceModel, rec.storage, rec.condition)}
+                          disabled={isPending}
+                        >
+                          <XCircle className="h-4 w-4 mr-1" />
+                          Rejeter
+                        </Button>
                       </div>
                     )}
-                    {rec.approved === true && (
-                      <div className="text-sm text-green-600 font-medium">
-                        Recommandation approuvée par un manager
+                    {rec.approved === null && !(userRole === "admin" || userRole === "mid_admin" || userRole === "manager") && (
+                      <div className="text-sm text-muted-foreground">
+                        En attente d'approbation par le manager
                       </div>
                     )}
-                    {rec.approved === false && (
-                      <div className="text-sm text-red-600 font-medium">
-                        Recommandation rejetée par un manager
+                    {rec.approved !== null && (
+                      <div className="text-sm text-muted-foreground italic">
+                        Aucune action requise
                       </div>
                     )}
                   </TableCell>
+                  <TableCell>{getDecisionBadge(rec.approved)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

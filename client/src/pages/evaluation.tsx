@@ -426,11 +426,17 @@ export default function Evaluation() {
   const calculateEvaluationValue = () => {
     if (!tradeInData.deviceInfo) return 0;
     
-    // Obtenir le prix de base maximal pour l'appareil
-    const factors = calculateValuationFactors();
-    if (!factors) return 500; // Prix par défaut si pas de facteurs
+    // Obtenir le prix de base maximal pour l'appareil en utilisant le hook
+    const deviceInfo = tradeInData.deviceInfo;
     
-    let basePrice = factors.baseValue;
+    // Calculer le prix de base en utilisant le hook
+    const basePrice = calculateTotalPrice(
+      deviceInfo.deviceType,
+      deviceInfo.deviceType, // Utiliser deviceType comme brand si non spécifié
+      deviceInfo.deviceModel,
+      deviceInfo.specifications
+    );
+    
     let finalPrice = basePrice;
     
     // Liste des décotes à appliquer
@@ -446,53 +452,11 @@ export default function Evaluation() {
     const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
     if (cosmeticCategory) {
       const grade = cosmeticCategory.grade;
-      let cosmeticDecote = 0;
-      let isPercentage = true;
       
-      // Appliquer la décote en fonction du grade
-      switch(grade) {
-        case 'A+':
-          // Aucune décote pour un état parfait
-          break;
-        case 'A':
-          cosmeticDecote = 5; // 5% de décote
-          break;
-        case 'A-':
-          cosmeticDecote = 8; // 8% de décote
-          break;  
-        case 'B+':
-          cosmeticDecote = 10; // 10% de décote
-          break;
-        case 'B':
-          cosmeticDecote = 15; // 15% de décote
-          break;
-        case 'B-':
-          cosmeticDecote = 20; // 20% de décote
-          break;
-        case 'C+':
-          cosmeticDecote = 25; // 25% de décote
-          break;
-        case 'C':
-          cosmeticDecote = 30; // 30% de décote
-          break;
-        case 'C-':
-          cosmeticDecote = 35; // 35% de décote
-          break;
-        case 'D+':
-          cosmeticDecote = 40; // 40% de décote
-          break;
-        case 'D':
-          cosmeticDecote = 45; // 45% de décote
-          break;
-        case 'D-':
-          cosmeticDecote = 50; // 50% de décote
-          break;
-        case 'E':
-          cosmeticDecote = 60; // 60% de décote
-          break;
-        default:
-          cosmeticDecote = 30; // Décote par défaut
-      }
+      // Obtenir la décote appropriée depuis le hook (ou la valeur par défaut)
+      const cosmeticDecote = getDiscountForGrade(grade);
+      const isPercentage = true;
+      const description = grade ? getDefaultDiscountForGrade(grade) : 'État standard';
       
       if (cosmeticDecote > 0) {
         // Appliquer la décote cosmétique en pourcentage
@@ -503,7 +467,7 @@ export default function Evaluation() {
           factor: `Grade cosmétique ${grade}`,
           impact: cosmeticDecote,
           isPercentage: true,
-          description: `Décote de ${cosmeticDecote}% pour l'état cosmétique`,
+          description: `Décote de ${cosmeticDecote}% pour l'état cosmétique: ${description}`,
           category: 'cosmetic'
         });
       }
@@ -794,21 +758,12 @@ export default function Evaluation() {
   };
   
   /**
-   * Version synchrone pour le calcul immédiat (utilise des valeurs par défaut)
-   * À utiliser dans le calcul du prix lorsque les données API ne sont pas encore disponibles
+   * Version synchrone pour le calcul immédiat
+   * Utilise le hook getDefaultRepairCost pour obtenir les valeurs
    */
   const getRepairCostSync = (componentType: string, deviceType?: string, deviceModel?: string): number => {
-    // Valeurs par défaut si l'API n'est pas disponible immédiatement
-    const defaultCosts: Record<string, number> = {
-      screen: 150,
-      back: 80,
-      camera: 100,
-      battery: 70,
-      button: 40,
-      speaker: 50
-    };
-    
-    return defaultCosts[componentType] || 0;
+    // Utiliser notre hook pour obtenir le coût de réparation
+    return getDefaultRepairCost(componentType);
   };
 
   // Upload photo mutation

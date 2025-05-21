@@ -772,24 +772,188 @@ export default function PricingManagement() {
             
             {/* Recommandations de prix sans titre redondant */}
             <Card>
-              <CardHeader>
-                <CardTitle>Recommandations de Prix</CardTitle>
-                <CardDescription>
-                  Recommandations de prix basées sur l'inventaire des partenaires et les coefficients configurés.
-                </CardDescription>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>Recommandations de Prix</CardTitle>
+                  <CardDescription>
+                    Recommandations de prix basées sur l'inventaire des partenaires et les coefficients configurés.
+                  </CardDescription>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/partner/recommendations"] })}
+                  disabled={isLoadingRecommendations}
+                >
+                  {isLoadingRecommendations ? (
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                  )}
+                  Actualiser
+                </Button>
               </CardHeader>
               <CardContent className="p-0">
-                <DirectRecommendations 
-                  onApprove={(deviceModel, storage, condition) => {
-                    approveRecommendationMutation.mutate({ deviceModel, storage, condition });
-                  }}
-                  onReject={(deviceModel, storage, condition) => {
-                    rejectRecommendationMutation.mutate({ deviceModel, storage, condition });
-                  }}
-                  isPending={approveRecommendationMutation.isPending || rejectRecommendationMutation.isPending}
-                  userRole="admin"
-                  hideTitle={true}
-                />
+                {isLoadingRecommendations ? (
+                  <div className="flex justify-center items-center py-12">
+                    <RefreshCw className="w-8 h-8 animate-spin text-primary" />
+                  </div>
+                ) : recommendationsData && recommendationsData.recommendations && recommendationsData.recommendations.length > 0 ? (
+                  <div className="rounded-md border overflow-hidden">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Modèle</TableHead>
+                          <TableHead>Stockage</TableHead>
+                          <TableHead>État</TableHead>
+                          <TableHead className="text-right">Prix actuel</TableHead>
+                          <TableHead className="text-right">Prix recommandé</TableHead>
+                          <TableHead>Variation</TableHead>
+                          <TableHead>Motif</TableHead>
+                          <TableHead>Actions</TableHead>
+                          <TableHead>Décision</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {recommendationsData.recommendations.map((rec) => (
+                          <TableRow key={rec.id}>
+                            <TableCell className="font-medium">{rec.deviceModel}</TableCell>
+                            <TableCell>{rec.storage}</TableCell>
+                            <TableCell>
+                              <Badge className={rec.condition === 'A' ? 'bg-emerald-100 text-emerald-800' : 
+                                              rec.condition === 'B' ? 'bg-blue-100 text-blue-800' :
+                                              rec.condition === 'C' ? 'bg-amber-100 text-amber-800' :
+                                              rec.condition === 'D' ? 'bg-red-100 text-red-800' :
+                                              rec.condition === 'A+' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>
+                                {rec.condition}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">{rec.inventory?.resalePrice?.toLocaleString('fr-FR') || '-'} €</TableCell>
+                            <TableCell className="text-right">{rec.recommendedPrice.toLocaleString('fr-FR')} €</TableCell>
+                            <TableCell>
+                              {(() => {
+                                const currentPrice = rec.inventory?.resalePrice;
+                                const recommendedPrice = rec.recommendedPrice;
+                                
+                                if (!currentPrice) return null;
+                                
+                                const diff = recommendedPrice - currentPrice;
+                                const percentage = (diff / currentPrice) * 100;
+                                
+                                if (diff > 0) {
+                                  return (
+                                    <div className="flex items-center text-green-600">
+                                      <ArrowUp className="w-4 h-4 mr-1" />
+                                      <span>{percentage.toFixed(1)}%</span>
+                                    </div>
+                                  );
+                                } else if (diff < 0) {
+                                  return (
+                                    <div className="flex items-center text-red-600">
+                                      <ArrowDown className="w-4 h-4 mr-1" />
+                                      <span>{Math.abs(percentage).toFixed(1)}%</span>
+                                    </div>
+                                  );
+                                } else {
+                                  return (
+                                    <div className="flex items-center text-gray-500">
+                                      <Minus className="w-4 h-4 mr-1" />
+                                      <span>0%</span>
+                                    </div>
+                                  );
+                                }
+                              })()}
+                            </TableCell>
+                            <TableCell className="max-w-[250px]">
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <div className="line-clamp-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                                      {rec.reason}
+                                    </div>
+                                  </TooltipTrigger>
+                                  <TooltipContent side="bottom" className="max-w-md">
+                                    <p>{rec.reason}</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            </TableCell>
+                            <TableCell>
+                              {rec.approved === null && (
+                                <div className="flex flex-col sm:flex-row gap-2 whitespace-nowrap">
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700"
+                                    onClick={() => approveRecommendationMutation.mutate({ deviceModel: rec.deviceModel, storage: rec.storage, condition: rec.condition })}
+                                    disabled={approveRecommendationMutation.isPending || rejectRecommendationMutation.isPending}
+                                  >
+                                    <CheckCircle2 className="h-4 w-4 mr-1" />
+                                    Approuver
+                                  </Button>
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    className="bg-red-50 border-red-200 hover:bg-red-100 text-red-700"
+                                    onClick={() => rejectRecommendationMutation.mutate({ deviceModel: rec.deviceModel, storage: rec.storage, condition: rec.condition })}
+                                    disabled={approveRecommendationMutation.isPending || rejectRecommendationMutation.isPending}
+                                  >
+                                    <XCircle className="h-4 w-4 mr-1" />
+                                    Rejeter
+                                  </Button>
+                                </div>
+                              )}
+                              {rec.approved !== null && (
+                                <div className="text-sm text-muted-foreground italic">
+                                  Aucune action requise
+                                </div>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {rec.approved === true && (
+                                <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                                  <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                                  Approuvée par manager
+                                </Badge>
+                              )}
+                              {rec.approved === false && (
+                                <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
+                                  <XCircle className="w-3.5 h-3.5 mr-1" />
+                                  Rejetée par manager
+                                </Badge>
+                              )}
+                              {rec.approved === null && (
+                                <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">
+                                  <AlertCircle className="w-3.5 h-3.5 mr-1" />
+                                  En attente de décision
+                                </Badge>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <div className="py-8 text-center">
+                    <p className="text-muted-foreground">Aucune recommandation de prix trouvée</p>
+                    <p className="text-sm mt-2">Générez de nouvelles recommandations à partir de l'inventaire actuel.</p>
+                    <Button 
+                      onClick={() => generateRecommendationsMutation.mutate()} 
+                      className="mt-4"
+                      disabled={generateRecommendationsMutation.isPending}
+                    >
+                      {generateRecommendationsMutation.isPending ? (
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2" />
+                          Générer des recommandations
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
               </CardContent>
             </Card>
             

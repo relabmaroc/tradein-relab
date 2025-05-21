@@ -186,8 +186,9 @@ export default function PartnerInventoryPage() {
                 <UploadInventoryForm 
                   onSuccess={() => {
                     refetchInventory();
-                    refetchRecommendations();
-                    setActiveTab("recommendations");
+                    // Générer automatiquement des recommandations après l'upload
+                    generateRecommendationsMutation.mutate();
+                    // Le setActiveTab est déjà géré dans onSuccess de la mutation
                   }}
                 />
               </CardContent>

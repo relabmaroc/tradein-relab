@@ -281,14 +281,14 @@ export default function Header() {
                     </div>
                     
                     <SheetClose asChild>
-                      <Link href="/admin/trade-ins">
-                        <div className="w-full px-3 py-2 text-left hover:bg-accent">
+                      <Button variant="ghost" className="w-full justify-start" asChild>
+                        <Link href="/admin/trade-ins">
                           <div className="flex items-center">
                             <PanelLeft className="mr-2 h-4 w-4" />
                             Validations
                           </div>
-                        </div>
-                      </Link>
+                        </Link>
+                      </Button>
                     </SheetClose>
                     
                     <SheetClose asChild>

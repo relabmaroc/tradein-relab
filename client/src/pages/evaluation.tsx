@@ -562,9 +562,11 @@ export default function Evaluation() {
             />
           )}
 
-          {/* Analyse de Rapports */}
+          {/* Étape 2.5: Analyse de Rapport */}
           {currentStep === 2.5 && (
-            <ReportAnalysis
+            <div>
+              <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Analyse de Rapport</h3>
+              <ReportAnalysis
               photoUrl={tradeInData.photoUrl || null}
               deviceInfo={tradeInData.deviceInfo || {
                 deviceType: "",
@@ -578,6 +580,7 @@ export default function Evaluation() {
               onBack={() => setCurrentStep(2)}
               onContinue={() => setCurrentStep(3)}
             />
+            </div>
           )}
 
           {/* Step 4: Evaluation */}

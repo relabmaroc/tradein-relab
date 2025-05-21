@@ -145,7 +145,6 @@ export default function ReportAnalysis({
 
   return (
     <div>
-      <h3 className="text-lg leading-6 font-medium text-gray-900">Analyse de Rapport</h3>
       <div className="mt-2 max-w-xl text-sm text-gray-500">
         <p>Téléchargez une capture d'écran de diagnostic pour obtenir une analyse détaillée.</p>
       </div>

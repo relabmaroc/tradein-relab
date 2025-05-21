@@ -317,7 +317,8 @@ export default function Evaluation() {
     }));
     
     // Move to analysis report step instead of valuation
-    setCurrentStep(2.5);
+    // Nous allons directement à l'étape 3 (évaluation) au lieu de 2.5 qui a été supprimé
+    setCurrentStep(3);
   };
 
   // Handle evaluation acceptance

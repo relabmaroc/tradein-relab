@@ -69,8 +69,10 @@ interface PhotoData {
 }
 
 interface GuidedPhotoCaptureProps {
-  onComplete: (photos: PhotoData[]) => void;
+  onContinue: (photos: PhotoData[]) => void;
   onBack: () => void;
+  deviceType?: string;
+  deviceModel?: string;
 }
 
 // Types pour la détection des éléments
@@ -403,7 +405,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   }
 ];
 
-export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCaptureProps) {
+export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel }: GuidedPhotoCaptureProps) {
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
   
@@ -1935,7 +1937,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
       });
       
       // Appeler la fonction de complétion avec les photos enrichies
-      onComplete(photosWithResults);
+      onContinue(photosWithResults);
     } catch (error) {
       console.error('Erreur lors de l\'analyse des photos:', error);
       toast({
@@ -1955,7 +1957,7 @@ export default function GuidedPhotoCapture({ onComplete, onBack }: GuidedPhotoCa
     } else {
       // Juste passer à l'étape suivante en mode photo
       console.log('DÉBOGAGE CRITIQUE - Complétion du processus en mode photo - pas d\'analyse globale');
-      onComplete(photos);
+      onContinue(photos);
     }
   };
 

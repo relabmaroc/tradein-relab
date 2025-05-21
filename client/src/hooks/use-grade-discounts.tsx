@@ -69,51 +69,27 @@ export function useGradeDiscounts() {
     const generalDiscounts: Record<string, number> = {
       'A+': 0,
       'A': 5,
-      'A-': 8,
-      'B+': 10,
       'B': 15,
-      'B-': 20,
-      'C+': 25,
       'C': 30,
-      'C-': 35,
-      'D+': 40,
-      'D': 45,
-      'D-': 50,
-      'E': 60
+      'D': 45
     };
     
     // Table des décotes par défaut pour l'écran (plus élevées car l'écran est crucial)
     const screenDiscounts: Record<string, number> = {
       'A+': 0,
-      'A': 8,
-      'A-': 12,
-      'B+': 15,
-      'B': 20,
-      'B-': 25,
-      'C+': 30,
-      'C': 40,
-      'C-': 50,
-      'D+': 60,
-      'D': 70,
-      'D-': 80,
-      'E': 90
+      'A': 10,
+      'B': 25,
+      'C': 45,
+      'D': 70
     };
     
     // Table des décotes par défaut pour la coque arrière (moins élevées car moins impactantes)
     const backDiscounts: Record<string, number> = {
       'A+': 0,
       'A': 3,
-      'A-': 5,
-      'B+': 8,
       'B': 10,
-      'B-': 15,
-      'C+': 20,
       'C': 25,
-      'C-': 30,
-      'D+': 35,
-      'D': 40,
-      'D-': 45,
-      'E': 50
+      'D': 40
     };
     
     // Sélectionner la bonne table en fonction du type de composant

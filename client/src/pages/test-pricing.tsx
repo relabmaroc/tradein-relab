@@ -28,8 +28,8 @@ export default function TestPricing() {
   const { getDiscountForGrade, getScreenGradeDiscount, getBackGradeDiscount, getGeneralGradeDiscount } = useGradeDiscounts();
   const { getBasePrice, calculateTotalPrice } = useDevicePricing();
   
-  // Grades disponibles pour le test
-  const availableGrades = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "E"];
+  // Grades disponibles pour le test (simplifiés selon les standards de la plateforme)
+  const availableGrades = ["A+", "A", "B", "C", "D"];
   
   // Mettre à jour le prix de base lorsque les informations sur l'appareil changent
   useEffect(() => {
@@ -195,24 +195,37 @@ export default function TestPricing() {
                 </SelectContent>
               </Select>
               
-              <div className="space-y-2 mt-3 p-3 bg-muted rounded-md">
+              <div className="space-y-3 mt-3 p-3 bg-muted rounded-md">
                 <div className="text-sm font-semibold">Décotes par composant:</div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="outline" className="flex gap-1 items-center">
-                    <span>Écran:</span>
-                    <span className="font-bold text-destructive">{getScreenGradeDiscount(selectedGrade)}%</span>
-                  </Badge>
-                  <Badge variant="outline" className="flex gap-1 items-center">
-                    <span>Coque:</span>
-                    <span className="font-bold text-destructive">{getBackGradeDiscount(selectedGrade)}%</span>
-                  </Badge>
-                  <Badge variant="outline" className="flex gap-1 items-center">
-                    <span>Général:</span>
-                    <span className="font-bold text-destructive">{getGeneralGradeDiscount(selectedGrade)}%</span>
-                  </Badge>
+                
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-2 bg-background rounded border">
+                    <div className="text-xs text-muted-foreground mb-1">Grade écran</div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium">{selectedGrade}</span>
+                      <Badge variant="destructive">-{getScreenGradeDiscount(selectedGrade)}%</Badge>
+                    </div>
+                  </div>
+                  
+                  <div className="p-2 bg-background rounded border">
+                    <div className="text-xs text-muted-foreground mb-1">Grade coque</div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium">{selectedGrade}</span>
+                      <Badge variant="destructive">-{getBackGradeDiscount(selectedGrade)}%</Badge>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-xs text-muted-foreground">
-                  Les décotes sont plus élevées pour l'écran car il s'agit d'un composant critique
+                
+                <div className="flex items-center justify-between p-2 bg-background rounded border">
+                  <div>
+                    <div className="text-xs text-muted-foreground">Décote générale</div>
+                    <div className="font-medium">{selectedGrade}</div>
+                  </div>
+                  <Badge variant="destructive">-{getGeneralGradeDiscount(selectedGrade)}%</Badge>
+                </div>
+                
+                <div className="text-xs text-muted-foreground mt-2 italic">
+                  Les décotes sont plus élevées pour l'écran (composant critique) et moins élevées pour la coque (impact esthétique).
                 </div>
               </div>
             </div>
@@ -229,8 +242,9 @@ export default function TestPricing() {
                   ))}
                 </SelectContent>
               </Select>
-              <div className="text-sm text-muted-foreground mt-1">
-                Coût de réparation: <span className="font-medium">{getDefaultRepairCost(selectedPart)}€</span>
+              <div className="mt-1 p-2 bg-primary/5 rounded border flex justify-between items-center">
+                <div className="text-sm">Coût réparation:</div>
+                <Badge variant="secondary" className="font-medium text-destructive">{getDefaultRepairCost(selectedPart)}€</Badge>
               </div>
             </div>
             
@@ -247,35 +261,62 @@ export default function TestPricing() {
             <CardTitle>Résultat du calcul</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid md:grid-cols-3 gap-4">
+            <div className="grid md:grid-cols-2 gap-4">
               <div className="p-4 bg-muted rounded-lg">
-                <div className="text-sm text-muted-foreground">Prix de base</div>
-                <div className="text-2xl font-bold">
-                  {calculateTotalPrice(
-                    deviceInfo.deviceType,
-                    deviceInfo.brand,
-                    deviceInfo.model,
-                    { Storage: deviceInfo.storageCapacity }
-                  )}€
+                <div className="flex justify-between items-center mb-2">
+                  <div className="text-sm text-muted-foreground">Prix de base</div>
+                  <Badge variant="outline" className="text-base font-semibold">{basePrice}€</Badge>
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  {deviceInfo.brand} {deviceInfo.model} ({deviceInfo.storageCapacity})
                 </div>
               </div>
               
               <div className="p-4 bg-muted rounded-lg">
-                <div className="text-sm text-muted-foreground">Décote (Grade {selectedGrade})</div>
-                <div className="text-2xl font-bold text-red-500">
-                  -{Math.round((calculateTotalPrice(
-                    deviceInfo.deviceType,
-                    deviceInfo.brand,
-                    deviceInfo.model,
-                    { Storage: deviceInfo.storageCapacity }
-                  ) * getDiscountForGrade(selectedGrade)) / 100)}€
+                <div className="text-sm text-muted-foreground mb-2">Type de grade appliqué</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="p-2 bg-background rounded-md text-center">
+                    <div className="text-xs text-muted-foreground">Type</div>
+                    <div className="font-medium">{selectedPart === 'screen' ? 'Écran' : selectedPart === 'back' ? 'Coque' : 'Général'}</div>
+                  </div>
+                  <div className="p-2 bg-background rounded-md text-center">
+                    <div className="text-xs text-muted-foreground">Grade</div>
+                    <div className="font-medium">{selectedGrade}</div>
+                  </div>
                 </div>
               </div>
               
               <div className="p-4 bg-muted rounded-lg">
-                <div className="text-sm text-muted-foreground">Coût de réparation</div>
-                <div className="text-2xl font-bold text-red-500">
-                  -{getDefaultRepairCost(selectedPart)}€
+                <div className="flex justify-between items-center mb-1">
+                  <div className="text-sm text-muted-foreground">Décote (Grade {selectedGrade})</div>
+                  <Badge variant="destructive" className="text-base">
+                    -{selectedPart === 'screen' 
+                      ? getScreenGradeDiscount(selectedGrade) 
+                      : selectedPart === 'back' 
+                        ? getBackGradeDiscount(selectedGrade) 
+                        : getGeneralGradeDiscount(selectedGrade)}%
+                  </Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                  <div className="text-xs text-muted-foreground">Valeur de la décote</div>
+                  <div className="text-sm font-bold text-destructive">
+                    -{Math.round((basePrice * (selectedPart === 'screen' 
+                      ? getScreenGradeDiscount(selectedGrade) 
+                      : selectedPart === 'back' 
+                        ? getBackGradeDiscount(selectedGrade) 
+                        : getGeneralGradeDiscount(selectedGrade))) / 100)}€
+                  </div>
+                </div>
+              </div>
+              
+              <div className="p-4 bg-muted rounded-lg">
+                <div className="flex justify-between items-center mb-1">
+                  <div className="text-sm text-muted-foreground">Coût de réparation</div>
+                  <Badge variant="destructive" className="text-base">{selectedPart === 'screen' ? 'Écran' : selectedPart}</Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                  <div className="text-xs text-muted-foreground">Montant déduit</div>
+                  <div className="text-sm font-bold text-destructive">-{getDefaultRepairCost(selectedPart)}€</div>
                 </div>
               </div>
             </div>
@@ -283,6 +324,13 @@ export default function TestPricing() {
             <div className="mt-6 p-6 bg-primary/10 rounded-lg text-center">
               <div className="text-sm text-muted-foreground mb-2">Prix de reprise estimé</div>
               <div className="text-4xl font-bold text-primary">{calculatedPrice}€</div>
+              <div className="text-xs text-muted-foreground mt-2">
+                {basePrice}€ - {Math.round((basePrice * (selectedPart === 'screen' 
+                  ? getScreenGradeDiscount(selectedGrade) 
+                  : selectedPart === 'back' 
+                    ? getBackGradeDiscount(selectedGrade) 
+                    : getGeneralGradeDiscount(selectedGrade))) / 100)}€ - {getDefaultRepairCost(selectedPart)}€
+              </div>
             </div>
           </CardContent>
         </Card>

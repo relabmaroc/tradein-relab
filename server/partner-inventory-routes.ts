@@ -32,6 +32,15 @@ export function createPartnerInventoryRoutes() {
         });
         inventoryItems.push(newItem);
       }
+      
+      // Générer automatiquement des recommandations de prix
+      try {
+        console.log("Génération automatique des recommandations après upload...");
+        await inventoryService.generateRecommendationsForPartner(partnerId);
+        console.log("Recommandations générées avec succès");
+      } catch (recError) {
+        console.error("Erreur lors de la génération automatique des recommandations:", recError);
+      }
 
       // Répondre avec les éléments d'inventaire ajoutés
       res.status(201).json({
@@ -124,7 +133,29 @@ export function createPartnerInventoryRoutes() {
   });
 
   /**
-   * Route temporaire pour tester les recommandations de prix sans authentification
+   * Route temporaire pour consulter les recommandations existantes sans authentification
+   * GET /api/partner/test-recommendations
+   */
+  router.get("/api/partner/test-recommendations", async (req: Request, res: Response) => {
+    try {
+      const partnerId = 1; // ID de partenaire temporaire pour les tests
+      const recommendations = await inventoryService.getPartnerRecommendations(partnerId);
+      
+      res.status(200).json({
+        count: recommendations.length,
+        recommendations: recommendations
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération des recommandations:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la récupération des recommandations",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
+   * Route temporaire pour tester la génération de recommandations de prix sans authentification
    * GET /api/partner/test-recommend-prices
    */
   router.get("/api/partner/test-recommend-prices", async (req: Request, res: Response) => {

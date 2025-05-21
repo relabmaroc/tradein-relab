@@ -118,19 +118,39 @@ export function createFeatureTestRoutes(): Router {
         // Traiter les réponses pour les rendre plus concises
         if (testType.startsWith("camera_test_") || testType === "screen_white_analysis") {
           // Extraire juste l'essentiel: statut global et liste de défauts
-          const statusMatch = details.match(/État global\s*:\s*([✅⚠️❌])/);
+          const statusMatch = details.match(/État global\s*:\s*([✅⚠️❌])/i) || details.match(/global\s*:\s*([✅⚠️❌])/i);
           const globalStatus = statusMatch ? statusMatch[1] : "✅";
           
           // Extraire les défauts listés
           let defects: string[] = [];
           // Chercher tout ce qui ressemble à une liste de défauts
-          if (details.includes("Défauts détectés")) {
-            const defectsSection = details.split("Défauts détectés")[1];
-            // Extraire les éléments de liste courts (limiter à 20 caractères chacun)
+          if (details.toLowerCase().includes("défauts détectés") || details.toLowerCase().includes("anomalies")) {
+            // Diviser le texte pour extraire la partie contenant les défauts
+            const defectsSection = details.split(/défauts détectés|anomalies/i)[1] || "";
+            
+            // Extraire d'abord les éléments de liste classiques
             defectsSection.replace(/[▪•\-\*]\s*([^,\n\.]+)/g, (_, defect) => {
               defects.push(defect.trim().substring(0, 20));
               return "";
             });
+            
+            // Si aucun défaut n'a été trouvé avec le pattern de liste, essayer de trouver des défauts dans le texte
+            if (defects.length === 0) {
+              // Chercher des mots-clés typiques de défauts
+              const defectKeywords = ["flou", "tache", "poussière", "rayure", "distorsion", "pixel", "burn-in", 
+                                    "uniformité", "brûlure", "colorimétrie", "mise au point", "focus"];
+              
+              for (const keyword of defectKeywords) {
+                if (defectsSection.toLowerCase().includes(keyword)) {
+                  // Extraire une fenêtre de 30 caractères autour du mot-clé
+                  const index = defectsSection.toLowerCase().indexOf(keyword);
+                  const start = Math.max(0, index - 5);
+                  const end = Math.min(defectsSection.length, index + keyword.length + 15);
+                  const context = defectsSection.substring(start, end);
+                  defects.push(context.trim());
+                }
+              }
+            }
           }
           
           // Reconstruire un message très concis

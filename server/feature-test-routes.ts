@@ -114,65 +114,47 @@ Exemples de bullet points (si défauts) :
 
 Commence directement la réponse sans introduction.`;
       } else if (testType === "camera_test_ultra_wide") {
-        instructions = `Tu es un analyseur d'image automatique qui retourne UNIQUEMENT du JSON.
+        instructions = `Tu vois une photo prise avec la caméra ultra grand-angle (0.5X) arrière d'un iPhone.
 
-Voici une photo prise par l'iPhone avec sa caméra ultra grand-angle (0.5X). Analyse-la et réponds STRICTEMENT au format suivant:
+Analyse uniquement la qualité de cette image. Fournis une réponse concise, sous forme de bullet points. Ne donne aucune explication, aucun commentaire technique.
 
-{"status": "✅", "defects": []}
-
-Où:
-- "status" est UNIQUEMENT l'un de ces emojis: ✅ (parfait), ⚠️ (problème mineur), ❌ (défectueux)
-- "defects" est un tableau de chaînes UNIQUEMENT si des défauts sont présents, sinon []
-
-Défauts à vérifier:
-- Netteté de l'image
-- Précision de la mise au point
+Vérifie :
+- Netteté (mise au point correcte ou floue)
 - Fidélité des couleurs
-- Présence de flou ou taches
-- Problèmes de lentille
+- Présence de poussière, tache ou flou localisé
+- Uniformité et équilibre général
 
-ATTENTION: Ta réponse COMPLÈTE doit être un objet JSON valide SANS texte supplémentaire.
-OBLIGATION: Chaque défaut doit faire maximum 3 mots.`;
+Format de réponse :
+- Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
+- Liste des défauts visuels (s'il y en a)`;
       } else if (testType === "camera_test_wide") {
-        instructions = `Tu es un analyseur d'image automatique qui retourne UNIQUEMENT du JSON.
+        instructions = `Tu vois une photo prise avec la caméra grand-angle principale (1X) arrière d'un iPhone.
 
-Voici une photo prise par l'iPhone avec sa caméra grand-angle principale (1X). Analyse-la et réponds STRICTEMENT au format suivant:
+Analyse uniquement la qualité de cette image. Fournis une réponse concise, sous forme de bullet points. Ne donne aucune explication, aucun commentaire technique.
 
-{"status": "✅", "defects": []}
-
-Où:
-- "status" est UNIQUEMENT l'un de ces emojis: ✅ (parfait), ⚠️ (problème mineur), ❌ (défectueux)
-- "defects" est un tableau de chaînes UNIQUEMENT si des défauts sont présents, sinon []
-
-Défauts à vérifier:
-- Netteté de l'image
-- Précision de la mise au point
+Vérifie :
+- Netteté (mise au point correcte ou floue)
 - Fidélité des couleurs
-- Présence de flou ou taches
-- Problèmes de lentille
+- Présence de poussière, tache ou flou localisé
+- Uniformité et équilibre général
 
-ATTENTION: Ta réponse COMPLÈTE doit être un objet JSON valide SANS texte supplémentaire.
-OBLIGATION: Chaque défaut doit faire maximum 3 mots.`;
+Format de réponse :
+- Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
+- Liste des défauts visuels (s'il y en a)`;
       } else if (testType === "camera_test_telephoto") {
-        instructions = `Tu es un analyseur d'image automatique qui retourne UNIQUEMENT du JSON.
+        instructions = `Tu vois une photo prise avec le téléobjectif (2X/3X) arrière d'un iPhone.
 
-Voici une photo prise par l'iPhone avec son téléobjectif (2X/3X). Analyse-la et réponds STRICTEMENT au format suivant:
+Analyse uniquement la qualité de cette image. Fournis une réponse concise, sous forme de bullet points. Ne donne aucune explication, aucun commentaire technique.
 
-{"status": "✅", "defects": []}
-
-Où:
-- "status" est UNIQUEMENT l'un de ces emojis: ✅ (parfait), ⚠️ (problème mineur), ❌ (défectueux)
-- "defects" est un tableau de chaînes UNIQUEMENT si des défauts sont présents, sinon []
-
-Défauts à vérifier:
-- Netteté de l'image
-- Précision de la mise au point
+Vérifie :
+- Netteté (mise au point correcte ou floue)
 - Fidélité des couleurs
-- Présence de flou ou taches
-- Problèmes de lentille
+- Présence de poussière, tache ou flou localisé
+- Uniformité et équilibre général
 
-ATTENTION: Ta réponse COMPLÈTE doit être un objet JSON valide SANS texte supplémentaire.
-OBLIGATION: Chaque défaut doit faire maximum 3 mots.`;
+Format de réponse :
+- Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
+- Liste des défauts visuels (s'il y en a)`;
       } else if (testType === "final_diagnostic_summary") {
         instructions = "Extrais et interprète le rapport de diagnostic complet affiché sur l'image. Résume clairement l'état de tous les composants et signale les problèmes critiques. Formate le résultat comme une liste de vérification de composants (✅ / ❌ / ⚠️).";
       }

@@ -44,13 +44,14 @@ export function DirectRecommendations({
     setError(null);
 
     try {
-      const response = await fetch("/api/partner/test-price-recommendations");
+      // Utiliser l'API réelle plutôt que l'API de test
+      const response = await fetch("/api/partner/recommendations");
       if (!response.ok) {
         throw new Error(`Erreur de chargement: ${response.statusText}`);
       }
 
       const data = await response.json();
-      console.log("Recommandations chargées directement:", data);
+      console.log("Recommandations chargées:", data);
       
       if (data && data.recommendations) {
         setRecommendations(data.recommendations);
@@ -74,7 +75,9 @@ export function DirectRecommendations({
   const generateRecommendations = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/partner/test-recommend-prices");
+      const response = await fetch("/api/partner/generate-recommendations", {
+        method: "POST",
+      });
       if (!response.ok) {
         throw new Error(`Erreur lors de la génération: ${response.statusText}`);
       }

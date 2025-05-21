@@ -452,23 +452,52 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
       let simulatedResult: TestResult;
       
       if (testId === 'screen_white_analysis') {
+        // Générer un défaut aléatoire pour tester
+        const hasUniformityIssue = Math.random() > 0.8;
+        const hasColorTint = Math.random() > 0.8;
+        const hasBurnIn = Math.random() > 0.9;
+        
+        // Construire la liste des défauts
+        const defects = [];
+        if (hasUniformityIssue) defects.push("Manque d'uniformité de la luminosité");
+        if (hasColorTint) defects.push("Légère teinte jaunâtre");
+        if (hasBurnIn) defects.push("Traces de brûlures d'image (burn-in OLED)");
+        
+        // Déterminer le statut global en fonction des défauts
+        let status = 'functional';
+        if (hasBurnIn) {
+          status = 'defect';
+        } else if (hasUniformityIssue || hasColorTint) {
+          status = 'minor_issue';
+        }
+        
+        // Message de détails en fonction des défauts détectés
+        let details = "";
+        if (defects.length === 0) {
+          details = "Écran homogène sans défauts visibles. Aucun pixel mort ou tache détectée.";
+        } else {
+          details = `Défauts détectés: ${defects.join(", ")}.`;
+        }
+        
         simulatedResult = {
-          status: Math.random() > 0.8 ? 'minor_issue' : 'functional',
-          details: Math.random() > 0.8 
-            ? "Légère teinte jaunâtre détectée sur la partie supérieure de l'écran. Pas de pixels morts visibles."
-            : "Écran homogène sans défauts visibles. Aucun pixel mort ou tache détectée.",
+          status,
+          details,
           components: {
             "uniformité": {
-              status: Math.random() > 0.8 ? 'minor_issue' : 'functional',
-              details: "Bonne uniformité de l'éclairage"
+              status: hasUniformityIssue ? 'minor_issue' : 'functional',
+              details: hasUniformityIssue ? "Non-uniformité de l'éclairage détectée" : "Bonne uniformité de l'éclairage"
             },
             "pixels": {
               status: 'functional',
               details: "Aucun pixel mort détecté"
             },
             "coloration": {
-              status: Math.random() > 0.8 ? 'minor_issue' : 'functional',
-              details: Math.random() > 0.8 ? "Légère teinte jaunâtre" : "Blanc neutre"
+              status: hasColorTint ? 'minor_issue' : 'functional',
+              details: hasColorTint ? "Légère teinte jaunâtre" : "Blanc neutre"
+            },
+            "brûlure d'écran": {
+              status: hasBurnIn ? 'defect' : 'functional',
+              details: hasBurnIn ? "Traces de burn-in OLED détectées" : "Aucune trace de burn-in"
             }
           }
         };

@@ -94,7 +94,7 @@ export function createFeatureTestRoutes(): Router {
       // Sélection des instructions selon le type de test
       let instructions = "";
       if (testType === "screen_white_analysis") {
-        instructions = "Tu vois une photo d'un iPhone affichant un fond totalement blanc à l'écran. Ta tâche est d'évaluer : - L'uniformité de la luminosité - La présence de teinte jaune, bleue ou verdâtre - Des ombres ou halos visibles - Des pixels morts ou anormaux - Des traces de brûlures d'image (burn-in OLED). Résultat attendu : - État global : ✅ / ⚠️ / ❌ - Défauts détectés : [liste courte] - Recommandation (si nécessaire)";
+        instructions = "Tu vois une photo d'un iPhone affichant un fond totalement blanc à l'écran. Ta tâche est d'évaluer : - L'uniformité de la luminosité - La présence de teinte jaune, bleue ou verdâtre - Des ombres ou halos visibles - Des pixels morts ou anormaux - Des traces de brûlures d'image (burn-in OLED). Résultat attendu : - État global : ✅ / ⚠️ / ❌ - Défauts détectés : [liste courte, uniquement si défauts présents]";
       } else if (testType === "camera_test_ultra_wide") {
         instructions = "Voici une photo prise par l'iPhone avec sa caméra ultra grand-angle (0.5X).\n\nAnalyse à réaliser :\n- Netteté de l'image\n- Précision de la mise au point\n- Fidélité des couleurs\n- Présence de flou partiel ou de taches\n- Problèmes de lentille (poussière, rayure)\n\nRésultat attendu :\n- État global : ✅ / ⚠️ / ❌\n- Anomalies détectées\n- Recommandation : OK / nettoyage / remplacement";
       } else if (testType === "camera_test_wide") {

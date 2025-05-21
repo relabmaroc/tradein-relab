@@ -48,9 +48,7 @@ export const insertInventoryItemSchema = createInsertSchema(partnerInventory, {
   sellThroughRate: z.number().min(0).max(1),
   daysInStock: z.number().int().min(0),
   resaleChannel: z.string().min(1).max(100),
-  batteryHealth: z.union([z.string().min(1).max(50), z.number().min(0).max(100)]).transform(val => 
-    typeof val === 'number' ? val.toString() : val
-  ),
+  batteryHealth: z.number().min(0).max(1),
   defects: z.string().optional(),
 }).omit({ id: true, createdAt: true, updatedAt: true });
 

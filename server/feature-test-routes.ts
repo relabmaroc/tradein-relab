@@ -229,7 +229,9 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           const globalStatus = statusEmoji ? statusEmoji[1] : "✅";
           
           // Mise à jour du statut en fonction de l'emoji
-          if (globalStatus === "⚠️") {
+          if (globalStatus === "✅") {
+            status = "functional"; // Si c'est un coche vert, c'est forcément fonctionnel
+          } else if (globalStatus === "⚠️") {
             status = "minor_issue";
           } else if (globalStatus === "❌") {
             status = "defect";

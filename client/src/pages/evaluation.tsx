@@ -456,7 +456,6 @@ export default function Evaluation() {
       // Obtenir la décote appropriée depuis le hook (ou la valeur par défaut)
       const cosmeticDecote = getDiscountForGrade(grade);
       const isPercentage = true;
-      const description = grade ? getDefaultDiscountForGrade(grade) : 'État standard';
       
       if (cosmeticDecote > 0) {
         // Appliquer la décote cosmétique en pourcentage
@@ -467,7 +466,7 @@ export default function Evaluation() {
           factor: `Grade cosmétique ${grade}`,
           impact: cosmeticDecote,
           isPercentage: true,
-          description: `Décote de ${cosmeticDecote}% pour l'état cosmétique: ${description}`,
+          description: `Décote de ${cosmeticDecote}% pour l'état cosmétique`,
           category: 'cosmetic'
         });
       }

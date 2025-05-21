@@ -27,15 +27,23 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
       try {
         // Si nous avons des données transformées d'Excel, les envoyer directement comme JSON
         if (uploadData && !file) {
-          const jsonData = { items: uploadData };
+          const jsonData = { partnerId: 1, items: uploadData };
+          console.log("Données Excel à envoyer:", JSON.stringify(jsonData, null, 2));
           // Utiliser la route de test sans authentification
           const response = await apiRequest('POST', '/api/partner/test-upload-inventory', jsonData);
           return await response.json();
         } else if (file) {
           // Pour les fichiers JSON, on lit d'abord le contenu
           const text = await file.text();
-          const jsonData = JSON.parse(text);
+          const parsedJson = JSON.parse(text);
           
+          // S'assurer que le format est correct avec partnerId
+          const jsonData = { ...parsedJson };
+          if (!jsonData.partnerId) {
+            jsonData.partnerId = 1;
+          }
+          
+          console.log("Données JSON à envoyer:", JSON.stringify(jsonData, null, 2));
           // Utiliser la route de test sans authentification
           const response = await apiRequest('POST', '/api/partner/test-upload-inventory', jsonData);
           return await response.json();

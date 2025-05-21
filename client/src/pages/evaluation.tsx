@@ -567,6 +567,7 @@ export default function Evaluation() {
             <div>
               <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Analyse de Rapport</h3>
               <ReportAnalysis
+              hideTitle={true}
               photoUrl={tradeInData.photoUrl || null}
               deviceInfo={tradeInData.deviceInfo || {
                 deviceType: "",

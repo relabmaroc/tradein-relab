@@ -32,6 +32,7 @@ interface ReportAnalysisProps {
   onContinue?: () => void;
   onAnalysisComplete?: (reportData: DeviceReport) => void;
   onSkip?: () => void;
+  hideTitle?: boolean; // Option pour cacher le titre du composant
 }
 
 interface DeviceReport {
@@ -68,7 +69,8 @@ export default function ReportAnalysis({
   onBack,
   onContinue,
   onAnalysisComplete,
-  onSkip
+  onSkip,
+  hideTitle = false // Par défaut, le titre est affiché
 }: ReportAnalysisProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -145,6 +147,9 @@ export default function ReportAnalysis({
 
   return (
     <div>
+      {!hideTitle && (
+        <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Analyse de Rapport</h3>
+      )}
       <div className="mt-2 max-w-xl text-sm text-gray-500">
         <p>Téléchargez une capture d'écran de diagnostic pour obtenir une analyse détaillée.</p>
       </div>

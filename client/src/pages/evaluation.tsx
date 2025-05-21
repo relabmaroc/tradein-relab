@@ -407,7 +407,7 @@ export default function Evaluation() {
               }));
             }
             
-            // Si on accède à l'étape 3 (évaluation) ou plus, on précharge le checklist
+            // Si on accède à l'étape 3 (feature test) ou plus, on précharge le checklist
             if (adjustedStep >= 3 && !tradeInData.checklist) {
               const checklist = {
                 'screen-working': true,

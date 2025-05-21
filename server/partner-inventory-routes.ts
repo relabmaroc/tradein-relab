@@ -317,7 +317,7 @@ export function createPartnerInventoryRoutes() {
    * Route pour valider ou rejeter une recommandation de prix
    * POST /api/partner/validate-recommendation
    */
-  router.post("/api/partner/validate-recommendation", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
+  router.post("/api/partner/validate-recommendation", authenticate, authorize(["admin", "mid_admin", "manager"]), async (req: Request, res: Response) => {
     try {
       // Valider les données avec Zod
       const validatedData = priceRecommendationApprovalSchema.parse(req.body);

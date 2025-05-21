@@ -30,8 +30,9 @@ interface DirectRecommendationsProps {
 export function DirectRecommendations({ 
   onApprove, 
   onReject, 
-  isPending 
-}: DirectRecommendationsProps) {
+  isPending,
+  userRole = "partner" // Par défaut, l'utilisateur est un partenaire
+}: DirectRecommendationsProps & { userRole?: "partner" | "admin" | "mid_admin" | "manager" }) {
   const { toast } = useToast();
   const [recommendations, setRecommendations] = useState<PriceRecommendation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -322,26 +323,44 @@ export function DirectRecommendations({
                   <TableCell>
                     {rec.approved === null && (
                       <div className="flex flex-col md:flex-row gap-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700"
-                          onClick={() => onApprove(rec.deviceModel, rec.storage, rec.condition)}
-                          disabled={isPending}
-                        >
-                          <CheckCircle2 className="h-4 w-4 mr-1" />
-                          Approuver
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="bg-red-50 border-red-200 hover:bg-red-100 text-red-700"
-                          onClick={() => onReject(rec.deviceModel, rec.storage, rec.condition)}
-                          disabled={isPending}
-                        >
-                          <XCircle className="h-4 w-4 mr-1" />
-                          Rejeter
-                        </Button>
+                        {(userRole === "admin" || userRole === "mid_admin" || userRole === "manager") ? (
+                          <>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700"
+                              onClick={() => onApprove(rec.deviceModel, rec.storage, rec.condition)}
+                              disabled={isPending}
+                            >
+                              <CheckCircle2 className="h-4 w-4 mr-1" />
+                              Approuver
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="bg-red-50 border-red-200 hover:bg-red-100 text-red-700"
+                              onClick={() => onReject(rec.deviceModel, rec.storage, rec.condition)}
+                              disabled={isPending}
+                            >
+                              <XCircle className="h-4 w-4 mr-1" />
+                              Rejeter
+                            </Button>
+                          </>
+                        ) : (
+                          <div className="text-sm text-muted-foreground">
+                            En attente d'approbation par le manager
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {rec.approved === true && (
+                      <div className="text-sm text-green-600 font-medium">
+                        Recommandation approuvée par un manager
+                      </div>
+                    )}
+                    {rec.approved === false && (
+                      <div className="text-sm text-red-600 font-medium">
+                        Recommandation rejetée par un manager
                       </div>
                     )}
                   </TableCell>

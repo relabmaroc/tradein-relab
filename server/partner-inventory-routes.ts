@@ -278,9 +278,22 @@ export function createPartnerInventoryRoutes() {
       const partnerId = 1; // ID de partenaire temporaire pour les tests
       const recommendations = await inventoryService.getPartnerRecommendations(partnerId);
       
+      // Pour le test, marquer certaines recommandations comme "en attente" (approved: null)
+      // afin de pouvoir tester les actions d'approbation/rejet
+      const modifiedRecommendations = recommendations.map((rec, index) => {
+        // Marquer les 2 premières recommandations comme "en attente"
+        if (index < 2) {
+          return {
+            ...rec,
+            approved: null
+          };
+        }
+        return rec;
+      });
+      
       res.status(200).json({
-        count: recommendations.length,
-        recommendations: recommendations
+        count: modifiedRecommendations.length,
+        recommendations: modifiedRecommendations
       });
     } catch (error) {
       console.error("Erreur lors de la récupération des recommandations:", error);

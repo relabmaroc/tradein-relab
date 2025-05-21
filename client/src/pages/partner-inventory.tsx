@@ -9,7 +9,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { UploadInventoryForm, InventoryList, RecommendationsList } from "@/components/partner";
+import { UploadInventoryForm, InventoryList } from "@/components/partner";
+import { DirectRecommendations } from "@/components/partner/direct-recommendations";
 import { Separator } from "@/components/ui/separator";
 import { UploadCloud, RefreshCw, ThumbsUp, ThumbsDown } from "lucide-react";
 
@@ -267,10 +268,7 @@ export default function PartnerInventoryPage() {
               </Button>
             </CardHeader>
             <CardContent>
-              <RecommendationsList
-                data={recommendationsData}
-                isLoading={recommendationsLoading}
-                error={recommendationsError}
+              <DirectRecommendations
                 onApprove={handleApprove}
                 onReject={handleReject}
                 isPending={validateRecommendationMutation.isPending}

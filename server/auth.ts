@@ -1,7 +1,21 @@
 import { Request, Response, NextFunction } from "express";
-import { RegisterUserInput, LoginUserInput } from "../shared/schema";
+import { RegisterUserInput, LoginUserInput, User } from "../shared/schema";
 import { storage } from "./storage";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
+
+// Étendre l'interface Request d'Express pour inclure l'utilisateur
+declare global {
+  namespace Express {
+    interface Request {
+      user?: User;
+    }
+    
+    interface Session {
+      userId?: number;
+      user?: User;
+    }
+  }
+}
 
 /**
  * Hache un mot de passe avec un sel aléatoire
@@ -80,6 +94,10 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
   if (!req.session.userId) {
     return res.status(401).json({ message: "Authentication required" });
   }
+  
+  // Ajouter l'utilisateur à l'objet req pour faciliter l'accès dans les routes
+  req.user = req.session.user || { id: req.session.userId };
+  
   next();
 }
 
@@ -92,7 +110,12 @@ export function authorize(roles: string[]) {
       return res.status(401).json({ message: "Authentication required" });
     }
 
-    const userRole = req.session.user?.role;
+    // S'assurer que l'utilisateur est défini sur req
+    if (!req.user) {
+      req.user = req.session.user || { id: req.session.userId };
+    }
+
+    const userRole = req.user.role || req.session.user?.role;
     
     if (!userRole || !roles.includes(userRole)) {
       return res.status(403).json({ message: "Unauthorized access" });

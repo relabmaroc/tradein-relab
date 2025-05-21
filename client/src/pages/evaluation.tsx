@@ -377,8 +377,8 @@ export default function Evaluation() {
         {/* Progress Tracker */}
         <ProgressTracker
           currentStep={currentStep}
-          totalSteps={5}
-          labels={["Photo", "Analysis", "Features", "Valuation", "Document"]}
+          totalSteps={6}
+          labels={["Photo", "Analysis", "Features", "Rapport", "Valuation", "Document"]}
           onStepClick={(step) => {
             // En mode démo, on permet d'accéder directement à n'importe quelle étape
             console.log(`Navigation directe vers l'étape ${step}`);

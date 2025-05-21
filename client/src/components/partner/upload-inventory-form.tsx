@@ -24,24 +24,37 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
 
   const uploadMutation = useMutation({
     mutationFn: async (data: any) => {
-      const formData = new FormData();
-      
-      if (file) {
-        formData.append('file', file);
-      } else if (uploadData) {
-        // Si nous avons des données transformées d'Excel, les envoyer comme JSON
-        const blob = new Blob([JSON.stringify({ items: uploadData })], { type: 'application/json' });
-        formData.append('file', blob, 'converted-excel.json');
+      // Si nous avons des données transformées d'Excel, les envoyer directement comme JSON
+      if (uploadData && !file) {
+        const jsonData = { items: uploadData };
+        const response = await apiRequest('POST', '/api/partner/upload_inventory_json', jsonData, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Une erreur est survenue lors de l\'upload');
+        }
+        
+        return await response.json();
+      } else {
+        // Sinon, on utilise FormData pour les fichiers JSON
+        const formData = new FormData();
+        if (file) {
+          formData.append('file', file);
+        }
+        
+        const response = await apiRequest('POST', '/api/partner/upload_inventory_json', formData);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Une erreur est survenue lors de l\'upload');
+        }
+        
+        return await response.json();
       }
-      
-      const response = await apiRequest('POST', '/api/partner/upload_inventory_json', formData);
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Une erreur est survenue lors de l\'upload');
-      }
-      
-      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/partner/inventory'] });

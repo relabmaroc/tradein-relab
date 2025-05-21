@@ -108,37 +108,51 @@ N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE 
 NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
 JUSTE 2-3 LIGNES MAXIMUM.`;
       } else if (testType === "camera_test_ultra_wide") {
-        instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
+        instructions = `Analyse cette photo prise avec l'objectif ultra grand-angle (0.5X) d'un iPhone.
+
+Évalue uniquement les critères essentiels:
+- Netteté
+- Clarté d'image
+- Déformation
+- Problèmes visibles avec l'objectif
+- Qualité générale
+
+IMPORTANT: RÉPONDS STRICTEMENT DANS CE FORMAT:
 
 - Statut : ✅ Photo nette et propre
 
-OU SINON:
+OU:
 
 - Statut : ❌ Défauts détectés
-- [défaut 1 en 3-5 mots]
-- [défaut 2 en 3-5 mots]
+- [défaut 1 en 3-5 mots maximum]
+- [défaut 2 en 3-5 mots maximum]
 
-N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
-NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
-N'UTILISE PAS D'ASTÉRISQUES, DE GRAS, OU TOUT AUTRE FORMATAGE.
-
-JUSTE 2-3 LIGNES MAXIMUM AU FORMAT EXACT CI-DESSUS.`;
+AUCUN AUTRE TEXTE. AUCUNE EXPLICATION. UTILISE EXACTEMENT CE FORMAT.
+PAS D'ASTÉRISQUES, PAS DE GRAS, UNIQUEMENT TIRETS ET EMOJIS COMME INDIQUÉ.
+MAXIMUM 3 LIGNES DE TEXTE.`;
       } else if (testType === "camera_test_wide") {
-        instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
+        instructions = `Analyse cette photo prise avec l'objectif principal (1X) d'un iPhone.
+
+Évalue uniquement les critères essentiels:
+- Netteté
+- Clarté d'image
+- Précision des couleurs
+- Problèmes visibles avec l'objectif
+- Qualité générale
+
+IMPORTANT: RÉPONDS STRICTEMENT DANS CE FORMAT:
 
 - Statut : ✅ Photo nette et propre
 
-OU SINON:
+OU:
 
 - Statut : ❌ Défauts détectés
-- [défaut 1 en 3-5 mots]
-- [défaut 2 en 3-5 mots]
+- [défaut 1 en 3-5 mots maximum]
+- [défaut 2 en 3-5 mots maximum]
 
-N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
-NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
-N'UTILISE PAS D'ASTÉRISQUES, DE GRAS, OU TOUT AUTRE FORMATAGE.
-
-JUSTE 2-3 LIGNES MAXIMUM AU FORMAT EXACT CI-DESSUS.`;
+AUCUN AUTRE TEXTE. AUCUNE EXPLICATION. UTILISE EXACTEMENT CE FORMAT.
+PAS D'ASTÉRISQUES, PAS DE GRAS, UNIQUEMENT TIRETS ET EMOJIS COMME INDIQUÉ.
+MAXIMUM 3 LIGNES DE TEXTE.`;
       } else if (testType === "camera_test_telephoto") {
         instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
 

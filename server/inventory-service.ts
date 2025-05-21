@@ -1,0 +1,224 @@
+import { db } from "./db";
+import { partnerInventory, priceRecommendations, insertInventoryItemSchema, insertPriceRecommendationSchema } from "../shared/schema/inventory";
+import { eq, and } from "drizzle-orm";
+import type { InsertInventoryItem, InsertPriceRecommendation, InventoryItem, PriceRecommendation } from "../shared/schema/inventory";
+
+/**
+ * Service pour gérer les fonctionnalités d'inventaire des partenaires et les recommandations de prix
+ */
+class InventoryService {
+  // Stockage temporaire pour les tests si la base de données n'est pas disponible
+  private tempInventory: InsertInventoryItem[] = [];
+  private tempRecommendations: InsertPriceRecommendation[] = [];
+
+  /**
+   * Ajouter un élément d'inventaire dans la base de données
+   * @param item Les données d'inventaire à ajouter
+   */
+  async addInventoryItem(item: InsertInventoryItem): Promise<InventoryItem> {
+    try {
+      const [newItem] = await db.insert(partnerInventory).values(item).returning();
+      return newItem;
+    } catch (error) {
+      console.error("Erreur lors de l'ajout de l'élément d'inventaire:", error);
+      // Fallback en mémoire si la base de données n'est pas disponible
+      const tempItem = { ...item, id: this.tempInventory.length + 1, createdAt: new Date(), updatedAt: new Date() };
+      this.tempInventory.push(tempItem as any);
+      return tempItem as InventoryItem;
+    }
+  }
+
+  /**
+   * Obtenir tous les éléments d'inventaire pour un partenaire
+   * @param partnerId L'ID du partenaire
+   */
+  async getPartnerInventory(partnerId: number): Promise<InventoryItem[]> {
+    try {
+      return await db.select().from(partnerInventory).where(eq(partnerInventory.partnerId, partnerId));
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'inventaire du partenaire:", error);
+      // Fallback en mémoire
+      return this.tempInventory.filter(item => item.partnerId === partnerId) as InventoryItem[];
+    }
+  }
+
+  /**
+   * Supprimer tous les éléments d'inventaire d'un partenaire avant d'en ajouter de nouveaux
+   * @param partnerId L'ID du partenaire
+   */
+  async clearPartnerInventory(partnerId: number): Promise<void> {
+    try {
+      await db.delete(partnerInventory).where(eq(partnerInventory.partnerId, partnerId));
+    } catch (error) {
+      console.error("Erreur lors de la suppression de l'inventaire du partenaire:", error);
+      // Fallback en mémoire
+      this.tempInventory = this.tempInventory.filter(item => item.partnerId !== partnerId);
+    }
+  }
+
+  /**
+   * Ajouter une recommandation de prix
+   * @param recommendation La recommandation de prix à ajouter
+   */
+  async addPriceRecommendation(recommendation: InsertPriceRecommendation): Promise<PriceRecommendation> {
+    try {
+      const [newRecommendation] = await db.insert(priceRecommendations).values(recommendation).returning();
+      return newRecommendation;
+    } catch (error) {
+      console.error("Erreur lors de l'ajout de la recommandation de prix:", error);
+      // Fallback en mémoire
+      const tempRecommendation = { 
+        ...recommendation, 
+        id: this.tempRecommendations.length + 1, 
+        createdAt: new Date(), 
+        updatedAt: new Date() 
+      };
+      this.tempRecommendations.push(tempRecommendation as any);
+      return tempRecommendation as PriceRecommendation;
+    }
+  }
+
+  /**
+   * Obtenir toutes les recommandations de prix pour un partenaire
+   * @param partnerId L'ID du partenaire
+   */
+  async getPartnerRecommendations(partnerId: number): Promise<PriceRecommendation[]> {
+    try {
+      return await db.select().from(priceRecommendations).where(eq(priceRecommendations.partnerId, partnerId));
+    } catch (error) {
+      console.error("Erreur lors de la récupération des recommandations pour le partenaire:", error);
+      // Fallback en mémoire
+      return this.tempRecommendations.filter(item => item.partnerId === partnerId) as PriceRecommendation[];
+    }
+  }
+
+  /**
+   * Mettre à jour l'approbation d'une recommandation de prix
+   * @param partnerId L'ID du partenaire
+   * @param deviceModel Le modèle d'appareil
+   * @param storage La capacité de stockage
+   * @param condition L'état de l'appareil
+   * @param approved Statut d'approbation
+   */
+  async updateRecommendationApproval(
+    partnerId: number, 
+    deviceModel: string, 
+    storage: string, 
+    condition: string, 
+    approved: boolean
+  ): Promise<PriceRecommendation | null> {
+    try {
+      const [updatedRecommendation] = await db
+        .update(priceRecommendations)
+        .set({ approved, updatedAt: new Date() })
+        .where(
+          and(
+            eq(priceRecommendations.partnerId, partnerId),
+            eq(priceRecommendations.deviceModel, deviceModel),
+            eq(priceRecommendations.storage, storage),
+            eq(priceRecommendations.condition, condition)
+          )
+        )
+        .returning();
+      
+      return updatedRecommendation || null;
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour de l'approbation:", error);
+      
+      // Fallback en mémoire
+      const index = this.tempRecommendations.findIndex(
+        rec => rec.partnerId === partnerId && 
+              rec.deviceModel === deviceModel &&
+              rec.storage === storage &&
+              rec.condition === condition
+      );
+      
+      if (index !== -1) {
+        this.tempRecommendations[index].approved = approved;
+        this.tempRecommendations[index].updatedAt = new Date();
+        return this.tempRecommendations[index] as PriceRecommendation;
+      }
+      
+      return null;
+    }
+  }
+
+  /**
+   * Calculer une recommandation de prix basée sur les données d'inventaire
+   * @param item L'élément d'inventaire
+   * @param partnerId L'ID du partenaire
+   */
+  calculatePriceRecommendation(item: InsertInventoryItem, partnerId: number): InsertPriceRecommendation {
+    // Initialiser la recommandation avec le prix de revente comme base
+    let recommendedPrice = item.resalePrice;
+    let reason = "";
+
+    // Ajuster en fonction de la quantité en stock
+    if (item.quantityInStock > 10) {
+      // Réduire le prix pour les modèles surstockés
+      const stockReduction = Math.min(20, item.quantityInStock * 0.5);
+      recommendedPrice *= (1 - stockReduction / 100);
+      reason += `Prix réduit de ${stockReduction.toFixed(1)}% en raison d'un stock élevé (${item.quantityInStock} unités). `;
+    }
+
+    // Ajuster en fonction du taux de rotation des stocks
+    if (item.sellThroughRate.includes("High") || item.sellThroughRate.includes("Élevé")) {
+      // Augmenter le prix pour les modèles qui se vendent rapidement
+      recommendedPrice *= 1.1;
+      reason += "Prix augmenté de 10% en raison d'un taux de rotation élevé. ";
+    } else if (item.sellThroughRate.includes("Low") || item.sellThroughRate.includes("Faible")) {
+      // Réduire le prix pour les modèles qui se vendent lentement
+      recommendedPrice *= 0.9;
+      reason += "Prix réduit de 10% en raison d'un taux de rotation faible. ";
+    }
+
+    // Ajuster en fonction des jours en stock
+    if (item.daysInStock > 30) {
+      const daysAdjustment = Math.min(15, (item.daysInStock - 30) * 0.2);
+      recommendedPrice *= (1 - daysAdjustment / 100);
+      reason += `Prix réduit de ${daysAdjustment.toFixed(1)}% car en stock depuis ${item.daysInStock} jours. `;
+    }
+
+    // Ajuster en fonction de l'état de la batterie
+    const batteryPercentage = parseInt(item.batteryHealth);
+    if (!isNaN(batteryPercentage) && batteryPercentage < 85) {
+      const batteryReduction = Math.min(20, (85 - batteryPercentage) * 0.5);
+      recommendedPrice *= (1 - batteryReduction / 100);
+      reason += `Prix réduit de ${batteryReduction.toFixed(1)}% en raison de la santé de la batterie à ${batteryPercentage}%. `;
+    } else if (item.batteryHealth.includes("Poor") || item.batteryHealth.includes("Faible")) {
+      recommendedPrice *= 0.85;
+      reason += "Prix réduit de 15% en raison d'une batterie en mauvais état. ";
+    }
+
+    // Ajuster en fonction des défauts
+    if (item.defects && item.defects.length > 0) {
+      // Plus le texte de défauts est long, plus on suppose que l'appareil a des problèmes
+      const defectReduction = Math.min(25, item.defects.length * 0.1);
+      recommendedPrice *= (1 - defectReduction / 100);
+      reason += `Prix réduit de ${defectReduction.toFixed(1)}% en raison des défauts signalés. `;
+    }
+
+    // Limiter le prix d'achat à au maximum 70% du prix de revente
+    const maxBuyPrice = item.resalePrice * 0.7;
+    if (recommendedPrice > maxBuyPrice) {
+      recommendedPrice = maxBuyPrice;
+      reason += `Prix plafonné à 70% du prix de revente (${maxBuyPrice.toFixed(2)}€). `;
+    }
+
+    // Arrondir le prix recommandé au nombre entier le plus proche
+    recommendedPrice = Math.round(recommendedPrice);
+
+    return {
+      partnerId,
+      deviceModel: item.deviceModel,
+      storage: item.storage,
+      condition: item.condition,
+      recommendedPrice,
+      reason: reason.trim(),
+      approved: false,
+      inventory: item as any,
+    };
+  }
+}
+
+export const inventoryService = new InventoryService();

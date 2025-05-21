@@ -46,6 +46,7 @@ import { tawkWebhookRouter } from "./webhooks/tawk";
 import { ZodError } from "zod";
 import { createGeminiAnalysisRoutes } from "./gemini-analysis-routes";
 import { createFeatureTestRoutes } from "./feature-test-routes";
+import { createPartnerInventoryRoutes } from "./partner-inventory-routes";
 
 // Setup storage for file uploads
 const storage_config = multer.diskStorage({
@@ -102,6 +103,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const featureTestRoutes = createFeatureTestRoutes();
   app.use(featureTestRoutes);
   console.log("Routes de tests fonctionnels séquentiels initialisées");
+  
+  // Ajouter les routes pour la gestion d'inventaire des partenaires
+  const partnerInventoryRoutes = createPartnerInventoryRoutes();
+  app.use(partnerInventoryRoutes);
+  console.log("Routes de gestion d'inventaire des partenaires initialisées");
   
   // Setup session middleware
   const SessionStore = MemoryStore(session);

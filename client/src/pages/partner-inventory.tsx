@@ -1,0 +1,234 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { UploadInventoryForm } from "@/components/partner/upload-inventory-form";
+import { InventoryList } from "@/components/partner/inventory-list";
+import { RecommendationsList } from "@/components/partner/recommendations-list";
+import { Separator } from "@/components/ui/separator";
+import { UploadCloud, RefreshCw, ThumbsUp, ThumbsDown } from "lucide-react";
+
+export default function PartnerInventoryPage() {
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState("inventory");
+
+  // Requête pour obtenir l'inventaire courant
+  const { 
+    data: inventoryData,
+    isLoading: inventoryLoading,
+    error: inventoryError,
+    refetch: refetchInventory
+  } = useQuery({
+    queryKey: ["/api/partner/inventory"],
+    enabled: !!user && user.role === "partner"
+  });
+
+  // Requête pour obtenir les recommandations de prix
+  const { 
+    data: recommendationsData,
+    isLoading: recommendationsLoading,
+    error: recommendationsError,
+    refetch: refetchRecommendations
+  } = useQuery({
+    queryKey: ["/api/partner/price-recommendations"],
+    enabled: !!user && user.role === "partner"
+  });
+
+  // Mutation pour générer de nouvelles recommandations de prix
+  const generateRecommendationsMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("GET", "/api/partner/recommend-prices");
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Recommandations générées",
+        description: "Les recommandations de prix ont été générées avec succès.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/price-recommendations"] });
+      setActiveTab("recommendations");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: `Erreur lors de la génération des recommandations : ${error.message}`,
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Mutation pour valider une recommandation de prix
+  const validateRecommendationMutation = useMutation({
+    mutationFn: async (data: { deviceModel: string, storage: string, condition: string, approved: boolean }) => {
+      const res = await apiRequest("POST", "/api/partner/validate-recommendation", data);
+      return res.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: data.message,
+        description: "La recommandation a été mise à jour avec succès.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/price-recommendations"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: `Erreur lors de la validation de la recommandation : ${error.message}`,
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Gérer l'approbation ou le rejet d'une recommandation
+  const handleRecommendationValidation = (deviceModel: string, storage: string, condition: string, approved: boolean) => {
+    validateRecommendationMutation.mutate({ deviceModel, storage, condition, approved });
+  };
+
+  // Vérifier si l'utilisateur a le rôle de partenaire
+  if (user && user.role !== "partner" && user.role !== "admin") {
+    return (
+      <div className="container mx-auto py-8">
+        <Alert className="mb-6">
+          <AlertTitle>Accès refusé</AlertTitle>
+          <AlertDescription>
+            Vous n'avez pas les permissions nécessaires pour accéder à cette page. 
+            Seuls les partenaires peuvent gérer l'inventaire et les recommandations de prix.
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight mb-2">Gestion de l'inventaire partenaire</h1>
+        <p className="text-muted-foreground">
+          Uploadez votre inventaire et recevez des recommandations de prix optimisées pour les reprises.
+        </p>
+      </div>
+      
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="inventory">
+            Inventaire
+          </TabsTrigger>
+          <TabsTrigger value="recommendations">
+            Recommandations de prix
+          </TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="inventory" className="mt-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Formulaire d'upload d'inventaire */}
+            <Card className="md:col-span-1">
+              <CardHeader>
+                <CardTitle>Upload d'inventaire</CardTitle>
+                <CardDescription>
+                  Uploadez vos données d'inventaire au format JSON pour recevoir des recommandations de prix.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <UploadInventoryForm 
+                  onSuccess={() => {
+                    refetchInventory();
+                    toast({
+                      title: "Upload réussi",
+                      description: "Votre inventaire a été uploadé avec succès.",
+                    });
+                  }}
+                />
+              </CardContent>
+            </Card>
+            
+            {/* Liste d'inventaire */}
+            <Card className="md:col-span-2">
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>Inventaire actuel</CardTitle>
+                  <CardDescription>
+                    Vos données d'inventaire actuellement enregistrées
+                  </CardDescription>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => refetchInventory()}
+                  disabled={inventoryLoading}
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Actualiser
+                </Button>
+              </CardHeader>
+              <CardContent>
+                <InventoryList 
+                  data={inventoryData} 
+                  isLoading={inventoryLoading}
+                  error={inventoryError}
+                />
+              </CardContent>
+              <CardFooter>
+                <Button 
+                  onClick={() => generateRecommendationsMutation.mutate()} 
+                  disabled={!inventoryData?.items?.length || generateRecommendationsMutation.isPending || inventoryLoading}
+                  className="w-full"
+                >
+                  {generateRecommendationsMutation.isPending ? (
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <UploadCloud className="h-4 w-4 mr-2" />
+                  )}
+                  Générer des recommandations de prix
+                </Button>
+              </CardFooter>
+            </Card>
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="recommendations" className="mt-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle>Recommandations de prix</CardTitle>
+                <CardDescription>
+                  Recommandations basées sur votre inventaire et les données du marché
+                </CardDescription>
+              </div>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => refetchRecommendations()}
+                disabled={recommendationsLoading}
+              >
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Actualiser
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <RecommendationsList
+                data={recommendationsData}
+                isLoading={recommendationsLoading}
+                error={recommendationsError}
+                onApprove={(deviceModel, storage, condition) => 
+                  handleRecommendationValidation(deviceModel, storage, condition, true)
+                }
+                onReject={(deviceModel, storage, condition) => 
+                  handleRecommendationValidation(deviceModel, storage, condition, false)
+                }
+                isPending={validateRecommendationMutation.isPending}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

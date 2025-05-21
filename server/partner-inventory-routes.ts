@@ -1,0 +1,188 @@
+import express, { Request, Response } from "express";
+import { authenticate, authorize } from "./auth";
+import { inventoryService } from "./inventory-service";
+import { uploadInventoryJsonSchema, priceRecommendationApprovalSchema } from "../shared/schema/inventory";
+import { ZodError } from "zod";
+
+/**
+ * Crée les routes pour la gestion de l'inventaire des partenaires et les recommandations de prix
+ */
+export function createPartnerInventoryRoutes() {
+  const router = express.Router();
+
+  /**
+   * Route pour uploader les données d'inventaire au format JSON
+   * POST /api/partner/upload-inventory
+   */
+  router.post("/api/partner/upload-inventory", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
+    try {
+      // Valider les données avec Zod
+      const validatedData = uploadInventoryJsonSchema.parse(req.body);
+      const partnerId = req.user.id;
+
+      // Supprimer l'inventaire existant pour ce partenaire
+      await inventoryService.clearPartnerInventory(partnerId);
+
+      // Ajouter chaque élément d'inventaire
+      const inventoryItems = [];
+      for (const item of validatedData.items) {
+        const newItem = await inventoryService.addInventoryItem({
+          ...item,
+          partnerId
+        });
+        inventoryItems.push(newItem);
+      }
+
+      // Répondre avec les éléments d'inventaire ajoutés
+      res.status(201).json({
+        message: `${inventoryItems.length} élément(s) d'inventaire uploadé(s) avec succès`,
+        count: inventoryItems.length,
+        items: inventoryItems
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({
+          message: "Données d'inventaire invalides",
+          errors: error.errors
+        });
+      } else {
+        console.error("Erreur lors de l'upload d'inventaire:", error);
+        res.status(500).json({
+          message: "Erreur interne du serveur lors de l'upload d'inventaire",
+          error: error.message
+        });
+      }
+    }
+  });
+
+  /**
+   * Route pour obtenir l'inventaire d'un partenaire
+   * GET /api/partner/inventory
+   */
+  router.get("/api/partner/inventory", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
+    try {
+      const partnerId = req.user.id;
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      
+      res.status(200).json({
+        count: inventory.length,
+        items: inventory
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'inventaire:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la récupération de l'inventaire",
+        error: error.message
+      });
+    }
+  });
+
+  /**
+   * Route pour obtenir des recommandations de prix basées sur l'inventaire du partenaire
+   * GET /api/partner/recommend-prices
+   */
+  router.get("/api/partner/recommend-prices", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
+    try {
+      const partnerId = req.user.id;
+      
+      // Récupérer l'inventaire du partenaire
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      
+      if (inventory.length === 0) {
+        return res.status(404).json({
+          message: "Aucun élément d'inventaire trouvé pour générer des recommandations",
+        });
+      }
+      
+      // Calculer des recommandations de prix pour chaque élément d'inventaire
+      const recommendations = [];
+      for (const item of inventory) {
+        const recommendation = inventoryService.calculatePriceRecommendation(item, partnerId);
+        const savedRecommendation = await inventoryService.addPriceRecommendation(recommendation);
+        recommendations.push(savedRecommendation);
+      }
+      
+      res.status(200).json({
+        count: recommendations.length,
+        recommendations: recommendations
+      });
+    } catch (error) {
+      console.error("Erreur lors de la génération des recommandations de prix:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la génération des recommandations de prix",
+        error: error.message
+      });
+    }
+  });
+
+  /**
+   * Route pour obtenir les recommandations de prix existantes
+   * GET /api/partner/price-recommendations
+   */
+  router.get("/api/partner/price-recommendations", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
+    try {
+      const partnerId = req.user.id;
+      const recommendations = await inventoryService.getPartnerRecommendations(partnerId);
+      
+      res.status(200).json({
+        count: recommendations.length,
+        recommendations: recommendations
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération des recommandations:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la récupération des recommandations",
+        error: error.message
+      });
+    }
+  });
+
+  /**
+   * Route pour valider ou rejeter une recommandation de prix
+   * POST /api/partner/validate-recommendation
+   */
+  router.post("/api/partner/validate-recommendation", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
+    try {
+      // Valider les données avec Zod
+      const validatedData = priceRecommendationApprovalSchema.parse(req.body);
+      const partnerId = req.user.id;
+      
+      // Mettre à jour l'approbation de la recommandation
+      const updatedRecommendation = await inventoryService.updateRecommendationApproval(
+        partnerId,
+        validatedData.deviceModel,
+        validatedData.storage,
+        validatedData.condition,
+        validatedData.approved
+      );
+      
+      if (!updatedRecommendation) {
+        return res.status(404).json({
+          message: "Recommandation de prix non trouvée"
+        });
+      }
+      
+      res.status(200).json({
+        message: validatedData.approved 
+          ? "Recommandation de prix acceptée avec succès" 
+          : "Recommandation de prix rejetée",
+        recommendation: updatedRecommendation
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({
+          message: "Données de validation invalides",
+          errors: error.errors
+        });
+      } else {
+        console.error("Erreur lors de la validation de la recommandation:", error);
+        res.status(500).json({
+          message: "Erreur interne du serveur lors de la validation de la recommandation",
+          error: error.message
+        });
+      }
+    }
+  });
+
+  return router;
+}

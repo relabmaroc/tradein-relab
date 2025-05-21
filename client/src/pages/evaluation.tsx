@@ -472,13 +472,7 @@ export default function Evaluation() {
             </div>
           )}
           
-          {/* Guided Photo Capture */}
-          {currentStep === 1 && (
-            <GuidedPhotoCapture
-              onComplete={handleMultiplePhotoCapture}
-              onBack={() => setLocation('/')}
-            />
-          )}
+          {/* Suppression du doublon Guided Photo Capture */}
           
           {/* Photo Report Generation (after guided capture) */}
           {currentStep === 1.5 && (

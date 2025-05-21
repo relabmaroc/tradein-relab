@@ -86,31 +86,31 @@ export default function Header() {
     if (isAuthenticated) {
       links.push(
         <NavigationMenuItem key="dashboard">
-          <Link href="/dashboard">
-            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/dashboard">
               Tableau de bord
-            </NavigationMenuLink>
-          </Link>
+            </Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
       );
       
       links.push(
         <NavigationMenuItem key="trade-ins">
-          <Link href="/trade-ins">
-            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/trade-ins">
               Mes trade-ins
-            </NavigationMenuLink>
-          </Link>
+            </Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
       );
       
       links.push(
         <NavigationMenuItem key="communication">
-          <Link href="/communication">
-            <NavigationMenuLink className={navigationMenuTriggerStyle()}>
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/communication">
               Communication
-            </NavigationMenuLink>
-          </Link>
+            </Link>
+          </NavigationMenuLink>
         </NavigationMenuItem>
       );
     }

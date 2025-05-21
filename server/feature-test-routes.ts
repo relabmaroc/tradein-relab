@@ -120,17 +120,21 @@ IMPORTANT: UTILISE UNIQUEMENT CES TERMES TECHNIQUES POUR DÉCRIRE LES DÉFAUTS:
       } else if (testType === "camera_test_ultra_wide") {
         instructions = `Tu vois une photo prise avec la caméra arrière d'un iPhone.
 
-Analyse uniquement la qualité de cette image. Fournis une réponse concise, sous forme de bullet points. Ne donne aucune explication, aucun commentaire technique.
+Analyse MINUTIEUSEMENT la qualité de cette image. Recherche attentivement les défauts visibles comme les taches, zones floues, déformations ou marques sur l'image.
 
-Vérifie :
+Vérifie avec précision :
 - Netteté (mise au point correcte ou floue)
 - Fidélité des couleurs
 - Présence de poussière, tache ou flou localisé
 - Uniformité et équilibre général
+- Marques visibles à n'importe quel endroit
+- Qualité générale de l'objectif
 
-Format de réponse :
+Format de réponse STRICT :
 - Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
-- Liste des défauts visuels (s'il y en a)`;
+- Liste précise des défauts visuels (s'il y en a)
+
+IMPORTANT: Si tu vois des taches, des marques ou tout autre défaut même mineur, tu DOIS les signaler et utiliser ❌`;
       } else if (testType === "camera_test_wide") {
         instructions = `Analyse cette photo prise avec l'objectif principal (1X) d'un iPhone.
 
@@ -249,7 +253,9 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
             // Si aucun défaut n'a été trouvé avec le pattern de liste, essayer de trouver des défauts dans le texte
             if (defects.length === 0) {
               // Chercher des mots-clés typiques de défauts
-              const defectKeywords = ["flou", "tache", "poussière", "rayure", "distorsion", "pixel", "burn-in", 
+              const defectKeywords = ["flou", "tache", "poussière", "rayure", "distorsion", "pixel", 
+                                     "burn-in", "rémanence", "zones fantômes", "pixels morts", "jaunissement", 
+                                     "taches sombres", "écran non calibré", "variations de luminosité",
                                      "uniformité", "brûlure", "colorimétrie", "mise au point", "focus"];
               
               for (const keyword of defectKeywords) {

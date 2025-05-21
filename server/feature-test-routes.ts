@@ -114,65 +114,77 @@ Exemples de bullet points (si défauts) :
 
 Commence directement la réponse sans introduction.`;
       } else if (testType === "camera_test_ultra_wide") {
-        instructions = `INSTRUCTION: Analyse cette photo prise avec la caméra ultra grand-angle (0.5X) arrière d'un iPhone.
+        instructions = `Ta mission: Analyser cette photo prise avec caméra ultra grand-angle 0.5X.
 
-IMPORTANT: Réponds UNIQUEMENT avec le format suivant, sans texte supplémentaire:
+TU DOIS ABSOLUMENT RÉPONDRE AVEC CE FORMAT EXACT:
 
+SI LA PHOTO EST BONNE:
 - Statut : ✅ Photo nette et propre
-OU
+
+SI LA PHOTO A DES DÉFAUTS:
 - Statut : ❌ Défauts détectés
-- Défaut 1 (très bref, max 5 mots)
-- Défaut 2 (si applicable)
-- Etc.
+- [défaut 1 en maximum 5 mots]
+- [défaut 2 en maximum 5 mots si applicable]
 
-Exemples de défauts possibles:
+INTERDICTIONS ABSOLUES:
+- PAS d'explications techniques
+- PAS d'introduction ni de conclusion
+- PAS de phrases complètes
+- PAS d'astérisques ni de formatage spécial
+- PAS d'autres symboles que les bullets et les émojis spécifiés
+
+EXEMPLE PARFAIT DE RÉPONSE:
+- Statut : ❌ Défauts détectés
 - Mise au point floue
-- Couleurs incorrectes
-- Poussière visible sur objectif
-- Tache/flou localisé dans l'image
-- Déséquilibre de luminosité
-
-OBLIGATION: Ne fournis AUCUNE explication, introduction ou conclusion. UNIQUEMENT le format demandé.`;
+- Déséquilibre luminosité`;
       } else if (testType === "camera_test_wide") {
-        instructions = `INSTRUCTION: Analyse cette photo prise avec la caméra grand-angle principale (1X) arrière d'un iPhone.
+        instructions = `Ta mission: Analyser cette photo prise avec caméra principale 1X.
 
-IMPORTANT: Réponds UNIQUEMENT avec le format suivant, sans texte supplémentaire:
+TU DOIS ABSOLUMENT RÉPONDRE AVEC CE FORMAT EXACT:
 
+SI LA PHOTO EST BONNE:
 - Statut : ✅ Photo nette et propre
-OU
+
+SI LA PHOTO A DES DÉFAUTS:
 - Statut : ❌ Défauts détectés
-- Défaut 1 (très bref, max 5 mots)
-- Défaut 2 (si applicable)
-- Etc.
+- [défaut 1 en maximum 5 mots]
+- [défaut 2 en maximum 5 mots si applicable]
 
-Exemples de défauts possibles:
+INTERDICTIONS ABSOLUES:
+- PAS d'explications techniques
+- PAS d'introduction ni de conclusion
+- PAS de phrases complètes
+- PAS d'astérisques ni de formatage spécial
+- PAS d'autres symboles que les bullets et les émojis spécifiés
+
+EXEMPLE PARFAIT DE RÉPONSE:
+- Statut : ❌ Défauts détectés
 - Mise au point floue
-- Couleurs incorrectes
-- Poussière visible sur objectif
-- Tache/flou localisé dans l'image
-- Déséquilibre de luminosité
-
-OBLIGATION: Ne fournis AUCUNE explication, introduction ou conclusion. UNIQUEMENT le format demandé.`;
+- Déséquilibre luminosité`;
       } else if (testType === "camera_test_telephoto") {
-        instructions = `INSTRUCTION: Analyse cette photo prise avec le téléobjectif (2X/3X) arrière d'un iPhone.
+        instructions = `Ta mission: Analyser cette photo prise avec téléobjectif 2X/3X.
 
-IMPORTANT: Réponds UNIQUEMENT avec le format suivant, sans texte supplémentaire:
+TU DOIS ABSOLUMENT RÉPONDRE AVEC CE FORMAT EXACT:
 
+SI LA PHOTO EST BONNE:
 - Statut : ✅ Photo nette et propre
-OU
+
+SI LA PHOTO A DES DÉFAUTS:
 - Statut : ❌ Défauts détectés
-- Défaut 1 (très bref, max 5 mots)
-- Défaut 2 (si applicable)
-- Etc.
+- [défaut 1 en maximum 5 mots]
+- [défaut 2 en maximum 5 mots si applicable]
 
-Exemples de défauts possibles:
+INTERDICTIONS ABSOLUES:
+- PAS d'explications techniques
+- PAS d'introduction ni de conclusion
+- PAS de phrases complètes
+- PAS d'astérisques ni de formatage spécial
+- PAS d'autres symboles que les bullets et les émojis spécifiés
+
+EXEMPLE PARFAIT DE RÉPONSE:
+- Statut : ❌ Défauts détectés
 - Mise au point floue
-- Couleurs incorrectes
-- Poussière visible sur objectif
-- Tache/flou localisé dans l'image
-- Déséquilibre de luminosité
-
-OBLIGATION: Ne fournis AUCUNE explication, introduction ou conclusion. UNIQUEMENT le format demandé.`;
+- Déséquilibre luminosité`;
       } else if (testType === "final_diagnostic_summary") {
         instructions = "Extrais et interprète le rapport de diagnostic complet affiché sur l'image. Résume clairement l'état de tous les composants et signale les problèmes critiques. Formate le résultat comme une liste de vérification de composants (✅ / ❌ / ⚠️).";
       }

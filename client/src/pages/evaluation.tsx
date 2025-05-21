@@ -532,9 +532,15 @@ export default function Evaluation() {
                     structuredTestResults: structuredTestResults,
                     evaluationValue: evaluationValue
                   }));
-                  
-                  // Passer directement à l'étape d'évaluation
+                }}
+                onContinue={() => {
+                  // Quand l'utilisateur clique sur Continuer, passer à l'étape d'évaluation
                   setCurrentStep(3);
+                  
+                  toast({
+                    title: "Évaluation en cours",
+                    description: "Affichage des résultats complets d'évaluation",
+                  });
                 }}
                 onSkip={() => setCurrentStep(1)}
               />

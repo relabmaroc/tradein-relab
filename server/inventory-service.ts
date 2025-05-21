@@ -2,6 +2,7 @@ import { db } from "./db";
 import { partnerInventory, priceRecommendations, insertInventoryItemSchema, insertPriceRecommendationSchema } from "../shared/schema/inventory";
 import { eq, and } from "drizzle-orm";
 import type { InsertInventoryItem, InsertPriceRecommendation, InventoryItem, PriceRecommendation } from "../shared/schema/inventory";
+import { getPricingCoefficients, PricingCoefficients } from "./pricing-coefficients-service";
 
 /**
  * Service pour gérer les fonctionnalités d'inventaire des partenaires et les recommandations de prix
@@ -149,16 +150,20 @@ class InventoryService {
    * @param partnerId L'ID du partenaire
    */
   calculatePriceRecommendation(item: InsertInventoryItem, partnerId: number): InsertPriceRecommendation {
+    // Récupérer les coefficients de prix configurés
+    const coefficients = getPricingCoefficients();
+    
     // Initialiser la recommandation avec le prix de revente comme base
     let recommendedPrice = item.resalePrice;
     let reason = "";
 
-    // Ajuster en fonction de la quantité en stock
+    // Ajuster en fonction de la quantité en stock et du coefficient de pression de stock
     if (item.quantityInStock > 10) {
-      // Réduire le prix pour les modèles surstockés
-      const stockReduction = Math.min(20, item.quantityInStock * 0.5);
+      // Utiliser le coefficient de pression de stock pour calculer la réduction
+      const stockPressureFactor = coefficients.stockPressureRatio;
+      const stockReduction = Math.min(25, item.quantityInStock * (1 - stockPressureFactor) * 10);
       recommendedPrice *= (1 - stockReduction / 100);
-      reason += `Prix réduit de ${stockReduction.toFixed(1)}% en raison d'un stock élevé (${item.quantityInStock} unités). `;
+      reason += `Prix réduit de ${stockReduction.toFixed(1)}% en raison d'un stock élevé (${item.quantityInStock} unités, coefficient: ${stockPressureFactor}). `;
     }
 
     // Ajuster en fonction du taux de rotation des stocks
@@ -174,11 +179,13 @@ class InventoryService {
       }
     }
 
-    // Ajuster en fonction des jours en stock
+    // Ajuster en fonction des jours en stock et de la pénalité de vieillissement
     if (item.daysInStock > 30) {
-      const daysAdjustment = Math.min(15, (item.daysInStock - 30) * 0.2);
+      // Utiliser le coefficient de pénalité de vieillissement
+      const agingPenalty = coefficients.agingPenaltyPerDay;
+      const daysAdjustment = Math.min(20, (item.daysInStock - 30) * agingPenalty * 100);
       recommendedPrice *= (1 - daysAdjustment / 100);
-      reason += `Prix réduit de ${daysAdjustment.toFixed(1)}% car en stock depuis ${item.daysInStock} jours. `;
+      reason += `Prix réduit de ${daysAdjustment.toFixed(1)}% car en stock depuis ${item.daysInStock} jours (pénalité journalière: ${(agingPenalty * 100).toFixed(2)}%). `;
     }
 
     // Ajuster en fonction de l'état de la batterie
@@ -192,19 +199,43 @@ class InventoryService {
       }
     }
 
-    // Ajuster en fonction des défauts
+    // Ajuster en fonction des défauts et du coefficient de pénalité pour défauts
     if (item.defects && item.defects.length > 0) {
-      // Plus le texte de défauts est long, plus on suppose que l'appareil a des problèmes
-      const defectReduction = Math.min(25, item.defects.length * 0.1);
+      // Utiliser le coefficient de pénalité pour défauts
+      const defectPenaltyCoeff = coefficients.defectPenalty;
+      const defectFactor = Math.min(item.defects.length * 0.01, 1); // Facteur de 0 à 1 basé sur la longueur du texte
+      const defectReduction = defectFactor * defectPenaltyCoeff * 100;
       recommendedPrice *= (1 - defectReduction / 100);
-      reason += `Prix réduit de ${defectReduction.toFixed(1)}% en raison des défauts signalés. `;
+      reason += `Prix réduit de ${defectReduction.toFixed(1)}% en raison des défauts signalés (pénalité: ${(defectPenaltyCoeff * 100).toFixed(0)}%). `;
     }
 
-    // Limiter le prix d'achat à au maximum 70% du prix de revente
-    const maxBuyPrice = item.resalePrice * 0.7;
-    if (recommendedPrice > maxBuyPrice) {
-      recommendedPrice = maxBuyPrice;
-      reason += `Prix plafonné à 70% du prix de revente (${maxBuyPrice.toFixed(2)}€). `;
+    // Appliquer le coefficient du canal de revente
+    let channelCoefficient = 1;
+    if (item.resaleChannel) {
+      const channel = item.resaleChannel.toLowerCase();
+      if (channel.includes('ebay')) {
+        channelCoefficient = coefficients.channelEbay;
+        reason += `Ajustement selon le canal de vente eBay (coefficient: ${channelCoefficient}). `;
+      } else if (channel.includes('amazon')) {
+        channelCoefficient = coefficients.channelAmazon;
+        reason += `Ajustement selon le canal de vente Amazon (coefficient: ${channelCoefficient}). `;
+      } else if (channel.includes('direct') || channel.includes('store')) {
+        channelCoefficient = coefficients.channelDirect;
+        reason += `Ajustement selon le canal de vente direct/magasin (coefficient: ${channelCoefficient}). `;
+      }
+      recommendedPrice *= channelCoefficient;
+    }
+
+    // Appliquer la limite de ratio de marge (prix de revente / prix de reprise)
+    const minTradeInPrice = item.resalePrice / coefficients.marginRatioMax;
+    const maxTradeInPrice = item.resalePrice / coefficients.marginRatioMin;
+    
+    if (recommendedPrice < minTradeInPrice) {
+      recommendedPrice = minTradeInPrice;
+      reason += `Prix augmenté pour maintenir un ratio de marge maximum de ${coefficients.marginRatioMax}. `;
+    } else if (recommendedPrice > maxTradeInPrice) {
+      recommendedPrice = maxTradeInPrice;
+      reason += `Prix réduit pour maintenir un ratio de marge minimum de ${coefficients.marginRatioMin}. `;
     }
 
     // Arrondir le prix recommandé au nombre entier le plus proche

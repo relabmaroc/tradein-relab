@@ -337,5 +337,74 @@ export function createPartnerInventoryRoutes() {
     }
   });
 
+  /**
+   * Récupère les coefficients de prix actuels
+   * GET /api/partner/pricing-coefficients
+   */
+  router.get("/api/partner/pricing-coefficients", authenticate, authorize(["admin"]), async (req: Request, res: Response) => {
+    try {
+      const coefficients = getPricingCoefficients();
+      res.status(200).json(coefficients);
+    } catch (error) {
+      console.error("Erreur lors de la récupération des coefficients de prix:", error);
+      res.status(500).json({
+        message: "Erreur lors de la récupération des coefficients de prix",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
+   * Met à jour les coefficients de prix et régénère les recommandations si demandé
+   * POST /api/partner/update-pricing-coefficients
+   */
+  router.post("/api/partner/update-pricing-coefficients", authenticate, authorize(["admin"]), async (req: Request, res: Response) => {
+    try {
+      // Valider les données reçues
+      const updatedCoefficients: PricingCoefficients = {
+        stockPressureRatio: parseFloat(req.body.stockPressureRatio) || 0.95,
+        agingPenaltyPerDay: parseFloat(req.body.agingPenaltyPerDay) || 0.001,
+        defectPenalty: parseFloat(req.body.defectPenalty) || 0.15,
+        channelEbay: parseFloat(req.body.channelEbay) || 1.05,
+        channelAmazon: parseFloat(req.body.channelAmazon) || 1.10,
+        channelDirect: parseFloat(req.body.channelDirect) || 1.00,
+        marginRatioMin: parseFloat(req.body.marginRatioMin) || 1.3,
+        marginRatioMax: parseFloat(req.body.marginRatioMax) || 1.6
+      };
+
+      // Enregistrer les coefficients mis à jour
+      const savedCoefficients = await savePricingCoefficients(updatedCoefficients);
+      
+      // Optionnellement, si "regenerateRecommendations" est true, régénérer les recommandations
+      if (req.body.regenerateRecommendations === true) {
+        // Récupérer tous les éléments d'inventaire
+        const partnerId = 1; // Pour tester, à remplacer par la valeur appropriée en production
+        const inventory = await inventoryService.getPartnerInventory(partnerId);
+        
+        // Supprimer les recommandations existantes
+        await inventoryService.clearPartnerRecommendations(partnerId);
+        
+        // Calculer de nouvelles recommandations avec les nouveaux coefficients
+        const recommendations = [];
+        for (const item of inventory) {
+          const recommendation = inventoryService.calculatePriceRecommendation(item, partnerId);
+          const savedRecommendation = await inventoryService.addPriceRecommendation(recommendation);
+          recommendations.push(savedRecommendation);
+        }
+      }
+      
+      res.status(200).json({
+        message: "Coefficients de prix mis à jour avec succès",
+        coefficients: savedCoefficients
+      });
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour des coefficients de prix:", error);
+      res.status(500).json({
+        message: "Erreur lors de la mise à jour des coefficients de prix",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
   return router;
 }

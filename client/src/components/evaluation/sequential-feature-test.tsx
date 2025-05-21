@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 import { 
@@ -20,7 +19,9 @@ import {
   ClipboardList,
   CircleCheck,
   CircleX,
-  Circle
+  Circle,
+  CheckCircle,
+  Loader2 as Loader
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
@@ -79,7 +80,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
   const { toast } = useToast();
   const [tests, setTests] = useState<PhotoTest[]>(SEQUENTIAL_TESTS);
   const [currentTestIndex, setCurrentTestIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState('guide');
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -87,6 +87,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [captureMode, setCaptureMode] = useState<'camera' | 'upload'>('camera');
   
   const currentTest = tests[currentTestIndex];
   
@@ -109,9 +110,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
     try {
       // Arrêter la caméra si elle est déjà active
       stopCamera();
-      
-      // Passer à l'onglet de la caméra
-      setActiveTab('camera');
       
       // Définir les contraintes pour obtenir une bonne qualité d'image
       const constraints = {
@@ -151,8 +149,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
     
     // Logs pour débogage
     console.log('[CHROME-CAMERA-FIX] forceStopAllMediaTracks called, stopping streams');
-    console.log('[CHROME-CAMERA-FIX] All media tracks and streams have been stopped and reset');
-    console.log('[CHROME-CAMERA-FIX] GC trigger attempted');
   };
   
   // Capturer une image
@@ -189,9 +185,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
         
         // Analyser l'image
         await analyzeImage(file, currentTest.test_id);
-        
-        // Passer à l'onglet de résultats
-        setActiveTab('results');
       }, 'image/jpeg', 0.95);
     }
   };
@@ -225,9 +218,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
     
     // Analyser l'image
     analyzeImage(file, currentTest.test_id);
-    
-    // Passer à l'onglet de résultats
-    setActiveTab('results');
   };
   
   // Analyser l'image
@@ -292,7 +282,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
   const goToNextTest = () => {
     if (currentTestIndex < tests.length - 1) {
       setCurrentTestIndex(currentTestIndex + 1);
-      setActiveTab('guide');
+      setIsCapturing(false);
       stopCamera();
     } else {
       // Tous les tests sont terminés, préparer les résultats
@@ -343,7 +333,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
       return <Circle className="h-5 w-5 text-gray-400" />;
     }
   };
-  
+
   return (
     <div className="space-y-6">
       {/* Barre de progression */}
@@ -401,269 +391,369 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
           </div>
         </CardHeader>
         
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="px-4 border-b">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="guide">Guide</TabsTrigger>
-              <TabsTrigger value="camera" disabled={!isCapturing}>Caméra</TabsTrigger>
-              <TabsTrigger value="results" disabled={currentTest.status !== 'completed'}>Résultats</TabsTrigger>
-            </TabsList>
-          </div>
-          
-          {/* Onglet Guide */}
-          <TabsContent value="guide" className="p-0">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 border-t">
-              {/* Colonne gauche: Instructions */}
+        {/* Contenu sans onglets - affichage basé sur l'état */}
+        <CardContent className="p-0">
+          <div className="border-t">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
+              {/* COLONNE GAUCHE */}
               <div className="md:border-r p-6 space-y-6">
-                <div className="flex items-start space-x-4">
-                  <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                    {currentTest.test_id === 'screen_white_analysis' ? (
-                      <Smartphone className="h-5 w-5 text-primary" />
-                    ) : currentTest.test_id === 'camera_test' ? (
-                      <Camera className="h-5 w-5 text-primary" />
-                    ) : (
-                      <ClipboardList className="h-5 w-5 text-primary" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="font-medium text-lg">Instructions</h3>
-                    <p className="text-sm mt-1 text-muted-foreground">{currentTest.description}</p>
-                  </div>
-                </div>
-                
-                <div className="rounded-md bg-amber-50 border border-amber-100 p-4">
-                  <p className="text-sm text-amber-800">
-                    <span className="font-medium">Conseil: </span>
-                    Assurez-vous que l'éclairage est bon et que l'appareil est bien visible sur la photo.
-                  </p>
-                </div>
-                
-                <div className="border border-dashed rounded-md p-6 flex flex-col items-center justify-center">
-                  <Camera className="h-12 w-12 text-muted-foreground mb-4" />
-                  <p className="text-center text-sm font-medium mb-6">Comment souhaitez-vous procéder ?</p>
-                  <p className="text-center text-xs text-muted-foreground mb-4">Choisissez une option pour prendre une photo</p>
-                  
-                  <div className="grid grid-cols-2 gap-2 w-full">
-                    <Button
-                      variant="outline"
-                      onClick={startCamera}
-                      disabled={isAnalyzing}
-                      className="flex items-center gap-2"
-                    >
-                      <Camera className="h-4 w-4" />
-                      Utiliser la caméra
-                    </Button>
-                    
-                    <div className="relative">
-                      <Button
-                        variant="outline"
-                        className="w-full flex items-center gap-2"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={isAnalyzing}
-                      >
-                        <Upload className="h-4 w-4" />
-                        Choisir un fichier
-                      </Button>
-                      <input
-                        type="file"
-                        ref={fileInputRef}
-                        className="hidden"
-                        accept="image/*"
-                        onChange={handleFileUpload}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              
-              {/* Colonne droite: Aperçu/Résultats */}
-              <div className="hidden md:flex flex-col items-center justify-center bg-muted/20 min-h-[300px]">
-                <div className="rounded-full bg-muted w-20 h-20 mb-4 flex items-center justify-center">
-                  <Camera className="h-10 w-10 text-muted-foreground/50" />
-                </div>
-                <p className="text-muted-foreground text-sm mb-1">Démarrez le scanner photo pour commencer</p>
-                <p className="text-xs text-muted-foreground">Les résultats d'analyse apparaîtront ici</p>
-              </div>
-            </div>
-          </TabsContent>
-          
-          {/* Onglet Caméra */}
-          <TabsContent value="camera" className="p-0">
-            <div className="relative bg-black aspect-video">
-              <video 
-                ref={videoRef} 
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-contain"
-              />
-              <div className="absolute bottom-0 left-0 w-full p-4 flex justify-center">
-                <Button
-                  size="lg"
-                  onClick={captureImage}
-                  className="rounded-full h-14 w-14 flex items-center justify-center"
-                  disabled={isAnalyzing}
-                >
-                  {isAnalyzing ? (
-                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  ) : (
-                    <div className="h-10 w-10 rounded-full border-2 border-white" />
-                  )}
-                </Button>
-              </div>
-            </div>
-          </TabsContent>
-          
-          {/* Onglet Résultats */}
-          <TabsContent value="results" className="p-0">
-            {currentTest.status === 'completed' && currentTest.result && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-0 border-t">
-                {/* Colonne gauche: Image capturée */}
-                <div className="bg-black aspect-video md:aspect-auto md:h-full relative overflow-hidden">
-                  {currentTest.imageUrl && (
-                    <img 
-                      src={currentTest.imageUrl} 
-                      alt={currentTest.test_name}
-                      className="w-full h-full object-contain"
-                    />
-                  )}
-                  {!currentTest.imageUrl && (
-                    <div className="flex items-center justify-center h-full">
-                      <ImageIcon className="h-16 w-16 text-muted-foreground/50" />
-                    </div>
-                  )}
-                </div>
-                
-                {/* Colonne droite: Résultats de l'analyse */}
-                <div className="p-6 space-y-6 border-l">
-                  {/* En-tête avec statut */}
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-medium text-lg">Résultats de l'analyse</h3>
-                    <ResultStatusBadge status={currentTest.result.status} />
-                  </div>
-                  
-                  <Separator />
-                  
-                  {/* Description générale */}
-                  <div>
-                    <p className="text-sm">{currentTest.result.details}</p>
-                  </div>
-                  
-                  {/* Détails des composants */}
-                  {currentTest.result.components && (
-                    <div className="space-y-4 mt-4">
-                      <h4 className="font-medium text-sm">Détails des composants</h4>
-                      <div className="space-y-2">
-                        {Object.entries(currentTest.result.components).map(([key, value]) => (
-                          <div key={key} className="flex items-center px-2 py-1.5 rounded-md hover:bg-muted/50">
-                            <div className="mr-3">
-                              <ComponentStatusIcon status={value.status} />
-                            </div>
-                            <div className="flex-1">
-                              <div className="flex justify-between items-center">
-                                <p className="font-medium capitalize">{key}</p>
-                                <ResultStatusBadge status={value.status} />
-                              </div>
-                              {value.details && (
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                  {value.details}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        ))}
+                {/* Affichage des instructions si on n'est pas en mode capture */}
+                {!isCapturing && currentTest.status !== 'completed' && (
+                  <>
+                    <div className="flex items-start space-x-4">
+                      <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        {currentTest.test_id === 'screen_white_analysis' ? (
+                          <Smartphone className="h-5 w-5 text-primary" />
+                        ) : currentTest.test_id === 'camera_test' ? (
+                          <Camera className="h-5 w-5 text-primary" />
+                        ) : (
+                          <ClipboardList className="h-5 w-5 text-primary" />
+                        )}
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-lg">Instructions</h3>
+                        <p className="text-sm mt-1 text-muted-foreground">{currentTest.description}</p>
                       </div>
                     </div>
-                  )}
-                  
-                  {/* Actions */}
-                  <div className="flex justify-between items-center space-x-2 pt-4">
+                    
+                    <div className="rounded-md bg-amber-50 border border-amber-100 p-4">
+                      <p className="text-sm text-amber-800">
+                        <span className="font-medium">Conseil: </span>
+                        Assurez-vous que l'éclairage est bon et que l'appareil est bien visible sur la photo.
+                      </p>
+                    </div>
+                    
+                    <div className="border border-dashed rounded-md p-6 flex flex-col items-center justify-center">
+                      <Camera className="h-12 w-12 text-muted-foreground mb-4" />
+                      <p className="text-center text-sm font-medium mb-6">Comment souhaitez-vous procéder ?</p>
+                      <p className="text-center text-xs text-muted-foreground mb-4">Choisissez une option pour prendre une photo</p>
+                      
+                      <div className="w-full space-y-4">
+                        <Button 
+                          className="w-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center"
+                          onClick={() => {
+                            setCaptureMode('camera');
+                            setIsCapturing(true);
+                            startCamera();
+                          }}
+                        >
+                          <Camera className="h-5 w-5 mr-2" />
+                          Utiliser la caméra
+                        </Button>
+                        
+                        <p className="text-center text-xs text-muted-foreground">ou</p>
+                        
+                        <input
+                          type="file"
+                          ref={fileInputRef}
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleFileUpload}
+                        />
+                        <Button 
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className="h-5 w-5 mr-2" />
+                          Importer une image
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* Affichage de la caméra en mode capture */}
+                {isCapturing && (
+                  <div className="mb-4">
+                    <h3 className="font-medium text-lg mb-2">Capture d'image</h3>
+                    <p className="text-sm text-muted-foreground mb-4">Assurez-vous que l'appareil est bien visible et que l'éclairage est approprié.</p>
+                    
+                    <div className="relative rounded-md overflow-hidden bg-black border">
+                      <video 
+                        ref={videoRef} 
+                        className="w-full h-auto" 
+                        autoPlay 
+                        playsInline
+                      />
+                      
+                      <canvas ref={canvasRef} className="hidden" />
+                      
+                      {/* Overlay pendant l'analyse */}
+                      {isAnalyzing && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-70">
+                          <div className="text-center text-white px-4 py-2">
+                            <Loader className="h-8 w-8 mx-auto mb-2 animate-spin" />
+                            <p>Analyse en cours...</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="flex mt-4 space-x-2">
+                      <Button
+                        variant="outline"
+                        className="flex-1 flex items-center justify-center"
+                        onClick={() => {
+                          setIsCapturing(false);
+                          stopCamera();
+                        }}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        Annuler
+                      </Button>
+                      
+                      <Button
+                        className="flex-1 bg-blue-600 hover:bg-blue-700 flex items-center justify-center"
+                        onClick={captureImage}
+                        disabled={isAnalyzing}
+                      >
+                        <Camera className="h-4 w-4 mr-2" />
+                        Capturer
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Affichage de l'image après capture si test complété */}
+                {currentTest.status === 'completed' && (
+                  <>
+                    <h3 className="font-medium text-lg mb-2">Image analysée</h3>
+                    
+                    {currentTest.imageUrl && (
+                      <div className="rounded-md overflow-hidden border mb-4">
+                        <img 
+                          src={currentTest.imageUrl} 
+                          alt="Photo du test" 
+                          className="w-full h-auto"
+                        />
+                      </div>
+                    )}
+                    
                     <Button 
                       variant="outline"
-                      onClick={startCamera}
-                      className="flex items-center gap-2"
+                      className="w-full"
+                      onClick={() => {
+                        setCaptureMode('camera');
+                        setIsCapturing(true);
+                        startCamera();
+                      }}
                     >
-                      <RefreshCw className="h-4 w-4" />
-                      Refaire le test
+                      <Camera className="h-4 w-4 mr-2" />
+                      Reprendre la photo
                     </Button>
+                  </>
+                )}
+              </div>
+              
+              {/* COLONNE DROITE */}
+              <div className="bg-gray-50 p-6">
+                {/* Si pas encore terminé et pas en mode capture: aperçu de préparation */}
+                {!isCapturing && currentTest.status !== 'completed' && (
+                  <div className="flex items-center justify-center h-full">
+                    <div className="text-center max-w-xs">
+                      <div className="w-32 h-32 bg-white rounded-full mx-auto flex items-center justify-center shadow-sm border mb-4">
+                        <Smartphone className="h-16 w-16 text-muted-foreground" />
+                      </div>
+                      <h3 className="font-medium">Test {currentTestIndex + 1} sur {tests.length}</h3>
+                      <p className="text-sm text-muted-foreground mt-2">Préparez votre appareil et suivez les instructions pour effectuer ce test.</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Si en mode capture: instructions détaillées */}
+                {isCapturing && (
+                  <div className="space-y-4">
+                    <h3 className="font-medium text-lg mb-2">Instructions pour ce test</h3>
                     
-                    {currentTestIndex < tests.length - 1 ? (
-                      <Button 
-                        onClick={goToNextTest}
-                        className="flex items-center gap-2"
-                      >
-                        Test suivant
-                        <ArrowRight className="h-4 w-4" />
-                      </Button>
-                    ) : (
-                      <Button 
-                        onClick={goToNextTest}
-                        className="flex items-center gap-2"
-                      >
-                        Terminer
-                        <CheckCircle2 className="h-4 w-4" />
-                      </Button>
+                    {currentTest.test_id === 'screen_white_analysis' && (
+                      <div className="space-y-4">
+                        <p className="text-sm">Pour capturer l'écran blanc:</p>
+                        <ol className="list-decimal text-sm pl-5 space-y-2">
+                          <li>Assurez-vous que l'écran affiche une image entièrement blanche</li>
+                          <li>Évitez les reflets directs</li>
+                          <li>Positionnez l'appareil perpendiculairement à la caméra</li>
+                          <li>L'écran doit être visible en entier</li>
+                        </ol>
+                      </div>
+                    )}
+                    
+                    {currentTest.test_id === 'camera_test' && (
+                      <div className="space-y-4">
+                        <p className="text-sm">Pour tester la caméra:</p>
+                        <ol className="list-decimal text-sm pl-5 space-y-2">
+                          <li>Utilisez la caméra arrière de l'appareil</li>
+                          <li>Prenez une photo d'un objet bien éclairé</li>
+                          <li>Assurez-vous que l'image est nette</li>
+                          <li>Importez la photo prise</li>
+                        </ol>
+                      </div>
+                    )}
+                    
+                    {currentTest.test_id === 'final_diagnostic_summary' && (
+                      <div className="space-y-4">
+                        <p className="text-sm">Pour le rapport de diagnostic:</p>
+                        <ol className="list-decimal text-sm pl-5 space-y-2">
+                          <li>Ouvrez l'application de diagnostic sur l'appareil</li>
+                          <li>Allez à la page de résumé ou de rapport</li>
+                          <li>Assurez-vous que tous les résultats sont visibles</li>
+                          <li>Prenez une photo claire de l'écran</li>
+                        </ol>
+                      </div>
                     )}
                   </div>
-                </div>
+                )}
+
+                {/* Si test complété: résultats */}
+                {currentTest.status === 'completed' && currentTest.result && (
+                  <div className="space-y-4">
+                    <h3 className="font-medium text-lg mb-4">Résultats</h3>
+
+                    <div className="flex items-center">
+                      {currentTest.result.status === 'functional' && (
+                        <div className="flex items-center text-green-600">
+                          <CheckCircle2 className="h-5 w-5 mr-2" />
+                          <span className="font-medium">Fonctionnel</span>
+                        </div>
+                      )}
+                      
+                      {currentTest.result.status === 'minor_issue' && (
+                        <div className="flex items-center text-amber-600">
+                          <AlertTriangle className="h-5 w-5 mr-2" />
+                          <span className="font-medium">Problème mineur</span>
+                        </div>
+                      )}
+                      
+                      {currentTest.result.status === 'defect' && (
+                        <div className="flex items-center text-red-600">
+                          <XCircle className="h-5 w-5 mr-2" />
+                          <span className="font-medium">Défectueux</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="rounded-md border p-4">
+                      <p className="text-sm">{currentTest.result.details}</p>
+                    </div>
+                    
+                    {currentTest.result.components && Object.keys(currentTest.result.components).length > 0 && (
+                      <div className="rounded-md border p-4">
+                        <h4 className="font-medium text-sm mb-2">Détail des composants</h4>
+                        <ul className="space-y-2">
+                          {Object.entries(currentTest.result.components).map(([name, info]) => (
+                            <li key={name} className="flex items-center">
+                              <ComponentStatusIcon status={info.status} />
+                              <span className="ml-2 text-sm">{name}</span>
+                              {info.details && (
+                                <span className="ml-2 text-xs text-muted-foreground">({info.details})</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    
+                    <div className="pt-4 mt-4 border-t flex justify-end">
+                      {currentTestIndex < tests.length - 1 ? (
+                        <Button 
+                          className="bg-blue-600 hover:bg-blue-700 flex items-center justify-center"
+                          onClick={() => {
+                            setCurrentTestIndex(prev => prev + 1);
+                            setIsCapturing(false);
+                            stopCamera();
+                          }}
+                        >
+                          Test suivant
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                      ) : (
+                        <Button 
+                          className="bg-green-600 hover:bg-green-700 flex items-center justify-center"
+                          onClick={() => {
+                            // Générer la liste de contrôle finale
+                            const checklist: Record<string, boolean> = {};
+                            tests.forEach(test => {
+                              checklist[test.test_id] = test.result?.status === 'functional';
+                            });
+                            onContinue(checklist);
+                          }}
+                        >
+                          Terminer les tests
+                          <CheckCircle2 className="ml-2 h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* En cas d'erreur de traitement */}
+                {currentTest.status === 'failed' && (
+                  <div className="text-center py-8 space-y-4">
+                    <XCircle className="h-8 w-8 mx-auto text-red-600" />
+                    <p>Une erreur est survenue lors de l'analyse</p>
+                    <Button 
+                      variant="outline"
+                      onClick={() => {
+                        setCaptureMode('camera');
+                        setIsCapturing(true);
+                        startCamera();
+                      }}
+                    >
+                      Réessayer
+                    </Button>
+                  </div>
+                )}
+
+                {/* En cas de traitement en cours */}
+                {currentTest.status === 'processing' && (
+                  <div className="text-center py-8">
+                    <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4 text-blue-600" />
+                    <p>Analyse en cours, veuillez patienter...</p>
+                  </div>
+                )}
               </div>
-            )}
-            
-            {currentTest.status !== 'completed' && (
-              <div className="flex flex-col items-center justify-center py-10">
-                <div className="rounded-full bg-muted w-16 h-16 flex items-center justify-center mb-4">
-                  <ImageIcon className="h-8 w-8 text-muted-foreground" />
-                </div>
-                <h3 className="text-lg font-medium mb-2">Aucun résultat</h3>
-                <p className="text-sm text-muted-foreground text-center max-w-md mb-4">
-                  Ce test n'a pas encore été effectué ou est en cours d'analyse.
-                </p>
-                <Button 
-                  onClick={() => setActiveTab('guide')}
-                  variant="outline"
-                >
-                  Retour au guide
-                </Button>
+            </div>
+
+            {/* Barre de progression en bas */}
+            <div className="border-t p-4">
+              <div className="flex justify-between items-center text-sm text-gray-600">
+                <div>Test {currentTestIndex + 1} sur {tests.length}</div>
+                <div>{currentTest.test_name}</div>
               </div>
-            )}
-          </TabsContent>
-        </Tabs>
+            </div>
+          </div>
+        </CardContent>
         
-        {/* Navigation inférieure */}
-        <CardFooter className="flex justify-between border-t p-4">
-          <Button
-            variant="outline"
-            onClick={onBack}
-            className="flex items-center gap-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Retour
-          </Button>
-          
-          {currentTest.status === 'completed' && (
-            currentTestIndex < tests.length - 1 ? (
+        {/* Footer avec boutons de navigation */}
+        <CardFooter className="bg-gray-50 border-t p-4">
+          <div className="w-full flex justify-between">
+            <Button
+              variant="outline"
+              onClick={onBack}
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Retour
+            </Button>
+            
+            {currentTest.status === 'completed' && currentTestIndex === tests.length - 1 && (
               <Button 
-                onClick={goToNextTest}
-                className="flex items-center gap-2"
+                className="bg-green-600 hover:bg-green-700"
+                onClick={() => {
+                  // Générer la liste de contrôle finale
+                  const checklist: Record<string, boolean> = {};
+                  tests.forEach(test => {
+                    checklist[test.test_id] = test.result?.status === 'functional';
+                  });
+                  onContinue(checklist);
+                }}
               >
-                Test suivant
-                <ArrowRight className="h-4 w-4" />
+                Terminer l'évaluation
+                <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
-            ) : (
-              <Button 
-                onClick={goToNextTest}
-                className="flex items-center gap-2"
-              >
-                Terminer
-                <CheckCircle2 className="h-4 w-4" />
-              </Button>
-            )
-          )}
+            )}
+          </div>
         </CardFooter>
       </Card>
-      
-      {/* Canvas caché pour capture d'image */}
-      <canvas ref={canvasRef} className="hidden" />
     </div>
   );
 }

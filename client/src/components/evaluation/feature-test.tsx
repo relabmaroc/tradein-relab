@@ -598,54 +598,78 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
                 </div>
                 
                 {/* Onglet Guide */}
-                <TabsContent value="guide" className="p-6 pt-4">
-                  <div className="space-y-4">
-                    <div className="rounded-lg border overflow-hidden">
-                      <div className="bg-muted/50 p-4">
-                        <h3 className="font-medium">Instructions</h3>
+                <TabsContent value="guide" className="p-0">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-0 border-t">
+                    {/* Colonne gauche: Instructions */}
+                    <div className="md:border-r p-6 space-y-6">
+                      <div className="flex items-start space-x-4">
+                        <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                          {selectedTest.test_id === 'screen_white_analysis' ? (
+                            <Smartphone className="h-5 w-5 text-primary" />
+                          ) : selectedTest.test_id === 'camera_test' ? (
+                            <Camera className="h-5 w-5 text-primary" />
+                          ) : (
+                            <ClipboardList className="h-5 w-5 text-primary" />
+                          )}
+                        </div>
+                        <div>
+                          <h3 className="font-medium text-lg">Instructions</h3>
+                          <p className="text-sm mt-1 text-muted-foreground">{selectedTest.description}</p>
+                        </div>
                       </div>
-                      <div className="p-4">
-                        <p className="text-sm">{selectedTest.description}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="rounded-lg border overflow-hidden">
-                      <div className="bg-muted/50 p-4">
-                        <h3 className="font-medium">Prompt d'analyse</h3>
-                      </div>
-                      <div className="p-4">
-                        <p className="text-xs font-mono text-muted-foreground">{selectedTest.ai_prompt}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex flex-col gap-2 mt-4">
-                      <Button 
-                        onClick={startCamera} 
-                        disabled={isAnalyzing}
-                        className="flex items-center gap-2"
-                      >
-                        <Camera className="h-4 w-4" />
-                        Prendre une photo
-                      </Button>
                       
-                      <div className="relative">
-                        <Button 
-                          variant="outline" 
-                          className="w-full flex items-center gap-2"
-                          onClick={() => fileInputRef.current?.click()}
-                          disabled={isAnalyzing}
-                        >
-                          <Upload className="h-4 w-4" />
-                          Télécharger une image
-                        </Button>
-                        <input 
-                          type="file"
-                          ref={fileInputRef}
-                          className="hidden"
-                          accept="image/*"
-                          onChange={handleFileUpload}
-                        />
+                      <div className="rounded-md bg-amber-50 border border-amber-100 p-4">
+                        <p className="text-sm text-amber-800">
+                          <span className="font-medium">Conseil: </span>
+                          Assurez-vous que l'éclairage est bon et que l'appareil est bien visible sur la photo.
+                        </p>
                       </div>
+                      
+                      <div className="border border-dashed rounded-md p-6 flex flex-col items-center justify-center">
+                        <Camera className="h-12 w-12 text-muted-foreground mb-4" />
+                        <p className="text-center text-sm font-medium mb-6">Comment souhaitez-vous procéder ?</p>
+                        <p className="text-center text-xs text-muted-foreground mb-4">Choisissez une option pour prendre une photo</p>
+                        
+                        <div className="grid grid-cols-2 gap-2 w-full">
+                          <Button
+                            variant="outline"
+                            onClick={startCamera}
+                            disabled={isAnalyzing}
+                            className="flex items-center gap-2"
+                          >
+                            <Camera className="h-4 w-4" />
+                            Utiliser la caméra
+                          </Button>
+                          
+                          <div className="relative">
+                            <Button
+                              variant="outline"
+                              className="w-full flex items-center gap-2"
+                              onClick={() => fileInputRef.current?.click()}
+                              disabled={isAnalyzing}
+                            >
+                              <Upload className="h-4 w-4" />
+                              Choisir un fichier
+                            </Button>
+                            <input
+                              type="file"
+                              ref={fileInputRef}
+                              className="hidden"
+                              accept="image/*"
+                              onChange={handleFileUpload}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Colonne droite: Aperçu/Résultats */}
+                    <div className="hidden md:flex flex-col items-center justify-center bg-muted/20 min-h-[300px]">
+                      <div className="rounded-full bg-muted w-20 h-20 mb-4 flex items-center justify-center">
+                        <Camera className="h-10 w-10 text-muted-foreground/50" />
+                      </div>
+                      <p className="text-muted-foreground text-sm mb-1">Démarrez le scanner photo pour commencer</p>
+                      <p className="text-xs text-muted-foreground">Les résultats d'analyse apparaîtront ici</p>
                     </div>
                   </div>
                 </TabsContent>
@@ -677,95 +701,78 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
                 </TabsContent>
                 
                 {/* Onglet Résultats */}
-                <TabsContent value="results" className="p-6 pt-4">
+                <TabsContent value="results" className="p-0">
                   {selectedTest.status === 'completed' && selectedTest.result && (
-                    <div className="space-y-6">
-                      <div className="flex flex-col md:flex-row gap-4">
-                        {/* Image capturée */}
-                        <div className="md:w-1/2">
-                          <div className="border rounded-lg overflow-hidden">
-                            <div className="bg-muted/50 p-3">
-                              <h3 className="text-sm font-medium">Image capturée</h3>
-                            </div>
-                            <div className="aspect-video bg-black relative overflow-hidden">
-                              {selectedTest.imageUrl && (
-                                <img 
-                                  src={selectedTest.imageUrl} 
-                                  alt={selectedTest.test_name}
-                                  className="w-full h-full object-contain"
-                                />
-                              )}
-                              {!selectedTest.imageUrl && (
-                                <div className="flex items-center justify-center h-full">
-                                  <ImageIcon className="h-10 w-10 text-muted-foreground" />
-                                </div>
-                              )}
-                            </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-0 border-t">
+                      {/* Colonne gauche: Image capturée */}
+                      <div className="bg-black aspect-video md:aspect-auto md:h-full relative overflow-hidden">
+                        {selectedTest.imageUrl && (
+                          <img 
+                            src={selectedTest.imageUrl} 
+                            alt={selectedTest.test_name}
+                            className="w-full h-full object-contain"
+                          />
+                        )}
+                        {!selectedTest.imageUrl && (
+                          <div className="flex items-center justify-center h-full">
+                            <ImageIcon className="h-16 w-16 text-muted-foreground/50" />
                           </div>
-                        </div>
-                        
-                        {/* Résultat global */}
-                        <div className="md:w-1/2">
-                          <div className="border rounded-lg overflow-hidden h-full">
-                            <div className="bg-muted/50 p-3">
-                              <h3 className="text-sm font-medium">Résultat global</h3>
-                            </div>
-                            <div className="p-4 space-y-4">
-                              <div className="flex items-center justify-between">
-                                <span className="font-medium">État:</span>
-                                <ResultStatusBadge status={selectedTest.result.status} />
-                              </div>
-                              
-                              <Separator />
-                              
-                              <div>
-                                <span className="text-sm text-muted-foreground">Analyse:</span>
-                                <p className="text-sm mt-1">{selectedTest.result.details}</p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                        )}
                       </div>
                       
-                      {/* Détails des composants */}
-                      {selectedTest.result.components && (
-                        <div className="border rounded-lg overflow-hidden">
-                          <div className="bg-muted/50 p-3">
-                            <h3 className="text-sm font-medium">Détails des composants</h3>
-                          </div>
-                          <div className="divide-y">
-                            {Object.entries(selectedTest.result.components).map(([key, value]) => (
-                              <div key={key} className="flex items-center p-3">
-                                <div className="mr-3">
-                                  <ComponentStatusIcon status={value.status} />
-                                </div>
-                                <div className="flex-1">
-                                  <div className="flex justify-between items-center">
-                                    <p className="font-medium capitalize">{key}</p>
-                                    <ResultStatusBadge status={value.status} />
-                                  </div>
-                                  {value.details && (
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                      {value.details}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
+                      {/* Colonne droite: Résultats de l'analyse */}
+                      <div className="p-6 space-y-6 border-l">
+                        {/* En-tête avec statut */}
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-medium text-lg">Résultats de l'analyse</h3>
+                          <ResultStatusBadge status={selectedTest.result.status} />
                         </div>
-                      )}
-                      
-                      {/* Actions */}
-                      <div className="flex justify-end space-x-2">
-                        <Button 
-                          variant="outline"
-                          onClick={startCamera}
-                          className="flex items-center gap-2"
-                        >
-                          <RefreshCw className="h-4 w-4" />
-                          Refaire le test
-                        </Button>
+                        
+                        <Separator />
+                        
+                        {/* Description générale */}
+                        <div>
+                          <p className="text-sm">{selectedTest.result.details}</p>
+                        </div>
+                        
+                        {/* Détails des composants */}
+                        {selectedTest.result.components && (
+                          <div className="space-y-4 mt-4">
+                            <h4 className="font-medium text-sm">Détails des composants</h4>
+                            <div className="space-y-2">
+                              {Object.entries(selectedTest.result.components).map(([key, value]) => (
+                                <div key={key} className="flex items-center px-2 py-1.5 rounded-md hover:bg-muted/50">
+                                  <div className="mr-3">
+                                    <ComponentStatusIcon status={value.status} />
+                                  </div>
+                                  <div className="flex-1">
+                                    <div className="flex justify-between items-center">
+                                      <p className="font-medium capitalize">{key}</p>
+                                      <ResultStatusBadge status={value.status} />
+                                    </div>
+                                    {value.details && (
+                                      <p className="text-xs text-muted-foreground mt-0.5">
+                                        {value.details}
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        
+                        {/* Actions */}
+                        <div className="flex justify-end space-x-2 pt-4">
+                          <Button 
+                            variant="outline"
+                            onClick={startCamera}
+                            className="flex items-center gap-2"
+                          >
+                            <RefreshCw className="h-4 w-4" />
+                            Refaire le test
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   )}

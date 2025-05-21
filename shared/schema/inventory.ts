@@ -59,6 +59,7 @@ export const selectInventoryItemSchema = createSelectSchema(partnerInventory);
 
 // Schéma pour le payload JSON de la requête /upload_inventory_json
 export const uploadInventoryJsonSchema = z.object({
+  partnerId: z.number(),
   items: z.array(insertInventoryItemSchema.omit({ partnerId: true }))
 });
 

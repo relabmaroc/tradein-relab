@@ -42,20 +42,56 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
           // S'assurer que le format est correct avec partnerId
           // Dans un mode authentifié, le partnerId serait extrait de l'utilisateur connecté
           // Pour la route de test, nous utilisons un ID par défaut si non fourni
-          const jsonData = { ...parsedJson };
-          if (!jsonData.partnerId) {
-            jsonData.partnerId = 1;
-          }
+          let jsonData;
           
-          // S'assurer que les items existent
-          if (!jsonData.items || !Array.isArray(jsonData.items)) {
-            // Si le JSON n'a pas de structure items, mais contient directement un tableau d'éléments
-            // (format incorrect mais courant), on le restructure
-            if (Array.isArray(jsonData)) {
-              jsonData = { partnerId: 1, items: jsonData };
-            } else {
+          // Si le JSON est directement un tableau, on le restructure correctement
+          if (Array.isArray(parsedJson)) {
+            jsonData = { 
+              partnerId: 1, 
+              items: parsedJson.map(item => {
+                let newItem = { ...item };
+                
+                // Convertir les pourcentages en nombres décimaux
+                if (typeof newItem.sellThroughRate === 'string' && newItem.sellThroughRate.endsWith('%')) {
+                  newItem.sellThroughRate = parseFloat(newItem.sellThroughRate) / 100;
+                }
+                
+                if (typeof newItem.batteryHealth === 'string' && newItem.batteryHealth.endsWith('%')) {
+                  newItem.batteryHealth = parseFloat(newItem.batteryHealth) / 100;
+                }
+                
+                return newItem;
+              })
+            };
+          } else {
+            // C'est un objet, on le copie
+            jsonData = { ...parsedJson };
+            
+            // Ajouter partnerId si manquant
+            if (!jsonData.partnerId) {
+              jsonData.partnerId = 1;
+            }
+            
+            // Vérifier et structurer le tableau items
+            if (!jsonData.items || !Array.isArray(jsonData.items)) {
               throw new Error("Format de données invalide: le JSON doit contenir un tableau 'items'");
             }
+            
+            // Normaliser les données d'items (convertir % en nombres)
+            jsonData.items = jsonData.items.map((item: any) => {
+              let newItem = { ...item };
+              
+              // Convertir les pourcentages en nombres décimaux
+              if (typeof newItem.sellThroughRate === 'string' && newItem.sellThroughRate.endsWith('%')) {
+                newItem.sellThroughRate = parseFloat(newItem.sellThroughRate) / 100;
+              }
+              
+              if (typeof newItem.batteryHealth === 'string' && newItem.batteryHealth.endsWith('%')) {
+                newItem.batteryHealth = parseFloat(newItem.batteryHealth) / 100;
+              }
+              
+              return newItem;
+            });
           }
           
           console.log("Données JSON à envoyer:", JSON.stringify(jsonData, null, 2));
@@ -67,6 +103,10 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
         }
       } catch (error: any) {
         console.error("Erreur lors de l'upload:", error);
+        // Afficher plus de détails sur l'erreur pour le débogage
+        if (error.response) {
+          console.error("Détails de l'erreur:", await error.response.text());
+        }
         throw new Error(error.message || "Une erreur s'est produite lors de l'importation");
       }
     },

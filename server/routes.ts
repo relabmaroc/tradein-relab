@@ -45,6 +45,7 @@ import { slackService } from "./slack-service";
 import { tawkWebhookRouter } from "./webhooks/tawk";
 import { ZodError } from "zod";
 import { createGeminiAnalysisRoutes } from "./gemini-analysis-routes";
+import { createFeatureTestRoutes } from "./feature-test-routes";
 
 // Setup storage for file uploads
 const storage_config = multer.diskStorage({
@@ -96,6 +97,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const geminiAnalysisRoutes = createGeminiAnalysisRoutes();
   app.use(geminiAnalysisRoutes);
   console.log("Routes d'analyse Gemini initialisées");
+  
+  // Ajouter les routes pour les tests fonctionnels séquentiels
+  const featureTestRoutes = createFeatureTestRoutes();
+  app.use(featureTestRoutes);
+  console.log("Routes de tests fonctionnels séquentiels initialisées");
   
   // Setup session middleware
   const SessionStore = MemoryStore(session);

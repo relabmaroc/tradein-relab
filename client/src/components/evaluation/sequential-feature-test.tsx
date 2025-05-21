@@ -234,7 +234,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
         formData.append('serialNumber', deviceInfo.serialNumber);
       }
       
-      // Envoyer à l'API
+      // Envoyer à l'API (nouvelle route optimisée pour les tests fonctionnels)
       const response = await fetch('/api/analyze-feature-test', {
         method: 'POST',
         body: formData

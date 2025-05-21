@@ -472,24 +472,64 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
             }
           }
         };
-      } else if (testId === 'camera_test') {
+      } else if (testId === 'camera_test_ultra_wide') {
         simulatedResult = {
-          status: Math.random() > 0.9 ? 'defect' : 'functional',
+          status: Math.random() > 0.9 ? 'minor_issue' : 'functional',
           details: Math.random() > 0.9 
-            ? "Image floue avec problèmes de mise au point. Possible défaut de l'objectif."
-            : "Image nette avec bonne balance des couleurs. Caméra fonctionnelle.",
+            ? "Ultra grand-angle (0.5X): légère distorsion sur les bords et netteté réduite. Objectif fonctionnel avec limitations mineures."
+            : "Ultra grand-angle (0.5X): bonne netteté globale avec excellente couverture de champ. Aucun défaut visible.",
           components: {
             "netteté": {
-              status: Math.random() > 0.9 ? 'defect' : 'functional',
-              details: "Bonne mise au point"
+              status: Math.random() > 0.9 ? 'minor_issue' : 'functional',
+              details: "Netteté acceptable, légèrement réduite sur les bords"
             },
             "couleurs": {
               status: 'functional',
-              details: "Balance des couleurs correcte"
+              details: "Bonne reproduction des couleurs"
             },
-            "capteur": {
-              status: Math.random() > 0.9 ? 'defect' : 'functional',
-              details: "Capteur en bon état"
+            "lentille": {
+              status: 'functional',
+              details: "Aucun problème visible sur la lentille"
+            }
+          }
+        };
+      } else if (testId === 'camera_test_wide') {
+        simulatedResult = {
+          status: 'functional',
+          details: "Grand-angle principal (1X): excellente netteté et précision des couleurs. L'objectif principal fonctionne parfaitement.",
+          components: {
+            "netteté": {
+              status: 'functional',
+              details: "Très bonne mise au point et détails fins"
+            },
+            "couleurs": {
+              status: 'functional',
+              details: "Reproduction fidèle des couleurs"
+            },
+            "lentille": {
+              status: 'functional',
+              details: "Lentille propre sans défauts"
+            }
+          }
+        };
+      } else if (testId === 'camera_test_telephoto') {
+        simulatedResult = {
+          status: Math.random() > 0.8 ? 'defect' : 'functional',
+          details: Math.random() > 0.8 
+            ? "Téléobjectif (2X/3X): image floue avec problèmes de mise au point. Présence de poussière ou défaut possible sur l'objectif."
+            : "Téléobjectif (2X/3X): bonne netteté et détails préservés même en zoom. Excellent état de fonctionnement.",
+          components: {
+            "netteté": {
+              status: Math.random() > 0.8 ? 'defect' : 'functional',
+              details: Math.random() > 0.8 ? "Problèmes de mise au point" : "Mise au point précise"
+            },
+            "couleurs": {
+              status: 'functional',
+              details: "Bonne reproduction des couleurs"
+            },
+            "lentille": {
+              status: Math.random() > 0.8 ? 'defect' : 'functional',
+              details: Math.random() > 0.8 ? "Traces de poussière visibles" : "Lentille propre"
             }
           }
         };

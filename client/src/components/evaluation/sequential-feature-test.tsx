@@ -61,10 +61,24 @@ const SEQUENTIAL_TESTS: PhotoTest[] = [
     status: "pending"
   },
   {
-    test_id: "camera_test",
-    test_name: "Test des caméras arrière",
-    description: "Prendre une photo avec chaque niveau de zoom (0.5X, 1X et 2X/3X) pour tester tous les objectifs de la caméra arrière.",
-    ai_prompt: "Analyser les photos prises avec les différents objectifs (ultra grand-angle 0.5X, grand-angle 1X, téléobjectif 2X/3X) pour vérifier la netteté, la mise au point, et détecter tout défaut potentiel.",
+    test_id: "camera_test_ultra_wide",
+    test_name: "Test caméra ultra grand-angle (0.5X)",
+    description: "Prendre une photo avec le niveau de zoom 0.5X pour tester l'objectif ultra grand-angle.",
+    ai_prompt: "Analyser la photo prise avec l'objectif ultra grand-angle (0.5X) pour vérifier la netteté, la mise au point, et détecter tout défaut potentiel.",
+    status: "pending"
+  },
+  {
+    test_id: "camera_test_wide",
+    test_name: "Test caméra grand-angle (1X)",
+    description: "Prendre une photo avec le niveau de zoom 1X pour tester l'objectif principal grand-angle.",
+    ai_prompt: "Analyser la photo prise avec l'objectif grand-angle principal (1X) pour vérifier la netteté, la mise au point, et détecter tout défaut potentiel.",
+    status: "pending"
+  },
+  {
+    test_id: "camera_test_telephoto",
+    test_name: "Test caméra téléobjectif (2X/3X)",
+    description: "Prendre une photo avec le niveau de zoom 2X ou 3X pour tester l'objectif téléobjectif.",
+    ai_prompt: "Analyser la photo prise avec le téléobjectif (2X/3X) pour vérifier la netteté, la mise au point, et détecter tout défaut potentiel.",
     status: "pending"
   },
   {

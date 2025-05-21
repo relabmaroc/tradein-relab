@@ -8,6 +8,8 @@ import { UploadInventoryForm } from "@/components/partner/upload-inventory-form"
 import { InventoryList } from "@/components/partner/inventory-list";
 import { RecommendationsList } from "@/components/partner/recommendations-list";
 import { DirectRecommendations } from "@/components/partner/direct-recommendations";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Upload,
   Download,
@@ -20,7 +22,12 @@ import {
   RefreshCw,
   ThumbsUp,
   ThumbsDown,
-  AlertCircle
+  AlertCircle,
+  CheckCircle2,
+  XCircle,
+  ArrowUp,
+  ArrowDown,
+  Minus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -716,42 +723,32 @@ export default function PricingManagement() {
                 </CardContent>
               </Card>
               
-              {/* Générer des recommandations */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Settings className="mr-2 h-5 w-5" />
-                    Recommandations de Prix
-                  </CardTitle>
-                  <CardDescription>
-                    Générez des recommandations intelligentes de prix de reprise basées sur les inventaires des partenaires.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex flex-col space-y-4">
-                  <p className="text-sm text-muted-foreground">
-                    Les recommandations sont calculées en fonction de plusieurs facteurs tels que la quantité en stock, le taux de rotation, 
-                    les jours en stock, l'état de la batterie et les défauts signalés.
-                  </p>
-                  <Button 
-                    onClick={() => generateRecommendationsMutation.mutate()}
-                    disabled={generateRecommendationsMutation.isPending || !partnerInventoryData || !partnerInventoryData.items || partnerInventoryData.items.length === 0}
-                    className="mt-4 w-full"
-                  >
-                    {generateRecommendationsMutation.isPending ? (
-                      <>
-                        <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                        Génération en cours...
-                      </>
-                    ) : (
-                      <>
-                        <RefreshCw className="mr-2 h-4 w-4" />
-                        Générer des recommandations
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
+
             </div>
+            
+            {/* Section d'import d'inventaire */}
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Upload className="mr-2 h-5 w-5" />
+                  Import d'Inventaire Partenaire
+                </CardTitle>
+                <CardDescription>
+                  Importez les données d'inventaire de vos partenaires reconditionneurs pour générer des recommandations de prix dynamiques.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <UploadInventoryForm 
+                  onSuccess={() => {
+                    queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] });
+                    toast({
+                      title: "Inventaire importé",
+                      description: "Les données d'inventaire ont été importées avec succès.",
+                    });
+                  }} 
+                />
+              </CardContent>
+            </Card>
             
             {/* Liste d'inventaire */}
             <Card>

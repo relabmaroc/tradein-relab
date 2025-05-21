@@ -27,6 +27,8 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
       try {
         // Si nous avons des données transformées d'Excel, les envoyer directement comme JSON
         if (uploadData && !file) {
+          // Dans un mode authentifié, le partnerId serait extrait de l'utilisateur connecté
+          // Pour la route de test, nous utilisons un ID par défaut
           const jsonData = { partnerId: 1, items: uploadData };
           console.log("Données Excel à envoyer:", JSON.stringify(jsonData, null, 2));
           // Utiliser la route de test sans authentification

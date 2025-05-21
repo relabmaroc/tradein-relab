@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { UploadInventoryForm } from "@/components/partner/upload-inventory-form";
 import { InventoryList } from "@/components/partner/inventory-list";
 import { RecommendationsList } from "@/components/partner/recommendations-list";
+import { DirectRecommendations } from "@/components/partner/direct-recommendations";
 import {
   Upload,
   Download,
@@ -765,6 +766,28 @@ export default function PricingManagement() {
                   data={partnerInventoryData} 
                   isLoading={isLoadingInventory} 
                   error={null} 
+                />
+              </CardContent>
+            </Card>
+            
+            {/* Recommandations de prix avec colonnes réorganisées */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recommandations de Prix</CardTitle>
+                <CardDescription>
+                  Recommandations de prix basées sur l'inventaire des partenaires et les coefficients configurés.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <DirectRecommendations 
+                  onApprove={(deviceModel, storage, condition) => {
+                    approveRecommendationMutation.mutate({ deviceModel, storage, condition });
+                  }}
+                  onReject={(deviceModel, storage, condition) => {
+                    rejectRecommendationMutation.mutate({ deviceModel, storage, condition });
+                  }}
+                  isPending={approveRecommendationMutation.isPending || rejectRecommendationMutation.isPending}
+                  userRole="admin"
                 />
               </CardContent>
             </Card>

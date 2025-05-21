@@ -94,25 +94,19 @@ export function createFeatureTestRoutes(): Router {
       // Sélection des instructions selon le type de test
       let instructions = "";
       if (testType === "screen_white_analysis") {
-        instructions = `Tu vois une photo d'un iPhone affichant un fond blanc.
+        instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
 
-Analyse uniquement l'écran visible. Fournis une réponse concise, en bullet points. Ne donne aucune explication, aucune recommandation.
+- Statut : ✅ Écran parfaitement uniforme
 
-Indique :
-- Si l'écran est parfaitement uniforme ou non
-- Toute anomalie visible (tache, pixel mort, halo, teinte anormale, brûlure OLED)
+OU SINON:
 
-Format de réponse :
-- Statut : ✅ Écran 100% fonctionnel OU ❌ Défauts détectés
-- Liste des défauts observés (s'il y en a)
+- Statut : ❌ Défauts détectés
+- [défaut 1 en 3-5 mots]
+- [défaut 2 en 3-5 mots]
 
-Exemples de bullet points (si défauts) :
-- Zone jaune en haut à droite  
-- Pixels morts au centre  
-- Brûlure d'image en bas  
-- Luminosité non uniforme côté gauche
-
-Commence directement la réponse sans introduction.`;
+N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
+NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
+JUSTE 2-3 LIGNES MAXIMUM.`;
       } else if (testType === "camera_test_ultra_wide") {
         instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
 
@@ -146,31 +140,33 @@ N'UTILISE PAS D'ASTÉRISQUES, DE GRAS, OU TOUT AUTRE FORMATAGE.
 
 JUSTE 2-3 LIGNES MAXIMUM AU FORMAT EXACT CI-DESSUS.`;
       } else if (testType === "camera_test_telephoto") {
-        instructions = `Ta mission: Analyser cette photo prise avec téléobjectif 2X/3X.
+        instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
 
-TU DOIS ABSOLUMENT RÉPONDRE AVEC CE FORMAT EXACT:
-
-SI LA PHOTO EST BONNE:
 - Statut : ✅ Photo nette et propre
 
-SI LA PHOTO A DES DÉFAUTS:
-- Statut : ❌ Défauts détectés
-- [défaut 1 en maximum 5 mots]
-- [défaut 2 en maximum 5 mots si applicable]
+OU SINON:
 
-INTERDICTIONS ABSOLUES:
-- PAS d'explications techniques
-- PAS d'introduction ni de conclusion
-- PAS de phrases complètes
-- PAS d'astérisques ni de formatage spécial
-- PAS d'autres symboles que les bullets et les émojis spécifiés
-
-EXEMPLE PARFAIT DE RÉPONSE:
 - Statut : ❌ Défauts détectés
-- Mise au point floue
-- Déséquilibre luminosité`;
+- [défaut 1 en 3-5 mots]
+- [défaut 2 en 3-5 mots]
+
+N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
+NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
+N'UTILISE PAS D'ASTÉRISQUES, DE GRAS, OU TOUT AUTRE FORMATAGE.
+
+JUSTE 2-3 LIGNES MAXIMUM AU FORMAT EXACT CI-DESSUS.`;
       } else if (testType === "final_diagnostic_summary") {
-        instructions = "Extrais et interprète le rapport de diagnostic complet affiché sur l'image. Résume clairement l'état de tous les composants et signale les problèmes critiques. Formate le résultat comme une liste de vérification de composants (✅ / ❌ / ⚠️).";
+        instructions = `RÉPONDS EXACTEMENT DANS CE FORMAT:
+
+Pour chaque composant visible sur l'écran de diagnostic:
+- [Nom du composant] : ✅ Fonctionnel
+OU
+- [Nom du composant] : ❌ Défectueux
+OU 
+- [Nom du composant] : ⚠️ Problème mineur
+
+LISTE TOUS LES COMPOSANTS MENTIONNÉS DANS L'IMAGE. UTILISE UNIQUEMENT LES SYMBOLES ✅, ❌ ou ⚠️.
+PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
       }
 
       // Analyse avec Gemini

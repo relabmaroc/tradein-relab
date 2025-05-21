@@ -97,7 +97,8 @@ export default function TestRecommendationsPage() {
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">Test des Recommandations de Prix</h1>
         <Button 
-          variant="outline" 
+          variant="default" 
+          className="bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm"
           onClick={async () => {
             try {
               const response = await fetch("/api/partner/reset-test-recommendations", {

@@ -142,7 +142,7 @@ class GeminiService {
       const model = this.genAI!.getGenerativeModel({
         model: MODEL_NAME,
         generationConfig: {
-          temperature: 0.4,      // Température augmentée pour une évaluation plus critique
+          temperature: 0.1,      // Température très basse pour des réponses concises et formatées correctement
           maxOutputTokens: 4096, // Permettre des réponses JSON plus longues
           topP: 0.95,           // Ajout de paramètres pour plus de variabilité
           topK: 40,

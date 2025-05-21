@@ -770,7 +770,7 @@ export default function PricingManagement() {
               </CardContent>
             </Card>
             
-            {/* Recommandations de prix avec colonnes réorganisées */}
+            {/* Recommandations de prix sans titre redondant */}
             <Card>
               <CardHeader>
                 <CardTitle>Recommandations de Prix</CardTitle>
@@ -778,7 +778,7 @@ export default function PricingManagement() {
                   Recommandations de prix basées sur l'inventaire des partenaires et les coefficients configurés.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-0">
                 <DirectRecommendations 
                   onApprove={(deviceModel, storage, condition) => {
                     approveRecommendationMutation.mutate({ deviceModel, storage, condition });
@@ -788,6 +788,7 @@ export default function PricingManagement() {
                   }}
                   isPending={approveRecommendationMutation.isPending || rejectRecommendationMutation.isPending}
                   userRole="admin"
+                  hideTitle={true}
                 />
               </CardContent>
             </Card>

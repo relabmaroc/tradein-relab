@@ -25,14 +25,17 @@ interface DirectRecommendationsProps {
   onApprove: (deviceModel: string, storage: string, condition: string) => void;
   onReject: (deviceModel: string, storage: string, condition: string) => void;
   isPending: boolean;
+  userRole?: "partner" | "admin" | "mid_admin" | "manager";
+  hideTitle?: boolean;
 }
 
 export function DirectRecommendations({ 
   onApprove, 
   onReject, 
   isPending,
-  userRole = "partner" // Par défaut, l'utilisateur est un partenaire
-}: DirectRecommendationsProps & { userRole?: "partner" | "admin" | "mid_admin" | "manager" }) {
+  userRole = "partner", // Par défaut, l'utilisateur est un partenaire
+  hideTitle = false // Par défaut, afficher le titre
+}: DirectRecommendationsProps) {
   const { toast } = useToast();
   const [recommendations, setRecommendations] = useState<PriceRecommendation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -266,6 +269,93 @@ export function DirectRecommendations({
     );
   }
 
+  const renderContent = () => (
+    <div className="rounded-md border overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Modèle</TableHead>
+            <TableHead>Stockage</TableHead>
+            <TableHead>État</TableHead>
+            <TableHead className="text-right">Prix actuel</TableHead>
+            <TableHead className="text-right">Prix recommandé</TableHead>
+            <TableHead>Variation</TableHead>
+            <TableHead>Motif</TableHead>
+            <TableHead>Actions</TableHead>
+            <TableHead>Décision</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {recommendations.map((rec) => (
+            <TableRow key={rec.id}>
+              <TableCell className="font-medium">{rec.deviceModel}</TableCell>
+              <TableCell>{rec.storage}</TableCell>
+              <TableCell>{getConditionBadge(rec.condition)}</TableCell>
+              <TableCell className="text-right">{rec.inventory?.resalePrice?.toLocaleString('fr-FR') || '-'} €</TableCell>
+              <TableCell className="text-right">{rec.recommendedPrice.toLocaleString('fr-FR')} €</TableCell>
+              <TableCell>{getPriceComparisonIcon(rec)}</TableCell>
+              <TableCell className="max-w-[250px]">
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="line-clamp-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        {rec.reason}
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="max-w-md">
+                      <p>{rec.reason}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </TableCell>
+              <TableCell>
+                {rec.approved === null && (userRole === "admin" || userRole === "mid_admin" || userRole === "manager") && (
+                  <div className="flex flex-col sm:flex-row gap-2 whitespace-nowrap">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700"
+                      onClick={() => onApprove(rec.deviceModel, rec.storage, rec.condition)}
+                      disabled={isPending}
+                    >
+                      <CheckCircle2 className="h-4 w-4 mr-1" />
+                      Approuver
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="bg-red-50 border-red-200 hover:bg-red-100 text-red-700"
+                      onClick={() => onReject(rec.deviceModel, rec.storage, rec.condition)}
+                      disabled={isPending}
+                    >
+                      <XCircle className="h-4 w-4 mr-1" />
+                      Rejeter
+                    </Button>
+                  </div>
+                )}
+                {rec.approved === null && !(userRole === "admin" || userRole === "mid_admin" || userRole === "manager") && (
+                  <div className="text-sm text-muted-foreground">
+                    En attente d'approbation par le manager
+                  </div>
+                )}
+                {rec.approved !== null && (
+                  <div className="text-sm text-muted-foreground italic">
+                    Aucune action requise
+                  </div>
+                )}
+              </TableCell>
+              <TableCell>{getDecisionBadge(rec.approved)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+
+  if (hideTitle) {
+    return renderContent();
+  }
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -290,86 +380,7 @@ export function DirectRecommendations({
         </Button>
       </CardHeader>
       <CardContent>
-        <div className="rounded-md border overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Modèle</TableHead>
-                <TableHead>Stockage</TableHead>
-                <TableHead>État</TableHead>
-                <TableHead className="text-right">Prix actuel</TableHead>
-                <TableHead className="text-right">Prix recommandé</TableHead>
-                <TableHead>Variation</TableHead>
-                <TableHead>Motif</TableHead>
-                <TableHead>Actions</TableHead>
-                <TableHead>Décision</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recommendations.map((rec) => (
-                <TableRow key={rec.id}>
-                  <TableCell className="font-medium">{rec.deviceModel}</TableCell>
-                  <TableCell>{rec.storage}</TableCell>
-                  <TableCell>{getConditionBadge(rec.condition)}</TableCell>
-                  <TableCell className="text-right">{rec.inventory?.resalePrice?.toLocaleString('fr-FR') || '-'} €</TableCell>
-                  <TableCell className="text-right">{rec.recommendedPrice.toLocaleString('fr-FR')} €</TableCell>
-                  <TableCell>{getPriceComparisonIcon(rec)}</TableCell>
-                  <TableCell className="max-w-[250px]">
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className="line-clamp-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                            {rec.reason}
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent side="bottom" className="max-w-md">
-                          <p>{rec.reason}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </TableCell>
-                  <TableCell>
-                    {rec.approved === null && (userRole === "admin" || userRole === "mid_admin" || userRole === "manager") && (
-                      <div className="flex flex-col sm:flex-row gap-2 whitespace-nowrap">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700"
-                          onClick={() => onApprove(rec.deviceModel, rec.storage, rec.condition)}
-                          disabled={isPending}
-                        >
-                          <CheckCircle2 className="h-4 w-4 mr-1" />
-                          Approuver
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="bg-red-50 border-red-200 hover:bg-red-100 text-red-700"
-                          onClick={() => onReject(rec.deviceModel, rec.storage, rec.condition)}
-                          disabled={isPending}
-                        >
-                          <XCircle className="h-4 w-4 mr-1" />
-                          Rejeter
-                        </Button>
-                      </div>
-                    )}
-                    {rec.approved === null && !(userRole === "admin" || userRole === "mid_admin" || userRole === "manager") && (
-                      <div className="text-sm text-muted-foreground">
-                        En attente d'approbation par le manager
-                      </div>
-                    )}
-                    {rec.approved !== null && (
-                      <div className="text-sm text-muted-foreground italic">
-                        Aucune action requise
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell>{getDecisionBadge(rec.approved)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        {renderContent()}
       </CardContent>
     </Card>
   );

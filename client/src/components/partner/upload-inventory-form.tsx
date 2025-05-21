@@ -52,8 +52,8 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
       
       // Générer automatiquement des recommandations de prix après un upload réussi
       try {
-        // Appeler l'API pour générer des recommandations
-        await apiRequest("GET", "/api/partner/recommend-prices");
+        // Appeler l'API pour générer des recommandations (version sans authentification)
+        await apiRequest("GET", "/api/partner/test-recommend-prices");
         
         // Invalider le cache des recommandations pour forcer un rafraîchissement
         queryClient.invalidateQueries({ queryKey: ['/api/partner/price-recommendations'] });

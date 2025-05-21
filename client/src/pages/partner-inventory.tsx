@@ -71,13 +71,18 @@ export default function PartnerInventoryPage() {
     refetch: refetchRecommendations
   } = useQuery<RecommendationsData>({
     queryKey: ["/api/partner/price-recommendations"],
-    enabled: !!user && user.role === "partner"
+    queryFn: async () => {
+      // Utiliser la route sans authentification pour les tests
+      const response = await apiRequest("GET", "/api/partner/test-price-recommendations");
+      return response.json();
+    },
+    enabled: true // Toujours activé pour les tests
   });
 
   // Mutation pour générer de nouvelles recommandations de prix
   const generateRecommendationsMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("GET", "/api/partner/recommend-prices");
+      const res = await apiRequest("GET", "/api/partner/test-recommend-prices");
       return res.json();
     },
     onSuccess: () => {

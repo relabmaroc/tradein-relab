@@ -40,9 +40,22 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
           const parsedJson = JSON.parse(text);
           
           // S'assurer que le format est correct avec partnerId
+          // Dans un mode authentifié, le partnerId serait extrait de l'utilisateur connecté
+          // Pour la route de test, nous utilisons un ID par défaut si non fourni
           const jsonData = { ...parsedJson };
           if (!jsonData.partnerId) {
             jsonData.partnerId = 1;
+          }
+          
+          // S'assurer que les items existent
+          if (!jsonData.items || !Array.isArray(jsonData.items)) {
+            // Si le JSON n'a pas de structure items, mais contient directement un tableau d'éléments
+            // (format incorrect mais courant), on le restructure
+            if (Array.isArray(jsonData)) {
+              jsonData = { partnerId: 1, items: jsonData };
+            } else {
+              throw new Error("Format de données invalide: le JSON doit contenir un tableau 'items'");
+            }
           }
           
           console.log("Données JSON à envoyer:", JSON.stringify(jsonData, null, 2));

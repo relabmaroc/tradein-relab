@@ -94,13 +94,77 @@ export function createFeatureTestRoutes(): Router {
       // Sélection des instructions selon le type de test
       let instructions = "";
       if (testType === "screen_white_analysis") {
-        instructions = "Tu vois une photo d'un iPhone affichant un fond totalement blanc à l'écran. Ta tâche est d'évaluer : - L'uniformité de la luminosité - La présence de teinte jaune, bleue ou verdâtre - Des ombres ou halos visibles - Des pixels morts ou anormaux - Des traces de brûlures d'image (burn-in OLED). IMPORTANT: Ta réponse doit faire moins de 50 mots au total. Résultat attendu : - État global : ✅ / ⚠️ / ❌ - Défauts détectés : [Liste de points extrêmement brefs, 2-3 mots max par défaut, uniquement si défauts présents. Exemple: 'Burn-in détecté', 'Manque d'uniformité', 'Pixels morts']";
+        instructions = `Tu vois une photo d'un iPhone affichant un fond totalement blanc à l'écran.
+
+Ta tâche est d'évaluer uniquement les éléments suivants :
+- Uniformité de la luminosité
+- Présence de teinte jaune/bleue/verte
+- Ombres/halos visibles
+- Pixels morts/anormaux
+- Traces de brûlures d'image (burn-in OLED)
+
+IMPORTANT: Ta réponse DOIT suivre EXACTEMENT ce format JSON sans explications additionnelles:
+{
+  "status": "✅" OU "⚠️" OU "❌",
+  "defects": ["défaut1", "défaut2"]
+}
+
+Où "defects" est un tableau de chaînes de 2-3 mots maximum UNIQUEMENT si des défauts sont présents. Sinon, renvoie un tableau vide [].
+Exemples de défauts valides: "Burn-in détecté", "Uniformité inégale", "Pixels morts".`;
       } else if (testType === "camera_test_ultra_wide") {
-        instructions = "Voici une photo prise par l'iPhone avec sa caméra ultra grand-angle (0.5X).\n\nAnalyse à réaliser :\n- Netteté de l'image\n- Précision de la mise au point\n- Fidélité des couleurs\n- Présence de flou partiel ou de taches\n- Problèmes de lentille (poussière, rayure)\n\nIMPORTANT: Ta réponse doit faire moins de 50 mots au total.\n\nRésultat attendu :\n- État global : ✅ / ⚠️ / ❌\n- Défauts détectés : [Liste de points extrêmement brefs, 2-3 mots max par défaut, uniquement si défauts présents. Exemple: 'Distorsion bords', 'Colorimétrie incorrecte', 'Poussière objectif']";
+        instructions = `Voici une photo prise par l'iPhone avec sa caméra ultra grand-angle (0.5X).
+
+Ta tâche est d'évaluer uniquement les éléments suivants :
+- Netteté de l'image
+- Précision de la mise au point
+- Fidélité des couleurs
+- Présence de flou partiel ou de taches
+- Problèmes de lentille (poussière, rayure)
+
+IMPORTANT: Ta réponse DOIT suivre EXACTEMENT ce format JSON sans explications additionnelles:
+{
+  "status": "✅" OU "⚠️" OU "❌",
+  "defects": ["défaut1", "défaut2"]
+}
+
+Où "defects" est un tableau de chaînes de 2-3 mots maximum UNIQUEMENT si des défauts sont présents. Sinon, renvoie un tableau vide [].
+Exemples de défauts valides: "Distorsion bords", "Colorimétrie incorrecte", "Poussière objectif".`;
       } else if (testType === "camera_test_wide") {
-        instructions = "Voici une photo prise par l'iPhone avec sa caméra grand-angle principale (1X).\n\nAnalyse à réaliser :\n- Netteté de l'image\n- Précision de la mise au point\n- Fidélité des couleurs\n- Présence de flou partiel ou de taches\n- Problèmes de lentille (poussière, rayure)\n\nIMPORTANT: Ta réponse doit faire moins de 50 mots au total.\n\nRésultat attendu :\n- État global : ✅ / ⚠️ / ❌\n- Défauts détectés : [Liste de points extrêmement brefs, 2-3 mots max par défaut, uniquement si défauts présents. Exemple: 'Mise au point incorrecte', 'Flou partiel', 'Taches objectif']";
+        instructions = `Voici une photo prise par l'iPhone avec sa caméra grand-angle principale (1X).
+
+Ta tâche est d'évaluer uniquement les éléments suivants :
+- Netteté de l'image
+- Précision de la mise au point
+- Fidélité des couleurs
+- Présence de flou partiel ou de taches
+- Problèmes de lentille (poussière, rayure)
+
+IMPORTANT: Ta réponse DOIT suivre EXACTEMENT ce format JSON sans explications additionnelles:
+{
+  "status": "✅" OU "⚠️" OU "❌",
+  "defects": ["défaut1", "défaut2"]
+}
+
+Où "defects" est un tableau de chaînes de 2-3 mots maximum UNIQUEMENT si des défauts sont présents. Sinon, renvoie un tableau vide [].
+Exemples de défauts valides: "Mise au point incorrecte", "Flou partiel", "Taches objectif".`;
       } else if (testType === "camera_test_telephoto") {
-        instructions = "Voici une photo prise par l'iPhone avec son téléobjectif (2X/3X).\n\nAnalyse à réaliser :\n- Netteté de l'image\n- Précision de la mise au point\n- Fidélité des couleurs\n- Présence de flou partiel ou de taches\n- Problèmes de lentille (poussière, rayure)\n\nIMPORTANT: Ta réponse doit faire moins de 50 mots au total.\n\nRésultat attendu :\n- État global : ✅ / ⚠️ / ❌\n- Défauts détectés : [Liste de points extrêmement brefs, 2-3 mots max par défaut, uniquement si défauts présents. Exemple: 'Flou important', 'Poussière détectée', 'Focus défaillant']";
+        instructions = `Voici une photo prise par l'iPhone avec son téléobjectif (2X/3X).
+
+Ta tâche est d'évaluer uniquement les éléments suivants :
+- Netteté de l'image
+- Précision de la mise au point
+- Fidélité des couleurs
+- Présence de flou partiel ou de taches
+- Problèmes de lentille (poussière, rayure)
+
+IMPORTANT: Ta réponse DOIT suivre EXACTEMENT ce format JSON sans explications additionnelles:
+{
+  "status": "✅" OU "⚠️" OU "❌",
+  "defects": ["défaut1", "défaut2"]
+}
+
+Où "defects" est un tableau de chaînes de 2-3 mots maximum UNIQUEMENT si des défauts sont présents. Sinon, renvoie un tableau vide [].
+Exemples de défauts valides: "Flou important", "Poussière détectée", "Focus défaillant".`;
       } else if (testType === "final_diagnostic_summary") {
         instructions = "Extrais et interprète le rapport de diagnostic complet affiché sur l'image. Résume clairement l'état de tous les composants et signale les problèmes critiques. Formate le résultat comme une liste de vérification de composants (✅ / ❌ / ⚠️).";
       }
@@ -117,6 +181,41 @@ export function createFeatureTestRoutes(): Router {
         
         // Traiter les réponses pour les rendre plus concises
         if (testType.startsWith("camera_test_") || testType === "screen_white_analysis") {
+          // D'abord, essayer de parser le JSON si présent
+          try {
+            // Chercher un objet JSON dans la réponse
+            const jsonMatch = details.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              const jsonStr = jsonMatch[0];
+              const result = JSON.parse(jsonStr);
+              
+              if (result && typeof result === 'object' && 'status' in result && 'defects' in result) {
+                // Utiliser directement le résultat JSON bien structuré
+                const globalStatus = result.status;
+                const defects = Array.isArray(result.defects) ? result.defects : [];
+                
+                // Reconstruire un message très concis
+                details = `- État global : ${globalStatus}\n- Défauts : ${defects.length > 0 ? defects.join(", ") : "Aucun"}`;
+                
+                // Mise à jour du statut en fonction de l'emoji
+                if (globalStatus === "⚠️") {
+                  status = "minor_issue";
+                } else if (globalStatus === "❌") {
+                  status = "defect";
+                }
+                
+                // On a un résultat JSON bien formé, on peut arrêter le traitement ici
+                console.log("Réponse JSON bien formée détectée et traitée");
+                
+                // Return early, no need for further processing
+              }
+            }
+          } catch (e) {
+            // Si le parsing JSON échoue, on continue avec l'analyse textuelle
+            console.log("Erreur de parsing JSON, retour au traitement textuel", e);
+          }
+          
+          // Si le JSON n'a pas pu être analysé, on revient à l'approche textuelle
           // Extraire juste l'essentiel: statut global et liste de défauts
           const statusMatch = details.match(/État global\s*:\s*([✅⚠️❌])/i) || details.match(/global\s*:\s*([✅⚠️❌])/i);
           const globalStatus = statusMatch ? statusMatch[1] : "✅";
@@ -124,9 +223,9 @@ export function createFeatureTestRoutes(): Router {
           // Extraire les défauts listés
           let defects: string[] = [];
           // Chercher tout ce qui ressemble à une liste de défauts
-          if (details.toLowerCase().includes("défauts détectés") || details.toLowerCase().includes("anomalies")) {
+          if (details.toLowerCase().includes("défauts détectés") || details.toLowerCase().includes("anomalies") || details.toLowerCase().includes("defects")) {
             // Diviser le texte pour extraire la partie contenant les défauts
-            const defectsSection = details.split(/défauts détectés|anomalies/i)[1] || "";
+            const defectsSection = details.split(/défauts détectés|anomalies|defects/i)[1] || "";
             
             // Extraire d'abord les éléments de liste classiques
             defectsSection.replace(/[▪•\-\*]\s*([^,\n\.]+)/g, (_, defect) => {
@@ -138,7 +237,7 @@ export function createFeatureTestRoutes(): Router {
             if (defects.length === 0) {
               // Chercher des mots-clés typiques de défauts
               const defectKeywords = ["flou", "tache", "poussière", "rayure", "distorsion", "pixel", "burn-in", 
-                                    "uniformité", "brûlure", "colorimétrie", "mise au point", "focus"];
+                                     "uniformité", "brûlure", "colorimétrie", "mise au point", "focus"];
               
               for (const keyword of defectKeywords) {
                 if (defectsSection.toLowerCase().includes(keyword)) {

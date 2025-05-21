@@ -162,14 +162,16 @@ class InventoryService {
     }
 
     // Ajuster en fonction du taux de rotation des stocks
-    if (item.sellThroughRate.includes("High") || item.sellThroughRate.includes("Élevé")) {
-      // Augmenter le prix pour les modèles qui se vendent rapidement
-      recommendedPrice *= 1.1;
-      reason += "Prix augmenté de 10% en raison d'un taux de rotation élevé. ";
-    } else if (item.sellThroughRate.includes("Low") || item.sellThroughRate.includes("Faible")) {
-      // Réduire le prix pour les modèles qui se vendent lentement
-      recommendedPrice *= 0.9;
-      reason += "Prix réduit de 10% en raison d'un taux de rotation faible. ";
+    if (typeof item.sellThroughRate === 'number') {
+      if (item.sellThroughRate > 0.7) {
+        // Augmenter le prix pour les modèles qui se vendent rapidement
+        recommendedPrice *= 1.1;
+        reason += "Prix augmenté de 10% en raison d'un taux de rotation élevé. ";
+      } else if (item.sellThroughRate < 0.3) {
+        // Réduire le prix pour les modèles qui se vendent lentement
+        recommendedPrice *= 0.9;
+        reason += "Prix réduit de 10% en raison d'un taux de rotation faible. ";
+      }
     }
 
     // Ajuster en fonction des jours en stock
@@ -180,14 +182,14 @@ class InventoryService {
     }
 
     // Ajuster en fonction de l'état de la batterie
-    const batteryPercentage = parseInt(item.batteryHealth);
-    if (!isNaN(batteryPercentage) && batteryPercentage < 85) {
-      const batteryReduction = Math.min(20, (85 - batteryPercentage) * 0.5);
-      recommendedPrice *= (1 - batteryReduction / 100);
-      reason += `Prix réduit de ${batteryReduction.toFixed(1)}% en raison de la santé de la batterie à ${batteryPercentage}%. `;
-    } else if (item.batteryHealth.includes("Poor") || item.batteryHealth.includes("Faible")) {
-      recommendedPrice *= 0.85;
-      reason += "Prix réduit de 15% en raison d'une batterie en mauvais état. ";
+    if (typeof item.batteryHealth === 'number') {
+      // batteryHealth est maintenant un nombre entre 0 et 1
+      const batteryPercentage = item.batteryHealth * 100;
+      if (batteryPercentage < 85) {
+        const batteryReduction = Math.min(20, (85 - batteryPercentage) * 0.5);
+        recommendedPrice *= (1 - batteryReduction / 100);
+        reason += `Prix réduit de ${batteryReduction.toFixed(1)}% en raison de la santé de la batterie à ${batteryPercentage.toFixed(0)}%. `;
+      }
     }
 
     // Ajuster en fonction des défauts
@@ -218,6 +220,76 @@ class InventoryService {
       approved: false,
       inventory: item as any,
     };
+  }
+
+  /**
+   * Génère automatiquement des recommandations de prix pour tous les éléments d'inventaire d'un partenaire
+   * @param partnerId L'ID du partenaire
+   */
+  async generateRecommendationsForPartner(partnerId: number): Promise<PriceRecommendation[]> {
+    try {
+      console.log(`Génération de recommandations pour le partenaire ID ${partnerId}`);
+      
+      // 1. Supprimer les anciennes recommandations
+      await db.delete(priceRecommendations).where(eq(priceRecommendations.partnerId, partnerId));
+      
+      // 2. Récupérer l'inventaire actuel
+      const inventory = await this.getPartnerInventory(partnerId);
+      console.log(`Nombre d'éléments d'inventaire trouvés: ${inventory.length}`);
+      
+      if (inventory.length === 0) {
+        return [];
+      }
+      
+      // 3. Générer une recommandation pour chaque élément d'inventaire
+      const recommendations: PriceRecommendation[] = [];
+      for (const item of inventory) {
+        // Créer la recommandation
+        const recommendation = this.calculatePriceRecommendation(item, partnerId);
+        
+        // Ajouter à la base de données
+        const savedRecommendation = await this.addPriceRecommendation(recommendation);
+        recommendations.push(savedRecommendation);
+      }
+      
+      console.log(`${recommendations.length} recommandations générées avec succès`);
+      return recommendations;
+    } catch (error) {
+      console.error("Erreur lors de la génération des recommandations:", error);
+      return [];
+    }
+  }
+  
+  /**
+   * Génère automatiquement des recommandations de prix pour tous les éléments d'inventaire d'un partenaire
+   * @param partnerId L'ID du partenaire
+   */
+  async generateRecommendationsForPartner(partnerId: number): Promise<PriceRecommendation[]> {
+    try {
+      // Récupérer l'inventaire du partenaire
+      const inventory = await this.getPartnerInventory(partnerId);
+      
+      // Supprimer les anciennes recommandations du partenaire
+      await db.delete(priceRecommendations).where(eq(priceRecommendations.partnerId, partnerId));
+      
+      // Générer de nouvelles recommandations pour chaque élément d'inventaire
+      const recommendations: PriceRecommendation[] = [];
+      
+      for (const item of inventory) {
+        // Calculer la recommandation de prix pour cet élément
+        const recommendation = this.calculatePriceRecommendation(item, partnerId);
+        
+        // Ajouter la recommandation dans la base de données
+        const newRecommendation = await this.addPriceRecommendation(recommendation);
+        recommendations.push(newRecommendation);
+      }
+      
+      return recommendations;
+    } catch (error) {
+      console.error("Erreur lors de la génération des recommandations:", error);
+      // Retourner un tableau vide en cas d'erreur
+      return [];
+    }
   }
 }
 

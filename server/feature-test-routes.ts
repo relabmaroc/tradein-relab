@@ -114,53 +114,37 @@ Exemples de bullet points (si défauts) :
 
 Commence directement la réponse sans introduction.`;
       } else if (testType === "camera_test_ultra_wide") {
-        instructions = `Ta mission: Analyser cette photo prise avec caméra ultra grand-angle 0.5X.
+        instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
 
-TU DOIS ABSOLUMENT RÉPONDRE AVEC CE FORMAT EXACT:
-
-SI LA PHOTO EST BONNE:
 - Statut : ✅ Photo nette et propre
 
-SI LA PHOTO A DES DÉFAUTS:
-- Statut : ❌ Défauts détectés
-- [défaut 1 en maximum 5 mots]
-- [défaut 2 en maximum 5 mots si applicable]
+OU SINON:
 
-INTERDICTIONS ABSOLUES:
-- PAS d'explications techniques
-- PAS d'introduction ni de conclusion
-- PAS de phrases complètes
-- PAS d'astérisques ni de formatage spécial
-- PAS d'autres symboles que les bullets et les émojis spécifiés
-
-EXEMPLE PARFAIT DE RÉPONSE:
 - Statut : ❌ Défauts détectés
-- Mise au point floue
-- Déséquilibre luminosité`;
+- [défaut 1 en 3-5 mots]
+- [défaut 2 en 3-5 mots]
+
+N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
+NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
+N'UTILISE PAS D'ASTÉRISQUES, DE GRAS, OU TOUT AUTRE FORMATAGE.
+
+JUSTE 2-3 LIGNES MAXIMUM AU FORMAT EXACT CI-DESSUS.`;
       } else if (testType === "camera_test_wide") {
-        instructions = `Ta mission: Analyser cette photo prise avec caméra principale 1X.
+        instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
 
-TU DOIS ABSOLUMENT RÉPONDRE AVEC CE FORMAT EXACT:
-
-SI LA PHOTO EST BONNE:
 - Statut : ✅ Photo nette et propre
 
-SI LA PHOTO A DES DÉFAUTS:
-- Statut : ❌ Défauts détectés
-- [défaut 1 en maximum 5 mots]
-- [défaut 2 en maximum 5 mots si applicable]
+OU SINON:
 
-INTERDICTIONS ABSOLUES:
-- PAS d'explications techniques
-- PAS d'introduction ni de conclusion
-- PAS de phrases complètes
-- PAS d'astérisques ni de formatage spécial
-- PAS d'autres symboles que les bullets et les émojis spécifiés
-
-EXEMPLE PARFAIT DE RÉPONSE:
 - Statut : ❌ Défauts détectés
-- Mise au point floue
-- Déséquilibre luminosité`;
+- [défaut 1 en 3-5 mots]
+- [défaut 2 en 3-5 mots]
+
+N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
+NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
+N'UTILISE PAS D'ASTÉRISQUES, DE GRAS, OU TOUT AUTRE FORMATAGE.
+
+JUSTE 2-3 LIGNES MAXIMUM AU FORMAT EXACT CI-DESSUS.`;
       } else if (testType === "camera_test_telephoto") {
         instructions = `Ta mission: Analyser cette photo prise avec téléobjectif 2X/3X.
 

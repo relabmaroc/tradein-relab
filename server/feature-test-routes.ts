@@ -108,28 +108,19 @@ N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE 
 NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
 JUSTE 2-3 LIGNES MAXIMUM.`;
       } else if (testType === "camera_test_ultra_wide") {
-        instructions = `Analyse cette photo prise avec l'objectif ultra grand-angle (0.5X) d'un iPhone.
+        instructions = `Tu vois une photo prise avec la caméra arrière d'un iPhone.
 
-Évalue uniquement les critères essentiels:
-- Netteté
-- Clarté d'image
-- Déformation
-- Problèmes visibles avec l'objectif
-- Qualité générale
+Analyse uniquement la qualité de cette image. Fournis une réponse concise, sous forme de bullet points. Ne donne aucune explication, aucun commentaire technique.
 
-IMPORTANT: RÉPONDS STRICTEMENT DANS CE FORMAT:
+Vérifie :
+- Netteté (mise au point correcte ou floue)
+- Fidélité des couleurs
+- Présence de poussière, tache ou flou localisé
+- Uniformité et équilibre général
 
-- Statut : ✅ Photo nette et propre
-
-OU:
-
-- Statut : ❌ Défauts détectés
-- [défaut 1 en 3-5 mots maximum]
-- [défaut 2 en 3-5 mots maximum]
-
-AUCUN AUTRE TEXTE. AUCUNE EXPLICATION. UTILISE EXACTEMENT CE FORMAT.
-PAS D'ASTÉRISQUES, PAS DE GRAS, UNIQUEMENT TIRETS ET EMOJIS COMME INDIQUÉ.
-MAXIMUM 3 LIGNES DE TEXTE.`;
+Format de réponse :
+- Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
+- Liste des défauts visuels (s'il y en a)`;
       } else if (testType === "camera_test_wide") {
         instructions = `Analyse cette photo prise avec l'objectif principal (1X) d'un iPhone.
 
@@ -154,21 +145,19 @@ AUCUN AUTRE TEXTE. AUCUNE EXPLICATION. UTILISE EXACTEMENT CE FORMAT.
 PAS D'ASTÉRISQUES, PAS DE GRAS, UNIQUEMENT TIRETS ET EMOJIS COMME INDIQUÉ.
 MAXIMUM 3 LIGNES DE TEXTE.`;
       } else if (testType === "camera_test_telephoto") {
-        instructions = `OBLIGATION: RÉPONDS UNIQUEMENT AVEC CE TEXTE FORMATÉ EXACTEMENT COMME CI-DESSOUS:
+        instructions = `Tu vois une photo prise avec la caméra arrière d'un iPhone.
 
-- Statut : ✅ Photo nette et propre
+Analyse uniquement la qualité de cette image. Fournis une réponse concise, sous forme de bullet points. Ne donne aucune explication, aucun commentaire technique.
 
-OU SINON:
+Vérifie :
+- Netteté (mise au point correcte ou floue)
+- Fidélité des couleurs
+- Présence de poussière, tache ou flou localisé
+- Uniformité et équilibre général
 
-- Statut : ❌ Défauts détectés
-- [défaut 1 en 3-5 mots]
-- [défaut 2 en 3-5 mots]
-
-N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
-NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
-N'UTILISE PAS D'ASTÉRISQUES, DE GRAS, OU TOUT AUTRE FORMATAGE.
-
-JUSTE 2-3 LIGNES MAXIMUM AU FORMAT EXACT CI-DESSUS.`;
+Format de réponse :
+- Statut : ✅ Photo nette et propre OU ❌ Défauts détectés
+- Liste des défauts visuels (s'il y en a)`;
       } else if (testType === "final_diagnostic_summary") {
         instructions = `RÉPONDS EXACTEMENT DANS CE FORMAT:
 

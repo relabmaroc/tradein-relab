@@ -94,77 +94,85 @@ export function createFeatureTestRoutes(): Router {
       // Sélection des instructions selon le type de test
       let instructions = "";
       if (testType === "screen_white_analysis") {
-        instructions = `Tu vois une photo d'un iPhone affichant un fond totalement blanc à l'écran.
+        instructions = `Tu vois une photo d'un iPhone affichant un fond blanc.
 
-Ta tâche est d'évaluer uniquement les éléments suivants :
-- Uniformité de la luminosité
-- Présence de teinte jaune/bleue/verte
-- Ombres/halos visibles
-- Pixels morts/anormaux
-- Traces de brûlures d'image (burn-in OLED)
+Analyse uniquement l'écran visible. Fournis une réponse concise, en bullet points. Ne donne aucune explication, aucune recommandation.
 
-IMPORTANT: Ta réponse DOIT suivre EXACTEMENT ce format JSON sans explications additionnelles:
-{
-  "status": "✅" OU "⚠️" OU "❌",
-  "defects": ["défaut1", "défaut2"]
-}
+Indique :
+- Si l'écran est parfaitement uniforme ou non
+- Toute anomalie visible (tache, pixel mort, halo, teinte anormale, brûlure OLED)
 
-Où "defects" est un tableau de chaînes de 2-3 mots maximum UNIQUEMENT si des défauts sont présents. Sinon, renvoie un tableau vide [].
-Exemples de défauts valides: "Burn-in détecté", "Uniformité inégale", "Pixels morts".`;
+Format de réponse :
+- Statut : ✅ Écran 100% fonctionnel OU ❌ Défauts détectés
+- Liste des défauts observés (s'il y en a)
+
+Exemples de bullet points (si défauts) :
+- Zone jaune en haut à droite  
+- Pixels morts au centre  
+- Brûlure d'image en bas  
+- Luminosité non uniforme côté gauche
+
+Commence directement la réponse sans introduction.`;
       } else if (testType === "camera_test_ultra_wide") {
-        instructions = `Voici une photo prise par l'iPhone avec sa caméra ultra grand-angle (0.5X).
+        instructions = `Tu es un analyseur d'image automatique qui retourne UNIQUEMENT du JSON.
 
-Ta tâche est d'évaluer uniquement les éléments suivants :
+Voici une photo prise par l'iPhone avec sa caméra ultra grand-angle (0.5X). Analyse-la et réponds STRICTEMENT au format suivant:
+
+{"status": "✅", "defects": []}
+
+Où:
+- "status" est UNIQUEMENT l'un de ces emojis: ✅ (parfait), ⚠️ (problème mineur), ❌ (défectueux)
+- "defects" est un tableau de chaînes UNIQUEMENT si des défauts sont présents, sinon []
+
+Défauts à vérifier:
 - Netteté de l'image
 - Précision de la mise au point
 - Fidélité des couleurs
-- Présence de flou partiel ou de taches
-- Problèmes de lentille (poussière, rayure)
+- Présence de flou ou taches
+- Problèmes de lentille
 
-IMPORTANT: Ta réponse DOIT suivre EXACTEMENT ce format JSON sans explications additionnelles:
-{
-  "status": "✅" OU "⚠️" OU "❌",
-  "defects": ["défaut1", "défaut2"]
-}
-
-Où "defects" est un tableau de chaînes de 2-3 mots maximum UNIQUEMENT si des défauts sont présents. Sinon, renvoie un tableau vide [].
-Exemples de défauts valides: "Distorsion bords", "Colorimétrie incorrecte", "Poussière objectif".`;
+ATTENTION: Ta réponse COMPLÈTE doit être un objet JSON valide SANS texte supplémentaire.
+OBLIGATION: Chaque défaut doit faire maximum 3 mots.`;
       } else if (testType === "camera_test_wide") {
-        instructions = `Voici une photo prise par l'iPhone avec sa caméra grand-angle principale (1X).
+        instructions = `Tu es un analyseur d'image automatique qui retourne UNIQUEMENT du JSON.
 
-Ta tâche est d'évaluer uniquement les éléments suivants :
+Voici une photo prise par l'iPhone avec sa caméra grand-angle principale (1X). Analyse-la et réponds STRICTEMENT au format suivant:
+
+{"status": "✅", "defects": []}
+
+Où:
+- "status" est UNIQUEMENT l'un de ces emojis: ✅ (parfait), ⚠️ (problème mineur), ❌ (défectueux)
+- "defects" est un tableau de chaînes UNIQUEMENT si des défauts sont présents, sinon []
+
+Défauts à vérifier:
 - Netteté de l'image
 - Précision de la mise au point
 - Fidélité des couleurs
-- Présence de flou partiel ou de taches
-- Problèmes de lentille (poussière, rayure)
+- Présence de flou ou taches
+- Problèmes de lentille
 
-IMPORTANT: Ta réponse DOIT suivre EXACTEMENT ce format JSON sans explications additionnelles:
-{
-  "status": "✅" OU "⚠️" OU "❌",
-  "defects": ["défaut1", "défaut2"]
-}
-
-Où "defects" est un tableau de chaînes de 2-3 mots maximum UNIQUEMENT si des défauts sont présents. Sinon, renvoie un tableau vide [].
-Exemples de défauts valides: "Mise au point incorrecte", "Flou partiel", "Taches objectif".`;
+ATTENTION: Ta réponse COMPLÈTE doit être un objet JSON valide SANS texte supplémentaire.
+OBLIGATION: Chaque défaut doit faire maximum 3 mots.`;
       } else if (testType === "camera_test_telephoto") {
-        instructions = `Voici une photo prise par l'iPhone avec son téléobjectif (2X/3X).
+        instructions = `Tu es un analyseur d'image automatique qui retourne UNIQUEMENT du JSON.
 
-Ta tâche est d'évaluer uniquement les éléments suivants :
+Voici une photo prise par l'iPhone avec son téléobjectif (2X/3X). Analyse-la et réponds STRICTEMENT au format suivant:
+
+{"status": "✅", "defects": []}
+
+Où:
+- "status" est UNIQUEMENT l'un de ces emojis: ✅ (parfait), ⚠️ (problème mineur), ❌ (défectueux)
+- "defects" est un tableau de chaînes UNIQUEMENT si des défauts sont présents, sinon []
+
+Défauts à vérifier:
 - Netteté de l'image
 - Précision de la mise au point
 - Fidélité des couleurs
-- Présence de flou partiel ou de taches
-- Problèmes de lentille (poussière, rayure)
+- Présence de flou ou taches
+- Problèmes de lentille
 
-IMPORTANT: Ta réponse DOIT suivre EXACTEMENT ce format JSON sans explications additionnelles:
-{
-  "status": "✅" OU "⚠️" OU "❌",
-  "defects": ["défaut1", "défaut2"]
-}
-
-Où "defects" est un tableau de chaînes de 2-3 mots maximum UNIQUEMENT si des défauts sont présents. Sinon, renvoie un tableau vide [].
-Exemples de défauts valides: "Flou important", "Poussière détectée", "Focus défaillant".`;
+ATTENTION: Ta réponse COMPLÈTE doit être un objet JSON valide SANS texte supplémentaire.
+OBLIGATION: Chaque défaut doit faire maximum 3 mots.`;
       } else if (testType === "final_diagnostic_summary") {
         instructions = "Extrais et interprète le rapport de diagnostic complet affiché sur l'image. Résume clairement l'état de tous les composants et signale les problèmes critiques. Formate le résultat comme une liste de vérification de composants (✅ / ❌ / ⚠️).";
       }

@@ -395,8 +395,8 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
         <CardContent className="p-0">
           <div className="border-t">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-              {/* COLONNE GAUCHE */}
-              <div className="md:border-r p-6 space-y-6">
+              {/* COLONNE GAUCHE - Instructions et détails */}
+              <div className={`${isCapturing ? "order-1" : "order-1 md:order-1"} md:border-r p-6 space-y-6`}>
                 {/* Affichage des instructions si on n'est pas en mode capture */}
                 {!isCapturing && currentTest.status !== 'completed' && (
                   <>
@@ -546,8 +546,8 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
                 )}
               </div>
               
-              {/* COLONNE DROITE */}
-              <div className="bg-gray-50 p-6">
+              {/* COLONNE DROITE - Aperçu caméra ou résultats */}
+              <div className={`${isCapturing ? "order-2" : "order-2 md:order-2"} bg-gray-50 p-6`}>
                 {/* Si pas encore terminé et pas en mode capture: aperçu de préparation */}
                 {!isCapturing && currentTest.status !== 'completed' && (
                   <div className="flex items-center justify-center h-full">

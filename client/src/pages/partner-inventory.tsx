@@ -63,10 +63,25 @@ export default function PartnerInventoryPage() {
     queryKey: ["/api/partner/public-inventory"],
     queryFn: async () => {
       try {
-        // Utiliser la route publique pour éviter les problèmes d'authentification
-        const response = await fetch("/api/partner/public-inventory");
+        // Utiliser la route publique directement avec l'URL complète pour éviter les problèmes
+        const baseUrl = window.location.origin;
+        const url = `${baseUrl}/api/partner/public-inventory`;
+        console.log("Requesting inventory from:", url);
+        
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: { 
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
+        }
+        
         const data = await response.json();
-        console.log("Inventaire chargé:", data);
+        console.log("Inventaire chargé avec succès:", data);
         return data;
       } catch (error) {
         console.error("Erreur lors du chargement de l'inventaire:", error);
@@ -74,7 +89,8 @@ export default function PartnerInventoryPage() {
       }
     },
     enabled: true,
-    refetchOnMount: true
+    refetchOnMount: true,
+    retry: 1
   });
 
   // Requête pour obtenir les recommandations de prix - implémentation plus directe
@@ -87,10 +103,25 @@ export default function PartnerInventoryPage() {
     queryKey: ["/api/partner/price-recommendations"],
     queryFn: async () => {
       try {
-        // Utiliser une requête fetch standard pour éviter les problèmes potentiels avec apiRequest
-        const response = await fetch("/api/partner/test-price-recommendations");
+        // Utiliser la route publique directement avec l'URL complète pour éviter les problèmes
+        const baseUrl = window.location.origin;
+        const url = `${baseUrl}/api/partner/test-price-recommendations`;
+        console.log("Requesting recommendations from:", url);
+        
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: { 
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
+        }
+        
         const data = await response.json();
-        console.log("Recommandations chargées:", data);
+        console.log("Recommandations chargées avec succès:", data);
         return data;
       } catch (error) {
         console.error("Erreur lors du chargement des recommandations:", error);
@@ -99,14 +130,31 @@ export default function PartnerInventoryPage() {
     },
     refetchOnMount: true, // Rafraîchir à chaque montage du composant
     refetchOnWindowFocus: false, // Ne pas rafraîchir au focus de la fenêtre
-    staleTime: 0 // Les données sont immédiatement considérées comme périmées
+    staleTime: 0, // Les données sont immédiatement considérées comme périmées
+    retry: 1
   });
 
   // Mutation pour générer de nouvelles recommandations de prix
   const generateRecommendationsMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("GET", "/api/partner/test-recommend-prices");
-      return res.json();
+      // Utiliser la route publique directement avec l'URL complète pour éviter les problèmes
+      const baseUrl = window.location.origin;
+      const url = `${baseUrl}/api/partner/test-recommend-prices`;
+      console.log("Generating recommendations from:", url);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: { 
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -128,8 +176,25 @@ export default function PartnerInventoryPage() {
   // Mutation pour valider une recommandation de prix
   const validateRecommendationMutation = useMutation({
     mutationFn: async (data: { deviceModel: string, storage: string, condition: string, approved: boolean }) => {
-      const res = await apiRequest("POST", "/api/partner/validate-recommendation", data);
-      return res.json();
+      // Utiliser la route publique directement avec l'URL complète pour éviter les problèmes
+      const baseUrl = window.location.origin;
+      const url = `${baseUrl}/api/partner/test-validate-recommendation`;
+      console.log("Validating recommendation:", url, data);
+      
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
+      }
+      
+      return response.json();
     },
     onSuccess: (data) => {
       toast({

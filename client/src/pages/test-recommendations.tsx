@@ -104,7 +104,8 @@ export default function TestRecommendationsPage() {
       <DirectRecommendations
         onApprove={handleApprove}
         onReject={handleReject}
-        isPending={false}
+        isPending={isPending}
+        userRole="manager" // Définir le rôle explicitement comme manager pour voir les boutons d'approbation
       />
     </div>
   );

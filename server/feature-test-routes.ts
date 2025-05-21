@@ -221,26 +221,38 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           
           // Si le JSON n'a pas pu être analysé, on revient à l'approche textuelle
           
-          // Extraction spécifique pour les prompts d'analyse de caméra incluant des emojis
-          const statusEmoji = details.match(/État global\s*:\s*([✅⚠️❌])/i) || 
-                              details.match(/statut\s*:\s*([✅⚠️❌])/i) || 
-                              details.match(/global\s*:\s*([✅⚠️❌])/i);
+          // Extraction du statut textuel au lieu des émojis
+          const statusMatch = details.match(/État global\s*:\s*(OK|Bon|Fonctionnel|Normal)/i) || 
+                             details.match(/statut\s*:\s*(OK|Bon|Fonctionnel|Normal)/i) || 
+                             details.match(/global\s*:\s*(OK|Bon|Fonctionnel|Normal)/i);
+                             
+          const minorIssueMatch = details.match(/État global\s*:\s*(Problème mineur|Mineur|Léger)/i) || 
+                                 details.match(/statut\s*:\s*(Problème mineur|Mineur|Léger)/i) || 
+                                 details.match(/global\s*:\s*(Problème mineur|Mineur|Léger)/i);
+                                 
+          const defectMatch = details.match(/État global\s*:\s*(Défectueux|Défaut|Problème grave)/i) || 
+                            details.match(/statut\s*:\s*(Défectueux|Défaut|Problème grave)/i) || 
+                            details.match(/global\s*:\s*(Défectueux|Défaut|Problème grave)/i);
           
-          const globalStatus = statusEmoji ? statusEmoji[1] : "✅";
+          // Détermination du statut basé sur les correspondances
+          let globalStatusText = "OK"; // Statut par défaut
           
-          console.log(`TRAITEMENT TEST CAMERA - Emoji détecté: ${globalStatus}`);
-          
-          // Mise à jour explicite du statut en fonction de l'emoji - FORCER le statut
-          // Utilisation de includes au lieu de l'égalité stricte pour gérer les variations d'encodage des émojis
-          if (globalStatus.includes("✅")) {
-            status = "functional"; // Si c'est un coche vert, c'est forcément fonctionnel
-            console.log(`TRAITEMENT TEST CAMERA - Statut forcé à 'functional' car emoji ✅`);
-          } else if (globalStatus.includes("⚠")) {
-            status = "minor_issue";
-            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'minor_issue' car emoji ⚠️`);
-          } else if (globalStatus.includes("❌")) {
+          if (defectMatch) {
+            globalStatusText = "Défectueux";
             status = "defect";
-            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car emoji ❌`);
+            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car texte "${defectMatch[1]}" détecté`);
+          } else if (minorIssueMatch) {
+            globalStatusText = "Problème mineur";
+            status = "minor_issue";
+            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'minor_issue' car texte "${minorIssueMatch[1]}" détecté`);
+          } else if (statusMatch) {
+            globalStatusText = "OK";
+            status = "functional";
+            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'functional' car texte "${statusMatch[1]}" détecté`);
+          } else {
+            // Si aucun statut n'est clairement identifié dans le texte
+            console.log(`TRAITEMENT TEST CAMERA - Aucun mot-clé de statut trouvé, statut par défaut: 'functional'`);
+            status = "functional";
           }
           
           // Log du statut final pour débogage
@@ -293,7 +305,7 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           }
           
           // Recherche plus large si aucun défaut n'a été trouvé malgré un statut négatif
-          if (defects.length === 0 && (globalStatus === "⚠️" || globalStatus === "❌")) {
+          if (defects.length === 0 && (globalStatusText === "Problème mineur" || globalStatusText === "Défectueux")) {
             // Chercher des mots-clés typiques de défauts dans l'ensemble du texte
             const defectKeywords = ["flou", "tache", "poussière", "rayure", "distorsion", "pixel", 
                                    "taches", "marques", "déformation", "uniformité", "traces",
@@ -314,23 +326,16 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           }
           
           // Si on a toujours un statut négatif sans défauts identifiés
-          if (defects.length === 0 && (globalStatus === "⚠️" || globalStatus === "❌")) {
-            if (globalStatus === "⚠️") {
+          if (defects.length === 0 && (globalStatusText === "Problème mineur" || globalStatusText === "Défectueux")) {
+            if (globalStatusText === "Problème mineur") {
               defects.push("Légères imperfections détectées");
-            } else if (globalStatus === "❌") {
+            } else if (globalStatusText === "Défectueux") {
               defects.push("Défauts visuels significatifs détectés");
             }
           }
           
-          // S'assurer que si la réponse contient un avertissement ou une erreur, le statut est mis à jour
-          if (globalStatus === "⚠️") {
-            status = "minor_issue";
-          } else if (globalStatus === "❌") {
-            status = "defect";
-          }
-          
-          // Reconstruire un message très concis
-          details = `- État global : ${globalStatus}\n- Défauts : ${defects.length > 0 ? defects.join(", ") : "Aucun"}`;
+          // Reconstruire un message très concis avec des mots au lieu des emojis
+          details = `- État global : ${globalStatusText}\n- Défauts : ${defects.length > 0 ? defects.join(", ") : "Aucun"}`;
         }
         
         let components = {};

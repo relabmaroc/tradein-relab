@@ -115,25 +115,26 @@ export function DirectRecommendations({
     );
   };
 
-  const getStatusBadge = (approved: boolean | null) => {
+  const getDecisionBadge = (approved: boolean | null) => {
     if (approved === true) {
       return (
         <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
           <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-          Approuvé
+          Approuvée par manager
         </Badge>
       );
     } else if (approved === false) {
       return (
         <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
           <XCircle className="w-3.5 h-3.5 mr-1" />
-          Rejeté
+          Rejetée par manager
         </Badge>
       );
     } else {
       return (
         <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">
-          En attente
+          <AlertCircle className="w-3.5 h-3.5 mr-1" />
+          En attente de décision
         </Badge>
       );
     }
@@ -292,7 +293,7 @@ export function DirectRecommendations({
                 <TableHead className="text-right">Prix recommandé</TableHead>
                 <TableHead>Variation</TableHead>
                 <TableHead>Motif</TableHead>
-                <TableHead>Statut</TableHead>
+                <TableHead>Décision</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>

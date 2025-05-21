@@ -270,6 +270,45 @@ export function createPartnerInventoryRoutes() {
   });
 
   /**
+   * Route pour réinitialiser les recommandations de test
+   * POST /api/partner/reset-test-recommendations
+   */
+  router.post("/api/partner/reset-test-recommendations", async (req: Request, res: Response) => {
+    try {
+      const partnerId = 1; // ID fixe pour les tests
+      
+      // Récupérer toutes les recommandations existantes
+      const recommendations = await inventoryService.getPartnerRecommendations(partnerId);
+      
+      // Mettre à jour toutes les recommandations pour qu'elles soient en attente (approved = null)
+      for (const rec of recommendations) {
+        await inventoryService.updateRecommendationApproval(
+          partnerId,
+          rec.deviceModel,
+          rec.storage,
+          rec.condition,
+          null // Mettre approved à null
+        );
+      }
+      
+      // Récupérer les recommandations mises à jour
+      const updatedRecommendations = await inventoryService.getPartnerRecommendations(partnerId);
+      
+      res.status(200).json({
+        message: "Recommandations réinitialisées avec succès",
+        count: updatedRecommendations.length,
+        recommendations: updatedRecommendations
+      });
+    } catch (error) {
+      console.error("Erreur lors de la réinitialisation des recommandations:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
    * Route temporaire pour tester l'obtention des recommandations de prix sans authentification
    * GET /api/partner/test-price-recommendations
    */
@@ -278,22 +317,9 @@ export function createPartnerInventoryRoutes() {
       const partnerId = 1; // ID de partenaire temporaire pour les tests
       const recommendations = await inventoryService.getPartnerRecommendations(partnerId);
       
-      // Pour le test, marquer certaines recommandations comme "en attente" (approved: null)
-      // afin de pouvoir tester les actions d'approbation/rejet
-      const modifiedRecommendations = recommendations.map((rec, index) => {
-        // Marquer les 2 premières recommandations comme "en attente"
-        if (index < 2) {
-          return {
-            ...rec,
-            approved: null
-          };
-        }
-        return rec;
-      });
-      
       res.status(200).json({
-        count: modifiedRecommendations.length,
-        recommendations: modifiedRecommendations
+        count: recommendations.length,
+        recommendations: recommendations
       });
     } catch (error) {
       console.error("Erreur lors de la récupération des recommandations:", error);

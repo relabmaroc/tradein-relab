@@ -48,7 +48,7 @@ export function DirectRecommendations({
 
     try {
       // Essayer d'abord l'API test qui ne nécessite pas d'authentification
-      const response = await fetch("/api/partner/test-price-recommendations");
+      const response = await fetch("/api/partner/recommendations");
       if (!response.ok) {
         throw new Error(`Erreur de chargement: ${response.statusText}`);
       }
@@ -83,8 +83,8 @@ export function DirectRecommendations({
   const generateRecommendations = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/partner/generate-recommendations", {
-        method: "POST",
+      const response = await fetch("/api/partner/test-recommend-prices", {
+        method: "GET",
       });
       if (!response.ok) {
         throw new Error(`Erreur lors de la génération: ${response.statusText}`);

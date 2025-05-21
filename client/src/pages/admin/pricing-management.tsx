@@ -61,6 +61,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useEffect } from "react";
 
 export default function PricingManagement() {
   const { user } = useAuth();

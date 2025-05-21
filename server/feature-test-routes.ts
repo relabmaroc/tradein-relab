@@ -96,9 +96,9 @@ export function createFeatureTestRoutes(): Router {
       if (testType === "screen_white_analysis") {
         instructions = "Tu vois une photo d'un iPhone affichant un fond totalement blanc à l'écran. Ta tâche est d'évaluer : - L'uniformité de la luminosité - La présence de teinte jaune, bleue ou verdâtre - Des ombres ou halos visibles - Des pixels morts ou anormaux - Des traces de brûlures d'image (burn-in OLED). Résultat attendu : - État global : ✅ / ⚠️ / ❌ - Défauts détectés : [liste courte] - Recommandation (si nécessaire)";
       } else if (testType === "camera_test") {
-        instructions = "Analyze the camera photo for focus quality, sharpness, color balance, and any signs of dust or blur. Classify the camera as functional or defective.";
+        instructions = "Voici une photo prise par l'iPhone avec sa caméra arrière.\n\nAnalyse :\n- Netteté de l'image\n- Précision de la mise au point\n- Fidélité des couleurs\n- Présence de flou partiel ou de taches\n- Problèmes de lentille (poussière, rayure)\n\nRésultat attendu :\n- État global : ✅ / ⚠️ / ❌\n- Anomalies détectées\n- Recommandation : OK / nettoyage / remplacement";
       } else if (testType === "final_diagnostic_summary") {
-        instructions = "Extract and interpret the complete diagnostic report shown in the image. Summarize all component statuses clearly, and flag any critical issues. Format the output as a component checklist (✅ / ❌ / ⚠️).";
+        instructions = "Extrais et interprète le rapport de diagnostic complet affiché sur l'image. Résume clairement l'état de tous les composants et signale les problèmes critiques. Formate le résultat comme une liste de vérification de composants (✅ / ❌ / ⚠️).";
       }
 
       // Analyse avec Gemini

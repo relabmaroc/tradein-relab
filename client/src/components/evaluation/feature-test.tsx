@@ -30,7 +30,9 @@ interface PhotoTest {
   description: string;
   ai_prompt: string;
   status?: 'pending' | 'processing' | 'completed' | 'failed';
-  imageUrl?: string;
+  imageUrls?: string[]; // Tableau d'URLs d'images pour supporter plusieurs photos
+  imageUrl?: string; // Compatibilité avec l'ancien système
+  uploadedImages?: number; // Nombre d'images téléchargées
   result?: TestResult;
 }
 
@@ -61,11 +63,13 @@ const PHOTO_TESTS: PhotoTest[] = [
   },
   {
     test_id: "camera_test",
-    test_name: "Test de la caméra arrière",
+    test_name: "Test des caméras arrière",
     image_path: "/uploads/camera_test.jpg",
-    description: "Prendre une photo prise avec la caméra arrière, sur un objet net à distance moyenne.",
-    ai_prompt: "Analyze the camera photo for focus quality, sharpness, color balance, and any signs of dust or blur. Classify the camera as functional or defective.",
-    status: "pending"
+    description: "Prendre une photo avec chaque niveau de zoom (0.5X, 1X et 2X/3X) pour tester tous les objectifs de la caméra arrière.",
+    ai_prompt: "Analyser les photos prises avec les différents objectifs (ultra grand-angle 0.5X, grand-angle 1X, téléobjectif 2X/3X) pour vérifier la netteté, la mise au point, et détecter tout défaut potentiel.",
+    status: "pending",
+    uploadedImages: 0,
+    imageUrls: []
   },
   {
     test_id: "final_diagnostic_summary",
@@ -183,37 +187,122 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
     canvas.toBlob(async (blob) => {
       if (!blob || !selectedTest) return;
       
-      // Arrêter la caméra
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        setCameraStream(null);
-      }
-      
-      setIsCapturing(false);
+      // Pour le test de caméra, on veut prendre plusieurs photos (une par niveau de zoom)
+      const isCameraTest = selectedTest.test_id === 'camera_test';
+      const currentImageCount = selectedTest.uploadedImages || 0;
+      const requiredImagesForCameraTest = 3; // 0.5X, 1X, 2X/3X
       
       // Créer un fichier à partir du blob
-      const file = new File([blob], `${selectedTest.test_id}.jpg`, { type: 'image/jpeg' });
+      const fileName = isCameraTest 
+        ? `${selectedTest.test_id}_zoom${currentImageCount + 1}.jpg` 
+        : `${selectedTest.test_id}.jpg`;
+      const file = new File([blob], fileName, { type: 'image/jpeg' });
       
       // Créer une URL pour prévisualiser l'image
       const imageUrl = URL.createObjectURL(blob);
       
       // Mettre à jour l'état du test
-      setTests(prev => 
-        prev.map(t => 
-          t.test_id === selectedTest.test_id 
-            ? { ...t, status: 'processing', imageUrl } 
-            : t
-        )
-      );
-      
-      setSelectedTest(prev => 
-        prev ? { ...prev, status: 'processing', imageUrl } : null
-      );
-      
-      // Analyser l'image
-      await analyzeImage(file, selectedTest.test_id);
-      
-      setActiveTab('results');
+      if (isCameraTest) {
+        // Pour le test de caméra, on ajoute l'image au tableau d'images
+        const newImageUrls = [...(selectedTest.imageUrls || []), imageUrl];
+        const newUploadedImages = currentImageCount + 1;
+        const isComplete = newUploadedImages >= requiredImagesForCameraTest;
+        
+        setTests(prev => 
+          prev.map(t => 
+            t.test_id === selectedTest.test_id 
+              ? { 
+                  ...t, 
+                  status: isComplete ? 'processing' : 'pending',
+                  imageUrls: newImageUrls,
+                  uploadedImages: newUploadedImages,
+                  imageUrl: newImageUrls[0] // Pour compatibilité
+                } 
+              : t
+          )
+        );
+        
+        setSelectedTest(prev => 
+          prev ? { 
+            ...prev, 
+            status: isComplete ? 'processing' : 'pending',
+            imageUrls: newImageUrls,
+            uploadedImages: newUploadedImages,
+            imageUrl: newImageUrls[0] // Pour compatibilité
+          } : null
+        );
+        
+        // Afficher un message pour indiquer le zoom suivant à capturer
+        let nextZoomMessage = '';
+        if (newUploadedImages === 1) {
+          nextZoomMessage = 'Photo 0.5X capturée. Veuillez maintenant prendre une photo avec le zoom 1X (normal).';
+        } else if (newUploadedImages === 2) {
+          nextZoomMessage = 'Photo 1X capturée. Veuillez maintenant prendre une photo avec le zoom 2X/3X (téléobjectif).';
+        } else {
+          nextZoomMessage = 'Toutes les photos ont été capturées. Analyse en cours...';
+        }
+        
+        toast({
+          title: `Photo ${newUploadedImages}/${requiredImagesForCameraTest} capturée`,
+          description: nextZoomMessage
+        });
+        
+        // Si toutes les photos sont prises, analyser les images
+        if (isComplete) {
+          // Arrêter la caméra seulement quand toutes les photos sont prises
+          if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            setCameraStream(null);
+          }
+          
+          setIsCapturing(false);
+          
+          // Créer un FormData avec toutes les images
+          const formData = new FormData();
+          
+          // Ajouter toutes les images capturées
+          selectedTest.imageUrls?.forEach((url, index) => {
+            fetch(url)
+              .then(res => res.blob())
+              .then(blob => {
+                const file = new File([blob], `camera_test_zoom${index + 1}.jpg`, { type: 'image/jpeg' });
+                formData.append('images', file);
+              });
+          });
+          
+          // Analyser les images après un court délai pour s'assurer que toutes les images sont ajoutées
+          setTimeout(async () => {
+            await analyzeMultipleImages(formData, selectedTest.test_id);
+            setActiveTab('results');
+          }, 1000);
+        }
+      } else {
+        // Pour les autres tests, on garde le comportement actuel
+        // Arrêter la caméra
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(track => track.stop());
+          setCameraStream(null);
+        }
+        
+        setIsCapturing(false);
+        
+        setTests(prev => 
+          prev.map(t => 
+            t.test_id === selectedTest.test_id 
+              ? { ...t, status: 'processing', imageUrl } 
+              : t
+          )
+        );
+        
+        setSelectedTest(prev => 
+          prev ? { ...prev, status: 'processing', imageUrl } : null
+        );
+        
+        // Analyser l'image
+        await analyzeImage(file, selectedTest.test_id);
+        
+        setActiveTab('results');
+      }
     }, 'image/jpeg', 0.95);
   };
 

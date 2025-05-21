@@ -128,7 +128,7 @@ Analyse :
 - Problèmes de lentille (poussière, rayure)
 
 Résultat attendu :
-- État global : OK / Problème mineur / Défectueux (UTILISE CES TERMES EXACTS, PAS D'ÉMOJIS)
+- État global : OK / Défectueux (UTILISE UNIQUEMENT CES DEUX TERMES EXACTS, PAS D'ÉMOJIS, PAS D'AUTRES TERMES)
 - Anomalies détectées
 - Recommandation : OK / nettoyage / remplacement`;
       } else if (testType === "camera_test_wide") {
@@ -142,7 +142,7 @@ Analyse :
 - Problèmes de lentille (poussière, rayure)
 
 Résultat attendu :
-- État global : OK / Problème mineur / Défectueux (UTILISE CES TERMES EXACTS, PAS D'ÉMOJIS)
+- État global : OK / Défectueux (UTILISE UNIQUEMENT CES DEUX TERMES EXACTS, PAS D'ÉMOJIS, PAS D'AUTRES TERMES)
 - Anomalies détectées
 - Recommandation : OK / nettoyage / remplacement`;
       } else if (testType === "camera_test_telephoto") {

@@ -20,13 +20,47 @@ export default function PartnerInventoryPage() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("inventory");
 
+  // Types pour les résultats de l'API
+  interface InventoryItem {
+    id: number;
+    deviceModel: string;
+    storage: string;
+    condition: string;
+    quantityInStock: number;
+    resalePrice: number;
+    sellThroughRate: string;
+    daysInStock: number;
+    resaleChannel: string;
+    batteryHealth: string;
+    defects?: string;
+  }
+
+  interface PriceRecommendation {
+    id: number;
+    deviceModel: string;
+    storage: string;
+    condition: string;
+    recommendedPrice: number;
+    reason: string;
+    approved: boolean | null;
+    inventory: any;
+  }
+
+  interface InventoryData {
+    items: InventoryItem[];
+  }
+
+  interface RecommendationsData {
+    recommendations: PriceRecommendation[];
+  }
+
   // Requête pour obtenir l'inventaire courant
   const { 
     data: inventoryData,
     isLoading: inventoryLoading,
     error: inventoryError,
     refetch: refetchInventory
-  } = useQuery({
+  } = useQuery<InventoryData>({
     queryKey: ["/api/partner/inventory"],
     enabled: !!user && user.role === "partner"
   });
@@ -37,7 +71,7 @@ export default function PartnerInventoryPage() {
     isLoading: recommendationsLoading,
     error: recommendationsError,
     refetch: refetchRecommendations
-  } = useQuery({
+  } = useQuery<RecommendationsData>({
     queryKey: ["/api/partner/price-recommendations"],
     enabled: !!user && user.role === "partner"
   });
@@ -92,6 +126,15 @@ export default function PartnerInventoryPage() {
     validateRecommendationMutation.mutate({ deviceModel, storage, condition, approved });
   };
 
+  // Ajouter des types explicites pour éviter les erreurs TypeScript
+  const handleApprove = (deviceModel: string, storage: string, condition: string) => {
+    handleRecommendationValidation(deviceModel, storage, condition, true);
+  };
+  
+  const handleReject = (deviceModel: string, storage: string, condition: string) => {
+    handleRecommendationValidation(deviceModel, storage, condition, false);
+  };
+  
   // Vérifier si l'utilisateur a le rôle de partenaire
   if (user && user.role !== "partner" && user.role !== "admin") {
     return (
@@ -178,7 +221,7 @@ export default function PartnerInventoryPage() {
               <CardFooter>
                 <Button 
                   onClick={() => generateRecommendationsMutation.mutate()} 
-                  disabled={!inventoryData?.items?.length || generateRecommendationsMutation.isPending || inventoryLoading}
+                  disabled={!inventoryData || !inventoryData.items || inventoryData.items.length === 0 || generateRecommendationsMutation.isPending || inventoryLoading}
                   className="w-full"
                 >
                   {generateRecommendationsMutation.isPending ? (
@@ -217,12 +260,8 @@ export default function PartnerInventoryPage() {
                 data={recommendationsData}
                 isLoading={recommendationsLoading}
                 error={recommendationsError}
-                onApprove={(deviceModel, storage, condition) => 
-                  handleRecommendationValidation(deviceModel, storage, condition, true)
-                }
-                onReject={(deviceModel, storage, condition) => 
-                  handleRecommendationValidation(deviceModel, storage, condition, false)
-                }
+                onApprove={handleApprove}
+                onReject={handleReject}
                 isPending={validateRecommendationMutation.isPending}
               />
             </CardContent>

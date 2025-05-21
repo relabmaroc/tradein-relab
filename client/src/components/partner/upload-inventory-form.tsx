@@ -1,99 +1,179 @@
-import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Loader2, Upload } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { UploadCloud, AlertCircle, CheckCircle } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface UploadInventoryFormProps {
   onSuccess: () => void;
 }
 
 export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
-  const [jsonFile, setJsonFile] = useState<File | null>(null);
   const { toast } = useToast();
+  const [file, setFile] = useState<File | null>(null);
+  const [isJsonValid, setIsJsonValid] = useState<boolean | null>(null);
+  const [validationMessage, setValidationMessage] = useState<string>('');
 
-  const uploadInventoryMutation = useMutation({
+  const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append("file", file);
-      const res = await apiRequest("POST", "/api/partner/upload_inventory_json", formData);
-      return await res.json();
+      formData.append('file', file);
+      
+      const response = await apiRequest('POST', '/api/partner/upload_inventory_json', formData);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Une erreur est survenue lors de l\'upload');
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] });
+      queryClient.invalidateQueries({ queryKey: ['/api/partner/inventory'] });
       toast({
-        title: "Inventaire uploadé",
-        description: "Les données d'inventaire ont été importées avec succès.",
+        title: "Upload réussi",
+        description: "Votre inventaire a été mis à jour avec succès.",
+        variant: "default",
       });
-      setJsonFile(null);
+      setFile(null);
+      setIsJsonValid(null);
+      setValidationMessage('');
       onSuccess();
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Erreur d'upload",
-        description: error.message || "Une erreur est survenue lors de l'importation des données.",
+        description: error.message,
         variant: "destructive",
       });
-    },
+    }
   });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setJsonFile(e.target.files[0]);
+    const selectedFile = e.target.files?.[0];
+    
+    if (!selectedFile) {
+      setFile(null);
+      setIsJsonValid(null);
+      setValidationMessage('');
+      return;
     }
+    
+    // Vérifier si le fichier est au format JSON
+    if (selectedFile.type !== 'application/json' && !selectedFile.name.endsWith('.json')) {
+      setIsJsonValid(false);
+      setValidationMessage('Le fichier doit être au format JSON');
+      setFile(null);
+      return;
+    }
+    
+    // Lire et valider le contenu JSON
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const content = JSON.parse(event.target?.result as string);
+        
+        // Vérifier si le JSON a la structure attendue (un tableau d'items)
+        if (!content.items || !Array.isArray(content.items)) {
+          setIsJsonValid(false);
+          setValidationMessage('Format JSON invalide: le fichier doit contenir un tableau "items"');
+          return;
+        }
+        
+        // Vérifier que chaque item a les propriétés requises
+        const requiredProps = ['deviceModel', 'storage', 'condition', 'quantityInStock', 'resalePrice'];
+        const missingProps = content.items.some((item: any) => 
+          requiredProps.some(prop => typeof item[prop] === 'undefined')
+        );
+        
+        if (missingProps) {
+          setIsJsonValid(false);
+          setValidationMessage('Certains items ne contiennent pas toutes les propriétés requises');
+          return;
+        }
+        
+        setIsJsonValid(true);
+        setValidationMessage('Fichier JSON valide');
+        setFile(selectedFile);
+      } catch (error) {
+        setIsJsonValid(false);
+        setValidationMessage('Le fichier n\'est pas un JSON valide');
+        setFile(null);
+      }
+    };
+    reader.readAsText(selectedFile);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (jsonFile) {
-      uploadInventoryMutation.mutate(jsonFile);
+    if (file && isJsonValid) {
+      uploadMutation.mutate(file);
     }
   };
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Importer l'inventaire</CardTitle>
-        <CardDescription>
-          Téléchargez un fichier JSON contenant les données d'inventaire de vos appareils.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+      <CardContent className="pt-6">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid w-full max-w-sm items-center gap-1.5">
-            <Label htmlFor="inventory-file">Fichier JSON d'inventaire</Label>
-            <Input
-              id="inventory-file"
-              type="file"
-              accept=".json"
-              onChange={handleFileChange}
-              className="cursor-pointer"
-            />
-            <p className="text-sm text-muted-foreground">
-              Le fichier doit contenir un tableau d'objets avec les propriétés: deviceModel, storage, condition, etc.
-            </p>
+          <div className="flex items-center gap-4">
+            <div className="flex-1">
+              <Input
+                type="file"
+                id="inventory-file"
+                accept=".json,application/json"
+                onChange={handleFileChange}
+                className="cursor-pointer"
+              />
+            </div>
+            <Button 
+              type="submit" 
+              disabled={!file || !isJsonValid || uploadMutation.isPending}
+              className="whitespace-nowrap"
+            >
+              {uploadMutation.isPending ? (
+                <>Téléchargement...</>
+              ) : (
+                <>
+                  <UploadCloud className="w-4 h-4 mr-2" />
+                  Télécharger
+                </>
+              )}
+            </Button>
           </div>
-          <Button 
-            type="submit" 
-            className="w-full sm:w-auto flex items-center gap-2"
-            disabled={!jsonFile || uploadInventoryMutation.isPending}
-          >
-            {uploadInventoryMutation.isPending ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Importation...
-              </>
-            ) : (
-              <>
-                <Upload className="h-4 w-4" />
-                Importer l'inventaire
-              </>
-            )}
-          </Button>
+          
+          {isJsonValid !== null && (
+            <Alert variant={isJsonValid ? "default" : "destructive"}>
+              {isJsonValid ? (
+                <CheckCircle className="h-4 w-4" />
+              ) : (
+                <AlertCircle className="h-4 w-4" />
+              )}
+              <AlertTitle>
+                {isJsonValid ? "Fichier valide" : "Fichier invalide"}
+              </AlertTitle>
+              <AlertDescription>
+                {validationMessage}
+              </AlertDescription>
+            </Alert>
+          )}
+          
+          <div className="text-sm text-muted-foreground mt-2">
+            <p>Le fichier JSON doit contenir un objet avec un tableau "items". Chaque item doit avoir:</p>
+            <ul className="list-disc pl-5 mt-1">
+              <li>deviceModel: Modèle de l'appareil</li>
+              <li>storage: Capacité de stockage</li>
+              <li>condition: État (A+, A, B, C, D)</li>
+              <li>quantityInStock: Quantité en stock</li>
+              <li>resalePrice: Prix de revente actuel</li>
+              <li>sellThroughRate: Taux d'écoulement</li>
+              <li>daysInStock: Jours en stock</li>
+              <li>batteryHealth: Santé de la batterie</li>
+            </ul>
+          </div>
         </form>
       </CardContent>
     </Card>

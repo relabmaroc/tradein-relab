@@ -133,6 +133,32 @@ export function createPartnerInventoryRoutes() {
       });
     }
   });
+  
+  /**
+   * Route temporaire supplémentaire pour obtenir l'inventaire partenaire sans authentification
+   * GET /api/partner/public-inventory
+   */
+  router.get("/api/partner/public-inventory", async (req: Request, res: Response) => {
+    try {
+      // Utiliser un ID de partenaire fixe pour les tests
+      const partnerId = 1;
+      console.log("Récupération de l'inventaire public pour le partenaire ID:", partnerId);
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      
+      console.log(`Inventaire récupéré: ${inventory.length} éléments`);
+      
+      res.status(200).json({
+        count: inventory.length,
+        items: inventory
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'inventaire public:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la récupération de l'inventaire",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
 
   /**
    * Route pour obtenir l'inventaire d'un partenaire

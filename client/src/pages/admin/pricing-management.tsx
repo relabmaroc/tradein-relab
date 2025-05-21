@@ -207,7 +207,7 @@ export default function PricingManagement() {
   });
   
   // Fetch price recommendations data
-  const { data: recommendationsData, isLoading: isLoadingRecommendations } = useQuery({
+  const { data: recommendationsData, isLoading: isLoadingRecommendations } = useQuery<RecommendationsData>({
     queryKey: ["/api/partner/recommendations"],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/partner/recommendations");

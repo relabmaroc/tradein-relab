@@ -106,7 +106,17 @@ OU SINON:
 
 N'AJOUTE ABSOLUMENT RIEN D'AUTRE. PAS D'INTRODUCTION, PAS D'EXPLICATION, PAS DE CONCLUSION.
 NE CHANGE PAS LE FORMAT. CONSERVE LES TIRETS "-" ET LES ÉMOJIS ✅ OU ❌ EXACTEMENT COMME MONTRÉS.
-JUSTE 2-3 LIGNES MAXIMUM.`;
+JUSTE 2-3 LIGNES MAXIMUM.
+
+IMPORTANT: UTILISE UNIQUEMENT CES TERMES TECHNIQUES POUR DÉCRIRE LES DÉFAUTS:
+- Burn-in OLED
+- Pixels morts
+- Rémanence d'image
+- Zones fantômes
+- Jaunissement
+- Taches sombres
+- Écran non calibré
+- Variations de luminosité`;
       } else if (testType === "camera_test_ultra_wide") {
         instructions = `Tu vois une photo prise avec la caméra arrière d'un iPhone.
 

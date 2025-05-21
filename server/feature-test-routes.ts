@@ -156,7 +156,7 @@ Analyse :
 - Problèmes de lentille (poussière, rayure)
 
 Résultat attendu :
-- État global : OK / Problème mineur / Défectueux (UTILISE CES TERMES EXACTS, PAS D'ÉMOJIS)
+- État global : OK / Défectueux (UTILISE UNIQUEMENT CES DEUX TERMES EXACTS, PAS D'ÉMOJIS, PAS D'AUTRES TERMES)
 - Anomalies détectées
 - Recommandation : OK / nettoyage / remplacement`;
       } else if (testType === "final_diagnostic_summary") {
@@ -244,14 +244,10 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
                              
           // Vérifier d'abord la présence d'émojis (rétrocompatibilité)
           if (emojiMatch) {
-            if (emojiMatch[1].includes("❌")) {
+            if (emojiMatch[1].includes("❌") || emojiMatch[1].includes("⚠")) {
               globalStatusText = "Défectueux";
               status = "defect";
-              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car émoji ❌ détecté`);
-            } else if (emojiMatch[1].includes("⚠")) {
-              globalStatusText = "Problème mineur";
-              status = "minor_issue";
-              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'minor_issue' car émoji ⚠️ détecté`);
+              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car émoji problématique détecté`);
             } else if (emojiMatch[1].includes("✅")) {
               globalStatusText = "OK";
               status = "functional";
@@ -259,25 +255,23 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
             }
           } 
           // Sinon, on cherche les mots-clés textuels
-          else if (defectMatch) {
+          else if (defectMatch || minorIssueMatch) {
             globalStatusText = "Défectueux";
             status = "defect";
-            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car texte "${defectMatch[1]}" détecté`);
-          } else if (minorIssueMatch) {
-            globalStatusText = "Problème mineur";
-            status = "minor_issue";
-            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'minor_issue' car texte "${minorIssueMatch[1]}" détecté`);
+            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car problème détecté dans le texte`);
           } else if (statusMatch) {
             globalStatusText = "OK";
             status = "functional";
             console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'functional' car texte "${statusMatch[1]}" détecté`);
           } else {
             // Détection supplémentaire pour les mots "défauts détectés"
-            if (details.toLowerCase().includes("défauts détectés") || 
-                details.toLowerCase().includes("anomalies détectées")) {
+            if (details.toLowerCase().includes("défauts") || 
+                details.toLowerCase().includes("anomalies") ||
+                details.toLowerCase().includes("problème") ||
+                details.toLowerCase().includes("problemes")) {
               globalStatusText = "Défectueux";
               status = "defect";
-              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car phrase contenant "défauts détectés" ou "anomalies détectées"`);
+              console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car phrase contenant des termes liés à des défauts`);
             } else {
               // Si aucun statut n'est clairement identifié dans le texte
               console.log(`TRAITEMENT TEST CAMERA - Aucun indicateur de statut trouvé, statut par défaut: 'functional'`);
@@ -335,7 +329,7 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           }
           
           // Recherche plus large si aucun défaut n'a été trouvé malgré un statut négatif
-          if (defects.length === 0 && (globalStatusText === "Problème mineur" || globalStatusText === "Défectueux")) {
+          if (defects.length === 0 && globalStatusText === "Défectueux") {
             // Chercher des mots-clés typiques de défauts dans l'ensemble du texte
             const defectKeywords = ["flou", "tache", "poussière", "rayure", "distorsion", "pixel", 
                                    "taches", "marques", "déformation", "uniformité", "traces",
@@ -356,12 +350,8 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           }
           
           // Si on a toujours un statut négatif sans défauts identifiés
-          if (defects.length === 0 && (globalStatusText === "Problème mineur" || globalStatusText === "Défectueux")) {
-            if (globalStatusText === "Problème mineur") {
-              defects.push("Légères imperfections détectées");
-            } else if (globalStatusText === "Défectueux") {
-              defects.push("Défauts visuels significatifs détectés");
-            }
+          if (defects.length === 0 && globalStatusText === "Défectueux") {
+            defects.push("Défauts visuels détectés");
           }
           
           // Reconstruire un message très concis avec des mots au lieu des emojis

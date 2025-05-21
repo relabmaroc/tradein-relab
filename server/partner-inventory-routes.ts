@@ -359,6 +359,55 @@ export function createPartnerInventoryRoutes() {
       }
     }
   });
+  
+  /**
+   * Route de test pour valider ou rejeter une recommandation de prix sans authentification
+   * POST /api/partner/test-validate-recommendation
+   */
+  router.post("/api/partner/test-validate-recommendation", async (req: Request, res: Response) => {
+    try {
+      // Valider les données avec Zod
+      const validatedData = priceRecommendationApprovalSchema.parse(req.body);
+      const partnerId = 1; // ID fixe pour les tests
+      
+      console.log("Test de validation de recommandation:", validatedData);
+      
+      // Mettre à jour l'approbation de la recommandation
+      const updatedRecommendation = await inventoryService.updateRecommendationApproval(
+        partnerId,
+        validatedData.deviceModel,
+        validatedData.storage,
+        validatedData.condition,
+        validatedData.approved
+      );
+      
+      if (!updatedRecommendation) {
+        return res.status(404).json({
+          message: "Recommandation de prix non trouvée"
+        });
+      }
+      
+      res.status(200).json({
+        message: validatedData.approved 
+          ? "Recommandation de prix acceptée avec succès" 
+          : "Recommandation de prix rejetée",
+        recommendation: updatedRecommendation
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({
+          message: "Données de validation invalides",
+          errors: error.errors
+        });
+      } else {
+        console.error("Erreur lors de la validation de la recommandation (test):", error);
+        res.status(500).json({
+          message: "Erreur interne du serveur lors de la validation de la recommandation",
+          error: error instanceof Error ? error.message : "Erreur inconnue"
+        });
+      }
+    }
+  });
 
   /**
    * Route de test pour récupérer les coefficients de prix

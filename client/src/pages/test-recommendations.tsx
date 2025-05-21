@@ -1,20 +1,94 @@
-import React from "react";
+import React, { useState } from "react";
 import { DirectRecommendations } from "@/components/partner/direct-recommendations";
 import { toast } from "@/hooks/use-toast";
 
 export default function TestRecommendationsPage() {
-  const handleApprove = (deviceModel: string, storage: string, condition: string) => {
-    toast({
-      title: "Recommandation approuvée",
-      description: `Modèle: ${deviceModel}, Stockage: ${storage}, État: ${condition}`,
-    });
+  const [isPending, setIsPending] = useState(false);
+
+  const handleApprove = async (deviceModel: string, storage: string, condition: string) => {
+    setIsPending(true);
+    try {
+      const response = await fetch("/api/partner/test-validate-recommendation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          deviceModel,
+          storage,
+          condition,
+          approved: true
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erreur lors de l'approbation: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      
+      toast({
+        title: "Recommandation approuvée",
+        description: `Modèle: ${deviceModel}, Stockage: ${storage}, État: ${condition}`,
+      });
+
+      // Actualiser les recommandations après l'approbation
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch (error) {
+      console.error("Erreur lors de l'approbation:", error);
+      toast({
+        title: "Erreur",
+        description: `Erreur lors de l'approbation: ${error instanceof Error ? error.message : "Erreur inconnue"}`,
+        variant: "destructive",
+      });
+    } finally {
+      setIsPending(false);
+    }
   };
 
-  const handleReject = (deviceModel: string, storage: string, condition: string) => {
-    toast({
-      title: "Recommandation rejetée",
-      description: `Modèle: ${deviceModel}, Stockage: ${storage}, État: ${condition}`,
-    });
+  const handleReject = async (deviceModel: string, storage: string, condition: string) => {
+    setIsPending(true);
+    try {
+      const response = await fetch("/api/partner/test-validate-recommendation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          deviceModel,
+          storage,
+          condition,
+          approved: false
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erreur lors du rejet: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      
+      toast({
+        title: "Recommandation rejetée",
+        description: `Modèle: ${deviceModel}, Stockage: ${storage}, État: ${condition}`,
+      });
+
+      // Actualiser les recommandations après le rejet
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch (error) {
+      console.error("Erreur lors du rejet:", error);
+      toast({
+        title: "Erreur",
+        description: `Erreur lors du rejet: ${error instanceof Error ? error.message : "Erreur inconnue"}`,
+        variant: "destructive",
+      });
+    } finally {
+      setIsPending(false);
+    }
   };
 
   return (

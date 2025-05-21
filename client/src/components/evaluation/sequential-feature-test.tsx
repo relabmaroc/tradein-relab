@@ -335,43 +335,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
   };
 
   return (
-    <div className="space-y-6">
-      {/* Barre de progression */}
-      <div className="bg-white rounded-lg border shadow-sm p-4 mb-6">
-        <div className="flex justify-between items-center mb-2">
-          <h3 className="font-medium">Progression des tests fonctionnels</h3>
-          <span className="text-sm text-muted-foreground">Test {currentTestIndex + 1} sur {tests.length}</span>
-        </div>
-        <div className="mb-4">
-          <Progress value={progress} className="h-2" />
-        </div>
-        <div className="flex items-center">
-          {tests.map((test, index) => (
-            <div key={test.test_id} className="flex-1 flex flex-col items-center">
-              <div 
-                className={`
-                  w-10 h-10 rounded-full flex items-center justify-center
-                  ${index === currentTestIndex 
-                    ? 'bg-primary text-primary-foreground' 
-                    : index < currentTestIndex 
-                      ? 'bg-green-100 text-green-700' 
-                      : 'bg-muted text-muted-foreground'}
-                `}
-              >
-                {test.status === 'completed' ? (
-                  <CheckCircle2 className="h-5 w-5" />
-                ) : (
-                  index + 1
-                )}
-              </div>
-              <span className="text-xs mt-1 font-medium text-center">{test.test_name.split(' ')[0]}</span>
-              {index < tests.length - 1 && (
-                <div className="hidden sm:block w-full h-[2px] bg-muted mt-5" />
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className="space-y-6">{/* Composant simplifié, barre de progression supprimée */}
       
       {/* Zone de test */}
       <Card className="overflow-hidden">

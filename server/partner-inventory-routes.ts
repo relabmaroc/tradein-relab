@@ -11,6 +11,51 @@ export function createPartnerInventoryRoutes() {
   const router = express.Router();
 
   /**
+   * Route temporaire pour tester l'upload d'inventaire sans authentification
+   * POST /api/partner/test-upload-inventory
+   */
+  router.post("/api/partner/test-upload-inventory", async (req: Request, res: Response) => {
+    try {
+      // Valider les données avec Zod
+      const validatedData = uploadInventoryJsonSchema.parse(req.body);
+      const partnerId = 1; // ID de partenaire temporaire pour les tests
+
+      // Supprimer l'inventaire existant pour ce partenaire
+      await inventoryService.clearPartnerInventory(partnerId);
+
+      // Ajouter chaque élément d'inventaire
+      const inventoryItems = [];
+      for (const item of validatedData.items) {
+        const newItem = await inventoryService.addInventoryItem({
+          ...item,
+          partnerId
+        });
+        inventoryItems.push(newItem);
+      }
+
+      // Répondre avec les éléments d'inventaire ajoutés
+      res.status(201).json({
+        message: `${inventoryItems.length} élément(s) d'inventaire uploadé(s) avec succès`,
+        count: inventoryItems.length,
+        items: inventoryItems
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({
+          message: "Données d'inventaire invalides",
+          errors: error.errors
+        });
+      } else {
+        console.error("Erreur lors de l'upload d'inventaire:", error);
+        res.status(500).json({
+          message: "Erreur interne du serveur lors de l'upload d'inventaire",
+          error: error.message
+        });
+      }
+    }
+  });
+
+  /**
    * Route pour uploader les données d'inventaire au format JSON
    * POST /api/partner/upload-inventory
    */

@@ -62,6 +62,21 @@ export default function PricingManagement() {
   const [fileRepair, setFileRepair] = useState<File | null>(null);
   const [fileGrade, setFileGrade] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  
+  // État pour les coefficients de recommandation de prix
+  const [coefficients, setCoefficients] = useState({
+    stockPressureRatio: 4,
+    stockPressurePenalty: 10,
+    agingDaysThreshold: 30,
+    agingPenalty: 5,
+    batteryThreshold: 85,
+    batteryPenalty: 8,
+    defectCoefficient: 0.95,
+    channelBackMarket: 1.05,
+    channelAmazon: 1.10,
+    marginRatioMin: 1.3,
+    marginRatioMax: 1.6,
+  });
 
   // Fetch pricing data
   const { data: devicePricing, isLoading: isLoadingDevices } = useQuery({
@@ -755,7 +770,11 @@ export default function PricingManagement() {
                         type="number" 
                         placeholder="4" 
                         className="max-w-[100px]"
-                        defaultValue="4" 
+                        value={coefficients.stockPressureRatio.toString()}
+                        onChange={(e) => setCoefficients({
+                          ...coefficients,
+                          stockPressureRatio: parseFloat(e.target.value) || 4
+                        })}
                       />
                       <span className="text-sm text-muted-foreground">→ décote de</span>
                       <Input 
@@ -928,105 +947,7 @@ export default function PricingManagement() {
               </CardContent>
             </Card>
 
-            {/* Guide des données et KPI pour recommandations - styled like the screenshot */}
-            <div className="mb-6 bg-blue-50 rounded-lg border border-blue-100 overflow-hidden">
-              <div className="p-4 border-b border-blue-100">
-                <div className="text-blue-800 font-medium flex items-center">
-                  <AlertCircle className="w-5 h-5 mr-2 text-blue-600" />
-                  Guide des données et calcul des recommandations
-                </div>
-              </div>
-              
-              <div className="p-4 space-y-6">
-                {/* Données à soumettre section */}
-                <div>
-                  <div className="flex items-center mb-3 text-blue-700">
-                    <div className="flex-shrink-0 mr-2 text-blue-500">📥</div>
-                    <h3 className="font-semibold">Données à soumettre (format requis)</h3>
-                  </div>
-                  
-                  <ul className="space-y-2">
-                    {[
-                      { name: "device_model", desc: "modèle de l'appareil (str)" },
-                      { name: "storage", desc: "capacité de stockage (str, ex: \"128GB\")" },
-                      { name: "condition", desc: "état général (str, ex: \"B\")" },
-                      { name: "quantity_in_stock", desc: "stock actuel (int)" },
-                      { name: "resale_price", desc: "prix moyen de revente constaté (float)" },
-                      { name: "sell_through_rate", desc: "taux d'écoulement (decimal: 0.7 ou str: \"70%\")" },
-                      { name: "days_in_stock", desc: "nombre de jours en stock (int)" },
-                      { name: "resale_channel", desc: "canal de revente principal (str)" },
-                      { name: "battery_health", desc: "état batterie (decimal: 0.85 ou str: \"85%\")" },
-                      { name: "defects", desc: "description des défauts (str)" }
-                    ].map(item => (
-                      <li key={item.name} className="flex items-start">
-                        <span className="mr-2">•</span>
-                        <div>
-                          <span className="font-semibold">{item.name}</span>: {item.desc}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                
-                {/* KPI calculés section */}
-                <div>
-                  <div className="flex items-center mb-3 text-blue-700">
-                    <div className="flex-shrink-0 mr-2 text-blue-500">📊</div>
-                    <h3 className="font-semibold">KPI calculés automatiquement</h3>
-                  </div>
-                  
-                  <ul className="space-y-2">
-                    <li className="flex items-start">
-                      <span className="mr-2">•</span>
-                      <div>
-                        <span className="font-semibold">Stock Pressure Ratio</span>: quantity_in_stock / sell_through_rate
-                        <ul className="mt-1 ml-4">
-                          <li className="flex items-start">
-                            <span className="mr-2 text-xs">•</span>
-                            <span className="text-xs">Si &gt; 4 → surstock → application d'une décote</span>
-                          </li>
-                        </ul>
-                      </div>
-                    </li>
-                    
-                    <li className="flex items-start">
-                      <span className="mr-2">•</span>
-                      <div>
-                        <span className="font-semibold">Aging Penalty</span>: pénalité si days_in_stock &gt; 30
-                      </div>
-                    </li>
-                    
-                    <li className="flex items-start">
-                      <span className="mr-2">•</span>
-                      <div>
-                        <span className="font-semibold">Battery Coefficient</span>: malus si battery_health &lt; 85%
-                      </div>
-                    </li>
-                    
-                    <li className="flex items-start">
-                      <span className="mr-2">•</span>
-                      <div>
-                        <span className="font-semibold">Defect Penalty</span>: pénalité selon nature du défaut
-                      </div>
-                    </li>
-                    
-                    <li className="flex items-start">
-                      <span className="mr-2">•</span>
-                      <div>
-                        <span className="font-semibold">Resale Channel Coefficient</span>: multiplicateur selon canal (ex: Back Market = 1.05)
-                      </div>
-                    </li>
-                    
-                    <li className="flex items-start">
-                      <span className="mr-2">•</span>
-                      <div>
-                        <span className="font-semibold">Margin Ratio</span>: vérifie que resale_price / tradein_offer reste entre 1.3 et 1.6
-                      </div>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+
 
             {/* Liste des recommandations */}
             <Card>

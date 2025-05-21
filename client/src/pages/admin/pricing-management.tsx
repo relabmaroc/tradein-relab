@@ -719,37 +719,13 @@ export default function PricingManagement() {
                         title: "Inventaire importé",
                         description: "Les données d'inventaire ont été importées avec succès.",
                       });
+                      // Générer automatiquement de nouvelles recommandations
+                      generateRecommendationsMutation.mutate();
                     }} 
                   />
                 </CardContent>
               </Card>
-              
-
             </div>
-            
-            {/* Section d'import d'inventaire */}
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Upload className="mr-2 h-5 w-5" />
-                  Import d'Inventaire Partenaire
-                </CardTitle>
-                <CardDescription>
-                  Importez les données d'inventaire de vos partenaires reconditionneurs pour générer des recommandations de prix dynamiques.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <UploadInventoryForm 
-                  onSuccess={() => {
-                    queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] });
-                    toast({
-                      title: "Inventaire importé",
-                      description: "Les données d'inventaire ont été importées avec succès.",
-                    });
-                  }} 
-                />
-              </CardContent>
-            </Card>
             
             {/* Liste d'inventaire */}
             <Card>

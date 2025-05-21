@@ -315,8 +315,8 @@ export default function Evaluation() {
       evaluationValue
     }));
     
-    // Move to next step
-    setCurrentStep(3);
+    // Move to analysis report step instead of valuation
+    setCurrentStep(2.5);
   };
 
   // Handle evaluation acceptance
@@ -529,6 +529,24 @@ export default function Evaluation() {
             <FeatureTest
               onBack={() => setCurrentStep(1)}
               onContinue={handleFeatureSubmit}
+            />
+          )}
+
+          {/* Analyse de Rapports */}
+          {currentStep === 2.5 && (
+            <ReportAnalysis
+              photoUrl={tradeInData.photoUrl || null}
+              deviceInfo={tradeInData.deviceInfo || {
+                deviceType: "",
+                deviceModel: "",
+                serialNumber: "",
+                specifications: {},
+                condition: ""
+              }}
+              valueRange={tradeInData.valueRange || { min: 0, max: 0 }}
+              description={tradeInData.description || ""}
+              onBack={() => setCurrentStep(2)}
+              onContinue={() => setCurrentStep(3)}
             />
           )}
 

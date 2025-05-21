@@ -303,7 +303,18 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           
           // Si on a toujours un statut négatif sans défauts identifiés
           if (defects.length === 0 && (globalStatus === "⚠️" || globalStatus === "❌")) {
-            defects.push("Défauts visuels détectés");
+            if (globalStatus === "⚠️") {
+              defects.push("Légères imperfections détectées");
+            } else if (globalStatus === "❌") {
+              defects.push("Défauts visuels significatifs détectés");
+            }
+          }
+          
+          // S'assurer que si la réponse contient un avertissement ou une erreur, le statut est mis à jour
+          if (globalStatus === "⚠️") {
+            status = "minor_issue";
+          } else if (globalStatus === "❌") {
+            status = "defect";
           }
           
           // Reconstruire un message très concis

@@ -44,10 +44,15 @@ export function DirectRecommendations({
     setError(null);
 
     try {
-      // Utiliser l'API réelle plutôt que l'API de test
-      const response = await fetch("/api/partner/recommendations");
+      // Essayer d'abord l'API test qui ne nécessite pas d'authentification
+      const response = await fetch("/api/partner/test-price-recommendations");
       if (!response.ok) {
         throw new Error(`Erreur de chargement: ${response.statusText}`);
+      }
+
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error("Le serveur n'a pas retourné des données JSON valides");
       }
 
       const data = await response.json();

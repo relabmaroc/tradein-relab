@@ -1,0 +1,180 @@
+import fs from 'fs';
+import path from 'path';
+import { geminiService } from './gemini-service';
+
+interface DeviceReport {
+  model: string;
+  serial: string;
+  imei: string | null;
+  ios: string;
+  batteryHealth: string;
+  batteryCapacity: number;
+  batteryCycles: number;
+  batteryStatus: string;
+  storageTotal: number;
+  storageAvailable: number;
+  storageUsed: number;
+  storagePercentage: number;
+  securityStatus: {
+    iCloudLock: string;
+    findMyiPhone: string;
+    carrierLock: string;
+  };
+  componentAuthenticity: {
+    display: string;
+    frontCamera: string;
+    rearCamera: string;
+    battery: string;
+  };
+}
+
+/**
+ * Prompt pour l'analyse d'image de rapport de diagnostic
+ */
+const REPORT_ANALYSIS_PROMPT = `
+Analysez cette capture d'écran d'un rapport de diagnostic d'iPhone ou iPad.
+Extrayez toutes les informations visibles dans l'image concernant l'appareil, notamment :
+
+1. Informations générales :
+   - Modèle exact (ex: iPhone14,2)
+   - Numéro de série
+   - IMEI (si visible)
+   - Version iOS
+   - Type de production (si visible)
+
+2. État de la batterie :
+   - Pourcentage de charge
+   - État de santé (si visible)
+   - Nombre de cycles
+   - Statut de charge (ex: "Charging", "Not Charging")
+
+3. Informations de stockage :
+   - Espace total (en GB)
+   - Espace disponible (en GB)
+   - Espace utilisé (en GB)
+   - Pourcentage d'utilisation
+
+4. Statut de sécurité :
+   - État du verrouillage iCloud ("Unlocked" ou "Locked")
+   - État de Localiser mon iPhone ("Enabled", "Disabled")
+   - État du verrouillage opérateur ("Unlocked" ou "Locked")
+
+5. Authenticité des composants (pour chacun, indiquez "Original" ou "Non-Original") :
+   - Écran
+   - Caméra frontale
+   - Caméra arrière
+   - Batterie
+
+Ne faites aucune supposition sur des informations non visibles dans l'image.
+Si une information n'est pas présente, mettez "Unknown" ou null selon le format demandé.
+
+Répondez UNIQUEMENT en format JSON avec la structure suivante, sans aucun texte supplémentaire:
+
+{
+  "model": string,
+  "serial": string,
+  "imei": string ou null,
+  "ios": string,
+  "batteryHealth": string,
+  "batteryCapacity": number,
+  "batteryCycles": number,
+  "batteryStatus": string,
+  "storageTotal": number,
+  "storageAvailable": number,
+  "storageUsed": number,
+  "storagePercentage": number,
+  "securityStatus": {
+    "iCloudLock": string,
+    "findMyiPhone": string,
+    "carrierLock": string
+  },
+  "componentAuthenticity": {
+    "display": string,
+    "frontCamera": string,
+    "rearCamera": string,
+    "battery": string
+  }
+}
+`;
+
+/**
+ * Service pour analyser les images de rapports de diagnostic
+ */
+export const reportAnalysisService = {
+  /**
+   * Analyse une image de rapport de diagnostic
+   * @param imagePath Chemin de l'image à analyser
+   * @returns Résultat de l'analyse
+   */
+  async analyzeReportImage(imagePath: string): Promise<{ success: boolean; data?: DeviceReport; error?: string }> {
+    try {
+      // Vérifier que le fichier existe
+      if (!fs.existsSync(imagePath)) {
+        return {
+          success: false,
+          error: `Le fichier ${imagePath} n'existe pas`
+        };
+      }
+
+      console.log(`[ReportAnalysis] Analyse de l'image: ${imagePath}`);
+
+      // Appeler Gemini pour analyser l'image
+      const analysisResult = await geminiService.analyzeImageWithJSON(
+        imagePath,
+        REPORT_ANALYSIS_PROMPT
+      );
+
+      // Si Gemini ne renvoie pas un objet JSON valide
+      if (!analysisResult || typeof analysisResult !== 'object') {
+        console.error('[ReportAnalysis] Échec: Gemini n\'a pas renvoyé un objet JSON valide');
+        return {
+          success: false,
+          error: 'L\'analyse n\'a pas produit de résultat valide'
+        };
+      }
+
+      // S'assurer que les propriétés numériques sont bien des nombres
+      const processedResult: DeviceReport = {
+        ...analysisResult,
+        batteryCapacity: Number(analysisResult.batteryCapacity) || 0,
+        batteryCycles: Number(analysisResult.batteryCycles) || 0,
+        storageTotal: Number(analysisResult.storageTotal) || 0,
+        storageAvailable: Number(analysisResult.storageAvailable) || 0,
+        storageUsed: Number(analysisResult.storageUsed) || 0,
+        storagePercentage: Number(analysisResult.storagePercentage) || 0,
+      };
+
+      // Enregistrer le résultat dans un fichier temporaire
+      const resultsDir = path.join(process.cwd(), 'temp', 'analysis');
+      if (!fs.existsSync(resultsDir)) {
+        fs.mkdirSync(resultsDir, { recursive: true });
+      }
+      
+      const timestamp = Date.now();
+      const baseFilename = path.basename(imagePath);
+      const resultPath = path.join(
+        resultsDir,
+        `report-analysis-${baseFilename}-${timestamp}.json`
+      );
+      
+      fs.writeFileSync(
+        resultPath,
+        JSON.stringify(processedResult, null, 2),
+        'utf8'
+      );
+      
+      console.log(`[ReportAnalysis] Résultat enregistré: ${resultPath}`);
+      
+      return {
+        success: true,
+        data: processedResult
+      };
+    } catch (error) {
+      console.error('[ReportAnalysis] Erreur:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      };
+    }
+  }
+};

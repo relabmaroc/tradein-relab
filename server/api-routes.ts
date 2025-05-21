@@ -8,6 +8,7 @@ import { flexibleAnalysisService } from './flexible-analysis-service';
 import { simplifiedScreenService } from './simplified-screen-service';
 // Service d'analyse simplifiée du bas supprimé (plus utilisé)
 import { analysisHistoryService } from './analysis-history-service';
+import { reportAnalysisService } from './report-analysis-service';
 import { DETAILED_ANALYSIS_PROMPT } from './gemini-service';
 import fs from 'fs';
 
@@ -280,7 +281,67 @@ export function registerApiRoutes(app: express.Express) {
   // ont été déplacées vers routes.ts et nécessitent une authentification pour être utilisées
   // Voir server/routes.ts pour les implémentations authentifiées
 
-  // Retourne le app pour permettre le chaînage
+  // Endpoint pour l'analyse de rapports de diagnostic avec OCR
+  app.post('/api/analyze-diagnostic-report', upload.single('reportImage'), async (req: Request, res: Response) => {
+    try {
+      console.log('[ReportAnalysis] Nouvelle demande d\'analyse de rapport reçue');
 
+      // Vérifier si un fichier a été téléchargé
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: 'Aucun fichier téléchargé',
+          error: 'L\'image du rapport est requise'
+        });
+      }
+
+      const uploadedFile = req.file;
+      console.log(`[ReportAnalysis] Fichier uploadé: ${uploadedFile.originalname} (${uploadedFile.size} octets)`);
+
+      // Créer le répertoire d'upload si nécessaire
+      const uploadDir = path.join(process.cwd(), 'uploads', 'report-analysis');
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+
+      // Générer un nom de fichier unique
+      const timestamp = Date.now();
+      const fileExtension = path.extname(uploadedFile.originalname) || '.jpeg';
+      const newFilename = `report-${timestamp}-${Math.floor(Math.random() * 1000000000)}${fileExtension}`;
+      const filePath = path.join(uploadDir, newFilename);
+
+      // Enregistrer le fichier
+      fs.writeFileSync(filePath, uploadedFile.buffer);
+      console.log(`[ReportAnalysis] Fichier enregistré: ${filePath}`);
+
+      // Analyser le rapport
+      const analysis = await reportAnalysisService.analyzeReportImage(filePath);
+
+      if (!analysis.success) {
+        return res.status(500).json({
+          success: false,
+          message: 'Échec de l\'analyse du rapport',
+          error: analysis.error
+        });
+      }
+
+      // Renvoyer le résultat
+      return res.status(200).json({
+        success: true,
+        message: 'Analyse du rapport terminée avec succès',
+        result: analysis.data,
+        imageUrl: `/uploads/report-analysis/${newFilename}`
+      });
+    } catch (error) {
+      console.error('[ReportAnalysis] Erreur:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur lors de l\'analyse du rapport',
+        error: error instanceof Error ? error.message : 'Erreur inconnue'
+      });
+    }
+  });
+
+  // Retourne le app pour permettre le chaînage
   return app;
 }

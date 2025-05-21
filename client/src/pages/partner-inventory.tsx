@@ -63,7 +63,7 @@ export default function PartnerInventoryPage() {
     enabled: !!user && user.role === "partner"
   });
 
-  // Requête pour obtenir les recommandations de prix
+  // Requête pour obtenir les recommandations de prix - implémentation plus directe
   const { 
     data: recommendationsData,
     isLoading: recommendationsLoading,
@@ -72,11 +72,20 @@ export default function PartnerInventoryPage() {
   } = useQuery<RecommendationsData>({
     queryKey: ["/api/partner/price-recommendations"],
     queryFn: async () => {
-      // Utiliser la route sans authentification pour les tests
-      const response = await apiRequest("GET", "/api/partner/test-price-recommendations");
-      return response.json();
+      try {
+        // Utiliser une requête fetch standard pour éviter les problèmes potentiels avec apiRequest
+        const response = await fetch("/api/partner/test-price-recommendations");
+        const data = await response.json();
+        console.log("Recommandations chargées:", data);
+        return data;
+      } catch (error) {
+        console.error("Erreur lors du chargement des recommandations:", error);
+        throw error;
+      }
     },
-    enabled: true // Toujours activé pour les tests
+    refetchOnMount: true, // Rafraîchir à chaque montage du composant
+    refetchOnWindowFocus: false, // Ne pas rafraîchir au focus de la fenêtre
+    staleTime: 0 // Les données sont immédiatement considérées comme périmées
   });
 
   // Mutation pour générer de nouvelles recommandations de prix

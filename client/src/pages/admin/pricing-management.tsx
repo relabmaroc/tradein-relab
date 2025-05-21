@@ -729,6 +729,205 @@ export default function PricingManagement() {
               </CardContent>
             </Card>
             
+            {/* Formulaire de configuration des coefficients de prix */}
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle className="text-xl flex items-center">
+                  <Settings className="w-5 h-5 mr-2 text-primary" />
+                  Configuration des coefficients de prix
+                </CardTitle>
+                <CardDescription>
+                  Ajustez les coefficients utilisés dans le calcul des recommandations de prix
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Stock Pressure Ratio */}
+                  <div className="space-y-2">
+                    <Label htmlFor="stockPressureRatio" className="flex items-center">
+                      <span className="font-medium">Stock Pressure Ratio</span>
+                      <span className="text-xs ml-2 text-muted-foreground">(seuil critique)</span>
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">Si &gt;</span>
+                      <Input 
+                        id="stockPressureRatio" 
+                        type="number" 
+                        placeholder="4" 
+                        className="max-w-[100px]"
+                        defaultValue="4" 
+                      />
+                      <span className="text-sm text-muted-foreground">→ décote de</span>
+                      <Input 
+                        id="stockPressurePenalty" 
+                        type="number" 
+                        placeholder="10" 
+                        className="max-w-[100px]"
+                        defaultValue="10"
+                        min="1"
+                        max="50"
+                      />
+                      <span className="text-sm text-muted-foreground">%</span>
+                    </div>
+                  </div>
+
+                  {/* Aging Penalty */}
+                  <div className="space-y-2">
+                    <Label htmlFor="agingDaysThreshold" className="flex items-center">
+                      <span className="font-medium">Aging Penalty</span>
+                      <span className="text-xs ml-2 text-muted-foreground">(jours en stock)</span>
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">Si &gt;</span>
+                      <Input 
+                        id="agingDaysThreshold" 
+                        type="number" 
+                        placeholder="30" 
+                        className="max-w-[100px]"
+                        defaultValue="30" 
+                      />
+                      <span className="text-sm text-muted-foreground">jours → décote de</span>
+                      <Input 
+                        id="agingPenalty" 
+                        type="number" 
+                        placeholder="5" 
+                        className="max-w-[100px]"
+                        defaultValue="5"
+                        min="1"
+                        max="30"
+                      />
+                      <span className="text-sm text-muted-foreground">%</span>
+                    </div>
+                  </div>
+
+                  {/* Battery Coefficient */}
+                  <div className="space-y-2">
+                    <Label htmlFor="batteryThreshold" className="flex items-center">
+                      <span className="font-medium">Battery Coefficient</span>
+                      <span className="text-xs ml-2 text-muted-foreground">(état batterie)</span>
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">Si &lt;</span>
+                      <Input 
+                        id="batteryThreshold" 
+                        type="number" 
+                        placeholder="85" 
+                        className="max-w-[100px]"
+                        defaultValue="85" 
+                      />
+                      <span className="text-sm text-muted-foreground">% → malus de</span>
+                      <Input 
+                        id="batteryPenalty" 
+                        type="number" 
+                        placeholder="8" 
+                        className="max-w-[100px]"
+                        defaultValue="8"
+                        min="1"
+                        max="20"
+                      />
+                      <span className="text-sm text-muted-foreground">%</span>
+                    </div>
+                  </div>
+
+                  {/* Defect Penalty */}
+                  <div className="space-y-2">
+                    <Label htmlFor="defectCoefficient" className="flex items-center">
+                      <span className="font-medium">Defect Penalty</span>
+                      <span className="text-xs ml-2 text-muted-foreground">(pénalité pour défauts)</span>
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">Coefficient de</span>
+                      <Input 
+                        id="defectCoefficient" 
+                        type="number" 
+                        placeholder="0.95" 
+                        className="max-w-[100px]"
+                        defaultValue="0.95"
+                        step="0.01"
+                        min="0.5"
+                        max="1.0"
+                      />
+                      <span className="text-sm text-muted-foreground">par défaut détecté</span>
+                    </div>
+                  </div>
+
+                  {/* Resale Channel Coefficient */}
+                  <div className="space-y-2">
+                    <Label htmlFor="channelCoefficient" className="flex items-center">
+                      <span className="font-medium">Resale Channel Coefficient</span>
+                    </Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">Back Market</span>
+                        <Input 
+                          id="channelBackMarket" 
+                          type="number" 
+                          placeholder="1.05" 
+                          className="max-w-[100px]"
+                          defaultValue="1.05"
+                          step="0.01"
+                          min="0.8"
+                          max="1.2"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">Amazon</span>
+                        <Input 
+                          id="channelAmazon" 
+                          type="number" 
+                          placeholder="1.10" 
+                          className="max-w-[100px]"
+                          defaultValue="1.10"
+                          step="0.01"
+                          min="0.8"
+                          max="1.2"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Margin Ratio */}
+                  <div className="space-y-2">
+                    <Label htmlFor="marginRatioMin" className="flex items-center">
+                      <span className="font-medium">Margin Ratio</span>
+                      <span className="text-xs ml-2 text-muted-foreground">(resale_price / tradein_offer)</span>
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">Min</span>
+                      <Input 
+                        id="marginRatioMin" 
+                        type="number" 
+                        placeholder="1.3" 
+                        className="max-w-[100px]"
+                        defaultValue="1.3"
+                        step="0.1"
+                        min="1.1"
+                        max="2.0"
+                      />
+                      <span className="text-sm text-muted-foreground">Max</span>
+                      <Input 
+                        id="marginRatioMax" 
+                        type="number" 
+                        placeholder="1.6" 
+                        className="max-w-[100px]"
+                        defaultValue="1.6"
+                        step="0.1"
+                        min="1.2"
+                        max="2.5"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex justify-end">
+                  <Button type="button" className="bg-primary">
+                    <RefreshCw className="mr-2 h-4 w-4" />
+                    Mettre à jour les coefficients
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Guide des données et KPI pour recommandations - styled like the screenshot */}
             <div className="mb-6 bg-blue-50 rounded-lg border border-blue-100 overflow-hidden">
               <div className="p-4 border-b border-blue-100">

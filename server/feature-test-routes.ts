@@ -228,13 +228,18 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
           
           const globalStatus = statusEmoji ? statusEmoji[1] : "✅";
           
-          // Mise à jour du statut en fonction de l'emoji
+          console.log(`TRAITEMENT TEST CAMERA - Emoji détecté: ${globalStatus}`);
+          
+          // Mise à jour explicite du statut en fonction de l'emoji - FORCER le statut
           if (globalStatus === "✅") {
             status = "functional"; // Si c'est un coche vert, c'est forcément fonctionnel
+            console.log(`TRAITEMENT TEST CAMERA - Statut forcé à 'functional' car emoji ✅`);
           } else if (globalStatus === "⚠️") {
             status = "minor_issue";
+            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'minor_issue' car emoji ⚠️`);
           } else if (globalStatus === "❌") {
             status = "defect";
+            console.log(`TRAITEMENT TEST CAMERA - Statut défini à 'defect' car emoji ❌`);
           }
           
           // Extraction améliorée des anomalies/défauts
@@ -325,12 +330,16 @@ PAS D'EXPLICATIONS, PAS D'INTRODUCTION, PAS DE CONCLUSION.`;
         
         let components = {};
 
-        // Détection des problèmes dans la réponse
-        if (details.includes("⚠️") || /issue|problème|mineur/i.test(details)) {
-          status = "minor_issue";
-        }
-        if (details.includes("❌") || /defect|défaut|défectueux|grave/i.test(details)) {
-          status = "defect";
+        // IMPORTANT: Les tests ci-dessous sont supprimés car ils contredisaient
+        // la détection explicite basée sur l'emoji d'état global qu'on fait plus haut.
+        // Ne PAS rechercher des émojis/mots n'importe où dans le texte, car cela peut 
+        // les détecter dans les descriptions plutôt que dans l'état officiel.
+        
+        // Dernière vérification pour la cohérence - si le statut est encore "unknown" à ce stade
+        // alors qu'on a détecté un émoji ✅, on force le statut à "functional"
+        if (status === "unknown" && globalStatus === "✅") {
+          status = "functional";
+          console.log("Forçage final du statut à 'functional' car on a émoji ✅ mais statut inconnu");
         }
 
         // Extraction des composants pour screen_white_analysis

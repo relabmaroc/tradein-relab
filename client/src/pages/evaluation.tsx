@@ -6,6 +6,9 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { useRepairCosts } from "@/hooks/use-repair-costs";
+import { useGradeDiscounts } from "@/hooks/use-grade-discounts";
+import { useDevicePricing } from "@/hooks/use-device-pricing";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import ProgressTracker from "@/components/evaluation/progress-tracker";
@@ -117,59 +120,117 @@ export default function Evaluation() {
   const [tradeInData, setTradeInData] = useState<TradeInData>({});
   const { toast } = useToast();
   const [location, setLocation] = useLocation();
+  
+  // Utilisation des hooks pour les prix, décotes et coûts de réparation
+  const { getDefaultRepairCost } = useRepairCosts();
+  const { getDiscountForGrade, getDefaultDiscountForGrade } = useGradeDiscounts();
+  const { calculateTotalPrice, getBasePrice } = useDevicePricing();
 
-  // Calculate evaluation factors (based on checklist and device info)
+  // Calcule les facteurs d'évaluation basés sur les données de l'appareil et son état
   const calculateValuationFactors = () => {
-    if (!tradeInData.deviceInfo || !tradeInData.valueRange) return undefined;
+    if (!tradeInData.deviceInfo) return undefined;
     
-    const baseValue = Math.floor((tradeInData.valueRange.min + tradeInData.valueRange.max) / 2);
+    const deviceInfo = tradeInData.deviceInfo;
+    
+    // Calculer le prix de base en utilisant notre hook
+    const basePrice = calculateTotalPrice(
+      deviceInfo.deviceType,
+      deviceInfo.deviceType, // Utiliser deviceType comme brand si non spécifié
+      deviceInfo.deviceModel,
+      deviceInfo.specifications
+    );
+    
+    // Définir la fourchette de prix si elle n'existe pas déjà
+    if (!tradeInData.valueRange) {
+      setTradeInData(prev => ({
+        ...prev,
+        valueRange: {
+          min: Math.floor(basePrice * 0.8),
+          max: Math.ceil(basePrice * 1.2)
+        }
+      }));
+    }
+    
     const adjustments = [];
     
-    // Add RAM adjustment if specified
-    if (tradeInData.deviceInfo.specifications?.RAM) {
-      const ramMatch = tradeInData.deviceInfo.specifications.RAM.match(/(\d+)GB/);
+    // Ajouter des ajustements basés sur la RAM si spécifiée
+    if (deviceInfo.specifications?.RAM) {
+      const ramMatch = deviceInfo.specifications.RAM.match(/(\d+)GB/);
       if (ramMatch && parseInt(ramMatch[1]) >= 16) {
         adjustments.push({
-          factor: 'RAM upgrade (16GB+)',
-          amount: 50,
-          positive: true
+          factor: 'RAM étendue (16GB+)',
+          impact: 50,
+          isPercentage: false,
+          description: 'Supplément pour mémoire vive étendue',
+          category: 'technical'
         });
       }
     }
     
-    // Add checklist-based adjustments
+    // Ajouter des ajustements basés sur le checklist
     if (tradeInData.checklist) {
-      // Case condition adjustment
+      // Condition de la coque
       if (tradeInData.checklist['case-good'] === false) {
         adjustments.push({
-          factor: 'Case wear',
-          amount: 75,
-          positive: false
+          factor: 'Usure de la coque',
+          impact: 5,
+          isPercentage: true,
+          description: 'Décote pour usure visible de la coque',
+          category: 'cosmetic'
         });
       }
       
-      // Screen condition adjustment
+      // Condition de l'écran
       if (tradeInData.checklist['screen-working'] === false) {
+        // Récupérer le coût de réparation de l'écran
+        const screenRepairCost = getDefaultRepairCost('screen');
         adjustments.push({
-          factor: 'Screen issues',
-          amount: 100,
-          positive: false
+          factor: 'Problèmes d\'écran',
+          impact: screenRepairCost,
+          isPercentage: false,
+          description: 'Coût de réparation de l\'écran',
+          category: 'repair'
         });
       }
       
-      // Battery condition adjustment
+      // Condition de la batterie
       if (tradeInData.checklist['holds-charge'] === false) {
+        // Récupérer le coût de remplacement de la batterie
+        const batteryRepairCost = getDefaultRepairCost('battery');
         adjustments.push({
-          factor: 'Battery health issues',
-          amount: 50,
-          positive: false
+          factor: 'Problèmes de batterie',
+          impact: batteryRepairCost,
+          isPercentage: false,
+          description: 'Coût de remplacement de la batterie',
+          category: 'repair'
         });
       }
     }
     
+    // Calculer le prix final après ajustements
+    let finalPrice = basePrice;
+    for (const adjustment of adjustments) {
+      if (adjustment.isPercentage) {
+        finalPrice -= (basePrice * adjustment.impact) / 100;
+      } else {
+        finalPrice -= adjustment.impact;
+      }
+    }
+    
+    // Arrondir le prix final à la dizaine la plus proche
+    finalPrice = Math.round(finalPrice / 10) * 10;
+    
     return {
-      baseValue,
-      adjustments
+      basePrice,
+      adjustments,
+      repairCosts: adjustments
+        .filter(adj => adj.category === 'repair')
+        .map(adj => ({
+          part: adj.factor,
+          cost: adj.impact,
+          needsReplacement: true
+        })),
+      finalPrice
     };
   };
 

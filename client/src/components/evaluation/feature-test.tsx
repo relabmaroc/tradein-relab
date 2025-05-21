@@ -80,7 +80,8 @@ const PHOTO_TESTS: PhotoTest[] = [
 export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureTestProps) {
   const { toast } = useToast();
   const [tests, setTests] = useState<PhotoTest[]>(PHOTO_TESTS);
-  const [selectedTest, setSelectedTest] = useState<PhotoTest | null>(null);
+  // Utiliser l'index actuel pour le test en cours (approche séquentielle)
+  const [currentTestIndex, setCurrentTestIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('guide');
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -89,6 +90,9 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Référence au test actuel
+  const currentTest = tests[currentTestIndex];
 
   // Calculer la progression
   useEffect(() => {
@@ -216,7 +220,7 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
   // Télécharger une image
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file || !selectedTest) return;
+    if (!file) return;
     
     // Vérifier que c'est une image
     if (!file.type.startsWith('image/')) {
@@ -231,21 +235,17 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
     // Créer une URL pour prévisualiser l'image
     const imageUrl = URL.createObjectURL(file);
     
-    // Mettre à jour l'état du test
+    // Mettre à jour l'état du test actuel
     setTests(prev => 
-      prev.map(t => 
-        t.test_id === selectedTest.test_id 
+      prev.map((t, index) => 
+        index === currentTestIndex
           ? { ...t, status: 'processing', imageUrl } 
           : t
       )
     );
     
-    setSelectedTest(prev => 
-      prev ? { ...prev, status: 'processing', imageUrl } : null
-    );
-    
     // Analyser l'image
-    analyzeImage(file, selectedTest.test_id);
+    analyzeImage(file, currentTest.test_id);
     setActiveTab('results');
   };
 

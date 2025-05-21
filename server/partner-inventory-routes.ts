@@ -112,6 +112,29 @@ export function createPartnerInventoryRoutes() {
   });
 
   /**
+   * Route temporaire pour obtenir l'inventaire d'un partenaire sans authentification
+   * GET /api/partner/test-inventory
+   */
+  router.get("/api/partner/test-inventory", async (req: Request, res: Response) => {
+    try {
+      // Utiliser un ID de partenaire fixe pour les tests
+      const partnerId = 1;
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      
+      res.status(200).json({
+        count: inventory.length,
+        items: inventory
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'inventaire (test):", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la récupération de l'inventaire",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
    * Route pour obtenir l'inventaire d'un partenaire
    * GET /api/partner/inventory
    */
@@ -135,9 +158,9 @@ export function createPartnerInventoryRoutes() {
 
   /**
    * Route temporaire pour consulter les recommandations existantes sans authentification
-   * GET /api/partner/test-recommendations
+   * GET /api/partner/test-price-recommendations
    */
-  router.get("/api/partner/test-recommendations", async (req: Request, res: Response) => {
+  router.get("/api/partner/test-price-recommendations", async (req: Request, res: Response) => {
     try {
       const partnerId = 1; // ID de partenaire temporaire pour les tests
       const recommendations = await inventoryService.getPartnerRecommendations(partnerId);

@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { useRepairCosts } from "@/hooks/use-repair-costs";
 import { useGradeDiscounts } from "@/hooks/use-grade-discounts";
 import { useDevicePricing } from "@/hooks/use-device-pricing";
@@ -20,14 +21,26 @@ export default function TestPricing() {
   const [selectedGrade, setSelectedGrade] = useState("A");
   const [selectedPart, setSelectedPart] = useState("screen");
   const [calculatedPrice, setCalculatedPrice] = useState<number | null>(null);
+  const [basePrice, setBasePrice] = useState<number>(0);
   
   // Utiliser nos hooks de tarification
   const { getDefaultRepairCost } = useRepairCosts();
-  const { getDiscountForGrade } = useGradeDiscounts();
+  const { getDiscountForGrade, getScreenGradeDiscount, getBackGradeDiscount, getGeneralGradeDiscount } = useGradeDiscounts();
   const { getBasePrice, calculateTotalPrice } = useDevicePricing();
   
   // Grades disponibles pour le test
   const availableGrades = ["A+", "A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "E"];
+  
+  // Mettre à jour le prix de base lorsque les informations sur l'appareil changent
+  useEffect(() => {
+    const newBasePrice = calculateTotalPrice(
+      deviceInfo.deviceType,
+      deviceInfo.brand,
+      deviceInfo.model,
+      { Storage: deviceInfo.storageCapacity }
+    );
+    setBasePrice(newBasePrice);
+  }, [deviceInfo.deviceType, deviceInfo.brand, deviceInfo.model, deviceInfo.storageCapacity, calculateTotalPrice]);
   
   // Composants réparables disponibles pour le test
   const repairableParts = [
@@ -64,9 +77,22 @@ export default function TestPricing() {
       { Storage: deviceInfo.storageCapacity }
     );
     
-    // Calculer la décote en fonction du grade
-    const discount = getDiscountForGrade(selectedGrade);
-    const decoteValue = (basePrice * discount) / 100;
+    // Calculer les décotes en fonction du grade et du type de composant
+    const screenDiscount = getScreenGradeDiscount(selectedGrade);
+    const backDiscount = getBackGradeDiscount(selectedGrade);
+    const generalDiscount = getGeneralGradeDiscount(selectedGrade);
+    
+    // Appliquer la décote appropriée en fonction du composant sélectionné
+    let appliedDiscount;
+    if (selectedPart === 'screen') {
+      appliedDiscount = screenDiscount;
+    } else if (selectedPart === 'back') {
+      appliedDiscount = backDiscount;
+    } else {
+      appliedDiscount = generalDiscount;
+    }
+    
+    const decoteValue = (basePrice * appliedDiscount) / 100;
     
     // Calculer le coût de réparation
     const repairCost = getDefaultRepairCost(selectedPart);
@@ -168,8 +194,26 @@ export default function TestPricing() {
                   ))}
                 </SelectContent>
               </Select>
-              <div className="text-sm text-muted-foreground mt-1">
-                Décote appliquée: <span className="font-medium">{getDiscountForGrade(selectedGrade)}%</span>
+              
+              <div className="space-y-2 mt-3 p-3 bg-muted rounded-md">
+                <div className="text-sm font-semibold">Décotes par composant:</div>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="flex gap-1 items-center">
+                    <span>Écran:</span>
+                    <span className="font-bold text-destructive">{getScreenGradeDiscount(selectedGrade)}%</span>
+                  </Badge>
+                  <Badge variant="outline" className="flex gap-1 items-center">
+                    <span>Coque:</span>
+                    <span className="font-bold text-destructive">{getBackGradeDiscount(selectedGrade)}%</span>
+                  </Badge>
+                  <Badge variant="outline" className="flex gap-1 items-center">
+                    <span>Général:</span>
+                    <span className="font-bold text-destructive">{getGeneralGradeDiscount(selectedGrade)}%</span>
+                  </Badge>
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  Les décotes sont plus élevées pour l'écran car il s'agit d'un composant critique
+                </div>
               </div>
             </div>
             

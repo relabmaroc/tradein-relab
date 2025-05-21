@@ -1075,8 +1075,23 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
                           <p className="text-sm">{selectedTest.result.details}</p>
                         </div>
                         
-                        {/* Détails des composants */}
-                        {selectedTest.result.components && (
+                        {/* Vérification pour Doute écran remplacé */}
+                        {selectedTest.test_id === "screen_white_analysis" && 
+                         selectedTest.result.details && 
+                         selectedTest.result.details.toLowerCase().includes("doute écran remplacé") && (
+                          <div className="mt-4">
+                            <Alert variant="destructive">
+                              <AlertTriangle className="h-4 w-4" />
+                              <AlertTitle>Écran potentiellement non original</AlertTitle>
+                              <AlertDescription>
+                                L'analyse suggère que l'écran pourrait avoir été remplacé par un écran non original.
+                              </AlertDescription>
+                            </Alert>
+                          </div>
+                        )}
+                        
+                        {/* Détails des composants - seulement pour les tests autres que l'écran blanc */}
+                        {selectedTest.result.components && selectedTest.test_id !== "screen_white_analysis" && (
                           <div className="space-y-4 mt-4">
                             <h4 className="font-medium text-sm">Détails des composants</h4>
                             <div className="space-y-2">

@@ -1,7 +1,47 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
+import { 
+  ArrowLeft, 
+  ArrowRight, 
+  Camera,
+  Smartphone,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Image as ImageIcon,
+  Upload,
+  RefreshCw,
+  ClipboardList,
+  ChevronRight
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
+
+interface PhotoTest {
+  test_id: string;
+  test_name: string;
+  image_path: string;
+  description: string;
+  ai_prompt: string;
+  status?: 'pending' | 'processing' | 'completed' | 'failed';
+  imageUrl?: string;
+  result?: TestResult;
+}
+
+interface TestResult {
+  status: 'functional' | 'minor_issue' | 'defect' | 'unknown';
+  details: string;
+  components?: Record<string, {
+    status: 'functional' | 'minor_issue' | 'defect' | 'unknown';
+    details?: string;
+  }>;
+}
 
 interface FeatureTestProps {
   onBack: () => void;
@@ -9,28 +49,805 @@ interface FeatureTestProps {
   deviceInfo?: any;
 }
 
+// Liste de tests disponibles
+const PHOTO_TESTS: PhotoTest[] = [
+  {
+    test_id: "screen_white_analysis",
+    test_name: "Analyse de l'écran blanc",
+    image_path: "/uploads/screen_white.jpg",
+    description: "Prendre une photo de l'écran affichant un fond totalement blanc pour vérifier l'homogénéité, la teinte, et les défauts visibles.",
+    ai_prompt: "Analyze the photo of the white screen. Detect yellow/blue tint, uneven lighting, pixel defects, and any visible burn-in. Provide a clear status: ✅ Functional / ⚠️ Minor issue / ❌ Defect.",
+    status: "pending"
+  },
+  {
+    test_id: "camera_test",
+    test_name: "Test de la caméra arrière",
+    image_path: "/uploads/camera_test.jpg",
+    description: "Prendre une photo prise avec la caméra arrière, sur un objet net à distance moyenne.",
+    ai_prompt: "Analyze the camera photo for focus quality, sharpness, color balance, and any signs of dust or blur. Classify the camera as functional or defective.",
+    status: "pending"
+  },
+  {
+    test_id: "final_diagnostic_summary",
+    test_name: "Résumé global du diagnostic",
+    image_path: "/uploads/diagnostic_summary.jpg",
+    description: "Prendre une photo du rapport affiché par l'application de diagnostic interne. Elle contient tous les résultats fonctionnels (écran, batterie, caméra, Face ID…).",
+    ai_prompt: "Extract and interpret the complete diagnostic report shown in the image. Summarize all component statuses clearly, and flag any critical issues. Format the output as a component checklist (✅ / ❌ / ⚠️).",
+    status: "pending"
+  }
+];
+
 export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureTestProps) {
   const { toast } = useToast();
-  const [checklist] = useState<Record<string, boolean>>({
-    'screen-working': true,
-    'audio-working': true,
-    'wifi-working': true,
-    'bluetooth-working': true,
-    'holds-charge': true,
-    'powers-on': true
-  });
+  const [tests, setTests] = useState<PhotoTest[]>(PHOTO_TESTS);
+  const [selectedTest, setSelectedTest] = useState<PhotoTest | null>(null);
+  const [activeTab, setActiveTab] = useState('guide');
+  const [progress, setProgress] = useState(0);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Calculer la progression
+  useEffect(() => {
+    const completedCount = tests.filter(t => t.status === 'completed').length;
+    const totalCount = tests.length;
+    setProgress(Math.round((completedCount / totalCount) * 100));
+  }, [tests]);
+
+  // Nettoyer les ressources de la caméra lors du démontage
+  useEffect(() => {
+    return () => {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [cameraStream]);
+
+  // Sélectionner un test
+  const handleSelectTest = (test: PhotoTest) => {
+    setSelectedTest(test);
+    setActiveTab('guide');
+    
+    // Arrêter le flux caméra si on change de test
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      setCameraStream(null);
+    }
+  };
+
+  // Démarrer la caméra
+  const startCamera = async () => {
+    try {
+      if (cameraStream) {
+        // Arrêter le flux existant
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
+      
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { 
+          facingMode: 'environment',
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        } 
+      });
+      
+      setCameraStream(stream);
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.play();
+      }
+      
+      setIsCapturing(true);
+      setActiveTab('camera');
+      
+      toast({
+        title: "Caméra activée",
+        description: "Veuillez prendre une photo claire du test requis."
+      });
+    } catch (error) {
+      console.error("Erreur d'accès à la caméra:", error);
+      toast({
+        title: "Erreur d'accès à la caméra",
+        description: "Impossible d'accéder à votre caméra. Vérifiez les permissions.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  // Prendre une photo
+  const capturePhoto = () => {
+    if (!videoRef.current || !canvasRef.current || !selectedTest) return;
+    
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    
+    // Configurer le canvas pour correspondre à la taille de la vidéo
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    // Dessiner l'image de la vidéo sur le canvas
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    // Convertir le canvas en blob
+    canvas.toBlob(async (blob) => {
+      if (!blob || !selectedTest) return;
+      
+      // Arrêter la caméra
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        setCameraStream(null);
+      }
+      
+      setIsCapturing(false);
+      
+      // Créer un fichier à partir du blob
+      const file = new File([blob], `${selectedTest.test_id}.jpg`, { type: 'image/jpeg' });
+      
+      // Créer une URL pour prévisualiser l'image
+      const imageUrl = URL.createObjectURL(blob);
+      
+      // Mettre à jour l'état du test
+      setTests(prev => 
+        prev.map(t => 
+          t.test_id === selectedTest.test_id 
+            ? { ...t, status: 'processing', imageUrl } 
+            : t
+        )
+      );
+      
+      setSelectedTest(prev => 
+        prev ? { ...prev, status: 'processing', imageUrl } : null
+      );
+      
+      // Analyser l'image
+      await analyzeImage(file, selectedTest.test_id);
+      
+      setActiveTab('results');
+    }, 'image/jpeg', 0.95);
+  };
+
+  // Télécharger une image
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !selectedTest) return;
+    
+    // Vérifier que c'est une image
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Format invalide",
+        description: "Veuillez sélectionner une image (JPEG ou PNG).",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Créer une URL pour prévisualiser l'image
+    const imageUrl = URL.createObjectURL(file);
+    
+    // Mettre à jour l'état du test
+    setTests(prev => 
+      prev.map(t => 
+        t.test_id === selectedTest.test_id 
+          ? { ...t, status: 'processing', imageUrl } 
+          : t
+      )
+    );
+    
+    setSelectedTest(prev => 
+      prev ? { ...prev, status: 'processing', imageUrl } : null
+    );
+    
+    // Analyser l'image
+    analyzeImage(file, selectedTest.test_id);
+    setActiveTab('results');
+  };
+
+  // Analyser l'image avec l'IA
+  const analyzeImage = async (file: File, testId: string) => {
+    try {
+      setIsAnalyzing(true);
+      
+      // Créer un FormData pour l'upload
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('test_id', testId);
+      
+      // Simuler l'envoi à l'API (en production, ce serait un vrai appel API)
+      // const response = await fetch('/api/analyze-feature-test', {
+      //   method: 'POST',
+      //   body: formData
+      // });
+      
+      // Simuler l'analyse
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      // Résultat simulé selon le type de test
+      let simulatedResult: TestResult;
+      
+      if (testId === 'screen_white_analysis') {
+        simulatedResult = {
+          status: Math.random() > 0.8 ? 'minor_issue' : 'functional',
+          details: Math.random() > 0.8 
+            ? "Légère teinte jaunâtre détectée sur la partie supérieure de l'écran. Pas de pixels morts visibles."
+            : "Écran homogène sans défauts visibles. Aucun pixel mort ou tache détectée.",
+          components: {
+            "uniformité": {
+              status: Math.random() > 0.8 ? 'minor_issue' : 'functional',
+              details: "Bonne uniformité de l'éclairage"
+            },
+            "pixels": {
+              status: 'functional',
+              details: "Aucun pixel mort détecté"
+            },
+            "coloration": {
+              status: Math.random() > 0.8 ? 'minor_issue' : 'functional',
+              details: Math.random() > 0.8 ? "Légère teinte jaunâtre" : "Blanc neutre"
+            }
+          }
+        };
+      } else if (testId === 'camera_test') {
+        simulatedResult = {
+          status: Math.random() > 0.9 ? 'defect' : 'functional',
+          details: Math.random() > 0.9 
+            ? "Image floue avec problèmes de mise au point. Possible défaut de l'objectif."
+            : "Image nette avec bonne balance des couleurs. Caméra fonctionnelle.",
+          components: {
+            "netteté": {
+              status: Math.random() > 0.9 ? 'defect' : 'functional',
+              details: "Bonne mise au point"
+            },
+            "couleurs": {
+              status: 'functional',
+              details: "Balance des couleurs correcte"
+            },
+            "capteur": {
+              status: Math.random() > 0.9 ? 'defect' : 'functional',
+              details: "Capteur en bon état"
+            }
+          }
+        };
+      } else {
+        // final_diagnostic_summary
+        simulatedResult = {
+          status: 'functional',
+          details: "Rapport de diagnostic complet analysé. La plupart des composants sont fonctionnels.",
+          components: {
+            "batterie": {
+              status: Math.random() > 0.7 ? 'minor_issue' : 'functional',
+              details: Math.random() > 0.7 ? "85% de capacité - État acceptable" : "98% de capacité - Excellent état"
+            },
+            "écran": {
+              status: 'functional',
+              details: "Écran en parfait état"
+            },
+            "caméra": {
+              status: Math.random() > 0.9 ? 'minor_issue' : 'functional',
+              details: "Caméra fonctionnelle"
+            },
+            "wifi": {
+              status: 'functional',
+              details: "Connectivité sans problème"
+            },
+            "bluetooth": {
+              status: 'functional',
+              details: "Fonctionnel"
+            },
+            "face_id": {
+              status: Math.random() > 0.95 ? 'defect' : 'functional',
+              details: Math.random() > 0.95 ? "Face ID défectueux" : "Face ID fonctionnel"
+            },
+            "haut-parleurs": {
+              status: 'functional',
+              details: "Audio fonctionnel"
+            },
+            "vibration": {
+              status: 'functional',
+              details: "Moteur haptique opérationnel"
+            }
+          }
+        };
+      }
+      
+      // Mettre à jour l'état du test
+      setTests(prev => 
+        prev.map(t => 
+          t.test_id === testId 
+            ? { ...t, status: 'completed', result: simulatedResult } 
+            : t
+        )
+      );
+      
+      setSelectedTest(prev => 
+        prev ? { ...prev, status: 'completed', result: simulatedResult } : null
+      );
+      
+      toast({
+        title: "Analyse terminée",
+        description: "Le test a été analysé avec succès."
+      });
+      
+    } catch (error) {
+      console.error("Erreur lors de l'analyse:", error);
+      
+      // Mettre à jour l'état du test en cas d'erreur
+      setTests(prev => 
+        prev.map(t => 
+          t.test_id === testId 
+            ? { ...t, status: 'failed' } 
+            : t
+        )
+      );
+      
+      setSelectedTest(prev => 
+        prev ? { ...prev, status: 'failed' } : null
+      );
+      
+      toast({
+        title: "Erreur d'analyse",
+        description: "Une erreur est survenue lors de l'analyse de l'image.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  // Gérer la continuation
   const handleContinue = () => {
+    // Convertir les résultats des tests en checklist pour continuer
+    const checklist: Record<string, boolean> = {
+      'screen-working': true,
+      'camera-working': true,
+      'battery-working': true,
+      'powers-on': true
+    };
+    
+    // Examiner les résultats des tests pour mettre à jour la checklist
+    tests.forEach(test => {
+      if (test.test_id === 'screen_white_analysis' && test.result) {
+        checklist['screen-working'] = test.result.status !== 'defect';
+      } else if (test.test_id === 'camera_test' && test.result) {
+        checklist['camera-working'] = test.result.status !== 'defect';
+      } else if (test.test_id === 'final_diagnostic_summary' && test.result?.components) {
+        // Traiter les composants du rapport de diagnostic
+        const components = test.result.components;
+        
+        if (components.batterie) {
+          checklist['holds-charge'] = components.batterie.status !== 'defect';
+        }
+        
+        if (components.écran) {
+          checklist['screen-working'] = components.écran.status !== 'defect';
+        }
+        
+        if (components.wifi) {
+          checklist['wifi-working'] = components.wifi.status !== 'defect';
+        }
+        
+        if (components.bluetooth) {
+          checklist['bluetooth-working'] = components.bluetooth.status !== 'defect';
+        }
+        
+        if (components["haut-parleurs"]) {
+          checklist['audio-working'] = components["haut-parleurs"].status !== 'defect';
+        }
+      }
+    });
+    
+    // Vérifier si au moins un test a été effectué
+    const anyTestCompleted = tests.some(t => t.status === 'completed');
+    
+    if (!anyTestCompleted) {
+      toast({
+        title: "Tests incomplets",
+        description: "Veuillez effectuer au moins un test avant de continuer.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     onContinue(checklist);
+  };
+
+  // Composant pour afficher le statut d'un test
+  const TestStatusBadge = ({ status }: { status?: PhotoTest['status'] }) => {
+    if (!status || status === 'pending') {
+      return <Badge variant="outline">En attente</Badge>;
+    } else if (status === 'processing') {
+      return <Badge variant="secondary">En cours</Badge>;
+    } else if (status === 'completed') {
+      return <Badge variant="default" className="bg-green-100 text-green-800">Terminé</Badge>;
+    } else {
+      return <Badge variant="destructive">Échec</Badge>;
+    }
+  };
+
+  // Composant pour afficher le statut d'un résultat
+  const ResultStatusBadge = ({ status }: { status: TestResult['status'] }) => {
+    switch (status) {
+      case 'functional':
+        return <Badge className="bg-green-100 text-green-800 flex items-center gap-1">
+          <CheckCircle2 className="h-3 w-3" /> Fonctionnel
+        </Badge>;
+      case 'minor_issue':
+        return <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-200 flex items-center gap-1">
+          <AlertTriangle className="h-3 w-3" /> Problème mineur
+        </Badge>;
+      case 'defect':
+        return <Badge variant="destructive" className="flex items-center gap-1">
+          <XCircle className="h-3 w-3" /> Défectueux
+        </Badge>;
+      default:
+        return <Badge variant="outline">Inconnu</Badge>;
+    }
+  };
+
+  // Composant pour afficher le statut d'un composant
+  const ComponentStatusIcon = ({ status }: { status: TestResult['status'] }) => {
+    switch (status) {
+      case 'functional':
+        return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+      case 'minor_issue':
+        return <AlertTriangle className="h-4 w-4 text-amber-500" />;
+      case 'defect':
+        return <XCircle className="h-4 w-4 text-red-500" />;
+      default:
+        return <span className="h-4 w-4 rounded-full bg-gray-200"></span>;
+    }
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Vérification des fonctionnalités</h2>
+        <h2 className="text-2xl font-bold tracking-tight">Vérification photographique</h2>
         <p className="text-muted-foreground mt-2">
-          Ce module est en cours de refonte complète.
+          Prenez des photos spécifiques pour évaluer les fonctionnalités de l'appareil
         </p>
+      </div>
+      
+      <div className="flex justify-between items-center">
+        <div className="flex-1 max-w-md">
+          <div className="space-y-1">
+            <div className="flex justify-between items-center">
+              <p className="text-sm font-medium">Progression des tests</p>
+              <p className="text-sm font-medium">{progress}%</p>
+            </div>
+            <Progress value={progress} className="w-full" />
+          </div>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Liste des tests */}
+        <div className="lg:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle>Tests photographiques</CardTitle>
+              <CardDescription>
+                Sélectionnez un test à effectuer
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y">
+                {tests.map((test) => (
+                  <div 
+                    key={test.test_id}
+                    className={`flex items-center justify-between p-4 cursor-pointer hover:bg-muted transition-colors ${selectedTest?.test_id === test.test_id ? 'bg-muted/50' : ''}`}
+                    onClick={() => handleSelectTest(test)}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="flex-shrink-0 p-2 rounded-full bg-primary/10">
+                        {test.test_id === 'screen_white_analysis' ? (
+                          <Smartphone className="h-5 w-5 text-primary" />
+                        ) : test.test_id === 'camera_test' ? (
+                          <Camera className="h-5 w-5 text-primary" />
+                        ) : (
+                          <ClipboardList className="h-5 w-5 text-primary" />
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-medium text-sm">{test.test_name}</p>
+                        <p className="text-xs text-muted-foreground truncate max-w-[180px]">
+                          {test.status === 'completed' 
+                            ? "Test complété" 
+                            : test.status === 'processing' 
+                            ? "Analyse en cours..."
+                            : "En attente"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <TestStatusBadge status={test.status} />
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+        
+        {/* Détails du test sélectionné */}
+        <div className="lg:col-span-2">
+          {selectedTest ? (
+            <Card className="overflow-hidden">
+              <CardHeader className="border-b">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>{selectedTest.test_name}</CardTitle>
+                    <CardDescription>{selectedTest.description}</CardDescription>
+                  </div>
+                  <TestStatusBadge status={selectedTest.status} />
+                </div>
+              </CardHeader>
+              
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <div className="px-6 pt-2">
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="guide">Guide</TabsTrigger>
+                    <TabsTrigger value="camera" disabled={isAnalyzing}>Capture</TabsTrigger>
+                    <TabsTrigger value="results" disabled={selectedTest.status !== 'completed'}>Résultats</TabsTrigger>
+                  </TabsList>
+                </div>
+                
+                {/* Onglet Guide */}
+                <TabsContent value="guide" className="p-6 pt-4">
+                  <div className="space-y-4">
+                    <div className="rounded-lg border overflow-hidden">
+                      <div className="bg-muted/50 p-4">
+                        <h3 className="font-medium">Instructions</h3>
+                      </div>
+                      <div className="p-4">
+                        <p className="text-sm">{selectedTest.description}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="rounded-lg border overflow-hidden">
+                      <div className="bg-muted/50 p-4">
+                        <h3 className="font-medium">Prompt d'analyse</h3>
+                      </div>
+                      <div className="p-4">
+                        <p className="text-xs font-mono text-muted-foreground">{selectedTest.ai_prompt}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col gap-2 mt-4">
+                      <Button 
+                        onClick={startCamera} 
+                        disabled={isAnalyzing}
+                        className="flex items-center gap-2"
+                      >
+                        <Camera className="h-4 w-4" />
+                        Prendre une photo
+                      </Button>
+                      
+                      <div className="relative">
+                        <Button 
+                          variant="outline" 
+                          className="w-full flex items-center gap-2"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={isAnalyzing}
+                        >
+                          <Upload className="h-4 w-4" />
+                          Télécharger une image
+                        </Button>
+                        <input 
+                          type="file"
+                          ref={fileInputRef}
+                          className="hidden"
+                          accept="image/*"
+                          onChange={handleFileUpload}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </TabsContent>
+                
+                {/* Onglet Caméra */}
+                <TabsContent value="camera" className="p-0">
+                  <div className="relative bg-black aspect-video">
+                    <video 
+                      ref={videoRef}
+                      className="w-full h-full object-cover"
+                      autoPlay 
+                      playsInline
+                    />
+                    
+                    <div className="absolute bottom-0 left-0 right-0 p-4 flex justify-center">
+                      <Button 
+                        onClick={capturePhoto}
+                        disabled={!isCapturing}
+                        className="rounded-full w-16 h-16 flex items-center justify-center"
+                      >
+                        {isCapturing ? (
+                          <div className="w-12 h-12 rounded-full border-4 border-white"></div>
+                        ) : (
+                          <RefreshCw className="h-6 w-6 animate-spin" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </TabsContent>
+                
+                {/* Onglet Résultats */}
+                <TabsContent value="results" className="p-6 pt-4">
+                  {selectedTest.status === 'completed' && selectedTest.result && (
+                    <div className="space-y-6">
+                      <div className="flex flex-col md:flex-row gap-4">
+                        {/* Image capturée */}
+                        <div className="md:w-1/2">
+                          <div className="border rounded-lg overflow-hidden">
+                            <div className="bg-muted/50 p-3">
+                              <h3 className="text-sm font-medium">Image capturée</h3>
+                            </div>
+                            <div className="aspect-video bg-black relative overflow-hidden">
+                              {selectedTest.imageUrl && (
+                                <img 
+                                  src={selectedTest.imageUrl} 
+                                  alt={selectedTest.test_name}
+                                  className="w-full h-full object-contain"
+                                />
+                              )}
+                              {!selectedTest.imageUrl && (
+                                <div className="flex items-center justify-center h-full">
+                                  <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {/* Résultat global */}
+                        <div className="md:w-1/2">
+                          <div className="border rounded-lg overflow-hidden h-full">
+                            <div className="bg-muted/50 p-3">
+                              <h3 className="text-sm font-medium">Résultat global</h3>
+                            </div>
+                            <div className="p-4 space-y-4">
+                              <div className="flex items-center justify-between">
+                                <span className="font-medium">État:</span>
+                                <ResultStatusBadge status={selectedTest.result.status} />
+                              </div>
+                              
+                              <Separator />
+                              
+                              <div>
+                                <span className="text-sm text-muted-foreground">Analyse:</span>
+                                <p className="text-sm mt-1">{selectedTest.result.details}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      {/* Détails des composants */}
+                      {selectedTest.result.components && (
+                        <div className="border rounded-lg overflow-hidden">
+                          <div className="bg-muted/50 p-3">
+                            <h3 className="text-sm font-medium">Détails des composants</h3>
+                          </div>
+                          <div className="divide-y">
+                            {Object.entries(selectedTest.result.components).map(([key, value]) => (
+                              <div key={key} className="flex items-center p-3">
+                                <div className="mr-3">
+                                  <ComponentStatusIcon status={value.status} />
+                                </div>
+                                <div className="flex-1">
+                                  <div className="flex justify-between items-center">
+                                    <p className="font-medium capitalize">{key}</p>
+                                    <ResultStatusBadge status={value.status} />
+                                  </div>
+                                  {value.details && (
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                      {value.details}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Actions */}
+                      <div className="flex justify-end space-x-2">
+                        <Button 
+                          variant="outline"
+                          onClick={startCamera}
+                          className="flex items-center gap-2"
+                        >
+                          <RefreshCw className="h-4 w-4" />
+                          Refaire le test
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {selectedTest.status !== 'completed' && (
+                    <div className="flex flex-col items-center justify-center py-10">
+                      <div className="rounded-full bg-muted w-16 h-16 flex items-center justify-center mb-4">
+                        <ImageIcon className="h-8 w-8 text-muted-foreground" />
+                      </div>
+                      <h3 className="text-lg font-medium mb-2">Aucun résultat</h3>
+                      <p className="text-sm text-muted-foreground text-center max-w-md mb-4">
+                        Ce test n'a pas encore été effectué ou est en cours d'analyse.
+                      </p>
+                      <Button 
+                        onClick={() => setActiveTab('guide')}
+                        variant="outline"
+                      >
+                        Retour au guide
+                      </Button>
+                    </div>
+                  )}
+                </TabsContent>
+              </Tabs>
+              
+              {/* Canvas caché pour capture d'image */}
+              <canvas ref={canvasRef} className="hidden" />
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="pt-6">
+                <div className="flex flex-col items-center justify-center py-12">
+                  <div className="rounded-full bg-muted w-16 h-16 flex items-center justify-center mb-4">
+                    <Camera className="h-8 w-8 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-lg font-medium mb-2">Sélectionnez un test</h3>
+                  <p className="text-sm text-muted-foreground text-center max-w-md">
+                    Choisissez un des tests photographiques dans la liste pour commencer l'évaluation des fonctionnalités de l'appareil.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          
+          {/* Rapport sommaire des tests */}
+          <div className="mt-4">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg">Résumé des tests</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-1">
+                  {tests.map(test => (
+                    <div key={test.test_id} className="flex items-center justify-between py-1">
+                      <div className="flex items-center space-x-2">
+                        {test.test_id === 'screen_white_analysis' ? (
+                          <Smartphone className="h-4 w-4 text-muted-foreground" />
+                        ) : test.test_id === 'camera_test' ? (
+                          <Camera className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <ClipboardList className="h-4 w-4 text-muted-foreground" />
+                        )}
+                        <span className="text-sm">{test.test_name}</span>
+                      </div>
+                      
+                      {test.status === 'completed' && test.result ? (
+                        <ResultStatusBadge status={test.result.status} />
+                      ) : (
+                        <TestStatusBadge status={test.status} />
+                      )}
+                    </div>
+                  ))}
+                  
+                  {tests.every(t => t.status === 'pending') && (
+                    <div className="py-2 text-center">
+                      <p className="text-sm text-muted-foreground">Aucun test n'a encore été effectué</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
       
       <div className="flex justify-between pt-4">
@@ -38,6 +855,7 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
           variant="outline" 
           onClick={onBack}
           className="flex items-center gap-2"
+          disabled={isAnalyzing}
         >
           <ArrowLeft className="h-4 w-4" />
           Retour
@@ -45,6 +863,7 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
         <Button
           onClick={handleContinue}
           className="flex items-center gap-2"
+          disabled={isAnalyzing}
         >
           Continuer
           <ArrowRight className="h-4 w-4" />

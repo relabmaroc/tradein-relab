@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { UploadCloud, AlertCircle, CheckCircle } from "lucide-react";
+import { UploadCloud, AlertCircle, CheckCircle, FileSpreadsheet, FileJson } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import * as XLSX from 'xlsx';
 
 interface UploadInventoryFormProps {
   onSuccess: () => void;
@@ -15,13 +17,22 @@ interface UploadInventoryFormProps {
 export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
-  const [isJsonValid, setIsJsonValid] = useState<boolean | null>(null);
+  const [isFileValid, setIsFileValid] = useState<boolean | null>(null);
   const [validationMessage, setValidationMessage] = useState<string>('');
+  const [fileType, setFileType] = useState<'json' | 'excel'>('json');
+  const [uploadData, setUploadData] = useState<any>(null);
 
   const uploadMutation = useMutation({
-    mutationFn: async (file: File) => {
+    mutationFn: async (data: any) => {
       const formData = new FormData();
-      formData.append('file', file);
+      
+      if (file) {
+        formData.append('file', file);
+      } else if (uploadData) {
+        // Si nous avons des données transformées d'Excel, les envoyer comme JSON
+        const blob = new Blob([JSON.stringify({ items: uploadData })], { type: 'application/json' });
+        formData.append('file', blob, 'converted-excel.json');
+      }
       
       const response = await apiRequest('POST', '/api/partner/upload_inventory_json', formData);
       
@@ -40,8 +51,9 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
         variant: "default",
       });
       setFile(null);
-      setIsJsonValid(null);
+      setIsFileValid(null);
       setValidationMessage('');
+      setUploadData(null);
       onSuccess();
     },
     onError: (error: Error) => {
@@ -53,19 +65,62 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
     }
   });
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Télécharger un fichier template Excel
+  const downloadExcelTemplate = () => {
+    // Créer un workbook
+    const workbook = XLSX.utils.book_new();
+    
+    // Exemple de données pour le template
+    const templateData = [
+      {
+        deviceModel: 'iPhone 13',
+        storage: '128GB',
+        condition: 'A',
+        quantityInStock: 10,
+        resalePrice: 599,
+        sellThroughRate: '75%',
+        daysInStock: 30,
+        resaleChannel: 'Online',
+        batteryHealth: '90%',
+        defects: ''
+      },
+      {
+        deviceModel: 'Samsung Galaxy S21',
+        storage: '256GB',
+        condition: 'B',
+        quantityInStock: 5,
+        resalePrice: 450,
+        sellThroughRate: '60%',
+        daysInStock: 45,
+        resaleChannel: 'Store',
+        batteryHealth: '85%',
+        defects: 'Minor scratches on back'
+      }
+    ];
+    
+    // Créer une feuille de calcul avec les données
+    const worksheet = XLSX.utils.json_to_sheet(templateData);
+    
+    // Ajouter la feuille au workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Inventory');
+    
+    // Écrire le workbook et télécharger
+    XLSX.writeFile(workbook, 'inventory_template.xlsx');
+  };
+
+  const handleJsonFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     
     if (!selectedFile) {
       setFile(null);
-      setIsJsonValid(null);
+      setIsFileValid(null);
       setValidationMessage('');
       return;
     }
     
     // Vérifier si le fichier est au format JSON
     if (selectedFile.type !== 'application/json' && !selectedFile.name.endsWith('.json')) {
-      setIsJsonValid(false);
+      setIsFileValid(false);
       setValidationMessage('Le fichier doit être au format JSON');
       setFile(null);
       return;
@@ -79,7 +134,7 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
         
         // Vérifier si le JSON a la structure attendue (un tableau d'items)
         if (!content.items || !Array.isArray(content.items)) {
-          setIsJsonValid(false);
+          setIsFileValid(false);
           setValidationMessage('Format JSON invalide: le fichier doit contenir un tableau "items"');
           return;
         }
@@ -91,16 +146,17 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
         );
         
         if (missingProps) {
-          setIsJsonValid(false);
+          setIsFileValid(false);
           setValidationMessage('Certains items ne contiennent pas toutes les propriétés requises');
           return;
         }
         
-        setIsJsonValid(true);
+        setIsFileValid(true);
         setValidationMessage('Fichier JSON valide');
         setFile(selectedFile);
+        setUploadData(null);
       } catch (error) {
-        setIsJsonValid(false);
+        setIsFileValid(false);
         setValidationMessage('Le fichier n\'est pas un JSON valide');
         setFile(null);
       }
@@ -108,73 +164,284 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
     reader.readAsText(selectedFile);
   };
 
+  const handleExcelFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    
+    if (!selectedFile) {
+      setFile(null);
+      setIsFileValid(null);
+      setValidationMessage('');
+      setUploadData(null);
+      return;
+    }
+    
+    // Vérifier si le fichier est au format Excel
+    if (!selectedFile.name.endsWith('.xlsx') && !selectedFile.name.endsWith('.xls')) {
+      setIsFileValid(false);
+      setValidationMessage('Le fichier doit être au format Excel (.xlsx ou .xls)');
+      setFile(null);
+      setUploadData(null);
+      return;
+    }
+    
+    // Lire et convertir le fichier Excel
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = new Uint8Array(event.target?.result as ArrayBuffer);
+        const workbook = XLSX.read(data, { type: 'array' });
+        
+        // Récupérer la première feuille
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+        
+        // Convertir en JSON
+        const items = XLSX.utils.sheet_to_json(worksheet);
+        
+        if (!items || items.length === 0) {
+          setIsFileValid(false);
+          setValidationMessage('Le fichier Excel ne contient pas de données valides');
+          setFile(null);
+          setUploadData(null);
+          return;
+        }
+        
+        // Vérifier que chaque item a les propriétés requises
+        const requiredProps = ['deviceModel', 'storage', 'condition', 'quantityInStock', 'resalePrice'];
+        const missingProps = items.some((item: any) => 
+          requiredProps.some(prop => {
+            // Excel peut avoir transformé les noms de colonnes, essayer les variantes
+            const variants = [
+              prop, 
+              prop.toLowerCase(), 
+              prop.toUpperCase(), 
+              prop.charAt(0).toUpperCase() + prop.slice(1)
+            ];
+            
+            return !variants.some(v => typeof item[v] !== 'undefined');
+          })
+        );
+        
+        if (missingProps) {
+          setIsFileValid(false);
+          setValidationMessage('Certaines lignes du fichier Excel ne contiennent pas toutes les propriétés requises');
+          setFile(null);
+          setUploadData(null);
+          return;
+        }
+        
+        // Transformer les données pour correspondre à notre format attendu
+        const transformedItems = items.map((item: any) => {
+          // Fonction helper pour trouver la propriété quelle que soit sa casse
+          const getPropertyValue = (obj: any, propName: string) => {
+            const variants = [
+              propName, 
+              propName.toLowerCase(), 
+              propName.toUpperCase(), 
+              propName.charAt(0).toUpperCase() + propName.slice(1)
+            ];
+            
+            for (const variant of variants) {
+              if (typeof obj[variant] !== 'undefined') {
+                return obj[variant];
+              }
+            }
+            
+            return undefined;
+          };
+          
+          return {
+            deviceModel: getPropertyValue(item, 'deviceModel'),
+            storage: getPropertyValue(item, 'storage'),
+            condition: getPropertyValue(item, 'condition'),
+            quantityInStock: Number(getPropertyValue(item, 'quantityInStock')),
+            resalePrice: Number(getPropertyValue(item, 'resalePrice')),
+            sellThroughRate: getPropertyValue(item, 'sellThroughRate') || '0%',
+            daysInStock: Number(getPropertyValue(item, 'daysInStock')) || 0,
+            resaleChannel: getPropertyValue(item, 'resaleChannel') || 'Unknown',
+            batteryHealth: getPropertyValue(item, 'batteryHealth') || '100%',
+            defects: getPropertyValue(item, 'defects') || ''
+          };
+        });
+        
+        setIsFileValid(true);
+        setValidationMessage(`Fichier Excel valide, ${transformedItems.length} éléments détectés`);
+        setFile(null); // On n'envoie pas le fichier Excel directement
+        setUploadData(transformedItems); // À la place, on stocke les données transformées
+      } catch (error) {
+        setIsFileValid(false);
+        setValidationMessage('Erreur lors de la lecture du fichier Excel');
+        setFile(null);
+        setUploadData(null);
+      }
+    };
+    reader.readAsArrayBuffer(selectedFile);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (fileType === 'json') {
+      handleJsonFileChange(e);
+    } else {
+      handleExcelFileChange(e);
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (file && isJsonValid) {
-      uploadMutation.mutate(file);
+    if ((file && isFileValid) || (uploadData && isFileValid)) {
+      uploadMutation.mutate(uploadData || file);
     }
   };
 
   return (
     <Card>
       <CardContent className="pt-6">
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex items-center gap-4">
-            <div className="flex-1">
-              <Input
-                type="file"
-                id="inventory-file"
-                accept=".json,application/json"
-                onChange={handleFileChange}
-                className="cursor-pointer"
-              />
-            </div>
-            <Button 
-              type="submit" 
-              disabled={!file || !isJsonValid || uploadMutation.isPending}
-              className="whitespace-nowrap"
-            >
-              {uploadMutation.isPending ? (
-                <>Téléchargement...</>
-              ) : (
-                <>
-                  <UploadCloud className="w-4 h-4 mr-2" />
-                  Télécharger
-                </>
-              )}
-            </Button>
-          </div>
+        <Tabs value={fileType} onValueChange={(value) => setFileType(value as 'json' | 'excel')} className="mb-4">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="json">
+              <FileJson className="w-4 h-4 mr-2" />
+              JSON
+            </TabsTrigger>
+            <TabsTrigger value="excel">
+              <FileSpreadsheet className="w-4 h-4 mr-2" />
+              Excel
+            </TabsTrigger>
+          </TabsList>
           
-          {isJsonValid !== null && (
-            <Alert variant={isJsonValid ? "default" : "destructive"}>
-              {isJsonValid ? (
-                <CheckCircle className="h-4 w-4" />
-              ) : (
-                <AlertCircle className="h-4 w-4" />
+          <TabsContent value="json" className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="flex-1">
+                  <Input
+                    type="file"
+                    id="json-file"
+                    accept=".json,application/json"
+                    onChange={handleFileChange}
+                    className="cursor-pointer"
+                  />
+                </div>
+                <Button 
+                  type="submit" 
+                  disabled={!((file && isFileValid) || (uploadData && isFileValid)) || uploadMutation.isPending}
+                  className="whitespace-nowrap"
+                >
+                  {uploadMutation.isPending ? (
+                    <>Téléchargement...</>
+                  ) : (
+                    <>
+                      <UploadCloud className="w-4 h-4 mr-2" />
+                      Télécharger
+                    </>
+                  )}
+                </Button>
+              </div>
+              
+              {isFileValid !== null && fileType === 'json' && (
+                <Alert variant={isFileValid ? "default" : "destructive"}>
+                  {isFileValid ? (
+                    <CheckCircle className="h-4 w-4" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4" />
+                  )}
+                  <AlertTitle>
+                    {isFileValid ? "Fichier valide" : "Fichier invalide"}
+                  </AlertTitle>
+                  <AlertDescription>
+                    {validationMessage}
+                  </AlertDescription>
+                </Alert>
               )}
-              <AlertTitle>
-                {isJsonValid ? "Fichier valide" : "Fichier invalide"}
-              </AlertTitle>
-              <AlertDescription>
-                {validationMessage}
-              </AlertDescription>
-            </Alert>
-          )}
+              
+              <div className="text-sm text-muted-foreground mt-2">
+                <p>Le fichier JSON doit contenir un objet avec un tableau "items". Chaque item doit avoir:</p>
+                <ul className="list-disc pl-5 mt-1">
+                  <li>deviceModel: Modèle de l'appareil</li>
+                  <li>storage: Capacité de stockage</li>
+                  <li>condition: État (A+, A, B, C, D)</li>
+                  <li>quantityInStock: Quantité en stock</li>
+                  <li>resalePrice: Prix de revente actuel</li>
+                  <li>sellThroughRate: Taux d'écoulement</li>
+                  <li>daysInStock: Jours en stock</li>
+                  <li>batteryHealth: Santé de la batterie</li>
+                </ul>
+              </div>
+            </form>
+          </TabsContent>
           
-          <div className="text-sm text-muted-foreground mt-2">
-            <p>Le fichier JSON doit contenir un objet avec un tableau "items". Chaque item doit avoir:</p>
-            <ul className="list-disc pl-5 mt-1">
-              <li>deviceModel: Modèle de l'appareil</li>
-              <li>storage: Capacité de stockage</li>
-              <li>condition: État (A+, A, B, C, D)</li>
-              <li>quantityInStock: Quantité en stock</li>
-              <li>resalePrice: Prix de revente actuel</li>
-              <li>sellThroughRate: Taux d'écoulement</li>
-              <li>daysInStock: Jours en stock</li>
-              <li>batteryHealth: Santé de la batterie</li>
-            </ul>
-          </div>
-        </form>
+          <TabsContent value="excel" className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="flex-1">
+                  <Input
+                    type="file"
+                    id="excel-file"
+                    accept=".xlsx,.xls"
+                    onChange={handleFileChange}
+                    className="cursor-pointer"
+                  />
+                </div>
+                <Button 
+                  type="submit" 
+                  disabled={!((file && isFileValid) || (uploadData && isFileValid)) || uploadMutation.isPending}
+                  className="whitespace-nowrap"
+                >
+                  {uploadMutation.isPending ? (
+                    <>Téléchargement...</>
+                  ) : (
+                    <>
+                      <UploadCloud className="w-4 h-4 mr-2" />
+                      Télécharger
+                    </>
+                  )}
+                </Button>
+              </div>
+              
+              {isFileValid !== null && fileType === 'excel' && (
+                <Alert variant={isFileValid ? "default" : "destructive"}>
+                  {isFileValid ? (
+                    <CheckCircle className="h-4 w-4" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4" />
+                  )}
+                  <AlertTitle>
+                    {isFileValid ? "Fichier valide" : "Fichier invalide"}
+                  </AlertTitle>
+                  <AlertDescription>
+                    {validationMessage}
+                  </AlertDescription>
+                </Alert>
+              )}
+              
+              <div className="flex justify-between items-center">
+                <div className="text-sm text-muted-foreground">
+                  <p>Utilisez notre template Excel pour un format correct</p>
+                </div>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  size="sm"
+                  onClick={downloadExcelTemplate}
+                >
+                  <FileSpreadsheet className="w-4 h-4 mr-2" />
+                  Télécharger le template
+                </Button>
+              </div>
+              
+              <div className="text-sm text-muted-foreground mt-2">
+                <p>Votre fichier Excel doit contenir les colonnes suivantes:</p>
+                <ul className="list-disc pl-5 mt-1">
+                  <li>deviceModel: Modèle de l'appareil</li>
+                  <li>storage: Capacité de stockage</li>
+                  <li>condition: État (A+, A, B, C, D)</li>
+                  <li>quantityInStock: Quantité en stock</li>
+                  <li>resalePrice: Prix de revente actuel</li>
+                  <li>sellThroughRate: Taux d'écoulement</li>
+                  <li>daysInStock: Jours en stock</li>
+                  <li>batteryHealth: Santé de la batterie</li>
+                </ul>
+              </div>
+            </form>
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );

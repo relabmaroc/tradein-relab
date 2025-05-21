@@ -9,9 +9,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { UploadInventoryForm } from "@/components/partner/upload-inventory-form";
-import { InventoryList } from "@/components/partner/inventory-list";
-import { RecommendationsList } from "@/components/partner/recommendations-list";
+import { UploadInventoryForm, InventoryList, RecommendationsList } from "@/components/partner";
 import { Separator } from "@/components/ui/separator";
 import { UploadCloud, RefreshCw, ThumbsUp, ThumbsDown } from "lucide-react";
 

@@ -24,10 +24,10 @@ interface InventoryItem {
   condition: string;
   quantityInStock: number;
   resalePrice: number;
-  sellThroughRate: string;
+  sellThroughRate: number | string;
   daysInStock: number;
   resaleChannel: string;
-  batteryHealth: string;
+  batteryHealth: number | string;
   defects?: string;
 }
 
@@ -80,9 +80,41 @@ export function InventoryList({ data, isLoading, error }: InventoryListProps) {
     );
   };
 
-  const getBatteryHealthBadge = (health: string) => {
-    // Supposons que health est un pourcentage comme "85%"
-    const percentage = parseInt(health.replace("%", "").trim(), 10);
+  const getBatteryHealthBadge = (health: number | string) => {
+    // Convertir la santé de la batterie en pourcentage (0-100%)
+    let percentage: number;
+    let displayValue: string;
+    
+    if (typeof health === 'number') {
+      // Si c'est un nombre entre 0 et 1
+      percentage = health * 100;
+      displayValue = `${Math.round(percentage)}%`;
+    } else if (typeof health === 'string') {
+      // Si c'est une chaîne, essayer de la traiter comme un pourcentage
+      if (health.includes('%')) {
+        percentage = parseInt(health.replace("%", "").trim(), 10);
+      } else {
+        // Essayer de convertir la chaîne en nombre
+        const numValue = parseFloat(health);
+        if (!isNaN(numValue)) {
+          if (numValue <= 1) {
+            // Si c'est un nombre entre 0 et 1 stocké comme chaîne
+            percentage = numValue * 100;
+          } else {
+            // Si c'est déjà un pourcentage sans le symbole %
+            percentage = numValue;
+          }
+        } else {
+          // Valeur par défaut si impossible à analyser
+          percentage = 0;
+        }
+      }
+      displayValue = `${Math.round(percentage)}%`;
+    } else {
+      // Cas par défaut
+      percentage = 0;
+      displayValue = "N/A";
+    }
     
     let badgeClass = "bg-gray-100 text-gray-800";
     
@@ -98,7 +130,7 @@ export function InventoryList({ data, isLoading, error }: InventoryListProps) {
       badgeClass = "bg-red-100 text-red-800";
     }
     
-    return <Badge className={badgeClass}>{health}</Badge>;
+    return <Badge className={badgeClass}>{displayValue}</Badge>;
   };
 
   return (
@@ -132,7 +164,11 @@ export function InventoryList({ data, isLoading, error }: InventoryListProps) {
                   <TableCell>{getConditionBadge(item.condition)}</TableCell>
                   <TableCell className="text-right">{item.quantityInStock}</TableCell>
                   <TableCell className="text-right">{item.resalePrice.toLocaleString('fr-FR')} €</TableCell>
-                  <TableCell>{item.sellThroughRate}</TableCell>
+                  <TableCell>
+                    {typeof item.sellThroughRate === 'number'
+                      ? `${Math.round(item.sellThroughRate * 100)}%` 
+                      : item.sellThroughRate}
+                  </TableCell>
                   <TableCell className="text-right">{item.daysInStock}</TableCell>
                   <TableCell>{getBatteryHealthBadge(item.batteryHealth)}</TableCell>
                 </TableRow>

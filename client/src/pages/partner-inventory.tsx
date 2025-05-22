@@ -151,18 +151,36 @@ export default function PartnerInventoryPage() {
       // Utiliser la route publique directement avec l'URL complète pour éviter les problèmes
       const baseUrl = window.location.origin;
       const url = `${baseUrl}/api/partner/test-recommend-prices`;
-      console.log("Generating recommendations from:", url);
+      console.log("Génération des recommandations depuis:", url);
       
       const response = await fetch(url, {
         method: 'GET',
         headers: { 
           'Accept': 'application/json',
           'Content-Type': 'application/json'
-        }
+        },
+        credentials: 'omit' // Désactiver les cookies pour cette requête publique
       });
       
       if (!response.ok) {
-        throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
+        // Vérifier le type de réponse en cas d'erreur
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || `Erreur: ${response.status} ${response.statusText}`);
+        } else {
+          const text = await response.text();
+          console.error('Réponse non-JSON reçue:', text.substring(0, 100));
+          throw new Error(`Réponse non-JSON reçue: ${response.status} ${response.statusText}`);
+        }
+      }
+      
+      // Vérifier que la réponse est bien du JSON
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        const text = await response.text();
+        console.error('Réponse non-JSON reçue:', text.substring(0, 100));
+        throw new Error('Le serveur n\'a pas retourné de données JSON valides');
       }
       
       return response.json();

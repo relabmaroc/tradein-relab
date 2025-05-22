@@ -63,21 +63,32 @@ export default function PartnerInventoryPage() {
     queryKey: ["/api/partner/public-inventory"],
     queryFn: async () => {
       try {
-        // Utiliser la route publique directement avec l'URL complète pour éviter les problèmes
+        // Utiliser une approche directe pour garantir une réponse JSON
         const baseUrl = window.location.origin;
         const url = `${baseUrl}/api/partner/public-inventory`;
         console.log("Requesting inventory from:", url);
         
+        // Nouvelle méthode avec vérification de contenu
         const response = await fetch(url, {
           method: 'GET',
           headers: { 
             'Accept': 'application/json',
             'Content-Type': 'application/json'
-          }
+          },
+          credentials: 'omit' // Ne pas envoyer de cookies pour cette requête publique
         });
         
+        // Vérifier si la réponse est valide
         if (!response.ok) {
           throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
+        }
+        
+        // Vérifier que la réponse est bien du JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          const text = await response.text();
+          console.error('Réponse non-JSON reçue:', text.substring(0, 100));
+          throw new Error(`Réponse non-JSON reçue du serveur`);
         }
         
         const data = await response.json();

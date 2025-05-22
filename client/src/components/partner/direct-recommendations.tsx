@@ -148,11 +148,11 @@ export function DirectRecommendations({
       }
       
       // 2. Déclencher la génération des recommandations directement via la route de test de l'API
-      const testUrl = `${baseUrl}/api/partner/test-price-recommendations`;
+      const testUrl = `${baseUrl}/api/partner/test-recommend-prices`;
       
       console.log("Tentative de génération de recommandations via:", testUrl);
       
-      // Utiliser la route test-price-recommendations qui gère bien la génération automatique
+      // Utiliser la route test-recommend-prices qui gère bien la génération automatique
       const recommendResponse = await fetch(testUrl, {
         method: 'GET',
         headers: { 

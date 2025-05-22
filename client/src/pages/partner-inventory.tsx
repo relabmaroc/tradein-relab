@@ -157,18 +157,19 @@ export default function PartnerInventoryPage() {
   // Mutation pour générer de nouvelles recommandations de prix
   const generateRecommendationsMutation = useMutation({
     mutationFn: async () => {
-      // Utiliser la route publique directement avec l'URL complète pour éviter les problèmes
+      // Utiliser la route fonctionnelle vérifiée
       const baseUrl = window.location.origin;
-      const url = `${baseUrl}/api/partner/test-recommend-prices`;
+      const url = `${baseUrl}/api/partner/generate-recommendations`;
       console.log("Génération des recommandations depuis:", url);
       
       const response = await fetch(url, {
-        method: 'GET',
+        method: 'POST',
         headers: { 
           'Accept': 'application/json',
           'Content-Type': 'application/json'
         },
-        credentials: 'omit' // Désactiver les cookies pour cette requête publique
+        credentials: 'omit', // Désactiver l'authentification pour cette requête
+        body: JSON.stringify({ partnerId: 1 }) // Fournir le partnerId nécessaire
       });
       
       if (!response.ok) {

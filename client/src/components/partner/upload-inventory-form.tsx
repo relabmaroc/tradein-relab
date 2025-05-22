@@ -115,8 +115,8 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
           }
           
           console.log("Données JSON à envoyer:", JSON.stringify(jsonData, null, 2));
-          // Utiliser la route de test sans authentification
-          const response = await apiRequest('POST', '/api/partner/test-upload-inventory', jsonData);
+          // Utiliser la route de test sans authentification avec option skipAuth
+          const response = await apiRequest('POST', '/api/partner/test-upload-inventory', jsonData, true);
           return await response.json();
         } else {
           throw new Error('Aucune donnée à importer');

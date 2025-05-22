@@ -30,16 +30,32 @@ export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
+  skipAuth: boolean = false
 ): Promise<Response> {
   const isFormData = data instanceof FormData;
   
-  const res = await fetch(url, {
+  // Utiliser l'URL complète pour éviter les problèmes avec les chemins relatifs
+  const baseUrl = window.location.origin;
+  const fullUrl = url.startsWith('http') ? url : `${baseUrl}${url}`;
+  
+  // Configurer les headers spécifiquement pour prévenir les problèmes de format
+  let headers: Record<string, string> = {
+    'Accept': 'application/json'
+  };
+  
+  // Ajouter Content-Type seulement si ce n'est pas FormData
+  if (data && !isFormData) {
+    headers['Content-Type'] = 'application/json';
+  }
+  
+  console.log(`Requête API: ${method} ${fullUrl}`, { headers, data: data ? 'données présentes' : 'aucune donnée' });
+  
+  const res = await fetch(fullUrl, {
     method,
-    // Ne pas définir Content-Type pour FormData, le navigateur s'en charge
-    headers: data && !isFormData ? { "Content-Type": "application/json" } : {},
+    headers,
     // Ne pas utiliser JSON.stringify pour FormData
     body: data ? (isFormData ? data : JSON.stringify(data)) : undefined,
-    credentials: "include",
+    credentials: skipAuth ? "omit" : "include",
   });
 
   await throwIfResNotOk(res);

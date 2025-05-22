@@ -177,7 +177,29 @@ export function createPartnerInventoryRoutes() {
       console.error("Erreur lors de la récupération de l'inventaire:", error);
       res.status(500).json({
         message: "Erreur interne du serveur lors de la récupération de l'inventaire",
-        error: error.message
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+  
+  /**
+   * Route publique temporaire pour obtenir l'inventaire d'un partenaire sans authentification
+   * GET /api/partner/public-inventory
+   */
+  router.get("/api/partner/public-inventory", async (req: Request, res: Response) => {
+    try {
+      const partnerId = 1; // ID de partenaire temporaire pour les tests
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      
+      res.status(200).json({
+        count: inventory.length,
+        items: inventory
+      });
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'inventaire public:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la récupération de l'inventaire",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
       });
     }
   });

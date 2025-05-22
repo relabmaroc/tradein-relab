@@ -131,7 +131,8 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
       }
     },
     onSuccess: async (data) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/partner/inventory'] });
+      // Utiliser la route publique qui fonctionne
+      queryClient.invalidateQueries({ queryKey: ['/api/partner/public-inventory'] });
       
       // Générer automatiquement des recommandations de prix après un upload réussi
       try {

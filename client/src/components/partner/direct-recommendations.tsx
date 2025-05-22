@@ -110,87 +110,61 @@ export function DirectRecommendations({
     }
   }, [isLoading, recommendations.length]);
 
-  // Fonction pour générer manuellement des recommandations (version simplifiée)
+  // Fonction pour générer manuellement des recommandations (version ultra-simplifiée)
   const generateRecommendations = async () => {
     setIsLoading(true);
     setError(null);
     
-    // Données de test statiques pour les recommandations
-    const staticRecommendations = [
-      {
-        id: 1,
-        deviceModel: "iPhone 13",
-        storage: "128GB",
-        condition: "A",
-        recommendedPrice: 399,
-        reason: "Prix calculé en fonction des coefficients actuels.",
-        approved: null,
-        inventory: {
+    try {
+      // Simuler un délai de traitement
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      // Données de test statiques simplifiées
+      const simpleRecommendations = [
+        {
+          id: 1,
           deviceModel: "iPhone 13",
           storage: "128GB",
           condition: "A",
-          quantityInStock: 10,
-          resalePrice: 599,
-          sellThroughRate: 0.75,
-          daysInStock: 30,
-          resaleChannel: "Online",
-          batteryHealth: 0.9
-        }
-      },
-      {
-        id: 2,
-        deviceModel: "Samsung Galaxy S21",
-        storage: "256GB",
-        condition: "B",
-        recommendedPrice: 280,
-        reason: "Prix réduit de 10% en raison des défauts. Prix réduit de 5% en raison du canal de vente.",
-        approved: null,
-        inventory: {
+          recommendedPrice: 399,
+          reason: "Prix calculé en fonction des coefficients actuels.",
+          approved: false, // Changed from null to avoid potential rendering issues
+          inventory: {
+            resalePrice: 599
+          }
+        },
+        {
+          id: 2,
           deviceModel: "Samsung Galaxy S21",
           storage: "256GB",
           condition: "B",
-          quantityInStock: 5,
-          resalePrice: 450,
-          sellThroughRate: 0.6,
-          daysInStock: 45,
-          resaleChannel: "Store",
-          batteryHealth: 0.85,
-          defects: "Minor scratches on back"
-        }
-      },
-      {
-        id: 3,
-        deviceModel: "iPhone 12",
-        storage: "64GB",
-        condition: "A",
-        recommendedPrice: 199,
-        reason: "Prix réduit de 15% en raison d'un stock élevé (50 unités). Prix réduit de 10% en raison d'un faible taux de rotation. Prix réduit de 8% car en stock depuis 80 jours.",
-        approved: null,
-        inventory: {
+          recommendedPrice: 280,
+          reason: "Prix réduit de 10% en raison des défauts.",
+          approved: true, // Changed from null to avoid potential rendering issues
+          inventory: {
+            resalePrice: 450
+          }
+        },
+        {
+          id: 3,
           deviceModel: "iPhone 12",
           storage: "64GB",
           condition: "A",
-          quantityInStock: 50,
-          resalePrice: 350,
-          sellThroughRate: 0.3,
-          daysInStock: 80,
-          resaleChannel: "eBay",
-          batteryHealth: 0.8,
-          defects: "Small dent on frame"
+          recommendedPrice: 199,
+          reason: "Prix réduit - stock élevé et faible rotation.",
+          approved: false, // Changed from null to avoid potential rendering issues
+          inventory: {
+            resalePrice: 350
+          }
         }
-      }
-    ];
-    
-    // Simuler un délai de traitement
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    try {
-      // Utiliser les recommandations statiques
-      setRecommendations(staticRecommendations);
+      ];
+      
+      // Mise à jour des recommandations
+      setRecommendations(simpleRecommendations);
       
       toast({
         title: "Recommandations générées",
-        description: `${staticRecommendations.length} recommandations de prix ont été générées avec succès.`,
+        description: `${simpleRecommendations.length} recommandations de prix ont été générées avec succès.`,
       });
     } catch (err) {
       console.error("Erreur lors de la génération des recommandations:", err);
@@ -364,6 +338,7 @@ export function DirectRecommendations({
     );
   }
 
+  // Fonction renderContent simplifiée pour faciliter l'affichage
   const renderContent = () => (
     <div className="rounded-md border overflow-hidden">
       <Table>
@@ -376,8 +351,7 @@ export function DirectRecommendations({
             <TableHead className="text-right">Prix recommandé</TableHead>
             <TableHead>Variation</TableHead>
             <TableHead>Motif</TableHead>
-            <TableHead>Actions</TableHead>
-            <TableHead>Décision</TableHead>
+            <TableHead>Statut</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -388,58 +362,35 @@ export function DirectRecommendations({
               <TableCell>{getConditionBadge(rec.condition)}</TableCell>
               <TableCell className="text-right">{rec.inventory?.resalePrice?.toLocaleString('fr-FR') || '-'} €</TableCell>
               <TableCell className="text-right">{rec.recommendedPrice.toLocaleString('fr-FR')} €</TableCell>
-              <TableCell>{getPriceComparisonIcon(rec)}</TableCell>
+              <TableCell>
+                {rec.inventory?.resalePrice && rec.recommendedPrice > rec.inventory.resalePrice && (
+                  <div className="text-green-600">
+                    +{(((rec.recommendedPrice - rec.inventory.resalePrice) / rec.inventory.resalePrice) * 100).toFixed(1)}%
+                  </div>
+                )}
+                {rec.inventory?.resalePrice && rec.recommendedPrice < rec.inventory.resalePrice && (
+                  <div className="text-red-600">
+                    -{(((rec.inventory.resalePrice - rec.recommendedPrice) / rec.inventory.resalePrice) * 100).toFixed(1)}%
+                  </div>
+                )}
+                {(!rec.inventory?.resalePrice || rec.recommendedPrice === rec.inventory.resalePrice) && (
+                  <div className="text-gray-500">0%</div>
+                )}
+              </TableCell>
               <TableCell className="max-w-[250px]">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className="line-clamp-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                        {rec.reason}
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" className="max-w-md">
-                      <p>{rec.reason}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <div className="line-clamp-2 text-sm text-muted-foreground">
+                  {rec.reason}
+                </div>
               </TableCell>
               <TableCell>
-                {rec.approved === null && (userRole === "admin" || userRole === "mid_admin" || userRole === "manager") && (
-                  <div className="flex flex-col sm:flex-row gap-2 whitespace-nowrap">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="bg-green-50 border-green-200 hover:bg-green-100 text-green-700"
-                      onClick={() => onApprove(rec.deviceModel, rec.storage, rec.condition)}
-                      disabled={isPending}
-                    >
-                      <CheckCircle2 className="h-4 w-4 mr-1" />
-                      Approuver
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="bg-red-50 border-red-200 hover:bg-red-100 text-red-700"
-                      onClick={() => onReject(rec.deviceModel, rec.storage, rec.condition)}
-                      disabled={isPending}
-                    >
-                      <XCircle className="h-4 w-4 mr-1" />
-                      Rejeter
-                    </Button>
-                  </div>
-                )}
-                {rec.approved === null && !(userRole === "admin" || userRole === "mid_admin" || userRole === "manager") && (
-                  <div className="text-sm text-muted-foreground">
-                    En attente d'approbation par le manager
-                  </div>
-                )}
-                {rec.approved !== null && (
-                  <div className="text-sm text-muted-foreground italic">
-                    Aucune action requise
-                  </div>
+                {rec.approved === true ? (
+                  <div className="text-green-600 font-medium">Approuvé</div>
+                ) : rec.approved === false ? (
+                  <div className="text-red-600 font-medium">Rejeté</div>
+                ) : (
+                  <div className="text-amber-600 font-medium">En attente</div>
                 )}
               </TableCell>
-              <TableCell>{getDecisionBadge(rec.approved)}</TableCell>
             </TableRow>
           ))}
         </TableBody>

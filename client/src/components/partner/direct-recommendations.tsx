@@ -147,12 +147,13 @@ export function DirectRecommendations({
         throw new Error("Aucun élément d'inventaire disponible");
       }
       
-      // 2. Déclencher la génération des recommandations
-      const recommendUrl = `${baseUrl}/api/partner/test-recommend-prices`;
+      // 2. Déclencher la génération des recommandations directement via la route de test de l'API
+      const testUrl = `${baseUrl}/api/partner/test-price-recommendations`;
       
-      // Simple requête GET car le backend va automatiquement régénérer les recommandations
-      // sans avoir besoin d'envoyer les données
-      const recommendResponse = await fetch(recommendUrl, {
+      console.log("Tentative de génération de recommandations via:", testUrl);
+      
+      // Utiliser la route test-price-recommendations qui gère bien la génération automatique
+      const recommendResponse = await fetch(testUrl, {
         method: 'GET',
         headers: { 
           'Accept': 'application/json',
@@ -161,10 +162,22 @@ export function DirectRecommendations({
         credentials: 'omit'
       });
       
+      // Vérifier si la réponse est OK
       if (!recommendResponse.ok) {
-        throw new Error(`Erreur lors de la génération: ${recommendResponse.statusText}`);
+        const errorText = await recommendResponse.text();
+        console.error("Réponse d'erreur brute:", errorText);
+        throw new Error(`Erreur lors de la génération (${recommendResponse.status}): ${recommendResponse.statusText}`);
       }
       
+      // Vérifier le type de contenu
+      const contentType = recommendResponse.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        const text = await recommendResponse.text();
+        console.error("Réponse non-JSON reçue:", text.substring(0, 100));
+        throw new Error("Le serveur n'a pas retourné des données JSON valides");
+      }
+      
+      // Analyser les données JSON
       const recommendData = await recommendResponse.json();
       console.log("Recommandations générées:", recommendData);
       

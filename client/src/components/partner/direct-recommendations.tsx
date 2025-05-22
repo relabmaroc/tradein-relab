@@ -47,14 +47,28 @@ export function DirectRecommendations({
     setError(null);
 
     try {
-      // Utiliser la route qui fonctionne (test-price-recommendations)
-      const response = await fetch("/api/partner/test-price-recommendations");
+      // Utiliser une approche directe avec URL complète et headers spécifiques
+      const baseUrl = window.location.origin;
+      const url = `${baseUrl}/api/partner/test-price-recommendations`;
+      console.log("Récupération des recommandations depuis:", url);
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: { 
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        credentials: 'omit' // Éviter les problèmes d'authentification
+      });
+      
       if (!response.ok) {
         throw new Error(`Erreur de chargement: ${response.statusText}`);
       }
 
       const contentType = response.headers.get("content-type");
       if (!contentType || !contentType.includes("application/json")) {
+        const text = await response.text();
+        console.error("Réponse non-JSON reçue:", text.substring(0, 100));
         throw new Error("Le serveur n'a pas retourné des données JSON valides");
       }
 

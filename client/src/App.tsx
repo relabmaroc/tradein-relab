@@ -152,11 +152,8 @@ function Router() {
       />
       
       {/* Routes partenaires */}
-      <RoleProtectedRoute 
-        path="/partner-inventory" 
-        component={require("@/pages/partner-inventory").default} 
-        roles={["admin", "partner"]} 
-      />
+      {/* La page d'inventaire des partenaires est directement intégrée dans la page pricing-management.tsx
+        sous l'onglet "Inventaire Partenaires", et non comme une route séparée */}
       
       {/* Route par défaut */}
       <Route component={NotFound} />

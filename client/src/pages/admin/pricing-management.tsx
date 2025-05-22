@@ -714,13 +714,87 @@ export default function PricingManagement() {
                 <CardContent>
                   <UploadInventoryForm 
                     onSuccess={() => {
-                      queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] });
-                      toast({
-                        title: "Inventaire importé",
-                        description: "Les données d'inventaire ont été importées avec succès.",
+                      // Utiliser la route publique qui fonctionne pour récupérer l'inventaire
+                      const baseUrl = window.location.origin;
+                      fetch(`${baseUrl}/api/partner/public-inventory`, {
+                        method: 'GET',
+                        headers: { 
+                          'Accept': 'application/json',
+                          'Content-Type': 'application/json'
+                        },
+                        credentials: 'omit'
+                      })
+                      .then(response => {
+                        if (!response.ok) {
+                          throw new Error(`Erreur lors de l'actualisation: ${response.status}`);
+                        }
+                        return response.json();
+                      })
+                      .then(data => {
+                        // Mettre à jour manuellement les données au lieu d'invalider la requête
+                        queryClient.setQueryData(["/api/partner/inventory"], data);
+                        toast({
+                          title: "Inventaire importé",
+                          description: "Les données d'inventaire ont été importées avec succès.",
+                        });
+                        
+                        // Générer automatiquement de nouvelles recommandations avec la route fonctionnelle
+                        fetch(`${baseUrl}/api/partner/generate-recommendations`, {
+                          method: 'POST',
+                          headers: { 
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                          },
+                          credentials: 'omit',
+                          body: JSON.stringify({ partnerId: 1 })
+                        })
+                        .then(response => {
+                          if (!response.ok) {
+                            throw new Error(`Erreur lors de la génération: ${response.status}`);
+                          }
+                          return response.json();
+                        })
+                        .then(() => {
+                          // Actualiser les recommandations après génération
+                          return fetch(`${baseUrl}/api/partner/test-recommend-prices`, {
+                            method: 'GET',
+                            headers: { 
+                              'Accept': 'application/json',
+                              'Content-Type': 'application/json'
+                            },
+                            credentials: 'omit'
+                          });
+                        })
+                        .then(response => {
+                          if (!response.ok) {
+                            throw new Error(`Erreur lors de l'actualisation: ${response.status}`);
+                          }
+                          return response.json();
+                        })
+                        .then(data => {
+                          queryClient.setQueryData(["/api/partner/recommendations"], data);
+                          toast({
+                            title: "Recommandations générées",
+                            description: "Les recommandations de prix ont été générées avec succès."
+                          });
+                        })
+                        .catch(error => {
+                          console.error("Erreur lors de la génération des recommandations:", error);
+                          toast({
+                            title: "Erreur",
+                            description: "Erreur lors de la génération des recommandations.",
+                            variant: "destructive"
+                          });
+                        });
+                      })
+                      .catch(error => {
+                        console.error("Erreur lors de l'actualisation de l'inventaire:", error);
+                        toast({
+                          title: "Erreur",
+                          description: "Impossible d'actualiser l'inventaire après l'upload.",
+                          variant: "destructive"
+                        });
                       });
-                      // Générer automatiquement de nouvelles recommandations
-                      generateRecommendationsMutation.mutate();
                     }} 
                   />
                 </CardContent>

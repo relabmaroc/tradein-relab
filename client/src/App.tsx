@@ -151,6 +151,13 @@ function Router() {
         roles={["admin", "mid_admin"]} 
       />
       
+      {/* Routes partenaires */}
+      <RoleProtectedRoute 
+        path="/partner-inventory" 
+        component={require("@/pages/partner-inventory").default} 
+        roles={["admin", "partner"]} 
+      />
+      
       {/* Route par défaut */}
       <Route component={NotFound} />
     </Switch>

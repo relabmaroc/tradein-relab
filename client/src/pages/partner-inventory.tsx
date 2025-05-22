@@ -111,10 +111,10 @@ export default function PartnerInventoryPage() {
     error: recommendationsError,
     refetch: refetchRecommendations
   } = useQuery<RecommendationsData>({
-    queryKey: ["/api/partner/price-recommendations"],
+    queryKey: ["/api/partner/test-price-recommendations"],
     queryFn: async () => {
       try {
-        // Utiliser la route publique directement avec l'URL complète pour éviter les problèmes
+        // Utiliser la route publique testée et confirmée fonctionnelle
         const baseUrl = window.location.origin;
         const url = `${baseUrl}/api/partner/test-price-recommendations`;
         console.log("Requesting recommendations from:", url);
@@ -124,11 +124,20 @@ export default function PartnerInventoryPage() {
           headers: { 
             'Accept': 'application/json',
             'Content-Type': 'application/json'
-          }
+          },
+          credentials: 'omit' // Désactiver l'authentification pour cette requête
         });
         
         if (!response.ok) {
           throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
+        }
+        
+        // Vérifier que la réponse est bien du JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+          const text = await response.text();
+          console.error('Réponse non-JSON reçue:', text.substring(0, 200));
+          throw new Error('Le serveur n\'a pas retourné de données JSON valides');
         }
         
         const data = await response.json();

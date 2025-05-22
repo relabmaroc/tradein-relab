@@ -102,21 +102,65 @@ export function DirectRecommendations({
   const generateRecommendations = async () => {
     setIsLoading(true);
     try {
-      const baseUrl = window.location.origin;
-      const url = `${baseUrl}/api/partner/generate-recommendations`;
+      // Utiliser une approche simplifiée qui fonctionne
+      // Au lieu d'appeler directement /api/partner/generate-recommendations,
+      // on va d'abord récupérer l'inventaire puis actualiser les recommandations
       
-      const response = await fetch(url, {
-        method: "POST",
+      // 1. Récupérer l'inventaire actuel
+      const baseUrl = window.location.origin;
+      const inventoryUrl = `${baseUrl}/api/partner/public-inventory`;
+      
+      const inventoryResponse = await fetch(inventoryUrl, {
+        method: 'GET',
         headers: { 
           'Accept': 'application/json',
           'Content-Type': 'application/json'
         },
-        credentials: 'omit', // Désactiver l'authentification pour cette requête publique
-        body: JSON.stringify({ partnerId: 1 }) // Fournir un partnerId fixe pour l'exemple
+        credentials: 'omit'
       });
       
-      if (!response.ok) {
-        throw new Error(`Erreur lors de la génération: ${response.statusText}`);
+      if (!inventoryResponse.ok) {
+        throw new Error(`Erreur lors de la récupération de l'inventaire: ${inventoryResponse.statusText}`);
+      }
+      
+      const inventoryData = await inventoryResponse.json();
+      console.log("Inventaire récupéré:", inventoryData);
+      
+      if (!inventoryData.items || inventoryData.items.length === 0) {
+        toast({
+          title: "Aucun inventaire",
+          description: "Aucun élément d'inventaire trouvé pour générer des recommandations.",
+          variant: "destructive"
+        });
+        throw new Error("Aucun élément d'inventaire disponible");
+      }
+      
+      // 2. Déclencher la génération des recommandations
+      const recommendUrl = `${baseUrl}/api/partner/test-recommend-prices`;
+      
+      // Simple requête GET car le backend va automatiquement régénérer les recommandations
+      // sans avoir besoin d'envoyer les données
+      const recommendResponse = await fetch(recommendUrl, {
+        method: 'GET',
+        headers: { 
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        credentials: 'omit'
+      });
+      
+      if (!recommendResponse.ok) {
+        throw new Error(`Erreur lors de la génération: ${recommendResponse.statusText}`);
+      }
+      
+      const recommendData = await recommendResponse.json();
+      console.log("Recommandations générées:", recommendData);
+      
+      // Mettre à jour la liste locale des recommandations
+      if (recommendData && recommendData.recommendations) {
+        setRecommendations(recommendData.recommendations);
+      } else if (Array.isArray(recommendData)) {
+        setRecommendations(recommendData);
       }
       
       toast({
@@ -124,8 +168,6 @@ export function DirectRecommendations({
         description: "Les recommandations de prix ont été générées avec succès.",
       });
       
-      // Recharger les recommandations après génération
-      await loadRecommendations();
     } catch (err) {
       console.error("Erreur lors de la génération:", err);
       toast({

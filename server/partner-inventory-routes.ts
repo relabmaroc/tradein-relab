@@ -278,6 +278,54 @@ export function createPartnerInventoryRoutes() {
       });
     }
   });
+  
+  /**
+   * Nouvelle route spécifique pour générer directement les recommandations de prix
+   * GET /api/partner/generate-direct-recommendations
+   */
+  router.get("/api/partner/generate-direct-recommendations", async (req: Request, res: Response) => {
+    try {
+      console.log("Tentative de génération directe des recommandations...");
+      
+      const partnerId = 1; // ID fixe pour les tests
+      
+      // 1. Récupérer l'inventaire actuel
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      console.log(`Nombre d'éléments d'inventaire trouvés: ${inventory.length}`);
+      
+      if (inventory.length === 0) {
+        return res.status(200).json({
+          success: false,
+          message: "Aucun élément d'inventaire trouvé",
+          recommendations: []
+        });
+      }
+      
+      // 2. Générer les recommandations
+      // Cette méthode supprime les anciennes et en génère de nouvelles
+      const recommendations = await inventoryService.generateRecommendationsForPartner(partnerId);
+      
+      console.log(`${recommendations.length} recommandations directes générées avec succès`);
+      
+      // 3. Répondre avec les recommandations générées
+      return res.status(200).json({
+        success: true,
+        message: `${recommendations.length} recommandations générées avec succès`,
+        count: recommendations.length,
+        recommendations: recommendations
+      });
+    } catch (error) {
+      console.error("Erreur lors de la génération directe des recommandations:", error);
+      
+      // S'assurer que la réponse est toujours du JSON valide, même en cas d'erreur
+      return res.status(500).json({
+        success: false,
+        message: "Erreur lors de la génération des recommandations",
+        error: error instanceof Error ? error.message : "Erreur inconnue",
+        recommendations: []
+      });
+    }
+  });
 
   /**
    * Route originale avec authentification pour obtenir des recommandations de prix

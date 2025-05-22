@@ -147,13 +147,13 @@ export function DirectRecommendations({
         throw new Error("Aucun élément d'inventaire disponible");
       }
       
-      // 2. Déclencher la génération des recommandations directement via la route de test de l'API
-      const testUrl = `${baseUrl}/api/partner/test-recommend-prices`;
+      // 2. Déclencher la génération des recommandations via la nouvelle route API spécifique
+      const directUrl = `${baseUrl}/api/partner/generate-direct-recommendations`;
       
-      console.log("Tentative de génération de recommandations via:", testUrl);
+      console.log("Tentative de génération de recommandations via la route directe:", directUrl);
       
-      // Utiliser la route test-recommend-prices qui gère bien la génération automatique
-      const recommendResponse = await fetch(testUrl, {
+      // Utiliser la nouvelle route spécifique pour la génération directe des recommandations
+      const recommendResponse = await fetch(directUrl, {
         method: 'GET',
         headers: { 
           'Accept': 'application/json',

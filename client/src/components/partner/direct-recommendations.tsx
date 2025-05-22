@@ -47,9 +47,9 @@ export function DirectRecommendations({
     setError(null);
 
     try {
-      // Utiliser une approche directe avec URL complète et headers spécifiques
+      // Utiliser la route de test qui fonctionne correctement pour récupérer les recommandations
       const baseUrl = window.location.origin;
-      const url = `${baseUrl}/api/partner/test-price-recommendations`;
+      const url = `${baseUrl}/api/partner/test-recommend-prices`;
       console.log("Récupération des recommandations depuis:", url);
       
       const response = await fetch(url, {
@@ -58,7 +58,7 @@ export function DirectRecommendations({
           'Accept': 'application/json',
           'Content-Type': 'application/json'
         },
-        credentials: 'omit' // Éviter les problèmes d'authentification
+        credentials: 'omit' // Désactiver l'authentification pour cette requête publique
       });
       
       if (!response.ok) {
@@ -78,7 +78,12 @@ export function DirectRecommendations({
       if (data && data.recommendations) {
         setRecommendations(data.recommendations);
       } else {
-        setRecommendations([]);
+        // Si le format de la réponse est différent, essayer d'adapter la structure
+        if (data && Array.isArray(data)) {
+          setRecommendations(data);
+        } else {
+          setRecommendations([]);
+        }
       }
     } catch (err) {
       console.error("Erreur lors du chargement des recommandations:", err);
@@ -97,9 +102,19 @@ export function DirectRecommendations({
   const generateRecommendations = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/partner/test-recommend-prices", {
-        method: "GET",
+      const baseUrl = window.location.origin;
+      const url = `${baseUrl}/api/partner/generate-recommendations`;
+      
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { 
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        credentials: 'omit', // Désactiver l'authentification pour cette requête publique
+        body: JSON.stringify({ partnerId: 1 }) // Fournir un partnerId fixe pour l'exemple
       });
+      
       if (!response.ok) {
         throw new Error(`Erreur lors de la génération: ${response.statusText}`);
       }

@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { UploadInventoryForm } from "@/components/partner/upload-inventory-form";
 import { InventoryList } from "@/components/partner/inventory-list";
 import { RecommendationsList } from "@/components/partner/recommendations-list";
-import { DirectRecommendations } from "@/components/partner/direct-recommendations";
+import { DirectRecommendationsV2 } from "@/components/partner/direct-recommendations-v2";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {

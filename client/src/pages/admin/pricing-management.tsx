@@ -621,7 +621,7 @@ export default function PricingManagement() {
                 </CardContent>
               </Card>
 
-              {/* Coefficients de prix */}
+              {/* Coefficients de prix améliorés */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center">
@@ -633,157 +633,242 @@ export default function PricingManagement() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-6">
+                    {/* Section Inventaire */}
                     <div>
-                      <Label htmlFor="stock-pressure">Ratio Pression Stock</Label>
-                      <Input
-                        id="stock-pressure"
-                        type="number"
-                        min="1"
-                        max="10"
-                        step="0.1"
-                        value={coefficients.stockPressureRatio}
-                        onChange={(e) => setCoefficients({...coefficients, stockPressureRatio: parseFloat(e.target.value)})}
-                      />
+                      <h3 className="text-sm font-medium text-foreground mb-3 flex items-center">
+                        <Smartphone className="mr-2 h-4 w-4 text-primary" />
+                        Coefficients d'Inventaire
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-3 rounded-md">
+                        <div>
+                          <Label htmlFor="stock-pressure" className="text-sm">Ratio Pression Stock</Label>
+                          <div className="flex items-center">
+                            <Input
+                              id="stock-pressure"
+                              type="number"
+                              min="1"
+                              max="10"
+                              step="0.1"
+                              value={coefficients.stockPressureRatio}
+                              onChange={(e) => setCoefficients({...coefficients, stockPressureRatio: parseFloat(e.target.value)})}
+                              className="mr-2"
+                            />
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <AlertCircle className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-[280px]">
+                                  <p>Facteur multiplicateur pour la pression du stock. Une valeur plus élevée donne plus d'importance au taux de rotation.</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                        </div>
+                        <div>
+                          <Label htmlFor="stock-penalty" className="text-sm">Pénalité Stock (%)</Label>
+                          <div className="flex items-center">
+                            <Input
+                              id="stock-penalty"
+                              type="number"
+                              min="0"
+                              max="50"
+                              step="1"
+                              value={coefficients.stockPressurePenalty}
+                              onChange={(e) => setCoefficients({...coefficients, stockPressurePenalty: parseFloat(e.target.value)})}
+                              className="mr-2"
+                            />
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <AlertCircle className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-[280px]">
+                                  <p>Pourcentage de réduction appliqué aux prix lorsque le stock est élevé.</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                        </div>
+                      </div>
                     </div>
+
+                    {/* Section Vieillissement */}
                     <div>
-                      <Label htmlFor="stock-penalty">Pénalité Stock (%)</Label>
-                      <Input
-                        id="stock-penalty"
-                        type="number"
-                        min="0"
-                        max="50"
-                        step="1"
-                        value={coefficients.stockPressurePenalty}
-                        onChange={(e) => setCoefficients({...coefficients, stockPressurePenalty: parseFloat(e.target.value)})}
-                      />
+                      <h3 className="text-sm font-medium text-foreground mb-3 flex items-center">
+                        <RefreshCw className="mr-2 h-4 w-4 text-primary" />
+                        Coefficients de Vieillissement
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-3 rounded-md">
+                        <div>
+                          <Label htmlFor="aging-threshold" className="text-sm">Seuil Vieillissement (jours)</Label>
+                          <Input
+                            id="aging-threshold"
+                            type="number"
+                            min="1"
+                            max="90"
+                            step="1"
+                            value={coefficients.agingDaysThreshold}
+                            onChange={(e) => setCoefficients({...coefficients, agingDaysThreshold: parseInt(e.target.value)})}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="aging-penalty" className="text-sm">Pénalité Vieillissement (%)</Label>
+                          <Input
+                            id="aging-penalty"
+                            type="number"
+                            min="0"
+                            max="20"
+                            step="0.5"
+                            value={coefficients.agingPenalty}
+                            onChange={(e) => setCoefficients({...coefficients, agingPenalty: parseFloat(e.target.value)})}
+                          />
+                        </div>
+                      </div>
                     </div>
+
+                    {/* Section Batterie et Défauts */}
                     <div>
-                      <Label htmlFor="aging-threshold">Seuil Vieillissement (jours)</Label>
-                      <Input
-                        id="aging-threshold"
-                        type="number"
-                        min="1"
-                        max="90"
-                        step="1"
-                        value={coefficients.agingDaysThreshold}
-                        onChange={(e) => setCoefficients({...coefficients, agingDaysThreshold: parseInt(e.target.value)})}
-                      />
+                      <h3 className="text-sm font-medium text-foreground mb-3 flex items-center">
+                        <Check className="mr-2 h-4 w-4 text-primary" />
+                        Coefficients d'État
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-3 rounded-md">
+                        <div>
+                          <Label htmlFor="battery-threshold" className="text-sm">Seuil Batterie (%)</Label>
+                          <Input
+                            id="battery-threshold"
+                            type="number"
+                            min="50"
+                            max="100"
+                            step="1"
+                            value={coefficients.batteryThreshold}
+                            onChange={(e) => setCoefficients({...coefficients, batteryThreshold: parseInt(e.target.value)})}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="battery-penalty" className="text-sm">Pénalité Batterie (%)</Label>
+                          <Input
+                            id="battery-penalty"
+                            type="number"
+                            min="0"
+                            max="20"
+                            step="0.5"
+                            value={coefficients.batteryPenalty}
+                            onChange={(e) => setCoefficients({...coefficients, batteryPenalty: parseFloat(e.target.value)})}
+                          />
+                        </div>
+                        <div className="md:col-span-2">
+                          <Label htmlFor="defect-coef" className="text-sm">Coefficient Défauts</Label>
+                          <div className="flex items-center">
+                            <Input
+                              id="defect-coef"
+                              type="number"
+                              min="0.7"
+                              max="1"
+                              step="0.01"
+                              value={coefficients.defectCoefficient}
+                              onChange={(e) => setCoefficients({...coefficients, defectCoefficient: parseFloat(e.target.value)})}
+                              className="mr-2"
+                            />
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <AlertCircle className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-[280px]">
+                                  <p>Facteur multiplicateur appliqué au prix quand des défauts sont présents (inférieur à 1).</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          </div>
+                        </div>
+                      </div>
                     </div>
+
+                    {/* Section Canaux de Vente et Marges */}
                     <div>
-                      <Label htmlFor="aging-penalty">Pénalité Vieillissement (%)</Label>
-                      <Input
-                        id="aging-penalty"
-                        type="number"
-                        min="0"
-                        max="20"
-                        step="0.5"
-                        value={coefficients.agingPenalty}
-                        onChange={(e) => setCoefficients({...coefficients, agingPenalty: parseFloat(e.target.value)})}
-                      />
+                      <h3 className="text-sm font-medium text-foreground mb-3 flex items-center">
+                        <ThumbsUp className="mr-2 h-4 w-4 text-primary" />
+                        Coefficients de Vente et Marge
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-3 rounded-md">
+                        <div>
+                          <Label htmlFor="backmarket-coef" className="text-sm">Coefficient Back Market</Label>
+                          <Input
+                            id="backmarket-coef"
+                            type="number"
+                            min="0.9"
+                            max="1.2"
+                            step="0.01"
+                            value={coefficients.channelBackMarket}
+                            onChange={(e) => setCoefficients({...coefficients, channelBackMarket: parseFloat(e.target.value)})}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="amazon-coef" className="text-sm">Coefficient Amazon</Label>
+                          <Input
+                            id="amazon-coef"
+                            type="number"
+                            min="0.9"
+                            max="1.2"
+                            step="0.01"
+                            value={coefficients.channelAmazon}
+                            onChange={(e) => setCoefficients({...coefficients, channelAmazon: parseFloat(e.target.value)})}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="margin-min" className="text-sm">Ratio Marge Min</Label>
+                          <Input
+                            id="margin-min"
+                            type="number"
+                            min="1.1"
+                            max="1.5"
+                            step="0.01"
+                            value={coefficients.marginRatioMin}
+                            onChange={(e) => setCoefficients({...coefficients, marginRatioMin: parseFloat(e.target.value)})}
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="margin-max" className="text-sm">Ratio Marge Max</Label>
+                          <Input
+                            id="margin-max"
+                            type="number"
+                            min="1.3"
+                            max="2"
+                            step="0.01"
+                            value={coefficients.marginRatioMax}
+                            onChange={(e) => setCoefficients({...coefficients, marginRatioMax: parseFloat(e.target.value)})}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <Label htmlFor="battery-threshold">Seuil Batterie (%)</Label>
-                      <Input
-                        id="battery-threshold"
-                        type="number"
-                        min="50"
-                        max="100"
-                        step="1"
-                        value={coefficients.batteryThreshold}
-                        onChange={(e) => setCoefficients({...coefficients, batteryThreshold: parseInt(e.target.value)})}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="battery-penalty">Pénalité Batterie (%)</Label>
-                      <Input
-                        id="battery-penalty"
-                        type="number"
-                        min="0"
-                        max="20"
-                        step="0.5"
-                        value={coefficients.batteryPenalty}
-                        onChange={(e) => setCoefficients({...coefficients, batteryPenalty: parseFloat(e.target.value)})}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="defect-coef">Coefficient Défauts</Label>
-                      <Input
-                        id="defect-coef"
-                        type="number"
-                        min="0.7"
-                        max="1"
-                        step="0.01"
-                        value={coefficients.defectCoefficient}
-                        onChange={(e) => setCoefficients({...coefficients, defectCoefficient: parseFloat(e.target.value)})}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="backmarket-coef">Coefficient Back Market</Label>
-                      <Input
-                        id="backmarket-coef"
-                        type="number"
-                        min="0.9"
-                        max="1.2"
-                        step="0.01"
-                        value={coefficients.channelBackMarket}
-                        onChange={(e) => setCoefficients({...coefficients, channelBackMarket: parseFloat(e.target.value)})}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="amazon-coef">Coefficient Amazon</Label>
-                      <Input
-                        id="amazon-coef"
-                        type="number"
-                        min="0.9"
-                        max="1.2"
-                        step="0.01"
-                        value={coefficients.channelAmazon}
-                        onChange={(e) => setCoefficients({...coefficients, channelAmazon: parseFloat(e.target.value)})}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="margin-min">Ratio Marge Min</Label>
-                      <Input
-                        id="margin-min"
-                        type="number"
-                        min="1.1"
-                        max="1.5"
-                        step="0.01"
-                        value={coefficients.marginRatioMin}
-                        onChange={(e) => setCoefficients({...coefficients, marginRatioMin: parseFloat(e.target.value)})}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="margin-max">Ratio Marge Max</Label>
-                      <Input
-                        id="margin-max"
-                        type="number"
-                        min="1.3"
-                        max="2"
-                        step="0.01"
-                        value={coefficients.marginRatioMax}
-                        onChange={(e) => setCoefficients({...coefficients, marginRatioMax: parseFloat(e.target.value)})}
-                      />
-                    </div>
+
+                    <Button 
+                      className="w-full mt-4"
+                      onClick={() => updatePriceCoefficientsMutation.mutate(coefficients)}
+                      disabled={updatePriceCoefficientsMutation.isPending}
+                    >
+                      {updatePriceCoefficientsMutation.isPending ? (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                          Enregistrement...
+                        </>
+                      ) : (
+                        <>
+                          <Check className="h-4 w-4 mr-2" />
+                          Enregistrer les coefficients
+                        </>
+                      )}
+                    </Button>
                   </div>
-                  <Button 
-                    className="w-full mt-4"
-                    onClick={() => updatePriceCoefficientsMutation.mutate(coefficients)}
-                    disabled={updatePriceCoefficientsMutation.isPending}
-                  >
-                    {updatePriceCoefficientsMutation.isPending ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        Enregistrement...
-                      </>
-                    ) : (
-                      <>
-                        <Check className="h-4 w-4 mr-2" />
-                        Enregistrer les coefficients
-                      </>
-                    )}
-                  </Button>
                 </CardContent>
               </Card>
             </div>

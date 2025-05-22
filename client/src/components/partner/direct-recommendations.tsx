@@ -97,6 +97,18 @@ export function DirectRecommendations({
   useEffect(() => {
     loadRecommendations();
   }, []);
+  
+  useEffect(() => {
+    // Génération initiale des recommandations si aucune n'est présente
+    if (!isLoading && recommendations.length === 0) {
+      // Tenter de charger les recommandations après un court délai
+      const timer = setTimeout(() => {
+        generateRecommendations();
+      }, 1000);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [isLoading, recommendations.length]);
 
   // Fonction pour générer des recommandations
   const generateRecommendations = async () => {

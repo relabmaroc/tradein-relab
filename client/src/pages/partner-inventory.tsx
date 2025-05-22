@@ -53,7 +53,7 @@ export default function PartnerInventoryPage() {
     recommendations: PriceRecommendation[];
   }
 
-  // Requête pour obtenir l'inventaire courant
+  // Requête pour obtenir l'inventaire courant - utiliser uniquement la route publique qui fonctionne
   const { 
     data: inventoryData,
     isLoading: inventoryLoading,

@@ -403,17 +403,17 @@ export default function PricingManagement() {
               <CardHeader>
                 <CardTitle>Importer les prix des appareils</CardTitle>
                 <CardDescription>
-                  Téléchargez un fichier CSV contenant les prix de base des appareils et les suppléments par capacité de stockage.
+                  Téléchargez un fichier CSV ou Excel contenant les prix de base des appareils et les suppléments par capacité de stockage.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="device-price-file">Fichier CSV des prix</Label>
+                    <Label htmlFor="device-price-file">Fichier CSV ou Excel des prix</Label>
                     <Input 
                       id="device-price-file" 
                       type="file" 
-                      accept=".csv"
+                      accept=".csv,.xlsx,.xls"
                       onChange={(e) => setFileDevice(e.target.files?.[0] || null)}
                       className="mt-1"
                     />
@@ -465,17 +465,17 @@ export default function PricingManagement() {
               <CardHeader>
                 <CardTitle>Importer les coûts de réparation</CardTitle>
                 <CardDescription>
-                  Téléchargez un fichier CSV contenant les coûts de réparation pour chaque type de défaut.
+                  Téléchargez un fichier CSV ou Excel contenant les coûts de réparation pour chaque type de défaut.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="repair-cost-file">Fichier CSV des coûts</Label>
+                    <Label htmlFor="repair-cost-file">Fichier CSV ou Excel des coûts</Label>
                     <Input 
                       id="repair-cost-file" 
                       type="file" 
-                      accept=".csv"
+                      accept=".csv,.xlsx,.xls"
                       onChange={(e) => setFileRepair(e.target.files?.[0] || null)}
                       className="mt-1"
                     />

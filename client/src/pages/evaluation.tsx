@@ -483,8 +483,9 @@ export default function Evaluation() {
         }
       });
     }
-      
-      // Vérifier s'il y a des défauts spécifiques qui nécessitent des coûts de réparation
+    
+    // Vérifier s'il y a des défauts spécifiques qui nécessitent des coûts de réparation
+    if (cosmeticCategory && cosmeticCategory.parts) {
       cosmeticCategory.parts.forEach(part => {
         if (part.partType === 'screen' && part.score < 60) {
           // L'écran est gravement endommagé et nécessite un remplacement

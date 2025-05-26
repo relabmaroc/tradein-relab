@@ -1696,6 +1696,59 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   // Routes pour la gestion des prix (pour les utilisateurs medium/admin)
   
+  // Templates CSV pour import/export
+  app.get('/api/admin/pricing/devices/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const csvContent = 'deviceType,brand,model,basePrice,storageUpcharges\n' +
+                        'iPhone,Apple,iPhone 13,600,"{""128GB"":0,""256GB"":100,""512GB"":200}"\n' +
+                        'Samsung,Samsung,Galaxy S21,500,"{""128GB"":0,""256GB"":80,""512GB"":150}"';
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="devices_template.csv"');
+      res.send(csvContent);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/admin/pricing/repairs/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const csvContent = 'deviceType,deviceModel,repairType,cost\n' +
+                        'iPhone,iPhone 13,Écran,150\n' +
+                        'iPhone,iPhone 13,Batterie,80\n' +
+                        'Samsung,Galaxy S21,Écran,120\n' +
+                        'Samsung,Galaxy S21,Batterie,70';
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="repairs_template.csv"');
+      res.send(csvContent);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/admin/pricing/grades/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const csvContent = 'gradeName,partType,discountPercentage,description\n' +
+                        'A+,screen,0,Parfait état\n' +
+                        'A,screen,5,Très bon état\n' +
+                        'B,screen,15,Bon état avec légers défauts\n' +
+                        'C,screen,30,État moyen\n' +
+                        'D,screen,50,Mauvais état\n' +
+                        'A+,back,0,Parfait état\n' +
+                        'A,back,3,Très bon état\n' +
+                        'B,back,10,Bon état avec légers défauts\n' +
+                        'C,back,20,État moyen\n' +
+                        'D,back,35,Mauvais état';
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="grades_template.csv"');
+      res.send(csvContent);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
   // Récupérer tous les prix des appareils
   app.get('/api/pricing/devices', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

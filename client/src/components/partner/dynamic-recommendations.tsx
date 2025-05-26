@@ -153,20 +153,18 @@ export function DynamicRecommendations({
           // Calculer un prix recommandé basé sur les données réelles SANS pénalité de base
           let adjustmentFactor = 1.0; // Commencer au prix actuel (100%)
           
-          // Ajuster en fonction du taux de rotation (performance de vente)
-          if (item.sellThroughRate < 0.3) {
-            adjustmentFactor *= 0.92; // -8% pour très faible rotation
-          } else if (item.sellThroughRate < 0.5) {
-            adjustmentFactor *= 0.96; // -4% pour faible rotation
+          // INDICATEUR PRINCIPAL : Taux de rotation (performance marché)
+          if (item.sellThroughRate < 0.2) {
+            adjustmentFactor *= 0.90; // -10% pour rotation critique
+          } else if (item.sellThroughRate < 0.4) {
+            adjustmentFactor *= 0.95; // -5% pour faible rotation
           } else if (item.sellThroughRate > 0.8) {
-            adjustmentFactor *= 1.02; // +2% pour excellente rotation
+            adjustmentFactor *= 1.03; // +3% pour excellente rotation
           }
           
-          // Ajuster en fonction des jours en stock (pénalité de vieillissement progressive)
-          if (item.daysInStock > 90) {
-            adjustmentFactor *= 0.94; // -6% pour stock très ancien
-          } else if (item.daysInStock > 60) {
-            adjustmentFactor *= 0.97; // -3% pour stock ancien
+          // PÉNALITÉ DE VIEILLISSEMENT : Seulement pour les cas extrêmes
+          if (item.daysInStock > 120) {
+            adjustmentFactor *= 0.95; // -5% supplémentaire pour stock vraiment bloqué
           }
           
           // Ajuster en fonction de la condition

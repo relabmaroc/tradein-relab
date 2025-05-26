@@ -51,6 +51,9 @@ export function DynamicRecommendations({
     setIsLoading(true);
     setError(null);
 
+    // Déclarer la variable inventory ici pour qu'elle soit accessible partout
+    let inventory = [];
+
     try {
       // D'abord essayer de charger l'inventaire pour générer des recommandations basées sur des données réelles
       try {
@@ -61,8 +64,6 @@ export function DynamicRecommendations({
           method: 'GET',
           headers: { 'Accept': 'application/json' }
         });
-        
-        let inventory = [];
         if (inventoryResponse.ok) {
           try {
             const inventoryData = await inventoryResponse.json();

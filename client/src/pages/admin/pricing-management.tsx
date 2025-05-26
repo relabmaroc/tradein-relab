@@ -215,11 +215,11 @@ export default function PricingManagement() {
     }
   };
   
-  // Fetch partner inventory data
+  // Fetch partner inventory data (using public route that works)
   const { data: partnerInventoryData, isLoading: isLoadingInventory } = useQuery({
-    queryKey: ["/api/partner/inventory"],
+    queryKey: ["/api/partner/public-inventory"],
     queryFn: async () => {
-      const res = await apiRequest("GET", "/api/partner/inventory");
+      const res = await apiRequest("GET", "/api/partner/public-inventory");
       return await res.json();
     },
   });

@@ -73,6 +73,8 @@ export function DynamicRecommendations({
           } catch (e) {
             console.warn("Erreur lors du parsing de l'inventaire:", e);
           }
+        } else {
+          console.warn(`Erreur API inventaire: ${inventoryResponse.status} - Impossible de charger l'inventaire`);
         }
         
         // 2. Essayer de charger les recommandations existantes

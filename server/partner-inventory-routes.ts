@@ -166,7 +166,25 @@ export function createPartnerInventoryRoutes() {
    */
   router.get("/api/partner/inventory", authenticate, authorize(["partner", "admin"]), async (req: Request, res: Response) => {
     try {
-      const partnerId = req.user?.id || 1; // Fallback à l'ID 1 pour les tests
+      console.log("État de l'authentification:", {
+        isAuthenticated: req.isAuthenticated ? req.isAuthenticated() : false,
+        user: req.user,
+        userId: req.user?.id,
+        username: req.user?.username,
+        role: req.user?.role
+      });
+
+      if (!req.user || !req.user.id) {
+        return res.status(401).json({
+          message: "Utilisateur non authentifié ou ID manquant",
+          debug: {
+            userExists: !!req.user,
+            hasId: !!(req.user?.id)
+          }
+        });
+      }
+
+      const partnerId = req.user.id;
       const inventory = await inventoryService.getPartnerInventory(partnerId);
       
       res.status(200).json({

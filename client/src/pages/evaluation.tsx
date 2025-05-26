@@ -448,28 +448,41 @@ export default function Evaluation() {
     // Obtenir les données d'analyse organisées
     const categoryAnalyses = organizeAnalysisData();
     
-    // 1. Appliquer les décotes par grade cosmétique
+    // 1. Appliquer les décotes par grade cosmétique (écran et coque séparément)
     const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
-    if (cosmeticCategory) {
-      const grade = cosmeticCategory.grade;
-      
-      // Obtenir la décote appropriée depuis le hook (ou la valeur par défaut)
-      const cosmeticDecote = getDiscountForGrade(grade);
-      const isPercentage = true;
-      
-      if (cosmeticDecote > 0) {
-        // Appliquer la décote cosmétique en pourcentage
-        const decoteValue = (basePrice * cosmeticDecote) / 100;
-        finalPrice -= decoteValue;
+    if (cosmeticCategory && cosmeticCategory.parts) {
+      // Traiter l'écran et la coque séparément
+      cosmeticCategory.parts.forEach(part => {
+        let partType: 'screen' | 'back' | undefined;
+        let partName = '';
         
-        adjustments.push({
-          factor: `Grade cosmétique ${grade}`,
-          impact: cosmeticDecote,
-          isPercentage: true,
-          description: `Décote de ${cosmeticDecote}% pour l'état cosmétique`,
-          category: 'cosmetic'
-        });
-      }
+        if (part.partType.toLowerCase().includes('screen') || part.partType.toLowerCase().includes('écran')) {
+          partType = 'screen';
+          partName = 'Écran';
+        } else if (part.partType.toLowerCase().includes('back') || part.partType.toLowerCase().includes('coque') || part.partType.toLowerCase().includes('dos')) {
+          partType = 'back';
+          partName = 'Coque';
+        }
+        
+        if (partType) {
+          // Obtenir la décote spécifique depuis la base de données
+          const decote = getDiscountForGrade(part.grade, partType);
+          
+          if (decote > 0) {
+            const decoteValue = (basePrice * decote) / 100;
+            finalPrice -= decoteValue;
+            
+            adjustments.push({
+              factor: `Grade ${partName} ${part.grade}`,
+              impact: decote,
+              isPercentage: true,
+              description: `Décote de ${decote}% pour l'état cosmétique du ${partName.toLowerCase()}`,
+              category: 'cosmetic'
+            });
+          }
+        }
+      });
+    }
       
       // Vérifier s'il y a des défauts spécifiques qui nécessitent des coûts de réparation
       cosmeticCategory.parts.forEach(part => {

@@ -77,13 +77,9 @@ export default function PricingManagement() {
     stockPressurePenalty: 10,
     agingDaysThreshold: 30,
     agingPenalty: 5,
-    batteryThreshold: 85,
-    batteryPenalty: 8,
     defectCoefficient: 0.95,
     channelBackMarket: 1.05,
     channelAmazon: 1.10,
-    marginRatioMin: 1.3,
-    marginRatioMax: 1.6,
   });
 
   // Fetch pricing data
@@ -739,30 +735,7 @@ export default function PricingManagement() {
                         Coefficients d'État
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-3 rounded-md">
-                        <div>
-                          <Label htmlFor="battery-threshold" className="text-sm">Seuil Batterie (%)</Label>
-                          <Input
-                            id="battery-threshold"
-                            type="number"
-                            min="50"
-                            max="100"
-                            step="1"
-                            value={coefficients.batteryThreshold}
-                            onChange={(e) => setCoefficients({...coefficients, batteryThreshold: parseInt(e.target.value)})}
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="battery-penalty" className="text-sm">Pénalité Batterie (%)</Label>
-                          <Input
-                            id="battery-penalty"
-                            type="number"
-                            min="0"
-                            max="20"
-                            step="0.5"
-                            value={coefficients.batteryPenalty}
-                            onChange={(e) => setCoefficients({...coefficients, batteryPenalty: parseFloat(e.target.value)})}
-                          />
-                        </div>
+
                         <div className="md:col-span-2">
                           <Label htmlFor="defect-coef" className="text-sm">Coefficient Défauts</Label>
                           <div className="flex items-center">
@@ -793,11 +766,11 @@ export default function PricingManagement() {
                       </div>
                     </div>
 
-                    {/* Section Canaux de Vente et Marges */}
+                    {/* Section Canaux de Vente */}
                     <div>
                       <h3 className="text-sm font-medium text-foreground mb-3 flex items-center">
                         <ThumbsUp className="mr-2 h-4 w-4 text-primary" />
-                        Coefficients de Vente et Marge
+                        Coefficients de Canaux de Vente
                       </h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-3 rounded-md">
                         <div>
@@ -822,30 +795,6 @@ export default function PricingManagement() {
                             step="0.01"
                             value={coefficients.channelAmazon}
                             onChange={(e) => setCoefficients({...coefficients, channelAmazon: parseFloat(e.target.value)})}
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="margin-min" className="text-sm">Ratio Marge Min</Label>
-                          <Input
-                            id="margin-min"
-                            type="number"
-                            min="1.1"
-                            max="1.5"
-                            step="0.01"
-                            value={coefficients.marginRatioMin}
-                            onChange={(e) => setCoefficients({...coefficients, marginRatioMin: parseFloat(e.target.value)})}
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="margin-max" className="text-sm">Ratio Marge Max</Label>
-                          <Input
-                            id="margin-max"
-                            type="number"
-                            min="1.3"
-                            max="2"
-                            step="0.01"
-                            value={coefficients.marginRatioMax}
-                            onChange={(e) => setCoefficients({...coefficients, marginRatioMax: parseFloat(e.target.value)})}
                           />
                         </div>
                       </div>

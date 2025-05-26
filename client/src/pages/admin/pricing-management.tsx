@@ -77,9 +77,6 @@ export default function PricingManagement() {
     stockPressurePenalty: 10,
     agingDaysThreshold: 30,
     agingPenalty: 5,
-    defectCoefficient: 0.95,
-    channelBackMarket: 1.05,
-    channelAmazon: 1.10,
   });
 
   // Fetch pricing data
@@ -728,77 +725,7 @@ export default function PricingManagement() {
                       </div>
                     </div>
 
-                    {/* Section Batterie et Défauts */}
-                    <div>
-                      <h3 className="text-sm font-medium text-foreground mb-3 flex items-center">
-                        <Check className="mr-2 h-4 w-4 text-primary" />
-                        Coefficients d'État
-                      </h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-3 rounded-md">
 
-                        <div className="md:col-span-2">
-                          <Label htmlFor="defect-coef" className="text-sm">Coefficient Défauts</Label>
-                          <div className="flex items-center">
-                            <Input
-                              id="defect-coef"
-                              type="number"
-                              min="0.7"
-                              max="1"
-                              step="0.01"
-                              value={coefficients.defectCoefficient}
-                              onChange={(e) => setCoefficients({...coefficients, defectCoefficient: parseFloat(e.target.value)})}
-                              className="mr-2"
-                            />
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <AlertCircle className="h-4 w-4" />
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent className="max-w-[280px]">
-                                  <p>Facteur multiplicateur appliqué au prix quand des défauts sont présents (inférieur à 1).</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Section Canaux de Vente */}
-                    <div>
-                      <h3 className="text-sm font-medium text-foreground mb-3 flex items-center">
-                        <ThumbsUp className="mr-2 h-4 w-4 text-primary" />
-                        Coefficients de Canaux de Vente
-                      </h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-muted/30 p-3 rounded-md">
-                        <div>
-                          <Label htmlFor="backmarket-coef" className="text-sm">Coefficient Back Market</Label>
-                          <Input
-                            id="backmarket-coef"
-                            type="number"
-                            min="0.9"
-                            max="1.2"
-                            step="0.01"
-                            value={coefficients.channelBackMarket}
-                            onChange={(e) => setCoefficients({...coefficients, channelBackMarket: parseFloat(e.target.value)})}
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="amazon-coef" className="text-sm">Coefficient Amazon</Label>
-                          <Input
-                            id="amazon-coef"
-                            type="number"
-                            min="0.9"
-                            max="1.2"
-                            step="0.01"
-                            value={coefficients.channelAmazon}
-                            onChange={(e) => setCoefficients({...coefficients, channelAmazon: parseFloat(e.target.value)})}
-                          />
-                        </div>
-                      </div>
-                    </div>
 
                     <Button 
                       className="w-full mt-4"

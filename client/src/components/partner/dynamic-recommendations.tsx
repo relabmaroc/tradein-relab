@@ -56,8 +56,8 @@ export function DynamicRecommendations({
       try {
         const baseUrl = window.location.origin;
         
-        // 1. Récupérer l'inventaire actuel
-        const inventoryResponse = await fetch(`${baseUrl}/api/partner/inventory`, {
+        // 1. Récupérer l'inventaire actuel (utiliser la route publique qui fonctionne)
+        const inventoryResponse = await fetch(`${baseUrl}/api/partner/public-inventory`, {
           method: 'GET',
           headers: { 'Accept': 'application/json' }
         });

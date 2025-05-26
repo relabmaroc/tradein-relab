@@ -150,23 +150,34 @@ export function DynamicRecommendations({
       if (inventory.length > 0) {
         // Générer des recommandations basées sur les données réelles d'inventaire
         const generatedRecommendations: PriceRecommendation[] = inventory.map((item: any, index: number) => {
-          // Calculer un prix recommandé basé sur les données réelles
-          let discountRate = 0.1; // 10% de base
+          // Calculer un prix recommandé basé sur les données réelles SANS pénalité de base
+          let adjustmentFactor = 1.0; // Commencer au prix actuel (100%)
           
-          // Ajuster en fonction du taux de rotation
-          if (item.sellThroughRate < 0.4) discountRate += 0.15; // +15% si faible rotation
-          else if (item.sellThroughRate > 0.7) discountRate += 0.05; // +5% si bonne rotation
+          // Ajuster en fonction du taux de rotation (performance de vente)
+          if (item.sellThroughRate < 0.3) {
+            adjustmentFactor *= 0.92; // -8% pour très faible rotation
+          } else if (item.sellThroughRate < 0.5) {
+            adjustmentFactor *= 0.96; // -4% pour faible rotation
+          } else if (item.sellThroughRate > 0.8) {
+            adjustmentFactor *= 1.02; // +2% pour excellente rotation
+          }
           
-          // Ajuster en fonction des jours en stock
-          if (item.daysInStock > 60) discountRate += 0.1; // +10% si ancien stock
+          // Ajuster en fonction des jours en stock (pénalité de vieillissement progressive)
+          if (item.daysInStock > 90) {
+            adjustmentFactor *= 0.94; // -6% pour stock très ancien
+          } else if (item.daysInStock > 60) {
+            adjustmentFactor *= 0.97; // -3% pour stock ancien
+          }
           
           // Ajuster en fonction de la condition
-          if (item.condition === 'C' || item.condition === 'D') discountRate += 0.1; // +10% pour mauvais état
+          if (item.condition === 'C') adjustmentFactor *= 0.95; // -5% pour état moyen
+          if (item.condition === 'D') adjustmentFactor *= 0.90; // -10% pour mauvais état
           
           // Ajuster en fonction de la santé de batterie
-          if (item.batteryHealth < 0.8) discountRate += 0.05; // +5% pour mauvaise batterie
+          if (item.batteryHealth < 0.7) adjustmentFactor *= 0.96; // -4% pour batterie faible
+          else if (item.batteryHealth < 0.8) adjustmentFactor *= 0.98; // -2% pour batterie moyenne
           
-          const recommendedPrice = Math.round(item.resalePrice * (1 - discountRate));
+          const recommendedPrice = Math.round(item.resalePrice * adjustmentFactor);
           
           // Générer une raison contextuelle
           let reason = `Prix recommandé basé sur `;

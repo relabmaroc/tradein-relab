@@ -143,104 +143,96 @@ export function DynamicRecommendations({
         console.log("Erreur lors de la récupération des données API:", apiErr);
       }
       
-      // Si aucune donnée réelle n'a pu être chargée, utiliser des données basées sur l'inventaire récemment importé
-      // Ces données utilisent les mêmes modèles que l'inventaire que l'utilisateur a importé
-      const sampleRecommendations: PriceRecommendation[] = [
-        {
-          id: 1,
-          deviceModel: "iPhone 13",
-          storage: "128GB",
-          condition: "A",
-          recommendedPrice: 435,
-          reason: "Prix recommandé basé sur un taux de rotation de stock élevé (0.75) et une bonne santé de batterie (90%). Réduction de 27% par rapport au prix de revente en raison des conditions du marché.",
-          approved: null,
-          inventory: {
-            resalePrice: 599,
-            quantityInStock: 10,
-            sellThroughRate: 0.75,
-            daysInStock: 30,
-            batteryHealth: 0.9,
-            resaleChannel: "Online",
-            defects: ""
+      // Si aucune donnée réelle n'a pu être chargée, générer des recommandations basées sur l'inventaire importé
+      if (inventory.length > 0) {
+        // Générer des recommandations basées sur les données réelles d'inventaire
+        const generatedRecommendations: PriceRecommendation[] = inventory.map((item: any, index: number) => {
+          // Calculer un prix recommandé basé sur les données réelles
+          let discountRate = 0.1; // 10% de base
+          
+          // Ajuster en fonction du taux de rotation
+          if (item.sellThroughRate < 0.4) discountRate += 0.15; // +15% si faible rotation
+          else if (item.sellThroughRate > 0.7) discountRate += 0.05; // +5% si bonne rotation
+          
+          // Ajuster en fonction des jours en stock
+          if (item.daysInStock > 60) discountRate += 0.1; // +10% si ancien stock
+          
+          // Ajuster en fonction de la condition
+          if (item.condition === 'C' || item.condition === 'D') discountRate += 0.1; // +10% pour mauvais état
+          
+          // Ajuster en fonction de la santé de batterie
+          if (item.batteryHealth < 0.8) discountRate += 0.05; // +5% pour mauvaise batterie
+          
+          const recommendedPrice = Math.round(item.resalePrice * (1 - discountRate));
+          
+          // Générer une raison contextuelle
+          let reason = `Prix recommandé basé sur `;
+          const factors = [];
+          
+          if (item.sellThroughRate < 0.4) {
+            factors.push(`un faible taux de rotation (${Math.round(item.sellThroughRate * 100)}%)`);
+          } else if (item.sellThroughRate > 0.7) {
+            factors.push(`un bon taux de rotation (${Math.round(item.sellThroughRate * 100)}%)`);
           }
-        },
-        {
-          id: 2,
-          deviceModel: "Samsung Galaxy S21",
-          storage: "256GB",
-          condition: "B",
-          recommendedPrice: 315,
-          reason: "Prix réduit recommandé en raison d'un faible taux de rotation (0.6) et d'une présence en stock prolongée (45 jours). Une réduction de 30% par rapport au prix actuel pourrait accélérer la vente.",
-          approved: null,
-          inventory: {
-            resalePrice: 450,
-            quantityInStock: 5,
-            sellThroughRate: 0.6,
-            daysInStock: 45,
-            batteryHealth: 0.85,
-            resaleChannel: "Store",
-            defects: "Rayures mineures à l'arrière"
+          
+          if (item.daysInStock > 60) {
+            factors.push(`une présence prolongée en stock (${item.daysInStock} jours)`);
           }
-        },
-        {
-          id: 3,
-          deviceModel: "iPhone 12",
-          storage: "64GB",
-          condition: "A+",
-          recommendedPrice: 270,
-          reason: "Réduction significative recommandée en raison du surstockage (50 unités) et du faible taux de rotation (0.3). Une baisse de prix augmentera la compétitivité de ce modèle.",
-          approved: null,
-          inventory: {
-            resalePrice: 350,
-            quantityInStock: 50,
-            sellThroughRate: 0.3,
-            daysInStock: 80,
-            batteryHealth: 0.95,
-            resaleChannel: "Online",
-            defects: ""
+          
+          if (item.batteryHealth < 0.9) {
+            factors.push(`la santé de batterie (${Math.round(item.batteryHealth * 100)}%)`);
           }
-        },
-        {
-          id: 4,
-          deviceModel: "Google Pixel 6",
-          storage: "128GB",
-          condition: "C",
-          recommendedPrice: 225,
-          reason: "Prix ajusté en fonction de la condition C et du taux de rotation modéré. Le prix actuel ne reflète pas suffisamment l'état de l'appareil et le niveau de la demande.",
-          approved: null,
-          inventory: {
-            resalePrice: 299,
-            quantityInStock: 8,
-            sellThroughRate: 0.5,
-            daysInStock: 60,
-            batteryHealth: 0.8,
-            resaleChannel: "Store",
-            defects: "Rayures visibles sur l'écran, bosses sur le cadre"
+          
+          if (item.defects && item.defects.trim() !== '') {
+            factors.push(`des défauts identifiés`);
           }
-        },
-        {
-          id: 5,
-          deviceModel: "iPhone 13 Pro",
-          storage: "256GB",
-          condition: "A",
-          recommendedPrice: 650,
-          reason: "Prix optimisé pour maximiser la marge tout en maintenant un taux de rotation compétitif. La forte demande pour ce modèle permet de maintenir un prix de reprise élevé.",
-          approved: null,
-          inventory: {
-            resalePrice: 700,
-            quantityInStock: 3,
-            sellThroughRate: 0.8,
-            daysInStock: 15,
-            batteryHealth: 0.95,
-            resaleChannel: "Online",
-            defects: ""
+          
+          if (factors.length > 0) {
+            reason += factors.join(', ') + '.';
+          } else {
+            reason = 'Prix optimisé selon les conditions actuelles du marché.';
           }
-        }
-      ];
-      
-      // Utiliser les données d'exemple
-      setRecommendations(sampleRecommendations);
-      console.log("Utilisation de recommandations basées sur l'inventaire récent");
+          
+          return {
+            id: index + 1,
+            deviceModel: item.deviceModel,
+            storage: item.storage,
+            condition: item.condition,
+            recommendedPrice,
+            reason,
+            approved: null,
+            inventory: item
+          };
+        });
+        
+        setRecommendations(generatedRecommendations);
+        console.log(`${generatedRecommendations.length} recommandations générées à partir de l'inventaire réel`);
+      } else {
+        // Seulement utiliser des données d'exemple si aucun inventaire n'est disponible
+        const fallbackRecommendations: PriceRecommendation[] = [
+          {
+            id: 1,
+            deviceModel: "iPhone 13",
+            storage: "128GB",
+            condition: "A",
+            recommendedPrice: 435,
+            reason: "Aucun inventaire trouvé. Utilisez 'Importer Inventaire' pour générer des recommandations personnalisées.",
+            approved: null,
+            inventory: {
+              resalePrice: 599,
+              quantityInStock: 10,
+              sellThroughRate: 0.75,
+              daysInStock: 30,
+              batteryHealth: 0.9,
+              resaleChannel: "Online",
+              defects: ""
+            }
+          }
+        ];
+        
+        setRecommendations(fallbackRecommendations);
+        console.log("Aucun inventaire disponible, affichage d'un exemple pour démonstration");
+      }
       
     } catch (err) {
       console.error("Erreur lors du chargement des recommandations:", err);

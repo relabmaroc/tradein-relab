@@ -1714,11 +1714,18 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   app.get('/api/admin/pricing/repairs/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const csvContent = 'deviceType,deviceModel,repairType,cost\n' +
-                        'iPhone,iPhone 13,Écran,150\n' +
-                        'iPhone,iPhone 13,Batterie,80\n' +
-                        'Samsung,Galaxy S21,Écran,120\n' +
-                        'Samsung,Galaxy S21,Batterie,70';
+      const csvContent = 'produit,panne,cout\n' +
+                        'iPhone 13,Écran cassé,150\n' +
+                        'iPhone 13,Batterie défaillante,80\n' +
+                        'iPhone 13,Caméra arrière,95\n' +
+                        'iPhone 13,Haut-parleur,60\n' +
+                        'iPhone 14,Écran cassé,170\n' +
+                        'iPhone 14,Batterie défaillante,85\n' +
+                        'Samsung Galaxy S21,Écran cassé,120\n' +
+                        'Samsung Galaxy S21,Batterie défaillante,70\n' +
+                        'Samsung Galaxy S21,Caméra arrière,80\n' +
+                        'Samsung Galaxy S22,Écran cassé,140\n' +
+                        'Samsung Galaxy S22,Batterie défaillante,75';
       
       res.setHeader('Content-Type', 'application/vnd.ms-excel');
       res.setHeader('Content-Disposition', 'attachment; filename="repairs_template.xlsx"');

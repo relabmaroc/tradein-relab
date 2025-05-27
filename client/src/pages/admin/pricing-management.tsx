@@ -195,17 +195,33 @@ export default function PricingManagement() {
 
   const handleDownloadTemplate = async (type: string) => {
     try {
-      const res = await apiRequest("GET", `/api/admin/pricing/${type}/template`);
+      // Utiliser fetch directement pour éviter les headers JSON automatiques
+      const response = await fetch(`/api/admin/pricing/${type}/template`, {
+        method: 'GET',
+        credentials: 'include', // Important pour les cookies de session
+        headers: {
+          // Ne pas spécifier Accept pour laisser le serveur décider du format
+        }
+      });
       
-      const blob = await res.blob();
+      if (!response.ok) {
+        throw new Error('Erreur de téléchargement');
+      }
+      
+      const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.style.display = "none";
       a.href = url;
-      a.download = `${type}_pricing_template.csv`;
+      a.download = `${type}_pricing_template.xlsx`; // Extension Excel corrigée
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Téléchargement réussi",
+        description: "Le template Excel a été téléchargé avec succès.",
+      });
     } catch (error: any) {
       toast({
         title: "Erreur de téléchargement",

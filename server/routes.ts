@@ -1699,14 +1699,24 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // Templates Excel pour import/export  
   app.get('/api/admin/pricing/devices/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const csvContent = 'deviceType,brand,model,basePrice,storage64GB,storage128GB,storage256GB,storage512GB,storage1TB\n' +
-                        'iPhone,Apple,iPhone 13,600,0,0,100,200,350\n' +
-                        'Samsung,Samsung,Galaxy S21,500,0,0,80,150,280\n' +
-                        'iPhone,Apple,iPhone 14,700,0,0,100,200,350';
+      const XLSX = await import('xlsx');
       
-      res.setHeader('Content-Type', 'application/vnd.ms-excel');
+      const data = [
+        ['deviceType', 'brand', 'model', 'basePrice', 'storage64GB', 'storage128GB', 'storage256GB', 'storage512GB', 'storage1TB'],
+        ['iPhone', 'Apple', 'iPhone 13', 600, 0, 0, 100, 200, 350],
+        ['Samsung', 'Samsung', 'Galaxy S21', 500, 0, 0, 80, 150, 280],
+        ['iPhone', 'Apple', 'iPhone 14', 700, 0, 0, 100, 200, 350]
+      ];
+      
+      const worksheet = XLSX.utils.aoa_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'DevicePricing');
+      
+      const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', 'attachment; filename="devices_template.xlsx"');
-      res.send(csvContent);
+      res.send(buffer);
     } catch (error) {
       res.status(500).json({ message: error.message });
     }
@@ -1714,22 +1724,32 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   app.get('/api/admin/pricing/repairs/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const csvContent = 'produit,panne,cout\n' +
-                        'iPhone 13,Ecran casse,150\n' +
-                        'iPhone 13,Batterie defaillante,80\n' +
-                        'iPhone 13,Camera arriere,95\n' +
-                        'iPhone 13,Haut-parleur,60\n' +
-                        'iPhone 14,Ecran casse,170\n' +
-                        'iPhone 14,Batterie defaillante,85\n' +
-                        'Samsung Galaxy S21,Ecran casse,120\n' +
-                        'Samsung Galaxy S21,Batterie defaillante,70\n' +
-                        'Samsung Galaxy S21,Camera arriere,80\n' +
-                        'Samsung Galaxy S22,Ecran casse,140\n' +
-                        'Samsung Galaxy S22,Batterie defaillante,75';
+      const XLSX = await import('xlsx');
       
-      res.setHeader('Content-Type', 'application/vnd.ms-excel');
+      const data = [
+        ['produit', 'panne', 'cout'],
+        ['iPhone 13', 'Ecran casse', 150],
+        ['iPhone 13', 'Batterie defaillante', 80],
+        ['iPhone 13', 'Camera arriere', 95],
+        ['iPhone 13', 'Haut-parleur', 60],
+        ['iPhone 14', 'Ecran casse', 170],
+        ['iPhone 14', 'Batterie defaillante', 85],
+        ['Samsung Galaxy S21', 'Ecran casse', 120],
+        ['Samsung Galaxy S21', 'Batterie defaillante', 70],
+        ['Samsung Galaxy S21', 'Camera arriere', 80],
+        ['Samsung Galaxy S22', 'Ecran casse', 140],
+        ['Samsung Galaxy S22', 'Batterie defaillante', 75]
+      ];
+      
+      const worksheet = XLSX.utils.aoa_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'RepairCosts');
+      
+      const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', 'attachment; filename="repairs_template.xlsx"');
-      res.send(csvContent);
+      res.send(buffer);
     } catch (error) {
       res.status(500).json({ message: error.message });
     }
@@ -1737,21 +1757,31 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   app.get('/api/admin/pricing/grades/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const csvContent = 'gradeName,partType,discountPercentage,description\n' +
-                        'A+,screen,0,Parfait état\n' +
-                        'A,screen,5,Très bon état\n' +
-                        'B,screen,15,Bon état avec légers défauts\n' +
-                        'C,screen,30,État moyen\n' +
-                        'D,screen,50,Mauvais état\n' +
-                        'A+,back,0,Parfait état\n' +
-                        'A,back,3,Très bon état\n' +
-                        'B,back,10,Bon état avec légers défauts\n' +
-                        'C,back,20,État moyen\n' +
-                        'D,back,35,Mauvais état';
+      const XLSX = await import('xlsx');
       
-      res.setHeader('Content-Type', 'application/vnd.ms-excel');
+      const data = [
+        ['gradeName', 'partType', 'discountPercentage', 'description'],
+        ['A+', 'screen', 0, 'Parfait etat'],
+        ['A', 'screen', 5, 'Tres bon etat'],
+        ['B', 'screen', 15, 'Bon etat avec legers defauts'],
+        ['C', 'screen', 30, 'Etat moyen'],
+        ['D', 'screen', 50, 'Mauvais etat'],
+        ['A+', 'back', 0, 'Parfait etat'],
+        ['A', 'back', 3, 'Tres bon etat'],
+        ['B', 'back', 10, 'Bon etat avec legers defauts'],
+        ['C', 'back', 20, 'Etat moyen'],
+        ['D', 'back', 35, 'Mauvais etat']
+      ];
+      
+      const worksheet = XLSX.utils.aoa_to_sheet(data);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'GradeDiscounts');
+      
+      const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', 'attachment; filename="grades_template.xlsx"');
-      res.send(csvContent);
+      res.send(buffer);
     } catch (error) {
       res.status(500).json({ message: error.message });
     }

@@ -1722,6 +1722,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   });
 
   app.get('/api/admin/pricing/repairs/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    console.log('🔥 NOUVELLE ROUTE EXCEL APPELÉE - Template des coûts de réparation');
     try {
       const data = [
         ['produit', 'panne', 'cout'],

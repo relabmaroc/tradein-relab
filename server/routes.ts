@@ -18,6 +18,7 @@ import { eq } from "drizzle-orm";
 import { abTestService } from "./ab-test-service";
 import { analyzePhoneImageWithGemini } from "./gemini";
 import { geminiService } from "./gemini-service";
+import * as XLSX from 'xlsx';
 import { getVisionService } from "./vision-service";
 import { imageUploadService } from "./image-upload-service";
 import { flexibleAnalysisService } from "./flexible-analysis-service";
@@ -1699,8 +1700,6 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // Templates Excel pour import/export  
   app.get('/api/admin/pricing/devices/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const XLSX = await import('xlsx');
-      
       const data = [
         ['deviceType', 'brand', 'model', 'basePrice', 'storage64GB', 'storage128GB', 'storage256GB', 'storage512GB', 'storage1TB'],
         ['iPhone', 'Apple', 'iPhone 13', 600, 0, 0, 100, 200, 350],
@@ -1724,8 +1723,6 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   app.get('/api/admin/pricing/repairs/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const XLSX = await import('xlsx');
-      
       const data = [
         ['produit', 'panne', 'cout'],
         ['iPhone 13', 'Ecran casse', 150],
@@ -1757,8 +1754,6 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   app.get('/api/admin/pricing/grades/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const XLSX = await import('xlsx');
-      
       const data = [
         ['gradeName', 'partType', 'discountPercentage', 'description'],
         ['A+', 'screen', 0, 'Parfait etat'],

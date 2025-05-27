@@ -1720,10 +1720,12 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
       
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="template_prix_appareils.xlsx"');
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      const timestamp = Date.now();
+      res.setHeader('Content-Disposition', `attachment; filename="template_prix_appareils_${timestamp}.xlsx"`);
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, proxy-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
       
       console.log('📊 Fichier Excel généré:', buffer.length, 'bytes');
       res.send(buffer);

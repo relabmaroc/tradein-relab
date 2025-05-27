@@ -1715,6 +1715,9 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', 'attachment; filename="devices_pricing_template_v2.xlsx"');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.send(buffer);
     } catch (error) {
       res.status(500).json({ message: error.message });
@@ -1747,6 +1750,9 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', 'attachment; filename="repair_costs_template_v2.xlsx"');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.send(buffer);
     } catch (error) {
       res.status(500).json({ message: error.message });

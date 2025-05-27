@@ -1697,6 +1697,21 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   // Routes pour la gestion des prix (pour les utilisateurs medium/admin)
   
+  // Route de test pour diagnostiquer le problème
+  app.get('/api/admin/pricing/test-excel', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    console.log('🚀 ROUTE DE TEST EXCEL FONCTIONNELLE !');
+    
+    const testData = [['test', 'data'], ['Excel', 'works']];
+    const worksheet = XLSX.utils.aoa_to_sheet(testData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Test');
+    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="test.xlsx"');
+    res.send(buffer);
+  });
+  
   // Templates Excel pour import/export  
   app.get('/api/admin/pricing/devices/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     console.log('🔥🔥🔥 FORÇAGE ROUTE EXCEL - VERSION 3 🔥🔥🔥');

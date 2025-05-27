@@ -1760,7 +1760,8 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
       
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="template_couts_reparation.xlsx"');
+      const timestamp = Date.now();
+      res.setHeader('Content-Disposition', `attachment; filename="template_couts_reparation_${timestamp}.xlsx"`);
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
@@ -1799,7 +1800,8 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
       
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="template_decotes_grades.xlsx"');
+      const timestamp = Date.now();
+      res.setHeader('Content-Disposition', `attachment; filename="template_decotes_grades_${timestamp}.xlsx"`);
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');

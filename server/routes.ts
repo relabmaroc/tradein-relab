@@ -1699,9 +1699,10 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // Templates Excel pour import/export  
   app.get('/api/admin/pricing/devices/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const csvContent = 'deviceType,brand,model,basePrice,storageUpcharges\n' +
-                        'iPhone,Apple,iPhone 13,600,"{""128GB"":0,""256GB"":100,""512GB"":200}"\n' +
-                        'Samsung,Samsung,Galaxy S21,500,"{""128GB"":0,""256GB"":80,""512GB"":150}"';
+      const csvContent = 'deviceType,brand,model,basePrice,storage64GB,storage128GB,storage256GB,storage512GB,storage1TB\n' +
+                        'iPhone,Apple,iPhone 13,600,0,0,100,200,350\n' +
+                        'Samsung,Samsung,Galaxy S21,500,0,0,80,150,280\n' +
+                        'iPhone,Apple,iPhone 14,700,0,0,100,200,350';
       
       res.setHeader('Content-Type', 'application/vnd.ms-excel');
       res.setHeader('Content-Disposition', 'attachment; filename="devices_template.xlsx"');

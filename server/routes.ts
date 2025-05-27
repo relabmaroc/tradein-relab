@@ -1699,29 +1699,35 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   
   // Templates Excel pour import/export  
   app.get('/api/admin/pricing/devices/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
-    console.log('🔥 ROUTE EXCEL DEVICES APPELÉE - NOUVELLE VERSION');
+    console.log('🔥🔥🔥 FORÇAGE ROUTE EXCEL - VERSION 3 🔥🔥🔥');
+    
+    // Force Excel format - NO CSV!
+    const excelData = [
+      ['deviceType', 'brand', 'model', 'basePrice', 'storage64GB', 'storage128GB', 'storage256GB', 'storage512GB', 'storage1TB'],
+      ['iPhone', 'Apple', 'iPhone 13', 600, 0, 0, 100, 200, 350],
+      ['Samsung', 'Samsung', 'Galaxy S21', 500, 0, 0, 80, 150, 280],
+      ['iPhone', 'Apple', 'iPhone 14', 700, 0, 0, 100, 200, 350]
+    ];
+    
     try {
-      const data = [
-        ['deviceType', 'brand', 'model', 'basePrice', 'storage64GB', 'storage128GB', 'storage256GB', 'storage512GB', 'storage1TB'],
-        ['iPhone', 'Apple', 'iPhone 13', 600, 0, 0, 100, 200, 350],
-        ['Samsung', 'Samsung', 'Galaxy S21', 500, 0, 0, 80, 150, 280],
-        ['iPhone', 'Apple', 'iPhone 14', 700, 0, 0, 100, 200, 350]
-      ];
-      
-      const worksheet = XLSX.utils.aoa_to_sheet(data);
+      const worksheet = XLSX.utils.aoa_to_sheet(excelData);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'DevicePricing');
       
-      const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
       
+      // Force Excel headers
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="devices_pricing_template_v2.xlsx"');
+      res.setHeader('Content-Disposition', 'attachment; filename="devices_template_EXCEL_v3.xlsx"');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
-      res.send(buffer);
+      
+      console.log('📊 Envoi du fichier Excel avec buffer de', excelBuffer.length, 'bytes');
+      res.send(excelBuffer);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error('❌ Erreur génération Excel:', error);
+      res.status(500).json({ message: 'Erreur génération template Excel: ' + error.message });
     }
   });
 

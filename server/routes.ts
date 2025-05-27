@@ -1696,121 +1696,117 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   });
 
   // Routes pour la gestion des prix (pour les utilisateurs medium/admin)
+  // NOUVELLES ROUTES EXCEL PROPRES - VERSION FINALE
   
-  // Route de test pour diagnostiquer le problème
-  app.get('/api/admin/pricing/test-excel', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
-    console.log('🚀 ROUTE DE TEST EXCEL FONCTIONNELLE !');
-    
-    const testData = [['test', 'data'], ['Excel', 'works']];
-    const worksheet = XLSX.utils.aoa_to_sheet(testData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Test');
-    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-    
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename="test.xlsx"');
-    res.send(buffer);
-  });
-  
-  // Templates Excel pour import/export  
+  // Template Excel pour les prix des appareils
   app.get('/api/admin/pricing/devices/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
-    console.log('🔥🔥🔥 FORÇAGE ROUTE EXCEL - VERSION 3 🔥🔥🔥');
+    console.log('✅ NOUVELLE ROUTE EXCEL - Prix des appareils');
     
-    // Force Excel format - NO CSV!
-    const excelData = [
+    const devicePricingData = [
       ['deviceType', 'brand', 'model', 'basePrice', 'storage64GB', 'storage128GB', 'storage256GB', 'storage512GB', 'storage1TB'],
       ['iPhone', 'Apple', 'iPhone 13', 600, 0, 0, 100, 200, 350],
+      ['iPhone', 'Apple', 'iPhone 14', 700, 0, 0, 100, 200, 350],
+      ['iPhone', 'Apple', 'iPhone 15', 800, 0, 0, 150, 250, 400],
       ['Samsung', 'Samsung', 'Galaxy S21', 500, 0, 0, 80, 150, 280],
-      ['iPhone', 'Apple', 'iPhone 14', 700, 0, 0, 100, 200, 350]
+      ['Samsung', 'Samsung', 'Galaxy S22', 600, 0, 0, 100, 180, 320],
+      ['Samsung', 'Samsung', 'Galaxy S23', 700, 0, 0, 120, 200, 350]
     ];
     
     try {
-      const worksheet = XLSX.utils.aoa_to_sheet(excelData);
+      const worksheet = XLSX.utils.aoa_to_sheet(devicePricingData);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'DevicePricing');
       
-      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
       
-      // Force Excel headers
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="devices_template_EXCEL_v3.xlsx"');
+      res.setHeader('Content-Disposition', 'attachment; filename="template_prix_appareils.xlsx"');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
       
-      console.log('📊 Envoi du fichier Excel avec buffer de', excelBuffer.length, 'bytes');
-      res.send(excelBuffer);
+      console.log('📊 Fichier Excel généré:', buffer.length, 'bytes');
+      res.send(buffer);
     } catch (error) {
-      console.error('❌ Erreur génération Excel:', error);
-      res.status(500).json({ message: 'Erreur génération template Excel: ' + error.message });
+      console.error('❌ Erreur:', error);
+      res.status(500).json({ message: 'Erreur génération template: ' + error.message });
     }
   });
 
+  // Template Excel pour les coûts de réparation  
   app.get('/api/admin/pricing/repairs/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
-    console.log('🔥 NOUVELLE ROUTE EXCEL APPELÉE - Template des coûts de réparation');
+    console.log('✅ NOUVELLE ROUTE EXCEL - Coûts de réparation');
+    
+    const repairCostData = [
+      ['produit', 'type_reparation', 'cout_euros'],
+      ['iPhone 13', 'Ecran casse', 150],
+      ['iPhone 13', 'Batterie defaillante', 80],
+      ['iPhone 13', 'Camera arriere', 95],
+      ['iPhone 14', 'Ecran casse', 170],
+      ['iPhone 14', 'Batterie defaillante', 85],
+      ['Samsung Galaxy S21', 'Ecran casse', 120],
+      ['Samsung Galaxy S21', 'Batterie defaillante', 70],
+      ['Samsung Galaxy S22', 'Ecran casse', 140],
+      ['Samsung Galaxy S22', 'Batterie defaillante', 75]
+    ];
+    
     try {
-      const data = [
-        ['produit', 'panne', 'cout'],
-        ['iPhone 13', 'Ecran casse', 150],
-        ['iPhone 13', 'Batterie defaillante', 80],
-        ['iPhone 13', 'Camera arriere', 95],
-        ['iPhone 13', 'Haut-parleur', 60],
-        ['iPhone 14', 'Ecran casse', 170],
-        ['iPhone 14', 'Batterie defaillante', 85],
-        ['Samsung Galaxy S21', 'Ecran casse', 120],
-        ['Samsung Galaxy S21', 'Batterie defaillante', 70],
-        ['Samsung Galaxy S21', 'Camera arriere', 80],
-        ['Samsung Galaxy S22', 'Ecran casse', 140],
-        ['Samsung Galaxy S22', 'Batterie defaillante', 75]
-      ];
-      
-      const worksheet = XLSX.utils.aoa_to_sheet(data);
+      const worksheet = XLSX.utils.aoa_to_sheet(repairCostData);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'RepairCosts');
       
       const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
       
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="repair_costs_template_v2.xlsx"');
+      res.setHeader('Content-Disposition', 'attachment; filename="template_couts_reparation.xlsx"');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
+      
+      console.log('📊 Fichier Excel généré:', buffer.length, 'bytes');
       res.send(buffer);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error('❌ Erreur:', error);
+      res.status(500).json({ message: 'Erreur génération template: ' + error.message });
     }
   });
 
+  // Template Excel pour les décotes par grade
   app.get('/api/admin/pricing/grades/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    console.log('✅ NOUVELLE ROUTE EXCEL - Décotes par grade');
+    
+    const gradeDiscountData = [
+      ['grade', 'partie', 'decote_pourcentage', 'description'],
+      ['A+', 'ecran', 0, 'Parfait état - aucun défaut'],
+      ['A', 'ecran', 5, 'Très bon état - défauts minimes'],
+      ['B', 'ecran', 15, 'Bon état - légers défauts'],
+      ['C', 'ecran', 30, 'État moyen - défauts visibles'],
+      ['D', 'ecran', 50, 'Mauvais état - défauts majeurs'],
+      ['A+', 'dos', 0, 'Parfait état - aucun défaut'],
+      ['A', 'dos', 3, 'Très bon état - défauts minimes'],
+      ['B', 'dos', 10, 'Bon état - légers défauts'],
+      ['C', 'dos', 20, 'État moyen - défauts visibles'],
+      ['D', 'dos', 35, 'Mauvais état - défauts majeurs']
+    ];
+    
     try {
-      const data = [
-        ['gradeName', 'partType', 'discountPercentage', 'description'],
-        ['A+', 'screen', 0, 'Parfait etat'],
-        ['A', 'screen', 5, 'Tres bon etat'],
-        ['B', 'screen', 15, 'Bon etat avec legers defauts'],
-        ['C', 'screen', 30, 'Etat moyen'],
-        ['D', 'screen', 50, 'Mauvais etat'],
-        ['A+', 'back', 0, 'Parfait etat'],
-        ['A', 'back', 3, 'Tres bon etat'],
-        ['B', 'back', 10, 'Bon etat avec legers defauts'],
-        ['C', 'back', 20, 'Etat moyen'],
-        ['D', 'back', 35, 'Mauvais etat']
-      ];
-      
-      const worksheet = XLSX.utils.aoa_to_sheet(data);
+      const worksheet = XLSX.utils.aoa_to_sheet(gradeDiscountData);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'GradeDiscounts');
       
       const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
       
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="grade_discounts_template_v2.xlsx"');
+      res.setHeader('Content-Disposition', 'attachment; filename="template_decotes_grades.xlsx"');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
+      
+      console.log('📊 Fichier Excel généré:', buffer.length, 'bytes');
       res.send(buffer);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      console.error('❌ Erreur:', error);
+      res.status(500).json({ message: 'Erreur génération template: ' + error.message });
     }
   });
   

@@ -1699,6 +1699,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   
   // Templates Excel pour import/export  
   app.get('/api/admin/pricing/devices/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    console.log('🔥 ROUTE EXCEL DEVICES APPELÉE - NOUVELLE VERSION');
     try {
       const data = [
         ['deviceType', 'brand', 'model', 'basePrice', 'storage64GB', 'storage128GB', 'storage256GB', 'storage512GB', 'storage1TB'],

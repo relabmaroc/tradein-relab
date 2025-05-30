@@ -89,25 +89,53 @@ async function testICloudDirect() {
     console.log(`❌ Erreur avec imeidata.net: ${error.message}`);
   }
   
-  // Test 3: Service direct simple
-  console.log('\n📡 Test avec checkimei.com...');
+  // Test 3: imei.org check-imei/lost-stolen
+  console.log('\n📡 Test avec imei.org (lost-stolen check)...');
   try {
-    const response3 = await axios.get(`https://checkimei.com/check/${imei}`, {
+    const response3 = await axios.get(`https://imei.org/check-imei/lost-stolen/${imei}`, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
       },
-      timeout: 10000
+      timeout: 15000
     });
     
-    const pageText3 = response3.data;
-    console.log(`✅ Réponse reçue de checkimei.com (${pageText3.length} caractères)`);
+    const dom3 = new JSDOM(response3.data);
+    const document3 = dom3.window.document;
+    const pageText3 = document3.body.textContent || '';
     
-    // Rechercher des indicateurs de statut iCloud
+    console.log(`✅ Réponse reçue d'imei.org (${pageText3.length} caractères)`);
+    
+    // Rechercher des indicateurs spécifiques
     const hasICloudInfo = pageText3.includes('iCloud') || pageText3.includes('Activation Lock');
-    console.log(`📊 Informations iCloud trouvées: ${hasICloudInfo ? 'Oui' : 'Non'}`);
+    const hasLostStolen = pageText3.includes('Lost') || pageText3.includes('Stolen') || pageText3.includes('Blacklist');
+    const hasCleanStatus = pageText3.includes('Clean') || pageText3.includes('Not Lost') || pageText3.includes('Not Stolen');
+    
+    console.log(`📊 Informations iCloud: ${hasICloudInfo ? 'Oui' : 'Non'}`);
+    console.log(`🚫 Statut vol/perdu: ${hasLostStolen ? 'Problématique' : 'Non détecté'}`);
+    console.log(`✅ Statut clean: ${hasCleanStatus ? 'Oui' : 'Non'}`);
+    
+    // Extraire des sections spécifiques si disponibles
+    const statusElements = document3.querySelectorAll('.status, .result, .info, .check-result');
+    if (statusElements.length > 0) {
+      console.log(`📋 Éléments de statut trouvés: ${statusElements.length}`);
+      statusElements.forEach((element, index) => {
+        const text = element.textContent?.trim();
+        if (text && text.length > 0 && text.length < 200) {
+          console.log(`   ${index + 1}. ${text}`);
+        }
+      });
+    }
+    
+    return {
+      service: 'imei.org',
+      hasICloudInfo,
+      hasLostStolen,
+      hasCleanStatus,
+      statusElements: statusElements.length
+    };
     
   } catch (error) {
-    console.log(`❌ Erreur avec checkimei.com: ${error.message}`);
+    console.log(`❌ Erreur avec imei.org: ${error.message}`);
   }
 }
 

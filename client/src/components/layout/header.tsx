@@ -161,15 +161,7 @@ export default function Header() {
           </NavigationMenuItem>
         );
         
-        links.push(
-          <NavigationMenuItem key="admin-imei-test">
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/admin/imei-test">
-                Test IMEI
-              </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        );
+
         
         links.push(
           <NavigationMenuItem key="admin-reports">

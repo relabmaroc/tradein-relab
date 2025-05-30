@@ -18,7 +18,7 @@ import ManagerDashboard from "@/pages/admin/manager-dashboard";
 import CreditReport from "@/pages/admin/credit-report";
 import InventoryTracking from "@/pages/admin/inventory-tracking";
 import PricingManagement from "@/pages/admin/pricing-management";
-import IMEITest from "@/pages/admin/imei-test";
+
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
 import CameraGrading from "@/pages/camera-grading";
@@ -117,11 +117,7 @@ function Router() {
         component={PricingManagement} 
         roles={["admin", "mid_admin"]} 
       />
-      <RoleProtectedRoute 
-        path="/admin/imei-test" 
-        component={IMEITest} 
-        roles={["admin"]} 
-      />
+
       <RoleProtectedRoute 
         path="/admin/users" 
         component={AdminDashboard} 

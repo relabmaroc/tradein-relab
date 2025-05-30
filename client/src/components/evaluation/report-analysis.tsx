@@ -397,64 +397,7 @@ export default function ReportAnalysis({
                       </div>
                     </div>
 
-                    {/* Authenticité des composants */}
-                    <div>
-                      <h5 className="font-medium mb-3">Component Authenticity</h5>
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center">
-                            <span className="text-sm">Display</span>
-                          </div>
-                          <div className="flex items-center">
-                            <span className="h-2 w-2 rounded-full bg-green-500 mr-2"></span>
-                            <span className="text-sm text-green-500">Original</span>
-                          </div>
-                        </div>
-                        
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center">
-                            <span className="text-sm">Front Camera</span>
-                          </div>
-                          <div className="flex items-center">
-                            <span className="h-2 w-2 rounded-full bg-green-500 mr-2"></span>
-                            <span className="text-sm text-green-500">Original</span>
-                          </div>
-                        </div>
-                        
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center">
-                            <span className="text-sm">Rear Camera</span>
-                          </div>
-                          <div className="flex items-center">
-                            <span className="h-2 w-2 rounded-full bg-green-500 mr-2"></span>
-                            <span className="text-sm text-green-500">Original</span>
-                          </div>
-                        </div>
-                        
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center">
-                            <span className="text-sm">Battery</span>
-                          </div>
-                          <div className="flex items-center">
-                            <span className="h-2 w-2 rounded-full bg-red-500 mr-2"></span>
-                            <span className="text-sm text-red-500">Non-Original</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
 
-                    {/* Alerte pour pièce non originale */}
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                      <div className="flex items-start">
-                        <AlertCircle className="h-5 w-5 text-red-500 mr-2 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <h5 className="font-medium text-red-700">Batterie non originale détectée</h5>
-                          <p className="text-sm text-red-600 mt-1">
-                            La batterie installée n'est pas une pièce d'origine Apple. Cela peut affecter les performances, l'autonomie et la sécurité de l'appareil.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center p-8 text-center">

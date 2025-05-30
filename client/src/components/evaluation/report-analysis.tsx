@@ -307,6 +307,23 @@ export default function ReportAnalysis({
                         
                         <div className="text-sm text-gray-500">iOS</div>
                         <div className="text-sm text-right">{reportData.ios}</div>
+                        
+                        <div className="text-sm text-gray-500">Battery Health</div>
+                        <div className="text-sm text-right">{reportData.batteryHealth}</div>
+                        
+                        {reportData.color && (
+                          <>
+                            <div className="text-sm text-gray-500">Color</div>
+                            <div className="text-sm text-right">{reportData.color}</div>
+                          </>
+                        )}
+                        
+                        {reportData.activationDate && (
+                          <>
+                            <div className="text-sm text-gray-500">Activation Date</div>
+                            <div className="text-sm text-right">{reportData.activationDate}</div>
+                          </>
+                        )}
                       </div>
                     </div>
 

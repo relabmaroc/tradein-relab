@@ -1,0 +1,27 @@
+{
+  "model": "iPhone14,2",
+  "serial": "J7X9V7N7TL",
+  "imei": "350060428843544",
+  "ios": "18.3.2",
+  "batteryHealth": "Unknown",
+  "batteryCapacity": 57,
+  "batteryCycles": 0,
+  "batteryStatus": "Charging",
+  "storageTotal": 128,
+  "storageAvailable": 102.4,
+  "storageUsed": 25.6,
+  "storagePercentage": 20,
+  "securityStatus": {
+    "iCloudLock": "Unlocked",
+    "findMyiPhone": "Disabled",
+    "carrierLock": "Unlocked"
+  },
+  "componentAuthenticity": {
+    "display": "Original",
+    "frontCamera": "Original",
+    "rearCamera": "Original",
+    "battery": "Non-Original"
+  },
+  "executionTime": 5418,
+  "partType": ""
+}

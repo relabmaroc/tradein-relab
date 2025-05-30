@@ -7,6 +7,8 @@ interface DeviceReport {
   serial: string;
   imei: string | null;
   ios: string;
+  color: string | null;
+  activationDate: string | null;
   batteryHealth: string;
   batteryCapacity: number;
   batteryCycles: number;
@@ -40,6 +42,8 @@ Extrayez toutes les informations visibles dans l'image concernant l'appareil, no
    - Numéro de série
    - IMEI (si visible)
    - Version iOS
+   - Couleur de l'appareil (si visible)
+   - Date d'activation (si visible)
    - Type de production (si visible)
 
 2. État de la batterie :
@@ -75,6 +79,8 @@ Répondez UNIQUEMENT en format JSON avec la structure suivante, sans aucun texte
   "serial": string,
   "imei": string ou null,
   "ios": string,
+  "color": string ou null,
+  "activationDate": string ou null,
   "batteryHealth": string,
   "batteryCapacity": number,
   "batteryCycles": number,

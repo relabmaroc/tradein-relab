@@ -1697,30 +1697,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
-  // Route de test publique pour vérifier l'iCloud (sans auth)
-  app.post('/api/test-icloud', async (req: Request, res: Response) => {
-    try {
-      const { imei } = req.body;
-      if (!imei) {
-        return res.status(400).json({ success: false, message: 'IMEI requis' });
-      }
 
-      console.log(`[iCloud Test] Test demandé pour: ${imei}`);
-      const result = await icloudVerificationService.verifyiCloudStatus(imei);
-      
-      res.json({
-        success: true,
-        data: result,
-        message: `Statut iCloud vérifié via ${result.source}`
-      });
-    } catch (error) {
-      console.error('[iCloud Test] Erreur:', error);
-      res.status(500).json({
-        success: false,
-        message: error instanceof Error ? error.message : 'Erreur inconnue'
-      });
-    }
-  });
 
   // Route de vérification IMEI
   app.post('/api/verify-imei', authenticate, async (req: Request, res: Response) => {

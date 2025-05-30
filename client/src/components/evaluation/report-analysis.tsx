@@ -369,37 +369,7 @@ export default function ReportAnalysis({
                       </div>
                     </div>
 
-                    {/* Statut de sécurité (iCloud) - Seulement pour les appareils Apple */}
-                    {(reportData.model?.toLowerCase().includes('iphone') || reportData.model?.toLowerCase().includes('ipad')) && reportData.icloudVerification && (
-                      <div className="bg-gray-50 p-4 rounded-lg">
-                        <div className="flex items-start mb-3">
-                          <Shield className="h-5 w-5 text-blue-500 mr-2 mt-0.5" />
-                          <h5 className="font-medium">Statut iCloud</h5>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 gap-y-2 mt-3">
-                          <div className="text-sm text-gray-500">Status</div>
-                          <div className="text-sm text-right flex items-center justify-end gap-2">
-                            {reportData.icloudVerification.isLocked ? 'Verrouillé' : 'Libre'}
-                            <div className={`w-2 h-2 rounded-full ${
-                              reportData.icloudVerification.isLocked ? 'bg-red-500' : 'bg-green-500'
-                            }`} title={`iCloud ${reportData.icloudVerification.isLocked ? 'verrouillé' : 'libre'} - Source: ${reportData.icloudVerification.source}`} />
-                          </div>
-                          
-                          <div className="text-sm text-gray-500">Find My</div>
-                          <div className="text-sm text-right">
-                            {reportData.icloudVerification.findMyEnabled ? 'Activé' : 'Désactivé'}
-                          </div>
-                          
-                          {reportData.icloudVerification.deviceName && (
-                            <>
-                              <div className="text-sm text-gray-500">Nom</div>
-                              <div className="text-sm text-right">{reportData.icloudVerification.deviceName}</div>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    )}
+
 
                     {/* État de la batterie */}
                     <div className="bg-gray-50 p-4 rounded-lg">

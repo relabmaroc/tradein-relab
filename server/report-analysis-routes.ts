@@ -3,6 +3,7 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { reportAnalysisService } from './report-analysis-service';
+import { appleSerialService } from './apple-serial-service';
 
 // Configuration de Multer pour le téléchargement des rapports
 const memoryStorage = multer.memoryStorage();
@@ -62,11 +63,39 @@ reportRouter.post('/analyze', upload.single('reportImage'), async (req: Request,
       });
     }
 
+    let reportData = analysis.data!;
+
+    // Si nous avons un numéro de série, essayons de récupérer les informations Apple
+    if (reportData.serial && reportData.serial !== 'Unknown') {
+      console.log(`[ReportAnalysis] Récupération des informations Apple pour le numéro de série: ${reportData.serial}`);
+      
+      try {
+        const appleInfo = await appleSerialService.getDeviceInfo(reportData.serial);
+        
+        if (appleInfo.success && appleInfo.data) {
+          console.log(`[ReportAnalysis] Informations Apple récupérées:`, appleInfo.data);
+          
+          // Compléter les données avec les informations Apple
+          if (appleInfo.data.activationDate && !reportData.activationDate) {
+            reportData.activationDate = appleInfo.data.activationDate;
+          }
+          
+          if (appleInfo.data.color && !reportData.color) {
+            reportData.color = appleInfo.data.color;
+          }
+        } else {
+          console.log(`[ReportAnalysis] Impossible de récupérer les informations Apple: ${appleInfo.error}`);
+        }
+      } catch (error) {
+        console.error(`[ReportAnalysis] Erreur lors de la récupération des informations Apple:`, error);
+      }
+    }
+
     // Renvoyer le résultat
     return res.status(200).json({
       success: true,
       message: 'Analyse du rapport terminée avec succès',
-      result: analysis.data,
+      result: reportData,
       imageUrl: `/uploads/report-analysis/${newFilename}`,
       executionTime
     });

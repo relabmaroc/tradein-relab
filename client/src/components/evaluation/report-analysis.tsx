@@ -38,8 +38,10 @@ interface ReportAnalysisProps {
 interface DeviceReport {
   model: string;
   serial: string;
-  imei: string;
+  imei: string | null;
   ios: string;
+  color: string | null;
+  activationDate: string | null;
   batteryHealth: string;
   batteryCapacity: number;
   batteryCycles: number;
@@ -58,6 +60,10 @@ interface DeviceReport {
     frontCamera: string;
     rearCamera: string;
     battery: string;
+  };
+  imeiVerification?: {
+    isValid: boolean;
+    source: string;
   };
 }
 

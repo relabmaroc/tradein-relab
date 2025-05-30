@@ -199,8 +199,8 @@ class ICloudVerificationService {
       const model = document.querySelector('.device-model')?.textContent?.trim();
       
       return {
-        isLocked: icloudStatus?.toLowerCase().includes('on') || icloudStatus?.toLowerCase().includes('locked'),
-        findMyEnabled: findMyStatus?.toLowerCase().includes('on') || findMyStatus?.toLowerCase().includes('enabled'),
+        isLocked: icloudStatus?.toLowerCase().includes('on') || icloudStatus?.toLowerCase().includes('locked') || false,
+        findMyEnabled: findMyStatus?.toLowerCase().includes('on') || findMyStatus?.toLowerCase().includes('enabled') || false,
         deviceModel: model,
         status: icloudStatus,
         source: 'imeidata.net'
@@ -209,7 +209,7 @@ class ICloudVerificationService {
       return {
         isLocked: false,
         source: 'imeidata.net',
-        error: error.message
+        error: error instanceof Error ? error.message : 'Unknown error'
       };
     }
   }

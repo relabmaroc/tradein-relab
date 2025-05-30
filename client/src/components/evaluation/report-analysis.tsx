@@ -121,10 +121,57 @@ export default function ReportAnalysis({
       if (data.success && data.result) {
         const resultData = data.result;
         setReportData(resultData);
-        toast({
-          title: "Rapport analysé",
-          description: `Analyse terminée en ${data.executionTime ? (data.executionTime/1000).toFixed(1) + 's' : 'quelques secondes'}.`,
-        });
+        
+        // Vérifier automatiquement l'IMEI si présent
+        if (resultData.imei && resultData.imei !== 'Non disponible') {
+          console.log('IMEI détecté, vérification en cours:', resultData.imei);
+          try {
+            const imeiResponse = await fetch('/api/verify-imei', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ imei: resultData.imei }),
+            });
+
+            const imeiData = await imeiResponse.json();
+            
+            if (imeiData.success && imeiData.data) {
+              // Ajouter les informations de vérification IMEI aux données du rapport
+              resultData.imeiVerification = {
+                isValid: imeiData.data.isValid,
+                brand: imeiData.data.brand,
+                model: imeiData.data.model,
+                isBlacklisted: imeiData.data.isBlacklisted,
+                iCloudStatus: imeiData.data.iCloudStatus,
+                source: imeiData.data.source
+              };
+              
+              toast({
+                title: "Rapport analysé et IMEI vérifié",
+                description: `IMEI ${imeiData.data.isValid ? 'valide' : 'invalide'} via ${imeiData.data.source}`,
+              });
+            } else {
+              toast({
+                title: "Rapport analysé",
+                description: "IMEI non vérifié - continuez l'évaluation",
+                variant: "default"
+              });
+            }
+          } catch (imeiError) {
+            console.error('Erreur de vérification IMEI:', imeiError);
+            toast({
+              title: "Rapport analysé",
+              description: "IMEI non vérifié - continuez l'évaluation",
+              variant: "default"
+            });
+          }
+        } else {
+          toast({
+            title: "Rapport analysé",
+            description: `Analyse terminée en ${data.executionTime ? (data.executionTime/1000).toFixed(1) + 's' : 'quelques secondes'}.`,
+          });
+        }
         
         // Si une fonction de rappel est fournie, l'appeler avec les données analysées
         if (onAnalysisComplete) {
@@ -274,7 +321,14 @@ export default function ReportAnalysis({
                         <div className="text-sm text-right">{reportData.serial}</div>
                         
                         <div className="text-sm text-gray-500">IMEI</div>
-                        <div className="text-sm text-right">{reportData.imei}</div>
+                        <div className="text-sm text-right flex items-center justify-end gap-2">
+                          {reportData.imei}
+                          {reportData.imeiVerification && (
+                            <div className={`w-2 h-2 rounded-full ${
+                              reportData.imeiVerification.isValid ? 'bg-green-500' : 'bg-red-500'
+                            }`} title={`IMEI ${reportData.imeiVerification.isValid ? 'valide' : 'invalide'} - Source: ${reportData.imeiVerification.source}`} />
+                          )}
+                        </div>
                         
                         <div className="text-sm text-gray-500">iOS</div>
                         <div className="text-sm text-right">{reportData.ios}</div>

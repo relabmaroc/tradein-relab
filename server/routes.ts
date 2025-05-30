@@ -1735,41 +1735,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
-  // Route de vérification du statut iCloud
-  app.post('/api/verify-icloud', authenticate, async (req: Request, res: Response) => {
-    try {
-      const { imei } = req.body;
-      
-      if (!imei) {
-        return res.status(400).json({ message: 'IMEI requis pour vérifier le statut iCloud' });
-      }
-      
-      console.log(`[iCloud] Vérification demandée pour: ${imei}`);
-      const result = await icloudVerificationService.verifyiCloudStatus(imei);
-      
-      res.status(200).json({
-        success: true,
-        data: result
-      });
-    } catch (error: any) {
-      console.error('[iCloud] Erreur lors de la vérification:', error);
-      res.status(500).json({ 
-        success: false,
-        message: 'Erreur lors de la vérification du statut iCloud',
-        error: error.message 
-      });
-    }
-  });
 
-  // Statistiques des providers iCloud (admin seulement)
-  app.get('/api/admin/icloud-stats', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
-    try {
-      const stats = icloudVerificationService.getProviderStats();
-      res.status(200).json(stats);
-    } catch (error: any) {
-      res.status(500).json({ message: error.message });
-    }
-  });
 
   // Routes pour la gestion des prix (pour les utilisateurs medium/admin)
   // NOUVELLES ROUTES EXCEL PROPRES - VERSION FINALE

@@ -153,53 +153,10 @@ export default function ReportAnalysis({
             console.error('Erreur de vérification IMEI:', imeiError);
           }
 
-          // Vérification iCloud (seulement pour les appareils Apple)
-          if (resultData.model?.toLowerCase().includes('iphone') || resultData.model?.toLowerCase().includes('ipad')) {
-            try {
-              const icloudResponse = await fetch('/api/verify-icloud', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ imei: resultData.imei }),
-              });
-
-              const icloudData = await icloudResponse.json();
-              
-              if (icloudData.success && icloudData.data) {
-                // Ajouter les informations de vérification iCloud aux données du rapport
-                resultData.icloudVerification = {
-                  isLocked: icloudData.data.isLocked,
-                  findMyEnabled: icloudData.data.findMyEnabled,
-                  deviceModel: icloudData.data.deviceModel,
-                  deviceName: icloudData.data.deviceName,
-                  status: icloudData.data.status,
-                  source: icloudData.data.source
-                };
-
-                toast({
-                  title: "Analyse complète",
-                  description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}, iCloud ${icloudData.data.isLocked ? 'verrouillé' : 'libre'}`,
-                });
-              } else {
-                toast({
-                  title: "Rapport analysé et IMEI vérifié", 
-                  description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}, iCloud non vérifié`,
-                });
-              }
-            } catch (icloudError) {
-              console.error('Erreur de vérification iCloud:', icloudError);
-              toast({
-                title: "Rapport analysé et IMEI vérifié",
-                description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}, iCloud non vérifié`,
-              });
-            }
-          } else {
-            toast({
-              title: "Rapport analysé et IMEI vérifié",
-              description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}`,
-            });
-          }
+          toast({
+            title: "Rapport analysé et IMEI vérifié",
+            description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}`,
+          });
         } else {
           toast({
             title: "Rapport analysé",
@@ -435,12 +392,6 @@ export default function ReportAnalysis({
                       </div>
 
                       <div className="grid grid-cols-2 gap-y-2 mt-3">
-                        <div className="text-sm text-gray-500">iCloud Lock</div>
-                        <div className="text-sm text-right text-green-500">{reportData.securityStatus.iCloudLock}</div>
-                        
-                        <div className="text-sm text-gray-500">Find My iPhone</div>
-                        <div className="text-sm text-right text-green-500">{reportData.securityStatus.findMyiPhone}</div>
-                        
                         <div className="text-sm text-gray-500">Carrier Lock</div>
                         <div className="text-sm text-right text-green-500">{reportData.securityStatus.carrierLock}</div>
                       </div>

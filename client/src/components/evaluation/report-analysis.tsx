@@ -122,9 +122,11 @@ export default function ReportAnalysis({
         const resultData = data.result;
         setReportData(resultData);
         
-        // Vérifier automatiquement l'IMEI si présent
+        // Vérifier automatiquement l'IMEI et le statut iCloud si présent
         if (resultData.imei && resultData.imei !== 'Non disponible') {
-          console.log('IMEI détecté, vérification en cours:', resultData.imei);
+          console.log('IMEI détecté, vérification IMEI et iCloud en cours:', resultData.imei);
+          
+          // Vérification IMEI
           try {
             const imeiResponse = await fetch('/api/verify-imei', {
               method: 'POST',
@@ -146,24 +148,56 @@ export default function ReportAnalysis({
                 iCloudStatus: imeiData.data.iCloudStatus,
                 source: imeiData.data.source
               };
-              
-              toast({
-                title: "Rapport analysé et IMEI vérifié",
-                description: `IMEI ${imeiData.data.isValid ? 'valide' : 'invalide'} via ${imeiData.data.source}`,
-              });
-            } else {
-              toast({
-                title: "Rapport analysé",
-                description: "IMEI non vérifié - continuez l'évaluation",
-                variant: "default"
-              });
             }
           } catch (imeiError) {
             console.error('Erreur de vérification IMEI:', imeiError);
+          }
+
+          // Vérification iCloud (seulement pour les appareils Apple)
+          if (resultData.model?.toLowerCase().includes('iphone') || resultData.model?.toLowerCase().includes('ipad')) {
+            try {
+              const icloudResponse = await fetch('/api/verify-icloud', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ imei: resultData.imei }),
+              });
+
+              const icloudData = await icloudResponse.json();
+              
+              if (icloudData.success && icloudData.data) {
+                // Ajouter les informations de vérification iCloud aux données du rapport
+                resultData.icloudVerification = {
+                  isLocked: icloudData.data.isLocked,
+                  findMyEnabled: icloudData.data.findMyEnabled,
+                  deviceModel: icloudData.data.deviceModel,
+                  deviceName: icloudData.data.deviceName,
+                  status: icloudData.data.status,
+                  source: icloudData.data.source
+                };
+
+                toast({
+                  title: "Analyse complète",
+                  description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}, iCloud ${icloudData.data.isLocked ? 'verrouillé' : 'libre'}`,
+                });
+              } else {
+                toast({
+                  title: "Rapport analysé et IMEI vérifié", 
+                  description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}, iCloud non vérifié`,
+                });
+              }
+            } catch (icloudError) {
+              console.error('Erreur de vérification iCloud:', icloudError);
+              toast({
+                title: "Rapport analysé et IMEI vérifié",
+                description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}, iCloud non vérifié`,
+              });
+            }
+          } else {
             toast({
-              title: "Rapport analysé",
-              description: "IMEI non vérifié - continuez l'évaluation",
-              variant: "default"
+              title: "Rapport analysé et IMEI vérifié",
+              description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}`,
             });
           }
         } else {
@@ -334,6 +368,38 @@ export default function ReportAnalysis({
                         <div className="text-sm text-right">{reportData.ios}</div>
                       </div>
                     </div>
+
+                    {/* Statut de sécurité (iCloud) - Seulement pour les appareils Apple */}
+                    {(reportData.model?.toLowerCase().includes('iphone') || reportData.model?.toLowerCase().includes('ipad')) && reportData.icloudVerification && (
+                      <div className="bg-gray-50 p-4 rounded-lg">
+                        <div className="flex items-start mb-3">
+                          <Shield className="h-5 w-5 text-blue-500 mr-2 mt-0.5" />
+                          <h5 className="font-medium">Statut iCloud</h5>
+                        </div>
+                        
+                        <div className="grid grid-cols-2 gap-y-2 mt-3">
+                          <div className="text-sm text-gray-500">Status</div>
+                          <div className="text-sm text-right flex items-center justify-end gap-2">
+                            {reportData.icloudVerification.isLocked ? 'Verrouillé' : 'Libre'}
+                            <div className={`w-2 h-2 rounded-full ${
+                              reportData.icloudVerification.isLocked ? 'bg-red-500' : 'bg-green-500'
+                            }`} title={`iCloud ${reportData.icloudVerification.isLocked ? 'verrouillé' : 'libre'} - Source: ${reportData.icloudVerification.source}`} />
+                          </div>
+                          
+                          <div className="text-sm text-gray-500">Find My</div>
+                          <div className="text-sm text-right">
+                            {reportData.icloudVerification.findMyEnabled ? 'Activé' : 'Désactivé'}
+                          </div>
+                          
+                          {reportData.icloudVerification.deviceName && (
+                            <>
+                              <div className="text-sm text-gray-500">Nom</div>
+                              <div className="text-sm text-right">{reportData.icloudVerification.deviceName}</div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     {/* État de la batterie */}
                     <div className="bg-gray-50 p-4 rounded-lg">

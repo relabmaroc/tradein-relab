@@ -62,37 +62,54 @@ class ICloudVerificationService {
   }
 
   /**
-   * Vérifie le statut iCloud via iUnlocker
+   * Vérifie le statut iCloud via iUnlocker (scraping HTML)
    */
   private async checkIUnlocker(imei: string): Promise<ICloudCheckResult> {
     try {
-      const response = await axios.post('https://www.iunlocker.com/check_imei.php', {
-        imei: imei,
-        service: 'icloud_status'
-      }, {
+      // iUnlocker fonctionne en scraping HTML de leur page de vérification gratuite
+      const response = await axios.get(`https://www.iunlocker.com/en/icloud-check/${imei}`, {
         headers: {
           'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Referer': 'https://www.iunlocker.com/',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
         },
         timeout: 15000
       });
 
-      const data = response.data;
+      const dom = new JSDOM(response.data);
+      const document = dom.window.document;
+
+      // Extraire les informations depuis la page HTML
+      const icloudLockElement = document.querySelector('[data-label="iCloud Lock"], .icloud-lock, #icloud-status');
+      const findMyElement = document.querySelector('[data-label="Find My"], .findmy-status, #findmy-status');
+      const modelElement = document.querySelector('[data-label="Model"], .device-model, #device-model');
+      
+      // Rechercher dans le texte de la page les mots-clés
+      const pageText = document.body.textContent || '';
+      
+      // Détecter si iCloud Lock est ON
+      const icloudOn = pageText.includes('iCloud Lock') && 
+                      (pageText.includes(': ON') || pageText.includes('ON') || 
+                       pageText.includes('Locked') || pageText.includes('Enabled'));
+      
+      // Détecter si c'est temporairement indisponible (service payant requis)
+      const temporaryUnavailable = pageText.includes('Temporary unavailable') || 
+                                   pageText.includes('Premium') || 
+                                   pageText.includes('paid service');
+      
+      const status = temporaryUnavailable ? 'Premium required' : (icloudOn ? 'ON' : 'OFF');
       
       return {
-        isLocked: data.icloud_status === 'ON' || data.findmy === 'ON',
-        findMyEnabled: data.findmy === 'ON',
-        deviceModel: data.model,
-        deviceName: data.device_name,
-        status: data.icloud_status,
+        isLocked: icloudOn,
+        findMyEnabled: pageText.includes('Find My') && pageText.includes('ON'),
+        deviceModel: modelElement?.textContent?.trim(),
+        status: status,
         source: 'iunlocker.com'
       };
     } catch (error) {
       return {
         isLocked: false,
         source: 'iunlocker.com',
-        error: error.message
+        error: error instanceof Error ? error.message : 'Unknown error'
       };
     }
   }
@@ -123,7 +140,7 @@ class ICloudVerificationService {
       return {
         isLocked: false,
         source: 'icloudchecker.net',
-        error: error.message
+        error: error instanceof Error ? error.message : 'Unknown error'
       };
     }
   }
@@ -156,7 +173,7 @@ class ICloudVerificationService {
       return {
         isLocked: false,
         source: 'freeiphoneimei.net',
-        error: error.message
+        error: error instanceof Error ? error.message : 'Unknown error'
       };
     }
   }

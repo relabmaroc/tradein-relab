@@ -77,13 +77,7 @@ async function testICloudDirect() {
     const isLocked = icloudStatus?.toLowerCase().includes('on') || icloudStatus?.toLowerCase().includes('locked');
     console.log(`🔒 Interprétation: ${isLocked ? 'VERROUILLÉ' : 'LIBRE'}`);
     
-    return {
-      service: 'imeidata.net',
-      isLocked: isLocked,
-      icloudStatus,
-      findMyStatus,
-      model
-    };
+    console.log(`Service imeidata.net testé, passage au suivant...`);
     
   } catch (error) {
     console.log(`❌ Erreur avec imeidata.net: ${error.message}`);

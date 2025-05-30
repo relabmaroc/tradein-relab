@@ -251,10 +251,10 @@ class IMEIVerificationService {
     // Obtenir les informations TAC de base
     const tacInfo = this.getTACInfo(cleanImei);
 
-    // Essayer les providers externes avec rotation
-    const provider = this.getNextAvailableProvider();
+    // Essayer tous les providers disponibles jusqu'à obtenir un résultat valide
+    const availableProviders = this.providers.filter(p => p.isAvailable && (Date.now() - p.lastUsed) >= p.cooldownMs);
     
-    if (!provider) {
+    if (availableProviders.length === 0) {
       console.log('[IMEI] Aucun provider disponible, utilisation TAC seulement');
       const result: IMEICheckResult = {
         isValid: true,
@@ -267,38 +267,50 @@ class IMEIVerificationService {
       return result;
     }
 
-    try {
-      console.log(`[IMEI] Vérification avec ${provider.name} pour ${cleanImei}`);
-      provider.lastUsed = Date.now();
-      
-      const result = await provider.checkIMEI(cleanImei);
-      
-      // Combiner avec les infos TAC si nécessaire
-      if (!result.brand && tacInfo.brand) {
-        result.brand = tacInfo.brand;
-        result.model = tacInfo.model;
-      }
-      
-      // Mettre en cache si succès
-      if (result.isValid) {
+    // Essayer chaque provider jusqu'à obtenir un résultat valide
+    for (const provider of availableProviders) {
+      try {
+        console.log(`[IMEI] Vérification avec ${provider.name} pour ${cleanImei}`);
+        provider.lastUsed = Date.now();
+        
+        const result = await provider.checkIMEI(cleanImei);
+        
+        // Si le résultat contient une erreur (comme 403), essayer le suivant
+        if (result.error) {
+          console.log(`[IMEI] ${provider.name} a retourné une erreur: ${result.error}, essai du provider suivant`);
+          continue;
+        }
+        
+        // Combiner avec les infos TAC si nécessaire
+        if (!result.brand && tacInfo.brand) {
+          result.brand = tacInfo.brand;
+          result.model = tacInfo.model;
+        }
+
+        console.log(`[IMEI] Vérification réussie avec ${provider.name}`);
+        // Mettre en cache
         this.cache.set(cleanImei, { result, timestamp: Date.now() });
+        return result;
+        
+      } catch (error) {
+        console.error(`[IMEI] Erreur avec ${provider.name}:`, error);
+        // Continuer avec le provider suivant
+        continue;
       }
-      
-      return result;
-    } catch (error) {
-      console.error(`[IMEI] Erreur avec ${provider.name}:`, error);
-      provider.isAvailable = false;
-      
-      // Fallback sur TAC seulement
-      const result: IMEICheckResult = {
-        isValid: true,
-        ...tacInfo,
-        source: 'tac-fallback',
-        error: `Provider ${provider.name} indisponible`
-      };
-      
-      return result;
     }
+    
+    // Si tous les providers ont échoué, utiliser TAC comme fallback
+    console.log('[IMEI] Tous les providers ont échoué, utilisation TAC comme fallback');
+    const result: IMEICheckResult = {
+      isValid: true,
+      ...tacInfo,
+      source: 'tac-fallback',
+      error: 'Tous les providers externes indisponibles'
+    };
+    
+    // Mettre en cache
+    this.cache.set(cleanImei, { result, timestamp: Date.now() });
+    return result;
   }
 
   /**

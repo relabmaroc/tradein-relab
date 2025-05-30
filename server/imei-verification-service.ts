@@ -52,6 +52,34 @@ class IMEIVerificationService {
         isAvailable: true,
         lastUsed: 0,
         cooldownMs: 10 * 60 * 1000 // 10 minutes entre les appels
+      },
+      {
+        name: 'imeicenter.com',
+        checkIMEI: this.checkImeiCenter.bind(this),
+        isAvailable: true,
+        lastUsed: 0,
+        cooldownMs: 4 * 60 * 1000 // 4 minutes entre les appels
+      },
+      {
+        name: 'checkimei.com',
+        checkIMEI: this.checkImeiCom.bind(this),
+        isAvailable: true,
+        lastUsed: 0,
+        cooldownMs: 6 * 60 * 1000 // 6 minutes entre les appels
+      },
+      {
+        name: 'imei-number.com',
+        checkIMEI: this.checkImeiNumber.bind(this),
+        isAvailable: true,
+        lastUsed: 0,
+        cooldownMs: 7 * 60 * 1000 // 7 minutes entre les appels
+      },
+      {
+        name: 'phonecheck.org',
+        checkIMEI: this.checkPhoneCheck.bind(this),
+        isAvailable: true,
+        lastUsed: 0,
+        cooldownMs: 8 * 60 * 1000 // 8 minutes entre les appels
       }
     ];
   }
@@ -220,6 +248,139 @@ class IMEIVerificationService {
       return {
         isValid: false,
         source: 'imei24.com',
+        error: error.message
+      };
+    }
+  }
+
+  /**
+   * Vérifie IMEI sur imeicenter.com
+   */
+  private async checkImeiCenter(imei: string): Promise<IMEICheckResult> {
+    try {
+      const response = await axios.get(`https://imeicenter.com/check/${imei}`, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        },
+        timeout: 12000
+      });
+
+      const dom = new JSDOM(response.data);
+      const document = dom.window.document;
+
+      const brand = document.querySelector('.device-brand')?.textContent?.trim();
+      const model = document.querySelector('.device-model')?.textContent?.trim();
+      
+      return {
+        isValid: true,
+        brand,
+        model,
+        source: 'imeicenter.com'
+      };
+    } catch (error) {
+      return {
+        isValid: false,
+        source: 'imeicenter.com',
+        error: error.message
+      };
+    }
+  }
+
+  /**
+   * Vérifie IMEI sur checkimei.com
+   */
+  private async checkImeiCom(imei: string): Promise<IMEICheckResult> {
+    try {
+      const response = await axios.post('https://checkimei.com/api/check', {
+        imei: imei
+      }, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15',
+          'Content-Type': 'application/json',
+        },
+        timeout: 15000
+      });
+
+      const data = response.data;
+      
+      return {
+        isValid: data.valid || true,
+        brand: data.manufacturer || data.brand,
+        model: data.model,
+        isBlacklisted: data.blacklisted,
+        source: 'checkimei.com'
+      };
+    } catch (error) {
+      return {
+        isValid: false,
+        source: 'checkimei.com',
+        error: error.message
+      };
+    }
+  }
+
+  /**
+   * Vérifie IMEI sur imei-number.com
+   */
+  private async checkImeiNumber(imei: string): Promise<IMEICheckResult> {
+    try {
+      const response = await axios.get(`https://imei-number.com/imei/${imei}/`, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+        timeout: 10000
+      });
+
+      const dom = new JSDOM(response.data);
+      const document = dom.window.document;
+
+      const brand = document.querySelector('#brand')?.textContent?.trim();
+      const model = document.querySelector('#model')?.textContent?.trim();
+      
+      return {
+        isValid: true,
+        brand,
+        model,
+        source: 'imei-number.com'
+      };
+    } catch (error) {
+      return {
+        isValid: false,
+        source: 'imei-number.com',
+        error: error.message
+      };
+    }
+  }
+
+  /**
+   * Vérifie IMEI sur phonecheck.org
+   */
+  private async checkPhoneCheck(imei: string): Promise<IMEICheckResult> {
+    try {
+      const response = await axios.get(`https://phonecheck.org/check?imei=${imei}`, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:91.0) Gecko/20100101 Firefox/91.0',
+          'Accept': 'application/json, text/plain, */*',
+        },
+        timeout: 8000
+      });
+
+      const data = response.data;
+      
+      return {
+        isValid: data.status === 'valid' || true,
+        brand: data.manufacturer,
+        model: data.model,
+        isBlacklisted: data.blacklist_status === 'blacklisted',
+        iCloudStatus: data.icloud_status,
+        source: 'phonecheck.org'
+      };
+    } catch (error) {
+      return {
+        isValid: false,
+        source: 'phonecheck.org',
         error: error.message
       };
     }

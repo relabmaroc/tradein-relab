@@ -165,6 +165,29 @@ reportRouter.post('/analyze-path', async (req: Request, res: Response) => {
   }
 });
 
+// Route de test pour le service Apple
+reportRouter.get('/test-apple-serial/:serialNumber', async (req: Request, res: Response) => {
+  try {
+    const { serialNumber } = req.params;
+    console.log(`[ReportAnalysis] Test Apple Serial pour: ${serialNumber}`);
+    
+    const appleInfo = await appleSerialService.getDeviceInfo(serialNumber);
+    
+    return res.status(200).json({
+      success: true,
+      message: `Test du service Apple pour le numéro de série: ${serialNumber}`,
+      result: appleInfo
+    });
+  } catch (error) {
+    console.error('[ReportAnalysis] Erreur lors du test Apple Serial:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Erreur lors du test du service Apple',
+      error: error instanceof Error ? error.message : 'Erreur inconnue'
+    });
+  }
+});
+
 // Fonction pour enregistrer les routes
 export function registerReportAnalysisRoutes(app: express.Express) {
   app.use('/api/report', reportRouter);

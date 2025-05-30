@@ -18,6 +18,7 @@ import { eq } from "drizzle-orm";
 import { abTestService } from "./ab-test-service";
 import { analyzePhoneImageWithGemini } from "./gemini";
 import { geminiService } from "./gemini-service";
+import { imeiVerificationService } from './imei-verification-service';
 import * as XLSX from 'xlsx';
 import { getVisionService } from "./vision-service";
 import { imageUploadService } from "./image-upload-service";
@@ -1691,6 +1692,42 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       const count = await storage.markAllNotificationsAsRead(userId);
       res.status(200).json({ message: `Marked ${count} notifications as read` });
     } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Route de vérification IMEI
+  app.post('/api/verify-imei', authenticate, async (req: Request, res: Response) => {
+    try {
+      const { imei } = req.body;
+      
+      if (!imei) {
+        return res.status(400).json({ message: 'IMEI requis' });
+      }
+      
+      console.log(`[IMEI] Vérification demandée pour: ${imei}`);
+      const result = await imeiVerificationService.verifyIMEI(imei);
+      
+      res.status(200).json({
+        success: true,
+        data: result
+      });
+    } catch (error: any) {
+      console.error('[IMEI] Erreur lors de la vérification:', error);
+      res.status(500).json({ 
+        success: false,
+        message: 'Erreur lors de la vérification IMEI',
+        error: error.message 
+      });
+    }
+  });
+
+  // Statistiques des providers IMEI (admin seulement)
+  app.get('/api/admin/imei-stats', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const stats = imeiVerificationService.getProviderStats();
+      res.status(200).json(stats);
+    } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
   });

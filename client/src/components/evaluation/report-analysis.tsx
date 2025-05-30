@@ -280,23 +280,7 @@ export default function ReportAnalysis({
                       </div>
                     </div>
 
-                    {/* Sections principales: Batterie et Stockage */}
-                    <div className="grid grid-cols-2 gap-4 mt-4">
-                      <div className="bg-gray-50 rounded-lg p-4">
-                        <div className="flex items-center mb-2">
-                          <Battery className="h-5 w-5 text-green-500 mr-2" />
-                          <span className="font-medium">{reportData.batteryCapacity}%</span>
-                        </div>
-                        <p className="text-xs text-gray-500">Batterie</p>
-                      </div>
-                      <div className="bg-gray-50 rounded-lg p-4">
-                        <div className="flex items-center mb-2">
-                          <HardDrive className="h-5 w-5 text-purple-500 mr-2" />
-                          <span className="font-medium">{reportData.storagePercentage}%</span>
-                        </div>
-                        <p className="text-xs text-gray-500">Stockage</p>
-                      </div>
-                    </div>
+
 
                     {/* Informations du device */}
                     <div className="bg-gray-50 p-4 rounded-lg mt-4">
@@ -328,61 +312,7 @@ export default function ReportAnalysis({
 
 
 
-                    {/* État de la batterie */}
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <div className="flex items-start mb-3">
-                        <Battery className="h-5 w-5 text-green-500 mr-2 mt-0.5" />
-                        <h5 className="font-medium">Battery Status</h5>
-                      </div>
-                      
-                      <div className="mb-3">
-                        <Progress value={reportData.batteryCapacity} className="h-2 mb-1" />
-                        <div className="text-right text-sm font-medium text-green-500">{reportData.batteryCapacity}%</div>
-                      </div>
 
-                      <div className="grid grid-cols-2 gap-y-2 mt-3">
-                        <div className="text-sm text-gray-500">Health</div>
-                        <div className="text-sm text-right">{reportData.batteryHealth}</div>
-                        
-                        <div className="text-sm text-gray-500">Cycles</div>
-                        <div className="text-sm text-right">{reportData.batteryCycles}</div>
-                        
-                        <div className="text-sm text-gray-500">Status</div>
-                        <div className="text-sm text-right flex items-center justify-end">
-                          {reportData.batteryStatus} 
-                          {reportData.batteryStatus === "Charging" && <span className="ml-1">⚡</span>}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Espace de stockage */}
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <div className="flex items-start mb-3">
-                        <HardDrive className="h-5 w-5 text-purple-500 mr-2 mt-0.5" />
-                        <h5 className="font-medium">Storage</h5>
-                      </div>
-                      
-                      <div className="relative h-2 bg-gray-200 rounded-full mb-2">
-                        <div 
-                          className="absolute top-0 left-0 h-full bg-purple-500 rounded-full" 
-                          style={{ width: `${reportData.storagePercentage}%` }}
-                        ></div>
-                      </div>
-                      <div className="text-right text-sm text-purple-500 mb-3">
-                        {reportData.storagePercentage}% Used
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-y-2 mt-3">
-                        <div className="text-sm text-gray-500">Total</div>
-                        <div className="text-sm text-right">{reportData.storageTotal} GB</div>
-                        
-                        <div className="text-sm text-gray-500">Available</div>
-                        <div className="text-sm text-right">{reportData.storageAvailable} GB</div>
-                        
-                        <div className="text-sm text-gray-500">Used</div>
-                        <div className="text-sm text-right">{reportData.storageUsed} GB</div>
-                      </div>
-                    </div>
 
                     {/* Sécurité */}
                     <div className="bg-gray-50 p-4 rounded-lg">

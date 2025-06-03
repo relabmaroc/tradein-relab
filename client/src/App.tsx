@@ -39,6 +39,7 @@ import TestGemini from "@/pages/test-gemini";
 import TestGeminiPrompt from "@/pages/test-gemini-prompt";
 import TestPricing from "@/pages/test-pricing";
 import TestRecommendations from "@/pages/test-recommendations";
+import PricingTest from "@/pages/pricing-test";
 import SupportTickets from "@/pages/support/tickets";
 import TicketDetail from "@/pages/support/ticketDetail";
 import ChatSupport from "@/pages/support/chat";
@@ -58,6 +59,7 @@ function Router() {
       <Route path="/test-gemini-prompt" component={TestGeminiPrompt} />
       <Route path="/custom-analyzer" component={CustomAnalyzer} />
       <Route path="/test-pricing" component={TestPricing} />
+      <Route path="/pricing-test" component={PricingTest} />
       <Route path="/test-recommendations" component={TestRecommendations} />
       
       {/* Routes protégées (utilisateur connecté) */}

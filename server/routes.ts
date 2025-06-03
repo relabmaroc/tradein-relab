@@ -48,6 +48,7 @@ import { slackService } from "./slack-service";
 import { tawkWebhookRouter } from "./webhooks/tawk";
 import { ZodError } from "zod";
 import { createGeminiAnalysisRoutes } from "./gemini-analysis-routes";
+import { priceCalculationRoutes } from "./price-calculation-routes";
 import { createFeatureTestRoutes } from "./feature-test-routes";
 import { createPartnerInventoryRoutes } from "./partner-inventory-routes";
 

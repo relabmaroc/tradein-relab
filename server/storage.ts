@@ -119,7 +119,6 @@ export class MemStorage implements IStorage {
     devicePricing: 1,
     repairCost: 1,
     gradeDiscount: 1,
-    gradeDiscount: 1,
     creditPackage: 1,
     creditTransaction: 1,
   };
@@ -132,6 +131,7 @@ export class MemStorage implements IStorage {
     // Ajouter des utilisateurs de test
     this.seedUsers();
     this.seedCreditPackages();
+    this.seedPricingData();
   }
   
   // Initialisation des utilisateurs de test
@@ -207,6 +207,137 @@ export class MemStorage implements IStorage {
         updatedAt: new Date(),
       });
     });
+  }
+
+  // Initialisation des données de pricing
+  private seedPricingData() {
+    // Prix de base des appareils
+    const devicePricing = [
+      {
+        deviceType: 'phone',
+        brand: 'Apple',
+        model: 'iPhone 13 Pro',
+        basePrice: 650, // Prix de base en euros
+        storageUpcharges: {
+          '128GB': 0,
+          '256GB': 100,
+          '512GB': 200,
+          '1TB': 350
+        },
+        colorUpcharges: {
+          'Graphite': 0,
+          'Gold': 0,
+          'Silver': 0,
+          'Sierra Blue': 0,
+          'Alpine Green': 20
+        }
+      },
+      {
+        deviceType: 'phone',
+        brand: 'Apple',
+        model: 'iPhone 13',
+        basePrice: 500,
+        storageUpcharges: {
+          '128GB': 0,
+          '256GB': 80,
+          '512GB': 180
+        },
+        colorUpcharges: {
+          'Pink': 0,
+          'Blue': 0,
+          'Midnight': 0,
+          'Starlight': 0,
+          'Red': 10
+        }
+      }
+    ];
+
+    // Coûts de réparation
+    const repairCosts = [
+      {
+        deviceType: 'phone',
+        brand: 'Apple',
+        model: 'iPhone 13 Pro',
+        screenReplacement: 280,
+        batteryReplacement: 89,
+        backGlassReplacement: 150,
+        otherRepairs: {
+          'camera': 120,
+          'speaker': 60,
+          'microphone': 40,
+          'charging_port': 80,
+          'home_button': 70
+        }
+      },
+      {
+        deviceType: 'phone',
+        brand: 'Apple',
+        model: 'iPhone 13',
+        screenReplacement: 250,
+        batteryReplacement: 89,
+        backGlassReplacement: 130,
+        otherRepairs: {
+          'camera': 100,
+          'speaker': 60,
+          'microphone': 40,
+          'charging_port': 80
+        }
+      }
+    ];
+
+    // Décotes par grade cosmétique
+    const gradeDiscounts = [
+      {
+        grade: 'A',
+        discountPercentage: 0,
+        description: 'Parfait état - aucune trace d\'usage visible'
+      },
+      {
+        grade: 'B',
+        discountPercentage: 8,
+        description: 'Très bon état - traces d\'usage mineures'
+      },
+      {
+        grade: 'C',
+        discountPercentage: 18,
+        description: 'Bon état - traces d\'usage visibles mais acceptables'
+      },
+      {
+        grade: 'D',
+        discountPercentage: 35,
+        description: 'État correct - traces d\'usage importantes mais fonctionnel'
+      }
+    ];
+
+    // Insérer les données
+    devicePricing.forEach(pricing => {
+      this.devicePricings.push({
+        ...pricing,
+        id: this.nextId.devicePricing++,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    repairCosts.forEach(cost => {
+      this.repairCosts.push({
+        ...cost,
+        id: this.nextId.repairCost++,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    gradeDiscounts.forEach(discount => {
+      this.gradeDiscounts.push({
+        ...discount,
+        id: this.nextId.gradeDiscount++,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    console.log('[Storage] Données de pricing initialisées');
   }
   
   // User operations

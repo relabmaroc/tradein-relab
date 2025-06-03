@@ -370,6 +370,6 @@ export class PriceCalculationService {
       variants.push(model.replace('Pro', ' Pro'));
     }
     
-    return [...new Set(variants)]; // Supprimer les doublons
+    return Array.from(new Set(variants)); // Supprimer les doublons
   }
 }

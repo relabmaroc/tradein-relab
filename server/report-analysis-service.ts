@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { geminiService } from './gemini-service';
+import { AppleSerialService } from './apple-serial-service';
+import { PriceCalculationService } from './price-calculation-service';
 
 interface DeviceReport {
   model: string;

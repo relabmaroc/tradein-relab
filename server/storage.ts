@@ -63,8 +63,23 @@ export interface IStorage {
   // DevicePricing operations
   getDevicePricing(id: number): Promise<DevicePricing | undefined>;
   getDevicePricingByModel(brand: string, model: string): Promise<DevicePricing | undefined>;
+  getAllDevicePricing(): Promise<DevicePricing[]>;
   createDevicePricing(pricing: InsertDevicePricing): Promise<DevicePricing>;
   updateDevicePricing(id: number, pricingData: Partial<DevicePricing>): Promise<DevicePricing | undefined>;
+
+  // RepairCosts operations
+  getRepairCosts(id: number): Promise<RepairCost | undefined>;
+  getRepairCostsByModel(brand: string, model: string): Promise<RepairCost | undefined>;
+  getAllRepairCosts(): Promise<RepairCost[]>;
+  createRepairCost(repairCost: InsertRepairCost): Promise<RepairCost>;
+  updateRepairCost(id: number, repairCostData: Partial<RepairCost>): Promise<RepairCost | undefined>;
+
+  // GradeDiscounts operations
+  getGradeDiscount(id: number): Promise<GradeDiscount | undefined>;
+  getGradeDiscountByGrade(grade: string): Promise<GradeDiscount | undefined>;
+  getAllGradeDiscounts(): Promise<GradeDiscount[]>;
+  createGradeDiscount(gradeDiscount: InsertGradeDiscount): Promise<GradeDiscount>;
+  updateGradeDiscount(id: number, gradeDiscountData: Partial<GradeDiscount>): Promise<GradeDiscount | undefined>;
   
   // Credit operations
   getCreditBalance(userId: number): Promise<number>;
@@ -103,6 +118,7 @@ export class MemStorage implements IStorage {
     supportTicket: 1,
     devicePricing: 1,
     repairCost: 1,
+    gradeDiscount: 1,
     gradeDiscount: 1,
     creditPackage: 1,
     creditTransaction: 1,
@@ -409,6 +425,88 @@ export class MemStorage implements IStorage {
     this.devicePricings[pricingIndex] = updatedPricing;
     
     return updatedPricing;
+  }
+
+  async getAllDevicePricing(): Promise<DevicePricing[]> {
+    return [...this.devicePricings];
+  }
+
+  // RepairCosts operations
+  async getRepairCosts(id: number): Promise<RepairCost | undefined> {
+    return this.repairCosts.find(r => r.id === id);
+  }
+
+  async getRepairCostsByModel(brand: string, model: string): Promise<RepairCost | undefined> {
+    return this.repairCosts.find(r => r.brand === brand && r.model === model);
+  }
+
+  async getAllRepairCosts(): Promise<RepairCost[]> {
+    return [...this.repairCosts];
+  }
+
+  async createRepairCost(repairCostData: InsertRepairCost): Promise<RepairCost> {
+    const newRepairCost: RepairCost = {
+      id: this.nextId.repairCost++,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...repairCostData,
+    };
+    
+    this.repairCosts.push(newRepairCost);
+    return newRepairCost;
+  }
+
+  async updateRepairCost(id: number, repairCostData: Partial<RepairCost>): Promise<RepairCost | undefined> {
+    const repairCostIndex = this.repairCosts.findIndex(r => r.id === id);
+    if (repairCostIndex === -1) return undefined;
+    
+    const updatedRepairCost = { 
+      ...this.repairCosts[repairCostIndex], 
+      ...repairCostData,
+      updatedAt: new Date(),
+    };
+    this.repairCosts[repairCostIndex] = updatedRepairCost;
+    
+    return updatedRepairCost;
+  }
+
+  // GradeDiscounts operations
+  async getGradeDiscount(id: number): Promise<GradeDiscount | undefined> {
+    return this.gradeDiscounts.find(g => g.id === id);
+  }
+
+  async getGradeDiscountByGrade(grade: string): Promise<GradeDiscount | undefined> {
+    return this.gradeDiscounts.find(g => g.grade === grade);
+  }
+
+  async getAllGradeDiscounts(): Promise<GradeDiscount[]> {
+    return [...this.gradeDiscounts];
+  }
+
+  async createGradeDiscount(gradeDiscountData: InsertGradeDiscount): Promise<GradeDiscount> {
+    const newGradeDiscount: GradeDiscount = {
+      id: this.nextId.gradeDiscount++,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ...gradeDiscountData,
+    };
+    
+    this.gradeDiscounts.push(newGradeDiscount);
+    return newGradeDiscount;
+  }
+
+  async updateGradeDiscount(id: number, gradeDiscountData: Partial<GradeDiscount>): Promise<GradeDiscount | undefined> {
+    const gradeDiscountIndex = this.gradeDiscounts.findIndex(g => g.id === id);
+    if (gradeDiscountIndex === -1) return undefined;
+    
+    const updatedGradeDiscount = { 
+      ...this.gradeDiscounts[gradeDiscountIndex], 
+      ...gradeDiscountData,
+      updatedAt: new Date(),
+    };
+    this.gradeDiscounts[gradeDiscountIndex] = updatedGradeDiscount;
+    
+    return updatedGradeDiscount;
   }
   
   // Credit operations

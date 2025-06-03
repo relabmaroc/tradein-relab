@@ -57,7 +57,7 @@ export interface IStorage {
   // Support Ticket operations
   getSupportTicket(id: number): Promise<SupportTicket | undefined>;
   getSupportTicketsByUserId(userId: number): Promise<SupportTicket[]>;
-  createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
+  createSupportTicket(ticket: OldInsertSupportTicket): Promise<SupportTicket>;
   updateSupportTicket(id: number, ticketData: Partial<SupportTicket>): Promise<SupportTicket | undefined>;
   
   // DevicePricing operations

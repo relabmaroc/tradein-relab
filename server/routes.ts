@@ -48,7 +48,7 @@ import { slackService } from "./slack-service";
 import { tawkWebhookRouter } from "./webhooks/tawk";
 import { ZodError } from "zod";
 import { createGeminiAnalysisRoutes } from "./gemini-analysis-routes";
-import { priceCalculationRoutes } from "./price-calculation-routes";
+import { SimplePriceService } from "./simple-price-service";
 import { createFeatureTestRoutes } from "./feature-test-routes";
 import { createPartnerInventoryRoutes } from "./partner-inventory-routes";
 
@@ -3574,6 +3574,53 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // Cette méthode peut être appelée plusieurs fois sans problème car 
   // elle vérifie en interne si le serveur est déjà initialisé
   // Rien à faire ici, nous avons déjà initialisé le service de chat
+
+  // Route de test pour le calcul de prix selon vos critères
+  app.get('/api/price/test/:model', async (req, res) => {
+    try {
+      const { model } = req.params;
+      const { screenGrade = 'B', caseGrade = 'B', issues = '', blacklisted = 'false', carrierLocked = 'false' } = req.query;
+
+      console.log(`[PriceTest] Test de calcul pour ${model}`);
+
+      // Données d'exemple pour le test
+      const testAnalysis = {
+        model: model,
+        imeiVerification: {
+          isBlacklisted: blacklisted === 'true'
+        },
+        securityStatus: {
+          carrierLock: carrierLocked === 'true' ? 'Locked' : 'Unlocked'
+        },
+        screenGrade: screenGrade as string,
+        caseGrade: caseGrade as string,
+        detectedIssues: issues ? (issues as string).split(',').filter(i => i.trim()) : []
+      };
+
+      const result = SimplePriceService.calculatePrice(testAnalysis);
+
+      res.json({
+        success: true,
+        message: `Test de calcul de prix pour ${model}`,
+        testParams: {
+          model,
+          screenGrade,
+          caseGrade,
+          issues: testAnalysis.detectedIssues,
+          blacklisted: blacklisted === 'true',
+          carrierLocked: carrierLocked === 'true'
+        },
+        result
+      });
+
+    } catch (error) {
+      console.error('[PriceTest] Erreur:', error);
+      res.status(500).json({
+        success: false,
+        error: `Erreur lors du test: ${error instanceof Error ? error.message : 'Erreur inconnue'}`
+      });
+    }
+  });
 
   return httpServer;
 }

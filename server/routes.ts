@@ -2050,17 +2050,25 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
           
           // Transform Excel data to match our schema
-          devicePricingData = rawData.map((row: any) => ({
-            deviceType: row.deviceType || row['Type d\'appareil'] || '',
-            brand: row.brand || row['Marque'] || '',
-            model: row.model || row['Modèle'] || '',
-            basePrice: parseFloat(row.basePrice || row['Prix de base'] || '0'),
-            storage64GB: parseFloat(row.storage64GB || row['64GB'] || '0'),
-            storage128GB: parseFloat(row.storage128GB || row['128GB'] || '0'),
-            storage256GB: parseFloat(row.storage256GB || row['256GB'] || '0'),
-            storage512GB: parseFloat(row.storage512GB || row['512GB'] || '0'),
-            storage1TB: parseFloat(row.storage1TB || row['1TB'] || '0')
-          }));
+          devicePricingData = rawData.map((row: any) => {
+            // Transform storage columns to JSON object
+            const storageUpcharges = {
+              '64GB': parseFloat(row.storage64GB || row['64GB'] || '0'),
+              '128GB': parseFloat(row.storage128GB || row['128GB'] || '0'),
+              '256GB': parseFloat(row.storage256GB || row['256GB'] || '0'),
+              '512GB': parseFloat(row.storage512GB || row['512GB'] || '0'),
+              '1TB': parseFloat(row.storage1TB || row['1TB'] || '0')
+            };
+            
+            return {
+              deviceType: row.deviceType || row['Type d\'appareil'] || '',
+              brand: row.brand || row['Marque'] || '',
+              model: row.model || row['Modèle'] || '',
+              basePrice: parseFloat(row.basePrice || row['Prix de base'] || '0'),
+              storageUpcharges: storageUpcharges,
+              colorUpcharges: {} // Default empty object for color upcharges
+            };
+          });
           
         } else if (req.file.originalname.endsWith('.json')) {
           // Process JSON file
@@ -2127,8 +2135,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
       try {
         if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
-          const fileBuffer = fs.readFileSync(filePath);
-          const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
+          const workbook = XLSX.readFile(filePath);
           const sheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
           const rawData = XLSX.utils.sheet_to_json(worksheet);

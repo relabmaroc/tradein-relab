@@ -2020,10 +2020,13 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   // Upload endpoints for device pricing files
   app.post('/api/admin/pricing/devices/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    console.log('🔄 [DEVICE-UPLOAD] Starting upload process');
+    
     try {
       console.log('📤 Upload de prix des appareils reçu');
       
       if (!req.file) {
+        console.log('❌ [DEVICE-UPLOAD] No file received');
         return res.status(400).json({ message: 'Aucun fichier téléchargé' });
       }
 
@@ -2092,17 +2095,35 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           }
         });
 
-        // Update database
-        const result = await pricingService.updateDevicePricing(devicePricingData);
-        console.log('💾 Base de données mise à jour:', result.length, 'entrées');
+        // Update database with proper error handling
+        let result;
+        try {
+          result = await pricingService.updateDevicePricing(devicePricingData);
+          console.log('💾 Base de données mise à jour:', result.length, 'entrées');
+        } catch (dbError) {
+          console.error('❌ Erreur base de données:', dbError);
+          // Clean up file on database error
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+          }
+          return res.status(500).json({ 
+            message: 'Erreur lors de la mise à jour de la base de données: ' + dbError.message 
+          });
+        }
 
         // Clean up uploaded file
-        fs.unlinkSync(filePath);
+        try {
+          fs.unlinkSync(filePath);
+        } catch (fileError) {
+          console.error('⚠️ Impossible de supprimer le fichier temporaire:', fileError);
+        }
 
+        console.log('✅ [DEVICE-UPLOAD] Sending success response');
         res.status(200).json({ 
           message: 'Prix des appareils mis à jour avec succès',
           count: result.length 
         });
+        console.log('✅ [DEVICE-UPLOAD] Response sent successfully');
 
       } catch (parseError) {
         console.error('❌ Erreur traitement fichier:', parseError);
@@ -2123,52 +2144,100 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   // Upload endpoint for repair costs
   app.post('/api/admin/pricing/repairs/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    console.log('🔄 [REPAIR-UPLOAD] Starting upload process');
+    
     try {
       console.log('📤 Upload de coûts de réparation reçu');
       
       if (!req.file) {
+        console.log('❌ [REPAIR-UPLOAD] No file received');
         return res.status(400).json({ message: 'Aucun fichier téléchargé' });
       }
+
+      console.log('📁 Fichier reçu:', {
+        originalname: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size,
+        path: req.file.path
+      });
 
       const filePath = req.file.path;
       let repairCostData: any[] = [];
 
       try {
         if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
-          const workbook = XLSX.readFile(filePath);
+          console.log('📊 Traitement du fichier Excel');
+          const fileBuffer = fs.readFileSync(filePath);
+          const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
           const sheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
           const rawData = XLSX.utils.sheet_to_json(worksheet);
           
+          console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
+          
           repairCostData = rawData.map((row: any) => ({
-            produit: row.produit || row['Produit'] || '',
-            typeReparation: row.type_reparation || row.typeReparation || row['Type de réparation'] || '',
-            coutEuros: parseFloat(row.cout_euros || row.coutEuros || row['Coût (€)'] || '0')
+            deviceType: row.deviceType || row['Type d\'appareil'] || 'phone',
+            brand: row.brand || row['Marque'] || '',
+            model: row.model || row['Modèle'] || '',
+            screenReplacement: parseFloat(row.screenReplacement || row['Remplacement écran'] || '0'),
+            batteryReplacement: parseFloat(row.batteryReplacement || row['Remplacement batterie'] || '0'),
+            backGlassReplacement: parseFloat(row.backGlassReplacement || row['Remplacement vitre arrière'] || '0'),
+            cameraReplacement: parseFloat(row.cameraReplacement || row['Remplacement caméra'] || '0'),
+            speakerReplacement: parseFloat(row.speakerReplacement || row['Remplacement haut-parleur'] || '0')
           }));
           
         } else if (req.file.originalname.endsWith('.json')) {
+          console.log('🗂️ Traitement du fichier JSON');
           const fileContent = fs.readFileSync(filePath, 'utf8');
           const jsonData = JSON.parse(fileContent);
           repairCostData = Array.isArray(jsonData) ? jsonData : [jsonData];
+        } else {
+          throw new Error('Format de fichier non supporté');
         }
 
+        console.log('✅ Données transformées:', repairCostData.length, 'entrées');
+
         // Validate data
-        repairCostData.forEach((item: any) => {
-          insertRepairCostsSchema.parse(item);
+        repairCostData.forEach((item: any, index: number) => {
+          try {
+            insertRepairCostsSchema.parse(item);
+          } catch (error) {
+            console.error(`❌ Erreur validation ligne ${index + 1}:`, error);
+            throw new Error(`Données invalides à la ligne ${index + 1}: ${error.message}`);
+          }
         });
 
-        // Update database
-        const result = await pricingService.updateRepairCosts(repairCostData);
+        // Update database with proper error handling
+        let result;
+        try {
+          result = await pricingService.updateRepairCosts(repairCostData);
+          console.log('💾 Base de données mise à jour:', result.length, 'entrées');
+        } catch (dbError) {
+          console.error('❌ Erreur base de données:', dbError);
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+          }
+          return res.status(500).json({ 
+            message: 'Erreur lors de la mise à jour de la base de données: ' + dbError.message 
+          });
+        }
 
         // Clean up uploaded file
-        fs.unlinkSync(filePath);
+        try {
+          fs.unlinkSync(filePath);
+        } catch (fileError) {
+          console.error('⚠️ Impossible de supprimer le fichier temporaire:', fileError);
+        }
 
+        console.log('✅ [REPAIR-UPLOAD] Sending success response');
         res.status(200).json({ 
           message: 'Coûts de réparation mis à jour avec succès',
           count: result.length 
         });
+        console.log('✅ [REPAIR-UPLOAD] Response sent successfully');
 
       } catch (parseError) {
+        console.error('❌ Erreur traitement fichier:', parseError);
         if (fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
         }
@@ -2185,39 +2254,62 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
   // Upload endpoint for grade discounts
   app.post('/api/admin/pricing/grades/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    console.log('🔄 [GRADE-UPLOAD] Starting upload process');
+    
     try {
       console.log('📤 Upload de décotes par grade reçu');
       
       if (!req.file) {
+        console.log('❌ [GRADE-UPLOAD] No file received');
         return res.status(400).json({ message: 'Aucun fichier téléchargé' });
       }
+
+      console.log('📁 Fichier reçu:', {
+        originalname: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size,
+        path: req.file.path
+      });
 
       const filePath = req.file.path;
       let gradeDiscountData: any[] = [];
 
       try {
         if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
-          const workbook = XLSX.readFile(filePath);
+          console.log('📊 Traitement du fichier Excel');
+          const fileBuffer = fs.readFileSync(filePath);
+          const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
           const sheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
           const rawData = XLSX.utils.sheet_to_json(worksheet);
           
+          console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
+          
           gradeDiscountData = rawData.map((row: any) => ({
             grade: row.grade || row['Grade'] || '',
-            partie: row.partie || row['Partie'] || '',
-            decotePourcentage: parseFloat(row.decote_pourcentage || row.decotePourcentage || row['Décote (%)'] || '0'),
+            discountPercentage: parseInt(row.discountPercentage || row['Pourcentage de décote'] || row['discount_percentage'] || '0'),
             description: row.description || row['Description'] || ''
           }));
           
         } else if (req.file.originalname.endsWith('.json')) {
+          console.log('🗂️ Traitement du fichier JSON');
           const fileContent = fs.readFileSync(filePath, 'utf8');
           const jsonData = JSON.parse(fileContent);
           gradeDiscountData = Array.isArray(jsonData) ? jsonData : [jsonData];
+        } else {
+          throw new Error('Format de fichier non supporté');
         }
 
+        console.log('✅ Données transformées:', gradeDiscountData.length, 'entrées');
+
         // Validate data
-        gradeDiscountData.forEach((item: any) => {
-          insertGradeDiscountSchema.parse(item);
+        gradeDiscountData.forEach((item: any, index: number) => {
+          try {
+            insertGradeDiscountSchema.parse(item);
+          } catch (error) {
+            console.error(`❌ Erreur validation ligne ${index + 1}:`, error);
+            throw new Error(`Données invalides à la ligne ${index + 1}: ${error.message}`);
+          }
         });
 
         // Update database

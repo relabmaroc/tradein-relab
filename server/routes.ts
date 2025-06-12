@@ -2017,6 +2017,225 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       }
     }
   });
+
+  // Upload endpoints for device pricing files
+  app.post('/api/admin/pricing/devices/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    try {
+      console.log('📤 Upload de prix des appareils reçu');
+      
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucun fichier téléchargé' });
+      }
+
+      console.log('📁 Fichier reçu:', {
+        originalname: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size,
+        path: req.file.path
+      });
+
+      const filePath = req.file.path;
+      let devicePricingData: any[] = [];
+
+      try {
+        if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
+          // Process Excel file
+          console.log('📊 Traitement du fichier Excel');
+          const workbook = XLSX.readFile(filePath);
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const rawData = XLSX.utils.sheet_to_json(worksheet);
+          
+          console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
+          
+          // Transform Excel data to match our schema
+          devicePricingData = rawData.map((row: any) => ({
+            deviceType: row.deviceType || row['Type d\'appareil'] || '',
+            brand: row.brand || row['Marque'] || '',
+            model: row.model || row['Modèle'] || '',
+            basePrice: parseFloat(row.basePrice || row['Prix de base'] || '0'),
+            storage64GB: parseFloat(row.storage64GB || row['64GB'] || '0'),
+            storage128GB: parseFloat(row.storage128GB || row['128GB'] || '0'),
+            storage256GB: parseFloat(row.storage256GB || row['256GB'] || '0'),
+            storage512GB: parseFloat(row.storage512GB || row['512GB'] || '0'),
+            storage1TB: parseFloat(row.storage1TB || row['1TB'] || '0')
+          }));
+          
+        } else if (req.file.originalname.endsWith('.json')) {
+          // Process JSON file
+          console.log('🗂️ Traitement du fichier JSON');
+          const fileContent = fs.readFileSync(filePath, 'utf8');
+          const jsonData = JSON.parse(fileContent);
+          devicePricingData = Array.isArray(jsonData) ? jsonData : [jsonData];
+        } else {
+          throw new Error('Format de fichier non supporté');
+        }
+
+        console.log('✅ Données transformées:', devicePricingData.length, 'entrées');
+
+        // Validate data
+        devicePricingData.forEach((item: any, index: number) => {
+          try {
+            insertDevicePricingSchema.parse(item);
+          } catch (error) {
+            console.error(`❌ Erreur validation ligne ${index + 1}:`, error);
+            throw new Error(`Données invalides à la ligne ${index + 1}: ${error.message}`);
+          }
+        });
+
+        // Update database
+        const result = await pricingService.updateDevicePricing(devicePricingData);
+        console.log('💾 Base de données mise à jour:', result.length, 'entrées');
+
+        // Clean up uploaded file
+        fs.unlinkSync(filePath);
+
+        res.status(200).json({ 
+          message: 'Prix des appareils mis à jour avec succès',
+          count: result.length 
+        });
+
+      } catch (parseError) {
+        console.error('❌ Erreur traitement fichier:', parseError);
+        // Clean up file on error
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+        res.status(400).json({ 
+          message: 'Erreur lors du traitement du fichier: ' + parseError.message 
+        });
+      }
+
+    } catch (error) {
+      console.error('❌ Erreur upload prix appareils:', error);
+      res.status(500).json({ message: 'Erreur serveur: ' + error.message });
+    }
+  });
+
+  // Upload endpoint for repair costs
+  app.post('/api/admin/pricing/repairs/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    try {
+      console.log('📤 Upload de coûts de réparation reçu');
+      
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucun fichier téléchargé' });
+      }
+
+      const filePath = req.file.path;
+      let repairCostData: any[] = [];
+
+      try {
+        if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
+          const workbook = XLSX.readFile(filePath);
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const rawData = XLSX.utils.sheet_to_json(worksheet);
+          
+          repairCostData = rawData.map((row: any) => ({
+            produit: row.produit || row['Produit'] || '',
+            typeReparation: row.type_reparation || row.typeReparation || row['Type de réparation'] || '',
+            coutEuros: parseFloat(row.cout_euros || row.coutEuros || row['Coût (€)'] || '0')
+          }));
+          
+        } else if (req.file.originalname.endsWith('.json')) {
+          const fileContent = fs.readFileSync(filePath, 'utf8');
+          const jsonData = JSON.parse(fileContent);
+          repairCostData = Array.isArray(jsonData) ? jsonData : [jsonData];
+        }
+
+        // Validate data
+        repairCostData.forEach((item: any) => {
+          insertRepairCostsSchema.parse(item);
+        });
+
+        // Update database
+        const result = await pricingService.updateRepairCosts(repairCostData);
+
+        // Clean up uploaded file
+        fs.unlinkSync(filePath);
+
+        res.status(200).json({ 
+          message: 'Coûts de réparation mis à jour avec succès',
+          count: result.length 
+        });
+
+      } catch (parseError) {
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+        res.status(400).json({ 
+          message: 'Erreur lors du traitement du fichier: ' + parseError.message 
+        });
+      }
+
+    } catch (error) {
+      console.error('❌ Erreur upload coûts réparation:', error);
+      res.status(500).json({ message: 'Erreur serveur: ' + error.message });
+    }
+  });
+
+  // Upload endpoint for grade discounts
+  app.post('/api/admin/pricing/grades/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    try {
+      console.log('📤 Upload de décotes par grade reçu');
+      
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucun fichier téléchargé' });
+      }
+
+      const filePath = req.file.path;
+      let gradeDiscountData: any[] = [];
+
+      try {
+        if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
+          const workbook = XLSX.readFile(filePath);
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const rawData = XLSX.utils.sheet_to_json(worksheet);
+          
+          gradeDiscountData = rawData.map((row: any) => ({
+            grade: row.grade || row['Grade'] || '',
+            partie: row.partie || row['Partie'] || '',
+            decotePourcentage: parseFloat(row.decote_pourcentage || row.decotePourcentage || row['Décote (%)'] || '0'),
+            description: row.description || row['Description'] || ''
+          }));
+          
+        } else if (req.file.originalname.endsWith('.json')) {
+          const fileContent = fs.readFileSync(filePath, 'utf8');
+          const jsonData = JSON.parse(fileContent);
+          gradeDiscountData = Array.isArray(jsonData) ? jsonData : [jsonData];
+        }
+
+        // Validate data
+        gradeDiscountData.forEach((item: any) => {
+          insertGradeDiscountSchema.parse(item);
+        });
+
+        // Update database
+        const result = await pricingService.updateGradeDiscounts(gradeDiscountData);
+
+        // Clean up uploaded file
+        fs.unlinkSync(filePath);
+
+        res.status(200).json({ 
+          message: 'Décotes par grade mises à jour avec succès',
+          count: result.length 
+        });
+
+      } catch (parseError) {
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+        res.status(400).json({ 
+          message: 'Erreur lors du traitement du fichier: ' + parseError.message 
+        });
+      }
+
+    } catch (error) {
+      console.error('❌ Erreur upload décotes grades:', error);
+      res.status(500).json({ message: 'Erreur serveur: ' + error.message });
+    }
+  });
   
   // Vérifier les crédits disponibles pour l'utilisateur
   app.get('/api/credits/balance', authenticate, async (req: Request, res: Response) => {

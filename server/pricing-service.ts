@@ -1,6 +1,7 @@
 import { db } from './db';
 import { devicePricing, repairCosts, gradeDiscounts } from '@shared/schema';
 import { eq } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 
 /**
  * Service pour gérer les prix et les coûts des appareils
@@ -11,10 +12,39 @@ class PricingService {
    */
   async getAllDevicePricing() {
     try {
+      console.log('🔍 [PRICING-SERVICE] Fetching all device pricing from database...');
+      
+      // First, let's check if the table exists and has the right structure
+      try {
+        const tableInfo = await db.execute(sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'device_pricing'`);
+        console.log('📊 [PRICING-SERVICE] Table structure:', tableInfo);
+      } catch (structureError) {
+        console.log('⚠️ [PRICING-SERVICE] Could not check table structure:', structureError);
+      }
+      
       const pricing = await db.select().from(devicePricing);
+      console.log('📊 [PRICING-SERVICE] Raw pricing data from DB:', pricing);
+      console.log('📊 [PRICING-SERVICE] Pricing count:', pricing?.length || 0);
+      
+      if (pricing && pricing.length > 0) {
+        console.log('📊 [PRICING-SERVICE] Sample item:', JSON.stringify(pricing[0], null, 2));
+      } else {
+        console.log('⚠️ [PRICING-SERVICE] No pricing data found in database');
+        
+        // Let's check if the table is completely empty or if there's an issue
+        try {
+          const count = await db.execute(sql`SELECT COUNT(*) as count FROM device_pricing`);
+          console.log('📊 [PRICING-SERVICE] Direct count query result:', count);
+        } catch (countError) {
+          console.error('❌ [PRICING-SERVICE] Error counting rows:', countError);
+        }
+      }
+      
       return pricing;
     } catch (error) {
-      console.error('Error fetching device pricing:', error);
+      console.error('❌ [PRICING-SERVICE] Error fetching device pricing:', error);
+      console.error('❌ [PRICING-SERVICE] Error details:', error instanceof Error ? error.message : 'Unknown error');
+      console.error('❌ [PRICING-SERVICE] Error stack:', error instanceof Error ? error.stack : 'No stack trace');
       throw new Error('Failed to fetch device pricing');
     }
   }

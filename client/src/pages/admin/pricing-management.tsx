@@ -731,11 +731,11 @@ export default function PricingManagement() {
                     <RefreshCw className="h-6 w-6 animate-spin" />
                     <span className="ml-2">Chargement des coûts de réparation...</span>
                   </div>
-                ) : repairPricing && repairPricing.length > 0 ? (
+                ) : repairCosts && repairCosts.length > 0 ? (
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
                       <p className="text-sm text-muted-foreground">
-                        {repairPricing.length} coûts de réparation configurés
+                        {repairCosts.length} coûts de réparation configurés
                       </p>
                       <Button
                         variant="outline"
@@ -760,7 +760,7 @@ export default function PricingManagement() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {repairPricing.map((repair: any, index: number) => (
+                        {repairCosts.map((repair: any, index: number) => (
                           <TableRow key={repair.id || index}>
                             <TableCell>
                               {editingRepair === repair.id ? (

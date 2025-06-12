@@ -63,7 +63,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useEffect } from "react";
@@ -480,7 +479,192 @@ export default function PricingManagement() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {/* Contenu du tableau des prix */}
+                {isLoadingDevices ? (
+                  <div className="flex items-center justify-center p-8">
+                    <RefreshCw className="h-6 w-6 animate-spin" />
+                    <span className="ml-2">Chargement des prix des appareils...</span>
+                  </div>
+                ) : devicePricing && devicePricing.length > 0 ? (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm text-muted-foreground">
+                        {devicePricing.length} prix configurés
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          // Add new device pricing
+                          const newDevice = {
+                            deviceType: "Nouveau",
+                            deviceModel: "Modèle",
+                            storage: "64GB",
+                            basePrice: 0
+                          };
+                          // This would call an API to add the device
+                        }}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Ajouter un appareil
+                      </Button>
+                    </div>
+                    
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Type d'appareil</TableHead>
+                          <TableHead>Modèle</TableHead>
+                          <TableHead>Stockage</TableHead>
+                          <TableHead>Prix de base</TableHead>
+                          <TableHead className="w-[120px]">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {devicePricing.map((device: any, index: number) => (
+                          <TableRow key={device.id || index}>
+                            <TableCell>
+                              {editingDevice === device.id ? (
+                                <Input
+                                  value={editValues.deviceType || device.deviceType}
+                                  onChange={(e) => setEditValues({...editValues, deviceType: e.target.value})}
+                                  className="min-w-[120px]"
+                                />
+                              ) : (
+                                device.deviceType
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {editingDevice === device.id ? (
+                                <Input
+                                  value={editValues.deviceModel || device.deviceModel}
+                                  onChange={(e) => setEditValues({...editValues, deviceModel: e.target.value})}
+                                  className="min-w-[120px]"
+                                />
+                              ) : (
+                                device.deviceModel
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {editingDevice === device.id ? (
+                                <Input
+                                  value={editValues.storage || device.storage}
+                                  onChange={(e) => setEditValues({...editValues, storage: e.target.value})}
+                                  className="min-w-[80px]"
+                                />
+                              ) : (
+                                device.storage
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {editingDevice === device.id ? (
+                                <Input
+                                  type="number"
+                                  value={editValues.basePrice || device.basePrice}
+                                  onChange={(e) => setEditValues({...editValues, basePrice: parseFloat(e.target.value)})}
+                                  className="min-w-[100px]"
+                                />
+                              ) : (
+                                `${device.basePrice?.toFixed(2) || '0.00'} €`
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex gap-1">
+                                {editingDevice === device.id ? (
+                                  <>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={async () => {
+                                        // Save changes
+                                        try {
+                                          await apiRequest("PUT", `/api/admin/pricing/devices/${device.id}`, editValues);
+                                          queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
+                                          setEditingDevice(null);
+                                          setEditValues({});
+                                          toast({
+                                            title: "Prix mis à jour",
+                                            description: "Le prix de l'appareil a été mis à jour avec succès.",
+                                          });
+                                        } catch (error) {
+                                          toast({
+                                            title: "Erreur",
+                                            description: "Impossible de mettre à jour le prix.",
+                                            variant: "destructive",
+                                          });
+                                        }
+                                      }}
+                                    >
+                                      <Save className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        setEditingDevice(null);
+                                        setEditValues({});
+                                      }}
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        setEditingDevice(device.id);
+                                        setEditValues({
+                                          deviceType: device.deviceType,
+                                          deviceModel: device.deviceModel,
+                                          storage: device.storage,
+                                          basePrice: device.basePrice
+                                        });
+                                      }}
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={async () => {
+                                        if (confirm("Êtes-vous sûr de vouloir supprimer ce prix ?")) {
+                                          try {
+                                            await apiRequest("DELETE", `/api/admin/pricing/devices/${device.id}`);
+                                            queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
+                                            toast({
+                                              title: "Prix supprimé",
+                                              description: "Le prix de l'appareil a été supprimé.",
+                                            });
+                                          } catch (error) {
+                                            toast({
+                                              title: "Erreur",
+                                              description: "Impossible de supprimer le prix.",
+                                              variant: "destructive",
+                                            });
+                                          }
+                                        }
+                                      }}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground">Aucun prix d'appareil configuré.</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Importez un fichier Excel pour commencer.
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -542,7 +726,196 @@ export default function PricingManagement() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {/* Contenu du tableau des coûts de réparation */}
+                {isLoadingRepairs ? (
+                  <div className="flex items-center justify-center p-8">
+                    <RefreshCw className="h-6 w-6 animate-spin" />
+                    <span className="ml-2">Chargement des coûts de réparation...</span>
+                  </div>
+                ) : repairPricing && repairPricing.length > 0 ? (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm text-muted-foreground">
+                        {repairPricing.length} coûts de réparation configurés
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          // Add new repair cost
+                        }}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Ajouter un coût
+                      </Button>
+                    </div>
+                    
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Type d'appareil</TableHead>
+                          <TableHead>Type de réparation</TableHead>
+                          <TableHead>Coût</TableHead>
+                          <TableHead>Autres réparations</TableHead>
+                          <TableHead className="w-[120px]">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {repairPricing.map((repair: any, index: number) => (
+                          <TableRow key={repair.id || index}>
+                            <TableCell>
+                              {editingRepair === repair.id ? (
+                                <Input
+                                  value={editValues.deviceType || repair.deviceType}
+                                  onChange={(e) => setEditValues({...editValues, deviceType: e.target.value})}
+                                  className="min-w-[120px]"
+                                />
+                              ) : (
+                                repair.deviceType
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {editingRepair === repair.id ? (
+                                <Input
+                                  value={editValues.repairType || repair.repairType}
+                                  onChange={(e) => setEditValues({...editValues, repairType: e.target.value})}
+                                  className="min-w-[140px]"
+                                />
+                              ) : (
+                                repair.repairType
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {editingRepair === repair.id ? (
+                                <Input
+                                  type="number"
+                                  value={editValues.cost || repair.cost}
+                                  onChange={(e) => setEditValues({...editValues, cost: parseFloat(e.target.value)})}
+                                  className="min-w-[100px]"
+                                />
+                              ) : (
+                                `${repair.cost?.toFixed(2) || '0.00'} €`
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {editingRepair === repair.id ? (
+                                <Input
+                                  value={editValues.otherRepairs ? JSON.stringify(editValues.otherRepairs) : (repair.otherRepairs ? JSON.stringify(repair.otherRepairs) : '{}')}
+                                  onChange={(e) => {
+                                    try {
+                                      setEditValues({...editValues, otherRepairs: JSON.parse(e.target.value)});
+                                    } catch {
+                                      // Invalid JSON
+                                    }
+                                  }}
+                                  className="min-w-[150px]"
+                                  placeholder='{"batterie": 50, "camera": 80}'
+                                />
+                              ) : (
+                                <div className="text-xs">
+                                  {repair.otherRepairs && typeof repair.otherRepairs === 'object' 
+                                    ? Object.entries(repair.otherRepairs).map(([key, value]) => `${key}: ${value}€`).join(', ')
+                                    : 'Aucune'
+                                  }
+                                </div>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex gap-1">
+                                {editingRepair === repair.id ? (
+                                  <>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={async () => {
+                                        try {
+                                          await apiRequest("PUT", `/api/admin/pricing/repairs/${repair.id}`, editValues);
+                                          queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/repairs"] });
+                                          setEditingRepair(null);
+                                          setEditValues({});
+                                          toast({
+                                            title: "Coût mis à jour",
+                                            description: "Le coût de réparation a été mis à jour avec succès.",
+                                          });
+                                        } catch (error) {
+                                          toast({
+                                            title: "Erreur",
+                                            description: "Impossible de mettre à jour le coût.",
+                                            variant: "destructive",
+                                          });
+                                        }
+                                      }}
+                                    >
+                                      <Save className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        setEditingRepair(null);
+                                        setEditValues({});
+                                      }}
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        setEditingRepair(repair.id);
+                                        setEditValues({
+                                          deviceType: repair.deviceType,
+                                          repairType: repair.repairType,
+                                          cost: repair.cost,
+                                          otherRepairs: repair.otherRepairs
+                                        });
+                                      }}
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={async () => {
+                                        if (confirm("Êtes-vous sûr de vouloir supprimer ce coût ?")) {
+                                          try {
+                                            await apiRequest("DELETE", `/api/admin/pricing/repairs/${repair.id}`);
+                                            queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/repairs"] });
+                                            toast({
+                                              title: "Coût supprimé",
+                                              description: "Le coût de réparation a été supprimé.",
+                                            });
+                                          } catch (error) {
+                                            toast({
+                                              title: "Erreur",
+                                              description: "Impossible de supprimer le coût.",
+                                              variant: "destructive",
+                                            });
+                                          }
+                                        }
+                                      }}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground">Aucun coût de réparation configuré.</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Importez un fichier Excel pour commencer.
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -604,7 +977,179 @@ export default function PricingManagement() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {/* Contenu du tableau des décotes */}
+                {isLoadingGrades ? (
+                  <div className="flex items-center justify-center p-8">
+                    <RefreshCw className="h-6 w-6 animate-spin" />
+                    <span className="ml-2">Chargement des décotes par grade...</span>
+                  </div>
+                ) : gradeDiscounts && gradeDiscounts.length > 0 ? (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm text-muted-foreground">
+                        {gradeDiscounts.length} décotes configurées
+                      </p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          // Add new grade discount
+                        }}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Ajouter une décote
+                      </Button>
+                    </div>
+                    
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Grade</TableHead>
+                          <TableHead>Pourcentage de décote</TableHead>
+                          <TableHead>Description</TableHead>
+                          <TableHead className="w-[120px]">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {gradeDiscounts.map((grade: any, index: number) => (
+                          <TableRow key={grade.id || index}>
+                            <TableCell>
+                              {editingGrade === grade.id ? (
+                                <Input
+                                  value={editValues.grade || grade.grade}
+                                  onChange={(e) => setEditValues({...editValues, grade: e.target.value})}
+                                  className="min-w-[80px]"
+                                />
+                              ) : (
+                                <span className="font-medium">{grade.grade}</span>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {editingGrade === grade.id ? (
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="0.1"
+                                  value={editValues.discountPercentage || grade.discountPercentage}
+                                  onChange={(e) => setEditValues({...editValues, discountPercentage: parseFloat(e.target.value)})}
+                                  className="min-w-[100px]"
+                                />
+                              ) : (
+                                <span className="text-red-600 font-medium">
+                                  -{grade.discountPercentage?.toFixed(1) || '0.0'}%
+                                </span>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              {editingGrade === grade.id ? (
+                                <Input
+                                  value={editValues.description || grade.description}
+                                  onChange={(e) => setEditValues({...editValues, description: e.target.value})}
+                                  className="min-w-[200px]"
+                                  placeholder="Description du grade"
+                                />
+                              ) : (
+                                <span className="text-sm text-muted-foreground">
+                                  {grade.description || 'Aucune description'}
+                                </span>
+                              )}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex gap-1">
+                                {editingGrade === grade.id ? (
+                                  <>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={async () => {
+                                        try {
+                                          await apiRequest("PUT", `/api/admin/pricing/grades/${grade.id}`, editValues);
+                                          queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/grades"] });
+                                          setEditingGrade(null);
+                                          setEditValues({});
+                                          toast({
+                                            title: "Décote mise à jour",
+                                            description: "La décote par grade a été mise à jour avec succès.",
+                                          });
+                                        } catch (error) {
+                                          toast({
+                                            title: "Erreur",
+                                            description: "Impossible de mettre à jour la décote.",
+                                            variant: "destructive",
+                                          });
+                                        }
+                                      }}
+                                    >
+                                      <Save className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        setEditingGrade(null);
+                                        setEditValues({});
+                                      }}
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={() => {
+                                        setEditingGrade(grade.id);
+                                        setEditValues({
+                                          grade: grade.grade,
+                                          discountPercentage: grade.discountPercentage,
+                                          description: grade.description
+                                        });
+                                      }}
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      onClick={async () => {
+                                        if (confirm("Êtes-vous sûr de vouloir supprimer cette décote ?")) {
+                                          try {
+                                            await apiRequest("DELETE", `/api/admin/pricing/grades/${grade.id}`);
+                                            queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/grades"] });
+                                            toast({
+                                              title: "Décote supprimée",
+                                              description: "La décote par grade a été supprimée.",
+                                            });
+                                          } catch (error) {
+                                            toast({
+                                              title: "Erreur",
+                                              description: "Impossible de supprimer la décote.",
+                                              variant: "destructive",
+                                            });
+                                          }
+                                        }
+                                      }}
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground">Aucune décote par grade configurée.</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Importez un fichier Excel pour commencer.
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>

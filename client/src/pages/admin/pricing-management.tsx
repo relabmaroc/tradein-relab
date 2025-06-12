@@ -99,6 +99,11 @@ export default function PricingManagement() {
         const res = await apiRequest("GET", "/api/admin/pricing/devices");
         console.log("📡 [DEVICE-PRICING] Response status:", res.status);
         
+        if (res.status === 401) {
+          console.error("❌ [DEVICE-PRICING] Authentication required");
+          throw new Error("Authentication required - please log in");
+        }
+        
         if (!res.ok) {
           console.error("❌ [DEVICE-PRICING] Response not OK:", res.status, res.statusText);
           throw new Error(`HTTP ${res.status}: ${res.statusText}`);
@@ -507,13 +512,18 @@ export default function PricingManagement() {
                     <RefreshCw className="h-6 w-6 animate-spin" />
                     <span className="ml-2">Chargement des prix des appareils...</span>
                   </div>
-                ) : (
-                  console.log("📊 [DEVICE-PRICING] Rendering table with data:", devicePricing),
-                  console.log("📊 [DEVICE-PRICING] devicePricing type:", typeof devicePricing),
-                  console.log("📊 [DEVICE-PRICING] devicePricing is array:", Array.isArray(devicePricing)),
-                  console.log("📊 [DEVICE-PRICING] devicePricing length:", devicePricing?.length),
-                  devicePricing && devicePricing.length > 0
-                ) ? (
+                ) : deviceError ? (
+                  <div className="flex items-center justify-center p-8">
+                    <div className="text-center">
+                      <p className="text-red-600 mb-2">Erreur de chargement</p>
+                      <p className="text-sm text-muted-foreground">
+                        {deviceError.message.includes("Authentication") 
+                          ? "Veuillez vous connecter pour accéder aux données de prix"
+                          : deviceError.message}
+                      </p>
+                    </div>
+                  </div>
+                ) : devicePricing && devicePricing.length > 0 ? (
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
                       <p className="text-sm text-muted-foreground">

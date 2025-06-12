@@ -2174,6 +2174,8 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           const rawData = XLSX.utils.sheet_to_json(worksheet);
           
           console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
+          console.log('📋 Premier échantillon de données:', rawData[0]);
+          console.log('📋 Colonnes disponibles:', Object.keys(rawData[0] || {}));
           
           repairCostData = rawData.map((row: any) => {
             // Transform individual repair cost columns to match schema

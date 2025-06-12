@@ -635,89 +635,88 @@ export default function PricingManagement() {
                                 <div className="flex gap-1">
                                   {editingDevice === device.id ? (
                                     <>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={async () => {
-                                        // Save changes
-                                        try {
-                                          await apiRequest("PUT", `/api/admin/pricing/devices/${device.id}`, editValues);
-                                          queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
-                                          setEditingDevice(null);
-                                          setEditValues({});
-                                          toast({
-                                            title: "Prix mis à jour",
-                                            description: "Le prix de l'appareil a été mis à jour avec succès.",
-                                          });
-                                        } catch (error) {
-                                          toast({
-                                            title: "Erreur",
-                                            description: "Impossible de mettre à jour le prix.",
-                                            variant: "destructive",
-                                          });
-                                        }
-                                      }}
-                                    >
-                                      <Save className="h-4 w-4" />
-                                    </Button>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={() => {
-                                        setEditingDevice(null);
-                                        setEditValues({});
-                                      }}
-                                    >
-                                      <X className="h-4 w-4" />
-                                    </Button>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={() => {
-                                        setEditingDevice(device.id);
-                                        setEditValues({
-                                          deviceType: device.deviceType,
-                                          deviceModel: device.deviceModel,
-                                          storage: device.storage,
-                                          basePrice: device.basePrice
-                                        });
-                                      }}
-                                    >
-                                      <Edit className="h-4 w-4" />
-                                    </Button>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={async () => {
-                                        if (confirm("Êtes-vous sûr de vouloir supprimer ce prix ?")) {
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={async () => {
                                           try {
-                                            await apiRequest("DELETE", `/api/admin/pricing/devices/${device.id}`);
+                                            await apiRequest("PUT", `/api/admin/pricing/devices/${device.id}`, editValues);
                                             queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
+                                            setEditingDevice(null);
+                                            setEditValues({});
                                             toast({
-                                              title: "Prix supprimé",
-                                              description: "Le prix de l'appareil a été supprimé.",
+                                              title: "Prix mis à jour",
+                                              description: "Le prix de l'appareil a été mis à jour avec succès.",
                                             });
                                           } catch (error) {
                                             toast({
                                               title: "Erreur",
-                                              description: "Impossible de supprimer le prix.",
+                                              description: "Impossible de mettre à jour le prix.",
                                               variant: "destructive",
                                             });
                                           }
-                                        }
-                                      }}
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                  </>
-                                )}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                                        }}
+                                      >
+                                        <Save className="h-4 w-4" />
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => {
+                                          setEditingDevice(null);
+                                          setEditValues({});
+                                        }}
+                                      >
+                                        <X className="h-4 w-4" />
+                                      </Button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => {
+                                          setEditingDevice(device.id);
+                                          setEditValues({
+                                            deviceType: device.deviceType,
+                                            model: device.model,
+                                            basePrice: device.basePrice
+                                          });
+                                        }}
+                                      >
+                                        <Edit className="h-4 w-4" />
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={async () => {
+                                          if (confirm("Êtes-vous sûr de vouloir supprimer ce prix ?")) {
+                                            try {
+                                              await apiRequest("DELETE", `/api/admin/pricing/devices/${device.id}`);
+                                              queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
+                                              toast({
+                                                title: "Prix supprimé",
+                                                description: "Le prix de l'appareil a été supprimé.",
+                                              });
+                                            } catch (error) {
+                                              toast({
+                                                title: "Erreur",
+                                                description: "Impossible de supprimer le prix.",
+                                                variant: "destructive",
+                                              });
+                                            }
+                                          }
+                                        }}
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </div>

@@ -2175,16 +2175,25 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           
           console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
           
-          repairCostData = rawData.map((row: any) => ({
-            deviceType: row.deviceType || row['Type d\'appareil'] || 'phone',
-            brand: row.brand || row['Marque'] || '',
-            model: row.model || row['Modèle'] || '',
-            screenReplacement: parseFloat(row.screenReplacement || row['Remplacement écran'] || '0'),
-            batteryReplacement: parseFloat(row.batteryReplacement || row['Remplacement batterie'] || '0'),
-            backGlassReplacement: parseFloat(row.backGlassReplacement || row['Remplacement vitre arrière'] || '0'),
-            cameraReplacement: parseFloat(row.cameraReplacement || row['Remplacement caméra'] || '0'),
-            speakerReplacement: parseFloat(row.speakerReplacement || row['Remplacement haut-parleur'] || '0')
-          }));
+          repairCostData = rawData.map((row: any) => {
+            // Transform individual repair cost columns to match schema
+            const otherRepairs = {
+              cameraReplacement: parseInt(row.cameraReplacement || row['Remplacement caméra'] || '0'),
+              speakerReplacement: parseInt(row.speakerReplacement || row['Remplacement haut-parleur'] || '0'),
+              chargingPortReplacement: parseInt(row.chargingPortReplacement || row['Remplacement port charge'] || '0'),
+              buttonReplacement: parseInt(row.buttonReplacement || row['Remplacement boutons'] || '0')
+            };
+            
+            return {
+              deviceType: row.deviceType || row['Type d\'appareil'] || 'phone',
+              brand: row.brand || row['Marque'] || '',
+              model: row.model || row['Modèle'] || '',
+              screenReplacement: parseInt(row.screenReplacement || row['Remplacement écran'] || '0'),
+              batteryReplacement: parseInt(row.batteryReplacement || row['Remplacement batterie'] || '0'),
+              backGlassReplacement: parseInt(row.backGlassReplacement || row['Remplacement vitre arrière'] || '0'),
+              otherRepairs: otherRepairs
+            };
+          });
           
         } else if (req.file.originalname.endsWith('.json')) {
           console.log('🗂️ Traitement du fichier JSON');

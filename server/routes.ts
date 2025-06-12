@@ -2332,12 +2332,33 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           const rawData = XLSX.utils.sheet_to_json(worksheet);
           
           console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
+          console.log('📋 Premier échantillon de données:', rawData[0]);
+          console.log('📋 Colonnes disponibles:', Object.keys(rawData[0] || {}));
           
-          gradeDiscountData = rawData.map((row: any) => ({
-            grade: row.grade || row['Grade'] || '',
-            discountPercentage: parseInt(row.discountPercentage || row['Pourcentage de décote'] || row['discount_percentage'] || '0'),
-            description: row.description || row['Description'] || ''
-          }));
+          gradeDiscountData = rawData.map((row: any) => {
+            // Helper function to get value from multiple possible column names
+            const getValue = (possibleNames: string[], defaultValue: string = '') => {
+              for (const name of possibleNames) {
+                if (row[name] !== undefined && row[name] !== null && row[name] !== '') {
+                  return row[name].toString();
+                }
+              }
+              return defaultValue;
+            };
+
+            return {
+              grade: getValue([
+                'grade', 'Grade', 'Catégorie', 'category', 'état', 'etat', 'condition'
+              ]),
+              discountPercentage: parseInt(getValue([
+                'discountPercentage', 'discount_percentage', 'Pourcentage de décote', 
+                'pourcentage_decote', 'decote', 'discount', 'percentage', 'pourcentage'
+              ], '0')),
+              description: getValue([
+                'description', 'Description', 'commentaire', 'comment', 'details', 'détails'
+              ])
+            };
+          });
           
         } else if (req.file.originalname.endsWith('.json')) {
           console.log('🗂️ Traitement du fichier JSON');

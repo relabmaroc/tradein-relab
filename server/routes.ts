@@ -2312,18 +2312,37 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           }
         });
 
-        // Update database
-        const result = await pricingService.updateGradeDiscounts(gradeDiscountData);
+        // Update database with proper error handling
+        let result;
+        try {
+          result = await pricingService.updateGradeDiscounts(gradeDiscountData);
+          console.log('💾 Base de données mise à jour:', result.length, 'entrées');
+        } catch (dbError) {
+          console.error('❌ Erreur base de données:', dbError);
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+          }
+          return res.status(500).json({ 
+            message: 'Erreur lors de la mise à jour de la base de données: ' + dbError.message 
+          });
+        }
 
         // Clean up uploaded file
-        fs.unlinkSync(filePath);
+        try {
+          fs.unlinkSync(filePath);
+        } catch (fileError) {
+          console.error('⚠️ Impossible de supprimer le fichier temporaire:', fileError);
+        }
 
+        console.log('✅ [GRADE-UPLOAD] Sending success response');
         res.status(200).json({ 
           message: 'Décotes par grade mises à jour avec succès',
           count: result.length 
         });
+        console.log('✅ [GRADE-UPLOAD] Response sent successfully');
 
       } catch (parseError) {
+        console.error('❌ Erreur traitement fichier:', parseError);
         if (fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
         }

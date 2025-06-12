@@ -94,36 +94,17 @@ export default function PricingManagement() {
   const { data: devicePricing, isLoading: isLoadingDevices, error: deviceError } = useQuery({
     queryKey: ["/api/admin/pricing/devices"],
     queryFn: async () => {
-      console.log("🔍 [DEVICE-PRICING] Fetching device pricing data...");
-      try {
-        const res = await apiRequest("GET", "/api/admin/pricing/devices");
-        console.log("📡 [DEVICE-PRICING] Response status:", res.status);
-        
-        if (res.status === 401) {
-          console.error("❌ [DEVICE-PRICING] Authentication required");
-          throw new Error("Authentication required - please log in");
-        }
-        
-        if (!res.ok) {
-          console.error("❌ [DEVICE-PRICING] Response not OK:", res.status, res.statusText);
-          throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-        }
-        
-        const data = await res.json();
-        console.log("📊 [DEVICE-PRICING] Raw data received:", data);
-        console.log("📊 [DEVICE-PRICING] Data type:", typeof data);
-        console.log("📊 [DEVICE-PRICING] Is array:", Array.isArray(data));
-        console.log("📊 [DEVICE-PRICING] Length:", data?.length || 'N/A');
-        
-        if (data && data.length > 0) {
-          console.log("📊 [DEVICE-PRICING] First item:", data[0]);
-        }
-        
-        return data;
-      } catch (error) {
-        console.error("❌ [DEVICE-PRICING] Fetch error:", error);
-        throw error;
+      const res = await apiRequest("GET", "/api/admin/pricing/devices");
+      
+      if (res.status === 401) {
+        throw new Error("Authentication required - please log in");
       }
+      
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      
+      return await res.json();
     },
   });
 
@@ -575,23 +556,23 @@ export default function PricingManagement() {
                             <TableCell>
                               {editingDevice === device.id ? (
                                 <Input
-                                  value={editValues.deviceModel || device.deviceModel}
-                                  onChange={(e) => setEditValues({...editValues, deviceModel: e.target.value})}
+                                  value={editValues.model || device.model}
+                                  onChange={(e) => setEditValues({...editValues, model: e.target.value})}
                                   className="min-w-[120px]"
                                 />
                               ) : (
-                                device.deviceModel
+                                `${device.brand} ${device.model}`
                               )}
                             </TableCell>
                             <TableCell>
                               {editingDevice === device.id ? (
                                 <Input
-                                  value={editValues.storage || device.storage}
-                                  onChange={(e) => setEditValues({...editValues, storage: e.target.value})}
+                                  value={editValues.storageOptions || Object.keys(device.storageUpcharges || {}).join(', ')}
+                                  onChange={(e) => setEditValues({...editValues, storageOptions: e.target.value})}
                                   className="min-w-[80px]"
                                 />
                               ) : (
-                                device.storage
+                                Object.keys(device.storageUpcharges || {}).join(', ')
                               )}
                             </TableCell>
                             <TableCell>

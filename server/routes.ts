@@ -1875,37 +1875,30 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // Admin routes for pricing management
   app.get('/api/admin/pricing/devices', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      console.log('🔍 [API] GET /api/admin/pricing/devices - Fetching device pricing data');
       const pricing = await pricingService.getAllDevicePricing();
-      console.log('📊 [API] Device pricing data retrieved:', pricing?.length || 0, 'items');
-      console.log('📊 [API] First item sample:', pricing?.[0] || 'No data');
       res.status(200).json(pricing);
     } catch (error) {
-      console.error('❌ [API] Error fetching device pricing:', error);
+      console.error('Error fetching device pricing:', error);
       res.status(500).json({ message: error.message });
     }
   });
 
   app.get('/api/admin/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      console.log('🔍 [API] GET /api/admin/pricing/repairs - Fetching repair costs data');
       const repairs = await pricingService.getAllRepairCosts();
-      console.log('📊 [API] Repair costs data retrieved:', repairs?.length || 0, 'items');
       res.status(200).json(repairs);
     } catch (error) {
-      console.error('❌ [API] Error fetching repair costs:', error);
+      console.error('Error fetching repair costs:', error);
       res.status(500).json({ message: error.message });
     }
   });
 
   app.get('/api/admin/pricing/grades', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      console.log('🔍 [API] GET /api/admin/pricing/grades - Fetching grade discounts data');
       const grades = await pricingService.getAllGradeDiscounts();
-      console.log('📊 [API] Grade discounts data retrieved:', grades?.length || 0, 'items');
       res.status(200).json(grades);
     } catch (error) {
-      console.error('❌ [API] Error fetching grade discounts:', error);
+      console.error('Error fetching grade discounts:', error);
       res.status(500).json({ message: error.message });
     }
   });

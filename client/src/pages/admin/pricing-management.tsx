@@ -558,7 +558,7 @@ export default function PricingManagement() {
                       className="mt-1"
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Format: grade, partie, decote_pourcentage, description
+                      Format: grade, discountPercentage, description
                     </p>
                   </div>
                   <div className="flex items-end gap-2">

@@ -1842,17 +1842,12 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     console.log('✅ NOUVELLE ROUTE EXCEL - Décotes par grade');
     
     const gradeDiscountData = [
-      ['grade', 'partie', 'decote_pourcentage', 'description'],
-      ['A+', 'ecran', 0, 'Parfait état - aucun défaut'],
-      ['A', 'ecran', 5, 'Très bon état - défauts minimes'],
-      ['B', 'ecran', 15, 'Bon état - légers défauts'],
-      ['C', 'ecran', 30, 'État moyen - défauts visibles'],
-      ['D', 'ecran', 50, 'Mauvais état - défauts majeurs'],
-      ['A+', 'dos', 0, 'Parfait état - aucun défaut'],
-      ['A', 'dos', 3, 'Très bon état - défauts minimes'],
-      ['B', 'dos', 10, 'Bon état - légers défauts'],
-      ['C', 'dos', 20, 'État moyen - défauts visibles'],
-      ['D', 'dos', 35, 'Mauvais état - défauts majeurs']
+      ['grade', 'discountPercentage', 'description'],
+      ['A+', 0, 'Parfait état - aucun défaut visible'],
+      ['A', 5, 'Très bon état - défauts minimes non visibles à 30cm'],
+      ['B', 15, 'Bon état - légers défauts visibles mais n\'affectent pas l\'usage'],
+      ['C', 30, 'État moyen - défauts visibles qui peuvent affecter l\'usage'],
+      ['D', 50, 'Mauvais état - défauts majeurs nécessitant des réparations']
     ];
     
     try {
@@ -2357,11 +2352,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
               ], '0')),
               description: getValue([
                 'description', 'Description', 'commentaire', 'comment', 'details', 'détails'
-              ]),
-              // Add part type from the template structure  
-              part: getValue([
-                'partie', 'part', 'Part', 'Partie', 'component', 'composant'
-              ], 'general')
+              ])
             };
           });
           

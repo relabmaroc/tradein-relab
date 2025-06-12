@@ -82,6 +82,26 @@ const upload = multer({
   }
 });
 
+// Separate upload handler for Excel/JSON files
+const uploadExcel = multer({ 
+  storage: storage_config,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: (req, file, cb) => {
+    // Allow Excel and JSON files
+    const allowedMimeTypes = [
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // .xlsx
+      "application/vnd.ms-excel", // .xls
+      "application/json", // .json
+      "text/csv" // .csv
+    ];
+    if (allowedMimeTypes.includes(file.mimetype) || file.originalname.endsWith('.xlsx') || file.originalname.endsWith('.json')) {
+      cb(null, true);
+    } else {
+      cb(new Error("Invalid file type. Only Excel (.xlsx), JSON, and CSV files are allowed.") as any, false);
+    }
+  }
+});
+
 // Variable pour stocker les tests sélectionnés (visible uniquement dans ce module)
 let selectedTests = [
   "battery", "usb", "network", "wifi", "microphone", 

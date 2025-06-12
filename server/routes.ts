@@ -2178,21 +2178,58 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           console.log('📋 Colonnes disponibles:', Object.keys(rawData[0] || {}));
           
           repairCostData = rawData.map((row: any) => {
+            // Helper function to get value from multiple possible column names
+            const getValue = (possibleNames: string[], defaultValue: string = '0') => {
+              for (const name of possibleNames) {
+                if (row[name] !== undefined && row[name] !== null && row[name] !== '') {
+                  return row[name].toString();
+                }
+              }
+              return defaultValue;
+            };
+
             // Transform individual repair cost columns to match schema
             const otherRepairs = {
-              cameraReplacement: parseInt(row.cameraReplacement || row['Remplacement caméra'] || '0'),
-              speakerReplacement: parseInt(row.speakerReplacement || row['Remplacement haut-parleur'] || '0'),
-              chargingPortReplacement: parseInt(row.chargingPortReplacement || row['Remplacement port charge'] || '0'),
-              buttonReplacement: parseInt(row.buttonReplacement || row['Remplacement boutons'] || '0')
+              cameraReplacement: parseInt(getValue([
+                'cameraReplacement', 'Camera Replacement', 'Remplacement caméra', 
+                'camera_replacement', 'Camera', 'Caméra'
+              ])),
+              speakerReplacement: parseInt(getValue([
+                'speakerReplacement', 'Speaker Replacement', 'Remplacement haut-parleur',
+                'speaker_replacement', 'Speaker', 'Haut-parleur'
+              ])),
+              chargingPortReplacement: parseInt(getValue([
+                'chargingPortReplacement', 'Charging Port Replacement', 'Remplacement port charge',
+                'charging_port_replacement', 'Charging Port', 'Port de charge'
+              ])),
+              buttonReplacement: parseInt(getValue([
+                'buttonReplacement', 'Button Replacement', 'Remplacement boutons',
+                'button_replacement', 'Button', 'Boutons'
+              ]))
             };
             
             return {
-              deviceType: row.deviceType || row['Type d\'appareil'] || 'phone',
-              brand: row.brand || row['Marque'] || '',
-              model: row.model || row['Modèle'] || '',
-              screenReplacement: parseInt(row.screenReplacement || row['Remplacement écran'] || '0'),
-              batteryReplacement: parseInt(row.batteryReplacement || row['Remplacement batterie'] || '0'),
-              backGlassReplacement: parseInt(row.backGlassReplacement || row['Remplacement vitre arrière'] || '0'),
+              deviceType: getValue([
+                'deviceType', 'Device Type', 'Type d\'appareil', 'device_type', 'Type'
+              ], 'phone'),
+              brand: getValue([
+                'brand', 'Brand', 'Marque', 'Manufacturer', 'Fabricant'
+              ]),
+              model: getValue([
+                'model', 'Model', 'Modèle', 'Device Model'
+              ]),
+              screenReplacement: parseInt(getValue([
+                'screenReplacement', 'Screen Replacement', 'Remplacement écran',
+                'screen_replacement', 'Screen', 'Écran'
+              ])),
+              batteryReplacement: parseInt(getValue([
+                'batteryReplacement', 'Battery Replacement', 'Remplacement batterie',
+                'battery_replacement', 'Battery', 'Batterie'
+              ])),
+              backGlassReplacement: parseInt(getValue([
+                'backGlassReplacement', 'Back Glass Replacement', 'Remplacement vitre arrière',
+                'back_glass_replacement', 'Back Glass', 'Vitre arrière'
+              ])),
               otherRepairs: otherRepairs
             };
           });

@@ -2041,7 +2041,8 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
           // Process Excel file
           console.log('📊 Traitement du fichier Excel');
-          const workbook = XLSX.readFile(filePath);
+          const fileBuffer = fs.readFileSync(filePath);
+          const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
           const sheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
           const rawData = XLSX.utils.sheet_to_json(worksheet);
@@ -2126,7 +2127,8 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
       try {
         if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
-          const workbook = XLSX.readFile(filePath);
+          const fileBuffer = fs.readFileSync(filePath);
+          const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
           const sheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[sheetName];
           const rawData = XLSX.utils.sheet_to_json(worksheet);

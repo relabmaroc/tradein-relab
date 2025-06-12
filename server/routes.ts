@@ -2352,11 +2352,16 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
               ]),
               discountPercentage: parseInt(getValue([
                 'discountPercentage', 'discount_percentage', 'Pourcentage de décote', 
-                'pourcentage_decote', 'decote', 'discount', 'percentage', 'pourcentage'
+                'pourcentage_decote', 'decote', 'discount', 'percentage', 'pourcentage',
+                'decote_pourcentage'
               ], '0')),
               description: getValue([
                 'description', 'Description', 'commentaire', 'comment', 'details', 'détails'
-              ])
+              ]),
+              // Add part type from the template structure  
+              part: getValue([
+                'partie', 'part', 'Part', 'Partie', 'component', 'composant'
+              ], 'general')
             };
           });
           

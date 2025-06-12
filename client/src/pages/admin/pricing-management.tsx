@@ -543,22 +543,22 @@ export default function PricingManagement() {
               <CardHeader>
                 <CardTitle>Importer les décotes par grade</CardTitle>
                 <CardDescription>
-                  Téléchargez un fichier CSV contenant les pourcentages de décote pour chaque grade d'appareil.
+                  Téléchargez un fichier Excel contenant les pourcentages de décote pour chaque grade d'appareil.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="grade-discount-file">Fichier CSV des décotes</Label>
+                    <Label htmlFor="grade-discount-file">Fichier Excel des décotes</Label>
                     <Input 
                       id="grade-discount-file" 
                       type="file" 
-                      accept=".csv"
+                      accept=".xlsx,.xls"
                       onChange={(e) => setFileGrade(e.target.files?.[0] || null)}
                       className="mt-1"
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Format: grade,discountPercentage
+                      Format: grade, partie, decote_pourcentage, description
                     </p>
                   </div>
                   <div className="flex items-end gap-2">

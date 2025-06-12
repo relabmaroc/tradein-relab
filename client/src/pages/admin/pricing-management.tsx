@@ -26,11 +26,17 @@ import {
   XCircle,
   ArrowUp,
   ArrowDown,
-  Minus
+  Minus,
+  Edit,
+  Save,
+  X,
+  Plus,
+  Trash2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -70,6 +76,12 @@ export default function PricingManagement() {
   const [fileRepair, setFileRepair] = useState<File | null>(null);
   const [fileGrade, setFileGrade] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  
+  // Editing states for inline editing
+  const [editingDevice, setEditingDevice] = useState<number | null>(null);
+  const [editingRepair, setEditingRepair] = useState<number | null>(null);
+  const [editingGrade, setEditingGrade] = useState<string | null>(null);
+  const [editValues, setEditValues] = useState<any>({});
   
   // État pour les coefficients de recommandation de prix
   const [coefficients, setCoefficients] = useState({

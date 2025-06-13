@@ -54,15 +54,15 @@ export default function PricingManagement() {
   const [editValues, setEditValues] = useState<any>({});
 
   // Queries pour charger les données
-  const { data: devicePricing, isLoading: isLoadingDevices } = useQuery({
+  const { data: devicePricing = [], isLoading: isLoadingDevices } = useQuery({
     queryKey: ["/api/admin/pricing/devices"],
   });
 
-  const { data: repairCosts, isLoading: isLoadingRepairs } = useQuery({
+  const { data: repairCosts = [], isLoading: isLoadingRepairs } = useQuery({
     queryKey: ["/api/admin/pricing/repairs"],
   });
 
-  const { data: gradeDiscounts, isLoading: isLoadingGrades } = useQuery({
+  const { data: gradeDiscounts = [], isLoading: isLoadingGrades } = useQuery({
     queryKey: ["/api/admin/pricing/grades"],
   });
 
@@ -518,12 +518,19 @@ export default function PricingManagement() {
                               <TableHead>Modèle</TableHead>
                               <TableHead>Écran</TableHead>
                               <TableHead>Batterie</TableHead>
-                              <TableHead>Caméra</TableHead>
+                              <TableHead>Connecteur de charge</TableHead>
                               <TableHead>Haut-parleur</TableHead>
-                              <TableHead>Port charge</TableHead>
-                              <TableHead>Vitre arrière</TableHead>
-                              <TableHead>Bouton power</TableHead>
-                              <TableHead>Boutons volume</TableHead>
+                              <TableHead>Micro</TableHead>
+                              <TableHead>Caméra</TableHead>
+                              <TableHead>Boutons physiques</TableHead>
+                              <TableHead>Tiroir SIM/SD</TableHead>
+                              <TableHead>Vibreur</TableHead>
+                              <TableHead>Capteurs</TableHead>
+                              <TableHead>Face ID</TableHead>
+                              <TableHead>Wi-Fi</TableHead>
+                              <TableHead>Bluetooth</TableHead>
+                              <TableHead>Antenne réseau</TableHead>
+                              <TableHead>Carte mère</TableHead>
                               <TableHead className="w-[120px]">Actions</TableHead>
                             </TableRow>
                           </TableHeader>
@@ -545,12 +552,19 @@ export default function PricingManagement() {
                                 const repairTypeMapping: { [key: string]: string } = {
                                   'screen': 'écran',
                                   'battery': 'batterie',
-                                  'camera': 'caméra',
+                                  'charging_port': 'connecteur de charge',
                                   'speaker': 'haut-parleur',
-                                  'charging_port': 'port charge',
-                                  'back_glass': 'vitre arrière',
-                                  'power_button': 'bouton power',
-                                  'volume_buttons': 'boutons volume'
+                                  'microphone': 'micro',
+                                  'camera': 'caméra',
+                                  'physical_buttons': 'boutons physiques',
+                                  'sim_tray': 'tiroir sim/sd',
+                                  'vibrator': 'vibreur',
+                                  'sensors': 'capteurs',
+                                  'face_id': 'face id',
+                                  'wifi': 'wi-fi',
+                                  'bluetooth': 'bluetooth',
+                                  'network_antenna': 'antenne réseau',
+                                  'motherboard': 'carte mère'
                                 };
                                 
                                 // Add repair cost to the group
@@ -571,7 +585,23 @@ export default function PricingManagement() {
                               }, {});
                               
                               return Object.values(groupedRepairs).map((group: any, index: number) => {
-                                const repairTypes = ['écran', 'batterie', 'caméra', 'haut-parleur', 'port charge', 'vitre arrière', 'bouton power', 'boutons volume'];
+                                const repairTypes = [
+                                  'écran', 
+                                  'batterie', 
+                                  'connecteur de charge', 
+                                  'haut-parleur', 
+                                  'micro', 
+                                  'caméra', 
+                                  'boutons physiques', 
+                                  'tiroir sim/sd', 
+                                  'vibreur', 
+                                  'capteurs', 
+                                  'face id', 
+                                  'wi-fi', 
+                                  'bluetooth', 
+                                  'antenne réseau', 
+                                  'carte mère'
+                                ];
                                 
                                 return (
                                   <TableRow key={index}>

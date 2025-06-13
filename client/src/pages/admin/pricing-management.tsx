@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import AdminLayout from "@/components/layout/admin-layout";
+import MainLayout from "@/components/layout/main-layout";
 
 export default function PricingManagement() {
   const { toast } = useToast();
@@ -130,7 +130,7 @@ export default function PricingManagement() {
   };
 
   return (
-    <AdminLayout>
+    <MainLayout showSidebar={true}>
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold">Gestion des Prix</h1>
@@ -750,6 +750,6 @@ export default function PricingManagement() {
           </TabsContent>
         </Tabs>
       </div>
-    </AdminLayout>
+    </MainLayout>
   );
 }

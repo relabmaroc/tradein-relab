@@ -70,7 +70,7 @@ export default function PricingManagement() {
   const handleDownloadTemplate = (type: string) => {
     const templates = {
       devices: "deviceType,brand,model,storage,basePrice\niPhone,Apple,iPhone 13,128GB,600\n",
-      repairs: "deviceType,repairType,cost\niPhone,screen,80\niPhone,battery,50\n",
+      repairs: "deviceType,brand,model,écran,batterie,connecteur_de_charge,haut_parleur,micro,caméra,boutons_physiques,tiroir_sim_sd,vibreur,capteurs,face_id,wifi,bluetooth,antenne_réseau,carte_mère\niPhone,Apple,iPhone 13,80,50,60,40,35,70,45,25,30,55,90,30,25,40,150\niPhone,Apple,iPhone 14,85,55,65,45,40,75,50,30,35,60,95,35,30,45,160\n",
       grades: "grade,discountPercentage\nA+,0\nA,5\nB+,10\nB,15\nC,25\nD,40\n"
     };
     

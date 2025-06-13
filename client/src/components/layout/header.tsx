@@ -82,8 +82,8 @@ export default function Header() {
   const getNavLinks = () => {
     const links = [];
     
-    // Liens communs à tous les utilisateurs authentifiés
-    if (isAuthenticated) {
+    // Liens communs à tous les utilisateurs authentifiés (sauf admin qui a sa propre navigation)
+    if (isAuthenticated && user?.role !== "admin" && user?.role !== "mid_admin") {
       links.push(
         <NavigationMenuItem key="dashboard">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
@@ -109,76 +109,6 @@ export default function Header() {
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
             <Link href="/communication">
               Communication
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
-    }
-    
-    // Liens pour les administrateurs et middle-admins
-    if (user?.role === "admin" || user?.role === "mid_admin") {
-      links.push(
-        <NavigationMenuItem key="admin-validations">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/trade-ins">
-              Validations
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
-      
-      // Lien de configuration des tests
-      links.push(
-        <NavigationMenuItem key="test-config">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/mid?tab=tests">
-              Config. Tests
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
-      
-      // La tarification est accessible aux administrateurs et aux gestionnaires
-      links.push(
-        <NavigationMenuItem key="admin-pricing">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/pricing">
-              Tarification
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
-      
-      if (user?.role === "admin") {
-        
-        links.push(
-          <NavigationMenuItem key="admin-users">
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/admin/users">
-                Utilisateurs
-              </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        );
-        
-
-        
-        links.push(
-          <NavigationMenuItem key="admin-reports">
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/admin/reports">
-                Rapports
-              </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        );
-      }
-      
-      links.push(
-        <NavigationMenuItem key="admin-credits">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/credits">
-              Crédits
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>

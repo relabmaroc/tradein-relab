@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import AdminLayout from "@/components/layout/admin-layout";
+import MainLayout from "@/components/layout/main-layout";
 
 export default function PricingManagement() {
   const { toast } = useToast();
@@ -130,12 +130,12 @@ export default function PricingManagement() {
   };
 
   return (
-    <AdminLayout>
-      <div className="space-y-6">
+    <MainLayout>
+      <div className="container mx-auto py-6 space-y-6">
         <div>
           <h1 className="text-3xl font-bold">Gestion des Prix</h1>
           <p className="text-muted-foreground">
-            Configurez les prix des appareils, les coûts de réparation et les grades.
+            Importez et configurez les prix des appareils, les coûts de réparation et les grades.
           </p>
         </div>
 
@@ -750,6 +750,6 @@ export default function PricingManagement() {
           </TabsContent>
         </Tabs>
       </div>
-    </AdminLayout>
+    </MainLayout>
   );
 }

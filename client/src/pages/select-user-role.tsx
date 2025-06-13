@@ -16,6 +16,26 @@ export default function SelectUserRole() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
 
+  // Check for existing role on component mount and redirect accordingly
+  useEffect(() => {
+    const storedRole = localStorage.getItem('userRole');
+    if (storedRole) {
+      switch (storedRole) {
+        case 'user':
+          setLocation('/');
+          break;
+        case 'mid_admin':
+          setLocation('/manager/dashboard');
+          break;
+        case 'admin':
+          setLocation('/admin/dashboard');
+          break;
+        default:
+          setLocation('/');
+      }
+    }
+  }, [setLocation]);
+
   // Mock user data for different roles
   const userRoles = [
     {
@@ -48,10 +68,11 @@ export default function SelectUserRole() {
   ];
 
   const selectRole = (roleId: number) => {
-    // Store the selected role in localStorage
     const selectedRole = userRoles.find(role => role.id === roleId);
     
     if (selectedRole) {
+      // Store the role for auto-redirection on next login
+      localStorage.setItem('userRole', selectedRole.role);
       localStorage.setItem('demoUserRole', selectedRole.role);
       localStorage.setItem('demoUserName', `demo_${selectedRole.role}`);
       
@@ -60,8 +81,20 @@ export default function SelectUserRole() {
         description: `Vous êtes maintenant connecté en tant que ${selectedRole.title}`,
       });
       
-      // Redirect to home page
-      setLocation('/');
+      // Redirect based on role
+      switch (selectedRole.role) {
+        case 'user':
+          setLocation('/');
+          break;
+        case 'mid_admin':
+          setLocation('/manager/dashboard');
+          break;
+        case 'admin':
+          setLocation('/admin/dashboard');
+          break;
+        default:
+          setLocation('/');
+      }
       
       // Force reload to apply new role
       window.location.reload();

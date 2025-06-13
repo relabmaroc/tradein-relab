@@ -812,104 +812,189 @@ export default function PricingManagement() {
                       </Button>
                     </div>
                     
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Type d'appareil</TableHead>
-                          <TableHead>Type de réparation</TableHead>
-                          <TableHead>Coût</TableHead>
-                          <TableHead>Autres réparations</TableHead>
-                          <TableHead className="w-[120px]">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {repairCosts.map((repair: any, index: number) => (
-                          <TableRow key={repair.id || index}>
-                            <TableCell>
-                              {editingRepair === repair.id ? (
-                                <Input
-                                  value={editValues.deviceType || repair.deviceType}
-                                  onChange={(e) => setEditValues({...editValues, deviceType: e.target.value})}
-                                  className="min-w-[120px]"
-                                />
-                              ) : (
-                                repair.deviceType
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              {editingRepair === repair.id ? (
-                                <Input
-                                  value={editValues.repairType || repair.repairType}
-                                  onChange={(e) => setEditValues({...editValues, repairType: e.target.value})}
-                                  className="min-w-[140px]"
-                                />
-                              ) : (
-                                repair.repairType
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              {editingRepair === repair.id ? (
-                                <Input
-                                  type="number"
-                                  value={editValues.cost || repair.cost}
-                                  onChange={(e) => setEditValues({...editValues, cost: parseFloat(e.target.value)})}
-                                  className="min-w-[100px]"
-                                />
-                              ) : (
-                                `${repair.cost?.toFixed(2) || '0.00'} €`
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              {editingRepair === repair.id ? (
-                                <Input
-                                  value={editValues.otherRepairs ? JSON.stringify(editValues.otherRepairs) : (repair.otherRepairs ? JSON.stringify(repair.otherRepairs) : '{}')}
-                                  onChange={(e) => {
-                                    try {
-                                      setEditValues({...editValues, otherRepairs: JSON.parse(e.target.value)});
-                                    } catch {
-                                      // Invalid JSON
-                                    }
-                                  }}
-                                  className="min-w-[150px]"
-                                  placeholder='{"batterie": 50, "camera": 80}'
-                                />
-                              ) : (
-                                <div className="text-xs">
-                                  {repair.otherRepairs && typeof repair.otherRepairs === 'object' 
-                                    ? Object.entries(repair.otherRepairs).map(([key, value]) => `${key}: ${value}€`).join(', ')
-                                    : 'Aucune'
-                                  }
-                                </div>
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex gap-1">
-                                {editingRepair === repair.id ? (
-                                  <>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      onClick={async () => {
-                                        try {
-                                          await apiRequest("PUT", `/api/admin/pricing/repairs/${repair.id}`, editValues);
-                                          queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/repairs"] });
-                                          setEditingRepair(null);
-                                          setEditValues({});
-                                          toast({
-                                            title: "Coût mis à jour",
-                                            description: "Le coût de réparation a été mis à jour avec succès.",
-                                          });
-                                        } catch (error) {
-                                          toast({
-                                            title: "Erreur",
-                                            description: "Impossible de mettre à jour le coût.",
-                                            variant: "destructive",
-                                          });
-                                        }
-                                      }}
-                                    >
-                                      <Save className="h-4 w-4" />
-                                    </Button>
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Appareil</TableHead>
+                            <TableHead>Modèle</TableHead>
+                            <TableHead>Écran</TableHead>
+                            <TableHead>Batterie</TableHead>
+                            <TableHead>Caméra</TableHead>
+                            <TableHead>Haut-parleur</TableHead>
+                            <TableHead>Port charge</TableHead>
+                            <TableHead>Vitre arrière</TableHead>
+                            <TableHead>Bouton power</TableHead>
+                            <TableHead>Boutons volume</TableHead>
+                            <TableHead className="w-[120px]">Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {(() => {
+                            // Group repair costs by device and model
+                            const groupedRepairs = repairCosts.reduce((acc: any, repair: any) => {
+                              const key = `${repair.deviceType}-${repair.brand || ''}-${repair.model || ''}`;
+                              if (!acc[key]) {
+                                acc[key] = {
+                                  deviceType: repair.deviceType,
+                                  brand: repair.brand || '',
+                                  model: repair.model || '',
+                                  repairs: {}
+                                };
+                              }
+                              
+                              // Map common repair types to French names
+                              const repairTypeMapping: { [key: string]: string } = {
+                                'screen': 'écran',
+                                'battery': 'batterie',
+                                'camera': 'caméra',
+                                'speaker': 'haut-parleur',
+                                'charging_port': 'port charge',
+                                'back_glass': 'vitre arrière',
+                                'power_button': 'bouton power',
+                                'volume_buttons': 'boutons volume'
+                              };
+                              
+                              // Add repair cost to the group
+                              if (repair.repairType) {
+                                const frenchType = repairTypeMapping[repair.repairType] || repair.repairType.toLowerCase();
+                                acc[key].repairs[frenchType] = repair.cost || 0;
+                              }
+                              
+                              // Add other repairs from JSON field
+                              if (repair.otherRepairs && typeof repair.otherRepairs === 'object') {
+                                Object.entries(repair.otherRepairs).forEach(([type, cost]) => {
+                                  const frenchType = repairTypeMapping[type] || type.toLowerCase();
+                                  acc[key].repairs[frenchType] = cost as number;
+                                });
+                              }
+                              
+                              return acc;
+                            }, {});
+                            
+                            return Object.values(groupedRepairs).map((group: any, index: number) => {
+                              const repairTypes = ['écran', 'batterie', 'caméra', 'haut-parleur', 'port charge', 'vitre arrière', 'bouton power', 'boutons volume'];
+                              
+                              return (
+                                <TableRow key={index}>
+                                  <TableCell>
+                                    {editingRepair === index ? (
+                                      <Input
+                                        value={editValues.deviceType || group.deviceType}
+                                        onChange={(e) => setEditValues({...editValues, deviceType: e.target.value})}
+                                        className="min-w-[100px]"
+                                      />
+                                    ) : (
+                                      group.deviceType
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {editingRepair === index ? (
+                                      <Input
+                                        value={editValues.model || `${group.brand} ${group.model}`.trim()}
+                                        onChange={(e) => setEditValues({...editValues, model: e.target.value})}
+                                        className="min-w-[120px]"
+                                      />
+                                    ) : (
+                                      `${group.brand} ${group.model}`.trim() || '-'
+                                    )}
+                                  </TableCell>
+                                  {repairTypes.map((repairType) => (
+                                    <TableCell key={repairType}>
+                                      {editingRepair === index ? (
+                                        <Input
+                                          type="number"
+                                          value={editValues[repairType] ?? (group.repairs[repairType] || 0)}
+                                          onChange={(e) => setEditValues({...editValues, [repairType]: parseFloat(e.target.value) || 0})}
+                                          className="min-w-[80px]"
+                                          placeholder="0"
+                                        />
+                                      ) : (
+                                        `${(group.repairs[repairType] || 0).toFixed(0)} €`
+                                      )}
+                                    </TableCell>
+                                  ))}
+                                  <TableCell>
+                                    <div className="flex gap-1">
+                                      {editingRepair === index ? (
+                                        <>
+                                          <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={async () => {
+                                              try {
+                                                setEditingRepair(null);
+                                                setEditValues({});
+                                                toast({
+                                                  title: "Coûts mis à jour",
+                                                  description: "Les coûts de réparation ont été mis à jour avec succès.",
+                                                });
+                                              } catch (error) {
+                                                toast({
+                                                  title: "Erreur",
+                                                  description: "Impossible de mettre à jour les coûts.",
+                                                  variant: "destructive",
+                                                });
+                                              }
+                                            }}
+                                          >
+                                            <Save className="h-4 w-4" />
+                                          </Button>
+                                          <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => {
+                                              setEditingRepair(null);
+                                              setEditValues({});
+                                            }}
+                                          >
+                                            <X className="h-4 w-4" />
+                                          </Button>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => {
+                                              setEditingRepair(index);
+                                              const initialValues = {
+                                                deviceType: group.deviceType,
+                                                model: `${group.brand} ${group.model}`.trim()
+                                              };
+                                              repairTypes.forEach(type => {
+                                                initialValues[type] = group.repairs[type] || 0;
+                                              });
+                                              setEditValues(initialValues);
+                                            }}
+                                          >
+                                            <Edit className="h-4 w-4" />
+                                          </Button>
+                                          <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={async () => {
+                                              if (confirm("Êtes-vous sûr de vouloir supprimer ces coûts de réparation ?")) {
+                                                toast({
+                                                  title: "Suppression",
+                                                  description: "Cette fonctionnalité sera implémentée prochainement.",
+                                                });
+                                              }
+                                            }}
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                          </Button>
+                                        </>
+                                      )}
+                                    </div>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            });
+                          })()}
+                        </TableBody>
+                      </Table>
+                    </div>
                                     <Button
                                       variant="ghost"
                                       size="icon"

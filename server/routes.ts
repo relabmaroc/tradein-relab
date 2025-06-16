@@ -2276,27 +2276,15 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
-  // Upload unifié pour coûts de réparation et grades  
-  app.post('/api/admin/pricing/:type/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
-    const dataType = req.params.type; // 'repairs' ou 'grades'
-    
-    // Normaliser le type de données (accepter singulier et pluriel)
-    let normalizedType = dataType;
-    if (dataType === 'repair') normalizedType = 'repairs';
-    if (dataType === 'grade') normalizedType = 'grades';
-    
-    // Seulement traiter les repairs et grades, pas les devices
-    if (!['repairs', 'grades'].includes(normalizedType)) {
-      return res.status(404).json({ message: 'Type de données non supporté pour cette route' });
-    }
-    
-    console.log(`🔄 [${dataType.toUpperCase()}-UPLOAD] Starting upload process`);
+  // Upload pour coûts de réparation
+  app.post('/api/admin/pricing/repairs/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    console.log('🔄 [REPAIRS-UPLOAD] Starting upload process');
     
     try {
-      console.log(`📤 Upload de ${dataType} reçu`);
+      console.log('📤 Upload de repairs reçu');
       
       if (!req.file) {
-        console.log(`❌ [${dataType.toUpperCase()}-UPLOAD] No file received`);
+        console.log('❌ [REPAIRS-UPLOAD] No file received');
         return res.status(400).json({ message: 'Aucun fichier téléchargé' });
       }
 
@@ -2322,77 +2310,57 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           
           console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
           
-          // Transform data based on type
-          if (normalizedType === 'repairs') {
-            processedData = rawData.map((row: any) => {
-              const getValue = (keys: string[]) => {
-                for (const key of keys) {
-                  if (row[key] !== undefined && row[key] !== null && row[key] !== '') {
-                    return row[key];
-                  }
+          // Transform repair data
+          processedData = rawData.map((row: any) => {
+            const getValue = (keys: string[]) => {
+              for (const key of keys) {
+                if (row[key] !== undefined && row[key] !== null && row[key] !== '') {
+                  return row[key];
                 }
-                return undefined;
-              };
-              
-              // Extraire les coûts de réparation avec les colonnes françaises standardisées
-              const repairTypes: any = {};
-              
-              // Liste des colonnes de réparation françaises standard (15 colonnes)
-              const repairColumns = [
-                'Écran', 'Batterie', 'Connecteur de charge', 'Caméra arrière', 'Caméra avant',
-                'Haut-parleur', 'Micro', 'Bouton home', 'Châssis', 'Vitre arrière',
-                'Antenne', 'Capteur de proximité', 'Flash', 'Carte mère', 'Autres composants'
-              ];
-              
-              // Récupérer les valeurs pour chaque colonne de réparation
-              repairColumns.forEach(column => {
-                const value = getValue([column, column.toLowerCase()]);
-                if (value !== undefined) {
-                  repairTypes[column] = parseFloat(value) || 0;
-                }
-              });
-              
-              // Ajouter toutes les autres colonnes numériques comme réparations supplémentaires
-              const baseColumns = ['deviceType', 'Device Type', 'Type d\'appareil', 'Type', 'brand', 'Brand', 'Marque', 'Manufacturer', 'Fabricant', 'model', 'Model', 'Modèle', 'Device Model'];
-              
-              Object.keys(row).forEach(key => {
-                if (!baseColumns.includes(key) && !repairColumns.includes(key)) {
-                  const value = row[key];
-                  if (value !== undefined && value !== null && value !== '') {
-                    const numericValue = parseFloat(value);
-                    if (!isNaN(numericValue)) {
-                      repairTypes[key] = numericValue;
-                    }
-                  }
-                }
-              });
-              
-              return {
-                deviceType: getValue(['deviceType', 'Device Type', 'Type d\'appareil', 'Type']),
-                brand: getValue(['brand', 'Brand', 'Marque', 'Manufacturer', 'Fabricant']),
-                model: getValue(['model', 'Model', 'Modèle', 'Device Model']),
-                repairTypes: repairTypes
-              };
+              }
+              return undefined;
+            };
+            
+            // Extraire les coûts de réparation avec les colonnes françaises standardisées
+            const repairTypes: any = {};
+            
+            // Liste des colonnes de réparation françaises standard (15 colonnes)
+            const repairColumns = [
+              'Écran', 'Batterie', 'Connecteur de charge', 'Caméra arrière', 'Caméra avant',
+              'Haut-parleur', 'Micro', 'Bouton home', 'Châssis', 'Vitre arrière',
+              'Antenne', 'Capteur de proximité', 'Flash', 'Carte mère', 'Autres composants'
+            ];
+            
+            // Récupérer les valeurs pour chaque colonne de réparation
+            repairColumns.forEach(column => {
+              const value = getValue([column, column.toLowerCase()]);
+              if (value !== undefined) {
+                repairTypes[column] = parseFloat(value) || 0;
+              }
             });
-          } else if (normalizedType === 'grades') {
-            processedData = rawData.map((row: any) => {
-              const getValue = (keys: string[]) => {
-                for (const key of keys) {
-                  if (row[key] !== undefined && row[key] !== null && row[key] !== '') {
-                    return row[key];
+            
+            // Ajouter toutes les autres colonnes numériques comme réparations supplémentaires
+            const baseColumns = ['deviceType', 'Device Type', 'Type d\'appareil', 'Type', 'brand', 'Brand', 'Marque', 'Manufacturer', 'Fabricant', 'model', 'Model', 'Modèle', 'Device Model'];
+            
+            Object.keys(row).forEach(key => {
+              if (!baseColumns.includes(key) && !repairColumns.includes(key)) {
+                const value = row[key];
+                if (value !== undefined && value !== null && value !== '') {
+                  const numericValue = parseFloat(value);
+                  if (!isNaN(numericValue)) {
+                    repairTypes[key] = numericValue;
                   }
                 }
-                return undefined;
-              };
-              
-              return {
-                deviceType: getValue(['deviceType', 'Device Type', 'Type d\'appareil', 'Type']),
-                grade: getValue(['grade', 'Grade', 'Grade/État', 'État']),
-                discountPercentage: parseFloat(getValue(['discountPercentage', 'Discount Percentage', 'Pourcentage décote', 'Discount', 'Décote'])) || 0,
-                details: getValue(['details', 'Details', 'Détails', 'Description', 'Comment'])
-              };
+              }
             });
-          }
+            
+            return {
+              deviceType: getValue(['deviceType', 'Device Type', 'Type d\'appareil', 'Type']),
+              brand: getValue(['brand', 'Brand', 'Marque', 'Manufacturer', 'Fabricant']),
+              model: getValue(['model', 'Model', 'Modèle', 'Device Model']),
+              repairTypes: repairTypes
+            };
+          });
           
         } else if (req.file.originalname.endsWith('.json')) {
           console.log('🗂️ Traitement du fichier JSON');
@@ -2408,29 +2376,24 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         // Validate and update database
         let results = [];
         try {
-          if (normalizedType === 'repairs') {
-            console.log('🔧 Processing repairs data:', processedData.length, 'items');
-            for (const item of processedData) {
-              console.log('📱 Processing device:', { 
-                deviceType: item.deviceType, 
-                brand: item.brand, 
-                model: item.model,
-                repairTypesCount: Object.keys(item.repairTypes || {}).length
-              });
-              console.log('🔨 Repair types data:', item.repairTypes);
-              
-              const result = await pricingService.updateRepairCosts(
-                item.deviceType, 
-                item.brand, 
-                item.model, 
-                item.repairTypes
-              );
-              console.log('✅ Update result:', result);
-              results.push(result);
-            }
-          } else if (normalizedType === 'grades') {
-            const result = await pricingService.updateGradeDiscounts(processedData);
-            results = [result];
+          console.log('🔧 Processing repairs data:', processedData.length, 'items');
+          for (const item of processedData) {
+            console.log('📱 Processing device:', { 
+              deviceType: item.deviceType, 
+              brand: item.brand, 
+              model: item.model,
+              repairTypesCount: Object.keys(item.repairTypes || {}).length
+            });
+            console.log('🔨 Repair types data:', item.repairTypes);
+            
+            const result = await pricingService.updateRepairCosts(
+              item.deviceType, 
+              item.brand, 
+              item.model, 
+              item.repairTypes
+            );
+            console.log('✅ Update result:', result);
+            results.push(result);
           }
           
           console.log('💾 Base de données mise à jour:', results.length, 'entrées');
@@ -2451,14 +2414,9 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           console.error('⚠️ Impossible de supprimer le fichier temporaire:', fileError);
         }
 
-        const messages = {
-          repairs: 'Coûts de réparation mis à jour avec succès',
-          grades: 'Décotes par grade mises à jour avec succès'
-        };
-
-        console.log(`✅ [${dataType.toUpperCase()}-UPLOAD] Sending success response`);
+        console.log('✅ [REPAIRS-UPLOAD] Sending success response');
         res.status(200).json({ 
-          message: messages[dataType as keyof typeof messages],
+          message: 'Coûts de réparation mis à jour avec succès',
           count: results.length 
         });
 
@@ -2473,7 +2431,118 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       }
 
     } catch (error) {
-      console.error(`❌ Erreur upload ${dataType}:`, error);
+      console.error('❌ Erreur upload repairs:', error);
+      res.status(500).json({ message: 'Erreur serveur: ' + (error as Error).message });
+    }
+  });
+
+  // Upload pour décotes par grade
+  app.post('/api/admin/pricing/grades/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    console.log('🔄 [GRADES-UPLOAD] Starting upload process');
+    
+    try {
+      console.log('📤 Upload de grades reçu');
+      
+      if (!req.file) {
+        console.log('❌ [GRADES-UPLOAD] No file received');
+        return res.status(400).json({ message: 'Aucun fichier téléchargé' });
+      }
+
+      console.log('📁 Fichier reçu:', {
+        originalname: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size,
+        path: req.file.path
+      });
+
+      const filePath = req.file.path;
+      let processedData: any[] = [];
+
+      try {
+        // Process file based on extension
+        if (req.file.originalname.endsWith('.xlsx') || req.file.originalname.endsWith('.xls')) {
+          console.log('📊 Traitement du fichier Excel');
+          const fileBuffer = fs.readFileSync(filePath);
+          const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const rawData = XLSX.utils.sheet_to_json(worksheet);
+          
+          console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
+          
+          // Transform grade data
+          processedData = rawData.map((row: any) => {
+            const getValue = (keys: string[]) => {
+              for (const key of keys) {
+                if (row[key] !== undefined && row[key] !== null && row[key] !== '') {
+                  return row[key];
+                }
+              }
+              return undefined;
+            };
+            
+            return {
+              deviceType: getValue(['deviceType', 'Device Type', 'Type d\'appareil', 'Type']),
+              grade: getValue(['grade', 'Grade', 'Grade/État', 'État']),
+              discountPercentage: parseFloat(getValue(['discountPercentage', 'Discount Percentage', 'Pourcentage décote', 'Discount', 'Décote'])) || 0,
+              details: getValue(['details', 'Details', 'Détails', 'Description', 'Comment'])
+            };
+          });
+          
+        } else if (req.file.originalname.endsWith('.json')) {
+          console.log('🗂️ Traitement du fichier JSON');
+          const fileContent = fs.readFileSync(filePath, 'utf8');
+          const jsonData = JSON.parse(fileContent);
+          processedData = Array.isArray(jsonData) ? jsonData : [jsonData];
+        } else {
+          throw new Error('Format de fichier non supporté');
+        }
+
+        console.log('✅ Données transformées:', processedData.length, 'entrées');
+
+        // Validate and update database
+        let results = [];
+        try {
+          // Process grades data using the correct method
+          const result = await pricingService.bulkUpdateGradeDiscounts(processedData);
+          results = [result];
+          
+          console.log('💾 Base de données mise à jour:', results.length, 'entrées');
+        } catch (dbError) {
+          console.error('❌ Erreur base de données:', dbError);
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+          }
+          return res.status(500).json({ 
+            message: 'Erreur lors de la mise à jour de la base de données: ' + (dbError as Error).message 
+          });
+        }
+
+        // Clean up uploaded file
+        try {
+          fs.unlinkSync(filePath);
+        } catch (fileError) {
+          console.error('⚠️ Impossible de supprimer le fichier temporaire:', fileError);
+        }
+
+        console.log('✅ [GRADES-UPLOAD] Sending success response');
+        res.status(200).json({ 
+          message: 'Décotes par grade mises à jour avec succès',
+          count: results.length 
+        });
+
+      } catch (parseError) {
+        console.error('❌ Erreur traitement fichier:', parseError);
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+        res.status(400).json({ 
+          message: 'Erreur lors du traitement du fichier: ' + (parseError as Error).message 
+        });
+      }
+
+    } catch (error) {
+      console.error('❌ Erreur upload grades:', error);
       res.status(500).json({ message: 'Erreur serveur: ' + (error as Error).message });
     }
   });

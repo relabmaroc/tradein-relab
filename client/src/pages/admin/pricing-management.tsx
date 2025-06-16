@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import * as XLSX from "xlsx";
 
 
 export default function PricingManagement() {
@@ -68,18 +69,59 @@ export default function PricingManagement() {
 
   // Fonction pour télécharger les modèles
   const handleDownloadTemplate = (type: string) => {
-    const templates = {
-      devices: "deviceType,brand,model,storage,basePrice\niPhone,Apple,iPhone 13,128GB,600\n",
-      repairs: "deviceType,brand,model,écran,batterie,connecteur_de_charge,haut_parleur,micro,caméra,boutons_physiques,tiroir_sim_sd,vibreur,capteurs,face_id,wifi,bluetooth,antenne_réseau,carte_mère\niPhone,Apple,iPhone 13,80,50,60,40,35,70,45,25,30,55,90,30,25,40,150\niPhone,Apple,iPhone 14,85,55,65,45,40,75,50,30,35,60,95,35,30,45,160\n",
-      grades: "grade,discountPercentage\nA+,0\nA,5\nB+,10\nB,15\nC,25\nD,40\n"
-    };
-    
-    const content = templates[type as keyof typeof templates];
-    const blob = new Blob([content], { type: 'text/csv' });
+    let workbook: XLSX.WorkBook;
+    let fileName: string;
+
+    if (type === 'devices') {
+      const deviceData = [
+        ['deviceType', 'brand', 'model', 'storage', 'basePrice'],
+        ['iPhone', 'Apple', 'iPhone 13', '128GB', 600],
+        ['iPhone', 'Apple', 'iPhone 14', '256GB', 750]
+      ];
+      workbook = XLSX.utils.book_new();
+      const worksheet = XLSX.utils.aoa_to_sheet(deviceData);
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Devices');
+      fileName = 'devices_template.xlsx';
+    } else if (type === 'repairs') {
+      const repairHeaders = [
+        'deviceType', 'brand', 'model', 'écran', 'batterie', 'connecteur_de_charge', 
+        'haut_parleur', 'micro', 'caméra', 'boutons_physiques', 'tiroir_sim_sd', 
+        'vibreur', 'capteurs', 'face_id', 'wifi', 'bluetooth', 'antenne_réseau', 'carte_mère'
+      ];
+      const repairData = [
+        repairHeaders,
+        ['iPhone', 'Apple', 'iPhone 13', 80, 50, 60, 40, 35, 70, 45, 25, 30, 55, 90, 30, 25, 40, 150],
+        ['iPhone', 'Apple', 'iPhone 14', 85, 55, 65, 45, 40, 75, 50, 30, 35, 60, 95, 35, 30, 45, 160]
+      ];
+      workbook = XLSX.utils.book_new();
+      const worksheet = XLSX.utils.aoa_to_sheet(repairData);
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Repairs');
+      fileName = 'repairs_template.xlsx';
+    } else if (type === 'grades') {
+      const gradeData = [
+        ['grade', 'discountPercentage'],
+        ['A+', 0],
+        ['A', 5],
+        ['B+', 10],
+        ['B', 15],
+        ['C', 25],
+        ['D', 40]
+      ];
+      workbook = XLSX.utils.book_new();
+      const worksheet = XLSX.utils.aoa_to_sheet(gradeData);
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Grades');
+      fileName = 'grades_template.xlsx';
+    } else {
+      return;
+    }
+
+    // Générer et télécharger le fichier XLSX
+    const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([wbout], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${type}_template.csv`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
   };

@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json, real, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json, real, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -97,12 +97,16 @@ export const repairCosts = pgTable("repair_costs", {
 // Grade Discounts model
 export const gradeDiscounts = pgTable("grade_discounts", {
   id: serial("id").primaryKey(),
-  grade: text("grade").notNull().unique(), // A, B, C, D
+  type: text("type").notNull(), // "ecran" ou "coque"
+  grade: text("grade").notNull(), // A, B, C, D
   discountPercentage: real("discount_percentage").notNull(),
   description: text("description"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  // Index unique sur type + grade pour éviter les doublons
+  typeGradeUnique: uniqueIndex("type_grade_unique").on(table.type, table.grade),
+}));
 
 // Credit Packages model
 export const creditPackages = pgTable("credit_packages", {

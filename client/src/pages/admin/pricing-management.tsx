@@ -131,6 +131,53 @@ export default function PricingManagement() {
     }
   });
 
+  // Mutation pour mettre à jour les grades
+  const updateGradeMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      const response = await apiRequest("PATCH", `/api/admin/pricing/grades/${id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/grades"] });
+      refetchGrades(); // Force un refetch explicite
+      setEditingGrade(null);
+      setEditValues({});
+      toast({
+        title: "Grade mis à jour",
+        description: "Le grade a été mis à jour avec succès.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Impossible de mettre à jour le grade.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Mutation pour supprimer les grades
+  const deleteGradeMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/admin/pricing/grades/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/grades"] });
+      refetchGrades(); // Force un refetch explicite
+      toast({
+        title: "Grade supprimé",
+        description: "Le grade a été supprimé avec succès.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Impossible de supprimer le grade.",
+        variant: "destructive",
+      });
+    }
+  });
+
   // Queries pour charger les données
   const { data: devicePricing = [], isLoading: isLoadingDevices, refetch: refetchDevices } = useQuery({
     queryKey: ["/api/admin/pricing/devices"],
@@ -1205,27 +1252,16 @@ export default function PricingManagement() {
                                       <Button 
                                         variant="ghost" 
                                         size="icon"
-                                        onClick={async () => {
-                                          try {
-                                            await apiRequest("PATCH", `/api/admin/pricing/grades/${grade.id}`, {
+                                        onClick={() => {
+                                          updateGradeMutation.mutate({
+                                            id: grade.id,
+                                            data: {
                                               grade: editValues.grade,
                                               discountPercentage: editValues.discountPercentage
-                                            });
-                                            queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/grades"] });
-                                            toast({
-                                              title: "Grade modifié",
-                                              description: "Le grade a été modifié avec succès.",
-                                            });
-                                            setEditingGrade(null);
-                                            setEditValues({});
-                                          } catch (error) {
-                                            toast({
-                                              title: "Erreur",
-                                              description: "Impossible de sauvegarder les modifications.",
-                                              variant: "destructive",
-                                            });
-                                          }
+                                            }
+                                          });
                                         }}
+                                        disabled={updateGradeMutation.isPending}
                                       >
                                         <Save className="h-4 w-4" />
                                       </Button>
@@ -1258,24 +1294,12 @@ export default function PricingManagement() {
                                       <Button 
                                         variant="ghost" 
                                         size="icon"
-                                        onClick={async () => {
+                                        onClick={() => {
                                           if (confirm("Êtes-vous sûr de vouloir supprimer ce grade ?")) {
-                                            try {
-                                              await apiRequest("DELETE", `/api/admin/pricing/grades/${grade.id}`);
-                                              queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/grades"] });
-                                              toast({
-                                                title: "Grade supprimé",
-                                                description: "Le grade a été supprimé avec succès.",
-                                              });
-                                            } catch (error) {
-                                              toast({
-                                                title: "Erreur",
-                                                description: "Impossible de supprimer le grade.",
-                                                variant: "destructive",
-                                              });
-                                            }
+                                            deleteGradeMutation.mutate(grade.id);
                                           }
                                         }}
+                                        disabled={deleteGradeMutation.isPending}
                                       >
                                         <Trash2 className="h-4 w-4" />
                                       </Button>

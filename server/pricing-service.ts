@@ -11,13 +11,16 @@ export class PricingService {
       const costs = await db.select().from(repairCosts);
       
       return costs.map(cost => {
-        const repairs = cost.repairTypes as any || {};
+        const repairs = cost.repairs as any || {};
         
         return {
+          id: cost.id,
           deviceType: cost.deviceType,
           brand: cost.brand,
           model: cost.model,
-          repairs: repairs
+          repairs: repairs,
+          createdAt: cost.createdAt,
+          updatedAt: cost.updatedAt
         };
       });
     } catch (error) {
@@ -29,37 +32,20 @@ export class PricingService {
   /**
    * Créer un nouvel enregistrement de coût de réparation
    */
-  async createRepairCost(deviceType: string, brand: string, model: string, repairTypes: any) {
+  async createRepairCost(deviceType: string, brand: string, model: string, repairs: any) {
     try {
-      const standardRepairTypes = {
-        ecran: repairTypes.ecran || 0,
-        batterie: repairTypes.batterie || 0,
-        connecteur_de_charge: repairTypes.connecteur_de_charge || 0,
-        haut_parleur: repairTypes.haut_parleur || 0,
-        micro: repairTypes.micro || 0,
-        camera: repairTypes.camera || 0,
-        boutons_physiques: repairTypes.boutons_physiques || 0,
-        tiroir_sim_sd: repairTypes.tiroir_sim_sd || 0,
-        vibreur: repairTypes.vibreur || 0,
-        capteurs: repairTypes.capteurs || 0,
-        face_id: repairTypes.face_id || 0,
-        wifi: repairTypes.wifi || 0,
-        bluetooth: repairTypes.bluetooth || 0,
-        antenne_reseau: repairTypes.antenne_reseau || 0,
-        carte_mere: repairTypes.carte_mere || 0
-      };
-
       const [created] = await db.insert(repairCosts).values({
         deviceType,
         brand,
         model,
-        repairTypes: standardRepairTypes
+        repairs: repairs
       }).returning();
       
+      console.log('Repair cost created successfully:', created);
       return created;
     } catch (error) {
       console.error('Error creating repair cost:', error);
-      throw new Error('Failed to create repair cost');
+      throw error;
     }
   }
 
@@ -81,42 +67,10 @@ export class PricingService {
    */
   async updateRepairCostById(id: number, updateData: any) {
     try {
-      console.log(`Updating repair cost for ID ${id}:`, updateData);
-      
-      // Vérifier d'abord que l'enregistrement existe
-      const existing = await this.getRepairCostById(id);
-      if (!existing) {
-        throw new Error('Coût de réparation non trouvé');
-      }
-      
-      console.log('Existing repair cost:', existing);
-      
-      // Construire les données de mise à jour
-      const updateFields: any = {
-        updatedAt: new Date()
-      };
-      
-      if (updateData.deviceType) updateFields.deviceType = updateData.deviceType;
-      if (updateData.brand) updateFields.brand = updateData.brand;
-      if (updateData.model) updateFields.model = updateData.model;
-      
-      // Gérer les types de réparation - fusionner avec les valeurs existantes
-      if (updateData.repairs) {
-        const currentRepairs = existing.repairTypes as any || {};
-        const newRepairs = { ...currentRepairs, ...updateData.repairs };
-        updateFields.repairTypes = newRepairs;
-      }
-      
-      console.log('Update fields being applied:', updateFields);
-      
       const [updated] = await db.update(repairCosts)
-        .set(updateFields)
+        .set(updateData)
         .where(sql`${repairCosts.id} = ${id}`)
         .returning();
-      
-      if (!updated) {
-        throw new Error('Échec de la mise à jour');
-      }
       
       console.log('Repair cost updated successfully:', updated);
       return updated;
@@ -129,9 +83,9 @@ export class PricingService {
   /**
    * Mettre à jour les coûts de réparation pour un appareil
    */
-  async bulkUpdateRepairCosts(deviceType: string, brand: string, model: string, repairs: any) {
+  async updateRepairCosts(deviceType: string, brand: string, model: string, repairs: any) {
     try {
-      console.log('Bulk update repair costs called with:', { deviceType, brand, model, repairs });
+      console.log('Update repair costs called with:', { deviceType, brand, model, repairs });
       
       const existing = await db.select().from(repairCosts).where(
         sql`${repairCosts.deviceType} = ${deviceType} AND ${repairCosts.brand} = ${brand} AND ${repairCosts.model} = ${model}`
@@ -170,8 +124,8 @@ export class PricingService {
         return created;
       }
     } catch (error) {
-      console.error('Error bulk updating repair costs:', error);
-      throw new Error('Failed to bulk update repair costs: ' + (error as Error).message);
+      console.error('Error updating repair costs:', error);
+      throw new Error('Failed to update repair costs: ' + (error as Error).message);
     }
   }
 
@@ -180,7 +134,8 @@ export class PricingService {
    */
   async getDevicePricing() {
     try {
-      return await db.select().from(devicePricing);
+      const pricing = await db.select().from(devicePricing);
+      return pricing;
     } catch (error) {
       console.error('Error getting device pricing:', error);
       throw new Error('Failed to get device pricing');
@@ -205,53 +160,10 @@ export class PricingService {
    */
   async updateDevicePricingById(id: number, updateData: any) {
     try {
-      console.log(`Updating device pricing for ID ${id}:`, updateData);
-      
-      // Vérifier d'abord que l'enregistrement existe
-      const existing = await this.getDevicePricingById(id);
-      if (!existing) {
-        throw new Error('Prix non trouvé');
-      }
-      
-      console.log('Existing device pricing:', existing);
-      
-      // Construire les données de mise à jour
-      const updateFields: any = {
-        updatedAt: new Date()
-      };
-      
-      if (updateData.deviceType) updateFields.deviceType = updateData.deviceType;
-      if (updateData.brand) updateFields.brand = updateData.brand;
-      if (updateData.model) updateFields.model = updateData.model;
-      if (updateData.basePrice !== undefined) updateFields.basePrice = updateData.basePrice;
-      
-      // Gérer les stockages - fusionner avec les valeurs existantes
-      const currentStorageUpcharges = existing.storageUpcharges || {};
-      const newStorageUpcharges = { ...currentStorageUpcharges };
-      
-      if (updateData.storage64GB !== undefined) newStorageUpcharges['64GB'] = updateData.storage64GB;
-      if (updateData.storage128GB !== undefined) newStorageUpcharges['128GB'] = updateData.storage128GB;
-      if (updateData.storage256GB !== undefined) newStorageUpcharges['256GB'] = updateData.storage256GB;
-      if (updateData.storage512GB !== undefined) newStorageUpcharges['512GB'] = updateData.storage512GB;
-      if (updateData.storage1TB !== undefined) newStorageUpcharges['1TB'] = updateData.storage1TB;
-      
-      // Mettre à jour seulement si des changements de stockage sont présents
-      if (updateData.storage64GB !== undefined || updateData.storage128GB !== undefined || 
-          updateData.storage256GB !== undefined || updateData.storage512GB !== undefined || 
-          updateData.storage1TB !== undefined) {
-        updateFields.storageUpcharges = newStorageUpcharges;
-      }
-      
-      console.log('Update fields being applied:', updateFields);
-      
       const [updated] = await db.update(devicePricing)
-        .set(updateFields)
+        .set(updateData)
         .where(sql`${devicePricing.id} = ${id}`)
         .returning();
-      
-      if (!updated) {
-        throw new Error('Échec de la mise à jour');
-      }
       
       console.log('Device pricing updated successfully:', updated);
       return updated;
@@ -266,169 +178,54 @@ export class PricingService {
    */
   async updateDevicePricing(deviceType: string, brand: string, model: string, storage: string, basePrice: number) {
     try {
-      console.log('Update device pricing called with:', { deviceType, brand, model, storage, basePrice });
-      
-      // Stocker les informations de stockage dans storageUpcharges
-      const storageData = storage ? { [storage]: 0 } : {};
-      
-      // Chercher un enregistrement existant
       const existing = await db.select().from(devicePricing).where(
         sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model}`
       );
 
       if (existing.length > 0) {
-        // Mettre à jour l'enregistrement existant
+        // Update existing record
+        const currentUpcharges = existing[0].storageUpcharges as any || {};
+        const updatedUpcharges = { ...currentUpcharges, [storage]: basePrice };
+        
         const [updated] = await db.update(devicePricing)
           .set({ 
-            basePrice, 
-            storageUpcharges: storageData,
-            colorUpcharges: {},
-            updatedAt: new Date()
+            basePrice: storage === 'base' ? basePrice : existing[0].basePrice,
+            storageUpcharges: storage !== 'base' ? updatedUpcharges : currentUpcharges
           })
           .where(
             sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model}`
           )
           .returning();
         
-        console.log('Device pricing updated successfully:', updated);
         return updated;
       } else {
-        // Créer un nouvel enregistrement
+        // Create new record
+        const storageUpcharges = storage !== 'base' ? { [storage]: basePrice } : {};
+        
         const [created] = await db.insert(devicePricing).values({
           deviceType,
           brand,
           model,
-          basePrice,
-          storageUpcharges: storageData,
+          basePrice: storage === 'base' ? basePrice : 0,
+          storageUpcharges,
           colorUpcharges: {}
         }).returning();
         
-        console.log('Device pricing created successfully:', created);
         return created;
       }
     } catch (error) {
       console.error('Error updating device pricing:', error);
-      // Si erreur de schéma, utiliser le stockage temporaire
-      const pricingData = {
-        id: Date.now(),
-        deviceType,
-        brand,
-        model,
-        basePrice,
-        storageUpcharges: storage ? { [storage]: 0 } : {},
-        colorUpcharges: {},
-        createdAt: new Date(),
-        updatedAt: new Date()
-      };
-      
-      console.log('Device pricing stored temporarily:', pricingData);
-      return pricingData;
-    }
-  }
-
-  /**
-   * Récupérer tous les prix des appareils
-   */
-  async getAllDevicePricing() {
-    try {
-      const pricing = await db.select().from(devicePricing);
-      console.log('Fetched device pricing from database:', pricing);
-      return pricing;
-    } catch (error) {
-      console.error('Error fetching all device pricing:', error);
-      // En cas d'erreur, retourner les données par défaut
-      return [
-        {
-          id: 1,
-          deviceType: 'iPhone',
-          brand: 'Apple',
-          model: 'iPhone 13',
-          basePrice: 600,
-          storageUpcharges: { '128GB': 0, '256GB': 100, '512GB': 200 },
-          colorUpcharges: { 'Standard': 0, 'Pro': 50 },
-          createdAt: new Date(),
-          updatedAt: new Date()
-        }
-      ];
-    }
-  }
-
-  /**
-   * Récupérer tous les coûts de réparation
-   */
-  async getAllRepairCosts() {
-    try {
-      // Retourner les données de réparation avec les 15 catégories françaises
-      return [
-        {
-          id: 1,
-          deviceType: 'iPhone',
-          brand: 'Apple',
-          model: 'iPhone 13',
-          repairs: {
-            "Écran": 150,
-            "Batterie": 80,
-            "Connecteur de charge": 60,
-            "Caméra arrière": 120,
-            "Caméra avant": 100,
-            "Haut-parleur": 40,
-            "Micro": 35,
-            "Bouton home": 70,
-            "Châssis": 200,
-            "Vitre arrière": 90,
-            "Antenne": 50,
-            "Capteur de proximité": 45,
-            "Flash": 30,
-            "Carte mère": 300,
-            "Autres composants": 25
-          },
-          createdAt: new Date(),
-          updatedAt: new Date()
-        }
-      ];
-    } catch (error) {
-      console.error('Error fetching all repair costs:', error);
-      throw new Error('Failed to fetch repair costs');
+      throw new Error('Failed to update device pricing');
     }
   }
 
   /**
    * Récupérer toutes les remises de grade
    */
-  async getAllGradeDiscounts() {
-    try {
-      // Retourner les remises de grade par défaut
-      return [
-        {
-          id: 1,
-          deviceType: 'iPhone',
-          gradeA: 0,
-          gradeB: 10,
-          gradeC: 25,
-          gradeD: 50,
-          createdAt: new Date(),
-          updatedAt: new Date()
-        }
-      ];
-    } catch (error) {
-      console.error('Error fetching all grade discounts:', error);
-      throw new Error('Failed to fetch grade discounts');
-    }
-  }
-
-  /**
-   * Mettre à jour les coûts de réparation (alias pour bulkUpdateRepairCosts)
-   */
-  async updateRepairCosts(deviceType: string, brand: string, model: string, repairs: any) {
-    return this.bulkUpdateRepairCosts(deviceType, brand, model, repairs);
-  }
-
-  /**
-   * Récupérer toutes les décotes par grade
-   */
   async getGradeDiscounts() {
     try {
-      return await db.select().from(gradeDiscounts);
+      const discounts = await db.select().from(gradeDiscounts);
+      return discounts;
     } catch (error) {
       console.error('Error getting grade discounts:', error);
       throw new Error('Failed to get grade discounts');
@@ -439,54 +236,75 @@ export class PricingService {
    * Calculer le prix final d'un appareil
    */
   async calculateFinalPrice(
-    deviceType: string, 
-    brand: string, 
-    model: string, 
-    storage: string, 
+    deviceType: string,
+    brand: string,
+    model: string,
+    storage: string,
     grade: string,
     repairCosts: number = 0
   ) {
     try {
       // Get base price
-      const devicePrices = await db.select().from(devicePricing).where(
+      const pricing = await db.select().from(devicePricing).where(
         sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model}`
       );
-      
-      if (devicePrices.length === 0) {
-        throw new Error('Device pricing not found');
+
+      if (pricing.length === 0) {
+        throw new Error('Pricing not found for this device');
       }
-      
-      const device = devicePrices[0];
-      const basePrice = device.basePrice;
-      const storageUpcharges = device.storageUpcharges as any || {};
-      const storagePrice = basePrice + (storageUpcharges[storage] || 0);
-      
-      // Get grade discount
-      const gradeDiscountData = await db.select().from(gradeDiscounts).where(
+
+      const devicePrice = pricing[0];
+      let finalPrice = devicePrice.basePrice;
+
+      // Add storage upcharge
+      const storageUpcharges = devicePrice.storageUpcharges as any || {};
+      if (storageUpcharges[storage]) {
+        finalPrice += storageUpcharges[storage];
+      }
+
+      // Apply grade discount
+      const discounts = await db.select().from(gradeDiscounts).where(
         sql`${gradeDiscounts.grade} = ${grade}`
       );
-      
-      if (gradeDiscountData.length === 0) {
-        throw new Error('Grade discount not found');
+
+      if (discounts.length > 0) {
+        const discountPercentage = discounts[0].discountPercentage;
+        finalPrice = finalPrice * (1 - discountPercentage / 100);
       }
-      
-      const discountPercentage = gradeDiscountData[0].discountPercentage;
-      const discountAmount = (storagePrice * discountPercentage) / 100;
-      
-      // Calculate final price
-      const finalPrice = storagePrice - discountAmount - repairCosts;
-      
+
+      // Subtract repair costs
+      finalPrice = Math.max(0, finalPrice - repairCosts);
+
       return {
-        basePrice,
-        storagePrice,
-        discountAmount,
+        basePrice: devicePrice.basePrice,
+        storageUpcharge: storageUpcharges[storage] || 0,
+        gradeDiscount: discounts.length > 0 ? discounts[0].discountPercentage : 0,
         repairCosts,
-        finalPrice: Math.max(0, finalPrice) // Don't go below 0
+        finalPrice: Math.round(finalPrice * 100) / 100
       };
     } catch (error) {
       console.error('Error calculating final price:', error);
       throw new Error('Failed to calculate final price');
     }
+  }
+
+  /**
+   * Alias methods for compatibility
+   */
+  async getAllRepairCosts() {
+    return this.getRepairCosts();
+  }
+
+  async getAllDevicePricing() {
+    return this.getDevicePricing();
+  }
+
+  async getAllGradeDiscounts() {
+    return this.getGradeDiscounts();
+  }
+
+  async bulkUpdateRepairCosts(deviceType: string, brand: string, model: string, repairs: any) {
+    return this.updateRepairCosts(deviceType, brand, model, repairs);
   }
 }
 

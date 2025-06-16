@@ -95,6 +95,13 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 16, 2025**: Fixed manual price editing functionality
+  - Resolved "impossible de mettre à jour le prix" error in frontend price editing
+  - Corrected frontend-backend price update communication issues
+  - Improved updateDevicePricingById method with better error handling and data validation
+  - Separated base price from storage upcharges in the UI for clearer pricing structure
+  - Updated table headers to show "Prix de base" and storage supplements (+64GB, +128GB, etc.)
+  - Manual price editing now works correctly with proper database persistence and UI refresh
 - **June 16, 2025**: Fixed data table update issues after file uploads
   - Resolved schema compatibility problems between old and new repair cost formats
   - Implemented page reload strategy for reliable data refresh after uploads

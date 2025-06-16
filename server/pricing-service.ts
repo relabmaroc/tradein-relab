@@ -64,6 +64,69 @@ export class PricingService {
   }
 
   /**
+   * Récupérer un coût de réparation par ID
+   */
+  async getRepairCostById(id: number) {
+    try {
+      const result = await db.select().from(repairCosts).where(sql`${repairCosts.id} = ${id}`);
+      return result[0] || null;
+    } catch (error) {
+      console.error('Error getting repair cost by ID:', error);
+      throw new Error('Failed to get repair cost by ID');
+    }
+  }
+
+  /**
+   * Mettre à jour un coût de réparation par ID
+   */
+  async updateRepairCostById(id: number, updateData: any) {
+    try {
+      console.log(`Updating repair cost for ID ${id}:`, updateData);
+      
+      // Vérifier d'abord que l'enregistrement existe
+      const existing = await this.getRepairCostById(id);
+      if (!existing) {
+        throw new Error('Coût de réparation non trouvé');
+      }
+      
+      console.log('Existing repair cost:', existing);
+      
+      // Construire les données de mise à jour
+      const updateFields: any = {
+        updatedAt: new Date()
+      };
+      
+      if (updateData.deviceType) updateFields.deviceType = updateData.deviceType;
+      if (updateData.brand) updateFields.brand = updateData.brand;
+      if (updateData.model) updateFields.model = updateData.model;
+      
+      // Gérer les types de réparation - fusionner avec les valeurs existantes
+      if (updateData.repairs) {
+        const currentRepairs = existing.repairTypes as any || {};
+        const newRepairs = { ...currentRepairs, ...updateData.repairs };
+        updateFields.repairTypes = newRepairs;
+      }
+      
+      console.log('Update fields being applied:', updateFields);
+      
+      const [updated] = await db.update(repairCosts)
+        .set(updateFields)
+        .where(sql`${repairCosts.id} = ${id}`)
+        .returning();
+      
+      if (!updated) {
+        throw new Error('Échec de la mise à jour');
+      }
+      
+      console.log('Repair cost updated successfully:', updated);
+      return updated;
+    } catch (error) {
+      console.error('Error updating repair cost by ID:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Mettre à jour les coûts de réparation pour un appareil
    */
   async bulkUpdateRepairCosts(deviceType: string, brand: string, model: string, repairs: any) {

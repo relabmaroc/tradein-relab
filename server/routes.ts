@@ -2052,6 +2052,29 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
   
+  // Mettre à jour un coût de réparation spécifique
+  app.put('/api/admin/pricing/repairs/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = req.body;
+      
+      console.log(`Updating repair cost for ID ${id}:`, updateData);
+      
+      // Mise à jour via le service de pricing
+      const updated = await pricingService.updateRepairCostById(id, updateData);
+      
+      console.log('Repair cost updated successfully:', updated);
+      res.status(200).json(updated);
+    } catch (error) {
+      console.error('Error updating repair cost:', error);
+      if (error.message === 'Coût de réparation non trouvé') {
+        res.status(404).json({ message: 'Coût de réparation non trouvé' });
+      } else {
+        res.status(500).json({ message: 'Impossible de mettre à jour le coût de réparation: ' + error.message });
+      }
+    }
+  });
+
   // Mettre à jour les coûts de réparation
   app.put('/api/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

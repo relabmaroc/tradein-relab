@@ -678,6 +678,7 @@ export default function PricingManagement() {
                                 const key = `${repair.deviceType}-${repair.brand || ''}-${repair.model || ''}`;
                                 if (!acc[key]) {
                                   acc[key] = {
+                                    id: repair.id, // Conserver l'ID pour les mises à jour
                                     deviceType: repair.deviceType,
                                     brand: repair.brand || '',
                                     model: repair.model || '',
@@ -729,24 +730,37 @@ export default function PricingManagement() {
                                               size="icon"
                                               onClick={async () => {
                                                 try {
-    
+                                                  console.log("Attempting to save repair cost for index:", index);
+                                                  console.log("Current repairEditValues:", repairEditValues);
+                                                  
+                                                  // Get the ID from the group (assuming we have access to it)
+                                                  const repairId = group.id; // Assuming the repair cost record has an ID
+                                                  
+                                                  if (!repairId) {
+                                                    throw new Error("ID de coût de réparation manquant");
+                                                  }
                                                   
                                                   // Filter out only the repair cost values (exclude metadata)
-                                                  const repairData = {
+                                                  const repairs = Object.keys(repairEditValues).reduce((acc, key) => {
+                                                    if (key !== 'deviceType' && key !== 'brand' && key !== 'model') {
+                                                      acc[key] = repairEditValues[key];
+                                                    }
+                                                    return acc;
+                                                  }, {} as any);
+                                                  
+                                                  const updateData = {
                                                     deviceType: group.deviceType,
                                                     brand: group.brand,
                                                     model: group.model,
-                                                    repairs: Object.keys(repairEditValues).reduce((acc, key) => {
-                                                      if (key !== 'deviceType' && key !== 'brand' && key !== 'model') {
-                                                        acc[key] = repairEditValues[key];
-                                                      }
-                                                      return acc;
-                                                    }, {} as any)
+                                                    repairs: repairs
                                                   };
                                                   
-                                                  console.log("Sending repair data:", repairData);
+                                                  console.log(`Requête API: PUT /api/admin/pricing/repairs/${repairId}`, {
+                                                    headers: { Accept: "application/json", "Content-Type": "application/json" },
+                                                    data: "données présentes"
+                                                  });
                                                   
-                                                  await apiRequest("PUT", "/api/admin/pricing/repairs/bulk", repairData);
+                                                  await apiRequest("PUT", `/api/admin/pricing/repairs/${repairId}`, updateData);
                                                   queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/repairs"] });
                                                   
                                                   toast({

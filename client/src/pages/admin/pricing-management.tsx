@@ -77,9 +77,15 @@ export default function PricingManagement() {
   const [repairEditValues, setRepairEditValues] = useState<any>({});
 
   // États pour le filtrage et la recherche
+  // États pour la recherche et filtrage des prix d'appareils
   const [searchTerm, setSearchTerm] = useState("");
   const [filterBrand, setFilterBrand] = useState("");
   const [filterDeviceType, setFilterDeviceType] = useState("");
+
+  // États pour la recherche et filtrage des coûts de réparation
+  const [repairSearchTerm, setRepairSearchTerm] = useState("");
+  const [repairFilterBrand, setRepairFilterBrand] = useState("");
+  const [repairFilterDeviceType, setRepairFilterDeviceType] = useState("");
 
   // Mutations pour les mises à jour
   const updateDeviceMutation = useMutation({
@@ -186,9 +192,32 @@ export default function PricingManagement() {
     return matchesSearch && matchesBrand && matchesDeviceType;
   });
 
-  // Extraire les marques et types d'appareils uniques pour les filtres
+  // Extraire les marques et types d'appareils uniques pour les filtres (prix d'appareils)
   const uniqueBrands = Array.from(new Set(devicePricingArray.map((device: any) => device.brand))).filter(Boolean);
   const uniqueDeviceTypes = Array.from(new Set(devicePricingArray.map((device: any) => device.deviceType))).filter(Boolean);
+
+  // Filtrage des coûts de réparation
+  const filteredRepairCosts = repairCostsArray.filter((repair: any) => {
+    if (!repair) return false;
+    
+    const searchTermLower = repairSearchTerm.toLowerCase();
+    const searchableText = `${repair.deviceType} ${repair.brand} ${repair.model}`.toLowerCase();
+    
+    const matchesSearch = 
+      repair.deviceType.toLowerCase().includes(searchTermLower) ||
+      repair.brand.toLowerCase().includes(searchTermLower) ||
+      repair.model.toLowerCase().includes(searchTermLower) ||
+      searchableText.includes(searchTermLower);
+    
+    const matchesBrand = repairFilterBrand === "" || repair.brand === repairFilterBrand;
+    const matchesDeviceType = repairFilterDeviceType === "" || repair.deviceType === repairFilterDeviceType;
+    
+    return matchesSearch && matchesBrand && matchesDeviceType;
+  });
+
+  // Extraire les marques et types d'appareils uniques pour les filtres (coûts de réparation)
+  const repairUniqueBrands = Array.from(new Set(repairCostsArray.map((repair: any) => repair.brand))).filter(Boolean);
+  const repairUniqueDeviceTypes = Array.from(new Set(repairCostsArray.map((repair: any) => repair.deviceType))).filter(Boolean);
 
   // Fonction pour télécharger les modèles
   const handleDownloadTemplate = (type: string) => {
@@ -777,6 +806,65 @@ export default function PricingManagement() {
                           </Button>
                         </div>
                       </div>
+
+                      {/* Barre de recherche et filtres pour les coûts de réparation */}
+                      <div className="flex flex-col sm:flex-row gap-4 p-4 bg-muted/50 rounded-lg">
+                        <div className="flex-1">
+                          <div className="relative">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                            <Input
+                              placeholder="Rechercher par type, marque ou modèle..."
+                              value={repairSearchTerm}
+                              onChange={(e) => setRepairSearchTerm(e.target.value)}
+                              className="pl-10"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <div className="min-w-[150px]">
+                            <select
+                              value={repairFilterDeviceType}
+                              onChange={(e) => setRepairFilterDeviceType(e.target.value)}
+                              className="w-full px-3 py-2 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+                            >
+                              <option value="">Tous les types</option>
+                              {repairUniqueDeviceTypes.map(type => (
+                                <option key={type} value={type}>{type}</option>
+                              ))}
+                            </select>
+                          </div>
+                          
+                          <div className="min-w-[120px]">
+                            <select
+                              value={repairFilterBrand}
+                              onChange={(e) => setRepairFilterBrand(e.target.value)}
+                              className="w-full px-3 py-2 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+                            >
+                              <option value="">Toutes les marques</option>
+                              {repairUniqueBrands.map(brand => (
+                                <option key={brand} value={brand}>{brand}</option>
+                              ))}
+                            </select>
+                          </div>
+                          
+                          {(repairSearchTerm || repairFilterBrand || repairFilterDeviceType) && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setRepairSearchTerm("");
+                                setRepairFilterBrand("");
+                                setRepairFilterDeviceType("");
+                              }}
+                              className="shrink-0"
+                            >
+                              <X className="h-4 w-4 mr-2" />
+                              Effacer
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                       
                       <div className="overflow-x-auto">
                         <Table>
@@ -797,8 +885,8 @@ export default function PricingManagement() {
                               console.log("🔍 [RENDER] Starting to render repair costs table");
                               console.log("🔍 [RENDER] repairCostsArray:", repairCostsArray);
                               
-                              // Group repair costs by device and model
-                              const groupedRepairs = repairCostsArray.reduce((acc: any, repair: any) => {
+                              // Group filtered repair costs by device and model
+                              const groupedRepairs = filteredRepairCosts.reduce((acc: any, repair: any) => {
                                 console.log("🔍 [RENDER] Processing repair item:", repair);
                                 
                                 const key = `${repair.deviceType}-${repair.brand || ''}-${repair.model || ''}`;

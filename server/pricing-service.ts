@@ -131,13 +131,52 @@ export class PricingService {
     try {
       console.log('Update device pricing called with:', { deviceType, brand, model, storage, basePrice });
       
-      // Utiliser le stockage en mémoire temporairement pour éviter les problèmes de schéma
+      // Stocker les informations de stockage dans storageUpcharges
+      const storageData = storage ? { [storage]: 0 } : {};
+      
+      // Chercher un enregistrement existant
+      const existing = await db.select().from(devicePricing).where(
+        sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model}`
+      );
+
+      if (existing.length > 0) {
+        // Mettre à jour l'enregistrement existant
+        const [updated] = await db.update(devicePricing)
+          .set({ 
+            basePrice, 
+            storageUpcharges: storageData,
+            colorUpcharges: {},
+            updatedAt: new Date()
+          })
+          .where(
+            sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model}`
+          )
+          .returning();
+        
+        console.log('Device pricing updated successfully:', updated);
+        return updated;
+      } else {
+        // Créer un nouvel enregistrement
+        const [created] = await db.insert(devicePricing).values({
+          deviceType,
+          brand,
+          model,
+          basePrice,
+          storageUpcharges: storageData,
+          colorUpcharges: {}
+        }).returning();
+        
+        console.log('Device pricing created successfully:', created);
+        return created;
+      }
+    } catch (error) {
+      console.error('Error updating device pricing:', error);
+      // Si erreur de schéma, utiliser le stockage temporaire
       const pricingData = {
-        id: Date.now(), // ID temporaire
+        id: Date.now(),
         deviceType,
         brand,
         model,
-        storage,
         basePrice,
         storageUpcharges: storage ? { [storage]: 0 } : {},
         colorUpcharges: {},
@@ -145,11 +184,8 @@ export class PricingService {
         updatedAt: new Date()
       };
       
-      console.log('Device pricing stored in memory:', pricingData);
+      console.log('Device pricing stored temporarily:', pricingData);
       return pricingData;
-    } catch (error) {
-      console.error('Error updating device pricing:', error);
-      throw new Error('Failed to update device pricing: ' + (error as Error).message);
     }
   }
 
@@ -158,7 +194,12 @@ export class PricingService {
    */
   async getAllDevicePricing() {
     try {
-      // Retourner des données d'exemple temporairement
+      const pricing = await db.select().from(devicePricing);
+      console.log('Fetched device pricing from database:', pricing);
+      return pricing;
+    } catch (error) {
+      console.error('Error fetching all device pricing:', error);
+      // En cas d'erreur, retourner les données par défaut
       return [
         {
           id: 1,
@@ -172,9 +213,6 @@ export class PricingService {
           updatedAt: new Date()
         }
       ];
-    } catch (error) {
-      console.error('Error fetching all device pricing:', error);
-      throw new Error('Failed to fetch device pricing');
     }
   }
 

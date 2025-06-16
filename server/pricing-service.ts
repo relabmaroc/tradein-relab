@@ -289,6 +289,54 @@ export class PricingService {
   }
 
   /**
+   * Mettre à jour les remises de grade
+   */
+  async updateGradeDiscounts(gradeDiscounts: any[]) {
+    try {
+      // Clear existing data
+      await db.delete(gradeDiscounts);
+      
+      // Insert new data
+      const results = [];
+      for (const discount of gradeDiscounts) {
+        const [inserted] = await db.insert(gradeDiscounts)
+          .values({
+            grade: discount.grade,
+            discountPercentage: discount.discountPercentage,
+            description: discount.description
+          })
+          .returning();
+        results.push(inserted);
+      }
+      
+      return results;
+    } catch (error) {
+      console.error('Error updating grade discounts:', error);
+      throw new Error('Failed to update grade discounts');
+    }
+  }
+
+  /**
+   * Obtenir une remise de grade par ID
+   */
+  async getGradeDiscountById(id: number) {
+    try {
+      const result = await db.select().from(gradeDiscounts).where(sql`${gradeDiscounts.id} = ${id}`);
+      return result[0] || null;
+    } catch (error) {
+      console.error('Error getting grade discount by ID:', error);
+      throw new Error('Failed to get grade discount by ID');
+    }
+  }
+
+  /**
+   * Mise à jour groupée des remises de grade
+   */
+  async bulkUpdateGradeDiscounts(gradeDiscounts: any[]) {
+    return this.updateGradeDiscounts(gradeDiscounts);
+  }
+
+  /**
    * Alias methods for compatibility
    */
   async getAllRepairCosts() {

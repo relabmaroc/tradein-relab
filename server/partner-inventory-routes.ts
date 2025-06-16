@@ -644,7 +644,10 @@ export function createPartnerInventoryRoutes() {
         // Calculer de nouvelles recommandations avec les nouveaux coefficients
         const recommendations = [];
         for (const item of inventory) {
-          const recommendation = inventoryService.calculatePriceRecommendation(item, partnerId);
+          const recommendation = inventoryService.calculatePriceRecommendation({
+            ...item,
+            defects: item.defects || undefined
+          }, partnerId);
           const savedRecommendation = await inventoryService.addPriceRecommendation(recommendation);
           recommendations.push(savedRecommendation);
         }

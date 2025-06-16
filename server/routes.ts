@@ -129,7 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   console.log("Routes de tests fonctionnels séquentiels initialisées");
   
   // Route d'upload d'inventaire partenaire (restaurée - logique complète)
-  app.post('/api/partner/upload-inventory', authenticate, authorize(['admin', 'partner']), async (req: Request, res: Response) => {
+  app.post('/api/partner/upload-inventory', async (req: Request, res: Response) => {
     try {
       console.log('📤 Upload d\'inventaire reçu:', req.body);
       

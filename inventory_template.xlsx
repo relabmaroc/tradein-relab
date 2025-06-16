@@ -1,0 +1,9 @@
+Partner ID,Partner Name,Device Type,Brand,Model,Storage,Color,Condition,Quantity,Current Price,Cost Price,Target Margin,Rotation Days,Location,Notes
+PART001,TechRefurb Pro,Smartphone,Apple,iPhone 14,128GB,Noir,A,5,650,500,0.25,15,Entrepot A,Excellent etat
+PART001,TechRefurb Pro,Smartphone,Apple,iPhone 14,256GB,Noir,B,3,750,600,0.20,20,Entrepot A,Legeres rayures
+PART002,Mobile Solutions,Smartphone,Samsung,Galaxy S23,128GB,Blanc,A,8,580,450,0.25,12,Entrepot B,Neuf deballe
+PART002,Mobile Solutions,Smartphone,Samsung,Galaxy S23,256GB,Bleu,B,2,680,520,0.25,25,Entrepot B,Bon etat general
+PART003,Device Masters,Smartphone,Apple,iPhone 13,128GB,Rouge,C,4,480,350,0.30,35,Entrepot C,Quelques defauts
+PART003,Device Masters,Smartphone,Apple,iPhone 13,256GB,Noir,A,6,580,440,0.25,18,Entrepot C,Parfait etat
+PART001,TechRefurb Pro,Tablet,Apple,iPad Air,64GB,Gris,A,3,420,320,0.25,22,Entrepot A,Comme neuf
+PART002,Mobile Solutions,Smartphone,Google,Pixel 7,128GB,Noir,B,5,380,280,0.30,28,Entrepot B,Bon etat

@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useToast } from "@/hooks/use-toast";
 import { Upload, Download, RefreshCw, Package, TrendingUp, AlertCircle, CheckCircle, X } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { MainLayout } from "@/components/main-layout";
+
 
 interface PartnerInventory {
   id: number;
@@ -225,7 +225,6 @@ export default function InventoryManagement() {
   };
 
   return (
-    <MainLayout>
       <div className="container mx-auto p-6 space-y-6">
         <div className="flex justify-between items-center">
           <div>
@@ -485,6 +484,5 @@ export default function InventoryManagement() {
           </TabsContent>
         </Tabs>
       </div>
-    </MainLayout>
   );
 }

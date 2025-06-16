@@ -95,6 +95,12 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 16, 2025**: Completed file import functionality fixes
+  - Fixed missing pricing service methods (updateDevicePricing, getAllDevicePricing, getAllRepairCosts, getAllGradeDiscounts)
+  - Resolved database schema conflicts by storing storage data in storageUpcharges field temporarily
+  - Corrected upload route variable references (result → results) 
+  - Excel file processing now works correctly for device pricing, repair costs, and grade discounts
+  - Maintained 15 French repair categories support (Écran, Batterie, Connecteur de charge, etc.)
 - **June 16, 2025**: Fixed duplicate navigation menu issue
   - Identified double MainLayout wrapping in App.tsx and PricingManagement component
   - Removed MainLayout wrapper from individual pages since App.tsx provides global layout

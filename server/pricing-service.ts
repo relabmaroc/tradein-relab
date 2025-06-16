@@ -154,7 +154,11 @@ export class PricingService {
           .returning();
         
         console.log('Update successful:', updated);
-        return updated;
+        // Retourner avec la structure repairs pour cohérence frontend
+        return {
+          ...updated,
+          repairs: updated.repairTypes
+        };
       } else {
         // Create new record
         console.log('Creating new record with repairs:', repairs);
@@ -167,7 +171,11 @@ export class PricingService {
         }).returning();
         
         console.log('Creation successful:', created);
-        return created;
+        // Retourner avec la structure repairs pour cohérence frontend
+        return {
+          ...created,
+          repairs: created.repairTypes
+        };
       }
     } catch (error) {
       console.error('Error bulk updating repair costs:', error);

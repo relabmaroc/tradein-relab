@@ -672,24 +672,51 @@ export default function PricingManagement() {
           {/* Onglet Coûts de réparation */}
           <TabsContent value="repairs">
             <div className="grid gap-6">
-              {/* Redirection vers la page spécialisée */}
+              {/* Import coûts de réparation */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Gestion des coûts de réparation</CardTitle>
+                  <CardTitle>Importer les coûts de réparation</CardTitle>
                   <CardDescription>
-                    Utilisez la page dédiée pour importer et gérer les coûts de réparation avec toutes les fonctionnalités avancées.
+                    Importer un fichier Excel contenant les coûts de réparation par type de défaut.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-center py-8">
-                    <Button 
-                      onClick={() => window.location.href = '/admin/repair-costs'}
-                      size="lg"
-                      className="mx-auto"
-                    >
-                      <Upload className="mr-2 h-4 w-4" />
-                      Accéder à la gestion des coûts de réparation
-                    </Button>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="repair-cost-file">Fichier des coûts (.xlsx)</Label>
+                      <Input 
+                        id="repair-cost-file" 
+                        type="file" 
+                        accept=".xlsx,.xls"
+                        onChange={(e) => setFileRepair(e.target.files?.[0] || null)}
+                        className="mt-1"
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Format Excel: deviceType, brand, model + 15 colonnes de réparation
+                      </p>
+                    </div>
+                    <div className="flex items-end gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => handleDownloadTemplate("repairs")}
+                        className="flex items-center"
+                      >
+                        <Download className="mr-2 h-4 w-4" />
+                        Télécharger le modèle
+                      </Button>
+                      <Button
+                        onClick={() => handleFileUpload("repair")} 
+                        disabled={!fileRepair || isUploading}
+                        className="flex items-center"
+                      >
+                        {isUploading ? (
+                          <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                          <Upload className="mr-2 h-4 w-4" />
+                        )}
+                        {isUploading ? "Import en cours..." : "Importer"}
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>

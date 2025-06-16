@@ -2374,7 +2374,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
               deviceType: getValue(['deviceType', 'Device Type', 'Type d\'appareil', 'Type']),
               brand: getValue(['brand', 'Brand', 'Marque', 'Manufacturer', 'Fabricant']),
               model: getValue(['model', 'Model', 'Modèle', 'Device Model']),
-              repairTypes: repairTypes
+              repairs: repairTypes  // Changer de repairTypes à repairs pour cohérence frontend
             };
           });
           
@@ -2398,15 +2398,15 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
               deviceType: item.deviceType, 
               brand: item.brand, 
               model: item.model,
-              repairTypesCount: Object.keys(item.repairTypes || {}).length
+              repairsCount: Object.keys(item.repairs || {}).length
             });
-            console.log('🔨 Repair types data:', item.repairTypes);
+            console.log('🔨 Repairs data:', item.repairs);
             
             const result = await pricingService.updateRepairCosts(
               item.deviceType, 
               item.brand, 
               item.model, 
-              item.repairTypes
+              item.repairs
             );
             console.log('✅ Update result:', result);
             results.push(result);

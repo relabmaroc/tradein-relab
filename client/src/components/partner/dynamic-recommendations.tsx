@@ -186,42 +186,42 @@ export function DynamicRecommendations() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Recommandations positives</CardTitle>
+            <CardTitle className="text-sm font-medium">Total recommandations</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600">
+              {recommendations.length}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Recommandations actives
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Approuvées</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">
-              {recommendations.filter(r => r.priceChange > 0).length}
+              {recommendations.filter(r => r.approved).length}
             </div>
             <p className="text-xs text-muted-foreground">
-              Augmentations de prix suggérées
+              Recommandations approuvées
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Recommandations négatives</CardTitle>
+            <CardTitle className="text-sm font-medium">En attente</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
-              {recommendations.filter(r => r.priceChange < 0).length}
+            <div className="text-2xl font-bold text-orange-600">
+              {recommendations.filter(r => !r.approved).length}
             </div>
             <p className="text-xs text-muted-foreground">
-              Réductions de prix suggérées
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Impact potentiel</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {recommendations.reduce((sum, r) => sum + r.priceChange, 0).toFixed(0)}€
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Changement total estimé
+              En attente d'approbation
             </p>
           </CardContent>
         </Card>

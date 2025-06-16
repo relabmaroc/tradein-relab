@@ -32,7 +32,9 @@ import {
   Save, 
   X, 
   Trash2, 
-  RefreshCw 
+  RefreshCw,
+  Search,
+  Filter
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -73,6 +75,11 @@ export default function PricingManagement() {
   const [editingGrade, setEditingGrade] = useState<number | null>(null);
   const [editValues, setEditValues] = useState<any>({});
   const [repairEditValues, setRepairEditValues] = useState<any>({});
+
+  // États pour le filtrage et la recherche
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterBrand, setFilterBrand] = useState("");
+  const [filterDeviceType, setFilterDeviceType] = useState("");
 
   // Mutations pour les mises à jour
   const updateDeviceMutation = useMutation({
@@ -142,6 +149,26 @@ export default function PricingManagement() {
 
   // Ensure gradeDiscounts is properly typed as an array
   const gradeDiscountsArray = Array.isArray(gradeDiscounts) ? gradeDiscounts : [];
+
+  // Ensure devicePricing is properly typed as an array
+  const devicePricingArray = Array.isArray(devicePricing) ? devicePricing : [];
+
+  // Logique de filtrage pour les appareils
+  const filteredDevices = devicePricingArray.filter((device: any) => {
+    const matchesSearch = searchTerm === "" || 
+      device.deviceType.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      device.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      device.model.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesBrand = filterBrand === "" || device.brand === filterBrand;
+    const matchesDeviceType = filterDeviceType === "" || device.deviceType === filterDeviceType;
+    
+    return matchesSearch && matchesBrand && matchesDeviceType;
+  });
+
+  // Extraire les marques et types d'appareils uniques pour les filtres
+  const uniqueBrands = Array.from(new Set(devicePricingArray.map((device: any) => device.brand))).filter(Boolean);
+  const uniqueDeviceTypes = Array.from(new Set(devicePricingArray.map((device: any) => device.deviceType))).filter(Boolean);
 
   // Fonction pour télécharger les modèles
   const handleDownloadTemplate = (type: string) => {
@@ -337,7 +364,7 @@ export default function PricingManagement() {
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
                         <p className="text-sm text-muted-foreground">
-                          {devicePricing.length} prix d'appareils configurés
+                          {filteredDevices.length} sur {devicePricingArray.length} appareils affichés
                         </p>
                         <Button
                           variant="outline"
@@ -349,6 +376,65 @@ export default function PricingManagement() {
                           <Plus className="h-4 w-4 mr-2" />
                           Ajouter un prix
                         </Button>
+                      </div>
+
+                      {/* Barre de recherche et filtres */}
+                      <div className="flex flex-col sm:flex-row gap-4 p-4 bg-muted/50 rounded-lg">
+                        <div className="flex-1">
+                          <div className="relative">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                            <Input
+                              placeholder="Rechercher par type, marque ou modèle..."
+                              value={searchTerm}
+                              onChange={(e) => setSearchTerm(e.target.value)}
+                              className="pl-10"
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <div className="min-w-[150px]">
+                            <select
+                              value={filterDeviceType}
+                              onChange={(e) => setFilterDeviceType(e.target.value)}
+                              className="w-full px-3 py-2 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+                            >
+                              <option value="">Tous les types</option>
+                              {uniqueDeviceTypes.map(type => (
+                                <option key={type} value={type}>{type}</option>
+                              ))}
+                            </select>
+                          </div>
+                          
+                          <div className="min-w-[120px]">
+                            <select
+                              value={filterBrand}
+                              onChange={(e) => setFilterBrand(e.target.value)}
+                              className="w-full px-3 py-2 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
+                            >
+                              <option value="">Toutes les marques</option>
+                              {uniqueBrands.map(brand => (
+                                <option key={brand} value={brand}>{brand}</option>
+                              ))}
+                            </select>
+                          </div>
+                          
+                          {(searchTerm || filterBrand || filterDeviceType) && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSearchTerm("");
+                                setFilterBrand("");
+                                setFilterDeviceType("");
+                              }}
+                              className="whitespace-nowrap"
+                            >
+                              <X className="h-4 w-4 mr-2" />
+                              Effacer
+                            </Button>
+                          )}
+                        </div>
                       </div>
                       
                       <div className="overflow-x-auto">

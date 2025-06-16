@@ -297,70 +297,7 @@ export function createPartnerInventoryRoutes() {
     }
   });
 
-  /**
-   * Route pour approuver une recommandation de prix
-   * PATCH /api/partner/price-recommendations/:id/approve
-   */
-  router.patch("/api/partner/price-recommendations/:id/approve", async (req: Request, res: Response) => {
-    try {
-      const recommendationId = parseInt(req.params.id);
-      
-      if (isNaN(recommendationId)) {
-        return res.status(400).json({
-          message: "ID de recommandation invalide"
-        });
-      }
-      
-      // Approuver la recommandation via le service d'inventaire
-      const result = await inventoryService.approveRecommendation(recommendationId);
-      
-      res.json({
-        success: true,
-        message: "Recommandation approuvée avec succès",
-        recommendationId: recommendationId,
-        recommendation: result
-      });
-    } catch (error) {
-      console.error('Erreur lors de l\'approbation:', error);
-      res.status(500).json({ 
-        message: "Erreur lors de l'approbation de la recommandation",
-        error: error instanceof Error ? error.message : "Erreur inconnue"
-      });
-    }
-  });
 
-  /**
-   * Route pour rejeter une recommandation de prix
-   * PATCH /api/partner/price-recommendations/:id/reject
-   */
-  router.patch("/api/partner/price-recommendations/:id/reject", async (req: Request, res: Response) => {
-    try {
-      const recommendationId = parseInt(req.params.id);
-      
-      if (isNaN(recommendationId)) {
-        return res.status(400).json({
-          message: "ID de recommandation invalide"
-        });
-      }
-      
-      // Rejeter la recommandation via le service d'inventaire
-      const result = await inventoryService.rejectRecommendation(recommendationId);
-      
-      res.json({
-        success: true,
-        message: "Recommandation rejetée avec succès",
-        recommendationId: recommendationId,
-        recommendation: result
-      });
-    } catch (error) {
-      console.error('Erreur lors du rejet:', error);
-      res.status(500).json({ 
-        message: "Erreur lors du rejet de la recommandation",
-        error: error instanceof Error ? error.message : "Erreur inconnue"
-      });
-    }
-  });
-  
   /**
    * Nouvelle route spécifique pour générer directement les recommandations de prix
    * GET /api/partner/generate-direct-recommendations

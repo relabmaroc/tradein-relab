@@ -80,39 +80,29 @@ export function DynamicRecommendations() {
 
   const recommendations = recommendationsData?.recommendations || [];
 
-  // Mutation pour approuver une recommandation
-  const approveMutation = useMutation({
-    mutationFn: async (recommendationId: number) => {
-      const response = await apiRequest("PATCH", `/api/partner/price-recommendations/${recommendationId}/approve`);
+  // Mutation pour valider/rejeter une recommandation via l'API de test
+  const validateRecommendationMutation = useMutation({
+    mutationFn: async ({ deviceModel, storage, condition, approved }: {
+      deviceModel: string;
+      storage: string;
+      condition: string;
+      approved: boolean;
+    }) => {
+      const response = await apiRequest("POST", "/api/partner/test-validate-recommendation", {
+        deviceModel,
+        storage,
+        condition,
+        approved
+      });
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/partner/test-price-recommendations"] });
       toast({
-        title: "Recommandation approuvée",
-        description: "La recommandation de prix a été approuvée avec succès.",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Erreur",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Mutation pour rejeter une recommandation
-  const rejectMutation = useMutation({
-    mutationFn: async (recommendationId: number) => {
-      const response = await apiRequest("PATCH", `/api/partner/price-recommendations/${recommendationId}/reject`);
-      return await response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/partner/test-price-recommendations"] });
-      toast({
-        title: "Recommandation rejetée",
-        description: "La recommandation de prix a été rejetée.",
+        title: variables.approved ? "Recommandation approuvée" : "Recommandation rejetée",
+        description: variables.approved 
+          ? "La recommandation de prix a été approuvée avec succès."
+          : "La recommandation de prix a été rejetée.",
       });
     },
     onError: (error: Error) => {
@@ -308,8 +298,13 @@ export function DynamicRecommendations() {
                             size="sm"
                             variant="outline"
                             className="h-8 px-2"
-                            onClick={() => approveMutation.mutate(rec.id)}
-                            disabled={approveMutation.isPending || rejectMutation.isPending}
+                            onClick={() => validateRecommendationMutation.mutate({
+                              deviceModel: rec.deviceModel,
+                              storage: rec.storage,
+                              condition: rec.condition,
+                              approved: true
+                            })}
+                            disabled={validateRecommendationMutation.isPending}
                           >
                             <Check className="h-3 w-3" />
                           </Button>
@@ -317,8 +312,13 @@ export function DynamicRecommendations() {
                             size="sm"
                             variant="outline"
                             className="h-8 px-2"
-                            onClick={() => rejectMutation.mutate(rec.id)}
-                            disabled={approveMutation.isPending || rejectMutation.isPending}
+                            onClick={() => validateRecommendationMutation.mutate({
+                              deviceModel: rec.deviceModel,
+                              storage: rec.storage,
+                              condition: rec.condition,
+                              approved: false
+                            })}
+                            disabled={validateRecommendationMutation.isPending}
                           >
                             <X className="h-3 w-3" />
                           </Button>

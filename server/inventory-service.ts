@@ -292,62 +292,53 @@ class InventoryService {
   }
 
   /**
-   * Approuver une recommandation de prix
-   * @param recommendationId L'ID de la recommandation à approuver
+   * Mettre à jour l'approbation d'une recommandation de prix
+   * @param partnerId L'ID du partenaire
+   * @param deviceModel Le modèle d'appareil
+   * @param storage La capacité de stockage
+   * @param condition L'état de l'appareil
+   * @param approved Statut d'approbation
    */
-  async approveRecommendation(recommendationId: number): Promise<PriceRecommendation> {
+  async updateRecommendationApproval(
+    partnerId: number, 
+    deviceModel: string, 
+    storage: string, 
+    condition: string, 
+    approved: boolean
+  ): Promise<PriceRecommendation | null> {
     try {
       const [updatedRecommendation] = await db
         .update(priceRecommendations)
-        .set({ approved: true, updatedAt: new Date() })
-        .where(eq(priceRecommendations.id, recommendationId))
+        .set({ approved, updatedAt: new Date() })
+        .where(
+          and(
+            eq(priceRecommendations.partnerId, partnerId),
+            eq(priceRecommendations.deviceModel, deviceModel),
+            eq(priceRecommendations.storage, storage),
+            eq(priceRecommendations.condition, condition)
+          )
+        )
         .returning();
       
-      if (!updatedRecommendation) {
-        throw new Error(`Recommandation avec l'ID ${recommendationId} non trouvée`);
-      }
-      
-      return updatedRecommendation;
+      return updatedRecommendation || null;
     } catch (error) {
-      console.error("Erreur lors de l'approbation de la recommandation:", error);
-      // Fallback en mémoire pour les tests
-      const tempRec = this.tempRecommendations.find((r: any) => r.id === recommendationId);
-      if (tempRec) {
-        (tempRec as any).approved = true;
-        (tempRec as any).updatedAt = new Date();
-        return tempRec as PriceRecommendation;
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Rejeter une recommandation de prix (marquer comme non approuvée)
-   * @param recommendationId L'ID de la recommandation à rejeter
-   */
-  async rejectRecommendation(recommendationId: number): Promise<PriceRecommendation> {
-    try {
-      const [updatedRecommendation] = await db
-        .update(priceRecommendations)
-        .set({ approved: false, updatedAt: new Date() })
-        .where(eq(priceRecommendations.id, recommendationId))
-        .returning();
+      console.error("Erreur lors de la mise à jour de l'approbation:", error);
       
-      if (!updatedRecommendation) {
-        throw new Error(`Recommandation avec l'ID ${recommendationId} non trouvée`);
+      // Fallback en mémoire
+      const index = this.tempRecommendations.findIndex(
+        rec => rec.partnerId === partnerId && 
+              rec.deviceModel === deviceModel &&
+              rec.storage === storage &&
+              rec.condition === condition
+      );
+      
+      if (index !== -1) {
+        this.tempRecommendations[index].approved = approved;
+        this.tempRecommendations[index].updatedAt = new Date();
+        return this.tempRecommendations[index] as PriceRecommendation;
       }
       
-      return updatedRecommendation;
-    } catch (error) {
-      console.error("Erreur lors du rejet de la recommandation:", error);
-      // Fallback en mémoire pour les tests
-      const tempRec = this.tempRecommendations.find((r: any) => r.id === recommendationId);
-      if (tempRec) {
-        (tempRec as any).approved = false;
-        (tempRec as any).updatedAt = new Date();
-        return tempRec as PriceRecommendation;
-      }
-      throw error;
+      return null;
     }
   }
 }

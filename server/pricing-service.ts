@@ -144,6 +144,14 @@ export class PricingService {
     try {
       console.log(`Updating device pricing for ID ${id}:`, updateData);
       
+      // Vérifier d'abord que l'enregistrement existe
+      const existing = await this.getDevicePricingById(id);
+      if (!existing) {
+        throw new Error('Prix non trouvé');
+      }
+      
+      console.log('Existing device pricing:', existing);
+      
       // Construire les données de mise à jour
       const updateFields: any = {
         updatedAt: new Date()
@@ -154,20 +162,24 @@ export class PricingService {
       if (updateData.model) updateFields.model = updateData.model;
       if (updateData.basePrice !== undefined) updateFields.basePrice = updateData.basePrice;
       
-      // Gérer les stockages si présents
+      // Gérer les stockages - fusionner avec les valeurs existantes
+      const currentStorageUpcharges = existing.storageUpcharges || {};
+      const newStorageUpcharges = { ...currentStorageUpcharges };
+      
+      if (updateData.storage64GB !== undefined) newStorageUpcharges['64GB'] = updateData.storage64GB;
+      if (updateData.storage128GB !== undefined) newStorageUpcharges['128GB'] = updateData.storage128GB;
+      if (updateData.storage256GB !== undefined) newStorageUpcharges['256GB'] = updateData.storage256GB;
+      if (updateData.storage512GB !== undefined) newStorageUpcharges['512GB'] = updateData.storage512GB;
+      if (updateData.storage1TB !== undefined) newStorageUpcharges['1TB'] = updateData.storage1TB;
+      
+      // Mettre à jour seulement si des changements de stockage sont présents
       if (updateData.storage64GB !== undefined || updateData.storage128GB !== undefined || 
           updateData.storage256GB !== undefined || updateData.storage512GB !== undefined || 
           updateData.storage1TB !== undefined) {
-        
-        const storageUpcharges: any = {};
-        if (updateData.storage64GB !== undefined) storageUpcharges['64GB'] = updateData.storage64GB;
-        if (updateData.storage128GB !== undefined) storageUpcharges['128GB'] = updateData.storage128GB;
-        if (updateData.storage256GB !== undefined) storageUpcharges['256GB'] = updateData.storage256GB;
-        if (updateData.storage512GB !== undefined) storageUpcharges['512GB'] = updateData.storage512GB;
-        if (updateData.storage1TB !== undefined) storageUpcharges['1TB'] = updateData.storage1TB;
-        
-        updateFields.storageUpcharges = storageUpcharges;
+        updateFields.storageUpcharges = newStorageUpcharges;
       }
+      
+      console.log('Update fields being applied:', updateFields);
       
       const [updated] = await db.update(devicePricing)
         .set(updateFields)
@@ -175,14 +187,14 @@ export class PricingService {
         .returning();
       
       if (!updated) {
-        throw new Error('Prix non trouvé');
+        throw new Error('Échec de la mise à jour');
       }
       
       console.log('Device pricing updated successfully:', updated);
       return updated;
     } catch (error) {
       console.error('Error updating device pricing by ID:', error);
-      throw new Error('Failed to update device pricing: ' + (error as Error).message);
+      throw error;
     }
   }
 

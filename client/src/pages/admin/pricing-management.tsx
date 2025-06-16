@@ -357,11 +357,12 @@ export default function PricingManagement() {
                             <TableRow>
                               <TableHead>Type</TableHead>
                               <TableHead>Modèle</TableHead>
-                              <TableHead>64GB</TableHead>
-                              <TableHead>128GB</TableHead>
-                              <TableHead>256GB</TableHead>
-                              <TableHead>512GB</TableHead>
-                              <TableHead>1TB</TableHead>
+                              <TableHead>Prix de base</TableHead>
+                              <TableHead>+64GB</TableHead>
+                              <TableHead>+128GB</TableHead>
+                              <TableHead>+256GB</TableHead>
+                              <TableHead>+512GB</TableHead>
+                              <TableHead>+1TB</TableHead>
                               <TableHead className="w-[120px]">Actions</TableHead>
                             </TableRow>
                           </TableHeader>
@@ -411,60 +412,72 @@ export default function PricingManagement() {
                                     {editingDevice === device.id ? (
                                       <Input
                                         type="number"
-                                        value={editValues.storage64GB ?? (basePrice + (storageUpcharges['64GB'] || 0))}
+                                        value={editValues.basePrice ?? device.basePrice}
+                                        onChange={(e) => setEditValues({...editValues, basePrice: parseFloat(e.target.value)})}
+                                        className="min-w-[80px]"
+                                      />
+                                    ) : (
+                                      `${device.basePrice.toFixed(2)} €`
+                                    )}
+                                  </TableCell>
+                                  <TableCell>
+                                    {editingDevice === device.id ? (
+                                      <Input
+                                        type="number"
+                                        value={editValues.storage64GB ?? (storageUpcharges['64GB'] || 0)}
                                         onChange={(e) => setEditValues({...editValues, storage64GB: parseFloat(e.target.value)})}
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(basePrice + (storageUpcharges['64GB'] || 0)).toFixed(2)} €`
+                                      `${(storageUpcharges['64GB'] || 0).toFixed(2)} €`
                                     )}
                                   </TableCell>
                                   <TableCell>
                                     {editingDevice === device.id ? (
                                       <Input
                                         type="number"
-                                        value={editValues.storage128GB ?? (basePrice + (storageUpcharges['128GB'] || 0))}
+                                        value={editValues.storage128GB ?? (storageUpcharges['128GB'] || 0)}
                                         onChange={(e) => setEditValues({...editValues, storage128GB: parseFloat(e.target.value)})}
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(basePrice + (storageUpcharges['128GB'] || 0)).toFixed(2)} €`
+                                      `${(storageUpcharges['128GB'] || 0).toFixed(2)} €`
                                     )}
                                   </TableCell>
                                   <TableCell>
                                     {editingDevice === device.id ? (
                                       <Input
                                         type="number"
-                                        value={editValues.storage256GB ?? (basePrice + (storageUpcharges['256GB'] || 0))}
+                                        value={editValues.storage256GB ?? (storageUpcharges['256GB'] || 0)}
                                         onChange={(e) => setEditValues({...editValues, storage256GB: parseFloat(e.target.value)})}
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(basePrice + (storageUpcharges['256GB'] || 0)).toFixed(2)} €`
+                                      `${(storageUpcharges['256GB'] || 0).toFixed(2)} €`
                                     )}
                                   </TableCell>
                                   <TableCell>
                                     {editingDevice === device.id ? (
                                       <Input
                                         type="number"
-                                        value={editValues.storage512GB ?? (basePrice + (storageUpcharges['512GB'] || 0))}
+                                        value={editValues.storage512GB ?? (storageUpcharges['512GB'] || 0)}
                                         onChange={(e) => setEditValues({...editValues, storage512GB: parseFloat(e.target.value)})}
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(basePrice + (storageUpcharges['512GB'] || 0)).toFixed(2)} €`
+                                      `${(storageUpcharges['512GB'] || 0).toFixed(2)} €`
                                     )}
                                   </TableCell>
                                   <TableCell>
                                     {editingDevice === device.id ? (
                                       <Input
                                         type="number"
-                                        value={editValues.storage1TB ?? (basePrice + (storageUpcharges['1TB'] || 0))}
+                                        value={editValues.storage1TB ?? (storageUpcharges['1TB'] || 0)}
                                         onChange={(e) => setEditValues({...editValues, storage1TB: parseFloat(e.target.value)})}
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(basePrice + (storageUpcharges['1TB'] || 0)).toFixed(2)} €`
+                                      `${(storageUpcharges['1TB'] || 0).toFixed(2)} €`
                                     )}
                                   </TableCell>
                                   <TableCell>

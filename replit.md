@@ -95,6 +95,14 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 16, 2025**: Successfully implemented dual pricing system
+  - Restored coefficient-based pricing system (legacy) from yesterday's working state
+  - Created new dynamic pricing service with configurable parameters
+  - Implemented clean route architecture to avoid type conflicts
+  - Added real-time configuration updates for dynamic pricing
+  - Both systems now work in parallel: legacy coefficients and dynamic interface-based pricing
+  - Dynamic system includes: rotation impact (5-20%), condition multipliers, channel adjustments, aging factors, battery health adjustments
+  - All API endpoints tested and working: upload inventory, generate recommendations (both types), approve/reject, configure pricing
 - **June 16, 2025**: Avoided recreating existing functionality
   - Dynamic recommendations component already had complete functionality
   - Configuration section with rotation impact settings was already implemented

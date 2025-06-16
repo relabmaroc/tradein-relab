@@ -2374,7 +2374,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
                 repairTypes: repairTypes
               };
             });
-          } else if (dataType === 'grades') {
+          } else if (normalizedType === 'grades') {
             processedData = rawData.map((row: any) => {
               const getValue = (keys: string[]) => {
                 for (const key of keys) {
@@ -2408,17 +2408,27 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         // Validate and update database
         let results = [];
         try {
-          if (dataType === 'repairs') {
+          if (normalizedType === 'repairs') {
+            console.log('🔧 Processing repairs data:', processedData.length, 'items');
             for (const item of processedData) {
+              console.log('📱 Processing device:', { 
+                deviceType: item.deviceType, 
+                brand: item.brand, 
+                model: item.model,
+                repairTypesCount: Object.keys(item.repairTypes || {}).length
+              });
+              console.log('🔨 Repair types data:', item.repairTypes);
+              
               const result = await pricingService.updateRepairCosts(
                 item.deviceType, 
                 item.brand, 
                 item.model, 
                 item.repairTypes
               );
+              console.log('✅ Update result:', result);
               results.push(result);
             }
-          } else if (dataType === 'grades') {
+          } else if (normalizedType === 'grades') {
             const result = await pricingService.updateGradeDiscounts(processedData);
             results = [result];
           }

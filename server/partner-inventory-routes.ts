@@ -1,9 +1,11 @@
 import express, { Request, Response } from "express";
 import { authenticate, authorize } from "./auth";
 import { inventoryService } from "./inventory-service";
-import { uploadInventoryJsonSchema, priceRecommendationApprovalSchema } from "../shared/schema/inventory";
+import { uploadInventoryJsonSchema, priceRecommendationApprovalSchema, priceRecommendations } from "../shared/schema/inventory";
 import { ZodError } from "zod";
 import { getPricingCoefficients, savePricingCoefficients, PricingCoefficients } from "./pricing-coefficients-service";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 /**
  * Crée les routes pour la gestion de l'inventaire des partenaires et les recommandations de prix
@@ -612,7 +614,19 @@ export function createPartnerInventoryRoutes() {
         channelAmazon: parseFloat(req.body.channelAmazon) || 1.10,
         channelDirect: parseFloat(req.body.channelDirect) || 1.00,
         marginRatioMin: parseFloat(req.body.marginRatioMin) || 1.3,
-        marginRatioMax: parseFloat(req.body.marginRatioMax) || 1.6
+        marginRatioMax: parseFloat(req.body.marginRatioMax) || 1.6,
+        channels: {
+          'ebay': parseFloat(req.body.channelEbay) || 1.05,
+          'amazon': parseFloat(req.body.channelAmazon) || 1.10,
+          'direct': parseFloat(req.body.channelDirect) || 1.00,
+          'marketplace': 1.08
+        },
+        margins: {
+          'excellent': 0.8,
+          'good': 0.75,
+          'fair': 0.7,
+          'poor': 0.6
+        }
       };
 
       // Enregistrer les coefficients mis à jour
@@ -625,7 +639,7 @@ export function createPartnerInventoryRoutes() {
         const inventory = await inventoryService.getPartnerInventory(partnerId);
         
         // Supprimer les recommandations existantes
-        await inventoryService.clearPartnerRecommendations(partnerId);
+        await db.delete(priceRecommendations).where(eq(priceRecommendations.partnerId, partnerId));
         
         // Calculer de nouvelles recommandations avec les nouveaux coefficients
         const recommendations = [];

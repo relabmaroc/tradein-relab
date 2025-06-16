@@ -1,14 +1,13 @@
 import { db } from "./db";
-import { partnerInventory, priceRecommendations, insertInventoryItemSchema, insertPriceRecommendationSchema } from "../shared/schema/inventory";
+import { partnerInventory as inventoryItems, priceRecommendations } from "../shared/schema/inventory";
+import type { InventoryItem, InsertInventoryItem, PriceRecommendation, InsertPriceRecommendation } from "../shared/schema/inventory";
 import { eq, and } from "drizzle-orm";
-import type { InsertInventoryItem, InsertPriceRecommendation, InventoryItem, PriceRecommendation } from "../shared/schema/inventory";
-import { getPricingCoefficients, PricingCoefficients } from "./pricing-coefficients-service";
+import { getPricingCoefficients } from "./pricing-coefficients-service";
 
 /**
  * Service pour gérer les fonctionnalités d'inventaire des partenaires et les recommandations de prix
  */
 class InventoryService {
-  // Stockage temporaire pour les tests si la base de données n'est pas disponible
   private tempInventory: InsertInventoryItem[] = [];
   private tempRecommendations: InsertPriceRecommendation[] = [];
 
@@ -18,14 +17,14 @@ class InventoryService {
    */
   async addInventoryItem(item: InsertInventoryItem): Promise<InventoryItem> {
     try {
-      const [newItem] = await db.insert(partnerInventory).values(item).returning();
-      return newItem;
+      const [inventoryItem] = await db
+        .insert(inventoryItems)
+        .values(item)
+        .returning();
+      return inventoryItem;
     } catch (error) {
       console.error("Erreur lors de l'ajout de l'élément d'inventaire:", error);
-      // Fallback en mémoire si la base de données n'est pas disponible
-      const tempItem = { ...item, id: this.tempInventory.length + 1, createdAt: new Date(), updatedAt: new Date() };
-      this.tempInventory.push(tempItem as any);
-      return tempItem as InventoryItem;
+      throw error;
     }
   }
 
@@ -35,10 +34,13 @@ class InventoryService {
    */
   async getPartnerInventory(partnerId: number): Promise<InventoryItem[]> {
     try {
-      return await db.select().from(partnerInventory).where(eq(partnerInventory.partnerId, partnerId));
+      const inventory = await db
+        .select()
+        .from(inventoryItems)
+        .where(eq(inventoryItems.partnerId, partnerId));
+      return inventory;
     } catch (error) {
-      console.error("Erreur lors de la récupération de l'inventaire du partenaire:", error);
-      // Fallback en mémoire
+      console.error("Erreur lors de la récupération de l'inventaire:", error);
       return this.tempInventory.filter(item => item.partnerId === partnerId) as InventoryItem[];
     }
   }
@@ -49,10 +51,9 @@ class InventoryService {
    */
   async clearPartnerInventory(partnerId: number): Promise<void> {
     try {
-      await db.delete(partnerInventory).where(eq(partnerInventory.partnerId, partnerId));
+      await db.delete(inventoryItems).where(eq(inventoryItems.partnerId, partnerId));
     } catch (error) {
-      console.error("Erreur lors de la suppression de l'inventaire du partenaire:", error);
-      // Fallback en mémoire
+      console.error("Erreur lors de la suppression de l'inventaire:", error);
       this.tempInventory = this.tempInventory.filter(item => item.partnerId !== partnerId);
     }
   }
@@ -63,19 +64,16 @@ class InventoryService {
    */
   async addPriceRecommendation(recommendation: InsertPriceRecommendation): Promise<PriceRecommendation> {
     try {
-      const [newRecommendation] = await db.insert(priceRecommendations).values(recommendation).returning();
-      return newRecommendation;
+      const [priceRecommendation] = await db
+        .insert(priceRecommendations)
+        .values(recommendation)
+        .returning();
+      return priceRecommendation;
     } catch (error) {
       console.error("Erreur lors de l'ajout de la recommandation de prix:", error);
-      // Fallback en mémoire
-      const tempRecommendation = { 
-        ...recommendation, 
-        id: this.tempRecommendations.length + 1, 
-        createdAt: new Date(), 
-        updatedAt: new Date() 
-      };
-      this.tempRecommendations.push(tempRecommendation as any);
-      return tempRecommendation as PriceRecommendation;
+      const tempRec = { ...recommendation, id: Date.now(), createdAt: new Date(), updatedAt: new Date() };
+      this.tempRecommendations.push(tempRec);
+      return tempRec as PriceRecommendation;
     }
   }
 
@@ -85,11 +83,14 @@ class InventoryService {
    */
   async getPartnerRecommendations(partnerId: number): Promise<PriceRecommendation[]> {
     try {
-      return await db.select().from(priceRecommendations).where(eq(priceRecommendations.partnerId, partnerId));
+      const recommendations = await db
+        .select()
+        .from(priceRecommendations)
+        .where(eq(priceRecommendations.partnerId, partnerId));
+      return recommendations;
     } catch (error) {
-      console.error("Erreur lors de la récupération des recommandations pour le partenaire:", error);
-      // Fallback en mémoire
-      return this.tempRecommendations.filter(item => item.partnerId === partnerId) as PriceRecommendation[];
+      console.error("Erreur lors de la récupération des recommandations:", error);
+      return this.tempRecommendations.filter(rec => rec.partnerId === partnerId) as PriceRecommendation[];
     }
   }
 
@@ -136,15 +137,12 @@ class InventoryService {
       
       if (index !== -1) {
         this.tempRecommendations[index].approved = approved;
-        this.tempRecommendations[index].updatedAt = new Date();
         return this.tempRecommendations[index] as PriceRecommendation;
       }
       
       return null;
     }
   }
-
-
 
   /**
    * Calculer une recommandation de prix avec l'ancienne logique (coefficients statiques)
@@ -178,60 +176,52 @@ class InventoryService {
       }
     }
 
-    // Ajuster en fonction des jours en stock et de la pénalité de vieillissement
-    if (item.daysInStock > 30) {
-      const agingPenalty = coefficients.agingPenaltyPerDay;
-      const daysAdjustment = Math.min(20, (item.daysInStock - 30) * agingPenalty * 100);
-      recommendedPrice *= (1 - daysAdjustment / 100);
-      reason += `Prix réduit de ${daysAdjustment.toFixed(1)}% car en stock depuis ${item.daysInStock} jours (pénalité journalière: ${(agingPenalty * 100).toFixed(2)}%). `;
+    // Ajuster en fonction du temps en stock avec coefficient de pénalité de vieillissement
+    if (item.daysInStock > 60) {
+      const agingPenalty = Math.min(20, (item.daysInStock - 60) * coefficients.agingPenaltyPerDay);
+      recommendedPrice *= (1 - agingPenalty / 100);
+      reason += `Prix réduit de ${agingPenalty.toFixed(1)}% en raison du vieillissement (${item.daysInStock} jours, pénalité: ${coefficients.agingPenaltyPerDay}/jour). `;
     }
 
     // Ajuster en fonction de l'état de la batterie
     if (typeof item.batteryHealth === 'number') {
       const batteryPercentage = item.batteryHealth * 100;
-      if (batteryPercentage < 85) {
-        const batteryReduction = Math.min(20, (85 - batteryPercentage) * 0.5);
-        recommendedPrice *= (1 - batteryReduction / 100);
-        reason += `Prix réduit de ${batteryReduction.toFixed(1)}% en raison de la santé de la batterie à ${batteryPercentage.toFixed(0)}%. `;
+      if (batteryPercentage < 90) {
+        const batteryPenalty = Math.min(25, (90 - batteryPercentage) * 0.01);
+        recommendedPrice *= (1 - batteryPenalty);
+        reason += `Prix réduit de ${(batteryPenalty * 100).toFixed(1)}% en raison de la santé de la batterie à ${batteryPercentage.toFixed(0)}%. `;
       }
     }
 
-    // Ajuster en fonction des défauts et du coefficient de pénalité pour défauts
+    // Ajuster en fonction des défauts avec coefficient de pénalité
     if (item.defects && item.defects.length > 0) {
-      const defectPenaltyCoeff = coefficients.defectPenalty;
-      const defectFactor = Math.min(item.defects.length * 0.01, 1);
-      const defectReduction = defectFactor * defectPenaltyCoeff * 100;
-      recommendedPrice *= (1 - defectReduction / 100);
-      reason += `Prix réduit de ${defectReduction.toFixed(1)}% en raison des défauts signalés (pénalité: ${(defectPenaltyCoeff * 100).toFixed(0)}%). `;
+      const defectPenalty = Math.min(30, item.defects.length * coefficients.defectPenalty);
+      recommendedPrice *= (1 - defectPenalty / 100);
+      reason += `Prix réduit de ${defectPenalty.toFixed(1)}% en raison des défauts (${item.defects.length} défauts, coefficient: ${coefficients.defectPenalty}). `;
     }
 
-    // Appliquer le coefficient du canal de revente
-    let channelCoefficient = 1;
-    if (item.resaleChannel) {
-      const channel = item.resaleChannel.toLowerCase();
-      if (channel.includes('ebay')) {
-        channelCoefficient = coefficients.channelEbay;
-        reason += `Ajustement selon le canal de vente eBay (coefficient: ${channelCoefficient}). `;
-      } else if (channel.includes('amazon')) {
-        channelCoefficient = coefficients.channelAmazon;
-        reason += `Ajustement selon le canal de vente Amazon (coefficient: ${channelCoefficient}). `;
-      } else if (channel.includes('direct') || channel.includes('store')) {
-        channelCoefficient = coefficients.channelDirect;
-        reason += `Ajustement selon le canal de vente direct/magasin (coefficient: ${channelCoefficient}). `;
-      }
-      recommendedPrice *= channelCoefficient;
+    // Ajuster en fonction du canal de revente
+    const channelCoefficient = coefficients.channels[item.resaleChannel as keyof typeof coefficients.channels] || 1;
+    recommendedPrice *= channelCoefficient;
+    if (channelCoefficient !== 1) {
+      reason += `Prix ajusté par ${((channelCoefficient - 1) * 100).toFixed(1)}% pour le canal ${item.resaleChannel} (coefficient: ${channelCoefficient}). `;
     }
 
-    // Appliquer la limite de ratio de marge
-    const minTradeInPrice = item.resalePrice / coefficients.marginRatioMax;
-    const maxTradeInPrice = item.resalePrice / coefficients.marginRatioMin;
+    // Appliquer la marge configurée
+    const marginRatio = coefficients.margins[item.condition as keyof typeof coefficients.margins] || 0.7;
+    recommendedPrice *= marginRatio;
+    reason += `Marge appliquée: ${((1 - marginRatio) * 100).toFixed(1)}% pour l'état "${item.condition}". `;
+
+    // Limites de sécurité
+    const minPrice = item.resalePrice * 0.3;
+    const maxPrice = item.resalePrice * 0.85;
     
-    if (recommendedPrice < minTradeInPrice) {
-      recommendedPrice = minTradeInPrice;
-      reason += `Prix augmenté pour maintenir un ratio de marge maximum de ${coefficients.marginRatioMax}. `;
-    } else if (recommendedPrice > maxTradeInPrice) {
-      recommendedPrice = maxTradeInPrice;
-      reason += `Prix réduit pour maintenir un ratio de marge minimum de ${coefficients.marginRatioMin}. `;
+    if (recommendedPrice < minPrice) {
+      recommendedPrice = minPrice;
+      reason += "Prix ajusté au minimum sécurisé (30% du prix de revente). ";
+    } else if (recommendedPrice > maxPrice) {
+      recommendedPrice = maxPrice;
+      reason += "Prix ajusté au maximum sécurisé (85% du prix de revente). ";
     }
 
     recommendedPrice = Math.round(recommendedPrice);
@@ -292,57 +282,6 @@ class InventoryService {
     } catch (error) {
       console.error("Erreur lors de la génération des recommandations:", error);
       return [];
-    }
-  }
-
-  /**
-   * Mettre à jour l'approbation d'une recommandation de prix
-   * @param partnerId L'ID du partenaire
-   * @param deviceModel Le modèle d'appareil
-   * @param storage La capacité de stockage
-   * @param condition L'état de l'appareil
-   * @param approved Statut d'approbation
-   */
-  async updateRecommendationApproval(
-    partnerId: number, 
-    deviceModel: string, 
-    storage: string, 
-    condition: string, 
-    approved: boolean
-  ): Promise<PriceRecommendation | null> {
-    try {
-      const [updatedRecommendation] = await db
-        .update(priceRecommendations)
-        .set({ approved, updatedAt: new Date() })
-        .where(
-          and(
-            eq(priceRecommendations.partnerId, partnerId),
-            eq(priceRecommendations.deviceModel, deviceModel),
-            eq(priceRecommendations.storage, storage),
-            eq(priceRecommendations.condition, condition)
-          )
-        )
-        .returning();
-      
-      return updatedRecommendation || null;
-    } catch (error) {
-      console.error("Erreur lors de la mise à jour de l'approbation:", error);
-      
-      // Fallback en mémoire
-      const index = this.tempRecommendations.findIndex(
-        rec => rec.partnerId === partnerId && 
-              rec.deviceModel === deviceModel &&
-              rec.storage === storage &&
-              rec.condition === condition
-      );
-      
-      if (index !== -1) {
-        this.tempRecommendations[index].approved = approved;
-        this.tempRecommendations[index].updatedAt = new Date();
-        return this.tempRecommendations[index] as PriceRecommendation;
-      }
-      
-      return null;
     }
   }
 }

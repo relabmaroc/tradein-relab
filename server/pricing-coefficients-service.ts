@@ -25,6 +25,14 @@ export interface PricingCoefficients {
   // Ratio de marge minimum et maximum (prix de revente / prix de reprise)
   marginRatioMin: number;
   marginRatioMax: number;
+
+  // Support pour l'ancienne structure de canaux et marges
+  channels: {
+    [key: string]: number;
+  };
+  margins: {
+    [key: string]: number;
+  };
 }
 
 // Valeurs par défaut des coefficients
@@ -37,6 +45,18 @@ export const defaultCoefficients: PricingCoefficients = {
   channelDirect: 1.00,
   marginRatioMin: 1.3,
   marginRatioMax: 1.6,
+  channels: {
+    'ebay': 1.05,
+    'amazon': 1.10,
+    'direct': 1.00,
+    'marketplace': 1.08
+  },
+  margins: {
+    'excellent': 0.8,
+    'good': 0.75,
+    'fair': 0.7,
+    'poor': 0.6
+  }
 };
 
 // Chemin du fichier de stockage des coefficients

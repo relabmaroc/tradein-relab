@@ -748,9 +748,17 @@ export default function PricingManagement() {
                                               onClick={async () => {
                                                 if (confirm("Êtes-vous sûr de vouloir supprimer ces coûts de réparation ?")) {
                                                   try {
+                                                    // Delete repair costs for this device
+                                                    await apiRequest("DELETE", `/api/admin/pricing/repairs`, {
+                                                      deviceType: group.deviceType,
+                                                      brand: group.brand,
+                                                      model: group.model
+                                                    });
+                                                    queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/repairs"] });
+                                                    
                                                     toast({
-                                                      title: "Fonctionnalité à venir",
-                                                      description: "La suppression sera disponible bientôt.",
+                                                      title: "Coûts supprimés",
+                                                      description: "Les coûts de réparation ont été supprimés avec succès.",
                                                     });
                                                   } catch (error) {
                                                     toast({

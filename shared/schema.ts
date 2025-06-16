@@ -89,7 +89,7 @@ export const repairCosts = pgTable("repair_costs", {
   deviceType: text("device_type").notNull(),
   brand: text("brand").notNull(),
   model: text("model").notNull(),
-  repairTypes: jsonb("repair_types").notNull(), // Object with repair type names as keys and costs as values
+  repairs: jsonb("repairs").notNull(), // Object with repair type names as keys and costs as values
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

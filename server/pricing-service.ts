@@ -141,24 +141,20 @@ export class PricingService {
 
       if (existing.length > 0) {
         // Update existing record
-        const currentRepairs = existing[0].repairTypes as any || {};
+        const currentRepairs = existing[0].repairs as any || {};
         const updatedRepairs = { ...currentRepairs, ...repairs };
         
         console.log('Updating with repair data:', updatedRepairs);
         
         const [updated] = await db.update(repairCosts)
-          .set({ repairTypes: updatedRepairs })
+          .set({ repairs: updatedRepairs })
           .where(
             sql`${repairCosts.deviceType} = ${deviceType} AND ${repairCosts.brand} = ${brand} AND ${repairCosts.model} = ${model}`
           )
           .returning();
         
         console.log('Update successful:', updated);
-        // Retourner avec la structure repairs pour cohérence frontend
-        return {
-          ...updated,
-          repairs: updated.repairTypes
-        };
+        return updated;
       } else {
         // Create new record
         console.log('Creating new record with repairs:', repairs);
@@ -167,15 +163,11 @@ export class PricingService {
           deviceType,
           brand,
           model,
-          repairTypes: repairs
+          repairs: repairs
         }).returning();
         
         console.log('Creation successful:', created);
-        // Retourner avec la structure repairs pour cohérence frontend
-        return {
-          ...created,
-          repairs: created.repairTypes
-        };
+        return created;
       }
     } catch (error) {
       console.error('Error bulk updating repair costs:', error);

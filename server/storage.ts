@@ -259,7 +259,7 @@ export class MemStorage implements IStorage {
         deviceType: 'phone',
         brand: 'Apple',
         model: 'iPhone 13 Pro',
-        repairTypes: {
+        repairs: {
           'Écran': 280,
           'Batterie': 89,
           'Vitre arrière': 150,
@@ -281,7 +281,7 @@ export class MemStorage implements IStorage {
         deviceType: 'phone',
         brand: 'Apple',
         model: 'iPhone 13',
-        repairTypes: {
+        repairs: {
           'Écran': 250,
           'Batterie': 89,
           'Vitre arrière': 130,

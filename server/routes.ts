@@ -2039,14 +2039,8 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     try {
       const repairs = await pricingService.getAllRepairCosts();
       
-      // Normaliser la structure: convertir repairTypes en repairs pour la compatibilité frontend
-      const normalizedRepairs = repairs.map((repair: any) => ({
-        ...repair,
-        repairs: repair.repairTypes || repair.repairs || {}
-      }));
-      
-      console.log("📤 [GET-REPAIRS] Sending normalized repairs:", normalizedRepairs);
-      res.status(200).json(normalizedRepairs);
+      console.log("📤 [GET-REPAIRS] Sending repairs:", repairs);
+      res.status(200).json(repairs);
     } catch (error) {
       res.status(500).json({ message: error.message });
     }
@@ -2056,7 +2050,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   app.get('/api/pricing/repairs/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
       const id = parseInt(req.params.id);
-      const repair = await pricingService.getRepairCostsById(id);
+      const repair = await pricingService.getRepairCostById(id);
       
       if (!repair) {
         return res.status(404).json({ message: 'Coût de réparation non trouvé' });

@@ -125,6 +125,54 @@ export class PricingService {
   }
 
   /**
+   * Mettre à jour les prix des appareils
+   */
+  async updateDevicePricing(deviceType: string, brand: string, model: string, storage: string, basePrice: number) {
+    try {
+      console.log('Update device pricing called with:', { deviceType, brand, model, storage, basePrice });
+      
+      const existing = await db.select().from(devicePricing).where(
+        sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model} AND ${devicePricing.storage} = ${storage}`
+      );
+
+      if (existing.length > 0) {
+        // Update existing record
+        const [updated] = await db.update(devicePricing)
+          .set({ basePrice })
+          .where(
+            sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model} AND ${devicePricing.storage} = ${storage}`
+          )
+          .returning();
+        
+        console.log('Device pricing update successful:', updated);
+        return updated;
+      } else {
+        // Create new record
+        const [created] = await db.insert(devicePricing).values({
+          deviceType,
+          brand,
+          model,
+          storage,
+          basePrice
+        }).returning();
+        
+        console.log('Device pricing creation successful:', created);
+        return created;
+      }
+    } catch (error) {
+      console.error('Error updating device pricing:', error);
+      throw new Error('Failed to update device pricing: ' + (error as Error).message);
+    }
+  }
+
+  /**
+   * Mettre à jour les coûts de réparation (alias pour bulkUpdateRepairCosts)
+   */
+  async updateRepairCosts(deviceType: string, brand: string, model: string, repairs: any) {
+    return this.bulkUpdateRepairCosts(deviceType, brand, model, repairs);
+  }
+
+  /**
    * Récupérer toutes les décotes par grade
    */
   async getGradeDiscounts() {

@@ -43,47 +43,13 @@ interface PriceRecommendation {
 export function DynamicRecommendations() {
   const { toast } = useToast();
   
-  // États pour la sélection de la logique de pricing
-  const [pricingLogic, setPricingLogic] = useState<"legacy" | "dynamic">("legacy");
-  
-  // États pour la configuration des paramètres dynamiques
+  // États pour la configuration des paramètres
   const [rotationImpact, setRotationImpact] = useState("medium");
   const [priceAdjustment, setPriceAdjustment] = useState("10");
   const [stockThreshold, setStockThreshold] = useState("60");
   const [marginTarget, setMarginTarget] = useState("30");
-  
-  // Mutation pour générer des recommandations avec la logique sélectionnée
-  const generateRecommendationsMutation = useMutation({
-    mutationFn: async () => {
-      if (pricingLogic === "legacy") {
-        const response = await apiRequest("POST", "/api/partner/price-recommendations-legacy", {});
-        return await response.json();
-      } else {
-        const response = await apiRequest("POST", "/api/partner/price-recommendations-dynamic", {
-          rotationImpact,
-          priceAdjustment: parseInt(priceAdjustment),
-          stockThreshold: parseInt(stockThreshold),
-          marginTarget: parseInt(marginTarget)
-        });
-        return await response.json();
-      }
-    },
-    onSuccess: () => {
-      toast({
-        title: "Recommandations générées",
-        description: `Nouvelles recommandations générées avec la logique ${pricingLogic === "legacy" ? "coefficients" : "dynamique"}`,
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Erreur lors de la génération",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
 
-  const { data: recommendationsData, isLoading, error } = useQuery<{count: number, recommendations: PriceRecommendation[], logic?: string, params?: any}>({
+  const { data: recommendationsData, isLoading, error } = useQuery<{count: number, recommendations: PriceRecommendation[]}>({
     queryKey: ["/api/partner/test-price-recommendations"],
     queryFn: async () => {
       const baseUrl = window.location.origin;
@@ -210,137 +176,9 @@ export function DynamicRecommendations() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Section de sélection de la logique de pricing */}
+    <div className="space-y-4">
+      {/* Section de configuration avancée */}
       <Card>
-        <CardHeader>
-          <CardTitle>Configuration du Système de Pricing</CardTitle>
-          <CardDescription>
-            Choisissez entre deux logiques de calcul de prix et configurez les paramètres
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Sélection de la logique */}
-          <div className="space-y-2">
-            <Label htmlFor="pricing-logic">Logique de Pricing</Label>
-            <Select value={pricingLogic} onValueChange={(value: "legacy" | "dynamic") => setPricingLogic(value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Sélectionnez une logique" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="legacy">Coefficients Statiques (Legacy)</SelectItem>
-                <SelectItem value="dynamic">Paramètres Dynamiques</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-sm text-muted-foreground">
-              {pricingLogic === "legacy" 
-                ? "Utilise les coefficients configurés dans le fichier pricing_coefficients.json"
-                : "Utilise des paramètres configurables via l'interface"
-              }
-            </p>
-          </div>
-
-          {/* Configuration pour la logique dynamique */}
-          {pricingLogic === "dynamic" && (
-            <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
-              <div className="space-y-2">
-                <Label htmlFor="rotation-impact">Impact de Rotation</Label>
-                <Select value={rotationImpact} onValueChange={setRotationImpact}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="low">Faible (5%)</SelectItem>
-                    <SelectItem value="medium">Moyen (10%)</SelectItem>
-                    <SelectItem value="high">Élevé (15%)</SelectItem>
-                    <SelectItem value="very-high">Très élevé (20%)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="price-adjustment">Ajustement Prix (%)</Label>
-                <Input
-                  id="price-adjustment"
-                  type="number"
-                  value={priceAdjustment}
-                  onChange={(e) => setPriceAdjustment(e.target.value)}
-                  min="1"
-                  max="50"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="stock-threshold">Seuil Stock (jours)</Label>
-                <Input
-                  id="stock-threshold"
-                  type="number"
-                  value={stockThreshold}
-                  onChange={(e) => setStockThreshold(e.target.value)}
-                  min="1"
-                  max="365"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="margin-target">Marge Cible (%)</Label>
-                <Input
-                  id="margin-target"
-                  type="number"
-                  value={marginTarget}
-                  onChange={(e) => setMarginTarget(e.target.value)}
-                  min="1"
-                  max="80"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Bouton pour générer les recommandations */}
-          <div className="flex justify-center">
-            <Button 
-              onClick={() => generateRecommendationsMutation.mutate()}
-              disabled={generateRecommendationsMutation.isPending}
-              className="w-full max-w-md"
-            >
-              {generateRecommendationsMutation.isPending ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Génération en cours...
-                </>
-              ) : (
-                <>
-                  Générer Recommandations ({pricingLogic === "legacy" ? "Coefficients" : "Dynamique"})
-                </>
-              )}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* En-tête avec information sur les recommandations actuelles */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Recommandations de Prix</h2>
-          <p className="text-sm text-gray-600 mt-1">
-            {recommendationsData?.logic 
-              ? `Générées avec la logique ${recommendationsData.logic === "legacy" ? "coefficients statiques" : "dynamique"}`
-              : "Recommandations actuelles basées sur les données d'inventaire"
-            }
-          </p>
-        </div>
-        <div className="text-right">
-          <p className="text-sm text-gray-500">Total: {recommendations.length} recommandations</p>
-          {recommendationsData?.logic && (
-            <Badge variant={recommendationsData.logic === "legacy" ? "secondary" : "default"}>
-              {recommendationsData.logic === "legacy" ? "Legacy" : "Dynamique"}
-            </Badge>
-          )}
-        </div>
-      </div>
-
-      {/* Section de configuration avancée - gardée pour compatibilité */}
-      <Card className="hidden">
         <CardHeader>
           <CardTitle>Configuration des recommandations</CardTitle>
           <CardDescription>
@@ -349,7 +187,7 @@ export function DynamicRecommendations() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="rotation-impact-old">Impact du taux de rotation</Label>
+            <Label htmlFor="rotation-impact">Impact du taux de rotation</Label>
             <Select value={rotationImpact} onValueChange={setRotationImpact}>
               <SelectTrigger>
                 <SelectValue placeholder="Sélectionnez l'impact" />
@@ -364,9 +202,9 @@ export function DynamicRecommendations() {
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="price-adjustment-old">Ajustement prix max (%)</Label>
+            <Label htmlFor="price-adjustment">Ajustement prix max (%)</Label>
             <Input
-              id="price-adjustment-old"
+              id="price-adjustment"
               type="number"
               value={priceAdjustment}
               onChange={(e) => setPriceAdjustment(e.target.value)}

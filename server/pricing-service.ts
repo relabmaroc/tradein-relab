@@ -160,52 +160,50 @@ class PricingService {
    */
   async bulkUpdateRepairCosts(deviceType: string, brand: string, model: string, repairs: any) {
     try {
+      console.log('Bulk update repair costs called with:', { deviceType, brand, model, repairs });
+      
       const existing = await db.select().from(repairCosts).where(
         sql`${repairCosts.deviceType} = ${deviceType} AND ${repairCosts.brand} = ${brand} AND ${repairCosts.model} = ${model}`
       );
 
+      console.log('Found existing records:', existing.length);
+
       if (existing.length > 0) {
-        // Update existing record
+        // Update existing record - preserve current structure and update with new values
+        const currentRepairs = existing[0].otherRepairs as any || {};
+        const updatedRepairs = { ...currentRepairs, ...repairs };
+        
+        console.log('Updating with repair data:', updatedRepairs);
+        
         const [updated] = await db.update(repairCosts)
-          .set({ otherRepairs: repairs })
+          .set({ otherRepairs: updatedRepairs })
           .where(
             sql`${repairCosts.deviceType} = ${deviceType} AND ${repairCosts.brand} = ${brand} AND ${repairCosts.model} = ${model}`
           )
           .returning();
+        
+        console.log('Update successful:', updated);
         return updated;
       } else {
-        // Create new record with standard structure
-        const standardRepairs = {
-          ecran: repairs.ecran || 0,
-          batterie: repairs.batterie || 0,
-          connecteur_de_charge: repairs.connecteur_de_charge || 0,
-          haut_parleur: repairs.haut_parleur || 0,
-          micro: repairs.micro || 0,
-          camera: repairs.camera || 0,
-          boutons_physiques: repairs.boutons_physiques || 0,
-          tiroir_sim_sd: repairs.tiroir_sim_sd || 0,
-          vibreur: repairs.vibreur || 0,
-          capteurs: repairs.capteurs || 0,
-          face_id: repairs.face_id || 0,
-          wifi: repairs.wifi || 0,
-          bluetooth: repairs.bluetooth || 0,
-          antenne_reseau: repairs.antenne_reseau || 0,
-          carte_mere: repairs.carte_mere || 0
-        };
-
+        // Create new record - use the repair data as-is since it matches your current structure
+        console.log('Creating new record with repairs:', repairs);
+        
         const [created] = await db.insert(repairCosts).values({
           deviceType,
           brand,
           model,
-          screenRepair: 0,
-          batteryRepair: 0,
-          otherRepairs: standardRepairs
+          screenReplacement: 0,
+          batteryReplacement: 0,
+          backGlassReplacement: 0,
+          otherRepairs: repairs
         }).returning();
+        
+        console.log('Creation successful:', created);
         return created;
       }
     } catch (error) {
       console.error('Error bulk updating repair costs:', error);
-      throw new Error('Failed to bulk update repair costs');
+      throw new Error('Failed to bulk update repair costs: ' + (error as Error).message);
     }
   }
 

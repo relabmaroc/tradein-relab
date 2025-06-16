@@ -66,6 +66,7 @@ export interface IStorage {
   getAllDevicePricing(): Promise<DevicePricing[]>;
   createDevicePricing(pricing: InsertDevicePricing): Promise<DevicePricing>;
   updateDevicePricing(id: number, pricingData: Partial<DevicePricing>): Promise<DevicePricing | undefined>;
+  deleteDevicePricing(id: number): Promise<boolean>;
 
   // RepairCosts operations
   getRepairCosts(id: number): Promise<RepairCost | undefined>;
@@ -556,6 +557,14 @@ export class MemStorage implements IStorage {
     this.devicePricings[pricingIndex] = updatedPricing;
     
     return updatedPricing;
+  }
+
+  async deleteDevicePricing(id: number): Promise<boolean> {
+    const pricingIndex = this.devicePricings.findIndex(pricing => pricing.id === id);
+    if (pricingIndex === -1) return false;
+    
+    this.devicePricings.splice(pricingIndex, 1);
+    return true;
   }
 
   async getAllDevicePricing(): Promise<DevicePricing[]> {

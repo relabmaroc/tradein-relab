@@ -119,19 +119,25 @@ export default function PricingManagement() {
   });
 
   // Queries pour charger les données
-  const { data: devicePricing = [], isLoading: isLoadingDevices } = useQuery({
+  const { data: devicePricing = [], isLoading: isLoadingDevices, refetch: refetchDevices } = useQuery({
     queryKey: ["/api/admin/pricing/devices"],
+    staleTime: 0, // Always refetch when invalidated
+    gcTime: 0, // Don't cache for long
   });
 
-  const { data: repairCosts = [], isLoading: isLoadingRepairs } = useQuery({
+  const { data: repairCosts = [], isLoading: isLoadingRepairs, refetch: refetchRepairs } = useQuery({
     queryKey: ["/api/admin/pricing/repairs"],
+    staleTime: 0,
+    gcTime: 0,
   });
 
   // Ensure repairCosts is properly typed as an array
   const repairCostsArray = Array.isArray(repairCosts) ? repairCosts : [];
 
-  const { data: gradeDiscounts = [], isLoading: isLoadingGrades } = useQuery({
+  const { data: gradeDiscounts = [], isLoading: isLoadingGrades, refetch: refetchGrades } = useQuery({
     queryKey: ["/api/admin/pricing/grades"],
+    staleTime: 0,
+    gcTime: 0,
   });
 
   // Ensure gradeDiscounts is properly typed as an array
@@ -228,10 +234,24 @@ export default function PricingManagement() {
       const formData = new FormData();
       formData.append('file', file);
       
+      console.log(`Uploading ${type} file:`, file.name);
       await apiRequest("POST", `/api/admin/pricing/${type}s/upload`, formData);
       
-      // Invalider les caches pour recharger les données
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/pricing/${type}s`] });
+      // Invalider les caches et forcer un refetch immédiat
+      console.log(`Invalidating cache for: /api/admin/pricing/${type}s`);
+      await queryClient.invalidateQueries({ queryKey: [`/api/admin/pricing/${type}s`] });
+      
+      // Force refetch pour s'assurer que les données sont à jour
+      if (type === "device") {
+        console.log("Force refetching device data");
+        await refetchDevices();
+      } else if (type === "repair") {
+        console.log("Force refetching repair data");
+        await refetchRepairs();
+      } else if (type === "grade") {
+        console.log("Force refetching grade data");
+        await refetchGrades();
+      }
       
       toast({
         title: "Import réussi",
@@ -244,6 +264,7 @@ export default function PricingManagement() {
       else setFileGrade(null);
       
     } catch (error) {
+      console.error("Upload error:", error);
       toast({
         title: "Erreur d'import",
         description: "Impossible d'importer le fichier. Vérifiez le format.",
@@ -370,7 +391,20 @@ export default function PricingManagement() {
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            {devicePricing.map((device: any, index: number) => {
+                            {isLoadingDevices ? (
+                              <TableRow>
+                                <TableCell colSpan={8} className="text-center py-4">
+                                  Chargement des données...
+                                </TableCell>
+                              </TableRow>
+                            ) : devicePricing.length === 0 ? (
+                              <TableRow>
+                                <TableCell colSpan={8} className="text-center py-4">
+                                  Aucune donnée disponible
+                                </TableCell>
+                              </TableRow>
+                            ) : devicePricing.map((device: any, index: number) => {
+                              console.log('Rendering device:', device);
                               const storageUpcharges = device.storageUpcharges || {};
                               const basePrice = device.basePrice || 0;
                               

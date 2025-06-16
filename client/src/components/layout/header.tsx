@@ -469,7 +469,7 @@ export default function Header() {
           </div>
           
           {/* Navigation principale - visible sur desktop uniquement */}
-          <div className="hidden">
+          <div className="hidden md:flex">
             <NavigationMenu>
               <NavigationMenuList>
                 {getNavLinks()}

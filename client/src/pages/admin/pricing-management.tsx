@@ -650,13 +650,14 @@ export default function PricingManagement() {
                                         {editingRepair === index ? (
                                           <Input
                                             type="number"
-                                            value={editValues[repairKey] || group.repairs[repairKey] || 0}
+                                            value={editValues[repairKey] !== undefined ? editValues[repairKey] : (group.repairs[repairKey] || 0)}
                                             onChange={(e) => setEditValues({
                                               ...editValues, 
-                                              [repairKey]: parseFloat(e.target.value) || 0
+                                              [repairKey]: e.target.value === '' ? '' : parseFloat(e.target.value) || 0
                                             })}
                                             className="w-20"
                                             placeholder={repairKey}
+                                            onFocus={(e) => e.target.select()}
                                           />
                                         ) : (
                                           `${(group.repairs[repairKey] || 0).toFixed(0)} €`

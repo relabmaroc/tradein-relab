@@ -1903,6 +1903,37 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
+  // Migrate repair data to standard structure
+  app.post('/api/admin/pricing/repairs/migrate', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const result = await pricingService.migrateRepairDataToStandardStructure();
+      res.status(200).json({ 
+        message: 'Repair data migrated successfully',
+        count: result.length 
+      });
+    } catch (error) {
+      console.error('Error migrating repair data:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Bulk update repair costs for a device
+  app.put('/api/admin/pricing/repairs/bulk', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const { deviceType, brand, model, repairs } = req.body;
+      
+      if (!deviceType || !brand || !model || !repairs) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+
+      const result = await pricingService.bulkUpdateRepairCosts(deviceType, brand, model, repairs);
+      res.status(200).json(result);
+    } catch (error) {
+      console.error('Error bulk updating repair costs:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Récupérer tous les prix des appareils (legacy route)
   app.get('/api/pricing/devices', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

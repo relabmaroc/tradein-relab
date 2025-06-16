@@ -552,16 +552,41 @@ export default function PricingManagement() {
                         <p className="text-sm text-muted-foreground">
                           {repairCosts.length} coûts de réparation configurés
                         </p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            // Add new repair cost
-                          }}
-                        >
-                          <Plus className="h-4 w-4 mr-2" />
-                          Ajouter un coût
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={async () => {
+                              try {
+                                await apiRequest("POST", "/api/admin/pricing/repairs/migrate");
+                                queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/repairs"] });
+                                toast({
+                                  title: "Migration réussie",
+                                  description: "Les données de réparation ont été migrées vers la structure complète avec tous les types de réparation.",
+                                });
+                              } catch (error) {
+                                toast({
+                                  title: "Erreur de migration",
+                                  description: "Impossible de migrer les données.",
+                                  variant: "destructive",
+                                });
+                              }
+                            }}
+                          >
+                            <RefreshCw className="h-4 w-4 mr-2" />
+                            Migrer vers structure complète
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              // Add new repair cost
+                            }}
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            Ajouter un coût
+                          </Button>
+                        </div>
                       </div>
                       
                       <div className="overflow-x-auto">

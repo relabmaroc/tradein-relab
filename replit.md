@@ -95,6 +95,12 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 16, 2025**: Fixed data table update issues after file uploads
+  - Resolved schema compatibility problems between old and new repair cost formats
+  - Implemented page reload strategy for reliable data refresh after uploads
+  - Added missing deleteDevicePricing method for complete CRUD operations
+  - Updated repair cost seed data to use standardized French categories (Écran, Batterie, Vitre arrière, etc.)
+  - Simplified upload process to eliminate cache invalidation complexity
 - **June 16, 2025**: Fixed data persistence and UI refresh issues
   - Implemented proper TanStack Query mutations for device pricing updates
   - Added automatic cache invalidation after database operations

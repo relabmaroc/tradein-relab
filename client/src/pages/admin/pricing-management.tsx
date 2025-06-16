@@ -234,34 +234,10 @@ export default function PricingManagement() {
       const formData = new FormData();
       formData.append('file', file);
       
-      console.log(`Uploading ${type} file:`, file.name);
       await apiRequest("POST", `/api/admin/pricing/${type}s/upload`, formData);
       
-      // Invalider les caches et forcer un refetch immédiat
-      console.log(`Invalidating cache for: /api/admin/pricing/${type}s`);
-      await queryClient.invalidateQueries({ queryKey: [`/api/admin/pricing/${type}s`] });
-      
-      // Force refetch pour s'assurer que les données sont à jour
-      if (type === "device") {
-        console.log("Force refetching device data");
-        await refetchDevices();
-      } else if (type === "repair") {
-        console.log("Force refetching repair data");
-        await refetchRepairs();
-      } else if (type === "grade") {
-        console.log("Force refetching grade data");
-        await refetchGrades();
-      }
-      
-      toast({
-        title: "Import réussi",
-        description: `Le fichier de ${type}s a été importé avec succès.`,
-      });
-      
-      // Reset du fichier
-      if (type === "device") setFileDevice(null);
-      else if (type === "repair") setFileRepair(null);
-      else setFileGrade(null);
+      // Force page reload to ensure fresh data
+      window.location.reload();
       
     } catch (error) {
       console.error("Upload error:", error);
@@ -270,7 +246,6 @@ export default function PricingManagement() {
         description: "Impossible d'importer le fichier. Vérifiez le format.",
         variant: "destructive",
       });
-    } finally {
       setIsUploading(false);
     }
   };

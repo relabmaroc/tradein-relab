@@ -253,35 +253,50 @@ export class MemStorage implements IStorage {
       }
     ];
 
-    // Coûts de réparation
+    // Coûts de réparation - Format compatible avec le nouveau schéma
     const repairCosts = [
       {
         deviceType: 'phone',
         brand: 'Apple',
         model: 'iPhone 13 Pro',
-        screenReplacement: 280,
-        batteryReplacement: 89,
-        backGlassReplacement: 150,
-        otherRepairs: {
-          'camera': 120,
-          'speaker': 60,
-          'microphone': 40,
-          'charging_port': 80,
-          'home_button': 70
+        repairTypes: {
+          'Écran': 280,
+          'Batterie': 89,
+          'Vitre arrière': 150,
+          'Appareil photo': 120,
+          'Haut-parleur': 60,
+          'Microphone': 40,
+          'Connecteur de charge': 80,
+          'Bouton home': 70,
+          'Bouton volume': 50,
+          'Bouton power': 50,
+          'Caméra frontale': 80,
+          'Flash': 30,
+          'Antenne': 40,
+          'Capteur proximité': 35,
+          'Vibration': 45
         }
       },
       {
         deviceType: 'phone',
         brand: 'Apple',
         model: 'iPhone 13',
-        screenReplacement: 250,
-        batteryReplacement: 89,
-        backGlassReplacement: 130,
-        otherRepairs: {
-          'camera': 100,
-          'speaker': 60,
-          'microphone': 40,
-          'charging_port': 80
+        repairTypes: {
+          'Écran': 250,
+          'Batterie': 89,
+          'Vitre arrière': 130,
+          'Appareil photo': 100,
+          'Haut-parleur': 60,
+          'Microphone': 40,
+          'Connecteur de charge': 80,
+          'Bouton home': 70,
+          'Bouton volume': 50,
+          'Bouton power': 50,
+          'Caméra frontale': 80,
+          'Flash': 30,
+          'Antenne': 40,
+          'Capteur proximité': 35,
+          'Vibration': 45
         }
       }
     ];

@@ -35,72 +35,8 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
           // Utiliser la route d'upload d'inventaire standard
           const response = await apiRequest('POST', '/api/partner/upload-inventory', jsonData);
           return await response.json();
-        } else if (file) {
-          // Pour les fichiers JSON, on lit d'abord le contenu
-          const text = await file.text();
-          const parsedJson = JSON.parse(text);
-          
-          // S'assurer que le format est correct avec partnerId
-          // Dans un mode authentifié, le partnerId serait extrait de l'utilisateur connecté
-          // Pour la route de test, nous utilisons un ID par défaut si non fourni
-          let jsonData;
-          
-          // Si le JSON est directement un tableau, on le restructure correctement
-          if (Array.isArray(parsedJson)) {
-            jsonData = { 
-              partnerId: 1, 
-              items: parsedJson.map(item => {
-                let newItem = { ...item };
-                
-                // Convertir les pourcentages en nombres décimaux
-                if (typeof newItem.sellThroughRate === 'string' && newItem.sellThroughRate.endsWith('%')) {
-                  newItem.sellThroughRate = parseFloat(newItem.sellThroughRate) / 100;
-                }
-                
-                if (typeof newItem.batteryHealth === 'string' && newItem.batteryHealth.endsWith('%')) {
-                  newItem.batteryHealth = parseFloat(newItem.batteryHealth) / 100;
-                }
-                
-                return newItem;
-              })
-            };
-          } else {
-            // C'est un objet, on le copie
-            jsonData = { ...parsedJson };
-            
-            // Ajouter partnerId si manquant
-            if (!jsonData.partnerId) {
-              jsonData.partnerId = 1;
-            }
-            
-            // Vérifier et structurer le tableau items
-            if (!jsonData.items || !Array.isArray(jsonData.items)) {
-              throw new Error("Format de données invalide: le JSON doit contenir un tableau 'items'");
-            }
-            
-            // Normaliser les données d'items (convertir % en nombres)
-            jsonData.items = jsonData.items.map((item: any) => {
-              let newItem = { ...item };
-              
-              // Convertir les pourcentages en nombres décimaux
-              if (typeof newItem.sellThroughRate === 'string' && newItem.sellThroughRate.endsWith('%')) {
-                newItem.sellThroughRate = parseFloat(newItem.sellThroughRate) / 100;
-              }
-              
-              if (typeof newItem.batteryHealth === 'string' && newItem.batteryHealth.endsWith('%')) {
-                newItem.batteryHealth = parseFloat(newItem.batteryHealth) / 100;
-              }
-              
-              return newItem;
-            });
-          }
-          
-          console.log("Données JSON à envoyer:", JSON.stringify(jsonData, null, 2));
-          // Utiliser la route d'upload d'inventaire standard
-          const response = await apiRequest('POST', '/api/partner/upload-inventory', jsonData);
-          return await response.json();
         } else {
-          throw new Error('Aucune donnée à importer');
+          throw new Error("Format de fichier non supporté. Veuillez utiliser un fichier Excel (.xlsx).");
         }
       } catch (error: any) {
         console.error("Erreur lors de l'upload:", error);

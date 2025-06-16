@@ -663,17 +663,101 @@ export default function PricingManagement() {
                                     <TableCell>{`${group.brand} ${group.model}`.trim() || '-'}</TableCell>
                                     {repairTypes.map((repairType) => (
                                       <TableCell key={repairType}>
-                                        {`${(group.repairs[repairType] || 0).toFixed(0)} €`}
+                                        {editingRepair === index ? (
+                                          <Input
+                                            type="number"
+                                            value={editValues[repairType] || 0}
+                                            onChange={(e) => setEditValues({
+                                              ...editValues, 
+                                              [repairType]: parseFloat(e.target.value) || 0
+                                            })}
+                                            className="w-20"
+                                          />
+                                        ) : (
+                                          `${(group.repairs[repairType] || 0).toFixed(0)} €`
+                                        )}
                                       </TableCell>
                                     ))}
                                     <TableCell>
                                       <div className="flex gap-1">
-                                        <Button variant="ghost" size="icon">
-                                          <Edit className="h-4 w-4" />
-                                        </Button>
-                                        <Button variant="ghost" size="icon">
-                                          <Trash2 className="h-4 w-4" />
-                                        </Button>
+                                        {editingRepair === index ? (
+                                          <>
+                                            <Button 
+                                              variant="ghost" 
+                                              size="icon"
+                                              onClick={async () => {
+                                                try {
+                                                  // Save the updated repair costs
+                                                  // Note: This would need backend implementation
+                                                  toast({
+                                                    title: "Fonctionnalité à venir",
+                                                    description: "La sauvegarde sera disponible bientôt.",
+                                                  });
+                                                  setEditingRepair(null);
+                                                  setEditValues({});
+                                                } catch (error) {
+                                                  toast({
+                                                    title: "Erreur",
+                                                    description: "Impossible de sauvegarder les modifications.",
+                                                    variant: "destructive",
+                                                  });
+                                                }
+                                              }}
+                                            >
+                                              <Save className="h-4 w-4" />
+                                            </Button>
+                                            <Button 
+                                              variant="ghost" 
+                                              size="icon"
+                                              onClick={() => {
+                                                setEditingRepair(null);
+                                                setEditValues({});
+                                              }}
+                                            >
+                                              <X className="h-4 w-4" />
+                                            </Button>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Button 
+                                              variant="ghost" 
+                                              size="icon"
+                                              onClick={() => {
+                                                setEditingRepair(index);
+                                                setEditValues({
+                                                  deviceType: group.deviceType,
+                                                  brand: group.brand,
+                                                  model: group.model,
+                                                  ...group.repairs
+                                                });
+                                              }}
+                                            >
+                                              <Edit className="h-4 w-4" />
+                                            </Button>
+                                            <Button 
+                                              variant="ghost" 
+                                              size="icon"
+                                              onClick={async () => {
+                                                if (confirm("Êtes-vous sûr de vouloir supprimer ces coûts de réparation ?")) {
+                                                  try {
+                                                    toast({
+                                                      title: "Fonctionnalité à venir",
+                                                      description: "La suppression sera disponible bientôt.",
+                                                    });
+                                                  } catch (error) {
+                                                    toast({
+                                                      title: "Erreur",
+                                                      description: "Impossible de supprimer les coûts.",
+                                                      variant: "destructive",
+                                                    });
+                                                  }
+                                                }
+                                              }}
+                                            >
+                                              <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                          </>
+                                        )}
                                       </div>
                                     </TableCell>
                                   </TableRow>
@@ -769,16 +853,121 @@ export default function PricingManagement() {
                         <TableBody>
                           {gradeDiscounts.map((grade: any, index: number) => (
                             <TableRow key={grade.id || index}>
-                              <TableCell>{grade.grade}</TableCell>
-                              <TableCell>{grade.discountPercentage}%</TableCell>
+                              <TableCell>
+                                {editingGrade === grade.id ? (
+                                  <Input
+                                    value={editValues.grade || grade.grade}
+                                    onChange={(e) => setEditValues({
+                                      ...editValues, 
+                                      grade: e.target.value
+                                    })}
+                                    className="w-16"
+                                  />
+                                ) : (
+                                  grade.grade
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                {editingGrade === grade.id ? (
+                                  <div className="flex items-center gap-2">
+                                    <Input
+                                      type="number"
+                                      value={editValues.discountPercentage ?? grade.discountPercentage}
+                                      onChange={(e) => setEditValues({
+                                        ...editValues, 
+                                        discountPercentage: parseFloat(e.target.value) || 0
+                                      })}
+                                      className="w-20"
+                                    />
+                                    <span>%</span>
+                                  </div>
+                                ) : (
+                                  `${grade.discountPercentage}%`
+                                )}
+                              </TableCell>
                               <TableCell>
                                 <div className="flex gap-1">
-                                  <Button variant="ghost" size="icon">
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <Button variant="ghost" size="icon">
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
+                                  {editingGrade === grade.id ? (
+                                    <>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="icon"
+                                        onClick={async () => {
+                                          try {
+                                            await apiRequest("PATCH", `/api/admin/pricing/grades/${grade.id}`, {
+                                              grade: editValues.grade,
+                                              discountPercentage: editValues.discountPercentage
+                                            });
+                                            queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/grades"] });
+                                            toast({
+                                              title: "Grade modifié",
+                                              description: "Le grade a été modifié avec succès.",
+                                            });
+                                            setEditingGrade(null);
+                                            setEditValues({});
+                                          } catch (error) {
+                                            toast({
+                                              title: "Erreur",
+                                              description: "Impossible de sauvegarder les modifications.",
+                                              variant: "destructive",
+                                            });
+                                          }
+                                        }}
+                                      >
+                                        <Save className="h-4 w-4" />
+                                      </Button>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="icon"
+                                        onClick={() => {
+                                          setEditingGrade(null);
+                                          setEditValues({});
+                                        }}
+                                      >
+                                        <X className="h-4 w-4" />
+                                      </Button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="icon"
+                                        onClick={() => {
+                                          setEditingGrade(grade.id);
+                                          setEditValues({
+                                            grade: grade.grade,
+                                            discountPercentage: grade.discountPercentage
+                                          });
+                                        }}
+                                      >
+                                        <Edit className="h-4 w-4" />
+                                      </Button>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="icon"
+                                        onClick={async () => {
+                                          if (confirm("Êtes-vous sûr de vouloir supprimer ce grade ?")) {
+                                            try {
+                                              await apiRequest("DELETE", `/api/admin/pricing/grades/${grade.id}`);
+                                              queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/grades"] });
+                                              toast({
+                                                title: "Grade supprimé",
+                                                description: "Le grade a été supprimé avec succès.",
+                                              });
+                                            } catch (error) {
+                                              toast({
+                                                title: "Erreur",
+                                                description: "Impossible de supprimer le grade.",
+                                                variant: "destructive",
+                                              });
+                                            }
+                                          }
+                                        }}
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </>
+                                  )}
                                 </div>
                               </TableCell>
                             </TableRow>

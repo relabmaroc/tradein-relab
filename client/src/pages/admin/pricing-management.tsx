@@ -90,6 +90,9 @@ export default function PricingManagement() {
     queryKey: ["/api/admin/pricing/grades"],
   });
 
+  // Ensure gradeDiscounts is properly typed as an array
+  const gradeDiscountsArray = Array.isArray(gradeDiscounts) ? gradeDiscounts : [];
+
   // Fonction pour télécharger les modèles
   const handleDownloadTemplate = (type: string) => {
     console.log(`Generating ${type} template in XLSX format`);
@@ -618,29 +621,18 @@ export default function PricingManagement() {
                             <TableRow>
                               <TableHead>Appareil</TableHead>
                               <TableHead>Modèle</TableHead>
-                              {(() => {
-                                // Get all unique repair types from the data for headers
-                                const allRepairTypes = new Set<string>();
-                                repairCosts.forEach((repair: any) => {
-                                  if (repair.otherRepairs && typeof repair.otherRepairs === 'object') {
-                                    Object.keys(repair.otherRepairs).forEach(key => allRepairTypes.add(key));
-                                  }
-                                });
-                                const sortedTypes = Array.from(allRepairTypes).sort();
-                                console.log("Available repair types for headers:", sortedTypes);
-                                return sortedTypes.map(repairType => (
-                                  <TableHead key={repairType} className="text-xs">
-                                    {repairType}
-                                  </TableHead>
-                                ));
-                              })()}
+                              {Object.entries(STANDARD_REPAIR_TYPES).map(([key, label]) => (
+                                <TableHead key={key} className="text-xs">
+                                  {label}
+                                </TableHead>
+                              ))}
                               <TableHead className="w-[120px]">Actions</TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
                             {(() => {
                               // Group repair costs by device and model
-                              const groupedRepairs = repairCosts.reduce((acc: any, repair: any) => {
+                              const groupedRepairs = repairCostsArray.reduce((acc: any, repair: any) => {
                                 const key = `${repair.deviceType}-${repair.brand || ''}-${repair.model || ''}`;
                                 if (!acc[key]) {
                                   acc[key] = {
@@ -651,53 +643,20 @@ export default function PricingManagement() {
                                   };
                                 }
                                 
-                                // Map common repair types to French names
-                                const repairTypeMapping: { [key: string]: string } = {
-                                  'screen': 'écran',
-                                  'battery': 'batterie',
-                                  'charging_port': 'connecteur de charge',
-                                  'speaker': 'haut-parleur',
-                                  'microphone': 'micro',
-                                  'camera': 'caméra',
-                                  'physical_buttons': 'boutons physiques',
-                                  'sim_tray': 'tiroir sim/sd',
-                                  'vibrator': 'vibreur',
-                                  'sensors': 'capteurs',
-                                  'face_id': 'face id',
-                                  'wifi': 'wi-fi',
-                                  'bluetooth': 'bluetooth',
-                                  'network_antenna': 'antenne réseau',
-                                  'motherboard': 'carte mère'
-                                };
-                                
-                                // Add repair cost to the group
-                                if (repair.repairType) {
-                                  const frenchType = repairTypeMapping[repair.repairType] || repair.repairType.toLowerCase();
-                                  acc[key].repairs[frenchType] = repair.cost || 0;
-                                }
-                                
-                                // Add other repairs from JSON field
-                                if (repair.otherRepairs && typeof repair.otherRepairs === 'object') {
-                                  Object.entries(repair.otherRepairs).forEach(([type, cost]) => {
-                                    const frenchType = repairTypeMapping[type] || type.toLowerCase();
-                                    acc[key].repairs[frenchType] = cost as number;
-                                  });
+                                // Add repairs from the simplified structure
+                                if (repair.repairs && typeof repair.repairs === 'object') {
+                                  acc[key].repairs = { ...acc[key].repairs, ...repair.repairs };
                                 }
                                 
                                 return acc;
                               }, {});
                               
                               return Object.values(groupedRepairs).map((group: any, index: number) => {
-                                // Use the actual repair keys from the data
-                                const repairKeys = Object.keys(group.repairs).sort();
-                                console.log("Repair keys for this row:", repairKeys);
-                                console.log("Group repairs data:", group.repairs);
-                                
                                 return (
                                   <TableRow key={index}>
                                     <TableCell>{group.deviceType}</TableCell>
                                     <TableCell>{`${group.brand} ${group.model}`.trim() || '-'}</TableCell>
-                                    {repairKeys.map((repairKey: string) => (
+                                    {Object.keys(STANDARD_REPAIR_TYPES).map((repairKey: string) => (
                                       <TableCell key={repairKey}>
                                         {editingRepair === index ? (
                                           <Input
@@ -705,9 +664,6 @@ export default function PricingManagement() {
                                             value={repairEditValues[repairKey] !== undefined ? String(repairEditValues[repairKey]) : String(group.repairs[repairKey] || 0)}
                                             onChange={(e) => {
                                               const value = e.target.value;
-                                              console.log(`Updating ${repairKey} from ${repairEditValues[repairKey]} to:`, value);
-                                              console.log("Available repair keys:", repairKeys);
-                                              console.log("Current repairEditValues:", repairEditValues);
                                               setRepairEditValues({
                                                 ...repairEditValues, 
                                                 [repairKey]: value === '' ? 0 : (parseFloat(value) || 0)
@@ -731,9 +687,7 @@ export default function PricingManagement() {
                                               size="icon"
                                               onClick={async () => {
                                                 try {
-                                                  console.log("Saving repair data...");
-                                                  console.log("Repair edit values:", repairEditValues);
-                                                  console.log("Group data:", group);
+    
                                                   
                                                   // Filter out only the repair cost values (exclude metadata)
                                                   const repairData = {

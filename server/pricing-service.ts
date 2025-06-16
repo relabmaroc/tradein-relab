@@ -330,6 +330,44 @@ export class PricingService {
   }
 
   /**
+   * Mettre à jour un grade individuel par ID
+   */
+  async updateGradeDiscountById(id: number, data: { grade: string; discountPercentage: number; description?: string }) {
+    try {
+      const result = await db.update(gradeDiscounts)
+        .set({
+          grade: data.grade,
+          discountPercentage: data.discountPercentage,
+          description: data.description || null,
+          updatedAt: new Date()
+        })
+        .where(sql`${gradeDiscounts.id} = ${id}`)
+        .returning();
+      
+      return result[0] || null;
+    } catch (error) {
+      console.error('Error updating grade discount by ID:', error);
+      throw new Error('Failed to update grade discount');
+    }
+  }
+
+  /**
+   * Supprimer un grade individuel par ID
+   */
+  async deleteGradeDiscountById(id: number) {
+    try {
+      const result = await db.delete(gradeDiscounts)
+        .where(sql`${gradeDiscounts.id} = ${id}`)
+        .returning();
+      
+      return result[0] || null;
+    } catch (error) {
+      console.error('Error deleting grade discount by ID:', error);
+      throw new Error('Failed to delete grade discount');
+    }
+  }
+
+  /**
    * Mise à jour groupée des remises de grade
    */
   async bulkUpdateGradeDiscounts(gradeDiscounts: any[]) {

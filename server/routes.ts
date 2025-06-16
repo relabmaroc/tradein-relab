@@ -1911,6 +1911,51 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
+  // Mettre à jour un grade individuel
+  app.patch('/api/admin/pricing/grades/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { grade, discountPercentage, description } = req.body;
+      
+      if (!grade || discountPercentage === undefined) {
+        return res.status(400).json({ message: 'Grade et pourcentage de décote requis' });
+      }
+
+      const result = await pricingService.updateGradeDiscountById(id, {
+        grade,
+        discountPercentage,
+        description
+      });
+      
+      if (!result) {
+        return res.status(404).json({ message: 'Grade non trouvé' });
+      }
+      
+      res.status(200).json(result);
+    } catch (error) {
+      console.error('Error updating grade discount:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Supprimer un grade individuel
+  app.delete('/api/admin/pricing/grades/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      const result = await pricingService.deleteGradeDiscountById(id);
+      
+      if (!result) {
+        return res.status(404).json({ message: 'Grade non trouvé' });
+      }
+      
+      res.status(200).json({ message: 'Grade supprimé avec succès' });
+    } catch (error) {
+      console.error('Error deleting grade discount:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Migrate repair data to standard structure
   app.post('/api/admin/pricing/repairs/migrate', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

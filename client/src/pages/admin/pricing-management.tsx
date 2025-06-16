@@ -155,10 +155,24 @@ export default function PricingManagement() {
 
   // Logique de filtrage pour les appareils
   const filteredDevices = devicePricingArray.filter((device: any) => {
-    const matchesSearch = searchTerm === "" || 
-      device.deviceType.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      device.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      device.model.toLowerCase().includes(searchTerm.toLowerCase());
+    if (searchTerm === "") {
+      // Pas de terme de recherche, on applique seulement les filtres
+      const matchesBrand = filterBrand === "" || device.brand === filterBrand;
+      const matchesDeviceType = filterDeviceType === "" || device.deviceType === filterDeviceType;
+      return matchesBrand && matchesDeviceType;
+    }
+    
+    // Créer une chaîne combinée pour une recherche plus flexible
+    const searchableText = `${device.deviceType} ${device.brand} ${device.model}`.toLowerCase();
+    const combinedModelText = `${device.brand} ${device.model}`.toLowerCase();
+    const searchTermLower = searchTerm.toLowerCase();
+    
+    const matchesSearch = 
+      device.deviceType.toLowerCase().includes(searchTermLower) ||
+      device.brand.toLowerCase().includes(searchTermLower) ||
+      device.model.toLowerCase().includes(searchTermLower) ||
+      searchableText.includes(searchTermLower) ||
+      combinedModelText.includes(searchTermLower);
     
     const matchesBrand = filterBrand === "" || device.brand === filterBrand;
     const matchesDeviceType = filterDeviceType === "" || device.deviceType === filterDeviceType;

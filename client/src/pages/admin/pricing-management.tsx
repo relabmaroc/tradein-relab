@@ -69,6 +69,7 @@ export default function PricingManagement() {
 
   // Fonction pour télécharger les modèles
   const handleDownloadTemplate = (type: string) => {
+    console.log(`Generating ${type} template in XLSX format`);
     let workbook: XLSX.WorkBook;
     let fileName: string;
 
@@ -116,14 +117,26 @@ export default function PricingManagement() {
     }
 
     // Générer et télécharger le fichier XLSX
-    const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-    const blob = new Blob([wbout], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      console.log(`Successfully downloaded ${fileName}`);
+    } catch (error) {
+      console.error('Error generating XLSX file:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de générer le fichier template",
+        variant: "destructive",
+      });
+    }
   };
 
   // Fonction pour importer les fichiers
@@ -494,7 +507,7 @@ export default function PricingManagement() {
                         className="mt-1"
                       />
                       <p className="text-xs text-muted-foreground mt-1">
-                        Format: deviceType,repairType,cost
+                        Format Excel: deviceType, brand, model + 15 colonnes de réparation
                       </p>
                     </div>
                     <div className="flex items-end gap-2">

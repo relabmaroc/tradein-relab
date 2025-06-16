@@ -11,8 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Loader2, TrendingUp, TrendingDown, AlertCircle } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { Loader2, TrendingUp, TrendingDown, AlertCircle, Check, X } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useMutation } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState } from "react";
 
 interface PriceRecommendation {
   id: number;
@@ -35,6 +41,14 @@ interface PriceRecommendation {
 }
 
 export function DynamicRecommendations() {
+  const { toast } = useToast();
+  
+  // États pour la configuration des paramètres
+  const [rotationImpact, setRotationImpact] = useState("medium");
+  const [priceAdjustment, setPriceAdjustment] = useState("10");
+  const [stockThreshold, setStockThreshold] = useState("60");
+  const [marginTarget, setMarginTarget] = useState("30");
+  
   const { data: recommendationsData, isLoading, error } = useQuery<{count: number, recommendations: PriceRecommendation[]}>({
     queryKey: ["/api/partner/test-price-recommendations"],
     queryFn: async () => {
@@ -65,6 +79,50 @@ export function DynamicRecommendations() {
   });
 
   const recommendations = recommendationsData?.recommendations || [];
+
+  // Mutation pour approuver une recommandation
+  const approveMutation = useMutation({
+    mutationFn: async (recommendationId: number) => {
+      const response = await apiRequest("PATCH", `/api/partner/price-recommendations/${recommendationId}/approve`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/test-price-recommendations"] });
+      toast({
+        title: "Recommandation approuvée",
+        description: "La recommandation de prix a été approuvée avec succès.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erreur",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Mutation pour rejeter une recommandation
+  const rejectMutation = useMutation({
+    mutationFn: async (recommendationId: number) => {
+      const response = await apiRequest("PATCH", `/api/partner/price-recommendations/${recommendationId}/reject`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/test-price-recommendations"] });
+      toast({
+        title: "Recommandation rejetée",
+        description: "La recommandation de prix a été rejetée.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erreur",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   if (isLoading) {
     return (
@@ -129,6 +187,71 @@ export function DynamicRecommendations() {
 
   return (
     <div className="space-y-4">
+      {/* Section de configuration avancée */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Configuration des recommandations</CardTitle>
+          <CardDescription>
+            Ajustez les paramètres pour personnaliser le calcul des recommandations de prix
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="rotation-impact">Impact du taux de rotation</Label>
+            <Select value={rotationImpact} onValueChange={setRotationImpact}>
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionnez l'impact" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="low">Faible (5%)</SelectItem>
+                <SelectItem value="medium">Moyen (10%)</SelectItem>
+                <SelectItem value="high">Élevé (15%)</SelectItem>
+                <SelectItem value="very-high">Très élevé (20%)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="price-adjustment">Ajustement prix max (%)</Label>
+            <Input
+              id="price-adjustment"
+              type="number"
+              value={priceAdjustment}
+              onChange={(e) => setPriceAdjustment(e.target.value)}
+              min="1"
+              max="50"
+              placeholder="10"
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="stock-threshold">Seuil de stock (jours)</Label>
+            <Input
+              id="stock-threshold"
+              type="number"
+              value={stockThreshold}
+              onChange={(e) => setStockThreshold(e.target.value)}
+              min="1"
+              max="365"
+              placeholder="60"
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="margin-target">Marge cible (%)</Label>
+            <Input
+              id="margin-target"
+              type="number"
+              value={marginTarget}
+              onChange={(e) => setMarginTarget(e.target.value)}
+              min="5"
+              max="80"
+              placeholder="30"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -142,6 +265,7 @@ export function DynamicRecommendations() {
               <TableHead>Tendance</TableHead>
               <TableHead>Statut</TableHead>
               <TableHead>Raison</TableHead>
+              <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -175,6 +299,36 @@ export function DynamicRecommendations() {
                   </TableCell>
                   <TableCell className="max-w-xs truncate">
                     {rec.reason}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      {!rec.approved ? (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2"
+                            onClick={() => approveMutation.mutate(rec.id)}
+                            disabled={approveMutation.isPending || rejectMutation.isPending}
+                          >
+                            <Check className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2"
+                            onClick={() => rejectMutation.mutate(rec.id)}
+                            disabled={approveMutation.isPending || rejectMutation.isPending}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </>
+                      ) : (
+                        <Badge variant="default" className="bg-green-500">
+                          Approuvée
+                        </Badge>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               );

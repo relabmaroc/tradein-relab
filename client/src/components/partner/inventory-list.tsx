@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   Table,
   TableBody,
@@ -14,8 +15,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface InventoryItem {
   id: number;
@@ -31,13 +34,14 @@ interface InventoryItem {
   defects?: string;
 }
 
-interface InventoryListProps {
-  data: { items: InventoryItem[] } | undefined;
-  isLoading: boolean;
-  error: any;
-}
-
-export function InventoryList({ data, isLoading, error }: InventoryListProps) {
+export function InventoryList() {
+  const { data, isLoading, error } = useQuery<{ items: InventoryItem[] }>({
+    queryKey: ["/api/partner/public-inventory"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/partner/public-inventory");
+      return await response.json();
+    }
+  });
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-12">

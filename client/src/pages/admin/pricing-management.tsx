@@ -41,11 +41,15 @@ import {
   Trash2, 
   RefreshCw,
   Search,
-  Filter
+  Filter,
+  FileSpreadsheet,
+  TrendingUp
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import * as XLSX from "xlsx";
+import { UploadInventoryForm, InventoryList } from "@/components/partner";
+import { DynamicRecommendations } from "@/components/partner/dynamic-recommendations";
 
 
 // Define the 15 standard French repair categories
@@ -1355,8 +1359,69 @@ export default function PricingManagement() {
 
           {/* Onglet Inventory & Recommendations */}
           <TabsContent value="inventory">
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">Fonctionnalité d'inventaire et recommandations à venir.</p>
+            <div className="grid gap-6">
+              {/* Section Upload Inventaire */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <FileSpreadsheet className="mr-2 h-5 w-5" />
+                    Import d'Inventaire Partenaire
+                  </CardTitle>
+                  <CardDescription>
+                    Importez les données d'inventaire de vos partenaires reconditionneurs pour générer des recommandations de prix dynamiques.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <UploadInventoryForm 
+                    onSuccess={() => {
+                      queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] });
+                      toast({
+                        title: "Inventaire importé",
+                        description: "Les données d'inventaire ont été importées avec succès.",
+                      });
+                    }}
+                  />
+                </CardContent>
+              </Card>
+
+              {/* Section Liste Inventaire */}
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle>Inventaire Actuel</CardTitle>
+                    <CardDescription>
+                      Données d'inventaire des partenaires reconditionneurs
+                    </CardDescription>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] })}
+                  >
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Actualiser
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  <InventoryList />
+                </CardContent>
+              </Card>
+
+              {/* Section Recommandations */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <TrendingUp className="mr-2 h-5 w-5" />
+                    Recommandations de Prix
+                  </CardTitle>
+                  <CardDescription>
+                    Recommandations automatiques basées sur l'inventaire et les conditions de marché
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <DynamicRecommendations />
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
         </Tabs>

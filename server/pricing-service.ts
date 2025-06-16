@@ -132,15 +132,15 @@ export class PricingService {
       console.log('Update device pricing called with:', { deviceType, brand, model, storage, basePrice });
       
       const existing = await db.select().from(devicePricing).where(
-        sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model} AND ${devicePricing.storage} = ${storage}`
+        sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model}`
       );
 
       if (existing.length > 0) {
         // Update existing record
         const [updated] = await db.update(devicePricing)
-          .set({ basePrice })
+          .set({ basePrice, storageUpcharges: {}, colorUpcharges: {} })
           .where(
-            sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model} AND ${devicePricing.storage} = ${storage}`
+            sql`${devicePricing.deviceType} = ${deviceType} AND ${devicePricing.brand} = ${brand} AND ${devicePricing.model} = ${model}`
           )
           .returning();
         
@@ -152,8 +152,9 @@ export class PricingService {
           deviceType,
           brand,
           model,
-          storage,
-          basePrice
+          basePrice,
+          storageUpcharges: {},
+          colorUpcharges: {}
         }).returning();
         
         console.log('Device pricing creation successful:', created);

@@ -1960,7 +1960,52 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
   
-  // Mettre à jour les prix des appareils
+  // Mettre à jour un prix d'appareil spécifique
+  app.put('/api/admin/pricing/devices/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updateData = req.body;
+      
+      console.log(`Updating device pricing for ID ${id}:`, updateData);
+      
+      // Mise à jour via storage (base de données)
+      const updated = await storage.updateDevicePricing(id, updateData);
+      
+      if (!updated) {
+        return res.status(404).json({ message: 'Prix non trouvé' });
+      }
+      
+      console.log('Device pricing updated successfully:', updated);
+      res.status(200).json(updated);
+    } catch (error) {
+      console.error('Error updating device pricing:', error);
+      res.status(500).json({ message: 'Impossible de mettre à jour le prix' });
+    }
+  });
+
+  // Supprimer un prix d'appareil spécifique
+  app.delete('/api/admin/pricing/devices/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      console.log(`Deleting device pricing for ID ${id}`);
+      
+      // Suppression via storage (base de données)
+      const deleted = await storage.deleteDevicePricing(id);
+      
+      if (!deleted) {
+        return res.status(404).json({ message: 'Prix non trouvé' });
+      }
+      
+      console.log('Device pricing deleted successfully');
+      res.status(200).json({ message: 'Prix supprimé avec succès' });
+    } catch (error) {
+      console.error('Error deleting device pricing:', error);
+      res.status(500).json({ message: 'Impossible de supprimer le prix' });
+    }
+  });
+
+  // Mettre à jour les prix des appareils (bulk)
   app.put('/api/pricing/devices', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
       const pricingData = req.body;

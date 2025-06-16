@@ -77,10 +77,9 @@ export const devicePricing = pgTable("device_pricing", {
   deviceType: text("device_type").notNull(), // phone, laptop, tablet, etc.
   brand: text("brand").notNull(),
   model: text("model").notNull(),
-  storage: text("storage"),
   basePrice: integer("base_price").notNull(),
-  storageUpcharges: jsonb("storage_upcharges").default('{}'),
-  colorUpcharges: jsonb("color_upcharges").default('{}'),
+  storageUpcharges: jsonb("storage_upcharges").notNull(),
+  colorUpcharges: jsonb("color_upcharges").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

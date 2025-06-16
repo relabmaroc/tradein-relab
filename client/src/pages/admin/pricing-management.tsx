@@ -666,12 +666,13 @@ export default function PricingManagement() {
                                         {editingRepair === index ? (
                                           <Input
                                             type="number"
-                                            value={editValues[repairType] || 0}
+                                            value={editValues[repairType] || group.repairs[repairType] || 0}
                                             onChange={(e) => setEditValues({
                                               ...editValues, 
                                               [repairType]: parseFloat(e.target.value) || 0
                                             })}
                                             className="w-20"
+                                            placeholder={repairType}
                                           />
                                         ) : (
                                           `${(group.repairs[repairType] || 0).toFixed(0)} €`
@@ -723,8 +724,16 @@ export default function PricingManagement() {
                                               variant="ghost" 
                                               size="icon"
                                               onClick={() => {
+                                                console.log('Starting edit for index:', index);
+                                                console.log('Group repairs:', group.repairs);
                                                 setEditingRepair(index);
                                                 setEditValues({
+                                                  deviceType: group.deviceType,
+                                                  brand: group.brand,
+                                                  model: group.model,
+                                                  ...group.repairs
+                                                });
+                                                console.log('Edit values set:', {
                                                   deviceType: group.deviceType,
                                                   brand: group.brand,
                                                   model: group.model,

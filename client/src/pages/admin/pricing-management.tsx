@@ -39,6 +39,25 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import * as XLSX from "xlsx";
 
 
+// Define the 15 standard French repair categories
+const STANDARD_REPAIR_TYPES = {
+  ecran: 'Écran',
+  batterie: 'Batterie',
+  connecteur_de_charge: 'Connecteur de charge',
+  haut_parleur: 'Haut-parleur',
+  micro: 'Micro',
+  camera: 'Caméra',
+  boutons_physiques: 'Boutons physiques',
+  tiroir_sim_sd: 'Tiroir SIM/SD',
+  vibreur: 'Vibreur',
+  capteurs: 'Capteurs',
+  face_id: 'Face ID/Touch ID',
+  wifi: 'WiFi',
+  bluetooth: 'Bluetooth',
+  antenne_reseau: 'Antenne réseau',
+  carte_mere: 'Carte mère'
+};
+
 export default function PricingManagement() {
   const { toast } = useToast();
   
@@ -63,6 +82,9 @@ export default function PricingManagement() {
   const { data: repairCosts = [], isLoading: isLoadingRepairs } = useQuery({
     queryKey: ["/api/admin/pricing/repairs"],
   });
+
+  // Ensure repairCosts is properly typed as an array
+  const repairCostsArray = Array.isArray(repairCosts) ? repairCosts : [];
 
   const { data: gradeDiscounts = [], isLoading: isLoadingGrades } = useQuery({
     queryKey: ["/api/admin/pricing/grades"],
@@ -264,7 +286,7 @@ export default function PricingManagement() {
                       <RefreshCw className="h-6 w-6 animate-spin" />
                       <span className="ml-2">Chargement des prix des appareils...</span>
                     </div>
-                  ) : devicePricing && devicePricing.length > 0 ? (
+                  ) : devicePricing && Array.isArray(devicePricing) && devicePricing.length > 0 ? (
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
                         <p className="text-sm text-muted-foreground">
@@ -547,11 +569,11 @@ export default function PricingManagement() {
                       <RefreshCw className="h-6 w-6 animate-spin" />
                       <span className="ml-2">Chargement des coûts de réparation...</span>
                     </div>
-                  ) : repairCosts && repairCosts.length > 0 ? (
+                  ) : repairCostsArray && repairCostsArray.length > 0 ? (
                     <div className="space-y-4">
                       <div className="flex justify-between items-center">
                         <p className="text-sm text-muted-foreground">
-                          {repairCosts.length} coûts de réparation configurés
+                          {repairCostsArray.length} coûts de réparation configurés
                         </p>
                         <div className="flex gap-2">
                           <Button

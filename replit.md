@@ -95,6 +95,14 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 16, 2025**: Complete reset of inventory and recommendations system
+  - REGRESSION: Complete removal of inventory upload and recommendations functionality due to restoration failures
+  - CLEANUP: Deleted all inventory-related files (inventory-service.ts, partner-inventory-routes-final.ts)
+  - RESET: Removed all inventory and recommendations code from routes.ts and storage.ts
+  - CLEAN STATE: Project returned to baseline without inventory features for fresh restart
+  - PRESERVED: Core dual pricing systems (coefficient-based and dynamic parameter-based) remain intact
+  - User requested complete removal after multiple failed restoration attempts
+  - Ready for fresh implementation of inventory/recommendations functionality
 - **June 16, 2025**: Successfully implemented dual pricing system (Excel configuration only)
   - Restored coefficient-based pricing system (legacy) from yesterday's working state
   - Created new dynamic pricing service with configurable parameters
@@ -105,12 +113,6 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
   - Dynamic system includes: rotation impact (5-20%), condition multipliers, channel adjustments, aging factors, battery health adjustments
   - All API endpoints tested and working: upload inventory, generate recommendations (both types), approve/reject, configure pricing
   - Legacy system now uses hardcoded default coefficients (no JSON files)
-- **June 16, 2025**: Avoided recreating existing functionality
-  - Dynamic recommendations component already had complete functionality
-  - Configuration section with rotation impact settings was already implemented
-  - Approve/reject actions with mutations were already working
-  - Backend routes and service methods were already in place
-  - Lesson learned: Always check existing code before implementing new features
 - **June 16, 2025**: Implemented advanced grade type system
   - Added "Type de grade" system with two distinct categories: "Grade Écran" and "Grade Coque"
   - Database migration adding type column to grade_discounts table with NOT NULL constraint

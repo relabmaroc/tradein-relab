@@ -151,9 +151,7 @@ function Router() {
         roles={["admin", "mid_admin"]} 
       />
       
-      {/* Routes partenaires */}
-      {/* La page d'inventaire des partenaires est directement intégrée dans la page pricing-management.tsx
-        sous l'onglet "Inventaire Partenaires", et non comme une route séparée */}
+      {/* Routes partenaires supprimées pour reset complet */}
       
       {/* Route par défaut */}
       <Route component={NotFound} />

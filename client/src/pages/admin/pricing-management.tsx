@@ -48,8 +48,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import * as XLSX from "xlsx";
-import { UploadInventoryForm, InventoryList } from "@/components/partner";
-import { DynamicRecommendations } from "@/components/partner/dynamic-recommendations";
+// Composants d'inventaire supprimés pour reset complet
 
 
 // Define the 15 standard French repair categories
@@ -1357,69 +1356,28 @@ export default function PricingManagement() {
             </div>
           </TabsContent>
 
-          {/* Onglet Inventory & Recommendations */}
+          {/* Onglet Inventaire - Supprimé pour reset complet */}
           <TabsContent value="inventory">
             <div className="grid gap-6">
-              {/* Section Upload Inventaire */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center">
                     <FileSpreadsheet className="mr-2 h-5 w-5" />
-                    Import d'Inventaire Partenaire
+                    Fonctionnalités d'inventaire
                   </CardTitle>
                   <CardDescription>
-                    Importez les données d'inventaire de vos partenaires reconditionneurs pour générer des recommandations de prix dynamiques.
+                    Les fonctionnalités d'inventaire et de recommandations ont été supprimées pour permettre un nouveau départ.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <UploadInventoryForm 
-                    onSuccess={() => {
-                      queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] });
-                      toast({
-                        title: "Inventaire importé",
-                        description: "Les données d'inventaire ont été importées avec succès.",
-                      });
-                    }}
-                  />
-                </CardContent>
-              </Card>
-
-              {/* Section Liste Inventaire */}
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <div>
-                    <CardTitle>Inventaire Actuel</CardTitle>
-                    <CardDescription>
-                      Données d'inventaire des partenaires reconditionneurs
-                    </CardDescription>
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground mb-4">
+                      Cette section sera reconstruite avec une nouvelle approche pour éviter les problèmes précédents.
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Les systèmes de pricing (coefficient et dynamique) restent disponibles dans les autres onglets.
+                    </p>
                   </div>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/partner/inventory"] })}
-                  >
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                    Actualiser
-                  </Button>
-                </CardHeader>
-                <CardContent>
-                  <InventoryList />
-                </CardContent>
-              </Card>
-
-              {/* Section Recommandations */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <TrendingUp className="mr-2 h-5 w-5" />
-                    Recommandations de Prix
-                  </CardTitle>
-                  <CardDescription>
-                    Recommandations automatiques basées sur l'inventaire et les conditions de marché
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <DynamicRecommendations />
                 </CardContent>
               </Card>
             </div>

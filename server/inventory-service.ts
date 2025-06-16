@@ -66,9 +66,12 @@ class InventoryService {
     try {
       const [priceRecommendation] = await db
         .insert(priceRecommendations)
-        .values(recommendation)
+        .values([{
+          ...recommendation,
+          inventory: recommendation.inventory || {}
+        }])
         .returning();
-      return priceRecommendation;
+      return priceRecommendation as PriceRecommendation;
     } catch (error) {
       console.error("Erreur lors de l'ajout de la recommandation de prix:", error);
       const tempRec = { ...recommendation, id: Date.now(), createdAt: new Date(), updatedAt: new Date() };
@@ -87,7 +90,7 @@ class InventoryService {
         .select()
         .from(priceRecommendations)
         .where(eq(priceRecommendations.partnerId, partnerId));
-      return recommendations;
+      return recommendations as PriceRecommendation[];
     } catch (error) {
       console.error("Erreur lors de la récupération des recommandations:", error);
       return this.tempRecommendations.filter(rec => rec.partnerId === partnerId) as PriceRecommendation[];

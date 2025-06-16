@@ -50,7 +50,7 @@ import { ZodError } from "zod";
 import { createGeminiAnalysisRoutes } from "./gemini-analysis-routes";
 import { SimplePriceService } from "./simple-price-service";
 import { createFeatureTestRoutes } from "./feature-test-routes";
-import { createPartnerInventoryRoutes } from "./partner-inventory-routes";
+import { createPartnerInventoryRoutes } from "./partner-inventory-routes-clean";
 
 // Setup storage for file uploads
 const storage_config = multer.diskStorage({

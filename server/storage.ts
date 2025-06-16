@@ -89,9 +89,7 @@ export interface IStorage {
   getCreditTransactions(userId: number): Promise<CreditTransaction[]>;
   getCreditPackages(): Promise<CreditPackage[]>;
   
-  // Inventory operations
-  addInventoryItem(item: any): Promise<any>;
-  getInventoryItems(): Promise<any[]>;
+
   
   // Slack integration
   saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void>;
@@ -109,7 +107,6 @@ export class MemStorage implements IStorage {
   private gradeDiscounts: GradeDiscount[] = [];
   private creditPackages: CreditPackage[] = [];
   private creditTransactions: CreditTransaction[] = [];
-  private inventoryItems: any[] = [];
   
   // Slack thread mapping (session ID -> Slack message timestamp)
   private slackThreads: Map<string, string> = new Map();
@@ -777,21 +774,7 @@ export class MemStorage implements IStorage {
     return threadTs;
   }
 
-  // Inventory operations
-  async addInventoryItem(item: any): Promise<any> {
-    const inventoryItem = {
-      id: Date.now(), // Simple ID generation
-      ...item,
-      createdAt: new Date(),
-    };
-    this.inventoryItems.push(inventoryItem);
-    console.log('📦 Item d\'inventaire ajouté:', inventoryItem);
-    return inventoryItem;
-  }
 
-  async getInventoryItems(): Promise<any[]> {
-    return this.inventoryItems;
-  }
 }
 
 // Exporter une instance

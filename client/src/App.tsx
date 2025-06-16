@@ -16,7 +16,7 @@ import AdminDashboard from "@/pages/admin/admin-dashboard";
 import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";
 import ManagerDashboard from "@/pages/admin/manager-dashboard";
 import CreditReport from "@/pages/admin/credit-report";
-import InventoryTracking from "@/pages/admin/inventory-tracking";
+
 import PricingManagement from "@/pages/admin/pricing-management";
 
 import SelectUserRole from "@/pages/select-user-role";
@@ -38,7 +38,7 @@ import ScoreComparison from "@/pages/score-comparison";
 import TestGemini from "@/pages/test-gemini";
 import TestGeminiPrompt from "@/pages/test-gemini-prompt";
 import TestPricing from "@/pages/test-pricing";
-import TestRecommendations from "@/pages/test-recommendations";
+
 import PricingTest from "@/pages/pricing-test";
 import SupportTickets from "@/pages/support/tickets";
 import TicketDetail from "@/pages/support/ticketDetail";
@@ -60,7 +60,7 @@ function Router() {
       <Route path="/custom-analyzer" component={CustomAnalyzer} />
       <Route path="/test-pricing" component={TestPricing} />
       <Route path="/pricing-test" component={PricingTest} />
-      <Route path="/test-recommendations" component={TestRecommendations} />
+
       
       {/* Routes protégées (utilisateur connecté) */}
       <ProtectedRoute path="/evaluation" component={Evaluation} />
@@ -137,11 +137,7 @@ function Router() {
         component={MidAdminDashboard} 
         roles={["admin", "mid_admin"]} 
       />
-      <RoleProtectedRoute 
-        path="/admin/inventory" 
-        component={InventoryTracking} 
-        roles={["admin", "mid_admin"]} 
-      />
+
       
       {/* Routes managers */}
       <RoleProtectedRoute 

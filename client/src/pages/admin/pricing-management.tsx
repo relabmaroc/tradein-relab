@@ -459,13 +459,16 @@ export default function PricingManagement() {
                                   Chargement des données...
                                 </TableCell>
                               </TableRow>
-                            ) : devicePricing.length === 0 ? (
+                            ) : filteredDevices.length === 0 ? (
                               <TableRow>
                                 <TableCell colSpan={8} className="text-center py-4">
-                                  Aucune donnée disponible
+                                  {searchTerm || filterBrand || filterDeviceType ? 
+                                    "Aucun appareil ne correspond aux critères de recherche" : 
+                                    "Aucune donnée disponible"
+                                  }
                                 </TableCell>
                               </TableRow>
-                            ) : devicePricing.map((device: any, index: number) => {
+                            ) : filteredDevices.map((device: any, index: number) => {
                               console.log('Rendering device:', device);
                               const storageUpcharges = device.storageUpcharges || {};
                               const basePrice = device.basePrice || 0;

@@ -1968,18 +1968,18 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       
       console.log(`Updating device pricing for ID ${id}:`, updateData);
       
-      // Mise à jour via storage (base de données)
-      const updated = await storage.updateDevicePricing(id, updateData);
-      
-      if (!updated) {
-        return res.status(404).json({ message: 'Prix non trouvé' });
-      }
+      // Mise à jour via le service de pricing
+      const updated = await pricingService.updateDevicePricingById(id, updateData);
       
       console.log('Device pricing updated successfully:', updated);
       res.status(200).json(updated);
     } catch (error) {
       console.error('Error updating device pricing:', error);
-      res.status(500).json({ message: 'Impossible de mettre à jour le prix' });
+      if (error.message === 'Prix non trouvé') {
+        res.status(404).json({ message: 'Prix non trouvé' });
+      } else {
+        res.status(500).json({ message: 'Impossible de mettre à jour le prix: ' + error.message });
+      }
     }
   });
 

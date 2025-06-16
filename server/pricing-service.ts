@@ -125,6 +125,68 @@ export class PricingService {
   }
 
   /**
+   * Récupérer un prix d'appareil par ID
+   */
+  async getDevicePricingById(id: number) {
+    try {
+      const result = await db.select().from(devicePricing).where(sql`${devicePricing.id} = ${id}`);
+      return result[0] || null;
+    } catch (error) {
+      console.error('Error getting device pricing by ID:', error);
+      throw new Error('Failed to get device pricing by ID');
+    }
+  }
+
+  /**
+   * Mettre à jour un prix d'appareil par ID
+   */
+  async updateDevicePricingById(id: number, updateData: any) {
+    try {
+      console.log(`Updating device pricing for ID ${id}:`, updateData);
+      
+      // Construire les données de mise à jour
+      const updateFields: any = {
+        updatedAt: new Date()
+      };
+      
+      if (updateData.deviceType) updateFields.deviceType = updateData.deviceType;
+      if (updateData.brand) updateFields.brand = updateData.brand;
+      if (updateData.model) updateFields.model = updateData.model;
+      if (updateData.basePrice !== undefined) updateFields.basePrice = updateData.basePrice;
+      
+      // Gérer les stockages si présents
+      if (updateData.storage64GB !== undefined || updateData.storage128GB !== undefined || 
+          updateData.storage256GB !== undefined || updateData.storage512GB !== undefined || 
+          updateData.storage1TB !== undefined) {
+        
+        const storageUpcharges: any = {};
+        if (updateData.storage64GB !== undefined) storageUpcharges['64GB'] = updateData.storage64GB;
+        if (updateData.storage128GB !== undefined) storageUpcharges['128GB'] = updateData.storage128GB;
+        if (updateData.storage256GB !== undefined) storageUpcharges['256GB'] = updateData.storage256GB;
+        if (updateData.storage512GB !== undefined) storageUpcharges['512GB'] = updateData.storage512GB;
+        if (updateData.storage1TB !== undefined) storageUpcharges['1TB'] = updateData.storage1TB;
+        
+        updateFields.storageUpcharges = storageUpcharges;
+      }
+      
+      const [updated] = await db.update(devicePricing)
+        .set(updateFields)
+        .where(sql`${devicePricing.id} = ${id}`)
+        .returning();
+      
+      if (!updated) {
+        throw new Error('Prix non trouvé');
+      }
+      
+      console.log('Device pricing updated successfully:', updated);
+      return updated;
+    } catch (error) {
+      console.error('Error updating device pricing by ID:', error);
+      throw new Error('Failed to update device pricing: ' + (error as Error).message);
+    }
+  }
+
+  /**
    * Mettre à jour les prix des appareils
    */
   async updateDevicePricing(deviceType: string, brand: string, model: string, storage: string, basePrice: number) {

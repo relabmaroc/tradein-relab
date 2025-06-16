@@ -875,7 +875,7 @@ export default function PricingManagement() {
                       <RefreshCw className="h-6 w-6 animate-spin" />
                       <span className="ml-2">Chargement des grades...</span>
                     </div>
-                  ) : gradeDiscounts && gradeDiscounts.length > 0 ? (
+                  ) : gradeDiscountsArray && gradeDiscountsArray.length > 0 ? (
                     <div className="space-y-4">
                       <Table>
                         <TableHeader>
@@ -886,7 +886,7 @@ export default function PricingManagement() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {gradeDiscounts.map((grade: any, index: number) => (
+                          {gradeDiscountsArray.map((grade: any, index: number) => (
                             <TableRow key={grade.id || index}>
                               <TableCell>
                                 {editingGrade === grade.id ? (

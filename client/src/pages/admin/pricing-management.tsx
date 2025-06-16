@@ -140,6 +140,12 @@ export default function PricingManagement() {
 
   // Ensure repairCosts is properly typed as an array
   const repairCostsArray = Array.isArray(repairCosts) ? repairCosts : [];
+  
+  // Debug logs pour comprendre le problème d'affichage
+  console.log("🔍 [DEBUG] Repair costs from API:", repairCosts);
+  console.log("🔍 [DEBUG] Repair costs array:", repairCostsArray);
+  console.log("🔍 [DEBUG] Array length:", repairCostsArray.length);
+  console.log("🔍 [DEBUG] Loading state:", isLoadingRepairs);
 
   const { data: gradeDiscounts = [], isLoading: isLoadingGrades, refetch: refetchGrades } = useQuery({
     queryKey: ["/api/admin/pricing/grades"],
@@ -784,8 +790,13 @@ export default function PricingManagement() {
                           </TableHeader>
                           <TableBody>
                             {(() => {
+                              console.log("🔍 [RENDER] Starting to render repair costs table");
+                              console.log("🔍 [RENDER] repairCostsArray:", repairCostsArray);
+                              
                               // Group repair costs by device and model
                               const groupedRepairs = repairCostsArray.reduce((acc: any, repair: any) => {
+                                console.log("🔍 [RENDER] Processing repair item:", repair);
+                                
                                 const key = `${repair.deviceType}-${repair.brand || ''}-${repair.model || ''}`;
                                 if (!acc[key]) {
                                   acc[key] = {
@@ -799,11 +810,19 @@ export default function PricingManagement() {
                                 
                                 // Add repairs from the simplified structure
                                 if (repair.repairs && typeof repair.repairs === 'object') {
+                                  console.log("🔍 [RENDER] Adding repairs:", repair.repairs);
                                   acc[key].repairs = { ...acc[key].repairs, ...repair.repairs };
+                                } else if (repair.repairTypes && typeof repair.repairTypes === 'object') {
+                                  console.log("🔍 [RENDER] Adding repairTypes:", repair.repairTypes);
+                                  acc[key].repairs = { ...acc[key].repairs, ...repair.repairTypes };
+                                } else {
+                                  console.log("🔍 [RENDER] No repairs/repairTypes found in:", repair);
                                 }
                                 
                                 return acc;
                               }, {});
+                              
+                              console.log("🔍 [RENDER] Final groupedRepairs:", groupedRepairs);
                               
                               return Object.values(groupedRepairs).map((group: any, index: number) => {
                                 return (

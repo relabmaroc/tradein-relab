@@ -74,6 +74,50 @@ export default function PricingManagement() {
   const [editValues, setEditValues] = useState<any>({});
   const [repairEditValues, setRepairEditValues] = useState<any>({});
 
+  // Mutations pour les mises à jour
+  const updateDeviceMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      const response = await apiRequest("PUT", `/api/admin/pricing/devices/${id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
+      setEditingDevice(null);
+      setEditValues({});
+      toast({
+        title: "Prix mis à jour",
+        description: "Le prix de l'appareil a été mis à jour avec succès.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Impossible de mettre à jour le prix.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const deleteDeviceMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/admin/pricing/devices/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
+      toast({
+        title: "Prix supprimé",
+        description: "Le prix de l'appareil a été supprimé.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Impossible de supprimer le prix.",
+        variant: "destructive",
+      });
+    }
+  });
+
   // Queries pour charger les données
   const { data: devicePricing = [], isLoading: isLoadingDevices } = useQuery({
     queryKey: ["/api/admin/pricing/devices"],
@@ -267,8 +311,12 @@ export default function PricingManagement() {
                         disabled={!fileDevice || isUploading}
                         className="flex items-center"
                       >
-                        <Upload className="mr-2 h-4 w-4" />
-                        Importer
+                        {isUploading ? (
+                          <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                          <Upload className="mr-2 h-4 w-4" />
+                        )}
+                        {isUploading ? "Import en cours..." : "Importer"}
                       </Button>
                     </div>
                   </div>
@@ -417,24 +465,8 @@ export default function PricingManagement() {
                                           <Button
                                             variant="ghost"
                                             size="icon"
-                                            onClick={async () => {
-                                              try {
-                                                await apiRequest("PUT", `/api/admin/pricing/devices/${device.id}`, editValues);
-                                                queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
-                                                setEditingDevice(null);
-                                                setEditValues({});
-                                                toast({
-                                                  title: "Prix mis à jour",
-                                                  description: "Le prix de l'appareil a été mis à jour avec succès.",
-                                                });
-                                              } catch (error) {
-                                                toast({
-                                                  title: "Erreur",
-                                                  description: "Impossible de mettre à jour le prix.",
-                                                  variant: "destructive",
-                                                });
-                                              }
-                                            }}
+                                            onClick={() => updateDeviceMutation.mutate({ id: device.id, data: editValues })}
+                                            disabled={updateDeviceMutation.isPending}
                                           >
                                             <Save className="h-4 w-4" />
                                           </Button>
@@ -468,24 +500,12 @@ export default function PricingManagement() {
                                           <Button
                                             variant="ghost"
                                             size="icon"
-                                            onClick={async () => {
+                                            onClick={() => {
                                               if (confirm("Êtes-vous sûr de vouloir supprimer ce prix ?")) {
-                                                try {
-                                                  await apiRequest("DELETE", `/api/admin/pricing/devices/${device.id}`);
-                                                  queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/devices"] });
-                                                  toast({
-                                                    title: "Prix supprimé",
-                                                    description: "Le prix de l'appareil a été supprimé.",
-                                                  });
-                                                } catch (error) {
-                                                  toast({
-                                                    title: "Erreur",
-                                                    description: "Impossible de supprimer le prix.",
-                                                    variant: "destructive",
-                                                  });
-                                                }
+                                                deleteDeviceMutation.mutate(device.id);
                                               }
                                             }}
+                                            disabled={deleteDeviceMutation.isPending}
                                           >
                                             <Trash2 className="h-4 w-4" />
                                           </Button>

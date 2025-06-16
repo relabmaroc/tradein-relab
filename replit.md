@@ -95,6 +95,12 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 16, 2025**: Fixed data persistence and UI refresh issues
+  - Implemented proper TanStack Query mutations for device pricing updates
+  - Added automatic cache invalidation after database operations
+  - Corrected manual edit functionality with immediate UI updates
+  - Enhanced upload button with loading states and visual feedback
+  - All pricing operations now properly persist to database and refresh UI
 - **June 16, 2025**: Completed file import functionality fixes
   - Fixed missing pricing service methods (updateDevicePricing, getAllDevicePricing, getAllRepairCosts, getAllGradeDiscounts)
   - Resolved database schema conflicts by storing storage data in storageUpcharges field temporarily

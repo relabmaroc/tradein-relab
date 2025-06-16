@@ -649,5 +649,92 @@ export function createPartnerInventoryRoutes() {
     }
   });
 
+  /**
+   * Route pour générer des recommandations avec logique dynamique
+   * POST /api/partner/price-recommendations-dynamic
+   */
+  router.post("/api/partner/price-recommendations-dynamic", async (req: Request, res: Response) => {
+    try {
+      const partnerId = 1; // ID fixe pour les tests
+      
+      // Paramètres dynamiques depuis le frontend
+      const dynamicParams = {
+        rotationImpact: req.body.rotationImpact || 'medium',
+        priceAdjustment: parseInt(req.body.priceAdjustment) || 10,
+        stockThreshold: parseInt(req.body.stockThreshold) || 60,
+        marginTarget: parseInt(req.body.marginTarget) || 30
+      };
+      
+      console.log(`Génération de recommandations DYNAMIQUES pour le partenaire ID ${partnerId}`, dynamicParams);
+      
+      // Récupérer l'inventaire
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      const recommendations = [];
+      
+      // Générer les recommandations avec la logique dynamique
+      for (const item of inventory) {
+        const recommendation = inventoryService.calculatePriceRecommendationDynamic(item, partnerId, dynamicParams);
+        recommendations.push({
+          ...recommendation,
+          id: Math.floor(Math.random() * 10000), // ID temporaire pour l'affichage
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      }
+      
+      res.status(200).json({
+        count: recommendations.length,
+        recommendations: recommendations,
+        params: dynamicParams,
+        logic: 'dynamic'
+      });
+    } catch (error) {
+      console.error("Erreur lors de la génération des recommandations dynamiques:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la génération des recommandations dynamiques",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
+   * Route pour générer des recommandations avec logique legacy
+   * POST /api/partner/price-recommendations-legacy
+   */
+  router.post("/api/partner/price-recommendations-legacy", async (req: Request, res: Response) => {
+    try {
+      const partnerId = 1; // ID fixe pour les tests
+      
+      console.log(`Génération de recommandations LEGACY pour le partenaire ID ${partnerId}`);
+      
+      // Récupérer l'inventaire
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      const recommendations = [];
+      
+      // Générer les recommandations avec la logique legacy
+      for (const item of inventory) {
+        const recommendation = inventoryService.calculatePriceRecommendationLegacy(item, partnerId);
+        recommendations.push({
+          ...recommendation,
+          id: Math.floor(Math.random() * 10000), // ID temporaire pour l'affichage
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      }
+      
+      res.status(200).json({
+        count: recommendations.length,
+        recommendations: recommendations,
+        logic: 'legacy'
+      });
+    } catch (error) {
+      console.error("Erreur lors de la génération des recommandations legacy:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la génération des recommandations legacy",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
   return router;
 }

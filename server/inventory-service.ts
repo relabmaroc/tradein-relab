@@ -144,22 +144,23 @@ class InventoryService {
     }
   }
 
+
+
   /**
-   * Calculer une recommandation de prix basée sur les données d'inventaire
+   * Calculer une recommandation de prix avec l'ancienne logique (coefficients statiques)
    * @param item L'élément d'inventaire
    * @param partnerId L'ID du partenaire
    */
-  calculatePriceRecommendation(item: InsertInventoryItem, partnerId: number): InsertPriceRecommendation {
+  calculatePriceRecommendationLegacy(item: InsertInventoryItem, partnerId: number): InsertPriceRecommendation {
     // Récupérer les coefficients de prix configurés
     const coefficients = getPricingCoefficients();
     
     // Initialiser la recommandation avec le prix de revente comme base
     let recommendedPrice = item.resalePrice;
-    let reason = "";
+    let reason = "Logique legacy: ";
 
     // Ajuster en fonction de la quantité en stock et du coefficient de pression de stock
     if (item.quantityInStock > 10) {
-      // Utiliser le coefficient de pression de stock pour calculer la réduction
       const stockPressureFactor = coefficients.stockPressureRatio;
       const stockReduction = Math.min(25, item.quantityInStock * (1 - stockPressureFactor) * 10);
       recommendedPrice *= (1 - stockReduction / 100);
@@ -169,11 +170,9 @@ class InventoryService {
     // Ajuster en fonction du taux de rotation des stocks
     if (typeof item.sellThroughRate === 'number') {
       if (item.sellThroughRate > 0.7) {
-        // Augmenter le prix pour les modèles qui se vendent rapidement
         recommendedPrice *= 1.1;
         reason += "Prix augmenté de 10% en raison d'un taux de rotation élevé. ";
       } else if (item.sellThroughRate < 0.3) {
-        // Réduire le prix pour les modèles qui se vendent lentement
         recommendedPrice *= 0.9;
         reason += "Prix réduit de 10% en raison d'un taux de rotation faible. ";
       }
@@ -181,7 +180,6 @@ class InventoryService {
 
     // Ajuster en fonction des jours en stock et de la pénalité de vieillissement
     if (item.daysInStock > 30) {
-      // Utiliser le coefficient de pénalité de vieillissement
       const agingPenalty = coefficients.agingPenaltyPerDay;
       const daysAdjustment = Math.min(20, (item.daysInStock - 30) * agingPenalty * 100);
       recommendedPrice *= (1 - daysAdjustment / 100);
@@ -190,7 +188,6 @@ class InventoryService {
 
     // Ajuster en fonction de l'état de la batterie
     if (typeof item.batteryHealth === 'number') {
-      // batteryHealth est maintenant un nombre entre 0 et 1
       const batteryPercentage = item.batteryHealth * 100;
       if (batteryPercentage < 85) {
         const batteryReduction = Math.min(20, (85 - batteryPercentage) * 0.5);
@@ -201,9 +198,8 @@ class InventoryService {
 
     // Ajuster en fonction des défauts et du coefficient de pénalité pour défauts
     if (item.defects && item.defects.length > 0) {
-      // Utiliser le coefficient de pénalité pour défauts
       const defectPenaltyCoeff = coefficients.defectPenalty;
-      const defectFactor = Math.min(item.defects.length * 0.01, 1); // Facteur de 0 à 1 basé sur la longueur du texte
+      const defectFactor = Math.min(item.defects.length * 0.01, 1);
       const defectReduction = defectFactor * defectPenaltyCoeff * 100;
       recommendedPrice *= (1 - defectReduction / 100);
       reason += `Prix réduit de ${defectReduction.toFixed(1)}% en raison des défauts signalés (pénalité: ${(defectPenaltyCoeff * 100).toFixed(0)}%). `;
@@ -226,7 +222,7 @@ class InventoryService {
       recommendedPrice *= channelCoefficient;
     }
 
-    // Appliquer la limite de ratio de marge (prix de revente / prix de reprise)
+    // Appliquer la limite de ratio de marge
     const minTradeInPrice = item.resalePrice / coefficients.marginRatioMax;
     const maxTradeInPrice = item.resalePrice / coefficients.marginRatioMin;
     
@@ -238,7 +234,6 @@ class InventoryService {
       reason += `Prix réduit pour maintenir un ratio de marge minimum de ${coefficients.marginRatioMin}. `;
     }
 
-    // Arrondir le prix recommandé au nombre entier le plus proche
     recommendedPrice = Math.round(recommendedPrice);
 
     return {
@@ -251,6 +246,116 @@ class InventoryService {
       approved: false,
       inventory: item as any,
     };
+  }
+
+  /**
+   * Calculer une recommandation de prix avec la nouvelle logique dynamique
+   * @param item L'élément d'inventaire
+   * @param partnerId L'ID du partenaire
+   * @param params Paramètres dynamiques configurables
+   */
+  calculatePriceRecommendationDynamic(item: InsertInventoryItem, partnerId: number, params: DynamicPricingParams): InsertPriceRecommendation {
+    let recommendedPrice = item.resalePrice;
+    let reason = "Logique dynamique: ";
+
+    // Mapper l'impact de rotation vers des pourcentages
+    const rotationImpactMap = {
+      'low': 0.05,        // 5%
+      'medium': 0.10,     // 10%
+      'high': 0.15,       // 15%
+      'very-high': 0.20   // 20%
+    };
+
+    const rotationMultiplier = rotationImpactMap[params.rotationImpact];
+
+    // Ajuster en fonction du taux de rotation avec l'impact configuré
+    if (typeof item.sellThroughRate === 'number') {
+      if (item.sellThroughRate > 0.7) {
+        const increase = rotationMultiplier;
+        recommendedPrice *= (1 + increase);
+        reason += `Prix augmenté de ${(increase * 100).toFixed(1)}% en raison d'un taux de rotation élevé (${(item.sellThroughRate * 100).toFixed(1)}%, impact: ${params.rotationImpact}). `;
+      } else if (item.sellThroughRate < 0.3) {
+        const decrease = rotationMultiplier * 0.5;
+        recommendedPrice *= (1 - decrease);
+        reason += `Prix réduit de ${(decrease * 100).toFixed(1)}% en raison d'un taux de rotation faible (${(item.sellThroughRate * 100).toFixed(1)}%, impact: ${params.rotationImpact}). `;
+      }
+    }
+
+    // Ajuster en fonction du seuil de stock configuré
+    if (item.daysInStock > params.stockThreshold) {
+      const excessDays = item.daysInStock - params.stockThreshold;
+      const stockPenalty = Math.min(params.priceAdjustment / 100, excessDays * 0.002);
+      recommendedPrice *= (1 - stockPenalty);
+      reason += `Prix réduit de ${(stockPenalty * 100).toFixed(1)}% car en stock depuis ${item.daysInStock} jours (seuil: ${params.stockThreshold} jours). `;
+    }
+
+    // Ajuster en fonction de la quantité en stock
+    if (item.quantityInStock > 5) {
+      const stockPressure = Math.min(0.15, (item.quantityInStock - 5) * 0.01);
+      recommendedPrice *= (1 - stockPressure);
+      reason += `Prix réduit de ${(stockPressure * 100).toFixed(1)}% en raison d'un stock élevé (${item.quantityInStock} unités). `;
+    }
+
+    // Ajuster en fonction de l'état de la batterie
+    if (typeof item.batteryHealth === 'number') {
+      const batteryPercentage = item.batteryHealth * 100;
+      if (batteryPercentage < 90) {
+        const batteryPenalty = Math.min(0.25, (90 - batteryPercentage) * 0.01);
+        recommendedPrice *= (1 - batteryPenalty);
+        reason += `Prix réduit de ${(batteryPenalty * 100).toFixed(1)}% en raison de la santé de la batterie à ${batteryPercentage.toFixed(0)}%. `;
+      }
+    }
+
+    // Ajuster en fonction des défauts avec pondération intelligente
+    if (item.defects && item.defects.length > 0) {
+      const defectSeverity = Math.min(1, item.defects.length / 100);
+      const defectPenalty = defectSeverity * 0.2;
+      recommendedPrice *= (1 - defectPenalty);
+      reason += `Prix réduit de ${(defectPenalty * 100).toFixed(1)}% en raison des défauts signalés. `;
+    }
+
+    // Appliquer la marge cible
+    const targetMargin = params.marginTarget / 100;
+    const targetPrice = item.resalePrice * (1 - targetMargin);
+    
+    if (recommendedPrice > targetPrice) {
+      recommendedPrice = targetPrice;
+      reason += `Prix ajusté pour atteindre la marge cible de ${params.marginTarget}%. `;
+    }
+
+    // Limites de sécurité
+    const minPrice = item.resalePrice * 0.2;
+    const maxPrice = item.resalePrice * 0.8;
+    
+    if (recommendedPrice < minPrice) {
+      recommendedPrice = minPrice;
+      reason += `Prix ajusté au minimum sécurisé (20% du prix de revente). `;
+    } else if (recommendedPrice > maxPrice) {
+      recommendedPrice = maxPrice;
+      reason += `Prix ajusté au maximum sécurisé (80% du prix de revente). `;
+    }
+
+    recommendedPrice = Math.round(recommendedPrice);
+
+    return {
+      partnerId,
+      deviceModel: item.deviceModel,
+      storage: item.storage,
+      condition: item.condition,
+      recommendedPrice,
+      reason: reason.trim(),
+      approved: false,
+      inventory: item as any,
+    };
+  }
+
+  /**
+   * Calculer une recommandation de prix (méthode par défaut - utilise la logique legacy)
+   * @param item L'élément d'inventaire
+   * @param partnerId L'ID du partenaire
+   */
+  calculatePriceRecommendation(item: InsertInventoryItem, partnerId: number): InsertPriceRecommendation {
+    return this.calculatePriceRecommendationLegacy(item, partnerId);
   }
 
   /**

@@ -128,6 +128,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(featureTestRoutes);
   console.log("Routes de tests fonctionnels séquentiels initialisées");
   
+  // Route d'upload d'inventaire partenaire (restaurée - logique complète)
+  app.post('/api/partner/upload-inventory', authenticate, authorize(['admin', 'partner']), async (req: Request, res: Response) => {
+    try {
+      console.log('📤 Upload d\'inventaire reçu:', req.body);
+      
+      // Valider la structure des données
+      if (!req.body.partnerId || !req.body.items || !Array.isArray(req.body.items)) {
+        return res.status(400).json({
+          message: 'Structure de données invalide. Attendu: { partnerId: number, items: array }'
+        });
+      }
+      
+      const { partnerId, items } = req.body;
+      const processedItems = [];
+      
+      for (const item of items) {
+        // Valider chaque item
+        const requiredFields = ['deviceModel', 'storage', 'condition', 'quantityInStock', 'resalePrice'];
+        for (const field of requiredFields) {
+          if (item[field] === undefined || item[field] === null) {
+            throw new Error(`Champ manquant: ${field} dans l'item ${JSON.stringify(item)}`);
+          }
+        }
+        
+        // Traitement des données avec valeurs par défaut
+        const processedItem = {
+          partnerId: partnerId,
+          deviceModel: String(item.deviceModel),
+          storage: String(item.storage),
+          condition: String(item.condition),
+          quantityInStock: Number(item.quantityInStock) || 0,
+          resalePrice: Number(item.resalePrice) || 0,
+          sellThroughRate: Number(item.sellThroughRate) || 0,
+          daysInStock: Number(item.daysInStock) || 0,
+          resaleChannel: String(item.resaleChannel || 'Unknown'),
+          batteryHealth: Number(item.batteryHealth) || 0,
+          defects: String(item.defects || '')
+        };
+        
+        console.log('📦 Ajout item d\'inventaire:', processedItem);
+        
+        // Stocker l'item dans le storage
+        await storage.addInventoryItem(processedItem);
+        processedItems.push(processedItem);
+      }
+      
+      console.log(`✅ ${processedItems.length} items d'inventaire ajoutés avec succès`);
+      
+      res.status(200).json({
+        message: `Inventaire uploadé avec succès`,
+        count: processedItems.length,
+        items: processedItems
+      });
+      
+    } catch (error) {
+      console.error('❌ Erreur upload inventaire:', error);
+      res.status(500).json({ 
+        message: 'Erreur serveur lors de l\'upload d\'inventaire',
+        error: (error as Error).message 
+      });
+    }
+  });
+
   // Ajouter les routes pour la gestion d'inventaire des partenaires
   const partnerInventoryRoutes = createPartnerInventoryRoutes();
   app.use(partnerInventoryRoutes);

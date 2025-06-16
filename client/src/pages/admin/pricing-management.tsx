@@ -673,7 +673,11 @@ export default function PricingManagement() {
                                               size="icon"
                                               onClick={async () => {
                                                 try {
-                                                  // Update repair costs via bulk update
+                                                  console.log("Saving repair data...");
+                                                  console.log("Edit values:", editValues);
+                                                  console.log("Group data:", group);
+                                                  
+                                                  // Filter out only the repair cost values (exclude metadata)
                                                   const repairData = {
                                                     deviceType: group.deviceType,
                                                     brand: group.brand,
@@ -686,6 +690,8 @@ export default function PricingManagement() {
                                                     }, {} as any)
                                                   };
                                                   
+                                                  console.log("Sending repair data:", repairData);
+                                                  
                                                   await apiRequest("PUT", "/api/admin/pricing/repairs/bulk", repairData);
                                                   queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/repairs"] });
                                                   
@@ -696,6 +702,7 @@ export default function PricingManagement() {
                                                   setEditingRepair(null);
                                                   setEditValues({});
                                                 } catch (error) {
+                                                  console.error("Save error:", error);
                                                   toast({
                                                     title: "Erreur",
                                                     description: "Impossible de sauvegarder les modifications.",

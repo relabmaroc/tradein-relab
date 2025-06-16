@@ -3,6 +3,7 @@ import { partnerInventory as inventoryItems, priceRecommendations } from "../sha
 import type { InventoryItem, InsertInventoryItem, PriceRecommendation, InsertPriceRecommendation } from "../shared/schema/inventory";
 import { eq, and } from "drizzle-orm";
 import { getPricingCoefficients } from "./pricing-coefficients-service";
+import { dynamicPricingService, DynamicPricingConfig } from "./dynamic-pricing-service";
 
 /**
  * Service pour gérer les fonctionnalités d'inventaire des partenaires et les recommandations de prix
@@ -248,6 +249,30 @@ class InventoryService {
    */
   calculatePriceRecommendation(item: InsertInventoryItem, partnerId: number): InsertPriceRecommendation {
     return this.calculatePriceRecommendationLegacy(item, partnerId);
+  }
+
+  /**
+   * Calculer une recommandation de prix avec la logique dynamique
+   * @param item L'élément d'inventaire
+   * @param partnerId L'ID du partenaire
+   */
+  calculatePriceRecommendationDynamic(item: InsertInventoryItem, partnerId: number): InsertPriceRecommendation {
+    return dynamicPricingService.calculateDynamicPrice(item, partnerId);
+  }
+
+  /**
+   * Obtenir la configuration du système de prix dynamique
+   */
+  getDynamicPricingConfig(): DynamicPricingConfig {
+    return dynamicPricingService.getConfig();
+  }
+
+  /**
+   * Mettre à jour la configuration du système de prix dynamique
+   * @param config Nouvelle configuration (partielle)
+   */
+  updateDynamicPricingConfig(config: Partial<DynamicPricingConfig>): void {
+    dynamicPricingService.updateConfig(config);
   }
 
   /**

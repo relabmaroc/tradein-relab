@@ -226,5 +226,92 @@ export function createPartnerInventoryRoutes() {
     }
   });
 
+  /**
+   * Route de test pour générer des recommandations avec la logique dynamique
+   * GET /api/partner/test-recommend-prices-dynamic
+   */
+  router.get("/api/partner/test-recommend-prices-dynamic", async (req: Request, res: Response) => {
+    try {
+      const partnerId = 1; // ID fixe pour les tests
+      
+      console.log(`Génération de recommandations dynamiques pour le partenaire ID ${partnerId}`);
+      
+      // Récupérer l'inventaire
+      const inventory = await inventoryService.getPartnerInventory(partnerId);
+      
+      if (inventory.length === 0) {
+        return res.status(200).json({
+          count: 0,
+          recommendations: [],
+          message: "Aucun élément d'inventaire trouvé"
+        });
+      }
+      
+      // Calculer des recommandations de prix dynamiques pour chaque élément d'inventaire
+      const recommendations = [];
+      for (const item of inventory) {
+        const cleanItem = {
+          ...item,
+          defects: item.defects || undefined
+        };
+        const recommendation = inventoryService.calculatePriceRecommendationDynamic(cleanItem, partnerId);
+        const savedRecommendation = await inventoryService.addPriceRecommendation(recommendation);
+        recommendations.push(savedRecommendation);
+      }
+      
+      res.status(200).json({
+        count: recommendations.length,
+        recommendations: recommendations,
+        type: "dynamic"
+      });
+    } catch (error) {
+      console.error("Erreur lors de la génération des recommandations dynamiques:", error);
+      res.status(500).json({
+        message: "Erreur interne du serveur lors de la génération des recommandations dynamiques",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
+   * Route de test pour obtenir la configuration du système de prix dynamique
+   * GET /api/partner/test-dynamic-pricing-config
+   */
+  router.get("/api/partner/test-dynamic-pricing-config", async (req: Request, res: Response) => {
+    try {
+      const config = inventoryService.getDynamicPricingConfig();
+      res.status(200).json(config);
+    } catch (error) {
+      console.error("Erreur lors de la récupération de la configuration dynamique:", error);
+      res.status(500).json({
+        message: "Erreur lors de la récupération de la configuration dynamique",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
+  /**
+   * Route de test pour mettre à jour la configuration du système de prix dynamique
+   * POST /api/partner/test-update-dynamic-pricing-config
+   */
+  router.post("/api/partner/test-update-dynamic-pricing-config", async (req: Request, res: Response) => {
+    try {
+      const newConfig = req.body;
+      inventoryService.updateDynamicPricingConfig(newConfig);
+      const updatedConfig = inventoryService.getDynamicPricingConfig();
+      
+      res.status(200).json({
+        message: "Configuration mise à jour avec succès",
+        config: updatedConfig
+      });
+    } catch (error) {
+      console.error("Erreur lors de la mise à jour de la configuration dynamique:", error);
+      res.status(500).json({
+        message: "Erreur lors de la mise à jour de la configuration dynamique",
+        error: error instanceof Error ? error.message : "Erreur inconnue"
+      });
+    }
+  });
+
   return router;
 }

@@ -209,22 +209,7 @@ export function createPartnerInventoryRoutes() {
     }
   });
 
-  /**
-   * Route de test pour récupérer les coefficients de prix
-   * GET /api/partner/test-pricing-coefficients
-   */
-  router.get("/api/partner/test-pricing-coefficients", async (req: Request, res: Response) => {
-    try {
-      const coefficients = getPricingCoefficients();
-      res.status(200).json(coefficients);
-    } catch (error) {
-      console.error("Erreur lors de la récupération des coefficients de prix:", error);
-      res.status(500).json({
-        message: "Erreur lors de la récupération des coefficients de prix",
-        error: error instanceof Error ? error.message : "Erreur inconnue"
-      });
-    }
-  });
+
 
   /**
    * Route de test pour générer des recommandations avec la logique dynamique

@@ -18,6 +18,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { 
   Tabs, 
   TabsContent, 
@@ -1205,6 +1212,7 @@ export default function PricingManagement() {
                       <Table>
                         <TableHeader>
                           <TableRow>
+                            <TableHead>Type de grade</TableHead>
                             <TableHead>Grade</TableHead>
                             <TableHead>Pourcentage de déduction</TableHead>
                             <TableHead className="w-[120px]">Actions</TableHead>
@@ -1213,6 +1221,27 @@ export default function PricingManagement() {
                         <TableBody>
                           {gradeDiscountsArray.map((grade: any, index: number) => (
                             <TableRow key={grade.id || index}>
+                              <TableCell>
+                                {editingGrade === grade.id ? (
+                                  <Select
+                                    value={editValues.type || grade.type}
+                                    onValueChange={(value) => setEditValues({
+                                      ...editValues, 
+                                      type: value
+                                    })}
+                                  >
+                                    <SelectTrigger className="w-32">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectItem value="ecran">Grade Écran</SelectItem>
+                                      <SelectItem value="coque">Grade Coque</SelectItem>
+                                    </SelectContent>
+                                  </Select>
+                                ) : (
+                                  grade.type === 'ecran' ? 'Grade Écran' : 'Grade Coque'
+                                )}
+                              </TableCell>
                               <TableCell>
                                 {editingGrade === grade.id ? (
                                   <Input
@@ -1256,6 +1285,7 @@ export default function PricingManagement() {
                                           updateGradeMutation.mutate({
                                             id: grade.id,
                                             data: {
+                                              type: editValues.type || grade.type,
                                               grade: editValues.grade || grade.grade,
                                               discountPercentage: editValues.discountPercentage ?? grade.discountPercentage,
                                               description: editValues.description || grade.description || ""

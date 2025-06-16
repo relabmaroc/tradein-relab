@@ -332,13 +332,18 @@ export class PricingService {
   /**
    * Mettre à jour un grade individuel par ID
    */
-  async updateGradeDiscountById(id: number, data: { grade: string; discountPercentage: number; description?: string }) {
+  async updateGradeDiscountById(id: number, data: { type?: string; grade: string; discountPercentage: number; description?: string }) {
     try {
       const updateData: any = {
         grade: data.grade,
         discountPercentage: data.discountPercentage,
         updatedAt: new Date()
       };
+
+      // Ajouter le type si fourni
+      if (data.type) {
+        updateData.type = data.type;
+      }
 
       // Seulement ajouter description si elle est fournie et non vide
       if (data.description !== undefined && data.description !== null && data.description.trim() !== '') {

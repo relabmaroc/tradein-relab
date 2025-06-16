@@ -254,7 +254,7 @@ class InventoryService {
    * @param partnerId L'ID du partenaire
    * @param params Paramètres dynamiques configurables
    */
-  calculatePriceRecommendationDynamic(item: InsertInventoryItem, partnerId: number, params: DynamicPricingParams): InsertPriceRecommendation {
+  calculatePriceRecommendationDynamic(item: InsertInventoryItem, partnerId: number, params: any): InsertPriceRecommendation {
     let recommendedPrice = item.resalePrice;
     let reason = "Logique dynamique: ";
 

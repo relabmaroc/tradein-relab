@@ -32,27 +32,8 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
           const jsonData = { partnerId: 1, items: uploadData };
           console.log("Données Excel à envoyer:", JSON.stringify(jsonData, null, 2));
           
-          // Appeler directement fetch avec l'URL complète et les bons en-têtes pour s'assurer d'avoir du JSON
-          const baseUrl = window.location.origin;
-          const response = await fetch(`${baseUrl}/api/partner/test-upload-inventory`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: JSON.stringify(jsonData)
-          });
-          
-          if (!response.ok) {
-            throw new Error(`Erreur HTTP: ${response.status} ${response.statusText}`);
-          }
-          
-          const contentType = response.headers.get('content-type');
-          if (!contentType || !contentType.includes('application/json')) {
-            const text = await response.text();
-            throw new Error(`Réponse non-JSON reçue: ${text.substring(0, 100)}...`);
-          }
-          
+          // Utiliser la route d'upload d'inventaire standard
+          const response = await apiRequest('POST', '/api/partner/upload-inventory', jsonData);
           return await response.json();
         } else if (file) {
           // Pour les fichiers JSON, on lit d'abord le contenu
@@ -115,8 +96,8 @@ export function UploadInventoryForm({ onSuccess }: UploadInventoryFormProps) {
           }
           
           console.log("Données JSON à envoyer:", JSON.stringify(jsonData, null, 2));
-          // Utiliser la route de test sans authentification avec option skipAuth
-          const response = await apiRequest('POST', '/api/partner/test-upload-inventory', jsonData, true);
+          // Utiliser la route d'upload d'inventaire standard
+          const response = await apiRequest('POST', '/api/partner/upload-inventory', jsonData);
           return await response.json();
         } else {
           throw new Error('Aucune donnée à importer');

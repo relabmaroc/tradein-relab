@@ -50,54 +50,29 @@ export function DynamicRecommendations() {
   const [marginTarget, setMarginTarget] = useState("30");
 
   const { data: recommendationsData, isLoading, error } = useQuery<{count: number, recommendations: PriceRecommendation[]}>({
-    queryKey: ["/api/partner/test-price-recommendations"],
+    queryKey: ["/api/partner/generate-recommendations"],
     queryFn: async () => {
-      const baseUrl = window.location.origin;
-      const url = `${baseUrl}/api/partner/test-price-recommendations`;
-      
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: { 
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-        credentials: 'omit'
-      });
-      
-      if (!response.ok) {
-        throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
-      }
-      
-      const contentType = response.headers.get('content-type');
-      if (!contentType || !contentType.includes('application/json')) {
-        const text = await response.text();
-        throw new Error('Le serveur n\'a pas retourné de données JSON valides');
-      }
-      
+      const response = await apiRequest('GET', '/api/partner/generate-recommendations?partnerId=1&type=dynamic');
       return await response.json();
     }
   });
 
   const recommendations = recommendationsData?.recommendations || [];
 
-  // Mutation pour valider/rejeter une recommandation via l'API de test
+  // Mutation pour valider/rejeter une recommandation
   const validateRecommendationMutation = useMutation({
-    mutationFn: async ({ deviceModel, storage, condition, approved }: {
-      deviceModel: string;
-      storage: string;
-      condition: string;
+    mutationFn: async ({ recommendationId, approved }: {
+      recommendationId: number;
       approved: boolean;
     }) => {
-      const response = await apiRequest("POST", "/api/partner/test-validate-recommendation", {
-        deviceModel,
-        storage,
-        condition,
+      const response = await apiRequest("POST", "/api/partner/approve-recommendation", {
+        recommendationId,
         approved
       });
       return await response.json();
     },
     onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/partner/test-price-recommendations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/generate-recommendations"] });
       toast({
         title: variables.approved ? "Recommandation approuvée" : "Recommandation rejetée",
         description: variables.approved 
@@ -299,9 +274,7 @@ export function DynamicRecommendations() {
                             variant="outline"
                             className="h-8 px-2"
                             onClick={() => validateRecommendationMutation.mutate({
-                              deviceModel: rec.deviceModel,
-                              storage: rec.storage,
-                              condition: rec.condition,
+                              recommendationId: rec.id,
                               approved: true
                             })}
                             disabled={validateRecommendationMutation.isPending}
@@ -313,9 +286,7 @@ export function DynamicRecommendations() {
                             variant="outline"
                             className="h-8 px-2"
                             onClick={() => validateRecommendationMutation.mutate({
-                              deviceModel: rec.deviceModel,
-                              storage: rec.storage,
-                              condition: rec.condition,
+                              recommendationId: rec.id,
                               approved: false
                             })}
                             disabled={validateRecommendationMutation.isPending}

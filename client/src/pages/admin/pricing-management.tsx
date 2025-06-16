@@ -275,7 +275,15 @@ export default function PricingManagement() {
       const formData = new FormData();
       formData.append('file', file);
       
-      await apiRequest("POST", `/api/admin/pricing/${type}/upload`, formData);
+      // Correction des URLs pour correspondre aux routes backend
+      const uploadUrls = {
+        device: "/api/admin/pricing/devices/upload",
+        repair: "/api/admin/pricing/repairs/upload", 
+        grade: "/api/admin/pricing/grades/upload"
+      };
+      
+      const uploadUrl = uploadUrls[type as keyof typeof uploadUrls];
+      await apiRequest("POST", uploadUrl, formData);
       
       // Force page reload to ensure fresh data
       window.location.reload();

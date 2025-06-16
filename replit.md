@@ -95,6 +95,14 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 16, 2025**: Implemented advanced grade type system
+  - Added "Type de grade" system with two distinct categories: "Grade Écran" and "Grade Coque"
+  - Database migration adding type column to grade_discounts table with NOT NULL constraint
+  - Created unique index on (type, grade) combination to prevent duplicate grade-type pairs
+  - Populated database with complete grade sets for both screen and case evaluations
+  - Updated frontend with new "Type de grade" column and Select component for editing
+  - Enhanced backend pricing service to handle grade type differentiation
+  - All grade operations now support type-specific pricing calculations
 - **June 16, 2025**: Fixed manual price editing functionality
   - Resolved "impossible de mettre à jour le prix" error in frontend price editing
   - Corrected frontend-backend price update communication issues

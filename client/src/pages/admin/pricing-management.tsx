@@ -578,9 +578,11 @@ export default function PricingManagement() {
                                     Object.keys(repair.otherRepairs).forEach(key => allRepairTypes.add(key));
                                   }
                                 });
-                                return Array.from(allRepairTypes).sort().map(repairType => (
+                                const sortedTypes = Array.from(allRepairTypes).sort();
+                                console.log("Available repair types:", sortedTypes);
+                                return sortedTypes.map(repairType => (
                                   <TableHead key={repairType} className="text-xs">
-                                    {repairType.charAt(0).toUpperCase() + repairType.slice(1).replace(/_/g, ' ')}
+                                    {repairType.charAt(0).toUpperCase() + repairType.slice(1).replace(/replacement/g, '').replace(/_/g, ' ')}
                                   </TableHead>
                                 ));
                               })()}
@@ -640,6 +642,8 @@ export default function PricingManagement() {
                               return Object.values(groupedRepairs).map((group: any, index: number) => {
                                 // Use the actual repair keys from the data
                                 const repairKeys = Object.keys(group.repairs).sort();
+                                console.log("Repair keys for this row:", repairKeys);
+                                console.log("Group repairs data:", group.repairs);
                                 
                                 return (
                                   <TableRow key={index}>

@@ -570,21 +570,20 @@ export default function PricingManagement() {
                             <TableRow>
                               <TableHead>Appareil</TableHead>
                               <TableHead>Modèle</TableHead>
-                              <TableHead>Écran</TableHead>
-                              <TableHead>Batterie</TableHead>
-                              <TableHead>Connecteur de charge</TableHead>
-                              <TableHead>Haut-parleur</TableHead>
-                              <TableHead>Micro</TableHead>
-                              <TableHead>Caméra</TableHead>
-                              <TableHead>Boutons physiques</TableHead>
-                              <TableHead>Tiroir SIM/SD</TableHead>
-                              <TableHead>Vibreur</TableHead>
-                              <TableHead>Capteurs</TableHead>
-                              <TableHead>Face ID</TableHead>
-                              <TableHead>Wi-Fi</TableHead>
-                              <TableHead>Bluetooth</TableHead>
-                              <TableHead>Antenne réseau</TableHead>
-                              <TableHead>Carte mère</TableHead>
+                              {(() => {
+                                // Get all unique repair types from the data for headers
+                                const allRepairTypes = new Set<string>();
+                                repairCosts.forEach((repair: any) => {
+                                  if (repair.otherRepairs && typeof repair.otherRepairs === 'object') {
+                                    Object.keys(repair.otherRepairs).forEach(key => allRepairTypes.add(key));
+                                  }
+                                });
+                                return Array.from(allRepairTypes).sort().map(repairType => (
+                                  <TableHead key={repairType} className="text-xs">
+                                    {repairType.charAt(0).toUpperCase() + repairType.slice(1).replace(/_/g, ' ')}
+                                  </TableHead>
+                                ));
+                              })()}
                               <TableHead className="w-[120px]">Actions</TableHead>
                             </TableRow>
                           </TableHeader>
@@ -639,43 +638,28 @@ export default function PricingManagement() {
                               }, {});
                               
                               return Object.values(groupedRepairs).map((group: any, index: number) => {
-                                const repairTypes = [
-                                  'écran', 
-                                  'batterie', 
-                                  'connecteur de charge', 
-                                  'haut-parleur', 
-                                  'micro', 
-                                  'caméra', 
-                                  'boutons physiques', 
-                                  'tiroir sim/sd', 
-                                  'vibreur', 
-                                  'capteurs', 
-                                  'face id', 
-                                  'wi-fi', 
-                                  'bluetooth', 
-                                  'antenne réseau', 
-                                  'carte mère'
-                                ];
+                                // Use the actual repair keys from the data
+                                const repairKeys = Object.keys(group.repairs).sort();
                                 
                                 return (
                                   <TableRow key={index}>
                                     <TableCell>{group.deviceType}</TableCell>
                                     <TableCell>{`${group.brand} ${group.model}`.trim() || '-'}</TableCell>
-                                    {repairTypes.map((repairType) => (
-                                      <TableCell key={repairType}>
+                                    {repairKeys.map((repairKey: string) => (
+                                      <TableCell key={repairKey}>
                                         {editingRepair === index ? (
                                           <Input
                                             type="number"
-                                            value={editValues[repairType] || group.repairs[repairType] || 0}
+                                            value={editValues[repairKey] || group.repairs[repairKey] || 0}
                                             onChange={(e) => setEditValues({
                                               ...editValues, 
-                                              [repairType]: parseFloat(e.target.value) || 0
+                                              [repairKey]: parseFloat(e.target.value) || 0
                                             })}
                                             className="w-20"
-                                            placeholder={repairType}
+                                            placeholder={repairKey}
                                           />
                                         ) : (
-                                          `${(group.repairs[repairType] || 0).toFixed(0)} €`
+                                          `${(group.repairs[repairKey] || 0).toFixed(0)} €`
                                         )}
                                       </TableCell>
                                     ))}
@@ -688,11 +672,25 @@ export default function PricingManagement() {
                                               size="icon"
                                               onClick={async () => {
                                                 try {
-                                                  // Save the updated repair costs
-                                                  // Note: This would need backend implementation
+                                                  // Update repair costs via bulk update
+                                                  const repairData = {
+                                                    deviceType: group.deviceType,
+                                                    brand: group.brand,
+                                                    model: group.model,
+                                                    repairs: Object.keys(editValues).reduce((acc, key) => {
+                                                      if (key !== 'deviceType' && key !== 'brand' && key !== 'model') {
+                                                        acc[key] = editValues[key];
+                                                      }
+                                                      return acc;
+                                                    }, {} as any)
+                                                  };
+                                                  
+                                                  await apiRequest("PUT", "/api/admin/pricing/repairs/bulk", repairData);
+                                                  queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing/repairs"] });
+                                                  
                                                   toast({
-                                                    title: "Fonctionnalité à venir",
-                                                    description: "La sauvegarde sera disponible bientôt.",
+                                                    title: "Modifications sauvegardées",
+                                                    description: "Les coûts de réparation ont été mis à jour.",
                                                   });
                                                   setEditingRepair(null);
                                                   setEditValues({});

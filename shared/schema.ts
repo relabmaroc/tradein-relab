@@ -84,16 +84,13 @@ export const devicePricing = pgTable("device_pricing", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Repair Costs model
+// Repair Costs model - Only French repair categories
 export const repairCosts = pgTable("repair_costs", {
   id: serial("id").primaryKey(),
   deviceType: text("device_type").notNull(),
   brand: text("brand").notNull(),
   model: text("model").notNull(),
-  screenReplacement: integer("screen_replacement").notNull(),
-  batteryReplacement: integer("battery_replacement").notNull(),
-  backGlassReplacement: integer("back_glass_replacement").notNull(),
-  otherRepairs: jsonb("other_repairs").notNull(),
+  repairTypes: jsonb("repair_types").notNull(), // All 15 French repair categories
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

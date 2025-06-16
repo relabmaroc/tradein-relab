@@ -31,7 +31,7 @@ import {
   insertSupportTicketSchema, 
   insertNotificationSchema,
   insertDevicePricingSchema,
-  insertRepairCostsSchema,
+  insertRepairCostSchema,
   insertCreditPackageSchema,
   insertCreditTransactionSchema,
   creditPackages,
@@ -2059,7 +2059,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       
       // Validation des données
       repairData.forEach((item: any) => {
-        insertRepairCostsSchema.parse(item);
+        insertRepairCostSchema.parse(item);
       });
       
       const result = await pricingService.updateRepairCosts(repairData);
@@ -2359,7 +2359,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         // Validate data
         repairCostData.forEach((item: any, index: number) => {
           try {
-            insertRepairCostsSchema.parse(item);
+            insertRepairCostSchema.parse(item);
           } catch (error) {
             console.error(`❌ Erreur validation ligne ${index + 1}:`, error);
             throw new Error(`Données invalides à la ligne ${index + 1}: ${error.message}`);

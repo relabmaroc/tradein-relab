@@ -2153,10 +2153,19 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         });
 
         // Update database with proper error handling
-        let result;
+        let results = [];
         try {
-          result = await pricingService.updateDevicePricing(devicePricingData);
-          console.log('💾 Base de données mise à jour:', result.length, 'entrées');
+          for (const item of devicePricingData) {
+            const result = await pricingService.updateDevicePricing(
+              item.deviceType, 
+              item.brand, 
+              item.model, 
+              item.storage || '128GB', 
+              item.basePrice
+            );
+            results.push(result);
+          }
+          console.log('💾 Base de données mise à jour:', results.length, 'entrées');
         } catch (dbError) {
           console.error('❌ Erreur base de données:', dbError);
           // Clean up file on database error
@@ -2164,7 +2173,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
             fs.unlinkSync(filePath);
           }
           return res.status(500).json({ 
-            message: 'Erreur lors de la mise à jour de la base de données: ' + dbError.message 
+            message: 'Erreur lors de la mise à jour de la base de données: ' + (dbError as Error).message 
           });
         }
 
@@ -2178,7 +2187,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         console.log('✅ [DEVICE-UPLOAD] Sending success response');
         res.status(200).json({ 
           message: 'Prix des appareils mis à jour avec succès',
-          count: result.length 
+          count: results.length 
         });
         console.log('✅ [DEVICE-UPLOAD] Response sent successfully');
 
@@ -2313,10 +2322,18 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         });
 
         // Update database with proper error handling
-        let result;
+        let results = [];
         try {
-          result = await pricingService.updateRepairCosts(repairCostData);
-          console.log('💾 Base de données mise à jour:', result.length, 'entrées');
+          for (const item of repairCostData) {
+            const result = await pricingService.updateRepairCosts(
+              item.deviceType, 
+              item.brand, 
+              item.model, 
+              item.repairs
+            );
+            results.push(result);
+          }
+          console.log('💾 Base de données mise à jour:', results.length, 'entrées');
         } catch (dbError) {
           console.error('❌ Erreur base de données:', dbError);
           if (fs.existsSync(filePath)) {
@@ -2337,7 +2354,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         console.log('✅ [REPAIR-UPLOAD] Sending success response');
         res.status(200).json({ 
           message: 'Coûts de réparation mis à jour avec succès',
-          count: result.length 
+          count: results.length 
         });
         console.log('✅ [REPAIR-UPLOAD] Response sent successfully');
 

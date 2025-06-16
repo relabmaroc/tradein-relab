@@ -8,6 +8,8 @@ import {
   GradeDiscount, InsertGradeDiscount,
   CreditPackage, InsertCreditPackage,
   CreditTransaction, InsertCreditTransaction,
+  PartnerInventory, InsertPartnerInventory,
+  PriceRecommendation, InsertPriceRecommendation,
 } from "../shared/schema";
 
 import {
@@ -89,7 +91,21 @@ export interface IStorage {
   getCreditTransactions(userId: number): Promise<CreditTransaction[]>;
   getCreditPackages(): Promise<CreditPackage[]>;
   
-
+  // Partner Inventory operations
+  getPartnerInventory(id: number): Promise<PartnerInventory | undefined>;
+  getAllPartnerInventory(): Promise<PartnerInventory[]>;
+  getPartnerInventoryByPartner(partnerId: string): Promise<PartnerInventory[]>;
+  createPartnerInventory(inventory: InsertPartnerInventory): Promise<PartnerInventory>;
+  updatePartnerInventory(id: number, inventoryData: Partial<PartnerInventory>): Promise<PartnerInventory | undefined>;
+  deletePartnerInventory(id: number): Promise<boolean>;
+  
+  // Price Recommendations operations
+  getPriceRecommendation(id: number): Promise<PriceRecommendation | undefined>;
+  getAllPriceRecommendations(): Promise<PriceRecommendation[]>;
+  getPriceRecommendationsByInventory(inventoryId: number): Promise<PriceRecommendation[]>;
+  createPriceRecommendation(recommendation: InsertPriceRecommendation): Promise<PriceRecommendation>;
+  updatePriceRecommendation(id: number, recommendationData: Partial<PriceRecommendation>): Promise<PriceRecommendation | undefined>;
+  deletePriceRecommendation(id: number): Promise<boolean>;
   
   // Slack integration
   saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void>;
@@ -107,6 +123,8 @@ export class MemStorage implements IStorage {
   private gradeDiscounts: GradeDiscount[] = [];
   private creditPackages: CreditPackage[] = [];
   private creditTransactions: CreditTransaction[] = [];
+  private partnerInventory: PartnerInventory[] = [];
+  private priceRecommendations: PriceRecommendation[] = [];
   
   // Slack thread mapping (session ID -> Slack message timestamp)
   private slackThreads: Map<string, string> = new Map();
@@ -124,6 +142,8 @@ export class MemStorage implements IStorage {
     gradeDiscount: 1,
     creditPackage: 1,
     creditTransaction: 1,
+    partnerInventory: 1,
+    priceRecommendation: 1,
   };
   
   constructor() {

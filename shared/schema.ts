@@ -183,6 +183,57 @@ export const insertCreditTransactionSchema = createInsertSchema(creditTransactio
   createdAt: true,
 });
 
+// Partner Inventory model
+export const partnerInventory = pgTable("partner_inventory", {
+  id: serial("id").primaryKey(),
+  partnerId: text("partner_id").notNull(),
+  partnerName: text("partner_name").notNull(),
+  deviceType: text("device_type").notNull(),
+  brand: text("brand").notNull(),
+  model: text("model").notNull(),
+  storage: text("storage"),
+  color: text("color"),
+  condition: text("condition").notNull(), // A, B, C, D
+  quantity: integer("quantity").notNull().default(0),
+  currentPrice: real("current_price"),
+  costPrice: real("cost_price"),
+  targetMargin: real("target_margin").default(0.15), // 15% par défaut
+  rotationDays: integer("rotation_days").default(30),
+  location: text("location"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Price Recommendations model
+export const priceRecommendations = pgTable("price_recommendations", {
+  id: serial("id").primaryKey(),
+  inventoryId: integer("inventory_id").notNull(),
+  recommendationType: text("recommendation_type").notNull(), // coefficient, dynamic
+  currentPrice: real("current_price"),
+  recommendedPrice: real("recommended_price").notNull(),
+  confidence: real("confidence").default(0.8),
+  factors: jsonb("factors").notNull().default({}), // Facteurs de calcul
+  reasoning: text("reasoning"),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  appliedAt: timestamp("applied_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Insert schemas for new models
+export const insertPartnerInventorySchema = createInsertSchema(partnerInventory).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPriceRecommendationSchema = createInsertSchema(priceRecommendations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Type exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -210,3 +261,9 @@ export type InsertCreditPackage = z.infer<typeof insertCreditPackageSchema>;
 
 export type CreditTransaction = typeof creditTransactions.$inferSelect;
 export type InsertCreditTransaction = z.infer<typeof insertCreditTransactionSchema>;
+
+export type PartnerInventory = typeof partnerInventory.$inferSelect;
+export type InsertPartnerInventory = z.infer<typeof insertPartnerInventorySchema>;
+
+export type PriceRecommendation = typeof priceRecommendations.$inferSelect;
+export type InsertPriceRecommendation = z.infer<typeof insertPriceRecommendationSchema>;

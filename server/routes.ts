@@ -19,6 +19,7 @@ import { abTestService } from "./ab-test-service";
 import { analyzePhoneImageWithGemini } from "./gemini";
 import { geminiService } from "./gemini-service";
 import { imeiVerificationService } from './imei-verification-service';
+import { inventoryService } from "./inventory-service";
 
 import * as XLSX from 'xlsx';
 import { getVisionService } from "./vision-service";
@@ -4223,6 +4224,187 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       res.status(500).json({
         success: false,
         error: `Erreur lors du test: ${error instanceof Error ? error.message : 'Erreur inconnue'}`
+      });
+    }
+  });
+
+  // Routes API d'inventaire et recommandations de prix
+  
+  // Upload d'inventaire Excel
+  app.post('/api/inventory/upload', upload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'Aucun fichier fourni' });
+      }
+
+      const inventoryData = await inventoryService.processInventoryExcel(req.file.buffer);
+      const results = await inventoryService.uploadInventory(inventoryData);
+      
+      res.json({
+        success: true,
+        message: `${results.length} articles d'inventaire traités avec succès`,
+        data: results
+      });
+    } catch (error) {
+      console.error('Erreur upload inventaire:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors du traitement du fichier'
+      });
+    }
+  });
+
+  // Obtenir tout l'inventaire
+  app.get('/api/inventory', async (req, res) => {
+    try {
+      const inventory = await storage.getAllPartnerInventory();
+      res.json(inventory);
+    } catch (error) {
+      console.error('Erreur récupération inventaire:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de la récupération'
+      });
+    }
+  });
+
+  // Obtenir l'inventaire par partenaire
+  app.get('/api/inventory/partner/:partnerId', async (req, res) => {
+    try {
+      const { partnerId } = req.params;
+      const inventory = await storage.getPartnerInventoryByPartner(partnerId);
+      res.json(inventory);
+    } catch (error) {
+      console.error('Erreur récupération inventaire partenaire:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de la récupération'
+      });
+    }
+  });
+
+  // Mettre à jour un article d'inventaire
+  app.put('/api/inventory/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      
+      const updated = await storage.updatePartnerInventory(parseInt(id), updateData);
+      
+      if (!updated) {
+        return res.status(404).json({ error: 'Article d\'inventaire non trouvé' });
+      }
+      
+      res.json(updated);
+    } catch (error) {
+      console.error('Erreur mise à jour inventaire:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de la mise à jour'
+      });
+    }
+  });
+
+  // Supprimer un article d'inventaire
+  app.delete('/api/inventory/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deletePartnerInventory(parseInt(id));
+      
+      if (!success) {
+        return res.status(404).json({ error: 'Article d\'inventaire non trouvé' });
+      }
+      
+      res.json({ success: true, message: 'Article supprimé' });
+    } catch (error) {
+      console.error('Erreur suppression inventaire:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de la suppression'
+      });
+    }
+  });
+
+  // Générer des recommandations de prix (coefficient)
+  app.post('/api/recommendations/generate/coefficient', async (req, res) => {
+    try {
+      const recommendations = await inventoryService.generateCoefficientRecommendations();
+      res.json({
+        success: true,
+        message: `${recommendations.length} recommandations générées`,
+        data: recommendations
+      });
+    } catch (error) {
+      console.error('Erreur génération recommandations coefficient:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de la génération'
+      });
+    }
+  });
+
+  // Générer des recommandations de prix (dynamique)
+  app.post('/api/recommendations/generate/dynamic', async (req, res) => {
+    try {
+      const recommendations = await inventoryService.generateDynamicRecommendations();
+      res.json({
+        success: true,
+        message: `${recommendations.length} recommandations générées`,
+        data: recommendations
+      });
+    } catch (error) {
+      console.error('Erreur génération recommandations dynamiques:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de la génération'
+      });
+    }
+  });
+
+  // Obtenir toutes les recommandations
+  app.get('/api/recommendations', async (req, res) => {
+    try {
+      const recommendations = await storage.getAllPriceRecommendations();
+      res.json(recommendations);
+    } catch (error) {
+      console.error('Erreur récupération recommandations:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de la récupération'
+      });
+    }
+  });
+
+  // Approuver une recommandation
+  app.post('/api/recommendations/:id/approve', async (req, res) => {
+    try {
+      const { id } = req.params;
+      await inventoryService.approveRecommendation(parseInt(id));
+      res.json({ success: true, message: 'Recommandation approuvée' });
+    } catch (error) {
+      console.error('Erreur approbation recommandation:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de l\'approbation'
+      });
+    }
+  });
+
+  // Rejeter une recommandation
+  app.post('/api/recommendations/:id/reject', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { reason } = req.body;
+      await inventoryService.rejectRecommendation(parseInt(id), reason);
+      res.json({ success: true, message: 'Recommandation rejetée' });
+    } catch (error) {
+      console.error('Erreur rejet recommandation:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors du rejet'
+      });
+    }
+  });
+
+  // Obtenir les statistiques d'inventaire
+  app.get('/api/inventory/stats', async (req, res) => {
+    try {
+      const stats = await inventoryService.getInventoryStats();
+      res.json(stats);
+    } catch (error) {
+      console.error('Erreur récupération stats:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Erreur lors de la récupération'
       });
     }
   });

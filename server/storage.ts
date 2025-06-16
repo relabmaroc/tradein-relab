@@ -794,7 +794,91 @@ export class MemStorage implements IStorage {
     return threadTs;
   }
 
+  // Partner Inventory operations
+  async getPartnerInventory(id: number): Promise<PartnerInventory | undefined> {
+    return this.partnerInventory.find(inventory => inventory.id === id);
+  }
 
+  async getAllPartnerInventory(): Promise<PartnerInventory[]> {
+    return [...this.partnerInventory];
+  }
+
+  async getPartnerInventoryByPartner(partnerId: string): Promise<PartnerInventory[]> {
+    return this.partnerInventory.filter(inventory => inventory.partnerId === partnerId);
+  }
+
+  async createPartnerInventory(inventory: InsertPartnerInventory): Promise<PartnerInventory> {
+    const newInventory: PartnerInventory = {
+      id: this.nextId.partnerInventory++,
+      ...inventory,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.partnerInventory.push(newInventory);
+    return newInventory;
+  }
+
+  async updatePartnerInventory(id: number, inventoryData: Partial<PartnerInventory>): Promise<PartnerInventory | undefined> {
+    const index = this.partnerInventory.findIndex(inventory => inventory.id === id);
+    if (index === -1) return undefined;
+
+    this.partnerInventory[index] = {
+      ...this.partnerInventory[index],
+      ...inventoryData,
+      updatedAt: new Date(),
+    };
+    return this.partnerInventory[index];
+  }
+
+  async deletePartnerInventory(id: number): Promise<boolean> {
+    const index = this.partnerInventory.findIndex(inventory => inventory.id === id);
+    if (index === -1) return false;
+    this.partnerInventory.splice(index, 1);
+    return true;
+  }
+
+  // Price Recommendations operations
+  async getPriceRecommendation(id: number): Promise<PriceRecommendation | undefined> {
+    return this.priceRecommendations.find(recommendation => recommendation.id === id);
+  }
+
+  async getAllPriceRecommendations(): Promise<PriceRecommendation[]> {
+    return [...this.priceRecommendations];
+  }
+
+  async getPriceRecommendationsByInventory(inventoryId: number): Promise<PriceRecommendation[]> {
+    return this.priceRecommendations.filter(recommendation => recommendation.inventoryId === inventoryId);
+  }
+
+  async createPriceRecommendation(recommendation: InsertPriceRecommendation): Promise<PriceRecommendation> {
+    const newRecommendation: PriceRecommendation = {
+      id: this.nextId.priceRecommendation++,
+      ...recommendation,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.priceRecommendations.push(newRecommendation);
+    return newRecommendation;
+  }
+
+  async updatePriceRecommendation(id: number, recommendationData: Partial<PriceRecommendation>): Promise<PriceRecommendation | undefined> {
+    const index = this.priceRecommendations.findIndex(recommendation => recommendation.id === id);
+    if (index === -1) return undefined;
+
+    this.priceRecommendations[index] = {
+      ...this.priceRecommendations[index],
+      ...recommendationData,
+      updatedAt: new Date(),
+    };
+    return this.priceRecommendations[index];
+  }
+
+  async deletePriceRecommendation(id: number): Promise<boolean> {
+    const index = this.priceRecommendations.findIndex(recommendation => recommendation.id === id);
+    if (index === -1) return false;
+    this.priceRecommendations.splice(index, 1);
+    return true;
+  }
 }
 
 // Exporter une instance

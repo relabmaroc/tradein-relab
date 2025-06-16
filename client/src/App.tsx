@@ -18,6 +18,7 @@ import ManagerDashboard from "@/pages/admin/manager-dashboard";
 import CreditReport from "@/pages/admin/credit-report";
 
 import PricingManagement from "@/pages/admin/pricing-management";
+import InventoryManagement from "@/pages/admin/inventory-management";
 
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";

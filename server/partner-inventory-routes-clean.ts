@@ -3,7 +3,7 @@ import { authenticate, authorize } from "./auth";
 import { inventoryService } from "./inventory-service";
 import { uploadInventoryJsonSchema, priceRecommendationApprovalSchema, priceRecommendations } from "../shared/schema/inventory";
 import { ZodError } from "zod";
-import { getPricingCoefficients, savePricingCoefficients, PricingCoefficients } from "./pricing-coefficients-service";
+import { getPricingCoefficients, PricingCoefficients } from "./pricing-coefficients-service";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 

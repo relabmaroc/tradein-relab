@@ -2,6 +2,7 @@ import { InsertInventoryItem, InsertPriceRecommendation } from "../shared/schema
 
 /**
  * Configuration pour le système de prix dynamique
+ * Les paramètres sont maintenant gérés via Excel uniquement
  */
 export interface DynamicPricingConfig {
   // Impact de la rotation sur le prix (5% à 20%)
@@ -37,8 +38,9 @@ export interface DynamicPricingConfig {
 
 /**
  * Configuration par défaut pour le système de prix dynamique
+ * Utilisée uniquement si aucune configuration Excel n'est disponible
  */
-export const defaultDynamicConfig: DynamicPricingConfig = {
+const fallbackConfig: DynamicPricingConfig = {
   rotationImpact: 0.15, // 15% par défaut
   fastRotationThreshold: 0.8,
   slowRotationThreshold: 0.5,
@@ -71,7 +73,7 @@ export const defaultDynamicConfig: DynamicPricingConfig = {
 export class DynamicPricingService {
   private config: DynamicPricingConfig;
 
-  constructor(config: DynamicPricingConfig = defaultDynamicConfig) {
+  constructor(config: DynamicPricingConfig = fallbackConfig) {
     this.config = config;
   }
 

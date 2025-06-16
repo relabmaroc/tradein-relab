@@ -53,6 +53,7 @@ export default function PricingManagement() {
   const [editingRepair, setEditingRepair] = useState<number | null>(null);
   const [editingGrade, setEditingGrade] = useState<number | null>(null);
   const [editValues, setEditValues] = useState<any>({});
+  const [repairEditValues, setRepairEditValues] = useState<any>({});
 
   // Queries pour charger les données
   const { data: devicePricing = [], isLoading: isLoadingDevices } = useQuery({
@@ -679,14 +680,14 @@ export default function PricingManagement() {
                                         {editingRepair === index ? (
                                           <Input
                                             type="text"
-                                            value={editValues[repairKey] !== undefined ? String(editValues[repairKey]) : String(group.repairs[repairKey] || 0)}
+                                            value={repairEditValues[repairKey] !== undefined ? String(repairEditValues[repairKey]) : String(group.repairs[repairKey] || 0)}
                                             onChange={(e) => {
                                               const value = e.target.value;
-                                              console.log(`Updating ${repairKey} from ${editValues[repairKey]} to:`, value);
+                                              console.log(`Updating ${repairKey} from ${repairEditValues[repairKey]} to:`, value);
                                               console.log("Available repair keys:", repairKeys);
-                                              console.log("Current editValues:", editValues);
-                                              setEditValues({
-                                                ...editValues, 
+                                              console.log("Current repairEditValues:", repairEditValues);
+                                              setRepairEditValues({
+                                                ...repairEditValues, 
                                                 [repairKey]: value === '' ? 0 : (parseFloat(value) || 0)
                                               });
                                             }}
@@ -709,7 +710,7 @@ export default function PricingManagement() {
                                               onClick={async () => {
                                                 try {
                                                   console.log("Saving repair data...");
-                                                  console.log("Edit values:", editValues);
+                                                  console.log("Repair edit values:", repairEditValues);
                                                   console.log("Group data:", group);
                                                   
                                                   // Filter out only the repair cost values (exclude metadata)
@@ -717,9 +718,9 @@ export default function PricingManagement() {
                                                     deviceType: group.deviceType,
                                                     brand: group.brand,
                                                     model: group.model,
-                                                    repairs: Object.keys(editValues).reduce((acc, key) => {
+                                                    repairs: Object.keys(repairEditValues).reduce((acc, key) => {
                                                       if (key !== 'deviceType' && key !== 'brand' && key !== 'model') {
-                                                        acc[key] = editValues[key];
+                                                        acc[key] = repairEditValues[key];
                                                       }
                                                       return acc;
                                                     }, {} as any)
@@ -735,7 +736,7 @@ export default function PricingManagement() {
                                                     description: "Les coûts de réparation ont été mis à jour.",
                                                   });
                                                   setEditingRepair(null);
-                                                  setEditValues({});
+                                                  setRepairEditValues({});
                                                 } catch (error) {
                                                   console.error("Save error:", error);
                                                   toast({
@@ -753,7 +754,7 @@ export default function PricingManagement() {
                                               size="icon"
                                               onClick={() => {
                                                 setEditingRepair(null);
-                                                setEditValues({});
+                                                setRepairEditValues({});
                                               }}
                                             >
                                               <X className="h-4 w-4" />
@@ -768,13 +769,13 @@ export default function PricingManagement() {
                                                 console.log('Starting edit for index:', index);
                                                 console.log('Group repairs:', group.repairs);
                                                 setEditingRepair(index);
-                                                setEditValues({
+                                                setRepairEditValues({
                                                   deviceType: group.deviceType,
                                                   brand: group.brand,
                                                   model: group.model,
                                                   ...group.repairs
                                                 });
-                                                console.log('Edit values set:', {
+                                                console.log('Repair edit values set:', {
                                                   deviceType: group.deviceType,
                                                   brand: group.brand,
                                                   model: group.model,

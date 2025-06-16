@@ -1886,7 +1886,15 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   app.get('/api/admin/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
       const repairs = await pricingService.getAllRepairCosts();
-      res.status(200).json(repairs);
+      
+      // Normaliser la structure: convertir repairTypes en repairs pour la compatibilité frontend
+      const normalizedRepairs = repairs.map((repair: any) => ({
+        ...repair,
+        repairs: repair.repairTypes || repair.repairs || {}
+      }));
+      
+      console.log("📤 [GET-ADMIN-REPAIRS] Sending normalized repairs:", normalizedRepairs);
+      res.status(200).json(normalizedRepairs);
     } catch (error) {
       console.error('Error fetching repair costs:', error);
       res.status(500).json({ message: error.message });
@@ -2030,7 +2038,15 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   app.get('/api/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
       const repairs = await pricingService.getAllRepairCosts();
-      res.status(200).json(repairs);
+      
+      // Normaliser la structure: convertir repairTypes en repairs pour la compatibilité frontend
+      const normalizedRepairs = repairs.map((repair: any) => ({
+        ...repair,
+        repairs: repair.repairTypes || repair.repairs || {}
+      }));
+      
+      console.log("📤 [GET-REPAIRS] Sending normalized repairs:", normalizedRepairs);
+      res.status(200).json(normalizedRepairs);
     } catch (error) {
       res.status(500).json({ message: error.message });
     }

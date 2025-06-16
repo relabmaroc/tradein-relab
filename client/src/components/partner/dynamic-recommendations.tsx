@@ -16,28 +16,55 @@ import { apiRequest } from "@/lib/queryClient";
 
 interface PriceRecommendation {
   id: number;
+  partnerId: number;
   deviceModel: string;
   storage: string;
   condition: string;
-  currentPrice: number;
-  suggestedPrice: number;
-  priceChange: number;
-  priceChangePercentage: number;
-  reasoning: string;
-  confidence: number;
-  marketTrend: 'up' | 'down' | 'stable';
-  daysInStock: number;
-  sellThroughRate: number;
+  recommendedPrice: number;
+  reason: string;
+  approved: boolean;
+  createdAt: string;
+  updatedAt: string;
+  inventory?: {
+    id: number;
+    resalePrice: number;
+    sellThroughRate: number;
+    daysInStock: number;
+    [key: string]: any;
+  };
 }
 
 export function DynamicRecommendations() {
-  const { data: recommendations, isLoading, error } = useQuery<PriceRecommendation[]>({
-    queryKey: ["/api/partner/price-recommendations"],
+  const { data: recommendationsData, isLoading, error } = useQuery<{count: number, recommendations: PriceRecommendation[]}>({
+    queryKey: ["/api/partner/test-price-recommendations"],
     queryFn: async () => {
-      const response = await apiRequest("GET", "/api/partner/price-recommendations");
+      const baseUrl = window.location.origin;
+      const url = `${baseUrl}/api/partner/test-price-recommendations`;
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: { 
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        credentials: 'omit'
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Erreur réseau: ${response.status} ${response.statusText}`);
+      }
+      
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        const text = await response.text();
+        throw new Error('Le serveur n\'a pas retourné de données JSON valides');
+      }
+      
       return await response.json();
     }
   });
+
+  const recommendations = recommendationsData?.recommendations || [];
 
   if (isLoading) {
     return (
@@ -72,34 +99,31 @@ export function DynamicRecommendations() {
     );
   }
 
-  const getConfidenceBadge = (confidence: number) => {
-    if (confidence >= 0.8) {
-      return <Badge variant="default" className="bg-green-500">Élevée</Badge>;
-    } else if (confidence >= 0.6) {
-      return <Badge variant="secondary">Moyenne</Badge>;
-    } else {
-      return <Badge variant="outline">Faible</Badge>;
-    }
+  const getApprovalBadge = (approved: boolean) => {
+    return approved 
+      ? <Badge variant="default" className="bg-green-500">Approuvée</Badge>
+      : <Badge variant="outline">En attente</Badge>;
   };
 
-  const getTrendIcon = (trend: string) => {
-    switch (trend) {
-      case 'up':
-        return <TrendingUp className="h-4 w-4 text-green-500" />;
-      case 'down':
-        return <TrendingDown className="h-4 w-4 text-red-500" />;
-      default:
-        return <div className="h-4 w-4 rounded-full bg-gray-400" />;
-    }
-  };
-
-  const getPriceChangeBadge = (change: number) => {
+  const getPriceChangeBadge = (currentPrice: number, recommendedPrice: number) => {
+    const change = recommendedPrice - currentPrice;
     if (change > 0) {
       return <Badge variant="default" className="bg-green-500">+{change.toFixed(0)}€</Badge>;
     } else if (change < 0) {
       return <Badge variant="destructive">{change.toFixed(0)}€</Badge>;
     } else {
       return <Badge variant="outline">Aucun changement</Badge>;
+    }
+  };
+
+  const getTrendIcon = (currentPrice: number, recommendedPrice: number) => {
+    const change = recommendedPrice - currentPrice;
+    if (change > 0) {
+      return <TrendingUp className="h-4 w-4 text-green-500" />;
+    } else if (change < 0) {
+      return <TrendingDown className="h-4 w-4 text-red-500" />;
+    } else {
+      return <div className="h-4 w-4 rounded-full bg-gray-400" />;
     }
   };
 
@@ -113,45 +137,48 @@ export function DynamicRecommendations() {
               <TableHead>Stockage</TableHead>
               <TableHead>État</TableHead>
               <TableHead>Prix actuel</TableHead>
-              <TableHead>Prix suggéré</TableHead>
+              <TableHead>Prix recommandé</TableHead>
               <TableHead>Changement</TableHead>
               <TableHead>Tendance</TableHead>
-              <TableHead>Confiance</TableHead>
-              <TableHead>Jours en stock</TableHead>
+              <TableHead>Statut</TableHead>
+              <TableHead>Raison</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {recommendations.map((rec) => (
-              <TableRow key={rec.id}>
-                <TableCell className="font-medium">{rec.deviceModel}</TableCell>
-                <TableCell>{rec.storage}</TableCell>
-                <TableCell>
-                  <Badge variant={rec.condition === 'A' ? 'default' : 'secondary'}>
-                    {rec.condition}
-                  </Badge>
-                </TableCell>
-                <TableCell>{rec.currentPrice.toFixed(0)}€</TableCell>
-                <TableCell className="font-semibold">
-                  {rec.suggestedPrice.toFixed(0)}€
-                </TableCell>
-                <TableCell>
-                  {getPriceChangeBadge(rec.priceChange)}
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center">
-                    {getTrendIcon(rec.marketTrend)}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  {getConfidenceBadge(rec.confidence)}
-                </TableCell>
-                <TableCell>
-                  <span className={rec.daysInStock > 60 ? "text-red-500" : "text-gray-700"}>
-                    {rec.daysInStock} jours
-                  </span>
-                </TableCell>
-              </TableRow>
-            ))}
+            {recommendations.map((rec) => {
+              const currentPrice = rec.inventory?.resalePrice || 0;
+              const recommendedPrice = rec.recommendedPrice;
+              
+              return (
+                <TableRow key={rec.id}>
+                  <TableCell className="font-medium">{rec.deviceModel}</TableCell>
+                  <TableCell>{rec.storage}</TableCell>
+                  <TableCell>
+                    <Badge variant={rec.condition === 'A' ? 'default' : 'secondary'}>
+                      {rec.condition}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{currentPrice.toFixed(0)}€</TableCell>
+                  <TableCell className="font-semibold">
+                    {recommendedPrice.toFixed(0)}€
+                  </TableCell>
+                  <TableCell>
+                    {getPriceChangeBadge(currentPrice, recommendedPrice)}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center">
+                      {getTrendIcon(currentPrice, recommendedPrice)}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    {getApprovalBadge(rec.approved)}
+                  </TableCell>
+                  <TableCell className="max-w-xs truncate">
+                    {rec.reason}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </div>

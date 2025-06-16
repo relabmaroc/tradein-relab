@@ -649,14 +649,18 @@ export default function PricingManagement() {
                                       <TableCell key={repairKey}>
                                         {editingRepair === index ? (
                                           <Input
-                                            type="number"
-                                            value={editValues[repairKey] !== undefined ? editValues[repairKey] : (group.repairs[repairKey] || 0)}
-                                            onChange={(e) => setEditValues({
-                                              ...editValues, 
-                                              [repairKey]: e.target.value === '' ? '' : parseFloat(e.target.value) || 0
-                                            })}
+                                            type="text"
+                                            value={editValues[repairKey] !== undefined ? String(editValues[repairKey]) : String(group.repairs[repairKey] || 0)}
+                                            onChange={(e) => {
+                                              const value = e.target.value;
+                                              console.log(`Updating ${repairKey} to:`, value);
+                                              setEditValues({
+                                                ...editValues, 
+                                                [repairKey]: value === '' ? 0 : (parseFloat(value) || 0)
+                                              });
+                                            }}
                                             className="w-20"
-                                            placeholder={repairKey}
+                                            placeholder="Prix"
                                             onFocus={(e) => e.target.select()}
                                           />
                                         ) : (

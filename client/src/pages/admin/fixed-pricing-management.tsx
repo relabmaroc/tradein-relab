@@ -136,7 +136,7 @@ export default function PricingManagement() {
     },
   });
 
-  // Autres mutations upload
+  // Autres mutations upload - route unifiée
   const uploadRepairCostsMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();

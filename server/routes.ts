@@ -2629,8 +2629,8 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
-  // Upload endpoint for grade discounts
-  app.post('/api/admin/pricing/grades/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+  // DEPRECATED: Ancienne route pour grade discounts - utiliser /api/admin/pricing/:type/upload
+  app.post('/api/admin/pricing/grades/upload-deprecated', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
     console.log('🔄 [GRADE-UPLOAD] Starting upload process');
     
     try {

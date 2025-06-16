@@ -579,10 +579,10 @@ export default function PricingManagement() {
                                   }
                                 });
                                 const sortedTypes = Array.from(allRepairTypes).sort();
-                                console.log("Available repair types:", sortedTypes);
+                                console.log("Available repair types for headers:", sortedTypes);
                                 return sortedTypes.map(repairType => (
                                   <TableHead key={repairType} className="text-xs">
-                                    {repairType.charAt(0).toUpperCase() + repairType.slice(1).replace(/replacement/g, '').replace(/_/g, ' ')}
+                                    {repairType}
                                   </TableHead>
                                 ));
                               })()}
@@ -657,7 +657,9 @@ export default function PricingManagement() {
                                             value={editValues[repairKey] !== undefined ? String(editValues[repairKey]) : String(group.repairs[repairKey] || 0)}
                                             onChange={(e) => {
                                               const value = e.target.value;
-                                              console.log(`Updating ${repairKey} to:`, value);
+                                              console.log(`Updating ${repairKey} from ${editValues[repairKey]} to:`, value);
+                                              console.log("Available repair keys:", repairKeys);
+                                              console.log("Current editValues:", editValues);
                                               setEditValues({
                                                 ...editValues, 
                                                 [repairKey]: value === '' ? 0 : (parseFloat(value) || 0)

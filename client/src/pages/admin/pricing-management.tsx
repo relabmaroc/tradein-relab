@@ -275,7 +275,7 @@ export default function PricingManagement() {
       const formData = new FormData();
       formData.append('file', file);
       
-      await apiRequest("POST", `/api/admin/pricing/${type}s/upload`, formData);
+      await apiRequest("POST", `/api/admin/pricing/${type}/upload`, formData);
       
       // Force page reload to ensure fresh data
       window.location.reload();

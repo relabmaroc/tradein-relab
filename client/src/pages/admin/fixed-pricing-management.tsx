@@ -136,7 +136,7 @@ export default function PricingManagement() {
     },
   });
 
-  // Autres mutations upload - route unifiée
+  // Mutations upload avec route unifiée - support 15 colonnes françaises
   const uploadRepairCostsMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();

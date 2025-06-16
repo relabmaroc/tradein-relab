@@ -2280,8 +2280,13 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   app.post('/api/admin/pricing/:type/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
     const dataType = req.params.type; // 'repairs' ou 'grades'
     
+    // Normaliser le type de données (accepter singulier et pluriel)
+    let normalizedType = dataType;
+    if (dataType === 'repair') normalizedType = 'repairs';
+    if (dataType === 'grade') normalizedType = 'grades';
+    
     // Seulement traiter les repairs et grades, pas les devices
-    if (!['repairs', 'grades'].includes(dataType)) {
+    if (!['repairs', 'grades'].includes(normalizedType)) {
       return res.status(404).json({ message: 'Type de données non supporté pour cette route' });
     }
     
@@ -2318,7 +2323,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
           console.log('📋 Données brutes extraites:', rawData.length, 'lignes');
           
           // Transform data based on type
-          if (dataType === 'repairs') {
+          if (normalizedType === 'repairs') {
             processedData = rawData.map((row: any) => {
               const getValue = (keys: string[]) => {
                 for (const key of keys) {

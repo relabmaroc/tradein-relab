@@ -1,0 +1,106 @@
+# Trade-In Evaluation Platform
+
+## Overview
+This is a comprehensive smartphone trade-in evaluation platform that leverages AI-powered image analysis to assess device condition. The system provides multi-tier user access (Client, Manager, Admin) and integrates multiple AI services for accurate device evaluation and pricing management.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **Styling**: Tailwind CSS with shadcn/ui components
+- **Build Tool**: Vite
+- **State Management**: TanStack Query for server state
+- **UI Library**: Radix UI components for accessibility
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js
+- **Language**: TypeScript with ESM modules
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: Session-based with secure cookies
+- **File Handling**: Multer for image uploads with temporary storage
+
+### AI Services Integration
+- **Primary**: OpenAI GPT-4 Vision for detailed image analysis
+- **Secondary**: Google Gemini for alternative analysis
+- **Fallback**: Google Cloud Vision API
+- **A/B Testing**: Built-in service for comparing AI model performance
+
+## Key Components
+
+### Image Analysis System
+- **Multi-Model Support**: OpenAI, Gemini, and Google Vision APIs
+- **Part-Specific Analysis**: Screen, back, sides, bottom evaluation
+- **Damage Detection**: Scratches, cracks, discoloration, oxidation
+- **Material Identification**: Glass, aluminum, titanium recognition
+- **Grading System**: A-D scale with detailed justification
+
+### Authentication & Authorization
+- **Three-Tier Access**: Client (basic), Manager (reports), Admin (full access)
+- **Session Management**: Secure cookie-based authentication
+- **Role-Based Routing**: Frontend route protection by user role
+
+### File Management
+- **Upload Handling**: Temporary storage in `/tmp/tradein-uploads/`
+- **Image Processing**: Support for JPEG, PNG formats
+- **Analysis Caching**: Results stored in `/temp/analysis/` directory
+
+### Database Schema
+- **Users**: Authentication and role management
+- **Evaluations**: Device assessment records
+- **Pricing**: Dynamic pricing based on device condition
+- **Analysis Results**: AI model outputs and comparisons
+
+## Data Flow
+
+1. **Image Upload**: Client uploads device photos via multipart form
+2. **AI Analysis**: Multiple AI services analyze images in parallel
+3. **Result Processing**: Scores normalized and stored with metadata
+4. **Grade Assignment**: A-D grades based on damage assessment
+5. **Price Calculation**: Dynamic pricing based on condition and market data
+6. **Report Generation**: Comprehensive evaluation reports for different user tiers
+
+## External Dependencies
+
+### AI Services
+- **OpenAI API**: Primary vision analysis (GPT-4 Vision)
+- **Google Gemini**: Alternative analysis engine
+- **Google Cloud Vision**: Fallback service for basic detection
+
+### Third-Party Integrations
+- **Apple Serial Service**: Device information lookup
+- **Stripe**: Payment processing (configured but not active)
+- **SendGrid**: Email notifications
+- **Slack**: Team notifications
+
+### Development Tools
+- **Drizzle**: Database ORM and migrations
+- **Sharp**: Image processing and optimization
+- **Axios**: HTTP client for external APIs
+
+## Deployment Strategy
+
+### Environment Configuration
+- **Development**: Local setup with environment variables
+- **Production**: Replit deployment with autoscale target
+- **Database**: PostgreSQL 16 with connection pooling
+
+### Build Process
+1. **Frontend**: Vite builds React app to `dist/public/`
+2. **Backend**: ESBuild bundles server code to `dist/`
+3. **Assets**: Static files served from build directory
+
+### Scaling Considerations
+- **Stateless Design**: Session data in database for horizontal scaling
+- **File Storage**: Temporary files cleaned up after processing
+- **API Rate Limits**: Built-in throttling for AI service calls
+
+## Recent Changes
+- **June 16, 2025**: Fixed duplicate navigation menu issue
+  - Identified double MainLayout wrapping in App.tsx and PricingManagement component
+  - Removed MainLayout wrapper from individual pages since App.tsx provides global layout
+  - Simplified layout architecture to prevent menu duplication
+  - Preserved all 15 repair cost management columns in pricing system
+- **June 16, 2025**: Initial setup
+
+## User Preferences
+Preferred communication style: Simple, everyday language.

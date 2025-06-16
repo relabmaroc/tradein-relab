@@ -489,6 +489,11 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       read: false,
       ...notificationData,
+      tradeInId: notificationData.tradeInId || null,
+      type: notificationData.type || null,
+      title: notificationData.title || null,
+      iconName: notificationData.iconName || null,
+      priority: notificationData.priority || null,
     };
     
     this.notifications.push(newNotification);
@@ -533,7 +538,8 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
       updatedAt: new Date(),
       ...ticketData,
-      status: "open",
+      status: ticketData.status || "open",
+      priority: ticketData.priority || "medium",
     };
     
     this.supportTickets.push(newTicket);

@@ -334,13 +334,19 @@ export class PricingService {
    */
   async updateGradeDiscountById(id: number, data: { grade: string; discountPercentage: number; description?: string }) {
     try {
+      const updateData: any = {
+        grade: data.grade,
+        discountPercentage: data.discountPercentage,
+        updatedAt: new Date()
+      };
+
+      // Seulement ajouter description si elle est fournie et non vide
+      if (data.description !== undefined && data.description !== null && data.description.trim() !== '') {
+        updateData.description = data.description.trim();
+      }
+
       const result = await db.update(gradeDiscounts)
-        .set({
-          grade: data.grade,
-          discountPercentage: data.discountPercentage,
-          description: data.description || null,
-          updatedAt: new Date()
-        })
+        .set(updateData)
         .where(sql`${gradeDiscounts.id} = ${id}`)
         .returning();
       

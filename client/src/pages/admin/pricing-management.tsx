@@ -1256,8 +1256,9 @@ export default function PricingManagement() {
                                           updateGradeMutation.mutate({
                                             id: grade.id,
                                             data: {
-                                              grade: editValues.grade,
-                                              discountPercentage: editValues.discountPercentage
+                                              grade: editValues.grade || grade.grade,
+                                              discountPercentage: editValues.discountPercentage ?? grade.discountPercentage,
+                                              description: editValues.description || grade.description || ""
                                             }
                                           });
                                         }}

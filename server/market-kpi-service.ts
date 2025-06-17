@@ -105,7 +105,7 @@ export class MarketKpiService {
     
     // Calcul du prix de reprise recommandé
     // Prix de base = Prix de revente * (1 - marge de base)
-    const basePrice = marketData.resale_price * (1 - config.baseProfitMargin);
+    const basePrice = marketData.resale_price * (1 - (config.baseProfitMargin || 0.30));
     
     // Appliquer les pénalités
     const totalDiscount = stockDiscount + agingPenalty;
@@ -113,7 +113,7 @@ export class MarketKpiService {
     
     const factors = {
       basePrice: basePrice,
-      baseProfitMargin: config.baseProfitMargin,
+      baseProfitMargin: config.baseProfitMargin || 0.30,
       stockPressureRatio: stockPressureRatio,
       stockDiscount: stockDiscount,
       agingPenalty: agingPenalty,
@@ -136,7 +136,7 @@ export class MarketKpiService {
   private generateRecommendationReasoning(data: MarketDataUpload, factors: any, config: KpiConfig): string {
     let reasoning = `Analyse pour ${data.device_model} ${data.storage}:\n`;
     reasoning += `• Prix de revente: ${data.resale_price}€\n`;
-    reasoning += `• Marge de base: ${(config.baseProfitMargin * 100).toFixed(1)}%\n`;
+    reasoning += `• Marge de base: ${((config.baseProfitMargin || 0.30) * 100).toFixed(1)}%\n`;
     reasoning += `• Prix de base: ${factors.basePrice.toFixed(2)}€\n`;
     
     if (factors.stockPressureRatio > 4) {
@@ -276,15 +276,15 @@ export class MarketKpiService {
     }
     
     const totalDevices = marketDataList.length;
-    const averageStockPressure = marketDataList.reduce((sum, item) => 
+    const averageStockPressure = marketDataList.reduce((sum: number, item: MarketData) => 
       sum + (item.stockPressureRatio || 0), 0) / totalDevices;
-    const averageAgingPenalty = marketDataList.reduce((sum, item) => 
+    const averageAgingPenalty = marketDataList.reduce((sum: number, item: MarketData) => 
       sum + (item.agingPenalty || 0), 0) / totalDevices;
-    const averageRecommendedPrice = marketDataList.reduce((sum, item) => 
+    const averageRecommendedPrice = marketDataList.reduce((sum: number, item: MarketData) => 
       sum + (item.recommendedBuybackPrice || 0), 0) / totalDevices;
-    const totalStockValue = marketDataList.reduce((sum, item) => 
+    const totalStockValue = marketDataList.reduce((sum: number, item: MarketData) => 
       sum + (item.recommendedBuybackPrice || 0) * item.quantityInStock, 0);
-    const overstockDevices = marketDataList.filter(item => 
+    const overstockDevices = marketDataList.filter((item: MarketData) => 
       (item.stockPressureRatio || 0) > 4).length;
     
     return {

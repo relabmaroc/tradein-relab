@@ -901,6 +901,113 @@ export class MemStorage implements IStorage {
     this.priceRecommendations.splice(index, 1);
     return true;
   }
+
+  // Market Data operations
+  async getMarketData(id: number): Promise<MarketData | undefined> {
+    return this.marketData.find(data => data.id === id);
+  }
+
+  async getAllMarketData(): Promise<MarketData[]> {
+    return [...this.marketData];
+  }
+
+  async getMarketDataByUser(userId: number): Promise<MarketData[]> {
+    return this.marketData.filter(data => data.userId === userId);
+  }
+
+  async createMarketData(marketData: Partial<MarketData>): Promise<MarketData> {
+    const newMarketData: MarketData = {
+      id: this.nextId.marketData++,
+      userId: marketData.userId!,
+      deviceModel: marketData.deviceModel!,
+      storage: marketData.storage!,
+      quantityInStock: marketData.quantityInStock!,
+      resalePrice: marketData.resalePrice!,
+      sellThroughRate: marketData.sellThroughRate!,
+      daysInStock: marketData.daysInStock!,
+      stockPressureRatio: marketData.stockPressureRatio || null,
+      agingPenalty: marketData.agingPenalty || 0,
+      recommendedBuybackPrice: marketData.recommendedBuybackPrice || null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.marketData.push(newMarketData);
+    return newMarketData;
+  }
+
+  async updateMarketData(id: number, marketData: Partial<MarketData>): Promise<MarketData | undefined> {
+    const index = this.marketData.findIndex(data => data.id === id);
+    if (index === -1) return undefined;
+
+    this.marketData[index] = {
+      ...this.marketData[index],
+      ...marketData,
+      updatedAt: new Date(),
+    };
+    return this.marketData[index];
+  }
+
+  async deleteMarketData(id: number): Promise<boolean> {
+    const index = this.marketData.findIndex(data => data.id === id);
+    if (index === -1) return false;
+    this.marketData.splice(index, 1);
+    return true;
+  }
+
+  // KPI Config operations
+  async getKpiConfig(id: number): Promise<KpiConfig | undefined> {
+    return this.kpiConfigs.find(config => config.id === id);
+  }
+
+  async getKpiConfigByName(name: string): Promise<KpiConfig | undefined> {
+    return this.kpiConfigs.find(config => config.configName === name);
+  }
+
+  async getAllKpiConfigs(): Promise<KpiConfig[]> {
+    return [...this.kpiConfigs];
+  }
+
+  async createKpiConfig(config: InsertKpiConfig): Promise<KpiConfig> {
+    const newConfig: KpiConfig = {
+      id: this.nextId.kpiConfig++,
+      configName: config.configName,
+      stockPressureThresholds: config.stockPressureThresholds || {
+        "low": { "min": 0, "max": 2, "discount": 0 },
+        "medium": { "min": 2, "max": 4, "discount": 0.05 },
+        "high": { "min": 4, "max": 999, "discount": 0.15 }
+      },
+      agingPenaltyRules: config.agingPenaltyRules || {
+        "30": 0.02,
+        "60": 0.05,
+        "90": 0.10,
+        "120": 0.20
+      },
+      baseProfitMargin: config.baseProfitMargin || 0.30,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.kpiConfigs.push(newConfig);
+    return newConfig;
+  }
+
+  async updateKpiConfig(id: number, config: Partial<KpiConfig>): Promise<KpiConfig | undefined> {
+    const index = this.kpiConfigs.findIndex(cfg => cfg.id === id);
+    if (index === -1) return undefined;
+
+    this.kpiConfigs[index] = {
+      ...this.kpiConfigs[index],
+      ...config,
+      updatedAt: new Date(),
+    };
+    return this.kpiConfigs[index];
+  }
+
+  async deleteKpiConfig(id: number): Promise<boolean> {
+    const index = this.kpiConfigs.findIndex(config => config.id === id);
+    if (index === -1) return false;
+    this.kpiConfigs.splice(index, 1);
+    return true;
+  }
 }
 
 // Exporter une instance

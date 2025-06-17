@@ -452,6 +452,9 @@ export class MemStorage implements IStorage {
     });
 
     console.log('[Storage] Configuration KPI par défaut initialisée');
+    
+    // Initialiser des données de marché de test
+    this.initializeTestMarketData();
   }
   
   // User operations
@@ -1125,6 +1128,74 @@ export class MemStorage implements IStorage {
     if (index === -1) return false;
     this.priceConfigRules.splice(index, 1);
     return true;
+  }
+
+  // Initialiser des données de marché de test
+  initializeTestMarketData(): void {
+    console.log('[Storage] Initialisation des données de marché de test');
+    
+    const testData = [
+      {
+        userId: 1,
+        deviceModel: "iPhone 13",
+        storage: "128GB",
+        quantityInStock: 25,
+        resalePrice: 450,
+        sellThroughRate: "60%",
+        daysInStock: 15
+      },
+      {
+        userId: 1,
+        deviceModel: "iPhone 13",
+        storage: "256GB",
+        quantityInStock: 18,
+        resalePrice: 520,
+        sellThroughRate: "75%",
+        daysInStock: 8
+      },
+      {
+        userId: 1,
+        deviceModel: "iPhone 14",
+        storage: "128GB",
+        quantityInStock: 40,
+        resalePrice: 580,
+        sellThroughRate: "45%",
+        daysInStock: 35
+      },
+      {
+        userId: 1,
+        deviceModel: "Samsung Galaxy S21",
+        storage: "128GB",
+        quantityInStock: 12,
+        resalePrice: 380,
+        sellThroughRate: "80%",
+        daysInStock: 12
+      },
+      {
+        userId: 1,
+        deviceModel: "Samsung Galaxy S22",
+        storage: "256GB",
+        quantityInStock: 30,
+        resalePrice: 420,
+        sellThroughRate: "55%",
+        daysInStock: 28
+      }
+    ];
+
+    testData.forEach(data => {
+      const marketData: MarketData = {
+        id: this.nextId.marketData++,
+        ...data,
+        stockPressureRatio: null,
+        agingPenalty: null,
+        recommendedBuybackPrice: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.marketData.push(marketData);
+    });
+
+    console.log(`[Storage] ${testData.length} entrées de données de marché de test ajoutées`);
   }
 }
 

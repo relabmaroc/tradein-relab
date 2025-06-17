@@ -12,6 +12,7 @@ import {
   PriceRecommendation, InsertPriceRecommendation,
   MarketData, InsertMarketData,
   KpiConfig, InsertKpiConfig,
+  PriceConfigRule, InsertPriceConfigRule,
 } from "../shared/schema";
 
 import {
@@ -176,6 +177,7 @@ export class MemStorage implements IStorage {
     priceRecommendation: 1,
     marketData: 1,
     kpiConfig: 1,
+    priceConfigRules: 1,
   };
   
   constructor() {
@@ -1075,6 +1077,45 @@ export class MemStorage implements IStorage {
     const index = this.kpiConfigs.findIndex(config => config.id === id);
     if (index === -1) return false;
     this.kpiConfigs.splice(index, 1);
+    return true;
+  }
+
+  // Price Config Rules operations
+  async getPriceConfigRule(id: number): Promise<PriceConfigRule | undefined> {
+    return this.priceConfigRules.find(rule => rule.id === id);
+  }
+
+  async getAllPriceConfigRules(): Promise<PriceConfigRule[]> {
+    return this.priceConfigRules.sort((a, b) => a.priority - b.priority);
+  }
+
+  async createPriceConfigRule(ruleData: InsertPriceConfigRule): Promise<PriceConfigRule> {
+    const newRule: PriceConfigRule = {
+      id: this.nextId.priceConfigRules++,
+      ...ruleData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.priceConfigRules.push(newRule);
+    return newRule;
+  }
+
+  async updatePriceConfigRule(id: number, ruleData: Partial<PriceConfigRule>): Promise<PriceConfigRule | undefined> {
+    const index = this.priceConfigRules.findIndex(rule => rule.id === id);
+    if (index === -1) return undefined;
+
+    this.priceConfigRules[index] = {
+      ...this.priceConfigRules[index],
+      ...ruleData,
+      updatedAt: new Date(),
+    };
+    return this.priceConfigRules[index];
+  }
+
+  async deletePriceConfigRule(id: number): Promise<boolean> {
+    const index = this.priceConfigRules.findIndex(rule => rule.id === id);
+    if (index === -1) return false;
+    this.priceConfigRules.splice(index, 1);
     return true;
   }
 }

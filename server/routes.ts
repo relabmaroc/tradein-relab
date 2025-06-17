@@ -4569,5 +4569,138 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
+  // Routes pour la configuration dynamique des recommandations de prix
+  // GET - Obtenir toutes les règles
+  app.get("/api/price-config/rules", async (req, res) => {
+    try {
+      const rules = await storage.getAllPriceConfigRules();
+      res.json(rules);
+    } catch (error: any) {
+      console.error('Erreur lors de la récupération des règles:', error);
+      res.status(500).json({ 
+        message: "Erreur lors de la récupération des règles de configuration",
+        error: error.message 
+      });
+    }
+  });
+
+  // POST - Créer une nouvelle règle
+  app.post("/api/price-config/rules", async (req, res) => {
+    try {
+      const rule = await storage.createPriceConfigRule(req.body);
+      res.status(201).json(rule);
+    } catch (error: any) {
+      console.error('Erreur lors de la création de la règle:', error);
+      res.status(500).json({ 
+        message: "Erreur lors de la création de la règle",
+        error: error.message 
+      });
+    }
+  });
+
+  // PUT - Mettre à jour une règle
+  app.put("/api/price-config/rules/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const rule = await storage.updatePriceConfigRule(id, req.body);
+      
+      if (!rule) {
+        return res.status(404).json({ message: "Règle non trouvée" });
+      }
+      
+      res.json(rule);
+    } catch (error: any) {
+      console.error('Erreur lors de la mise à jour de la règle:', error);
+      res.status(500).json({ 
+        message: "Erreur lors de la mise à jour de la règle",
+        error: error.message 
+      });
+    }
+  });
+
+  // DELETE - Supprimer une règle
+  app.delete("/api/price-config/rules/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deletePriceConfigRule(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Règle non trouvée" });
+      }
+      
+      res.json({ message: "Règle supprimée avec succès" });
+    } catch (error: any) {
+      console.error('Erreur lors de la suppression de la règle:', error);
+      res.status(500).json({ 
+        message: "Erreur lors de la suppression de la règle",
+        error: error.message 
+      });
+    }
+  });
+
+  // POST - Appliquer les règles de configuration aux données de marché
+  app.post("/api/price-config/apply-rules", async (req, res) => {
+    try {
+      const { marketDataId } = req.body;
+      
+      // Récupérer les données de marché
+      const marketData = await storage.getMarketData(marketDataId);
+      if (!marketData) {
+        return res.status(404).json({ message: "Données de marché non trouvées" });
+      }
+
+      // Récupérer toutes les règles actives
+      const rules = await storage.getAllPriceConfigRules();
+      const activeRules = rules.filter(rule => rule.isActive);
+
+      // Calculer le taux de rotation numérique
+      const sellThroughRate = parseFloat(marketData.sellThroughRate.replace(/[^\d.,]/g, '').replace(',', '.'));
+
+      // Trouver la règle applicable (première règle correspondante par priorité)
+      let applicableRule = null;
+      for (const rule of activeRules) {
+        const rateMatches = sellThroughRate >= rule.sellThroughRateMin && 
+                           (rule.sellThroughRateMax === null || sellThroughRate <= rule.sellThroughRateMax);
+        
+        const daysMatches = marketData.daysInStock >= rule.daysInStockMin && 
+                           (rule.daysInStockMax === null || marketData.daysInStock <= rule.daysInStockMax);
+
+        if (rateMatches && daysMatches) {
+          applicableRule = rule;
+          break;
+        }
+      }
+
+      if (!applicableRule) {
+        return res.json({
+          message: "Aucune règle applicable trouvée",
+          currentPrice: marketData.resalePrice,
+          recommendedPrice: marketData.resalePrice,
+          adjustmentFactor: 1.0
+        });
+      }
+
+      // Calculer le nouveau prix recommandé
+      const recommendedPrice = marketData.resalePrice * applicableRule.priceAdjustmentFactor;
+
+      res.json({
+        message: "Règle appliquée avec succès",
+        appliedRule: applicableRule,
+        currentPrice: marketData.resalePrice,
+        recommendedPrice: Math.round(recommendedPrice * 100) / 100,
+        adjustmentFactor: applicableRule.priceAdjustmentFactor,
+        sellThroughRate,
+        daysInStock: marketData.daysInStock
+      });
+
+    } catch (error: any) {
+      console.error('Erreur lors de l\'application des règles:', error);
+      res.status(500).json({ 
+        message: "Erreur lors de l'application des règles",
+        error: error.message 
+      });
+    }
+  });
+
   return httpServer;
 }

@@ -1,168 +1,116 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Save, Trash2, Edit } from "lucide-react";
+import { Plus, Edit, Trash2, Settings, TrendingUp, TrendingDown } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+
+// Schema de validation pour les règles de configuration
+const ruleFormSchema = z.object({
+  name: z.string().min(1, "Le nom est requis"),
+  description: z.string().optional(),
+  sellThroughRateMin: z.number().min(0, "Doit être >= 0").max(100, "Doit être <= 100"),
+  sellThroughRateMax: z.number().min(0).max(100).optional().nullable(),
+  daysInStockMin: z.number().min(0, "Doit être >= 0"),
+  daysInStockMax: z.number().min(0).optional().nullable(),
+  priceAdjustmentFactor: z.number().min(0.1, "Doit être >= 0.1").max(5, "Doit être <= 5"),
+  priority: z.number().min(1, "Doit être >= 1").max(100, "Doit être <= 100").optional().nullable(),
+  isActive: z.boolean().default(true)
+});
+
+type RuleFormData = z.infer<typeof ruleFormSchema>;
 
 interface PriceConfigRule {
   id: number;
   name: string;
-  description: string;
+  description: string | null;
   sellThroughRateMin: number;
   sellThroughRateMax: number | null;
   daysInStockMin: number;
   daysInStockMax: number | null;
   priceAdjustmentFactor: number;
-  priority: number;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface NewRule {
-  name: string;
-  description: string;
-  sellThroughRateMin: number;
-  sellThroughRateMax: number | null;
-  daysInStockMin: number;
-  daysInStockMax: number | null;
-  priceAdjustmentFactor: number;
-  priority: number;
-  isActive: boolean;
+  priority: number | null;
+  isActive: boolean | null;
+  createdAt: Date | null;
+  updatedAt: Date | null;
 }
 
 export default function PriceConfigPage() {
-  const [rules, setRules] = useState<PriceConfigRule[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [showAddForm, setShowAddForm] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<PriceConfigRule | null>(null);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const [newRule, setNewRule] = useState<NewRule>({
-    name: "",
-    description: "",
-    sellThroughRateMin: 0,
-    sellThroughRateMax: null,
-    daysInStockMin: 0,
-    daysInStockMax: null,
-    priceAdjustmentFactor: 1.0,
-    priority: 0,
-    isActive: true,
+  // Récupérer toutes les règles
+  const { data: rules = [], isLoading } = useQuery<PriceConfigRule[]>({
+    queryKey: ["/api/price-config/rules"],
   });
 
-  useEffect(() => {
-    loadRules();
-  }, []);
-
-  const loadRules = async () => {
-    try {
-      setIsLoading(true);
-      const response = await apiRequest("GET", "/api/price-config/rules");
-      const data = await response.json();
-      setRules(data);
-    } catch (error) {
-      toast({
-        title: "Erreur",
-        description: "Impossible de charger les règles de configuration",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSaveRule = async () => {
-    try {
-      if (editingRule) {
-        // Mise à jour
-        const response = await apiRequest("PUT", `/api/price-config/rules/${editingRule.id}`, newRule);
-        toast({
-          title: "Succès",
-          description: "Règle mise à jour avec succès",
-        });
-      } else {
-        // Création
-        const response = await apiRequest("POST", "/api/price-config/rules", newRule);
-        toast({
-          title: "Succès",
-          description: "Nouvelle règle créée avec succès",
-        });
-      }
+  // Mutation pour créer/modifier une règle
+  const createOrUpdateRuleMutation = useMutation({
+    mutationFn: async (data: RuleFormData) => {
+      const url = editingRule 
+        ? `/api/price-config/rules/${editingRule.id}`
+        : "/api/price-config/rules";
+      const method = editingRule ? "PUT" : "POST";
       
-      await loadRules();
-      setShowAddForm(false);
+      const res = await apiRequest(method, url, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/price-config/rules"] });
+      setIsDialogOpen(false);
       setEditingRule(null);
-      resetForm();
-    } catch (error) {
+      toast({
+        title: "Succès",
+        description: editingRule ? "Règle modifiée avec succès" : "Règle créée avec succès",
+      });
+    },
+    onError: (error: any) => {
       toast({
         title: "Erreur",
-        description: "Impossible de sauvegarder la règle",
+        description: error.message || "Une erreur est survenue",
         variant: "destructive",
       });
-    }
-  };
+    },
+  });
 
-  const handleDeleteRule = async (id: number) => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cette règle ?")) return;
-
-    try {
+  // Mutation pour supprimer une règle
+  const deleteRuleMutation = useMutation({
+    mutationFn: async (id: number) => {
       await apiRequest("DELETE", `/api/price-config/rules/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/price-config/rules"] });
       toast({
         title: "Succès",
         description: "Règle supprimée avec succès",
       });
-      await loadRules();
-    } catch (error) {
+    },
+    onError: (error: any) => {
       toast({
         title: "Erreur",
-        description: "Impossible de supprimer la règle",
+        description: error.message || "Erreur lors de la suppression",
         variant: "destructive",
       });
-    }
-  };
+    },
+  });
 
-  const handleToggleActive = async (id: number, isActive: boolean) => {
-    try {
-      await apiRequest("PUT", `/api/price-config/rules/${id}`, { isActive });
-      toast({
-        title: "Succès",
-        description: `Règle ${isActive ? 'activée' : 'désactivée'} avec succès`,
-      });
-      await loadRules();
-    } catch (error) {
-      toast({
-        title: "Erreur",
-        description: "Impossible de modifier le statut de la règle",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleEditRule = (rule: PriceConfigRule) => {
-    setEditingRule(rule);
-    setNewRule({
-      name: rule.name,
-      description: rule.description,
-      sellThroughRateMin: rule.sellThroughRateMin,
-      sellThroughRateMax: rule.sellThroughRateMax,
-      daysInStockMin: rule.daysInStockMin,
-      daysInStockMax: rule.daysInStockMax,
-      priceAdjustmentFactor: rule.priceAdjustmentFactor,
-      priority: rule.priority,
-      isActive: rule.isActive,
-    });
-    setShowAddForm(true);
-  };
-
-  const resetForm = () => {
-    setNewRule({
+  const form = useForm<RuleFormData>({
+    resolver: zodResolver(ruleFormSchema),
+    defaultValues: {
       name: "",
       description: "",
       sellThroughRateMin: 0,
@@ -170,268 +118,452 @@ export default function PriceConfigPage() {
       daysInStockMin: 0,
       daysInStockMax: null,
       priceAdjustmentFactor: 1.0,
-      priority: 0,
+      priority: 1,
+      isActive: true,
+    },
+  });
+
+  const onSubmit = (data: RuleFormData) => {
+    createOrUpdateRuleMutation.mutate(data);
+  };
+
+  const handleEdit = (rule: PriceConfigRule) => {
+    setEditingRule(rule);
+    form.reset({
+      name: rule.name,
+      description: rule.description || "",
+      sellThroughRateMin: rule.sellThroughRateMin,
+      sellThroughRateMax: rule.sellThroughRateMax,
+      daysInStockMin: rule.daysInStockMin,
+      daysInStockMax: rule.daysInStockMax,
+      priceAdjustmentFactor: rule.priceAdjustmentFactor,
+      priority: rule.priority,
+      isActive: rule.isActive ?? true,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleAdd = () => {
+    setEditingRule(null);
+    form.reset({
+      name: "",
+      description: "",
+      sellThroughRateMin: 0,
+      sellThroughRateMax: null,
+      daysInStockMin: 0,
+      daysInStockMax: null,
+      priceAdjustmentFactor: 1.0,
+      priority: 1,
       isActive: true,
     });
+    setIsDialogOpen(true);
   };
 
-  const formatPriceAdjustment = (factor: number) => {
+  const formatAdjustmentFactor = (factor: number) => {
     const percentage = ((factor - 1) * 100).toFixed(1);
-    return `${factor >= 1 ? '+' : ''}${percentage}%`;
-  };
-
-  if (isLoading) {
+    const isIncrease = factor > 1;
+    const icon = isIncrease ? <TrendingUp className="w-4 h-4 text-green-600" /> : <TrendingDown className="w-4 h-4 text-red-600" />;
+    const sign = isIncrease ? "+" : "";
     return (
-      <div className="container mx-auto p-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full" />
-        </div>
+      <div className="flex items-center gap-1">
+        {icon}
+        <span className={isIncrease ? "text-green-600" : "text-red-600"}>
+          {sign}{percentage}%
+        </span>
       </div>
     );
-  }
+  };
+
+  const formatRateRange = (min: number, max: number | null) => {
+    return max ? `${min}% - ${max}%` : `≥ ${min}%`;
+  };
+
+  const formatDaysRange = (min: number, max: number | null) => {
+    return max ? `${min} - ${max} jours` : `≥ ${min} jours`;
+  };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="container mx-auto py-6">
+      <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-3xl font-bold">Configuration des Recommandations de Prix</h1>
-          <p className="text-muted-foreground mt-2">
-            Gérez les règles de calcul des recommandations basées sur le taux de rotation et l'âge du stock
+          <h1 className="text-3xl font-bold">Configuration Dynamique des Prix</h1>
+          <p className="text-muted-foreground">
+            Gérer les règles automatiques d'ajustement des prix basées sur les métriques de marché
           </p>
         </div>
-        <Button onClick={() => setShowAddForm(true)} className="flex items-center gap-2">
-          <Plus className="h-4 w-4" />
+        <Button onClick={handleAdd} className="flex items-center gap-2">
+          <Plus className="w-4 h-4" />
           Nouvelle Règle
         </Button>
       </div>
 
-      {/* Formulaire d'ajout/modification */}
-      {showAddForm && (
+      {/* Statistiques */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <Card>
-          <CardHeader>
-            <CardTitle>{editingRule ? 'Modifier la Règle' : 'Nouvelle Règle de Configuration'}</CardTitle>
-            <CardDescription>
-              Définissez les conditions et l'ajustement de prix correspondant
-            </CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Règles Actives</CardTitle>
+            <Settings className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="name">Nom de la règle</Label>
-                <Input
-                  id="name"
-                  value={newRule.name}
-                  onChange={(e) => setNewRule({ ...newRule, name: e.target.value })}
-                  placeholder="Ex: Stock rapide - bonus"
-                />
-              </div>
-              <div>
-                <Label htmlFor="priority">Priorité</Label>
-                <Input
-                  id="priority"
-                  type="number"
-                  value={newRule.priority}
-                  onChange={(e) => setNewRule({ ...newRule, priority: parseInt(e.target.value) || 0 })}
-                  placeholder="0"
-                />
-              </div>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {rules.filter(rule => rule.isActive).length}
             </div>
-
-            <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                value={newRule.description}
-                onChange={(e) => setNewRule({ ...newRule, description: e.target.value })}
-                placeholder="Description de la règle..."
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Taux de rotation (sell_through_rate)</Label>
-                <div className="flex gap-2">
-                  <Input
-                    type="number"
-                    step="0.1"
-                    value={newRule.sellThroughRateMin}
-                    onChange={(e) => setNewRule({ ...newRule, sellThroughRateMin: parseFloat(e.target.value) || 0 })}
-                    placeholder="Min"
-                  />
-                  <Input
-                    type="number"
-                    step="0.1"
-                    value={newRule.sellThroughRateMax || ""}
-                    onChange={(e) => setNewRule({ ...newRule, sellThroughRateMax: e.target.value ? parseFloat(e.target.value) : null })}
-                    placeholder="Max (optionnel)"
-                  />
-                </div>
-              </div>
-              <div>
-                <Label>Jours en stock (days_in_stock)</Label>
-                <div className="flex gap-2">
-                  <Input
-                    type="number"
-                    value={newRule.daysInStockMin}
-                    onChange={(e) => setNewRule({ ...newRule, daysInStockMin: parseInt(e.target.value) || 0 })}
-                    placeholder="Min"
-                  />
-                  <Input
-                    type="number"
-                    value={newRule.daysInStockMax || ""}
-                    onChange={(e) => setNewRule({ ...newRule, daysInStockMax: e.target.value ? parseInt(e.target.value) : null })}
-                    placeholder="Max (optionnel)"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="priceAdjustment">Facteur d'ajustement du prix</Label>
-                <Input
-                  id="priceAdjustment"
-                  type="number"
-                  step="0.01"
-                  value={newRule.priceAdjustmentFactor}
-                  onChange={(e) => setNewRule({ ...newRule, priceAdjustmentFactor: parseFloat(e.target.value) || 1.0 })}
-                  placeholder="1.0"
-                />
-                <p className="text-sm text-muted-foreground mt-1">
-                  Exemple: 1.1 = +10%, 0.9 = -10%
-                  {newRule.priceAdjustmentFactor !== 1.0 && (
-                    <span className="font-medium"> → {formatPriceAdjustment(newRule.priceAdjustmentFactor)}</span>
-                  )}
-                </p>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="isActive"
-                  checked={newRule.isActive}
-                  onCheckedChange={(checked) => setNewRule({ ...newRule, isActive: checked })}
-                />
-                <Label htmlFor="isActive">Règle active</Label>
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              <Button onClick={handleSaveRule} className="flex items-center gap-2">
-                <Save className="h-4 w-4" />
-                {editingRule ? 'Mettre à jour' : 'Créer'}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setShowAddForm(false);
-                  setEditingRule(null);
-                  resetForm();
-                }}
-              >
-                Annuler
-              </Button>
-            </div>
+            <p className="text-xs text-muted-foreground">
+              sur {rules.length} règles totales
+            </p>
           </CardContent>
         </Card>
-      )}
 
-      {/* Tableau des règles */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Ajustements Positifs</CardTitle>
+            <TrendingUp className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">
+              {rules.filter(rule => rule.priceAdjustmentFactor > 1).length}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              augmentations de prix
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Ajustements Négatifs</CardTitle>
+            <TrendingDown className="h-4 w-4 text-red-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-red-600">
+              {rules.filter(rule => rule.priceAdjustmentFactor < 1).length}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              réductions de prix
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Table des règles */}
       <Card>
         <CardHeader>
-          <CardTitle>Règles de Configuration Actives</CardTitle>
+          <CardTitle>Règles de Configuration</CardTitle>
           <CardDescription>
-            Les règles sont appliquées selon leur priorité (ordre croissant)
+            Les règles sont appliquées par ordre de priorité croissante
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nom</TableHead>
-                <TableHead>Taux de rotation</TableHead>
-                <TableHead>Jours en stock</TableHead>
-                <TableHead>Ajustement prix</TableHead>
-                <TableHead>Priorité</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rules.length === 0 ? (
+          {isLoading ? (
+            <div className="text-center py-8">Chargement...</div>
+          ) : rules.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-muted-foreground">Aucune règle configurée</p>
+              <Button onClick={handleAdd} className="mt-4">
+                Créer la première règle
+              </Button>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                    Aucune règle configurée. Cliquez sur "Nouvelle Règle" pour commencer.
-                  </TableCell>
+                  <TableHead>Nom</TableHead>
+                  <TableHead>Taux de Rotation</TableHead>
+                  <TableHead>Jours en Stock</TableHead>
+                  <TableHead>Ajustement</TableHead>
+                  <TableHead>Priorité</TableHead>
+                  <TableHead>État</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
-              ) : (
-                rules
-                  .sort((a, b) => a.priority - b.priority)
+              </TableHeader>
+              <TableBody>
+                {rules
+                  .sort((a, b) => (a.priority || 999) - (b.priority || 999))
                   .map((rule) => (
                     <TableRow key={rule.id}>
                       <TableCell>
                         <div>
                           <div className="font-medium">{rule.name}</div>
-                          <div className="text-sm text-muted-foreground">{rule.description}</div>
+                          {rule.description && (
+                            <div className="text-sm text-muted-foreground">
+                              {rule.description}
+                            </div>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
-                        {rule.sellThroughRateMin}
-                        {rule.sellThroughRateMax && ` - ${rule.sellThroughRateMax}`}
+                        {formatRateRange(rule.sellThroughRateMin, rule.sellThroughRateMax)}
                       </TableCell>
                       <TableCell>
-                        {rule.daysInStockMin}
-                        {rule.daysInStockMax && ` - ${rule.daysInStockMax}`} jours
+                        {formatDaysRange(rule.daysInStockMin, rule.daysInStockMax)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={rule.priceAdjustmentFactor >= 1 ? "default" : "destructive"}>
-                          {formatPriceAdjustment(rule.priceAdjustmentFactor)}
-                        </Badge>
+                        {formatAdjustmentFactor(rule.priceAdjustmentFactor)}
                       </TableCell>
-                      <TableCell>{rule.priority}</TableCell>
+                      <TableCell>{rule.priority || "N/A"}</TableCell>
                       <TableCell>
-                        <Switch
-                          checked={rule.isActive}
-                          onCheckedChange={(checked) => handleToggleActive(rule.id, checked)}
-                        />
+                        <span className={`px-2 py-1 rounded-full text-xs ${
+                          rule.isActive 
+                            ? "bg-green-100 text-green-800" 
+                            : "bg-gray-100 text-gray-800"
+                        }`}>
+                          {rule.isActive ? "Actif" : "Inactif"}
+                        </span>
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-2">
                           <Button
-                            variant="ghost"
+                            variant="outline"
                             size="sm"
-                            onClick={() => handleEditRule(rule)}
+                            onClick={() => handleEdit(rule)}
                           >
-                            <Edit className="h-4 w-4" />
+                            <Edit className="w-4 h-4" />
                           </Button>
                           <Button
-                            variant="ghost"
+                            variant="outline"
                             size="sm"
-                            onClick={() => handleDeleteRule(rule.id)}
+                            onClick={() => deleteRuleMutation.mutate(rule.id)}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))
-              )}
-            </TableBody>
-          </Table>
+                  ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
 
-      {/* Information sur l'application des règles */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Comment ça fonctionne ?</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>• Les règles sont appliquées aux données de marché uploadées pour générer des recommandations de prix</p>
-          <p>• Le système compare le <strong>sell_through_rate</strong> et les <strong>days_in_stock</strong> de chaque appareil avec les conditions définies</p>
-          <p>• Si plusieurs règles correspondent, celle avec la priorité la plus faible (numéro le plus petit) est appliquée</p>
-          <p>• Le prix de rachat recommandé est calculé en appliquant le facteur d'ajustement au prix de base</p>
-          <p>• Les utilisateurs peuvent ensuite approuver ou rejeter ces recommandations pour impacter les prix des modèles concernés</p>
-        </CardContent>
-      </Card>
+      {/* Dialog pour créer/modifier une règle */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {editingRule ? "Modifier la Règle" : "Nouvelle Règle"}
+            </DialogTitle>
+            <DialogDescription>
+              Configurez les conditions et l'ajustement de prix pour cette règle
+            </DialogDescription>
+          </DialogHeader>
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nom de la Règle</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Ex: Stock élevé + rotation faible" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="priority"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Priorité (1 = plus haute)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          min="1" 
+                          max="100"
+                          value={field.value || ""} 
+                          onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description (optionnel)</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Décrivez quand cette règle doit s'appliquer..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="space-y-4">
+                <h4 className="font-medium">Conditions d'Application</h4>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="sellThroughRateMin"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Taux de Rotation Min (%)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            min="0" 
+                            max="100" 
+                            step="0.1"
+                            {...field}
+                            onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="sellThroughRateMax"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Taux de Rotation Max (%) - Optionnel</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            min="0" 
+                            max="100" 
+                            step="0.1"
+                            value={field.value || ""}
+                            onChange={(e) => field.onChange(e.target.value ? parseFloat(e.target.value) : null)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="daysInStockMin"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Jours en Stock Min</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            min="0"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="daysInStockMax"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Jours en Stock Max - Optionnel</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            min="0"
+                            value={field.value || ""}
+                            onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h4 className="font-medium">Ajustement de Prix</h4>
+                
+                <FormField
+                  control={form.control}
+                  name="priceAdjustmentFactor"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Facteur d'Ajustement (1.0 = pas de changement, 0.9 = -10%, 1.1 = +10%)
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          min="0.1" 
+                          max="5" 
+                          step="0.01"
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                      <div className="text-sm text-muted-foreground">
+                        Aperçu: {formatAdjustmentFactor(form.watch("priceAdjustmentFactor"))}
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="isActive"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">Règle Active</FormLabel>
+                      <div className="text-sm text-muted-foreground">
+                        Cette règle sera appliquée aux nouvelles recommandations
+                      </div>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end gap-2">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setIsDialogOpen(false)}
+                >
+                  Annuler
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={createOrUpdateRuleMutation.isPending}
+                >
+                  {createOrUpdateRuleMutation.isPending 
+                    ? "Enregistrement..." 
+                    : (editingRule ? "Modifier" : "Créer")
+                  }
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

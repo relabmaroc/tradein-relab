@@ -139,15 +139,7 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
-      links.push(
-        <NavigationMenuItem key="admin-inventory">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/inventory">
-              Inventaire
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
+
       
       links.push(
         <NavigationMenuItem key="admin-market-kpi">

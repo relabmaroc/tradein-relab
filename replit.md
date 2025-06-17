@@ -95,6 +95,12 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Removed inventory page and navigation links as requested
+  - REMOVED: Inventory page (/admin/inventory) and associated component file
+  - REMOVED: Inventory navigation links from header menu (desktop and mobile)
+  - REMOVED: Inventory route from App.tsx routing configuration
+  - UPDATED: Navigation menu to exclude inventory access for all user roles
+  - CLEANED: Codebase to remove all references to inventory management interface
 - **June 17, 2025**: Updated UI terminology in Market KPI interface
   - REPLACED: "Pression stock" with "Taux de rotation" throughout the interface
   - REPLACED: "Données de marché" with "Recommandation IA" in all UI elements

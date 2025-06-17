@@ -26,7 +26,9 @@ import {
   Settings,
   Plus,
   Edit,
-  Trash2
+  Trash2,
+  FileText,
+  RefreshCw
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 
@@ -48,11 +50,12 @@ interface PriceRecommendation {
   id: number;
   deviceModel: string;
   storage: string;
-  recommendationType: string;
+  currentPrice: number;
   recommendedPrice: number;
-  factors: any;
-  reasoning: string | null;
-  status: string;
+  sellThroughRate: number;
+  daysInStock: number;
+  reasoning: string;
+  status: 'pending' | 'approved' | 'rejected';
   confidence: number;
   createdAt: string;
 }
@@ -76,11 +79,6 @@ interface DiscountRule {
   isActive: boolean;
 }
 
-interface ConfigurationData {
-  sellThroughRateRules: DiscountRule[];
-  daysInStockRules: DiscountRule[];
-}
-
 // Composant de configuration des décotes dynamiques
 function ConfigurationSection() {
   const [sellThroughRates, setSellThroughRates] = useState([
@@ -101,28 +99,28 @@ function ConfigurationSection() {
     if (newSellThroughRate.threshold && newSellThroughRate.discount) {
       setSellThroughRates([...sellThroughRates, {
         id: Date.now(),
-        threshold: Number(newSellThroughRate.threshold),
-        discount: Number(newSellThroughRate.discount),
-        description: newSellThroughRate.description || `Seuil ${newSellThroughRate.threshold}%`
+        threshold: parseInt(newSellThroughRate.threshold),
+        discount: parseInt(newSellThroughRate.discount),
+        description: newSellThroughRate.description || `Taux de rotation ${newSellThroughRate.threshold}%`
       }]);
       setNewSellThroughRate({ threshold: '', discount: '', description: '' });
     }
+  };
+
+  const removeSellThroughRateRule = (id: number) => {
+    setSellThroughRates(sellThroughRates.filter(rule => rule.id !== id));
   };
 
   const addDaysInStockRule = () => {
     if (newDaysInStock.threshold && newDaysInStock.discount) {
       setDaysInStock([...daysInStock, {
         id: Date.now(),
-        threshold: Number(newDaysInStock.threshold),
-        discount: Number(newDaysInStock.discount),
-        description: newDaysInStock.description || `Seuil ${newDaysInStock.threshold} jours`
+        threshold: parseInt(newDaysInStock.threshold),
+        discount: parseInt(newDaysInStock.discount),
+        description: newDaysInStock.description || `Stock ${newDaysInStock.threshold} jours`
       }]);
       setNewDaysInStock({ threshold: '', discount: '', description: '' });
     }
-  };
-
-  const removeSellThroughRateRule = (id: number) => {
-    setSellThroughRates(sellThroughRates.filter(rule => rule.id !== id));
   };
 
   const removeDaysInStockRule = (id: number) => {
@@ -135,7 +133,7 @@ function ConfigurationSection() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" />
+            <BarChart3 className="h-5 w-5" />
             Configuration des décotes - Taux de rotation
           </CardTitle>
           <CardDescription>
@@ -349,14 +347,13 @@ export default function MarketKpiPage() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('file', file);
-      
       const response = await apiRequest('POST', '/api/market-kpi/upload', formData);
       return response.json();
     },
     onSuccess: (data) => {
       toast({
         title: "Upload réussi",
-        description: `${data.count} entrées de recommandation IA uploadées avec succès`,
+        description: `${data.processedItems} données de marché traitées avec succès`,
       });
       queryClient.invalidateQueries({ queryKey: ['/api/market-kpi/data'] });
       queryClient.invalidateQueries({ queryKey: ['/api/market-kpi/stats'] });
@@ -365,7 +362,7 @@ export default function MarketKpiPage() {
     onError: (error: any) => {
       toast({
         title: "Erreur d'upload",
-        description: error.message || "Erreur lors de l'upload du fichier",
+        description: error.message || "Erreur lors du traitement du fichier",
         variant: "destructive",
       });
     },
@@ -380,7 +377,7 @@ export default function MarketKpiPage() {
     onSuccess: (data) => {
       toast({
         title: "Recommandations générées",
-        description: `${data.count} recommandations de prix générées avec succès`,
+        description: `${data.generatedCount || 0} recommandations IA créées automatiquement`,
       });
       queryClient.invalidateQueries({ queryKey: ['/api/market-kpi/recommendations'] });
     },
@@ -393,9 +390,9 @@ export default function MarketKpiPage() {
     },
   });
 
-  // Mutation pour approuver/rejeter une recommandation
-  const updateRecommendationMutation = useMutation({
-    mutationFn: async ({ id, status }: { id: number; status: string }) => {
+  // Mutation pour mettre à jour le statut d'une recommandation
+  const updateRecommendationStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: number; status: 'approved' | 'rejected' }) => {
       const response = await apiRequest('PATCH', `/api/market-kpi/recommendations/${id}`, { status });
       return response.json();
     },
@@ -453,7 +450,7 @@ export default function MarketKpiPage() {
     if (typeof value === 'string') {
       return value.includes('%') ? value : `${value}%`;
     }
-    return `${(value * 100).toFixed(1)}%`;
+    return `${value.toFixed(1)}%`;
   };
 
   const getRecommendationStatusBadge = (status: string) => {
@@ -475,6 +472,14 @@ export default function MarketKpiPage() {
     } else {
       return <Badge variant="outline" className="border-green-300 text-green-700">Stock normal</Badge>;
     }
+  };
+
+  const handleApproveRecommendation = (id: number) => {
+    updateRecommendationStatusMutation.mutate({ id, status: 'approved' });
+  };
+
+  const handleRejectRecommendation = (id: number) => {
+    updateRecommendationStatusMutation.mutate({ id, status: 'rejected' });
   };
 
   return (
@@ -532,12 +537,12 @@ export default function MarketKpiPage() {
 
       <Tabs defaultValue="upload" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="upload">Upload & Configuration</TabsTrigger>
-          <TabsTrigger value="data">Recommandations IA</TabsTrigger>
-          <TabsTrigger value="recommendations">Configuration</TabsTrigger>
+          <TabsTrigger value="upload">Upload & Recommandations IA</TabsTrigger>
+          <TabsTrigger value="configuration">Configuration</TabsTrigger>
         </TabsList>
 
         <TabsContent value="upload" className="space-y-4">
+          {/* Section Upload */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -570,6 +575,14 @@ export default function MarketKpiPage() {
                   <Download className="w-4 h-4 mr-2" />
                   Télécharger le template
                 </Button>
+                <Button 
+                  onClick={() => generateRecommendationsMutation.mutate()}
+                  disabled={generateRecommendationsMutation.isPending || marketData.length === 0}
+                  variant="default"
+                >
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  {generateRecommendationsMutation.isPending ? 'Génération en cours...' : 'Générer les recommandations'}
+                </Button>
               </div>
 
               <Alert>
@@ -581,90 +594,117 @@ export default function MarketKpiPage() {
             </CardContent>
           </Card>
 
+          {/* Section Recommandations IA - Tableau dynamique */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calculator className="h-5 w-5" />
-                Génération des recommandations
+                Recommandations IA générées automatiquement
               </CardTitle>
               <CardDescription>
-                Générez automatiquement des recommandations de prix basées sur les recommandations IA uploadées
+                Recommandations de prix générées en fonction de la configuration et validées par l'IA
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button 
-                onClick={() => generateRecommendationsMutation.mutate()}
-                disabled={generateRecommendationsMutation.isPending || marketData.length === 0}
-              >
-                <TrendingUp className="w-4 h-4 mr-2" />
-                {generateRecommendationsMutation.isPending ? 'Génération en cours...' : 'Générer les recommandations'}
-              </Button>
-              {marketData.length === 0 && (
-                <p className="text-sm text-muted-foreground mt-2">
-                  Vous devez d'abord uploader des recommandations IA
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="data" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recommandations IA</CardTitle>
-              <CardDescription>
-                Vue d'ensemble des recommandations IA uploadées et de leurs indicateurs KPI
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isLoadingData ? (
-                <div className="text-center py-8">Chargement des données...</div>
-              ) : marketData.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  Aucune recommandation IA disponible. Uploadez un fichier Excel pour commencer.
+              {isLoadingRecommendations ? (
+                <div className="flex items-center justify-center py-8">
+                  <RefreshCw className="h-6 w-6 animate-spin mr-2" />
+                  Chargement des recommandations...
+                </div>
+              ) : recommendations.length === 0 ? (
+                <div className="text-center py-8">
+                  <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">Aucune recommandation disponible. Uploadez des données et générez des recommandations.</p>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  {marketData.map((item) => (
-                    <div key={item.id} className="border rounded-lg p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="font-semibold">{item.deviceModel} - {item.storage}</h3>
-                          <p className="text-sm text-muted-foreground">
-                            {item.quantityInStock} en stock • {formatPercentage(item.sellThroughRate)} de rotation • {item.daysInStock} jours
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {item.stockPressureRatio && getStockPressureIndicator(item.stockPressureRatio)}
-                          <Badge variant="outline">{formatCurrency(item.resalePrice)}</Badge>
-                        </div>
-                      </div>
-                      
-                      {item.recommendedBuybackPrice && (
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t">
-                          <div>
-                            <p className="text-xs text-muted-foreground">Pression stock</p>
-                            <p className="font-medium">{item.stockPressureRatio?.toFixed(1) || 'N/A'}</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-muted-foreground">Pénalité vieillissement</p>
-                            <p className="font-medium">{formatPercentage(item.agingPenalty || 0)}</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-muted-foreground">Prix recommandé</p>
-                            <p className="font-medium text-green-600">{formatCurrency(item.recommendedBuybackPrice)}</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Modèle</TableHead>
+                        <TableHead>Capacité</TableHead>
+                        <TableHead>Taux de rotation</TableHead>
+                        <TableHead>Âge stock (jours)</TableHead>
+                        <TableHead>Prix actuel</TableHead>
+                        <TableHead>Prix recommandé</TableHead>
+                        <TableHead>Justification</TableHead>
+                        <TableHead>Statut</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {recommendations.map((recommendation) => (
+                        <TableRow key={recommendation.id}>
+                          <TableCell className="font-medium">{recommendation.deviceModel}</TableCell>
+                          <TableCell>{recommendation.storage}</TableCell>
+                          <TableCell>
+                            <Badge variant={recommendation.sellThroughRate < 60 ? 'destructive' : 'default'}>
+                              {formatPercentage(recommendation.sellThroughRate)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={recommendation.daysInStock > 90 ? 'destructive' : recommendation.daysInStock > 60 ? 'outline' : 'default'}>
+                              {recommendation.daysInStock}j
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="font-mono">{formatCurrency(recommendation.currentPrice)}</TableCell>
+                          <TableCell className="font-mono font-bold text-green-600">
+                            {formatCurrency(recommendation.recommendedPrice)}
+                          </TableCell>
+                          <TableCell className="max-w-xs">
+                            <div className="text-sm text-muted-foreground truncate" title={recommendation.reasoning}>
+                              {recommendation.reasoning || "Recommandation basée sur les KPI de marché"}
+                            </div>
+                          </TableCell>
+                          <TableCell>{getRecommendationStatusBadge(recommendation.status)}</TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              {recommendation.status === 'pending' && (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    variant="default"
+                                    onClick={() => handleApproveRecommendation(recommendation.id)}
+                                    disabled={updateRecommendationStatusMutation.isPending}
+                                  >
+                                    <CheckCircle className="h-3 w-3 mr-1" />
+                                    Approuver
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    onClick={() => handleRejectRecommendation(recommendation.id)}
+                                    disabled={updateRecommendationStatusMutation.isPending}
+                                  >
+                                    <XCircle className="h-3 w-3 mr-1" />
+                                    Rejeter
+                                  </Button>
+                                </>
+                              )}
+                              {recommendation.status !== 'pending' && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => updateRecommendationStatusMutation.mutate({ id: recommendation.id, status: 'pending' })}
+                                  disabled={updateRecommendationStatusMutation.isPending}
+                                >
+                                  <Edit className="h-3 w-3 mr-1" />
+                                  Modifier
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="recommendations" className="space-y-4">
+        <TabsContent value="configuration" className="space-y-4">
           <ConfigurationSection />
         </TabsContent>
       </Tabs>

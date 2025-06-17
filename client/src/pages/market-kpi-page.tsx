@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Upload, 
@@ -20,7 +22,11 @@ import {
   Calculator,
   Package,
   Clock,
-  DollarSign
+  DollarSign,
+  Settings,
+  Plus,
+  Edit,
+  Trash2
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 
@@ -58,6 +64,264 @@ interface MarketStats {
   averageRecommendedPrice: number;
   totalStockValue: number;
   overstockDevices: number;
+}
+
+interface DiscountRule {
+  id: number;
+  type: 'sell_through_rate' | 'days_in_stock';
+  thresholdMin: number;
+  thresholdMax?: number;
+  discountPercentage: number;
+  description: string;
+  isActive: boolean;
+}
+
+interface ConfigurationData {
+  sellThroughRateRules: DiscountRule[];
+  daysInStockRules: DiscountRule[];
+}
+
+// Composant de configuration des décotes dynamiques
+function ConfigurationSection() {
+  const [sellThroughRates, setSellThroughRates] = useState([
+    { id: 1, threshold: 60, discount: 5, description: "Taux de rotation faible" },
+    { id: 2, threshold: 40, discount: 10, description: "Taux de rotation très faible" },
+  ]);
+  
+  const [daysInStock, setDaysInStock] = useState([
+    { id: 1, threshold: 60, discount: 3, description: "Stock récent" },
+    { id: 2, threshold: 90, discount: 7, description: "Stock âgé" },
+    { id: 3, threshold: 120, discount: 12, description: "Stock très âgé" },
+  ]);
+
+  const [newSellThroughRate, setNewSellThroughRate] = useState({ threshold: '', discount: '', description: '' });
+  const [newDaysInStock, setNewDaysInStock] = useState({ threshold: '', discount: '', description: '' });
+
+  const addSellThroughRateRule = () => {
+    if (newSellThroughRate.threshold && newSellThroughRate.discount) {
+      setSellThroughRates([...sellThroughRates, {
+        id: Date.now(),
+        threshold: Number(newSellThroughRate.threshold),
+        discount: Number(newSellThroughRate.discount),
+        description: newSellThroughRate.description || `Seuil ${newSellThroughRate.threshold}%`
+      }]);
+      setNewSellThroughRate({ threshold: '', discount: '', description: '' });
+    }
+  };
+
+  const addDaysInStockRule = () => {
+    if (newDaysInStock.threshold && newDaysInStock.discount) {
+      setDaysInStock([...daysInStock, {
+        id: Date.now(),
+        threshold: Number(newDaysInStock.threshold),
+        discount: Number(newDaysInStock.discount),
+        description: newDaysInStock.description || `Seuil ${newDaysInStock.threshold} jours`
+      }]);
+      setNewDaysInStock({ threshold: '', discount: '', description: '' });
+    }
+  };
+
+  const removeSellThroughRateRule = (id: number) => {
+    setSellThroughRates(sellThroughRates.filter(rule => rule.id !== id));
+  };
+
+  const removeDaysInStockRule = (id: number) => {
+    setDaysInStock(daysInStock.filter(rule => rule.id !== id));
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Configuration du taux de rotation */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="h-5 w-5" />
+            Configuration des décotes - Taux de rotation
+          </CardTitle>
+          <CardDescription>
+            Configurez les pourcentages de décote appliqués selon le taux de rotation des appareils
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Seuil (%)</TableHead>
+                <TableHead>Décote (%)</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sellThroughRates.map((rule) => (
+                <TableRow key={rule.id}>
+                  <TableCell>En dessous de {rule.threshold}%</TableCell>
+                  <TableCell className="font-mono text-red-600">-{rule.discount}%</TableCell>
+                  <TableCell>{rule.description}</TableCell>
+                  <TableCell>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => removeSellThroughRateRule(rule.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+              <TableRow>
+                <TableCell>
+                  <Input
+                    type="number"
+                    placeholder="Seuil %"
+                    value={newSellThroughRate.threshold}
+                    onChange={(e) => setNewSellThroughRate({...newSellThroughRate, threshold: e.target.value})}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    type="number"
+                    placeholder="Décote %"
+                    value={newSellThroughRate.discount}
+                    onChange={(e) => setNewSellThroughRate({...newSellThroughRate, discount: e.target.value})}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    placeholder="Description"
+                    value={newSellThroughRate.description}
+                    onChange={(e) => setNewSellThroughRate({...newSellThroughRate, description: e.target.value})}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Button
+                    size="sm"
+                    onClick={addSellThroughRateRule}
+                    disabled={!newSellThroughRate.threshold || !newSellThroughRate.discount}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Configuration de l'âge du stock */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Clock className="h-5 w-5" />
+            Configuration des décotes - Âge du stock
+          </CardTitle>
+          <CardDescription>
+            Configurez les pourcentages de décote appliqués selon l'âge du stock en jours
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Seuil (jours)</TableHead>
+                <TableHead>Décote (%)</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {daysInStock.map((rule) => (
+                <TableRow key={rule.id}>
+                  <TableCell>Au dessous de {rule.threshold} jours</TableCell>
+                  <TableCell className="font-mono text-red-600">-{rule.discount}%</TableCell>
+                  <TableCell>{rule.description}</TableCell>
+                  <TableCell>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => removeDaysInStockRule(rule.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+              <TableRow>
+                <TableCell>
+                  <Input
+                    type="number"
+                    placeholder="Seuil jours"
+                    value={newDaysInStock.threshold}
+                    onChange={(e) => setNewDaysInStock({...newDaysInStock, threshold: e.target.value})}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    type="number"
+                    placeholder="Décote %"
+                    value={newDaysInStock.discount}
+                    onChange={(e) => setNewDaysInStock({...newDaysInStock, discount: e.target.value})}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    placeholder="Description"
+                    value={newDaysInStock.description}
+                    onChange={(e) => setNewDaysInStock({...newDaysInStock, description: e.target.value})}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Button
+                    size="sm"
+                    onClick={addDaysInStockRule}
+                    disabled={!newDaysInStock.threshold || !newDaysInStock.discount}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Résumé de la configuration */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Settings className="h-5 w-5" />
+            Résumé de la configuration
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h4 className="font-semibold mb-2">Règles actives - Taux de rotation</h4>
+              <ul className="space-y-1 text-sm">
+                {sellThroughRates.map((rule) => (
+                  <li key={rule.id} className="flex justify-between">
+                    <span>&lt; {rule.threshold}%</span>
+                    <span className="text-red-600">-{rule.discount}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-2">Règles actives - Âge du stock</h4>
+              <ul className="space-y-1 text-sm">
+                {daysInStock.map((rule) => (
+                  <li key={rule.id} className="flex justify-between">
+                    <span>&lt; {rule.threshold}j</span>
+                    <span className="text-red-600">-{rule.discount}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
 
 export default function MarketKpiPage() {
@@ -270,7 +534,7 @@ export default function MarketKpiPage() {
         <TabsList>
           <TabsTrigger value="upload">Upload & Configuration</TabsTrigger>
           <TabsTrigger value="data">Données de marché</TabsTrigger>
-          <TabsTrigger value="recommendations">Recommandations</TabsTrigger>
+          <TabsTrigger value="recommendations">Configuration</TabsTrigger>
         </TabsList>
 
         <TabsContent value="upload" className="space-y-4">
@@ -401,74 +665,7 @@ export default function MarketKpiPage() {
         </TabsContent>
 
         <TabsContent value="recommendations" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recommandations de prix</CardTitle>
-              <CardDescription>
-                Recommandations automatiques basées sur les indicateurs de performance du marché
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isLoadingRecommendations ? (
-                <div className="text-center py-8">Chargement des recommandations...</div>
-              ) : recommendations.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  Aucune recommandation disponible. Générez des recommandations depuis l'onglet Upload.
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {recommendations.map((recommendation) => (
-                    <div key={recommendation.id} className="border rounded-lg p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="font-semibold">{recommendation.deviceModel} - {recommendation.storage}</h3>
-                          <p className="text-sm text-muted-foreground">
-                            {recommendation.recommendationType} • Confiance: {(recommendation.confidence * 100).toFixed(0)}%
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {getRecommendationStatusBadge(recommendation.status)}
-                          <Badge variant="outline" className="font-mono">
-                            {formatCurrency(recommendation.recommendedPrice)}
-                          </Badge>
-                        </div>
-                      </div>
-                      
-                      {recommendation.reasoning && (
-                        <div className="pt-2 border-t">
-                          <p className="text-xs text-muted-foreground mb-1">Analyse:</p>
-                          <p className="text-sm whitespace-pre-line">{recommendation.reasoning}</p>
-                        </div>
-                      )}
-                      
-                      {recommendation.status === 'pending' && (
-                        <div className="flex gap-2 pt-2">
-                          <Button 
-                            size="sm" 
-                            variant="default"
-                            onClick={() => updateRecommendationMutation.mutate({ id: recommendation.id, status: 'approved' })}
-                            disabled={updateRecommendationMutation.isPending}
-                          >
-                            <CheckCircle className="w-4 h-4 mr-1" />
-                            Approuver
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="outline"
-                            onClick={() => updateRecommendationMutation.mutate({ id: recommendation.id, status: 'rejected' })}
-                            disabled={updateRecommendationMutation.isPending}
-                          >
-                            <XCircle className="w-4 h-4 mr-1" />
-                            Rejeter
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          <ConfigurationSection />
         </TabsContent>
       </Tabs>
     </div>

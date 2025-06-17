@@ -95,6 +95,15 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Implemented Dynamic Discount Configuration Interface
+  - REPLACED: "Recommandations" tab with "Configuration" tab in market-kpi page
+  - CREATED: ConfigurationSection component with dynamic discount tables
+  - FEATURES: Two separate configuration tables for sell-through rate and stock aging discounts
+  - UI COMPONENTS: Interactive tables with add/remove functionality for discount rules
+  - CONFIGURATION: Sell-through rate rules (e.g., below 60% = 5% discount) and stock aging rules (e.g., below 60 days = configurable discount)
+  - INTERFACE: Real-time rule addition/removal with input validation and summary display
+  - DISPLAY: Visual summary of active discount rules with clear formatting and color coding
+  - STATUS: Ready for backend integration to persist configuration changes
 - **June 17, 2025**: Completed Dynamic Price Configuration System Implementation
   - CREATED: Complete PriceConfigRule schema and storage methods for dynamic price adjustments
   - BACKEND: Full API implementation with 5 new routes (/api/price-config/*)

@@ -293,6 +293,12 @@ export const insertPriceRecommendationSchema = createInsertSchema(priceRecommend
   updatedAt: true,
 });
 
+export const insertPriceConfigRuleSchema = createInsertSchema(priceConfigRules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Type exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -332,3 +338,6 @@ export type InsertKpiConfig = z.infer<typeof insertKpiConfigSchema>;
 
 export type PriceRecommendation = typeof priceRecommendations.$inferSelect;
 export type InsertPriceRecommendation = z.infer<typeof insertPriceRecommendationSchema>;
+
+export type PriceConfigRule = typeof priceConfigRules.$inferSelect;
+export type InsertPriceConfigRule = z.infer<typeof insertPriceConfigRuleSchema>;

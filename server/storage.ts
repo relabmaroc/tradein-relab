@@ -127,6 +127,13 @@ export interface IStorage {
   updateKpiConfig(id: number, config: Partial<KpiConfig>): Promise<KpiConfig | undefined>;
   deleteKpiConfig(id: number): Promise<boolean>;
   
+  // Price Config Rules operations
+  getPriceConfigRule(id: number): Promise<PriceConfigRule | undefined>;
+  getAllPriceConfigRules(): Promise<PriceConfigRule[]>;
+  createPriceConfigRule(rule: InsertPriceConfigRule): Promise<PriceConfigRule>;
+  updatePriceConfigRule(id: number, ruleData: Partial<PriceConfigRule>): Promise<PriceConfigRule | undefined>;
+  deletePriceConfigRule(id: number): Promise<boolean>;
+  
   // Slack integration
   saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void>;
   getSlackThreadTs(sessionId: string): Promise<string | undefined>;
@@ -147,6 +154,7 @@ export class MemStorage implements IStorage {
   private priceRecommendations: PriceRecommendation[] = [];
   private marketData: MarketData[] = [];
   private kpiConfigs: KpiConfig[] = [];
+  private priceConfigRules: PriceConfigRule[] = [];
   
   // Slack thread mapping (session ID -> Slack message timestamp)
   private slackThreads: Map<string, string> = new Map();

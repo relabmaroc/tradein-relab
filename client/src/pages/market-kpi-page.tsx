@@ -392,7 +392,7 @@ export default function MarketKpiPage() {
 
   // Mutation pour mettre à jour le statut d'une recommandation
   const updateRecommendationStatusMutation = useMutation({
-    mutationFn: async ({ id, status }: { id: number; status: 'approved' | 'rejected' }) => {
+    mutationFn: async ({ id, status }: { id: number; status: 'approved' | 'rejected' | 'pending' }) => {
       const response = await apiRequest('PATCH', `/api/market-kpi/recommendations/${id}`, { status });
       return response.json();
     },
@@ -439,14 +439,20 @@ export default function MarketKpiPage() {
     }
   };
 
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = (amount: number | undefined | null) => {
+    if (amount === undefined || amount === null) {
+      return '0,00 €';
+    }
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
       currency: 'EUR',
     }).format(amount);
   };
 
-  const formatPercentage = (value: string | number) => {
+  const formatPercentage = (value: string | number | undefined | null) => {
+    if (value === undefined || value === null) {
+      return '0.0%';
+    }
     if (typeof value === 'string') {
       return value.includes('%') ? value : `${value}%`;
     }
@@ -522,7 +528,9 @@ export default function MarketKpiPage() {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{formatCurrency(stats.averageRecommendedPrice)}</div>
+              <div className="text-2xl font-bold">
+                {formatCurrency(stats?.averageRecommendedPrice)}
+              </div>
             </CardContent>
           </Card>
           <Card>
@@ -531,7 +539,9 @@ export default function MarketKpiPage() {
               <AlertTriangle className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-600">{stats.overstockDevices}</div>
+              <div className="text-2xl font-bold text-red-600">
+                {stats?.overstockDevices ?? 0}
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -687,7 +697,7 @@ export default function MarketKpiPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => updateRecommendationStatusMutation.mutate({ id: recommendation.id, status: 'pending' })}
+                                  onClick={() => updateRecommendationStatusMutation.mutate({ id: recommendation.id, status: 'pending' as 'approved' | 'rejected' | 'pending' })}
                                   disabled={updateRecommendationStatusMutation.isPending}
                                 >
                                   <Edit className="h-3 w-3 mr-1" />

@@ -105,8 +105,10 @@ export interface IStorage {
   getPriceRecommendation(id: number): Promise<PriceRecommendation | undefined>;
   getAllPriceRecommendations(): Promise<PriceRecommendation[]>;
   getPriceRecommendationsByInventory(inventoryId: number): Promise<PriceRecommendation[]>;
+  getPriceRecommendationsByUser(userId: number): Promise<PriceRecommendation[]>;
   createPriceRecommendation(recommendation: InsertPriceRecommendation): Promise<PriceRecommendation>;
   updatePriceRecommendation(id: number, recommendationData: Partial<PriceRecommendation>): Promise<PriceRecommendation | undefined>;
+  updatePriceRecommendationStatus(id: number, status: string): Promise<PriceRecommendation | undefined>;
   deletePriceRecommendation(id: number): Promise<boolean>;
   
   // Market Data operations
@@ -177,6 +179,7 @@ export class MemStorage implements IStorage {
     this.seedUsers();
     this.seedCreditPackages();
     this.seedPricingData();
+    this.seedKpiConfigs();
   }
   
   // Initialisation des utilisateurs de test
@@ -398,6 +401,47 @@ export class MemStorage implements IStorage {
     });
 
     console.log('[Storage] Données de pricing initialisées');
+  }
+
+  // Initialisation des configurations KPI par défaut
+  private seedKpiConfigs() {
+    const defaultKpiConfigs = [
+      {
+        name: 'default',
+        description: 'Configuration par défaut pour les calculs KPI',
+        parameters: {
+          stockPressureThreshold: 2.0,
+          agingThresholdDays: 30,
+          maxAgingPenalty: 0.15,
+          baseStockPressureMultiplier: 0.10,
+          sellThroughRateAdjustments: {
+            excellent: { minRate: 0.8, priceAdjustment: 1.1 },
+            good: { minRate: 0.5, priceAdjustment: 1.05 },
+            average: { minRate: 0.3, priceAdjustment: 1.0 },
+            poor: { minRate: 0.1, priceAdjustment: 0.95 },
+            critical: { minRate: 0.0, priceAdjustment: 0.85 }
+          },
+          daysInStockAdjustments: {
+            fresh: { maxDays: 7, priceAdjustment: 1.05 },
+            recent: { maxDays: 15, priceAdjustment: 1.02 },
+            standard: { maxDays: 30, priceAdjustment: 1.0 },
+            aging: { maxDays: 60, priceAdjustment: 0.95 },
+            stale: { maxDays: 999, priceAdjustment: 0.85 }
+          }
+        }
+      }
+    ];
+
+    defaultKpiConfigs.forEach(config => {
+      this.kpiConfigs.push({
+        ...config,
+        id: this.nextId.kpiConfig++,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    console.log('[Storage] Configuration KPI par défaut initialisée');
   }
   
   // User operations
@@ -872,6 +916,10 @@ export class MemStorage implements IStorage {
     return this.priceRecommendations.filter(recommendation => recommendation.inventoryId === inventoryId);
   }
 
+  async getPriceRecommendationsByUser(userId: number): Promise<PriceRecommendation[]> {
+    return this.priceRecommendations.filter(recommendation => recommendation.userId === userId);
+  }
+
   async createPriceRecommendation(recommendation: InsertPriceRecommendation): Promise<PriceRecommendation> {
     const newRecommendation: PriceRecommendation = {
       id: this.nextId.priceRecommendation++,
@@ -891,6 +939,19 @@ export class MemStorage implements IStorage {
       ...this.priceRecommendations[index],
       ...recommendationData,
       updatedAt: new Date(),
+    };
+    return this.priceRecommendations[index];
+  }
+
+  async updatePriceRecommendationStatus(id: number, status: string): Promise<PriceRecommendation | undefined> {
+    const index = this.priceRecommendations.findIndex(recommendation => recommendation.id === id);
+    if (index === -1) return undefined;
+
+    this.priceRecommendations[index] = {
+      ...this.priceRecommendations[index],
+      status,
+      updatedAt: new Date(),
+      appliedAt: status === 'approved' ? new Date() : null,
     };
     return this.priceRecommendations[index];
   }

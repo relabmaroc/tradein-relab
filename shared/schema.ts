@@ -225,19 +225,25 @@ export const marketData = pgTable("market_data", {
 // KPI Configuration for dynamic penalties
 export const kpiConfig = pgTable("kpi_config", {
   id: serial("id").primaryKey(),
-  configName: text("config_name").notNull().unique(),
-  stockPressureThresholds: jsonb("stock_pressure_thresholds").notNull().default({
-    "low": { "min": 0, "max": 2, "discount": 0 },
-    "medium": { "min": 2, "max": 4, "discount": 0.05 },
-    "high": { "min": 4, "max": 999, "discount": 0.15 }
-  }),
-  agingPenaltyRules: jsonb("aging_penalty_rules").notNull().default({
-    "30": 0.02,
-    "60": 0.05,
-    "90": 0.10,
-    "120": 0.20
-  }),
-  baseProfitMargin: real("base_profit_margin").default(0.30), // 30% marge de base
+  name: text("name").notNull().unique(),
+  description: text("description"),
+  parameters: jsonb("parameters").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Configuration dynamique pour les recommandations de prix
+export const priceConfigRules = pgTable("price_config_rules", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  sellThroughRateMin: real("sell_through_rate_min").notNull(),
+  sellThroughRateMax: real("sell_through_rate_max"),
+  daysInStockMin: integer("days_in_stock_min").notNull(),
+  daysInStockMax: integer("days_in_stock_max"),
+  priceAdjustmentFactor: real("price_adjustment_factor").notNull(), // Multiplicateur de prix (0.85 = -15%, 1.10 = +10%)
+  priority: integer("priority").default(0), // Pour gérer l'ordre d'application des règles
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

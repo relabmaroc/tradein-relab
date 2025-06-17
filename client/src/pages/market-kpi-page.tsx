@@ -300,7 +300,7 @@ function ConfigurationSection() {
               <ul className="space-y-1 text-sm">
                 {sellThroughRates.map((rule) => (
                   <li key={rule.id} className="flex justify-between">
-                    <span>&lt; {rule.threshold}%</span>
+                    <span>Moins de {rule.threshold}%</span>
                     <span className="text-red-600">-{rule.discount}%</span>
                   </li>
                 ))}
@@ -311,7 +311,7 @@ function ConfigurationSection() {
               <ul className="space-y-1 text-sm">
                 {daysInStock.map((rule) => (
                   <li key={rule.id} className="flex justify-between">
-                    <span>&lt; {rule.threshold}j</span>
+                    <span>Moins de {rule.threshold}j</span>
                     <span className="text-red-600">-{rule.discount}%</span>
                   </li>
                 ))}

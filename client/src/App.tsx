@@ -122,11 +122,7 @@ function Router() {
         component={PricingManagement} 
         roles={["admin", "mid_admin"]} 
       />
-      <RoleProtectedRoute 
-        path="/admin/market-kpi" 
-        component={MarketKpiPage} 
-        roles={["admin", "mid_admin"]} 
-      />
+      <Route path="/market-kpi" component={MarketKpiPage} />
       <RoleProtectedRoute 
         path="/admin/price-config" 
         component={PriceConfigPage} 

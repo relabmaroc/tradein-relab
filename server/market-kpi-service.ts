@@ -1,0 +1,301 @@
+import { storage } from "./storage";
+import { 
+  MarketData, InsertMarketData, 
+  PriceRecommendation, InsertPriceRecommendation,
+  KpiConfig, InsertKpiConfig
+} from "@shared/schema";
+import * as XLSX from 'xlsx';
+
+export interface MarketDataUpload {
+  device_model: string;
+  storage: string;
+  quantity_in_stock: number;
+  resale_price: number;
+  sell_through_rate: string;
+  days_in_stock: number;
+}
+
+export interface KPIResults {
+  stockPressureRatio: number;
+  agingPenalty: number;
+  recommendedBuybackPrice: number;
+  factors: any;
+  reasoning: string;
+}
+
+export class MarketKpiService {
+  
+  // Traiter le fichier Excel des données de marché
+  async processMarketDataExcel(buffer: Buffer): Promise<MarketDataUpload[]> {
+    const workbook = XLSX.read(buffer, { type: 'buffer' });
+    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+    const data = XLSX.utils.sheet_to_json(worksheet);
+    
+    const marketData: MarketDataUpload[] = [];
+    
+    for (const row of data as any[]) {
+      if (!row.device_model || !row.storage) continue;
+      
+      marketData.push({
+        device_model: String(row.device_model || '').trim(),
+        storage: String(row.storage || '').trim(),
+        quantity_in_stock: parseInt(row.quantity_in_stock || 0),
+        resale_price: parseFloat(row.resale_price || 0),
+        sell_through_rate: String(row.sell_through_rate || '').trim(),
+        days_in_stock: parseInt(row.days_in_stock || 0)
+      });
+    }
+    
+    return marketData;
+  }
+  
+  // Calculer le Stock Pressure Ratio
+  private calculateStockPressureRatio(quantityInStock: number, sellThroughRate: string): number {
+    // Extraire le nombre de ventes par semaine
+    const match = sellThroughRate.match(/(\d+)/);
+    if (!match) return 999; // Si pas de données, considérer comme surstock
+    
+    const salesPerWeek = parseInt(match[1]);
+    if (salesPerWeek === 0) return 999;
+    
+    return quantityInStock / salesPerWeek;
+  }
+  
+  // Calculer la pénalité d'âge
+  private calculateAgingPenalty(daysInStock: number, agingRules: any): number {
+    let penalty = 0;
+    
+    if (daysInStock >= 120) penalty = agingRules['120'] || 0.20;
+    else if (daysInStock >= 90) penalty = agingRules['90'] || 0.10;
+    else if (daysInStock >= 60) penalty = agingRules['60'] || 0.05;
+    else if (daysInStock >= 30) penalty = agingRules['30'] || 0.02;
+    
+    return penalty;
+  }
+  
+  // Calculer la décote de pression de stock
+  private calculateStockPressureDiscount(ratio: number, thresholds: any): number {
+    if (ratio >= thresholds.high.min) return thresholds.high.discount;
+    if (ratio >= thresholds.medium.min) return thresholds.medium.discount;
+    return thresholds.low.discount;
+  }
+  
+  // Calculer tous les KPI et le prix recommandé
+  async calculateKPIs(marketData: MarketDataUpload, configName: string = 'default'): Promise<KPIResults> {
+    // Récupérer la configuration KPI
+    const config = await storage.getKpiConfigByName(configName);
+    if (!config) {
+      throw new Error(`Configuration KPI "${configName}" non trouvée`);
+    }
+    
+    const stockPressureRatio = this.calculateStockPressureRatio(
+      marketData.quantity_in_stock, 
+      marketData.sell_through_rate
+    );
+    
+    const agingPenalty = this.calculateAgingPenalty(
+      marketData.days_in_stock,
+      config.agingPenaltyRules
+    );
+    
+    const stockDiscount = this.calculateStockPressureDiscount(
+      stockPressureRatio,
+      config.stockPressureThresholds
+    );
+    
+    // Calcul du prix de reprise recommandé
+    // Prix de base = Prix de revente * (1 - marge de base)
+    const basePrice = marketData.resale_price * (1 - config.baseProfitMargin);
+    
+    // Appliquer les pénalités
+    const totalDiscount = stockDiscount + agingPenalty;
+    const recommendedBuybackPrice = basePrice * (1 - totalDiscount);
+    
+    const factors = {
+      basePrice: basePrice,
+      baseProfitMargin: config.baseProfitMargin,
+      stockPressureRatio: stockPressureRatio,
+      stockDiscount: stockDiscount,
+      agingPenalty: agingPenalty,
+      totalDiscount: totalDiscount,
+      finalPrice: recommendedBuybackPrice
+    };
+    
+    const reasoning = this.generateRecommendationReasoning(marketData, factors, config);
+    
+    return {
+      stockPressureRatio,
+      agingPenalty,
+      recommendedBuybackPrice: Math.round(recommendedBuybackPrice * 100) / 100,
+      factors,
+      reasoning
+    };
+  }
+  
+  // Générer le raisonnement de la recommandation
+  private generateRecommendationReasoning(data: MarketDataUpload, factors: any, config: KpiConfig): string {
+    let reasoning = `Analyse pour ${data.device_model} ${data.storage}:\n`;
+    reasoning += `• Prix de revente: ${data.resale_price}€\n`;
+    reasoning += `• Marge de base: ${(config.baseProfitMargin * 100).toFixed(1)}%\n`;
+    reasoning += `• Prix de base: ${factors.basePrice.toFixed(2)}€\n`;
+    
+    if (factors.stockPressureRatio > 4) {
+      reasoning += `• ⚠️ Surstock détecté (ratio: ${factors.stockPressureRatio.toFixed(1)})\n`;
+      reasoning += `• Décote surstock: -${(factors.stockDiscount * 100).toFixed(1)}%\n`;
+    }
+    
+    if (data.days_in_stock > 30) {
+      reasoning += `• ⏰ Stock ancien (${data.days_in_stock} jours)\n`;
+      reasoning += `• Pénalité âge: -${(factors.agingPenalty * 100).toFixed(1)}%\n`;
+    }
+    
+    reasoning += `• Prix final recommandé: ${factors.finalPrice.toFixed(2)}€`;
+    
+    return reasoning;
+  }
+  
+  // Traiter et stocker les données de marché
+  async uploadMarketData(userId: number, marketDataList: MarketDataUpload[]): Promise<MarketData[]> {
+    const results: MarketData[] = [];
+    
+    for (const data of marketDataList) {
+      // Calculer les KPI
+      const kpiResults = await this.calculateKPIs(data);
+      
+      // Créer l'entrée de données de marché
+      const marketDataEntry: InsertMarketData = {
+        userId,
+        deviceModel: data.device_model,
+        storage: data.storage,
+        quantityInStock: data.quantity_in_stock,
+        resalePrice: data.resale_price,
+        sellThroughRate: data.sell_through_rate,
+        daysInStock: data.days_in_stock
+      };
+      
+      const created = await storage.createMarketData({
+        ...marketDataEntry,
+        stockPressureRatio: kpiResults.stockPressureRatio,
+        agingPenalty: kpiResults.agingPenalty,
+        recommendedBuybackPrice: kpiResults.recommendedBuybackPrice
+      });
+      
+      results.push(created);
+    }
+    
+    return results;
+  }
+  
+  // Générer des recommandations basées sur les KPI de marché
+  async generateMarketKpiRecommendations(userId: number): Promise<PriceRecommendation[]> {
+    const marketDataList = await storage.getMarketDataByUser(userId);
+    const recommendations: PriceRecommendation[] = [];
+    
+    for (const marketData of marketDataList) {
+      // Calculer les KPI à nouveau pour s'assurer de la fraîcheur
+      const uploadData: MarketDataUpload = {
+        device_model: marketData.deviceModel,
+        storage: marketData.storage,
+        quantity_in_stock: marketData.quantityInStock,
+        resale_price: marketData.resalePrice,
+        sell_through_rate: marketData.sellThroughRate,
+        days_in_stock: marketData.daysInStock
+      };
+      
+      const kpiResults = await this.calculateKPIs(uploadData);
+      
+      // Créer la recommandation
+      const recommendation: InsertPriceRecommendation = {
+        marketDataId: marketData.id,
+        recommendationType: 'market_kpi',
+        currentPrice: marketData.resalePrice,
+        recommendedPrice: kpiResults.recommendedBuybackPrice,
+        confidence: this.calculateConfidence(kpiResults),
+        factors: kpiResults.factors,
+        reasoning: kpiResults.reasoning,
+        status: 'pending'
+      };
+      
+      const created = await storage.createPriceRecommendation(recommendation);
+      recommendations.push(created);
+    }
+    
+    return recommendations;
+  }
+  
+  // Calculer la confiance de la recommandation
+  private calculateConfidence(kpiResults: KPIResults): number {
+    let confidence = 0.9; // Base de confiance élevée
+    
+    // Réduire la confiance si données de vente faibles
+    if (kpiResults.stockPressureRatio > 10) confidence -= 0.2;
+    
+    // Réduire la confiance pour stock très ancien
+    if (kpiResults.factors.agingPenalty > 0.15) confidence -= 0.1;
+    
+    return Math.max(0.5, confidence); // Minimum 50% de confiance
+  }
+  
+  // Initialiser la configuration KPI par défaut
+  async initializeDefaultKpiConfig(): Promise<KpiConfig> {
+    const existing = await storage.getKpiConfigByName('default');
+    if (existing) return existing;
+    
+    const defaultConfig: InsertKpiConfig = {
+      configName: 'default',
+      stockPressureThresholds: {
+        "low": { "min": 0, "max": 2, "discount": 0 },
+        "medium": { "min": 2, "max": 4, "discount": 0.05 },
+        "high": { "min": 4, "max": 999, "discount": 0.15 }
+      },
+      agingPenaltyRules: {
+        "30": 0.02,
+        "60": 0.05,
+        "90": 0.10,
+        "120": 0.20
+      },
+      baseProfitMargin: 0.30
+    };
+    
+    return await storage.createKpiConfig(defaultConfig);
+  }
+  
+  // Obtenir les statistiques des données de marché
+  async getMarketDataStats(userId: number): Promise<any> {
+    const marketDataList = await storage.getMarketDataByUser(userId);
+    
+    if (marketDataList.length === 0) {
+      return {
+        totalDevices: 0,
+        averageStockPressure: 0,
+        averageAgingPenalty: 0,
+        averageRecommendedPrice: 0,
+        totalStockValue: 0,
+        overstockDevices: 0
+      };
+    }
+    
+    const totalDevices = marketDataList.length;
+    const averageStockPressure = marketDataList.reduce((sum, item) => 
+      sum + (item.stockPressureRatio || 0), 0) / totalDevices;
+    const averageAgingPenalty = marketDataList.reduce((sum, item) => 
+      sum + (item.agingPenalty || 0), 0) / totalDevices;
+    const averageRecommendedPrice = marketDataList.reduce((sum, item) => 
+      sum + (item.recommendedBuybackPrice || 0), 0) / totalDevices;
+    const totalStockValue = marketDataList.reduce((sum, item) => 
+      sum + (item.recommendedBuybackPrice || 0) * item.quantityInStock, 0);
+    const overstockDevices = marketDataList.filter(item => 
+      (item.stockPressureRatio || 0) > 4).length;
+    
+    return {
+      totalDevices,
+      averageStockPressure: Math.round(averageStockPressure * 100) / 100,
+      averageAgingPenalty: Math.round(averageAgingPenalty * 10000) / 100, // en %
+      averageRecommendedPrice: Math.round(averageRecommendedPrice * 100) / 100,
+      totalStockValue: Math.round(totalStockValue * 100) / 100,
+      overstockDevices
+    };
+  }
+}
+
+export const marketKpiService = new MarketKpiService();

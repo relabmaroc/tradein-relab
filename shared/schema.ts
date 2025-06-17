@@ -205,11 +205,49 @@ export const partnerInventory = pgTable("partner_inventory", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Market Data for Price Recommendations
+export const marketData = pgTable("market_data", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  deviceModel: text("device_model").notNull(),
+  storage: text("storage").notNull(),
+  quantityInStock: integer("quantity_in_stock").notNull(),
+  resalePrice: real("resale_price").notNull(),
+  sellThroughRate: text("sell_through_rate").notNull(), // ex: "12/semaine"
+  daysInStock: integer("days_in_stock").notNull(),
+  stockPressureRatio: real("stock_pressure_ratio"), // calculated
+  agingPenalty: real("aging_penalty").default(0), // calculated
+  recommendedBuybackPrice: real("recommended_buyback_price"), // calculated
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// KPI Configuration for dynamic penalties
+export const kpiConfig = pgTable("kpi_config", {
+  id: serial("id").primaryKey(),
+  configName: text("config_name").notNull().unique(),
+  stockPressureThresholds: jsonb("stock_pressure_thresholds").notNull().default({
+    "low": { "min": 0, "max": 2, "discount": 0 },
+    "medium": { "min": 2, "max": 4, "discount": 0.05 },
+    "high": { "min": 4, "max": 999, "discount": 0.15 }
+  }),
+  agingPenaltyRules: jsonb("aging_penalty_rules").notNull().default({
+    "30": 0.02,
+    "60": 0.05,
+    "90": 0.10,
+    "120": 0.20
+  }),
+  baseProfitMargin: real("base_profit_margin").default(0.30), // 30% marge de base
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Price Recommendations model
 export const priceRecommendations = pgTable("price_recommendations", {
   id: serial("id").primaryKey(),
-  inventoryId: integer("inventory_id").notNull(),
-  recommendationType: text("recommendation_type").notNull(), // coefficient, dynamic
+  marketDataId: integer("market_data_id"),
+  inventoryId: integer("inventory_id"),
+  recommendationType: text("recommendation_type").notNull(), // coefficient, dynamic, market_kpi
   currentPrice: real("current_price"),
   recommendedPrice: real("recommended_price").notNull(),
   confidence: real("confidence").default(0.8),
@@ -223,6 +261,21 @@ export const priceRecommendations = pgTable("price_recommendations", {
 
 // Insert schemas for new models
 export const insertPartnerInventorySchema = createInsertSchema(partnerInventory).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMarketDataSchema = createInsertSchema(marketData).omit({
+  id: true,
+  stockPressureRatio: true,
+  agingPenalty: true,
+  recommendedBuybackPrice: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertKpiConfigSchema = createInsertSchema(kpiConfig).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -264,6 +317,12 @@ export type InsertCreditTransaction = z.infer<typeof insertCreditTransactionSche
 
 export type PartnerInventory = typeof partnerInventory.$inferSelect;
 export type InsertPartnerInventory = z.infer<typeof insertPartnerInventorySchema>;
+
+export type MarketData = typeof marketData.$inferSelect;
+export type InsertMarketData = z.infer<typeof insertMarketDataSchema>;
+
+export type KpiConfig = typeof kpiConfig.$inferSelect;
+export type InsertKpiConfig = z.infer<typeof insertKpiConfigSchema>;
 
 export type PriceRecommendation = typeof priceRecommendations.$inferSelect;
 export type InsertPriceRecommendation = z.infer<typeof insertPriceRecommendationSchema>;

@@ -10,6 +10,8 @@ import {
   CreditTransaction, InsertCreditTransaction,
   PartnerInventory, InsertPartnerInventory,
   PriceRecommendation, InsertPriceRecommendation,
+  MarketData, InsertMarketData,
+  KpiConfig, InsertKpiConfig,
 } from "../shared/schema";
 
 import {
@@ -107,6 +109,22 @@ export interface IStorage {
   updatePriceRecommendation(id: number, recommendationData: Partial<PriceRecommendation>): Promise<PriceRecommendation | undefined>;
   deletePriceRecommendation(id: number): Promise<boolean>;
   
+  // Market Data operations
+  getMarketData(id: number): Promise<MarketData | undefined>;
+  getAllMarketData(): Promise<MarketData[]>;
+  getMarketDataByUser(userId: number): Promise<MarketData[]>;
+  createMarketData(marketData: Partial<MarketData>): Promise<MarketData>;
+  updateMarketData(id: number, marketData: Partial<MarketData>): Promise<MarketData | undefined>;
+  deleteMarketData(id: number): Promise<boolean>;
+  
+  // KPI Config operations
+  getKpiConfig(id: number): Promise<KpiConfig | undefined>;
+  getKpiConfigByName(name: string): Promise<KpiConfig | undefined>;
+  getAllKpiConfigs(): Promise<KpiConfig[]>;
+  createKpiConfig(config: InsertKpiConfig): Promise<KpiConfig>;
+  updateKpiConfig(id: number, config: Partial<KpiConfig>): Promise<KpiConfig | undefined>;
+  deleteKpiConfig(id: number): Promise<boolean>;
+  
   // Slack integration
   saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void>;
   getSlackThreadTs(sessionId: string): Promise<string | undefined>;
@@ -125,6 +143,8 @@ export class MemStorage implements IStorage {
   private creditTransactions: CreditTransaction[] = [];
   private partnerInventory: PartnerInventory[] = [];
   private priceRecommendations: PriceRecommendation[] = [];
+  private marketData: MarketData[] = [];
+  private kpiConfigs: KpiConfig[] = [];
   
   // Slack thread mapping (session ID -> Slack message timestamp)
   private slackThreads: Map<string, string> = new Map();
@@ -144,6 +164,8 @@ export class MemStorage implements IStorage {
     creditTransaction: 1,
     partnerInventory: 1,
     priceRecommendation: 1,
+    marketData: 1,
+    kpiConfig: 1,
   };
   
   constructor() {

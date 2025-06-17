@@ -3732,6 +3732,58 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         return res.status(404).json({ message: 'Recommandation non trouvée' });
       }
       
+      // Si la recommandation est approuvée, mettre à jour automatiquement le prix dans "Gestion Prix Appareils"
+      if (status === 'approved') {
+        try {
+          // Vérifier que marketDataId existe
+          if (!updatedRecommendation.marketDataId) {
+            console.log('⚠️ Aucun marketDataId trouvé pour cette recommandation');
+            return;
+          }
+          
+          // Récupérer les données de marché liées à cette recommandation
+          const marketData = await storage.getMarketData(updatedRecommendation.marketDataId);
+          
+          if (marketData) {
+            console.log(`🎯 Approbation recommandation: mise à jour prix pour ${marketData.deviceModel} ${marketData.storage}`);
+            
+            // Chercher si un prix existe déjà pour ce modèle et cette capacité
+            const existingDevices = await storage.getAllDevicePricing();
+            const existingDevice = existingDevices.find(device => 
+              device.brand === 'Apple' && 
+              device.model === marketData.deviceModel &&
+              device.basePrice > 0 // S'assurer qu'il y a un prix de base
+            );
+            
+            if (existingDevice) {
+              // Mettre à jour le prix de base avec le prix recommandé approuvé
+              const updatedPricing = {
+                ...existingDevice,
+                basePrice: updatedRecommendation.recommendedPrice
+              };
+              
+              await storage.updateDevicePricing(existingDevice.id, updatedPricing);
+              console.log(`✅ Prix mis à jour: ${marketData.deviceModel} → ${updatedRecommendation.recommendedPrice}€`);
+            } else {
+              // Créer une nouvelle entrée de prix si elle n'existe pas
+              const newPricing = {
+                deviceType: marketData.deviceModel.includes('iPhone') ? 'iPhone' : 'Samsung',
+                brand: marketData.deviceModel.includes('iPhone') ? 'Apple' : 'Samsung',
+                model: marketData.deviceModel,
+                basePrice: updatedRecommendation.recommendedPrice,
+                storageUpcharges: {}
+              };
+              
+              await storage.createDevicePricing(newPricing);
+              console.log(`✅ Nouveau prix créé: ${marketData.deviceModel} → ${updatedRecommendation.recommendedPrice}€`);
+            }
+          }
+        } catch (priceUpdateError) {
+          console.error('⚠️ Erreur mise à jour prix automatique:', priceUpdateError);
+          // Ne pas faire échouer la mise à jour du statut si la mise à jour du prix échoue
+        }
+      }
+      
       res.status(200).json(updatedRecommendation);
       
     } catch (error) {

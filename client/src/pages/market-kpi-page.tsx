@@ -48,12 +48,13 @@ interface MarketData {
 
 interface PriceRecommendation {
   id: number;
-  deviceModel: string;
-  storage: string;
+  marketDataId: number;
+  deviceModel?: string;
+  storage?: string;
   currentPrice: number;
   recommendedPrice: number;
-  sellThroughRate: number;
-  daysInStock: number;
+  sellThroughRate?: number;
+  daysInStock?: number;
   reasoning: string;
   status: 'pending' | 'approved' | 'rejected';
   confidence: number;
@@ -459,6 +460,11 @@ export default function MarketKpiPage() {
     return `${value.toFixed(1)}%`;
   };
 
+  // Fonction pour récupérer les données de marché liées à une recommandation
+  const getMarketDataForRecommendation = (recommendation: PriceRecommendation) => {
+    return marketData.find(md => md.id === recommendation.marketDataId);
+  };
+
   const getRecommendationStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
@@ -645,20 +651,26 @@ export default function MarketKpiPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {recommendations.map((recommendation) => (
-                        <TableRow key={recommendation.id}>
-                          <TableCell className="font-medium">{recommendation.deviceModel}</TableCell>
-                          <TableCell>{recommendation.storage}</TableCell>
-                          <TableCell>
-                            <Badge variant={recommendation.sellThroughRate < 60 ? 'destructive' : 'default'}>
-                              {formatPercentage(recommendation.sellThroughRate)}
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={recommendation.daysInStock > 90 ? 'destructive' : recommendation.daysInStock > 60 ? 'outline' : 'default'}>
-                              {recommendation.daysInStock}j
-                            </Badge>
-                          </TableCell>
+                      {recommendations.map((recommendation) => {
+                        const marketDataItem = getMarketDataForRecommendation(recommendation);
+                        const sellThroughRate = marketDataItem?.sellThroughRate || '0%';
+                        const sellThroughRateNum = parseFloat(sellThroughRate.replace('%', ''));
+                        const daysInStock = marketDataItem?.daysInStock || 0;
+                        
+                        return (
+                          <TableRow key={recommendation.id}>
+                            <TableCell className="font-medium">{marketDataItem?.deviceModel || 'N/A'}</TableCell>
+                            <TableCell>{marketDataItem?.storage || 'N/A'}</TableCell>
+                            <TableCell>
+                              <Badge variant={sellThroughRateNum < 60 ? 'destructive' : 'default'}>
+                                {formatPercentage(sellThroughRate)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant={daysInStock > 90 ? 'destructive' : daysInStock > 60 ? 'outline' : 'default'}>
+                                {daysInStock}j
+                              </Badge>
+                            </TableCell>
                           <TableCell className="font-mono">{formatCurrency(recommendation.currentPrice)}</TableCell>
                           <TableCell className="font-mono font-bold text-green-600">
                             {formatCurrency(recommendation.recommendedPrice)}
@@ -706,8 +718,9 @@ export default function MarketKpiPage() {
                               )}
                             </div>
                           </TableCell>
-                        </TableRow>
-                      ))}
+                          </TableRow>
+                        );
+                      })}
                     </TableBody>
                   </Table>
                 </div>

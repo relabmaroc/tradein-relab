@@ -1,4 +1,4 @@
-const XLSX = require('xlsx');
+import XLSX from 'xlsx';
 
 // Créer des données de test avec des conditions extrêmes qui génèrent des baisses de prix importantes
 const testData = [

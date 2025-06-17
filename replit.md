@@ -95,6 +95,12 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Restructured Market KPI page with new two-tab layout
+  - RESTRUCTURED: Market KPI page with "Upload & Recommandations IA" and "Configuration" tabs
+  - CREATED: Dynamic recommendations table with model, capacity, sell-through rate, stock age, current price, recommended price, and justification columns
+  - IMPLEMENTED: Approve/Reject buttons for each recommendation with real-time status updates
+  - ENHANCED: Recommendations now generate automatically based on uploaded data and configuration rules
+  - IMPROVED: User interface with better data visualization and workflow management
 - **June 17, 2025**: Removed inventory page and navigation links as requested
   - REMOVED: Inventory page (/admin/inventory) and associated component file
   - REMOVED: Inventory navigation links from header menu (desktop and mobile)

@@ -1,6 +1,6 @@
 device_model,storage,quantity_in_stock,resale_price,sell_through_rate,days_in_stock
-iPhone 13,128GB,45,450,30%,95
-iPhone 14,256GB,60,620,25%,120
-Samsung Galaxy S22,128GB,80,420,40%,85
-iPhone 15,128GB,15,650,85%,15
-Samsung Galaxy S21,256GB,25,380,70%,45
+iPhone 13,128GB,100,450,20%,150
+iPhone 14,256GB,120,620,15%,180
+Samsung Galaxy S22,128GB,200,420,10%,200
+iPhone 15,128GB,80,650,25%,120
+Samsung Galaxy S21,256GB,150,380,18%,160

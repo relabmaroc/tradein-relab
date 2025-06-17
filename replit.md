@@ -95,6 +95,16 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Implemented Market KPI-based Price Recommendation System
+  - CREATED: Complete market-kpi-service.ts with automatic KPI calculations (Stock Pressure Ratio, Aging Penalty)
+  - BACKEND: Full API implementation with 7 new routes (/api/market-kpi/*)
+  - FRONTEND: New MarketKpiPage with Excel upload, statistics dashboard, and recommendation management
+  - DATABASE: Added MarketData, KpiConfig, and PriceRecommendations tables with proper schemas
+  - NAVIGATION: Added "KPI Marché" link to admin menu for easy access
+  - FEATURES: Excel template download, automatic buyback price calculation, approve/reject workflow
+  - CALCULATIONS: Stock pressure ratio (quantity/sell_through_rate), aging penalty for devices >30 days
+  - INTEGRATION: Complete end-to-end system from Excel data upload to price recommendations
+  - STATUS: Ready for testing with real market data
 - **June 16, 2025**: Complete restoration of inventory and recommendations system
   - RESTORED: Full inventory management functionality with Excel upload capabilities
   - CREATED: Complete inventory-service.ts with dual pricing recommendation engines

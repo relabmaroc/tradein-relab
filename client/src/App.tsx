@@ -18,6 +18,7 @@ import ManagerDashboard from "@/pages/admin/manager-dashboard";
 import CreditReport from "@/pages/admin/credit-report";
 
 import PricingManagement from "@/pages/admin/pricing-management";
+import MarketKpiPage from "@/pages/market-kpi-page";
 
 
 import SelectUserRole from "@/pages/select-user-role";
@@ -118,6 +119,11 @@ function Router() {
       <RoleProtectedRoute 
         path="/admin/pricing" 
         component={PricingManagement} 
+        roles={["admin", "mid_admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/market-kpi" 
+        component={MarketKpiPage} 
         roles={["admin", "mid_admin"]} 
       />
 

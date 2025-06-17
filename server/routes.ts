@@ -3575,6 +3575,166 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   registerReportAnalysisRoutes(app);
   console.log("Routes d'analyse de rapports initialisées");
   
+  // Routes pour le système de recommandation de prix basé sur les KPI de marché
+  const { marketKpiService } = await import("./market-kpi-service");
+  
+  // Upload des données de marché Excel
+  app.post('/api/market-kpi/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'Aucun fichier téléchargé' });
+      }
+
+      console.log('📤 Upload de données de marché reçu:', req.file.originalname);
+      
+      const userId = req.session.user.id;
+      const fileBuffer = fs.readFileSync(req.file.path);
+      
+      // Traiter le fichier Excel et extraire les données de marché
+      const marketDataList = await marketKpiService.processMarketDataExcel(fileBuffer);
+      
+      // Sauvegarder les données en base
+      const savedData = await marketKpiService.uploadMarketData(userId, marketDataList);
+      
+      // Nettoyer le fichier temporaire
+      fs.unlinkSync(req.file.path);
+      
+      res.status(200).json({
+        message: 'Données de marché uploadées avec succès',
+        count: savedData.length,
+        data: savedData
+      });
+      
+    } catch (error) {
+      console.error('Erreur upload données de marché:', error);
+      if (req.file?.path && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+      res.status(500).json({ message: 'Erreur lors du traitement: ' + error.message });
+    }
+  });
+
+  // Générer des recommandations de prix basées sur les KPI
+  app.post('/api/market-kpi/recommendations', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      
+      // Générer les recommandations basées sur les données de marché
+      const recommendations = await marketKpiService.generateMarketKpiRecommendations(userId);
+      
+      res.status(200).json({
+        message: 'Recommandations générées avec succès',
+        count: recommendations.length,
+        recommendations
+      });
+      
+    } catch (error) {
+      console.error('Erreur génération recommandations:', error);
+      res.status(500).json({ message: 'Erreur lors de la génération: ' + error.message });
+    }
+  });
+
+  // Obtenir les statistiques des données de marché
+  app.get('/api/market-kpi/stats', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const stats = await marketKpiService.getMarketDataStats(userId);
+      
+      res.status(200).json(stats);
+      
+    } catch (error) {
+      console.error('Erreur récupération statistiques:', error);
+      res.status(500).json({ message: 'Erreur lors de la récupération: ' + error.message });
+    }
+  });
+
+  // Obtenir toutes les données de marché pour un utilisateur
+  app.get('/api/market-kpi/data', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const marketData = await storage.getMarketDataByUser(userId);
+      
+      res.status(200).json(marketData);
+      
+    } catch (error) {
+      console.error('Erreur récupération données marché:', error);
+      res.status(500).json({ message: 'Erreur lors de la récupération: ' + error.message });
+    }
+  });
+
+  // Obtenir les recommandations de prix pour un utilisateur
+  app.get('/api/market-kpi/recommendations', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const recommendations = await storage.getPriceRecommendationsByUser(userId);
+      
+      res.status(200).json(recommendations);
+      
+    } catch (error) {
+      console.error('Erreur récupération recommandations:', error);
+      res.status(500).json({ message: 'Erreur lors de la récupération: ' + error.message });
+    }
+  });
+
+  // Approuver/rejeter une recommandation de prix
+  app.patch('/api/market-kpi/recommendations/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const recommendationId = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!['approved', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: 'Statut invalide. Utilisez "approved" ou "rejected"' });
+      }
+      
+      const updatedRecommendation = await storage.updatePriceRecommendationStatus(recommendationId, status);
+      
+      if (!updatedRecommendation) {
+        return res.status(404).json({ message: 'Recommandation non trouvée' });
+      }
+      
+      res.status(200).json(updatedRecommendation);
+      
+    } catch (error) {
+      console.error('Erreur mise à jour recommandation:', error);
+      res.status(500).json({ message: 'Erreur lors de la mise à jour: ' + error.message });
+    }
+  });
+
+  // Template Excel pour les données de marché
+  app.get('/api/market-kpi/template', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const templateData = [
+        ['device_model', 'storage', 'quantity_in_stock', 'resale_price', 'sell_through_rate', 'days_in_stock'],
+        ['iPhone 13', '128GB', 25, 450, '60%', 15],
+        ['iPhone 13', '256GB', 18, 520, '75%', 8],
+        ['iPhone 14', '128GB', 40, 580, '45%', 35],
+        ['Samsung Galaxy S21', '128GB', 12, 380, '80%', 12],
+        ['Samsung Galaxy S22', '256GB', 30, 420, '55%', 28]
+      ];
+      
+      const worksheet = XLSX.utils.aoa_to_sheet(templateData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'MarketData');
+      
+      const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+      
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      const timestamp = Date.now();
+      res.setHeader('Content-Disposition', `attachment; filename="template_donnees_marche_${timestamp}.xlsx"`);
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      
+      res.send(buffer);
+      
+    } catch (error) {
+      console.error('Erreur génération template:', error);
+      res.status(500).json({ message: 'Erreur génération template: ' + error.message });
+    }
+  });
+  
+  console.log("Routes Market KPI initialisées");
+  
   // Create HTTP server and setup WebSockets
   const httpServer = createServer(app);
   

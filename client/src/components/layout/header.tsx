@@ -157,6 +157,16 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
+      links.push(
+        <NavigationMenuItem key="admin-market-kpi">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/admin/market-kpi">
+              KPI Marché
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
+      
       if (user?.role === "admin") {
         links.push(
           <NavigationMenuItem key="admin-users">

@@ -122,11 +122,11 @@ export class MarketKpiService {
     );
     
     // Calcul du prix de reprise recommandé
-    // Prix de base = Prix de revente * (1 - marge de base par défaut de 30%)
-    const baseProfitMargin = 0.30;
-    const basePrice = marketData.resale_price * (1 - baseProfitMargin);
+    // Prix de base = Prix de revente (sans décote de marge automatique)
+    const baseProfitMargin = 0; // Pas de marge automatique
+    const basePrice = marketData.resale_price;
     
-    // Appliquer les pénalités
+    // Appliquer uniquement les pénalités de stock et d'âge
     const totalDiscount = stockDiscount + agingPenalty;
     const recommendedBuybackPrice = basePrice * (1 - totalDiscount);
     
@@ -155,7 +155,6 @@ export class MarketKpiService {
   private generateRecommendationReasoning(data: MarketDataUpload, factors: any, config: KpiConfig): string {
     let reasoning = `Analyse pour ${data.device_model} ${data.storage}:\n`;
     reasoning += `• Prix de revente: ${data.resale_price}€\n`;
-    reasoning += `• Marge de base: ${((config.baseProfitMargin || 0.30) * 100).toFixed(1)}%\n`;
     reasoning += `• Prix de base: ${factors.basePrice.toFixed(2)}€\n`;
     
     if (factors.stockPressureRatio > 4) {
@@ -166,6 +165,10 @@ export class MarketKpiService {
     if (data.days_in_stock > 30) {
       reasoning += `• ⏰ Stock ancien (${data.days_in_stock} jours)\n`;
       reasoning += `• Pénalité âge: -${(factors.agingPenalty * 100).toFixed(1)}%\n`;
+    }
+    
+    if (factors.totalDiscount === 0) {
+      reasoning += `• Aucune pénalité appliquée\n`;
     }
     
     reasoning += `• Prix final recommandé: ${factors.finalPrice.toFixed(2)}€`;

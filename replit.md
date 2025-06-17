@@ -95,6 +95,12 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Removed automatic margin deduction from KPI-based pricing calculations
+  - REMOVED: Automatic 30% profit margin deduction from recommended buyback prices
+  - UPDATED: Price calculation now starts from resale price without margin reduction
+  - REFINED: System applies only aging penalties (2-20%) and overstock discounts (15% for ratio >4)
+  - ENHANCED: More realistic pricing recommendations based purely on stock risk factors
+  - TESTED: iPhone 14 now correctly calculates 580€ → 568.40€ (-2% for 35-day aging) instead of 397.88€
 - **June 17, 2025**: Resolved Market KPI data display issues and blank page errors
   - FIXED: Critical blank page error when uploading files due to undefined values calling .toFixed()
   - CORRECTED: Market data linking in recommendations table (modèle, capacité, taux de rotation, âge stock)

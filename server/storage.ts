@@ -927,7 +927,15 @@ export class MemStorage implements IStorage {
   }
 
   async getPriceRecommendationsByUser(userId: number): Promise<PriceRecommendation[]> {
-    return this.priceRecommendations.filter(recommendation => recommendation.userId === userId);
+    // Récupérer d'abord les IDs des données de marché de cet utilisateur
+    const userMarketDataIds = this.marketData
+      .filter(data => data.userId === userId)
+      .map(data => data.id);
+    
+    // Filtrer les recommandations basées sur ces données de marché
+    return this.priceRecommendations.filter(recommendation => 
+      recommendation.marketDataId && userMarketDataIds.includes(recommendation.marketDataId)
+    );
   }
 
   async createPriceRecommendation(recommendation: InsertPriceRecommendation): Promise<PriceRecommendation> {

@@ -3618,6 +3618,19 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   });
 
   // Générer des recommandations de prix basées sur les KPI
+  // Récupérer toutes les recommandations
+  app.get('/api/market-kpi/recommendations', async (req: Request, res: Response) => {
+    try {
+      const userId = 1; // ID utilisateur temporaire pour les tests
+      const recommendations = await storage.getPriceRecommendationsByUser(userId);
+      
+      res.status(200).json(recommendations);
+    } catch (error) {
+      console.error('Erreur récupération recommandations:', error);
+      res.status(500).json({ message: 'Erreur lors de la récupération: ' + error.message });
+    }
+  });
+
   app.post('/api/market-kpi/recommendations', async (req: Request, res: Response) => {
     try {
       const userId = 1; // ID utilisateur temporaire pour les tests
@@ -3634,6 +3647,30 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     } catch (error) {
       console.error('Erreur génération recommandations:', error);
       res.status(500).json({ message: 'Erreur lors de la génération: ' + error.message });
+    }
+  });
+
+  // Mettre à jour le statut d'une recommandation
+  app.patch('/api/market-kpi/recommendations/:id', async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!['pending', 'approved', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: 'Statut invalide' });
+      }
+      
+      const updated = await storage.updatePriceRecommendationStatus(id, status);
+      
+      if (!updated) {
+        return res.status(404).json({ message: 'Recommandation non trouvée' });
+      }
+      
+      res.status(200).json({ message: 'Statut mis à jour', recommendation: updated });
+      
+    } catch (error) {
+      console.error('Erreur mise à jour statut:', error);
+      res.status(500).json({ message: 'Erreur lors de la mise à jour: ' + error.message });
     }
   });
 

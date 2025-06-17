@@ -257,24 +257,38 @@ export class MarketKpiService {
       const kpiResults = await this.calculateKPIs(uploadData);
       console.log(`💡 KPI calculés:`, kpiResults);
       
-      // Créer la recommandation
-      const recommendation: InsertPriceRecommendation = {
-        marketDataId: marketData.id,
-        recommendationType: 'market_kpi',
-        currentPrice: marketData.resalePrice,
-        recommendedPrice: kpiResults.recommendedBuybackPrice,
-        confidence: this.calculateConfidence(kpiResults),
-        factors: kpiResults.factors,
-        reasoning: kpiResults.reasoning,
-        status: 'pending'
-      };
+      // Vérifier s'il y a une baisse de prix significative (au moins 1€ ou 1%)
+      const currentPrice = marketData.resalePrice;
+      const recommendedPrice = kpiResults.recommendedBuybackPrice;
+      const priceDifference = currentPrice - recommendedPrice;
+      const percentageChange = (priceDifference / currentPrice) * 100;
       
-      console.log(`🎯 Recommandation à créer:`, recommendation);
+      console.log(`💰 Analyse prix: actuel=${currentPrice}€, recommandé=${recommendedPrice}€, différence=${priceDifference.toFixed(2)}€ (${percentageChange.toFixed(1)}%)`);
       
-      const created = await storage.createPriceRecommendation(recommendation);
-      console.log(`✅ Recommandation créée:`, created);
-      
-      recommendations.push(created);
+      // Créer une recommandation seulement s'il y a une baisse significative
+      if (priceDifference >= 1 || percentageChange >= 1) {
+        console.log(`📉 Baisse significative détectée - création de la recommandation`);
+        
+        const recommendation: InsertPriceRecommendation = {
+          marketDataId: marketData.id,
+          recommendationType: 'market_kpi',
+          currentPrice: marketData.resalePrice,
+          recommendedPrice: kpiResults.recommendedBuybackPrice,
+          confidence: this.calculateConfidence(kpiResults),
+          factors: kpiResults.factors,
+          reasoning: kpiResults.reasoning,
+          status: 'pending'
+        };
+        
+        console.log(`🎯 Recommandation à créer:`, recommendation);
+        
+        const created = await storage.createPriceRecommendation(recommendation);
+        console.log(`✅ Recommandation créée:`, created);
+        
+        recommendations.push(created);
+      } else {
+        console.log(`➡️ Aucune baisse significative - pas de recommandation créée`);
+      }
     }
     
     console.log(`📈 Total des recommandations: ${recommendations.length} (nouvelles + conservées)`);

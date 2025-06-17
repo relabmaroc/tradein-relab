@@ -95,6 +95,16 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Implemented selective recommendation creation based on price reductions
+  - MODIFIED: generateMarketKpiRecommendations to only create recommendations when there's a significant price decrease
+  - LOGIC: Recommendations now only created when price difference is ≥1€ or ≥1% reduction from current price
+  - ENHANCED: Detailed price analysis logging to track actual vs recommended prices
+  - IMPROVED: More targeted recommendations focusing on actionable price adjustments
+  - STATUS: System now generates recommendations only for products requiring price reductions
+- **June 17, 2025**: Implemented conditional display for recommendations section
+  - MODIFIED: Market KPI page to show recommendations section only when recommendations exist
+  - ENHANCED: Cleaner interface without empty recommendation tables
+  - IMPROVED: User experience by hiding sections until relevant data is available
 - **June 17, 2025**: Implemented recommendation preservation during file uploads
   - MODIFIED: generateMarketKpiRecommendations method to check for existing recommendations before creating new ones
   - LOGIC: System now preserves approved and pending recommendations when uploading new market data files

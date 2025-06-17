@@ -321,6 +321,28 @@ export default function Header() {
                       </Button>
                     </SheetClose>
                     
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start" asChild>
+                        <Link href="/admin/market-kpi">
+                          <div className="flex items-center">
+                            <BarChart className="mr-2 h-4 w-4" />
+                            KPI Marché
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start" asChild>
+                        <Link href="/admin/price-config">
+                          <div className="flex items-center">
+                            <Settings className="mr-2 h-4 w-4" />
+                            Config Prix Dynamique
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    
                     {user?.role === "admin" && (
                       <>
                         <SheetClose asChild>

@@ -95,6 +95,16 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Completed Dynamic Price Configuration System Implementation
+  - CREATED: Complete PriceConfigRule schema and storage methods for dynamic price adjustments
+  - BACKEND: Full API implementation with 5 new routes (/api/price-config/*)
+  - FRONTEND: New PriceConfigPage with rule management, statistics dashboard, and configuration interface
+  - DATABASE: Added PriceConfigRules table with fields for sell_through_rate and days_in_stock conditions
+  - NAVIGATION: Added "Config Prix Dynamique" link to admin menu for easy access
+  - FEATURES: Create/edit/delete rules, priority-based rule application, automatic price adjustment calculations
+  - CALCULATIONS: Rules applied based on sell_through_rate ranges and days_in_stock thresholds with adjustment factors
+  - INTEGRATION: Complete end-to-end system from rule configuration to automatic price recommendations
+  - STATUS: Ready for production use with real market data and dynamic pricing rules
 - **June 17, 2025**: Implemented Market KPI-based Price Recommendation System
   - CREATED: Complete market-kpi-service.ts with automatic KPI calculations (Stock Pressure Ratio, Aging Penalty)
   - BACKEND: Full API implementation with 7 new routes (/api/market-kpi/*)

@@ -95,6 +95,14 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Implemented automatic price updates upon KPI recommendation approval
+  - CREATED: Automatic price synchronization between Market KPI recommendations and "Gestion Prix Appareils"
+  - BACKEND: Enhanced PATCH /api/market-kpi/recommendations/:id route with automatic pricing updates
+  - LOGIC: When KPI recommendation is approved, system automatically updates corresponding device price in pricing management
+  - FEATURES: Finds existing device pricing by brand/model match or creates new pricing entry if none exists
+  - INTEGRATION: Complete workflow from recommendation approval to immediate price application in device management
+  - TESTED: iPhone 14 recommendation approval (568.40€) successfully updates device pricing automatically
+  - STATUS: Full end-to-end automatic pricing workflow operational
 - **June 17, 2025**: Removed automatic margin deduction from KPI-based pricing calculations
   - REMOVED: Automatic 30% profit margin deduction from recommended buyback prices
   - UPDATED: Price calculation now starts from resale price without margin reduction

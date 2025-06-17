@@ -104,15 +104,7 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
-      links.push(
-        <NavigationMenuItem key="communication">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/communication">
-              Communication
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
+
     }
     
     // Liens pour les administrateurs et middle-admins

@@ -20,6 +20,7 @@ import CreditReport from "@/pages/admin/credit-report";
 import PricingManagement from "@/pages/admin/pricing-management";
 import MarketKpiPage from "@/pages/market-kpi-page";
 import PriceConfigPage from "@/pages/price-config-page";
+import InventoryPage from "@/pages/admin/inventory-page";
 
 
 import SelectUserRole from "@/pages/select-user-role";
@@ -122,7 +123,21 @@ function Router() {
         component={PricingManagement} 
         roles={["admin", "mid_admin"]} 
       />
-      <Route path="/market-kpi" component={MarketKpiPage} />
+      <RoleProtectedRoute 
+        path="/admin/inventory" 
+        component={InventoryPage} 
+        roles={["admin", "mid_admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/market-kpi" 
+        component={MarketKpiPage} 
+        roles={["admin", "mid_admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/market-kpi" 
+        component={MarketKpiPage} 
+        roles={["admin", "mid_admin"]} 
+      />
       <RoleProtectedRoute 
         path="/admin/price-config" 
         component={PriceConfigPage} 

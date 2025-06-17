@@ -95,6 +95,12 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Updated UI terminology in Market KPI interface
+  - REPLACED: "Pression stock" with "Taux de rotation" throughout the interface
+  - REPLACED: "Données de marché" with "Recommandation IA" in all UI elements
+  - UPDATED: Tab navigation labels and card titles to reflect new terminology
+  - UPDATED: File download template name to "template_recommandations_ia"
+  - ENHANCED: User experience with consistent French terminology aligned to business requirements
 - **June 17, 2025**: Implemented Dynamic Discount Configuration Interface
   - REPLACED: "Recommandations" tab with "Configuration" tab in market-kpi page
   - CREATED: ConfigurationSection component with dynamic discount tables

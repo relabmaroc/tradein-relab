@@ -429,7 +429,7 @@ export default function MarketKpiPage() {
       const a = document.createElement('a');
       a.style.display = 'none';
       a.href = url;
-      a.download = `template_donnees_marche_${Date.now()}.xlsx`;
+      a.download = `template_recommandations_ia_${Date.now()}.xlsx`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -533,7 +533,7 @@ export default function MarketKpiPage() {
       <Tabs defaultValue="upload" className="space-y-4">
         <TabsList>
           <TabsTrigger value="upload">Upload & Configuration</TabsTrigger>
-          <TabsTrigger value="data">Données de marché</TabsTrigger>
+          <TabsTrigger value="data">Recommandations IA</TabsTrigger>
           <TabsTrigger value="recommendations">Configuration</TabsTrigger>
         </TabsList>
 
@@ -621,7 +621,7 @@ export default function MarketKpiPage() {
                 <div className="text-center py-8">Chargement des données...</div>
               ) : marketData.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  Aucune donnée de marché disponible. Uploadez un fichier Excel pour commencer.
+                  Aucune recommandation IA disponible. Uploadez un fichier Excel pour commencer.
                 </div>
               ) : (
                 <div className="space-y-4">

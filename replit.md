@@ -95,6 +95,13 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Implemented recommendation preservation during file uploads
+  - MODIFIED: generateMarketKpiRecommendations method to check for existing recommendations before creating new ones
+  - LOGIC: System now preserves approved and pending recommendations when uploading new market data files
+  - BEHAVIOR: Only rejected recommendations are replaced with new calculations
+  - PREVENTS: Loss of user decisions (approved/rejected status) during data updates
+  - ENHANCED: Better workflow continuity for users managing pricing recommendations
+  - STATUS: Recommendations persist across multiple file uploads while maintaining data freshness
 - **June 17, 2025**: Implemented automatic price updates upon KPI recommendation approval
   - CREATED: Automatic price synchronization between Market KPI recommendations and "Gestion Prix Appareils"
   - BACKEND: Enhanced PATCH /api/market-kpi/recommendations/:id route with automatic pricing updates

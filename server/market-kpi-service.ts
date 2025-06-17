@@ -215,10 +215,32 @@ export class MarketKpiService {
     const marketDataList = await storage.getMarketDataByUser(userId);
     console.log(`📊 Données de marché trouvées: ${marketDataList.length}`);
     
+    // Récupérer les recommandations existantes pour éviter les doublons
+    const existingRecommendations = await storage.getPriceRecommendationsByUser(userId);
+    console.log(`📋 Recommandations existantes: ${existingRecommendations.length}`);
+    
     const recommendations: PriceRecommendation[] = [];
     
     for (const marketData of marketDataList) {
       console.log(`🔍 Traitement de: ${marketData.deviceModel} ${marketData.storage}`);
+      
+      // Vérifier si une recommandation existe déjà pour cette donnée de marché
+      const existingRecommendation = existingRecommendations.find(rec => 
+        rec.marketDataId === marketData.id
+      );
+      
+      if (existingRecommendation) {
+        console.log(`⚠️ Recommandation existante trouvée pour ${marketData.deviceModel} ${marketData.storage} (statut: ${existingRecommendation.status})`);
+        
+        // Si la recommandation existe déjà et n'est pas rejetée, on la garde
+        if (existingRecommendation.status !== 'rejected') {
+          console.log(`✅ Conservation de la recommandation existante`);
+          recommendations.push(existingRecommendation);
+          continue;
+        } else {
+          console.log(`🔄 Remplacement de la recommandation rejetée`);
+        }
+      }
       
       // Calculer les KPI à nouveau pour s'assurer de la fraîcheur
       const uploadData: MarketDataUpload = {
@@ -255,7 +277,7 @@ export class MarketKpiService {
       recommendations.push(created);
     }
     
-    console.log(`📈 Total des recommandations générées: ${recommendations.length}`);
+    console.log(`📈 Total des recommandations: ${recommendations.length} (nouvelles + conservées)`);
     return recommendations;
   }
   

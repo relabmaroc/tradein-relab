@@ -612,29 +612,25 @@ export default function MarketKpiPage() {
             </CardContent>
           </Card>
 
-          {/* Section Recommandations IA - Tableau dynamique */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calculator className="h-5 w-5" />
-                Recommandations IA générées automatiquement
-              </CardTitle>
-              <CardDescription>
-                Recommandations de prix générées en fonction de la configuration et validées par l'IA
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {isLoadingRecommendations ? (
-                <div className="flex items-center justify-center py-8">
-                  <RefreshCw className="h-6 w-6 animate-spin mr-2" />
-                  Chargement des recommandations...
-                </div>
-              ) : recommendations.length === 0 ? (
-                <div className="text-center py-8">
-                  <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                  <p className="text-muted-foreground">Aucune recommandation disponible. Uploadez des données et générez des recommandations.</p>
-                </div>
-              ) : (
+          {/* Section Recommandations IA - Tableau dynamique - Affichage conditionnel */}
+          {(isLoadingRecommendations || recommendations.length > 0) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Calculator className="h-5 w-5" />
+                  Recommandations IA générées automatiquement
+                </CardTitle>
+                <CardDescription>
+                  Recommandations de prix générées en fonction de la configuration et validées par l'IA
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isLoadingRecommendations ? (
+                  <div className="flex items-center justify-center py-8">
+                    <RefreshCw className="h-6 w-6 animate-spin mr-2" />
+                    Chargement des recommandations...
+                  </div>
+                ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
@@ -724,9 +720,10 @@ export default function MarketKpiPage() {
                     </TableBody>
                   </Table>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+                )}
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         <TabsContent value="configuration" className="space-y-4">

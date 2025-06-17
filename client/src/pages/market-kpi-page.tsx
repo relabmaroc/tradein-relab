@@ -511,7 +511,9 @@ export default function MarketKpiPage() {
               <BarChart3 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats.averageStockPressure.toFixed(1)}</div>
+              <div className="text-2xl font-bold">
+                {stats?.averageStockPressure ? stats.averageStockPressure.toFixed(1) : '0.0'}
+              </div>
             </CardContent>
           </Card>
           <Card>

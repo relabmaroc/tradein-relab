@@ -11,7 +11,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Upload, Download, RefreshCw, Package, TrendingUp, AlertCircle, CheckCircle, X } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 
-
 interface PartnerInventory {
   id: number;
   partnerId: string;
@@ -65,7 +64,7 @@ export default function InventoryManagement() {
   const { toast } = useToast();
   const [uploadFile, setUploadFile] = useState<File | null>(null);
 
-  // Queries
+  // Queries avec gestion des valeurs par défaut
   const { data: inventory = [], isLoading: inventoryLoading, refetch: refetchInventory } = useQuery<PartnerInventory[]>({
     queryKey: ["/api/inventory"],
   });
@@ -77,6 +76,20 @@ export default function InventoryManagement() {
   const { data: stats, isLoading: statsLoading } = useQuery<InventoryStats>({
     queryKey: ["/api/inventory/stats"],
   });
+
+  // Valeurs par défaut sécurisées pour les stats
+  const safeStats = stats ? {
+    totalItems: stats.totalItems || 0,
+    totalQuantity: stats.totalQuantity || 0,
+    totalValue: stats.totalValue || 0,
+    byCondition: stats.byCondition || {},
+    byPartner: stats.byPartner || {},
+    recommendations: {
+      pending: stats.recommendations?.pending || 0,
+      approved: stats.recommendations?.approved || 0,
+      rejected: stats.recommendations?.rejected || 0,
+    }
+  } : null;
 
   // Mutations
   const uploadMutation = useMutation({
@@ -98,7 +111,7 @@ export default function InventoryManagement() {
     onError: (error: any) => {
       toast({
         title: "Erreur d'upload",
-        description: error.message || "Erreur lors de l'upload du fichier",
+        description: error.message || "Une erreur est survenue lors de l'upload",
         variant: "destructive",
       });
     },
@@ -106,21 +119,20 @@ export default function InventoryManagement() {
 
   const generateCoefficientMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/recommendations/generate/coefficient');
+      const response = await apiRequest('POST', '/api/recommendations/generate-coefficient');
       return response.json();
     },
     onSuccess: (data) => {
       toast({
         title: "Recommandations générées",
-        description: data.message,
+        description: `${data.count} recommandations coefficient créées`,
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/inventory/stats"] });
+      refetchRecommendations();
     },
     onError: (error: any) => {
       toast({
         title: "Erreur de génération",
-        description: error.message || "Erreur lors de la génération",
+        description: error.message || "Erreur lors de la génération des recommandations",
         variant: "destructive",
       });
     },
@@ -128,27 +140,26 @@ export default function InventoryManagement() {
 
   const generateDynamicMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/recommendations/generate/dynamic');
+      const response = await apiRequest('POST', '/api/recommendations/generate-dynamic');
       return response.json();
     },
     onSuccess: (data) => {
       toast({
         title: "Recommandations générées",
-        description: data.message,
+        description: `${data.count} recommandations dynamiques créées`,
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/inventory/stats"] });
+      refetchRecommendations();
     },
     onError: (error: any) => {
       toast({
         title: "Erreur de génération",
-        description: error.message || "Erreur lors de la génération",
+        description: error.message || "Erreur lors de la génération des recommandations",
         variant: "destructive",
       });
     },
   });
 
-  const approveMutation = useMutation({
+  const approveRecommendationMutation = useMutation({
     mutationFn: async (id: number) => {
       const response = await apiRequest('POST', `/api/recommendations/${id}/approve`);
       return response.json();
@@ -158,8 +169,8 @@ export default function InventoryManagement() {
         title: "Recommandation approuvée",
         description: "Le prix a été mis à jour",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/inventory"] });
+      refetchRecommendations();
+      refetchInventory();
       queryClient.invalidateQueries({ queryKey: ["/api/inventory/stats"] });
     },
     onError: (error: any) => {
@@ -171,18 +182,17 @@ export default function InventoryManagement() {
     },
   });
 
-  const rejectMutation = useMutation({
-    mutationFn: async ({ id, reason }: { id: number; reason?: string }) => {
-      const response = await apiRequest('POST', `/api/recommendations/${id}/reject`, { reason });
+  const rejectRecommendationMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest('POST', `/api/recommendations/${id}/reject`);
       return response.json();
     },
     onSuccess: () => {
       toast({
         title: "Recommandation rejetée",
-        description: "La recommandation a été rejetée",
+        description: "La recommandation a été supprimée",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/recommendations"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/inventory/stats"] });
+      refetchRecommendations();
     },
     onError: (error: any) => {
       toast({
@@ -193,7 +203,7 @@ export default function InventoryManagement() {
     },
   });
 
-  const handleFileUpload = () => {
+  const handleUpload = () => {
     if (!uploadFile) {
       toast({
         title: "Aucun fichier sélectionné",
@@ -205,193 +215,220 @@ export default function InventoryManagement() {
     uploadMutation.mutate(uploadFile);
   };
 
-  const getConditionColor = (condition: string) => {
-    switch (condition) {
-      case 'A': return 'bg-green-100 text-green-800';
-      case 'B': return 'bg-blue-100 text-blue-800';
-      case 'C': return 'bg-yellow-100 text-yellow-800';
-      case 'D': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
+  const downloadTemplate = () => {
+    const link = document.createElement('a');
+    link.href = '/inventory_template.xlsx';
+    link.download = 'template_inventaire.xlsx';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'approved': return 'bg-green-100 text-green-800';
-      case 'rejected': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
+  const getStatusBadge = (status: string) => {
+    const statusMap = {
+      'pending': { label: 'En attente', variant: 'secondary' as const },
+      'approved': { label: 'Approuvée', variant: 'default' as const },
+      'rejected': { label: 'Rejetée', variant: 'destructive' as const }
+    };
+    const statusInfo = statusMap[status as keyof typeof statusMap] || { label: status, variant: 'secondary' as const };
+    return <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>;
   };
+
+  const getConditionBadge = (condition: string) => {
+    const conditionMap = {
+      'excellent': { label: 'Excellent', variant: 'default' as const },
+      'good': { label: 'Bon', variant: 'secondary' as const },
+      'fair': { label: 'Moyen', variant: 'outline' as const },
+      'poor': { label: 'Mauvais', variant: 'destructive' as const }
+    };
+    const conditionInfo = conditionMap[condition as keyof typeof conditionMap] || { label: condition, variant: 'secondary' as const };
+    return <Badge variant={conditionInfo.variant}>{conditionInfo.label}</Badge>;
+  };
+
+  if (inventoryLoading || statsLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <RefreshCw className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
 
   return (
-      <div className="container mx-auto p-6 space-y-6">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold">Gestion d'Inventaire</h1>
-            <p className="text-muted-foreground">
-              Gérez l'inventaire des partenaires et les recommandations de prix
-            </p>
-          </div>
-          <Button 
-            onClick={() => {
-              refetchInventory();
-              refetchRecommendations();
-            }}
-            variant="outline"
-            size="sm"
-          >
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Actualiser
-          </Button>
+    <div className="container mx-auto p-6 space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold">Gestion d'Inventaire</h1>
+          <p className="text-muted-foreground">
+            Gérez l'inventaire des partenaires et les recommandations de prix
+          </p>
         </div>
+        <Button onClick={() => window.location.reload()} variant="outline">
+          <RefreshCw className="h-4 w-4 mr-2" />
+          Actualiser
+        </Button>
+      </div>
 
-        {/* Statistiques */}
-        {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Articles</CardTitle>
-                <Package className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stats.totalItems}</div>
-                <p className="text-xs text-muted-foreground">
-                  {stats.totalQuantity} unités au total
-                </p>
-              </CardContent>
-            </Card>
+      {/* Statistiques */}
+      {safeStats && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Articles</CardTitle>
+              <Package className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{safeStats.totalItems}</div>
+              <p className="text-xs text-muted-foreground">
+                {safeStats.totalQuantity} unités au total
+              </p>
+            </CardContent>
+          </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Valeur Totale</CardTitle>
-                <TrendingUp className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{(stats.totalValue || 0).toFixed(2)}€</div>
-                <p className="text-xs text-muted-foreground">
-                  Inventaire valorisé
-                </p>
-              </CardContent>
-            </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Valeur Totale</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{safeStats.totalValue.toFixed(2)}€</div>
+              <p className="text-xs text-muted-foreground">
+                Inventaire valorisé
+              </p>
+            </CardContent>
+          </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Recommandations</CardTitle>
-                <AlertCircle className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stats.recommendations.pending}</div>
-                <p className="text-xs text-muted-foreground">
-                  En attente d'approbation
-                </p>
-              </CardContent>
-            </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Recommandations</CardTitle>
+              <AlertCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{safeStats.recommendations.pending}</div>
+              <p className="text-xs text-muted-foreground">
+                En attente d'approbation
+              </p>
+            </CardContent>
+          </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Approuvées</CardTitle>
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stats.recommendations.approved}</div>
-                <p className="text-xs text-muted-foreground">
-                  Recommandations appliquées
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Approuvées</CardTitle>
+              <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{safeStats.recommendations.approved}</div>
+              <p className="text-xs text-muted-foreground">
+                Recommandations appliquées
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
-        <Tabs defaultValue="inventory" className="space-y-6">
-          <TabsList>
-            <TabsTrigger value="inventory">Inventaire</TabsTrigger>
-            <TabsTrigger value="recommendations">Recommandations</TabsTrigger>
-            <TabsTrigger value="upload">Upload</TabsTrigger>
-          </TabsList>
+      <Tabs defaultValue="inventory" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="inventory">Inventaire</TabsTrigger>
+          <TabsTrigger value="recommendations">Recommandations</TabsTrigger>
+          <TabsTrigger value="upload">Upload</TabsTrigger>
+        </TabsList>
 
-          {/* Onglet Inventaire */}
-          <TabsContent value="inventory" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Inventaire des Partenaires</CardTitle>
-                <CardDescription>
-                  Vue d'ensemble de tous les articles en stock
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
+        <TabsContent value="inventory" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Inventaire des Partenaires</CardTitle>
+              <CardDescription>
+                Vue d'ensemble de l'inventaire de tous les partenaires
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {inventory.length === 0 ? (
+                <div className="text-center py-8">
+                  <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">Aucun inventaire disponible</p>
+                </div>
+              ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Partenaire</TableHead>
                         <TableHead>Appareil</TableHead>
-                        <TableHead>Modèle</TableHead>
                         <TableHead>Stockage</TableHead>
-                        <TableHead>Condition</TableHead>
+                        <TableHead>Couleur</TableHead>
+                        <TableHead>État</TableHead>
                         <TableHead>Quantité</TableHead>
                         <TableHead>Prix Actuel</TableHead>
-                        <TableHead>Prix Coût</TableHead>
-                        <TableHead>Lieu</TableHead>
+                        <TableHead>Emplacement</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {inventory.map((item) => (
                         <TableRow key={item.id}>
                           <TableCell className="font-medium">{item.partnerName}</TableCell>
-                          <TableCell>{item.brand} {item.deviceType}</TableCell>
-                          <TableCell>{item.model}</TableCell>
-                          <TableCell>{item.storage || 'N/A'}</TableCell>
-                          <TableCell>
-                            <Badge className={getConditionColor(item.condition)}>
-                              {item.condition}
-                            </Badge>
-                          </TableCell>
+                          <TableCell>{item.brand} {item.model}</TableCell>
+                          <TableCell>{item.storage || '-'}</TableCell>
+                          <TableCell>{item.color || '-'}</TableCell>
+                          <TableCell>{getConditionBadge(item.condition)}</TableCell>
                           <TableCell>{item.quantity}</TableCell>
-                          <TableCell>{item.currentPrice ? `${item.currentPrice}€` : 'N/A'}</TableCell>
-                          <TableCell>{item.costPrice ? `${item.costPrice}€` : 'N/A'}</TableCell>
-                          <TableCell>{item.location || 'N/A'}</TableCell>
+                          <TableCell>{item.currentPrice ? `${item.currentPrice.toFixed(2)}€` : '-'}</TableCell>
+                          <TableCell>{item.location || '-'}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
                 </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-          {/* Onglet Recommandations */}
-          <TabsContent value="recommendations" className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-xl font-semibold">Recommandations de Prix</h2>
-              <div className="space-x-2">
+        <TabsContent value="recommendations" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Recommandations de Prix</CardTitle>
+              <CardDescription>
+                Gérez les recommandations de prix automatiques
+              </CardDescription>
+              <div className="flex gap-2">
                 <Button 
                   onClick={() => generateCoefficientMutation.mutate()}
                   disabled={generateCoefficientMutation.isPending}
-                  variant="outline"
+                  size="sm"
                 >
-                  Générer (Coefficient)
+                  {generateCoefficientMutation.isPending && <RefreshCw className="h-4 w-4 mr-2 animate-spin" />}
+                  Générer Coefficient
                 </Button>
                 <Button 
                   onClick={() => generateDynamicMutation.mutate()}
                   disabled={generateDynamicMutation.isPending}
+                  size="sm"
+                  variant="outline"
                 >
-                  Générer (Dynamique)
+                  {generateDynamicMutation.isPending && <RefreshCw className="h-4 w-4 mr-2 animate-spin" />}
+                  Générer Dynamique
                 </Button>
               </div>
-            </div>
-
-            <Card>
-              <CardContent className="pt-6">
+            </CardHeader>
+            <CardContent>
+              {recommendationsLoading ? (
+                <div className="flex justify-center py-8">
+                  <RefreshCw className="h-6 w-6 animate-spin" />
+                </div>
+              ) : recommendations.length === 0 ? (
+                <div className="text-center py-8">
+                  <AlertCircle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">Aucune recommandation disponible</p>
+                </div>
+              ) : (
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
+                        <TableHead>ID Inventaire</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead>Prix Actuel</TableHead>
                         <TableHead>Prix Recommandé</TableHead>
                         <TableHead>Confiance</TableHead>
-                        <TableHead>Raison</TableHead>
                         <TableHead>Statut</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
@@ -399,35 +436,33 @@ export default function InventoryManagement() {
                     <TableBody>
                       {recommendations.map((rec) => (
                         <TableRow key={rec.id}>
+                          <TableCell>{rec.inventoryId}</TableCell>
                           <TableCell>
-                            <Badge variant="outline">{rec.recommendationType}</Badge>
-                          </TableCell>
-                          <TableCell>{rec.currentPrice ? `${rec.currentPrice}€` : 'N/A'}</TableCell>
-                          <TableCell className="font-medium">{rec.recommendedPrice}€</TableCell>
-                          <TableCell>{rec.confidence ? `${Math.round(rec.confidence * 100)}%` : 'N/A'}</TableCell>
-                          <TableCell className="max-w-xs truncate">{rec.reasoning}</TableCell>
-                          <TableCell>
-                            <Badge className={getStatusColor(rec.status)}>
-                              {rec.status}
+                            <Badge variant={rec.recommendationType === 'coefficient' ? 'default' : 'secondary'}>
+                              {rec.recommendationType === 'coefficient' ? 'Coefficient' : 'Dynamique'}
                             </Badge>
                           </TableCell>
+                          <TableCell>{rec.currentPrice ? `${rec.currentPrice.toFixed(2)}€` : '-'}</TableCell>
+                          <TableCell className="font-medium">{rec.recommendedPrice.toFixed(2)}€</TableCell>
+                          <TableCell>{rec.confidence ? `${(rec.confidence * 100).toFixed(1)}%` : '-'}</TableCell>
+                          <TableCell>{getStatusBadge(rec.status)}</TableCell>
                           <TableCell>
                             {rec.status === 'pending' && (
-                              <div className="flex space-x-2">
+                              <div className="flex gap-1">
                                 <Button
                                   size="sm"
-                                  onClick={() => approveMutation.mutate(rec.id)}
-                                  disabled={approveMutation.isPending}
+                                  onClick={() => approveRecommendationMutation.mutate(rec.id)}
+                                  disabled={approveRecommendationMutation.isPending}
                                 >
-                                  <CheckCircle className="h-4 w-4" />
+                                  <CheckCircle className="h-3 w-3" />
                                 </Button>
                                 <Button
                                   size="sm"
                                   variant="destructive"
-                                  onClick={() => rejectMutation.mutate({ id: rec.id })}
-                                  disabled={rejectMutation.isPending}
+                                  onClick={() => rejectRecommendationMutation.mutate(rec.id)}
+                                  disabled={rejectRecommendationMutation.isPending}
                                 >
-                                  <X className="h-4 w-4" />
+                                  <X className="h-3 w-3" />
                                 </Button>
                               </div>
                             )}
@@ -437,52 +472,58 @@ export default function InventoryManagement() {
                     </TableBody>
                   </Table>
                 </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-          {/* Onglet Upload */}
-          <TabsContent value="upload" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Upload Inventaire</CardTitle>
-                <CardDescription>
-                  Uploadez un fichier Excel contenant les données d'inventaire
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="file">Fichier Excel</Label>
-                  <Input
-                    id="file"
-                    type="file"
-                    accept=".xlsx,.xls"
-                    onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-                  />
-                </div>
-                
-                <Button 
-                  onClick={handleFileUpload}
-                  disabled={!uploadFile || uploadMutation.isPending}
-                  className="w-full"
-                >
-                  <Upload className="h-4 w-4 mr-2" />
-                  {uploadMutation.isPending ? 'Upload en cours...' : 'Upload Inventaire'}
+        <TabsContent value="upload" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Upload d'Inventaire</CardTitle>
+              <CardDescription>
+                Importez un fichier Excel avec les données d'inventaire
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-4">
+                <Button onClick={downloadTemplate} variant="outline">
+                  <Download className="h-4 w-4 mr-2" />
+                  Télécharger Template
                 </Button>
+              </div>
 
-                <div className="text-sm text-muted-foreground">
-                  <p><strong>Format attendu:</strong></p>
-                  <ul className="list-disc list-inside space-y-1 mt-2">
-                    <li>Partner ID, Partner Name, Device Type, Brand, Model</li>
-                    <li>Storage, Color, Condition, Quantity</li>
-                    <li>Current Price, Cost Price, Target Margin</li>
-                    <li>Rotation Days, Location, Notes</li>
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
+              <div className="space-y-2">
+                <Label htmlFor="upload">Fichier Excel</Label>
+                <Input
+                  id="upload"
+                  type="file"
+                  accept=".xlsx,.xls"
+                  onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+                />
+              </div>
+
+              <Button 
+                onClick={handleUpload}
+                disabled={!uploadFile || uploadMutation.isPending}
+                className="w-full"
+              >
+                {uploadMutation.isPending ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                    Upload en cours...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-4 w-4 mr-2" />
+                    Upload Inventaire
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
   );
 }

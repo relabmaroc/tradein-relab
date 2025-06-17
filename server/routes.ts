@@ -3593,6 +3593,9 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       // Traiter le fichier Excel et extraire les données de marché
       const marketDataList = await marketKpiService.processMarketDataExcel(fileBuffer);
       
+      // Initialiser la configuration KPI par défaut si nécessaire
+      await marketKpiService.initializeDefaultKpiConfig();
+      
       // Sauvegarder les données en base
       const savedData = await marketKpiService.uploadMarketData(userId, marketDataList);
       

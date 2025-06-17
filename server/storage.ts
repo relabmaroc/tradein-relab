@@ -1031,7 +1031,7 @@ export class MemStorage implements IStorage {
   }
 
   async getKpiConfigByName(name: string): Promise<KpiConfig | undefined> {
-    return this.kpiConfigs.find(config => config.configName === name);
+    return this.kpiConfigs.find(config => config.name === name);
   }
 
   async getAllKpiConfigs(): Promise<KpiConfig[]> {

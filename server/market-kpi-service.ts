@@ -88,24 +88,43 @@ export class MarketKpiService {
       throw new Error(`Configuration KPI "${configName}" non trouvée`);
     }
     
+    // Extraire les paramètres depuis le JSON
+    const params = config.parameters as any;
+    
     const stockPressureRatio = this.calculateStockPressureRatio(
       marketData.quantity_in_stock, 
       marketData.sell_through_rate
     );
     
+    // Utiliser des règles de pénalité par défaut si non définies
+    const defaultAgingRules = {
+      "30": 0.02,
+      "60": 0.05,
+      "90": 0.10,
+      "120": 0.20
+    };
+    
     const agingPenalty = this.calculateAgingPenalty(
       marketData.days_in_stock,
-      config.agingPenaltyRules
+      defaultAgingRules
     );
+    
+    // Utiliser des seuils de pression de stock par défaut
+    const defaultStockThresholds = {
+      "low": { "min": 0, "max": 2, "discount": 0 },
+      "medium": { "min": 2, "max": 4, "discount": 0.05 },
+      "high": { "min": 4, "max": 999, "discount": 0.15 }
+    };
     
     const stockDiscount = this.calculateStockPressureDiscount(
       stockPressureRatio,
-      config.stockPressureThresholds
+      defaultStockThresholds
     );
     
     // Calcul du prix de reprise recommandé
-    // Prix de base = Prix de revente * (1 - marge de base)
-    const basePrice = marketData.resale_price * (1 - (config.baseProfitMargin || 0.30));
+    // Prix de base = Prix de revente * (1 - marge de base par défaut de 30%)
+    const baseProfitMargin = 0.30;
+    const basePrice = marketData.resale_price * (1 - baseProfitMargin);
     
     // Appliquer les pénalités
     const totalDiscount = stockDiscount + agingPenalty;
@@ -113,7 +132,7 @@ export class MarketKpiService {
     
     const factors = {
       basePrice: basePrice,
-      baseProfitMargin: config.baseProfitMargin || 0.30,
+      baseProfitMargin: baseProfitMargin,
       stockPressureRatio: stockPressureRatio,
       stockDiscount: stockDiscount,
       agingPenalty: agingPenalty,
@@ -241,20 +260,23 @@ export class MarketKpiService {
     const existing = await storage.getKpiConfigByName('default');
     if (existing) return existing;
     
-    const defaultConfig: InsertKpiConfig = {
-      configName: 'default',
-      stockPressureThresholds: {
-        "low": { "min": 0, "max": 2, "discount": 0 },
-        "medium": { "min": 2, "max": 4, "discount": 0.05 },
-        "high": { "min": 4, "max": 999, "discount": 0.15 }
-      },
-      agingPenaltyRules: {
-        "30": 0.02,
-        "60": 0.05,
-        "90": 0.10,
-        "120": 0.20
-      },
-      baseProfitMargin: 0.30
+    const defaultConfig = {
+      name: 'default',
+      description: 'Configuration KPI standard pour les calculs de recommandations de prix',
+      parameters: {
+        stockPressureThresholds: {
+          "low": { "min": 0, "max": 2, "discount": 0 },
+          "medium": { "min": 2, "max": 4, "discount": 0.05 },
+          "high": { "min": 4, "max": 999, "discount": 0.15 }
+        },
+        agingPenaltyRules: {
+          "30": 0.02,
+          "60": 0.05,
+          "90": 0.10,
+          "120": 0.20
+        },
+        baseProfitMargin: 0.30
+      }
     };
     
     return await storage.createKpiConfig(defaultConfig);

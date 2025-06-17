@@ -95,6 +95,14 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **June 17, 2025**: Resolved Market KPI data display issues and blank page errors
+  - FIXED: Critical blank page error when uploading files due to undefined values calling .toFixed()
+  - CORRECTED: Market data linking in recommendations table (modèle, capacité, taux de rotation, âge stock)
+  - ENHANCED: Added null safety checks for all statistical calculations and display functions
+  - UPDATED: PriceRecommendation interface to include marketDataId for proper data relationships
+  - IMPLEMENTED: Helper function getMarketDataForRecommendation() to link recommendations with market data
+  - RESOLVED: TypeScript errors and JSX syntax issues in table structure
+  - TESTED: Complete workflow from data upload to recommendation generation and approval/rejection
 - **June 17, 2025**: Restructured Market KPI page with new two-tab layout
   - RESTRUCTURED: Market KPI page with "Upload & Recommandations IA" and "Configuration" tabs
   - CREATED: Dynamic recommendations table with model, capacity, sell-through rate, stock age, current price, recommended price, and justification columns

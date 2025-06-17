@@ -671,53 +671,53 @@ export default function MarketKpiPage() {
                                 {daysInStock}j
                               </Badge>
                             </TableCell>
-                          <TableCell className="font-mono">{formatCurrency(recommendation.currentPrice)}</TableCell>
-                          <TableCell className="font-mono font-bold text-green-600">
-                            {formatCurrency(recommendation.recommendedPrice)}
-                          </TableCell>
-                          <TableCell className="max-w-xs">
-                            <div className="text-sm text-muted-foreground truncate" title={recommendation.reasoning}>
-                              {recommendation.reasoning || "Recommandation basée sur les KPI de marché"}
-                            </div>
-                          </TableCell>
-                          <TableCell>{getRecommendationStatusBadge(recommendation.status)}</TableCell>
-                          <TableCell>
-                            <div className="flex gap-1">
-                              {recommendation.status === 'pending' && (
-                                <>
+                            <TableCell className="font-mono">{formatCurrency(recommendation.currentPrice)}</TableCell>
+                            <TableCell className="font-mono font-bold text-green-600">
+                              {formatCurrency(recommendation.recommendedPrice)}
+                            </TableCell>
+                            <TableCell className="max-w-xs">
+                              <div className="text-sm text-muted-foreground truncate" title={recommendation.reasoning}>
+                                {recommendation.reasoning || "Recommandation basée sur les KPI de marché"}
+                              </div>
+                            </TableCell>
+                            <TableCell>{getRecommendationStatusBadge(recommendation.status)}</TableCell>
+                            <TableCell>
+                              <div className="flex gap-1">
+                                {recommendation.status === 'pending' && (
+                                  <>
+                                    <Button
+                                      size="sm"
+                                      variant="default"
+                                      onClick={() => handleApproveRecommendation(recommendation.id)}
+                                      disabled={updateRecommendationStatusMutation.isPending}
+                                    >
+                                      <CheckCircle className="h-3 w-3 mr-1" />
+                                      Approuver
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="destructive"
+                                      onClick={() => handleRejectRecommendation(recommendation.id)}
+                                      disabled={updateRecommendationStatusMutation.isPending}
+                                    >
+                                      <XCircle className="h-3 w-3 mr-1" />
+                                      Rejeter
+                                    </Button>
+                                  </>
+                                )}
+                                {recommendation.status !== 'pending' && (
                                   <Button
                                     size="sm"
-                                    variant="default"
-                                    onClick={() => handleApproveRecommendation(recommendation.id)}
+                                    variant="outline"
+                                    onClick={() => updateRecommendationStatusMutation.mutate({ id: recommendation.id, status: 'pending' as 'approved' | 'rejected' | 'pending' })}
                                     disabled={updateRecommendationStatusMutation.isPending}
                                   >
-                                    <CheckCircle className="h-3 w-3 mr-1" />
-                                    Approuver
+                                    <Edit className="h-3 w-3 mr-1" />
+                                    Modifier
                                   </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    onClick={() => handleRejectRecommendation(recommendation.id)}
-                                    disabled={updateRecommendationStatusMutation.isPending}
-                                  >
-                                    <XCircle className="h-3 w-3 mr-1" />
-                                    Rejeter
-                                  </Button>
-                                </>
-                              )}
-                              {recommendation.status !== 'pending' && (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => updateRecommendationStatusMutation.mutate({ id: recommendation.id, status: 'pending' as 'approved' | 'rejected' | 'pending' })}
-                                  disabled={updateRecommendationStatusMutation.isPending}
-                                >
-                                  <Edit className="h-3 w-3 mr-1" />
-                                  Modifier
-                                </Button>
-                              )}
-                            </div>
-                          </TableCell>
+                                )}
+                              </div>
+                            </TableCell>
                           </TableRow>
                         );
                       })}

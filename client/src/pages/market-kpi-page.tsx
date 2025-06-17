@@ -356,7 +356,7 @@ export default function MarketKpiPage() {
     onSuccess: (data) => {
       toast({
         title: "Upload réussi",
-        description: `${data.count} entrées de données de marché uploadées avec succès`,
+        description: `${data.count} entrées de recommandation IA uploadées avec succès`,
       });
       queryClient.invalidateQueries({ queryKey: ['/api/market-kpi/data'] });
       queryClient.invalidateQueries({ queryKey: ['/api/market-kpi/stats'] });
@@ -502,7 +502,7 @@ export default function MarketKpiPage() {
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Pression stock moyenne</CardTitle>
+              <CardTitle className="text-sm font-medium">Taux de rotation moyen</CardTitle>
               <BarChart3 className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -542,10 +542,10 @@ export default function MarketKpiPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Upload className="h-5 w-5" />
-                Upload des données de marché
+                Upload des Recommandations IA
               </CardTitle>
               <CardDescription>
-                Uploadez un fichier Excel contenant les données de marché pour générer des recommandations de prix automatiques
+                Uploadez un fichier Excel contenant les recommandations IA pour générer des recommandations de prix automatiques
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -588,7 +588,7 @@ export default function MarketKpiPage() {
                 Génération des recommandations
               </CardTitle>
               <CardDescription>
-                Générez automatiquement des recommandations de prix basées sur les données de marché uploadées
+                Générez automatiquement des recommandations de prix basées sur les recommandations IA uploadées
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -601,7 +601,7 @@ export default function MarketKpiPage() {
               </Button>
               {marketData.length === 0 && (
                 <p className="text-sm text-muted-foreground mt-2">
-                  Vous devez d'abord uploader des données de marché
+                  Vous devez d'abord uploader des recommandations IA
                 </p>
               )}
             </CardContent>
@@ -611,9 +611,9 @@ export default function MarketKpiPage() {
         <TabsContent value="data" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Données de marché</CardTitle>
+              <CardTitle>Recommandations IA</CardTitle>
               <CardDescription>
-                Vue d'ensemble des données de marché uploadées et de leurs indicateurs KPI
+                Vue d'ensemble des recommandations IA uploadées et de leurs indicateurs KPI
               </CardDescription>
             </CardHeader>
             <CardContent>

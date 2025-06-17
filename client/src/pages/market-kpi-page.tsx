@@ -377,7 +377,7 @@ export default function MarketKpiPage() {
     onSuccess: (data) => {
       toast({
         title: "Recommandations générées",
-        description: `${data.generatedCount || 0} recommandations IA créées automatiquement`,
+        description: `${data.count || 0} recommandations IA créées automatiquement`,
       });
       queryClient.invalidateQueries({ queryKey: ['/api/market-kpi/recommendations'] });
     },

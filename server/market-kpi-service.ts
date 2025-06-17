@@ -207,10 +207,16 @@ export class MarketKpiService {
   
   // Générer des recommandations basées sur les KPI de marché
   async generateMarketKpiRecommendations(userId: number): Promise<PriceRecommendation[]> {
+    console.log(`🔄 Génération des recommandations pour l'utilisateur ${userId}`);
+    
     const marketDataList = await storage.getMarketDataByUser(userId);
+    console.log(`📊 Données de marché trouvées: ${marketDataList.length}`);
+    
     const recommendations: PriceRecommendation[] = [];
     
     for (const marketData of marketDataList) {
+      console.log(`🔍 Traitement de: ${marketData.deviceModel} ${marketData.storage}`);
+      
       // Calculer les KPI à nouveau pour s'assurer de la fraîcheur
       const uploadData: MarketDataUpload = {
         device_model: marketData.deviceModel,
@@ -221,7 +227,10 @@ export class MarketKpiService {
         days_in_stock: marketData.daysInStock
       };
       
+      console.log(`📋 Données upload:`, uploadData);
+      
       const kpiResults = await this.calculateKPIs(uploadData);
+      console.log(`💡 KPI calculés:`, kpiResults);
       
       // Créer la recommandation
       const recommendation: InsertPriceRecommendation = {
@@ -235,10 +244,15 @@ export class MarketKpiService {
         status: 'pending'
       };
       
+      console.log(`🎯 Recommandation à créer:`, recommendation);
+      
       const created = await storage.createPriceRecommendation(recommendation);
+      console.log(`✅ Recommandation créée:`, created);
+      
       recommendations.push(created);
     }
     
+    console.log(`📈 Total des recommandations générées: ${recommendations.length}`);
     return recommendations;
   }
   

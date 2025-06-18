@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La surface arrière est lisse, brillante et réfléchissante, produisant des reflets nets.  Elle présente également des fissures caractéristiques du verre.  L'absence de texture visible exclut l'aluminium, le titane et l'acier inoxydable. La couleur et la brillance ne correspondent pas à la céramique ou au plastique.",
+  "overall_grade": "D",
+  "grade_justification": "Présence de multiples fissures et rayures importantes sur la coque arrière en verre.",
+  "damages": {
+    "scratches": "De nombreuses rayures sont visibles sur toute la surface arrière.  La majorité sont des micro-rayures superficielles, mais plusieurs rayures plus profondes et plus longues sont présentes, notamment dans le coin inférieur gauche et près du module caméra.  Certaines de ces rayures plus importantes mesurent plusieurs millimètres de longueur.",
+    "cracks": "Plusieurs fissures sont visibles sur la coque arrière, principalement concentrées dans le coin inférieur gauche.  Une fissure plus importante s'étend sur environ 1 cm.  D'autres fissures plus petites sont dispersées sur la surface.",
+    "discoloration": "Aucune",
+    "oxidation": "Aucune",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "L'état des lentilles de la caméra est difficile à évaluer avec précision à cause des reflets et des dommages sur la coque arrière.  Cependant, aucun dommage apparent n'est visible sur les lentilles elles-mêmes.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme étant du verre a été essentielle pour l'évaluation des dommages. Les fissures observées sont un défaut critique pour le verre, impactant significativement la note globale.  L'abondance de rayures, bien que la plupart soient superficielles, contribue également à la mauvaise note.",
+  "executionTime": 9099,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750174774677-920978533.jpeg"
+}

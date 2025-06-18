@@ -224,10 +224,13 @@ export class MarketKpiService {
     for (const marketData of marketDataList) {
       console.log(`🔍 Traitement de: ${marketData.deviceModel} ${marketData.storage}`);
       
-      // Vérifier si une recommandation existe déjà pour cette donnée de marché
-      const existingRecommendation = existingRecommendations.find(rec => 
-        rec.marketDataId === marketData.id
-      );
+      // Vérifier si une recommandation existe déjà pour ce modèle/capacité (éviter les doublons)
+      const existingRecommendation = existingRecommendations.find(rec => {
+        const existingMarketData = marketDataList.find(md => md.id === rec.marketDataId);
+        return existingMarketData && 
+               existingMarketData.deviceModel === marketData.deviceModel && 
+               existingMarketData.storage === marketData.storage;
+      });
       
       if (existingRecommendation) {
         console.log(`⚠️ Recommandation existante trouvée pour ${marketData.deviceModel} ${marketData.storage} (statut: ${existingRecommendation.status})`);

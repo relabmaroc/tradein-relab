@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche supérieure présente une surface satinée avec des reflets réguliers, caractéristiques de l'aluminium anodisé.  La couleur claire correspond également à ce matériau.  Aucune texture de brossage n'est visible, excluant le titane. L'absence de reflets déformants et l'aspect moins 'massif' permettent d'écarter l'acier inoxydable.",
+  "overall_grade": "B",
+  "grade_justification": "Plusieurs micro-rayures sont visibles le long de la tranche supérieure, notamment près du coin.  Ces rayures sont suffisamment marquées pour être visibles sans lumière rasante, justifiant un grade B.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures le long de la tranche supérieure, plus concentrées près du coin.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas d'altération ni d'abrasion visible.",
+  "mic_condition": "Les ouvertures pour microphones semblent en bon état, sans obstruction ni dommage apparent.",
+  "sensors_condition": "Non visible sur l'image.",
+  "antenna_lines_condition": "Non visible sur l'image.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucune remarque particulière.",
+  "executionTime": 6811,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750581425410-628093297.jpeg"
+}

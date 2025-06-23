@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La surface arrière est lisse, brillante et produit des reflets nets, caractéristiques du verre.  L'absence de texture visible exclut l'aluminium anodisé et le titane brossé. L'effet miroir n'est pas aussi prononcé que sur l'acier inoxydable poli. La couleur rose et la translucidité autour du logo Apple confirment qu'il s'agit de verre.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état, avec seulement quelques micro-rayures superficielles.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles sont visibles sur la partie inférieure de la coque arrière. Elles sont très fines et à peine visibles.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Présence d'un film/skin incertaine",
+  "assessment_notes": "L'identification du matériau comme verre a permis de distinguer les reflets de la lumière des véritables rayures. Les micro-rayures observées sont superficielles et n'affectent pas significativement l'aspect général de la coque arrière.",
+  "executionTime": 6162,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750582037963-729460028.jpeg"
+}

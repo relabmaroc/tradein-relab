@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "Surface satinée avec des reflets nets et réguliers. Couleur claire (rosé gold dans ce cas). Absence de texture brossée visible et absence du bouton Action, excluant le titane.",
+  "overall_grade": "B",
+  "grade_justification": "Présence de quelques micro-rayures visibles et au moins une rayure plus prononcée près du bouton de volume supérieur.",
+  "damages": {
+    "scratches": "Micro-rayures légères sur la majeure partie de la tranche visible, une rayure plus marquée près du bouton volume +.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, malgré les micro-rayures mentionnées.",
+  "button_condition": "Apparent bon état, aucune déformation ou dommage visible.",
+  "sim_tray_condition": "Apparent bon état, aucune déformation ou dommage visible.",
+  "antenna_lines_condition": "Non visibles sur cette image.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucune. L'éclairage et l'angle de la photo rendent difficile l'évaluation précise de la profondeur des rayures. Un examen physique sous différents éclairages serait idéal pour confirmer le grade B.",
+  "executionTime": 6807,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750582055301-788510835.jpeg"
+}

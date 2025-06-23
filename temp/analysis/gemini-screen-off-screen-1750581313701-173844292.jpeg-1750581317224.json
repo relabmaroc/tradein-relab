@@ -1,0 +1,12 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "Présence d'une fissure sur le bord inférieur de l'écran.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Une fissure est visible sur le bord inférieur de l'écran.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  D'autres défauts pourraient être présents mais ne sont pas visibles sur l'image.",
+  "executionTime": 3369,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750581313701-173844292.jpeg"
+}

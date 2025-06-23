@@ -1,0 +1,12 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "Présence de fissures sur la partie inférieure de l'écran.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Plusieurs fissures sont visibles dans le coin inférieur droit de l'écran.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran.  L'état du cadre, des boutons ou d'autres composants n'a pas été pris en compte.",
+  "executionTime": 3672,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750581705458-768642679.jpeg"
+}

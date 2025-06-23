@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "Surface satinée avec des reflets nets et une couleur claire. Absence de texture visible de brossage et l'aspect n'est pas celui d'un acier poli miroir.",
+  "overall_grade": "B",
+  "grade_justification": "Présence d'un impact/enfoncement visible sur la tranche inférieure gauche, près du bord.  Malgré l'absence d'autres défauts majeurs, cet impact seul impose un grade B.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Petit impact/enfoncement sur la tranche inférieure gauche.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas d'usure ni de décoloration visible.",
+  "port_condition": "Bon état, aucune rayure ni oxydation visible.",
+  "speaker_grills_condition": "Propres et non obstruées.",
+  "microphone_condition": "Apparence normale, non obstrué ni enfoncé.",
+  "protective_film": "Absent",
+  "assessment_notes": "Aucun",
+  "executionTime": 6393,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750581353735-629392842.jpeg"
+}

@@ -4807,11 +4807,20 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
       // Récupérer les prix de base pour le modèle
       const devicePricing = await pricingService.getAllDevicePricing();
+      console.log(`📋 Total appareils en base: ${devicePricing.length}`);
+      
       const matchingDevice = devicePricing.find(device => 
         device.model.toLowerCase().includes(model.toLowerCase())
       );
+      console.log(`🔍 Appareil trouvé:`, matchingDevice ? {
+        id: matchingDevice.id,
+        model: matchingDevice.model,
+        basePrice: matchingDevice.basePrice,
+        storageUpcharges: matchingDevice.storageUpcharges
+      } : 'Aucun');
 
       if (!matchingDevice) {
+        console.log(`❌ Modèles disponibles:`, devicePricing.map(d => d.model));
         return res.status(404).json({ 
           message: 'Modèle non trouvé dans la base de données' 
         });
@@ -4819,9 +4828,16 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 
       // Prix de base + supplément capacité
       let basePrice = matchingDevice.basePrice;
+      console.log(`💰 Prix de base initial: ${basePrice}€`);
+      
       if (matchingDevice.storageUpcharges && matchingDevice.storageUpcharges[capacity]) {
-        basePrice += matchingDevice.storageUpcharges[capacity];
+        const storageUpcharge = matchingDevice.storageUpcharges[capacity];
+        basePrice += storageUpcharge;
+        console.log(`💾 Supplément ${capacity}: +${storageUpcharge}€`);
+      } else {
+        console.log(`💾 Aucun supplément pour ${capacity}`);
       }
+      console.log(`💰 Prix total après capacité: ${basePrice}€`);
 
       // Récupérer les décotes par grade
       const gradeDiscounts = await pricingService.getAllGradeDiscounts();

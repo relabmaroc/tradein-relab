@@ -160,10 +160,53 @@ export class PricingService {
    */
   async updateDevicePricingById(id: number, updateData: any) {
     try {
+      console.log(`Updating device pricing for ID ${id}:`, updateData);
+      
+      // Vérifier d'abord que l'enregistrement existe
+      const existing = await this.getDevicePricingById(id);
+      if (!existing) {
+        throw new Error('Prix non trouvé');
+      }
+      
+      console.log('Existing device pricing:', existing);
+      
+      // Construire les données de mise à jour
+      const updateFields: any = {
+        updatedAt: new Date()
+      };
+      
+      if (updateData.deviceType) updateFields.deviceType = updateData.deviceType;
+      if (updateData.brand) updateFields.brand = updateData.brand;
+      if (updateData.model) updateFields.model = updateData.model;
+      if (updateData.basePrice !== undefined) updateFields.basePrice = updateData.basePrice;
+      
+      // Gérer les stockages - fusionner avec les valeurs existantes
+      const currentStorageUpcharges = existing.storageUpcharges || {};
+      const newStorageUpcharges = { ...currentStorageUpcharges };
+      
+      if (updateData.storage64GB !== undefined) newStorageUpcharges['64GB'] = updateData.storage64GB;
+      if (updateData.storage128GB !== undefined) newStorageUpcharges['128GB'] = updateData.storage128GB;
+      if (updateData.storage256GB !== undefined) newStorageUpcharges['256GB'] = updateData.storage256GB;
+      if (updateData.storage512GB !== undefined) newStorageUpcharges['512GB'] = updateData.storage512GB;
+      if (updateData.storage1TB !== undefined) newStorageUpcharges['1TB'] = updateData.storage1TB;
+      
+      // Mettre à jour seulement si des changements de stockage sont présents
+      if (updateData.storage64GB !== undefined || updateData.storage128GB !== undefined || 
+          updateData.storage256GB !== undefined || updateData.storage512GB !== undefined || 
+          updateData.storage1TB !== undefined) {
+        updateFields.storageUpcharges = newStorageUpcharges;
+      }
+      
+      console.log('Update fields being applied:', updateFields);
+      
       const [updated] = await db.update(devicePricing)
-        .set(updateData)
+        .set(updateFields)
         .where(sql`${devicePricing.id} = ${id}`)
         .returning();
+      
+      if (!updated) {
+        throw new Error('Échec de la mise à jour');
+      }
       
       console.log('Device pricing updated successfully:', updated);
       return updated;

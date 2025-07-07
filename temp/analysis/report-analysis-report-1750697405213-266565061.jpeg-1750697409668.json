@@ -1,0 +1,29 @@
+{
+  "model": "iPhone 13",
+  "serial": "WP7******Q0T4",
+  "imei": null,
+  "ios": "18.5 (22F76)",
+  "color": "Front Black, Rear Pink",
+  "activationDate": null,
+  "batteryHealth": "76%",
+  "batteryCapacity": 0,
+  "batteryCycles": 1095,
+  "batteryStatus": "Unknown",
+  "storageTotal": 128,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Unknown",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Unknown"
+  },
+  "componentAuthenticity": {
+    "display": "Unknown",
+    "frontCamera": "Unknown",
+    "rearCamera": "Unknown",
+    "battery": "Unknown"
+  },
+  "executionTime": 4454,
+  "partType": ""
+}

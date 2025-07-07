@@ -1,0 +1,7 @@
+{
+  "error": "Erreur lors de l'analyse de l'image",
+  "executionTime": 687,
+  "partType": "screen-off",
+  "errorMessage": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1/models/gemini-1.5-pro:generateContent: [503 Service Unavailable] The model is overloaded. Please try again later.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750697448497-518943891.jpg"
+}

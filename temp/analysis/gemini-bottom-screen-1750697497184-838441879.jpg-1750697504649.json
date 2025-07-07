@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "Surface lisse, reflets nets et réguliers, couleur sombre compatible avec l'aluminium anodisé noir. Absence de texture brossée visible ou d'effet miroir intense excluant respectivement le titane et l'acier inoxydable.",
+  "overall_grade": "B",
+  "grade_justification": "Présence de multiples micro-rayures sur la tranche inférieure, visibles même sans lumière rasante.  Bien que le port et les grilles semblent en bon état, les rayures sur le cadre métallique suffisent à justifier un grade B.",
+  "damages": {
+    "scratches": "Multiples micro-rayures le long de la tranche inférieure.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Bon état général, pas d'usure ou de décoloration visible.",
+  "port_condition": "Bon état, aucune rayure ou dommage apparent.",
+  "speaker_grills_condition": "Apparentent propres et non obstruées.",
+  "microphone_condition": "Apparent net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image fournie ne permet pas une inspection détaillée de la finition. Un examen plus approfondi avec un éclairage contrôlé serait nécessaire pour confirmer l'absence totale de micro-impacts ou de légères déformations sur la tranche.",
+  "executionTime": 7320,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750697497184-838441879.jpg"
+}

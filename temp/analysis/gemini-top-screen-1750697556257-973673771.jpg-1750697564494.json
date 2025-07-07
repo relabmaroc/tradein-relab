@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface semble lisse et brillante avec des reflets nets, caractéristiques de l'aluminium anodisé.  L'absence de texture visible exclut le titane brossé. L'absence de reflets déformants et l'aspect moins 'massif' rendent l'acier inoxydable improbable.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche supérieure présente un excellent état général.  Il est possible de discerner une ou deux micro-rayures sous un certain angle, mais elles sont très légères et ne dégradent pas significativement l'aspect esthétique.",
+  "damages": {
+    "scratches": "Une ou deux micro-rayures potentielles sur la surface, visibles sous un angle spécifique.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Excellent état, aucune altération visible.",
+  "mic_condition": "Les ouvertures pour microphones semblent propres et intactes.",
+  "sensors_condition": "Les capteurs visibles semblent en parfait état.",
+  "antenna_lines_condition": "Non visible sur cette image.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'angle de la photo rend difficile une évaluation définitive des micro-rayures. Il est possible qu'il s'agisse de reflets dus à la courbure du téléphone. Une inspection plus approfondie avec un éclairage contrôlé serait idéale pour confirmer.",
+  "executionTime": 8235,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750697556257-973673771.jpg"
+}

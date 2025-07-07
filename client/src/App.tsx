@@ -20,6 +20,7 @@ import CreditReport from "@/pages/admin/credit-report";
 import PricingManagement from "@/pages/admin/pricing-management";
 import MarketKpiPage from "@/pages/market-kpi-page";
 import PriceConfigPage from "@/pages/price-config-page";
+import QuickEstimate from "@/pages/quick-estimate";
 
 
 
@@ -69,6 +70,7 @@ function Router() {
       {/* Routes protégées (utilisateur connecté) */}
       <ProtectedRoute path="/evaluation" component={Evaluation} />
       <ProtectedRoute path="/dashboard" component={Dashboard} />
+      <ProtectedRoute path="/quick-estimate" component={QuickEstimate} />
       <ProtectedRoute path="/trade-ins" component={History} />
       <ProtectedRoute path="/history" component={History} />
       <ProtectedRoute path="/support" component={Support} />

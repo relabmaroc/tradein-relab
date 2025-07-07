@@ -4794,5 +4794,75 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
+  // Route pour l'estimation rapide
+  app.post('/api/quick-estimate', authenticate, async (req: Request, res: Response) => {
+    try {
+      const { model, capacity, batteryHealth } = req.body;
+      
+      if (!model || !capacity || !batteryHealth) {
+        return res.status(400).json({ message: 'Modèle, capacité et état batterie requis' });
+      }
+
+      console.log(`🧮 Estimation rapide pour: ${model} ${capacity}, batterie: ${batteryHealth}%`);
+
+      // Récupérer les prix de base pour le modèle
+      const devicePricing = await pricingService.getAllDevicePricing();
+      const matchingDevice = devicePricing.find(device => 
+        device.model.toLowerCase().includes(model.toLowerCase())
+      );
+
+      if (!matchingDevice) {
+        return res.status(404).json({ 
+          message: 'Modèle non trouvé dans la base de données' 
+        });
+      }
+
+      // Prix de base + supplément capacité
+      let basePrice = matchingDevice.basePrice;
+      if (matchingDevice.storageUpcharges && matchingDevice.storageUpcharges[capacity]) {
+        basePrice += matchingDevice.storageUpcharges[capacity];
+      }
+
+      // Récupérer les décotes par grade
+      const gradeDiscounts = await pricingService.getAllGradeDiscounts();
+      const screenGrades = gradeDiscounts.filter(g => g.type === 'ecran');
+
+      // Calculer les facteurs de batterie
+      const batteryFactor = batteryHealth >= 80 ? 1.0 : 
+                           batteryHealth >= 70 ? 0.95 : 
+                           batteryHealth >= 60 ? 0.90 : 0.85;
+
+      // Calculer les prix par grade
+      const gradeAPlus = screenGrades.find(g => g.grade === 'A+');
+      const gradeA = screenGrades.find(g => g.grade === 'A');
+      const gradeB = screenGrades.find(g => g.grade === 'B');
+      const gradeC = screenGrades.find(g => g.grade === 'C');
+
+      const estimate = {
+        gradeAPlus: Math.round(basePrice * (1 - (gradeAPlus?.discountPercentage || 0) / 100) * batteryFactor),
+        gradeA: Math.round(basePrice * (1 - (gradeA?.discountPercentage || 0.05) / 100) * batteryFactor),
+        gradeB: Math.round(basePrice * (1 - (gradeB?.discountPercentage || 0.15) / 100) * batteryFactor),
+        gradeC: Math.round(basePrice * (1 - (gradeC?.discountPercentage || 0.25) / 100) * batteryFactor)
+      };
+
+      console.log(`💰 Estimation calculée:`, estimate);
+
+      res.status(200).json({
+        success: true,
+        estimate,
+        basePrice,
+        batteryFactor,
+        device: matchingDevice.model
+      });
+
+    } catch (error: any) {
+      console.error('Erreur lors de l\'estimation rapide:', error);
+      res.status(500).json({ 
+        message: 'Erreur lors du calcul de l\'estimation',
+        error: error.message 
+      });
+    }
+  });
+
   return httpServer;
 }

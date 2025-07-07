@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface lisse et des reflets nets, caractéristiques de l'aluminium anodisé.  L'absence de texture brossée visible exclut le titane. L'absence de reflets déformants et l'aspect moins 'massif' excluent l'acier inoxydable.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche présente un excellent état général.  Quelques micro-rayures sont potentiellement visibles sous une lumière rasante, mais rien de significatif à l'œil nu sous un éclairage normal.",
+  "damages": {
+    "scratches": "Potentiellement quelques micro-rayures sous lumière rasante.  Nécessite une inspection plus poussée sous éclairage contrôlé.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Excellent état. Aucune altération ou abrasion visible.",
+  "button_condition": "Le bouton power semble en parfait état, sans dommage apparent.  Une manipulation physique est nécessaire pour confirmer son bon fonctionnement.",
+  "antenna_lines_condition": "Les lignes d'antenne, si présentes sur ce modèle, ne sont pas clairement visibles sur l'image et nécessitent une inspection supplémentaire.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'angle de la photo et l'éclairage rendent difficile une évaluation définitive des micro-rayures. Une inspection sous éclairage contrôlé et à différents angles est recommandée pour confirmer le grade A.  Il est important de vérifier physiquement le bon fonctionnement du bouton power.",
+  "executionTime": 9039,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1750697537514-361041514.jpg"
+}

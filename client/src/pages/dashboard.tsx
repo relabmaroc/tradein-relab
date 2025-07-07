@@ -4,7 +4,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
-import { FileText, Wallet, Clock, Plus, Upload, Camera, MessageSquare, Ticket, Bell, Headphones } from "lucide-react";
+import { FileText, Wallet, Clock, Plus, Upload, Camera, MessageSquare, Ticket, Bell, Headphones, Calculator } from "lucide-react";
 import StatsCard from "@/components/dashboard/stats-card";
 import TradeInTable from "@/components/dashboard/trade-in-table";
 import { useEffect } from "react";
@@ -57,12 +57,20 @@ export default function Dashboard() {
               <CardTitle className="text-lg leading-6 font-medium text-gray-900">Résumé des Reprises</CardTitle>
               <p className="mt-1 max-w-2xl text-sm text-gray-500">Vos activités récentes et demandes en attente.</p>
             </div>
-            <Link href="/evaluation">
-              <Button className="inline-flex items-center">
-                <Plus className="mr-2 h-4 w-4" />
-                Nouvelle Reprise
-              </Button>
-            </Link>
+            <div className="flex gap-3">
+              <Link href="/evaluation">
+                <Button className="inline-flex items-center">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Nouvelle Reprise
+                </Button>
+              </Link>
+              <Link href="/quick-estimate">
+                <Button variant="outline" className="inline-flex items-center">
+                  <Calculator className="mr-2 h-4 w-4" />
+                  Estimation Rapide
+                </Button>
+              </Link>
+            </div>
           </CardHeader>
           
           <CardContent className="border-t border-gray-200 px-4 py-5 sm:p-6">

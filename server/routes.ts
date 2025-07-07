@@ -4794,6 +4794,36 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
+  // Route pour récupérer les marques et modèles disponibles
+  app.get('/api/devices/brands-models', async (req: Request, res: Response) => {
+    try {
+      const devicePricing = await pricingService.getAllDevicePricing();
+      
+      // Grouper par marque et modèle
+      const brandsModels: { [brand: string]: string[] } = {};
+      
+      devicePricing.forEach(device => {
+        if (!brandsModels[device.brand]) {
+          brandsModels[device.brand] = [];
+        }
+        if (!brandsModels[device.brand].includes(device.model)) {
+          brandsModels[device.brand].push(device.model);
+        }
+      });
+      
+      // Trier les marques et modèles
+      Object.keys(brandsModels).forEach(brand => {
+        brandsModels[brand].sort();
+      });
+      
+      console.log('📱 Marques et modèles disponibles:', brandsModels);
+      res.status(200).json(brandsModels);
+    } catch (error) {
+      console.error('Erreur récupération marques/modèles:', error);
+      res.status(500).json({ message: 'Erreur lors de la récupération des marques et modèles' });
+    }
+  });
+
   // Route pour l'estimation rapide
   app.post('/api/quick-estimate', authenticate, async (req: Request, res: Response) => {
     try {

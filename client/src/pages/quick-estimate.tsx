@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { Calculator, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
 
 interface PriceEstimate {
   gradeAPlus: number;
@@ -17,6 +18,7 @@ interface PriceEstimate {
 }
 
 export default function QuickEstimate() {
+  const [brand, setBrand] = useState("");
   const [model, setModel] = useState("");
   const [capacity, setCapacity] = useState("");
   const [batteryHealth, setBatteryHealth] = useState("");
@@ -24,8 +26,23 @@ export default function QuickEstimate() {
   const [isCalculating, setIsCalculating] = useState(false);
   const { toast } = useToast();
 
+  // Récupérer les marques et modèles disponibles
+  const { data: brandsModels, isLoading: isLoadingBrands } = useQuery({
+    queryKey: ['/api/devices/brands-models'],
+    queryFn: async () => {
+      const response = await fetch('/api/devices/brands-models');
+      if (!response.ok) throw new Error('Erreur lors du chargement des marques');
+      return response.json();
+    }
+  });
+
+  // Réinitialiser le modèle quand la marque change
+  useEffect(() => {
+    setModel("");
+  }, [brand]);
+
   const handleCalculate = async () => {
-    if (!model || !capacity || !batteryHealth) {
+    if (!brand || !model || !capacity || !batteryHealth) {
       toast({
         title: "Champs requis",
         description: "Veuillez remplir tous les champs",
@@ -63,6 +80,7 @@ export default function QuickEstimate() {
   };
 
   const resetForm = () => {
+    setBrand("");
     setModel("");
     setCapacity("");
     setBatteryHealth("");
@@ -92,13 +110,35 @@ export default function QuickEstimate() {
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
+                <Label htmlFor="brand">Marque</Label>
+                <Select value={brand} onValueChange={setBrand} disabled={isLoadingBrands}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={isLoadingBrands ? "Chargement..." : "Sélectionner une marque"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {brandsModels && Object.keys(brandsModels).sort().map((brandName) => (
+                      <SelectItem key={brandName} value={brandName}>
+                        {brandName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="model">Modèle</Label>
-                <Input
-                  id="model"
-                  placeholder="ex: iPhone 14, Samsung Galaxy S22"
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                />
+                <Select value={model} onValueChange={setModel} disabled={!brand}>
+                  <SelectTrigger>
+                    <SelectValue placeholder={!brand ? "Sélectionnez d'abord une marque" : "Sélectionner un modèle"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {brand && brandsModels && brandsModels[brand]?.map((modelName: string) => (
+                      <SelectItem key={modelName} value={modelName}>
+                        {modelName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-2">

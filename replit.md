@@ -95,6 +95,14 @@ This is a comprehensive smartphone trade-in evaluation platform that leverages A
 - **API Rate Limits**: Built-in throttling for AI service calls
 
 ## Recent Changes
+- **July 7, 2025**: Fixed critical pricing update bug in device pricing management
+  - RESOLVED: Device pricing modifications not persisting correctly in database
+  - CORRECTED: Storage upcharges returning to old values after manual updates
+  - FIXED: iPhone 14 128GB pricing now correctly shows 400€ + 120€ = 520€ instead of 400€ + 750€ = 1650€
+  - ENHANCED: Added comprehensive logging for pricing update operations
+  - VALIDATED: Quick estimate feature now uses accurate pricing data from admin interface
+  - INTEGRATION: Complete synchronization between /admin/pricing modifications and estimation calculations
+  - STATUS: All pricing operations working correctly with real-time data consistency
 - **June 17, 2025**: Implemented selective recommendation creation based on price reductions
   - MODIFIED: generateMarketKpiRecommendations to only create recommendations when there's a significant price decrease
   - LOGIC: Recommendations now only created when price difference is ≥1€ or ≥1% reduction from current price

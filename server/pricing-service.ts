@@ -182,19 +182,43 @@ export class PricingService {
       
       // Gérer les stockages - fusionner avec les valeurs existantes
       const currentStorageUpcharges = existing.storageUpcharges || {};
+      console.log('Current storage upcharges:', currentStorageUpcharges);
+      
       const newStorageUpcharges = { ...currentStorageUpcharges };
       
-      if (updateData.storage64GB !== undefined) newStorageUpcharges['64GB'] = updateData.storage64GB;
-      if (updateData.storage128GB !== undefined) newStorageUpcharges['128GB'] = updateData.storage128GB;
-      if (updateData.storage256GB !== undefined) newStorageUpcharges['256GB'] = updateData.storage256GB;
-      if (updateData.storage512GB !== undefined) newStorageUpcharges['512GB'] = updateData.storage512GB;
-      if (updateData.storage1TB !== undefined) newStorageUpcharges['1TB'] = updateData.storage1TB;
+      let hasStorageChanges = false;
+      if (updateData.storage64GB !== undefined) {
+        newStorageUpcharges['64GB'] = updateData.storage64GB;
+        hasStorageChanges = true;
+        console.log('Setting 64GB to:', updateData.storage64GB);
+      }
+      if (updateData.storage128GB !== undefined) {
+        newStorageUpcharges['128GB'] = updateData.storage128GB;
+        hasStorageChanges = true;
+        console.log('Setting 128GB to:', updateData.storage128GB);
+      }
+      if (updateData.storage256GB !== undefined) {
+        newStorageUpcharges['256GB'] = updateData.storage256GB;
+        hasStorageChanges = true;
+        console.log('Setting 256GB to:', updateData.storage256GB);
+      }
+      if (updateData.storage512GB !== undefined) {
+        newStorageUpcharges['512GB'] = updateData.storage512GB;
+        hasStorageChanges = true;
+        console.log('Setting 512GB to:', updateData.storage512GB);
+      }
+      if (updateData.storage1TB !== undefined) {
+        newStorageUpcharges['1TB'] = updateData.storage1TB;
+        hasStorageChanges = true;
+        console.log('Setting 1TB to:', updateData.storage1TB);
+      }
       
       // Mettre à jour seulement si des changements de stockage sont présents
-      if (updateData.storage64GB !== undefined || updateData.storage128GB !== undefined || 
-          updateData.storage256GB !== undefined || updateData.storage512GB !== undefined || 
-          updateData.storage1TB !== undefined) {
+      if (hasStorageChanges) {
         updateFields.storageUpcharges = newStorageUpcharges;
+        console.log('New storage upcharges will be:', newStorageUpcharges);
+      } else {
+        console.log('No storage changes detected');
       }
       
       console.log('Update fields being applied:', updateFields);

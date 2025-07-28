@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI, HarmBlockThreshold, HarmCategory } from '@google/generative-ai';
 import fs from 'fs';
 import path from 'path';
+import { storage } from './storage';
 
 // Le prompt d'analyse d'écran avec barème officiel et instructions d'objectivité
 export const DETAILED_ANALYSIS_PROMPT = `
@@ -108,9 +109,27 @@ class GeminiService {
   }
   
   /**
-   * Méthode principale d'analyse d'image avec le prompt détaillé
+   * Récupère la configuration de prompt active
    */
-  async analyzeImage(filePath: string, customPrompt: string = DETAILED_ANALYSIS_PROMPT): Promise<any> {
+  private async getActivePromptConfig(): Promise<string> {
+    try {
+      const activeConfig = await storage.getActivePromptConfig();
+      if (activeConfig && activeConfig.prompt) {
+        console.log(`🎯 Utilisation du prompt configuré: ${activeConfig.name}`);
+        return activeConfig.prompt;
+      }
+      console.log(`⚠️ Aucune configuration active trouvée, utilisation du prompt par défaut`);
+      return DETAILED_ANALYSIS_PROMPT;
+    } catch (error) {
+      console.error('Erreur lors de la récupération de la configuration prompt:', error);
+      return DETAILED_ANALYSIS_PROMPT;
+    }
+  }
+
+  /**
+   * Méthode principale d'analyse d'image avec le prompt configuré
+   */
+  async analyzeImage(filePath: string, customPrompt?: string): Promise<any> {
     try {
       console.log(`DIAGNOSTIC GEMINI - Demande d'analyse d'image reçue`);
       
@@ -125,8 +144,11 @@ class GeminiService {
         console.log(`DIAGNOSTIC GEMINI - Clé API présente (${apiKey.substring(0, 5)}...)`);
       }
       
+      // Récupérer le prompt à utiliser (configuré ou personnalisé)
+      const promptToUse = customPrompt || await this.getActivePromptConfig();
+      
       console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
-      console.log(`DIAGNOSTIC GEMINI - Prompt utilisé (200 premiers caractères): ${customPrompt.substring(0, 200)}...`);
+      console.log(`DIAGNOSTIC GEMINI - Prompt utilisé (200 premiers caractères): ${promptToUse.substring(0, 200)}...`);
       const startTime = Date.now();
       
       // Vérifier que le fichier existe
@@ -170,7 +192,7 @@ class GeminiService {
       // Envoyer la requête
       console.log(`Analyse avec le modèle ${MODEL_NAME}...`);
       // Ajouter une instruction supplémentaire pour encourager une évaluation plus critique
-      const enhancedPrompt = customPrompt + "\n\nIMPORTANT: Examinez attentivement l'image pour identifier TOUS les défauts visibles. Soyez critique dans votre évaluation, ne négligez aucun défaut. N'accordez une note élevée que si l'état est véritablement excellent. Recherchez particulièrement les rayures, l'usure du revêtement et les marques près des ports et connecteurs.";
+      const enhancedPrompt = promptToUse + "\n\nIMPORTANT: Examinez attentivement l'image pour identifier TOUS les défauts visibles. Soyez critique dans votre évaluation, ne négligez aucun défaut. N'accordez une note élevée que si l'état est véritablement excellent. Recherchez particulièrement les rayures, l'usure du revêtement et les marques près des ports et connecteurs.";
       const result = await model.generateContent([
         enhancedPrompt,
         {

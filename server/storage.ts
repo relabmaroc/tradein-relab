@@ -13,6 +13,7 @@ import {
   MarketData, InsertMarketData,
   KpiConfig, InsertKpiConfig,
   PriceConfigRule, InsertPriceConfigRule,
+  PromptConfig, InsertPromptConfig,
 } from "../shared/schema";
 
 import {
@@ -135,6 +136,14 @@ export interface IStorage {
   updatePriceConfigRule(id: number, ruleData: Partial<PriceConfigRule>): Promise<PriceConfigRule | undefined>;
   deletePriceConfigRule(id: number): Promise<boolean>;
   
+  // Prompt Config operations
+  getPromptConfig(id: number): Promise<PromptConfig | undefined>;
+  getAllPromptConfigs(): Promise<PromptConfig[]>;
+  getActivePromptConfig(): Promise<PromptConfig | undefined>;
+  createPromptConfig(config: InsertPromptConfig): Promise<PromptConfig>;
+  updatePromptConfig(id: number, configData: Partial<PromptConfig>): Promise<PromptConfig | undefined>;
+  deletePromptConfig(id: number): Promise<boolean>;
+  
   // Slack integration
   saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void>;
   getSlackThreadTs(sessionId: string): Promise<string | undefined>;
@@ -156,6 +165,7 @@ export class MemStorage implements IStorage {
   private marketData: MarketData[] = [];
   private kpiConfigs: KpiConfig[] = [];
   private priceConfigRules: PriceConfigRule[] = [];
+  private promptConfigs: PromptConfig[] = [];
   
   // Slack thread mapping (session ID -> Slack message timestamp)
   private slackThreads: Map<string, string> = new Map();
@@ -178,6 +188,7 @@ export class MemStorage implements IStorage {
     marketData: 1,
     kpiConfig: 1,
     priceConfigRules: 1,
+    promptConfig: 1,
   };
   
   constructor() {
@@ -190,6 +201,7 @@ export class MemStorage implements IStorage {
     this.seedCreditPackages();
     this.seedPricingData();
     this.seedKpiConfigs();
+    this.seedPromptConfigs();
   }
   
   // Initialisation des utilisateurs de test
@@ -1196,6 +1208,154 @@ export class MemStorage implements IStorage {
     });
 
     console.log(`[Storage] ${testData.length} entrées de données de marché de test ajoutées`);
+  }
+
+  // Initialisation des configurations de prompts
+  private seedPromptConfigs() {
+    const defaultPromptConfigs = [
+      {
+        name: "Configuration d'évaluation standard",
+        prompt: `Agissez en tant qu'évaluateur expert de l'état des smartphones. Analysez l'image fournie montrant un smartphone. Votre tâche est d'attribuer une note basée sur l'état cosmétique du dispositif.
+
+## ÉCHELLE DE NOTATION :
+
+* **A+ :** État parfait. Aucune micro-rayure, rayure ou défaut visible.
+* **A :** Présence uniquement de quelques micro-rayures très fines, à peine visibles. Aucune rayure distincte.
+* **B :** Présence de micro-rayures ET d'un petit nombre (environ 1-4) de rayures profondes et distinctes.
+* **C :** Présence de nombreuses rayures profondes et distinctes clairement visibles. Usure claire. Pas de fissures.
+* **D :** Présence d'au moins une fissure ou un éclat visible.
+
+## CONDITIONS DE PRIX ET DÉCOTES :
+
+Identifiez et évaluez les conditions suivantes qui affectent le prix :
+
+1. **État de l'écran** - Rayures, fissures, éclats
+2. **État du dos** - Rayures, bosses, décoloration
+3. **État du cadre** - Bosses, rayures, oxydation
+4. **Fonctionnalité** - Boutons, ports, haut-parleurs
+5. **Accessoires** - Chargeur, écouteurs, boîte
+
+Formatez votre réponse en JSON avec la structure suivante :
+{
+  "overall_grade": "A+|A|B|C|D",
+  "grade_justification": "Explication détaillée",
+  "pricing_conditions": [
+    {
+      "condition": "nom de la condition",
+      "severity": "légère|modérée|sévère",
+      "discount_percentage": number,
+      "description": "description détaillée"
+    }
+  ],
+  "final_assessment": "Évaluation finale complète"
+}`,
+        isActive: true,
+        pricingConditions: [
+          {
+            id: "1",
+            condition: "Écran fissuré",
+            discount: 50,
+            description: "Présence de fissures sur l'écran"
+          },
+          {
+            id: "2", 
+            condition: "Rayures importantes",
+            discount: 20,
+            description: "Nombreuses rayures visibles"
+          },
+          {
+            id: "3",
+            condition: "Défaut de fonctionnalité",
+            discount: 30,
+            description: "Problèmes de boutons ou ports"
+          }
+        ],
+        gradeMapping: {
+          "A+": 0,
+          "A": 5,
+          "B": 15,
+          "C": 30,
+          "D": 50
+        }
+      }
+    ];
+
+    defaultPromptConfigs.forEach(config => {
+      const promptConfig: PromptConfig = {
+        id: this.nextId.promptConfig++,
+        ...config,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.promptConfigs.push(promptConfig);
+    });
+
+    console.log('[Storage] Configuration des prompts initialisée');
+  }
+
+  // Prompt Config operations
+  async getPromptConfig(id: number): Promise<PromptConfig | undefined> {
+    return this.promptConfigs.find(config => config.id === id);
+  }
+
+  async getAllPromptConfigs(): Promise<PromptConfig[]> {
+    return [...this.promptConfigs];
+  }
+
+  async getActivePromptConfig(): Promise<PromptConfig | undefined> {
+    return this.promptConfigs.find(config => config.isActive);
+  }
+
+  async createPromptConfig(configData: InsertPromptConfig): Promise<PromptConfig> {
+    // Si ce prompt est défini comme actif, désactiver tous les autres
+    if (configData.isActive) {
+      this.promptConfigs.forEach(config => {
+        config.isActive = false;
+        config.updatedAt = new Date();
+      });
+    }
+
+    const newConfig: PromptConfig = {
+      id: this.nextId.promptConfig++,
+      ...configData,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.promptConfigs.push(newConfig);
+    return newConfig;
+  }
+
+  async updatePromptConfig(id: number, configData: Partial<PromptConfig>): Promise<PromptConfig | undefined> {
+    const configIndex = this.promptConfigs.findIndex(config => config.id === id);
+    if (configIndex === -1) return undefined;
+
+    // Si ce prompt est défini comme actif, désactiver tous les autres
+    if (configData.isActive) {
+      this.promptConfigs.forEach(config => {
+        if (config.id !== id) {
+          config.isActive = false;
+          config.updatedAt = new Date();
+        }
+      });
+    }
+    
+    const updatedConfig = { 
+      ...this.promptConfigs[configIndex], 
+      ...configData,
+      updatedAt: new Date()
+    };
+    this.promptConfigs[configIndex] = updatedConfig;
+    
+    return updatedConfig;
+  }
+
+  async deletePromptConfig(id: number): Promise<boolean> {
+    const configIndex = this.promptConfigs.findIndex(config => config.id === id);
+    if (configIndex === -1) return false;
+    
+    this.promptConfigs.splice(configIndex, 1);
+    return true;
   }
 }
 

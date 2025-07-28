@@ -20,6 +20,7 @@ import CreditReport from "@/pages/admin/credit-report";
 import PricingManagement from "@/pages/admin/pricing-management";
 import MarketKpiPage from "@/pages/market-kpi-page";
 import PriceConfigPage from "@/pages/price-config-page";
+import PromptConfig from "@/pages/admin/prompt-config";
 import QuickEstimate from "@/pages/quick-estimate";
 
 
@@ -141,7 +142,11 @@ function Router() {
         component={PriceConfigPage} 
         roles={["admin", "mid_admin"]} 
       />
-
+      <RoleProtectedRoute 
+        path="/admin/prompt-config" 
+        component={PromptConfig} 
+        roles={["admin"]} 
+      />
 
       <RoleProtectedRoute 
         path="/admin/users" 

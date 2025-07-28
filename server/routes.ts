@@ -36,7 +36,8 @@ import {
   insertCreditPackageSchema,
   insertCreditTransactionSchema,
   creditPackages,
-  insertGradeDiscountSchema 
+  insertGradeDiscountSchema,
+  InsertPromptConfig
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
@@ -4907,6 +4908,145 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         message: 'Erreur lors du calcul de l\'estimation',
         error: error.message 
       });
+    }
+  });
+
+  // Routes pour la gestion des configurations de prompts (admin seulement)
+  
+  // Récupérer toutes les configurations de prompts
+  app.get('/api/admin/prompt-configs', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const configs = await storage.getAllPromptConfigs();
+      res.status(200).json(configs);
+    } catch (error: any) {
+      console.error('Erreur récupération configurations prompts:', error);
+      res.status(500).json({ message: 'Erreur lors de la récupération des configurations' });
+    }
+  });
+
+  // Récupérer la configuration de prompt active
+  app.get('/api/admin/prompt-configs/active', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const activeConfig = await storage.getActivePromptConfig();
+      if (!activeConfig) {
+        return res.status(404).json({ message: 'Aucune configuration active trouvée' });
+      }
+      res.status(200).json(activeConfig);
+    } catch (error: any) {
+      console.error('Erreur récupération configuration active:', error);
+      res.status(500).json({ message: 'Erreur lors de la récupération de la configuration active' });
+    }
+  });
+
+  // Créer une nouvelle configuration de prompt
+  app.post('/api/admin/prompt-configs', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const { name, prompt, isActive, pricingConditions, gradeMapping } = req.body;
+      
+      if (!name || !prompt) {
+        return res.status(400).json({ message: 'Nom et prompt requis' });
+      }
+
+      const newConfig = await storage.createPromptConfig({
+        name,
+        prompt,
+        isActive: Boolean(isActive),
+        pricingConditions: pricingConditions || [],
+        gradeMapping: gradeMapping || {}
+      });
+
+      console.log(`✅ Nouvelle configuration de prompt créée: ${newConfig.name}`);
+      res.status(201).json(newConfig);
+    } catch (error: any) {
+      console.error('Erreur création configuration prompt:', error);
+      res.status(500).json({ message: 'Erreur lors de la création de la configuration' });
+    }
+  });
+
+  // Mettre à jour une configuration de prompt
+  app.put('/api/admin/prompt-configs/:id', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const configId = parseInt(req.params.id);
+      const { name, prompt, isActive, pricingConditions, gradeMapping } = req.body;
+      
+      const updatedConfig = await storage.updatePromptConfig(configId, {
+        name,
+        prompt,
+        isActive: Boolean(isActive),
+        pricingConditions: pricingConditions || [],
+        gradeMapping: gradeMapping || {}
+      });
+
+      if (!updatedConfig) {
+        return res.status(404).json({ message: 'Configuration non trouvée' });
+      }
+
+      console.log(`✅ Configuration de prompt mise à jour: ${updatedConfig.name}`);
+      res.status(200).json(updatedConfig);
+    } catch (error: any) {
+      console.error('Erreur mise à jour configuration prompt:', error);
+      res.status(500).json({ message: 'Erreur lors de la mise à jour de la configuration' });
+    }
+  });
+
+  // Supprimer une configuration de prompt
+  app.delete('/api/admin/prompt-configs/:id', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const configId = parseInt(req.params.id);
+      const success = await storage.deletePromptConfig(configId);
+      
+      if (!success) {
+        return res.status(404).json({ message: 'Configuration non trouvée' });
+      }
+
+      console.log(`✅ Configuration de prompt supprimée: ID ${configId}`);
+      res.status(200).json({ message: 'Configuration supprimée avec succès' });
+    } catch (error: any) {
+      console.error('Erreur suppression configuration prompt:', error);
+      res.status(500).json({ message: 'Erreur lors de la suppression de la configuration' });
+    }
+  });
+
+  // Tester une configuration de prompt avec une image
+  app.post('/api/admin/prompt-configs/:id/test', authenticate, authorize(['admin']), upload.single('image'), async (req: Request, res: Response) => {
+    try {
+      const configId = parseInt(req.params.id);
+      const uploadedFile = req.file;
+      
+      if (!uploadedFile) {
+        return res.status(400).json({ message: 'Image requise pour le test' });
+      }
+
+      // Récupérer la configuration de prompt
+      const promptConfig = await storage.getPromptConfig(configId);
+      if (!promptConfig) {
+        return res.status(404).json({ message: 'Configuration de prompt non trouvée' });
+      }
+
+      console.log(`🧪 Test du prompt "${promptConfig.name}" avec image: ${uploadedFile.filename}`);
+
+      // Analyser l'image avec le prompt spécifique
+      const analysisResult = await geminiService.analyzeImage(uploadedFile.path, promptConfig.prompt);
+      
+      // Nettoyer le fichier temporaire
+      try {
+        if (fs.existsSync(uploadedFile.path)) {
+          fs.unlinkSync(uploadedFile.path);
+        }
+      } catch (cleanupError) {
+        console.warn('Erreur lors du nettoyage du fichier temporaire:', cleanupError);
+      }
+
+      console.log(`✅ Test du prompt réussi pour "${promptConfig.name}"`);
+      res.status(200).json({
+        success: true,
+        promptName: promptConfig.name,
+        result: analysisResult,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error: any) {
+      console.error('Erreur test configuration prompt:', error);
+      res.status(500).json({ message: 'Erreur lors du test de la configuration: ' + error.message });
     }
   });
 

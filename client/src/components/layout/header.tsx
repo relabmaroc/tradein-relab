@@ -153,6 +153,18 @@ export default function Header() {
       
       if (user?.role === "admin") {
         links.push(
+          <NavigationMenuItem key="admin-prompt-config">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/admin/prompt-config">
+                Config. Prompts
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+      }
+      
+      if (user?.role === "admin") {
+        links.push(
           <NavigationMenuItem key="admin-users">
             <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
               <Link href="/admin/users">

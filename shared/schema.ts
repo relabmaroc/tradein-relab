@@ -299,6 +299,24 @@ export const insertPriceConfigRuleSchema = createInsertSchema(priceConfigRules).
   updatedAt: true,
 });
 
+// Prompt Configurations for Google AI
+export const promptConfigs = pgTable("prompt_configs", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  prompt: text("prompt").notNull(),
+  isActive: boolean("is_active").default(false),
+  pricingConditions: jsonb("pricing_conditions").notNull().default([]), // Array of conditions
+  gradeMapping: jsonb("grade_mapping").notNull().default({}), // Grade to discount percentage mapping
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPromptConfigSchema = createInsertSchema(promptConfigs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Type exports
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -341,3 +359,6 @@ export type InsertPriceRecommendation = z.infer<typeof insertPriceRecommendation
 
 export type PriceConfigRule = typeof priceConfigRules.$inferSelect;
 export type InsertPriceConfigRule = z.infer<typeof insertPriceConfigRuleSchema>;
+
+export type PromptConfig = typeof promptConfigs.$inferSelect;
+export type InsertPromptConfig = z.infer<typeof insertPromptConfigSchema>;

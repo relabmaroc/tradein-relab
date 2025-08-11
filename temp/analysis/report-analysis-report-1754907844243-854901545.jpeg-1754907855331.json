@@ -1,0 +1,36 @@
+{
+  "model": "iPhone 12",
+  "color": "Front Black, Rear Black",
+  "capacity": "128GB",
+  "salesModel": "MGJA3",
+  "salesArea": "QUA",
+  "modelNumber": "A2403",
+  "serial": "Unknown",
+  "imei": null,
+  "ios": "15.6 (19G76)",
+  "activationDate": null,
+  "batteryHealth": "84%",
+  "batteryCapacity": 84,
+  "batteryCycles": 954,
+  "batteryStatus": "Normal",
+  "storageTotal": 128,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Unknown",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Domestic SIM card needed"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Normal",
+    "cellular": "Normal",
+    "wifi": "Normal",
+    "serialNumber": "Normal",
+    "carteMere": "Normal",
+    "batterie": "Normal",
+    "cameraArriere": "Normal",
+    "cameraAvant": "Normal",
+    "ecran": "User decision needed"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "The visible portion of the frame appears to have a smooth, satin finish, consistent with anodized aluminum. No visible texture or mirroring effect is present.",
+  "overall_grade": "A+",
+  "grade_justification": "No visible scratches, impacts, or other damage are apparent on the bottom edge of the device.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Intact, no visible wear or discoloration.",
+  "port_condition": "The charging port appears clean and undamaged.",
+  "speaker_grills_condition": "Speaker grills appear clean and unobstructed.",
+  "microphone_condition": "Microphone hole appears clean and unobstructed.",
+  "protective_film": "Absent",
+  "assessment_notes": "Assessment based solely on the provided image of the bottom edge of the device.  No other areas of the phone were visible for evaluation.",
+  "executionTime": 5971,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1754909484126-612947622.jpeg"
+}

@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "L'image ne montre pas la coque arrière du téléphone, mais un rapport de diagnostic sur un écran d'ordinateur.  Le rapport indique que le modèle est un iPhone 12. Les iPhone 12 ont un dos en verre.",
+  "overall_grade": "A+",
+  "grade_justification": "Aucune anomalie n'est visible sur l'image du rapport, et le rapport lui-même indique 'Verification completed, no abnormalities found'.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Non visible sur l'image fournie.",
+  "protective_film": "Présence d'un film/skin incertaine",
+  "assessment_notes": "L'évaluation est basée sur le rapport de diagnostic affiché à l'écran.  Comme l'image ne montre pas directement la coque arrière, l'évaluation suppose que le rapport est exact.  L'identification du matériau comme verre est basée sur les spécifications de l'iPhone 12.",
+  "executionTime": 6438,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1754909477418-311455973.jpeg"
+}

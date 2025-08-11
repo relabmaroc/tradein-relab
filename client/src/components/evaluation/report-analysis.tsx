@@ -143,7 +143,7 @@ export default function ReportAnalysis({
       const data = await response.json();
       console.log('Réponse du serveur:', data);
 
-      if (data.success && data.result) {
+      if (data.success && data.result && !data.result.error) {
         const resultData = data.result;
         setReportData(resultData);
         
@@ -194,7 +194,14 @@ export default function ReportAnalysis({
           onAnalysisComplete(resultData);
         }
       } else {
-        throw new Error(data.error || 'Aucun résultat d\'analyse');
+        // Gérer le cas où l'analyse a échoué
+        const errorMessage = data.result?.errorMessage || data.error || 'Aucun résultat d\'analyse';
+        
+        if (errorMessage.includes('quota') || errorMessage.includes('Too Many Requests')) {
+          throw new Error('Quota API dépassé. Veuillez réessayer dans quelques minutes.');
+        } else {
+          throw new Error(errorMessage);
+        }
       }
     } catch (error) {
       console.error('Erreur d\'analyse:', error);
@@ -336,10 +343,41 @@ export default function ReportAnalysis({
                         <div className="text-sm text-gray-500">Battery Health</div>
                         <div className="text-sm text-right">{reportData.batteryHealth}</div>
                         
+                        <div className="text-sm text-gray-500">Battery Level</div>
+                        <div className="text-sm text-right">{reportData.batteryCapacity}%</div>
+                        
                         {reportData.color && (
                           <>
-                            <div className="text-sm text-gray-500">Color</div>
+                            <div className="text-sm text-gray-500">Couleur</div>
                             <div className="text-sm text-right">{reportData.color}</div>
+                          </>
+                        )}
+                        
+                        {reportData.capacity && (
+                          <>
+                            <div className="text-sm text-gray-500">Capacité</div>
+                            <div className="text-sm text-right">{reportData.capacity}</div>
+                          </>
+                        )}
+                        
+                        {reportData.salesModel && (
+                          <>
+                            <div className="text-sm text-gray-500">Sales Model</div>
+                            <div className="text-sm text-right">{reportData.salesModel}</div>
+                          </>
+                        )}
+                        
+                        {reportData.salesArea && (
+                          <>
+                            <div className="text-sm text-gray-500">Sales Area</div>
+                            <div className="text-sm text-right">{reportData.salesArea}</div>
+                          </>
+                        )}
+                        
+                        {reportData.modelNumber && (
+                          <>
+                            <div className="text-sm text-gray-500">Model Number</div>
+                            <div className="text-sm text-right">{reportData.modelNumber}</div>
                           </>
                         )}
                         
@@ -356,6 +394,61 @@ export default function ReportAnalysis({
 
 
 
+                    {/* Authenticité des composants */}
+                    <div className="bg-gray-50 p-4 rounded-lg">
+                      <div className="flex items-start mb-3">
+                        <AlertCircle className="h-5 w-5 text-amber-500 mr-2 mt-0.5" />
+                        <h5 className="font-medium">Authenticité des Composants</h5>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-y-2 mt-3 text-xs">
+                        <div className="text-gray-500">Écran</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.ecran === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.ecran || 'Non vérifié'}
+                        </div>
+                        
+                        <div className="text-gray-500">Caméra arrière</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.cameraArriere === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.cameraArriere || 'Non vérifié'}
+                        </div>
+                        
+                        <div className="text-gray-500">Caméra avant</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.cameraAvant === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.cameraAvant || 'Non vérifié'}
+                        </div>
+                        
+                        <div className="text-gray-500">Batterie</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.batterie === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.batterie || 'Non vérifié'}
+                        </div>
+                        
+                        <div className="text-gray-500">Bluetooth</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.bluetooth === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.bluetooth || 'Non vérifié'}
+                        </div>
+                        
+                        <div className="text-gray-500">WiFi</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.wifi === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.wifi || 'Non vérifié'}
+                        </div>
+                        
+                        <div className="text-gray-500">Cellular</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.cellular === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.cellular || 'Non vérifié'}
+                        </div>
+                        
+                        <div className="text-gray-500">Carte mère</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.carteMere === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.carteMere || 'Non vérifié'}
+                        </div>
+                        
+                        <div className="text-gray-500">Serial Number</div>
+                        <div className={`text-right ${reportData.componentAuthenticity?.serialNumber === 'Original' ? 'text-green-500' : 'text-red-500'}`}>
+                          {reportData.componentAuthenticity?.serialNumber || 'Non vérifié'}
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Sécurité */}
                     <div className="bg-gray-50 p-4 rounded-lg">
                       <div className="flex items-start mb-3">
@@ -364,8 +457,14 @@ export default function ReportAnalysis({
                       </div>
 
                       <div className="grid grid-cols-2 gap-y-2 mt-3">
+                        <div className="text-sm text-gray-500">iCloud Lock</div>
+                        <div className="text-sm text-right text-green-500">{reportData.securityStatus?.iCloudLock || 'Non disponible'}</div>
+                        
+                        <div className="text-sm text-gray-500">Find My iPhone</div>
+                        <div className="text-sm text-right text-green-500">{reportData.securityStatus?.findMyiPhone || 'Non disponible'}</div>
+                        
                         <div className="text-sm text-gray-500">Carrier Lock</div>
-                        <div className="text-sm text-right text-green-500">{reportData.securityStatus.carrierLock}</div>
+                        <div className="text-sm text-right text-green-500">{reportData.securityStatus?.carrierLock || 'Non disponible'}</div>
                       </div>
                     </div>
 

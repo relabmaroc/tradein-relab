@@ -36,31 +36,50 @@ interface ReportAnalysisProps {
 }
 
 interface DeviceReport {
+  // Informations générales
   model: string;
+  color: string | null;
+  capacity: string | null;
+  salesModel: string | null;
+  salesArea: string | null;
+  modelNumber: string | null;
   serial: string;
   imei: string | null;
   ios: string;
-  color: string | null;
   activationDate: string | null;
+  
+  // État de la batterie
   batteryHealth: string;
-  batteryCapacity: number;
+  batteryCapacity: number; // niveau de batterie actuel (battery life)
   batteryCycles: number;
   batteryStatus: string;
+  
+  // Stockage
   storageTotal: number;
   storageAvailable: number;
   storageUsed: number;
   storagePercentage: number;
+  
+  // Statut de sécurité
   securityStatus: {
     iCloudLock: string;
     findMyiPhone: string;
     carrierLock: string;
   };
+  
+  // Authenticité des composants (Original ou Changé)
   componentAuthenticity: {
-    display: string;
-    frontCamera: string;
-    rearCamera: string;
-    battery: string;
+    bluetooth: string;
+    cellular: string;
+    wifi: string;
+    serialNumber: string;
+    carteMere: string;
+    batterie: string;
+    cameraArriere: string;
+    cameraAvant: string;
+    ecran: string;
   };
+  
   imeiVerification?: {
     isValid: boolean;
     source: string;

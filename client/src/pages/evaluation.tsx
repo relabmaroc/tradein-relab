@@ -21,6 +21,7 @@ import SequentialFeatureTest from "@/components/evaluation/sequential-feature-te
 import EvaluationResults from "@/components/evaluation/evaluation-results";
 import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
+import { DeviceReport } from "@/types/report";
 
 // Define types for our evaluation flow
 interface DeviceInfo {
@@ -1113,36 +1114,50 @@ export default function Evaluation() {
                 onAnalysisComplete={(reportData) => {
                   console.log("Rapport analysé:", reportData);
                   
-                  // Création des données de test pour l'évaluation finale
-                  const testResults = [
-                    { name: 'Capacité batterie', status: reportData.batteryCapacity > 80 ? 'success' : 'failure', details: `${reportData.batteryCapacity}%` },
-                    { name: 'Écran original', status: reportData.componentAuthenticity?.display === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.display || 'Non vérifié' },
-                    { name: 'Caméra principale', status: reportData.componentAuthenticity?.rearCamera === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.rearCamera || 'Non vérifié' },
-                    { name: 'Caméra frontale', status: reportData.componentAuthenticity?.frontCamera === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.frontCamera || 'Non vérifié' },
-                    { name: 'Batterie originale', status: reportData.componentAuthenticity?.battery === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.battery || 'Non vérifié' },
+                  // Création des données de test pour l'évaluation finale avec nouvelles informations
+                  const testResults: TestResult[] = [
+                    { name: 'Niveau batterie', status: reportData.batteryCapacity > 80 ? 'success' : 'failure', details: `${reportData.batteryCapacity}% (Battery Life)` },
+                    { name: 'Écran original', status: reportData.componentAuthenticity?.ecran === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.ecran || 'Non vérifié' },
+                    { name: 'Caméra arrière', status: reportData.componentAuthenticity?.cameraArriere === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.cameraArriere || 'Non vérifié' },
+                    { name: 'Caméra avant', status: reportData.componentAuthenticity?.cameraAvant === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.cameraAvant || 'Non vérifié' },
+                    { name: 'Batterie originale', status: reportData.componentAuthenticity?.batterie === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.batterie || 'Non vérifié' },
+                    { name: 'Bluetooth', status: reportData.componentAuthenticity?.bluetooth === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.bluetooth || 'Non vérifié' },
+                    { name: 'WiFi', status: reportData.componentAuthenticity?.wifi === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.wifi || 'Non vérifié' },
+                    { name: 'Cellular', status: reportData.componentAuthenticity?.cellular === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.cellular || 'Non vérifié' },
+                    { name: 'Carte mère', status: reportData.componentAuthenticity?.carteMere === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.carteMere || 'Non vérifié' },
+                    { name: 'Serial Number', status: reportData.componentAuthenticity?.serialNumber === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.serialNumber || 'Non vérifié' },
                     { name: 'Stockage disponible', status: reportData.storagePercentage < 90 ? 'success' : 'failure', details: `${reportData.storageAvailable}GB libre` },
                     { name: 'Verrou iCloud', status: reportData.securityStatus?.iCloudLock === 'Unlocked' ? 'success' : 'failure', details: reportData.securityStatus?.iCloudLock || 'Non vérifié' }
                   ];
                   
-                  // Organisation des tests par catégorie
+                  // Organisation des tests par catégorie avec nouvelles informations
                   const structuredTestResults = {
                     "Batterie": [
-                      testResults.find(t => t.name === 'Capacité batterie'),
+                      testResults.find(t => t.name === 'Niveau batterie'),
                       testResults.find(t => t.name === 'Batterie originale')
-                    ].filter(Boolean),
+                    ].filter((test): test is TestResult => test !== undefined),
                     "Écran": [
                       testResults.find(t => t.name === 'Écran original')
-                    ].filter(Boolean),
+                    ].filter((test): test is TestResult => test !== undefined),
                     "Caméras": [
-                      testResults.find(t => t.name === 'Caméra principale'),
-                      testResults.find(t => t.name === 'Caméra frontale')
-                    ].filter(Boolean),
+                      testResults.find(t => t.name === 'Caméra arrière'),
+                      testResults.find(t => t.name === 'Caméra avant')
+                    ].filter((test): test is TestResult => test !== undefined),
+                    "Connectivité": [
+                      testResults.find(t => t.name === 'Bluetooth'),
+                      testResults.find(t => t.name === 'WiFi'),
+                      testResults.find(t => t.name === 'Cellular')
+                    ].filter((test): test is TestResult => test !== undefined),
+                    "Composants": [
+                      testResults.find(t => t.name === 'Carte mère'),
+                      testResults.find(t => t.name === 'Serial Number')
+                    ].filter((test): test is TestResult => test !== undefined),
                     "Stockage": [
                       testResults.find(t => t.name === 'Stockage disponible')
-                    ].filter(Boolean),
+                    ].filter((test): test is TestResult => test !== undefined),
                     "Sécurité": [
                       testResults.find(t => t.name === 'Verrou iCloud')
-                    ].filter(Boolean)
+                    ].filter((test): test is TestResult => test !== undefined)
                   };
                   
                   // Calcul du score global basé sur les résultats des tests
@@ -1157,8 +1172,15 @@ export default function Evaluation() {
                       serialNumber: reportData.serial || '',
                       specifications: {
                         ...prev.deviceInfo?.specifications,
+                        'Modèle': reportData.model || '',
+                        'Couleur': reportData.color || '',
+                        'Capacité': reportData.capacity || '',
+                        'Sales Model': reportData.salesModel || '',
+                        'Sales Area': reportData.salesArea || '',
+                        'Model Number': reportData.modelNumber || '',
                         'iOS Version': reportData.ios || '',
                         'Batterie': reportData.batteryHealth || '',
+                        'Niveau batterie': `${reportData.batteryCapacity}%`,
                         'Stockage': `${reportData.storageTotal}GB (${reportData.storagePercentage}% utilisé)`,
                         'IMEI': reportData.imei || ''
                       },

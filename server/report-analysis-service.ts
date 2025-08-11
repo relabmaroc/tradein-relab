@@ -5,30 +5,48 @@ import { AppleSerialService } from './apple-serial-service';
 import { PriceCalculationService } from './price-calculation-service';
 
 interface DeviceReport {
+  // Informations générales
   model: string;
+  color: string | null;
+  capacity: string | null;
+  salesModel: string | null;
+  salesArea: string | null;
+  modelNumber: string | null;
   serial: string;
   imei: string | null;
   ios: string;
-  color: string | null;
   activationDate: string | null;
+  
+  // État de la batterie
   batteryHealth: string;
-  batteryCapacity: number;
+  batteryCapacity: number; // niveau de batterie actuel (battery life)
   batteryCycles: number;
   batteryStatus: string;
+  
+  // Stockage
   storageTotal: number;
   storageAvailable: number;
   storageUsed: number;
   storagePercentage: number;
+  
+  // Statut de sécurité
   securityStatus: {
     iCloudLock: string;
     findMyiPhone: string;
     carrierLock: string;
   };
+  
+  // Authenticité des composants (Original ou Changé)
   componentAuthenticity: {
-    display: string;
-    frontCamera: string;
-    rearCamera: string;
-    battery: string;
+    bluetooth: string;
+    cellular: string;
+    wifi: string;
+    serialNumber: string;
+    carteMere: string;
+    batterie: string;
+    cameraArriere: string;
+    cameraAvant: string;
+    ecran: string;
   };
 }
 
@@ -40,16 +58,19 @@ Analysez cette capture d'écran d'un rapport de diagnostic d'iPhone ou iPad.
 Extrayez toutes les informations visibles dans l'image concernant l'appareil, notamment :
 
 1. Informations générales :
-   - Modèle exact (ex: iPhone14,2)
+   - Modèle exact (ex: iPhone14,2, iPhone 13 Pro)
+   - Couleur de l'appareil
+   - Capacité de stockage (ex: 128GB, 256GB)
+   - Sales Model (modèle de vente)
+   - Sales Area (région de vente)
+   - Model Number (numéro de modèle)
    - Numéro de série
    - IMEI (si visible)
    - Version iOS
-   - Couleur de l'appareil (si visible)
    - Date d'activation (si visible)
-   - Type de production (si visible)
 
 2. État de la batterie :
-   - Pourcentage de charge
+   - Niveau de batterie actuel (Battery Life en pourcentage)
    - État de santé (si visible)
    - Nombre de cycles
    - Statut de charge (ex: "Charging", "Not Charging")
@@ -65,11 +86,16 @@ Extrayez toutes les informations visibles dans l'image concernant l'appareil, no
    - État de Localiser mon iPhone ("Enabled", "Disabled")
    - État du verrouillage opérateur ("Unlocked" ou "Locked")
 
-5. Authenticité des composants (pour chacun, indiquez "Original" ou "Non-Original") :
-   - Écran
-   - Caméra frontale
-   - Caméra arrière
+5. Authenticité des composants - Analysez si chaque composant est "Original" ou "Changé" :
+   - Bluetooth
+   - Cellular
+   - WiFi
+   - Serial Number
+   - Carte mère
    - Batterie
+   - Caméra arrière
+   - Caméra avant
+   - Écran
 
 Ne faites aucune supposition sur des informations non visibles dans l'image.
 Si une information n'est pas présente, mettez "Unknown" ou null selon le format demandé.
@@ -78,10 +104,14 @@ Répondez UNIQUEMENT en format JSON avec la structure suivante, sans aucun texte
 
 {
   "model": string,
+  "color": string ou null,
+  "capacity": string ou null,
+  "salesModel": string ou null,
+  "salesArea": string ou null,
+  "modelNumber": string ou null,
   "serial": string,
   "imei": string ou null,
   "ios": string,
-  "color": string ou null,
   "activationDate": string ou null,
   "batteryHealth": string,
   "batteryCapacity": number,
@@ -97,10 +127,15 @@ Répondez UNIQUEMENT en format JSON avec la structure suivante, sans aucun texte
     "carrierLock": string
   },
   "componentAuthenticity": {
-    "display": string,
-    "frontCamera": string,
-    "rearCamera": string,
-    "battery": string
+    "bluetooth": string,
+    "cellular": string,
+    "wifi": string,
+    "serialNumber": string,
+    "carteMere": string,
+    "batterie": string,
+    "cameraArriere": string,
+    "cameraAvant": string,
+    "ecran": string
   }
 }
 `;

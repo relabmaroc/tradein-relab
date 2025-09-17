@@ -1217,6 +1217,174 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
+  // Contract Signing Route
+  app.post('/api/trade-ins/:id/contract/sign', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const { signature } = req.body;
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+      
+      // Validate signature is provided
+      if (!signature || typeof signature !== 'string' || signature.trim() === '') {
+        return res.status(400).json({ error: 'Signature is required' });
+      }
+      
+      // Validate signature format (base64 with or without data URI prefix)
+      const base64Regex = /^(?:data:image\/[a-zA-Z]+;base64,)?[A-Za-z0-9+/]+={0,2}$/;
+      if (!base64Regex.test(signature)) {
+        return res.status(400).json({ error: 'Invalid signature format. Must be base64 encoded image data.' });
+      }
+      
+      // Validate signature size (limit to 1MB encoded)
+      if (signature.length > 1024 * 1024) {
+        return res.status(400).json({ error: 'Signature data too large. Maximum size is 1MB.' });
+      }
+      
+      // Get trade-in
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+      
+      // Check if user has access to this trade-in
+      const userId = req.session.user.id;
+      const role = req.session.user.role;
+      
+      if (tradeIn.userId !== userId && role !== 'admin' && role !== 'mid_admin') {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      
+      // Validate that a contract has been generated
+      if (!tradeIn.documentUrl) {
+        return res.status(400).json({ 
+          error: 'No contract found. Please generate a contract before signing.' 
+        });
+      }
+      
+      // Validate that customerInfo and evaluationValue exist (required for contract regeneration)
+      if (!tradeIn.customerInfo) {
+        return res.status(400).json({ 
+          error: 'Customer information is required for contract signing.' 
+        });
+      }
+      
+      if (!tradeIn.evaluationValue || tradeIn.evaluationValue <= 0) {
+        return res.status(400).json({ 
+          error: 'Trade-in evaluation value is required for contract signing.' 
+        });
+      }
+      
+      // Get user and validate buyerProfile exists
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      if (!user.buyerProfile) {
+        return res.status(400).json({ 
+          error: 'Buyer profile is required for contract signing. Please complete your company information first.' 
+        });
+      }
+      
+      console.log(`[Contract Signing] Processing signature for trade-in ${tradeInId}`);
+      
+      // Update trade-in with signature first
+      const tradeInWithSignature = await storage.updateTradeIn(tradeInId, {
+        signature: signature
+      });
+      
+      if (!tradeInWithSignature) {
+        return res.status(500).json({ error: 'Failed to save signature' });
+      }
+      
+      // Regenerate contract PDF with signature included
+      const contractBuffer = await generateContractDocument(
+        tradeInWithSignature,
+        user.buyerProfile,
+        tradeInWithSignature.customerInfo
+      );
+      
+      // Create contracts directory if it doesn't exist
+      const contractsDir = path.join(process.cwd(), 'uploads', 'contracts');
+      if (!fs.existsSync(contractsDir)) {
+        fs.mkdirSync(contractsDir, { recursive: true });
+      }
+      
+      // Generate new filename for signed contract
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const signedContractFilename = `contract-signed-${tradeInId}-${timestamp}.pdf`;
+      const signedContractPath = path.join(contractsDir, signedContractFilename);
+      
+      // Save the signed contract file
+      fs.writeFileSync(signedContractPath, contractBuffer);
+      
+      // Clean up old contract file if it exists
+      if (tradeIn.documentUrl) {
+        try {
+          const oldContractPath = path.join(process.cwd(), tradeIn.documentUrl.replace(/^\//, ''));
+          if (fs.existsSync(oldContractPath)) {
+            fs.unlinkSync(oldContractPath);
+            console.log(`[Contract Signing] Cleaned up old contract file: ${oldContractPath}`);
+          }
+        } catch (cleanupError) {
+          console.warn('[Contract Signing] Failed to clean up old contract file:', cleanupError);
+          // Don't fail the request for cleanup errors
+        }
+      }
+      
+      // Update trade-in with new signed contract URL and status
+      const signedContractUrl = `/uploads/contracts/${signedContractFilename}`;
+      const finalUpdatedTradeIn = await storage.updateTradeIn(tradeInId, {
+        documentUrl: signedContractUrl,
+        status: 'signed'
+      });
+      
+      if (!finalUpdatedTradeIn) {
+        // Clean up the signed contract file if update failed
+        try {
+          fs.unlinkSync(signedContractPath);
+        } catch (cleanupError) {
+          console.error('Error cleaning up signed contract file:', cleanupError);
+        }
+        return res.status(500).json({ error: 'Failed to update trade-in with signed contract' });
+      }
+      
+      console.log(`[Contract Signing] Contract signed successfully for trade-in ${tradeInId}`);
+      
+      // Create notification for successful signing
+      try {
+        await notificationService.createNotification({
+          userId: tradeIn.userId,
+          tradeInId,
+          type: 'success',
+          title: 'Contract Signed',
+          message: 'Your trade-in contract has been successfully signed and finalized.',
+          iconName: 'CheckCircle'
+        });
+      } catch (notificationError) {
+        console.warn('[Contract Signing] Failed to create notification:', notificationError);
+        // Don't fail the request for notification errors
+      }
+      
+      res.status(200).json({
+        success: true,
+        contractUrl: signedContractUrl,
+        status: 'signed',
+        message: 'Contract signed successfully'
+      });
+      
+    } catch (error) {
+      console.error('[Contract Signing] Error signing contract:', error instanceof Error ? error.message : 'Unknown error');
+      res.status(500).json({ 
+        error: 'Failed to sign contract',
+        message: error instanceof Error ? error.message : 'Unknown error occurred'
+      });
+    }
+  });
+
   // Support Ticket Routes
   app.post('/api/support-tickets', authenticate, async (req: Request, res: Response) => {
     try {

@@ -54,6 +54,9 @@ import {
   Shield,
   Upload,
   ClipboardCheck,
+  Wrench,
+  Eye,
+  Speaker,
 } from "lucide-react";
 
 // Définition des tests fonctionnels disponibles
@@ -159,6 +162,38 @@ const availableTests = [
     name: "Vibration",
     description: "Intensité et fonctionnement du moteur de vibration",
     icon: <Vibrate className="h-5 w-5" />,
+    category: "hardware",
+    defaultEnabled: false,
+  },
+  {
+    id: "glass-check",
+    name: "Check vitre si décollé",
+    description: "Vérification visuelle et tactile de l'adhérence de la vitre d'écran",
+    icon: <Shield className="h-5 w-5" />,
+    category: "hardware",
+    defaultEnabled: false,
+  },
+  {
+    id: "speaker-holes",
+    name: "Check haut parleurs si troués",
+    description: "Inspection des grilles de haut-parleurs pour détecter les perforations",
+    icon: <Speaker className="h-5 w-5" />,
+    category: "hardware",
+    defaultEnabled: false,
+  },
+  {
+    id: "camera-dust",
+    name: "Check poussière caméra",
+    description: "Vérification de la présence de poussière sur les lentilles des caméras",
+    icon: <Eye className="h-5 w-5" />,
+    category: "hardware",
+    defaultEnabled: false,
+  },
+  {
+    id: "screws-check",
+    name: "Check des vis",
+    description: "Inspection de l'état et de la présence de toutes les vis apparentes",
+    icon: <Wrench className="h-5 w-5" />,
     category: "hardware",
     defaultEnabled: false,
   },

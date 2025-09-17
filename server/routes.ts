@@ -1391,7 +1391,11 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       'flash': 'Test du Flash LED',
       'gps': 'Test de Géolocalisation GPS',
       'proximity': 'Test du Capteur de Proximité',
-      'vibration': 'Test du Moteur de Vibration'
+      'vibration': 'Test du Moteur de Vibration',
+      'glass-check': 'Check vitre si décollé',
+      'speaker-holes': 'Check haut parleurs si troués',
+      'camera-dust': 'Check poussière caméra',
+      'screws-check': 'Check des vis'
     };
     
     return testNames[testId] || 'Test inconnu';
@@ -1412,7 +1416,11 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       'flash': '• Activez le flash en mode photo dans un endroit sombre\n• Vérifiez que la LED s\'allume avec intensité suffisante\n• Contrôlez l\'éclairage uniforme (pas de zones sombres)\n• Testez le mode torche depuis les raccourcis\n• Vérifiez que le flash ne scintille pas',
       'gps': '• Ouvrez l\'app Maps et activez la localisation\n• Vérifiez que votre position s\'affiche (<30 secondes)\n• Contrôlez la précision (erreur < 10 mètres)\n• Testez la navigation : démarrez un itinéraire\n• Vérifiez que la position se met à jour en mouvement',
       'proximity': '• Simulez un appel ou utilisez l\'app téléphone\n• Approchez votre main de l\'écouteur/capteur\n• Vérifiez que l\'écran s\'éteint automatiquement\n• Éloignez votre main : l\'écran doit se rallumer\n• Contrôlez la distance d\'activation (2-5cm)',
-      'vibration': '• Activez le mode vibration dans les paramètres\n• Testez avec un appel entrant ou notification\n• Vérifiez que la vibration est ferme et régulière\n• Contrôlez l\'absence de bruit de pièce détachée\n• Testez différents motifs de vibration si disponibles'
+      'vibration': '• Activez le mode vibration dans les paramètres\n• Testez avec un appel entrant ou notification\n• Vérifiez que la vibration est ferme et régulière\n• Contrôlez l\'absence de bruit de pièce détachée\n• Testez différents motifs de vibration si disponibles',
+      'glass-check': '• Examinez visuellement les bords de l\'écran\n• Passez délicatement le doigt sur les bordures\n• Vérifiez l\'absence de soulèvement ou de décollement\n• Contrôlez que la vitre adhère parfaitement au châssis\n• Recherchez des bulles d\'air ou espaces anormaux',
+      'speaker-holes': '• Inspectez visuellement les grilles de haut-parleurs\n• Vérifiez l\'absence de perforations ou déchirures\n• Contrôlez que le maillage est intact et uniforme\n• Recherchez des débris ou corps étrangers\n• Vérifiez l\'alignement et la fixation des grilles',
+      'camera-dust': '• Examinez les lentilles des caméras avant et arrière\n• Recherchez la présence de poussière ou particules\n• Vérifiez la propreté du verre de protection\n• Contrôlez l\'absence de rayures sur les lentilles\n• Testez la netteté en prenant une photo test',
+      'screws-check': '• Inspectez toutes les vis visibles du châssis\n• Vérifiez qu\'aucune vis n\'est manquante\n• Contrôlez que les vis ne sont pas dévissées\n• Recherchez des traces d\'ouverture ou manipulation\n• Vérifiez l\'absence de vis abîmées ou rayées'
     };
     
     return testDescriptions[testId] || 'Aucune description disponible';
@@ -1433,7 +1441,11 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       'flash': 'zap',
       'gps': 'map-pin',
       'proximity': 'gauge',
-      'vibration': 'vibrate'
+      'vibration': 'vibrate',
+      'glass-check': 'shield',
+      'speaker-holes': 'speaker',
+      'camera-dust': 'eye',
+      'screws-check': 'wrench'
     };
     
     return testIcons[testId] || 'help-circle';

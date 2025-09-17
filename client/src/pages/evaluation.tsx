@@ -554,64 +554,11 @@ export default function Evaluation() {
       });
     }
     
-    // 2. Appliquer les décotes pour les problèmes fonctionnels
+    // 2. Appliquer les coûts de réparation pour les problèmes fonctionnels
     const functionalCategory = categoryAnalyses.find(cat => cat.category === 'Fonctionnel');
-    if (functionalCategory?.grade) {
-      const grade = functionalCategory.grade;
-      
-      // Utiliser les règles configurables pour la décote fonctionnelle
-      let functionalDecote = 0;
-      
-      if (pricingRules) {
-        // Utiliser les règles configurables
-        functionalDecote = PricingRulesUtil.getFunctionalDiscount(pricingRules, grade);
-      } else {
-        // Valeurs par défaut si les règles ne sont pas encore chargées
-        switch(grade) {
-          case 'A+':
-          case 'A':
-          case 'A-':
-            functionalDecote = 0;
-            break;
-          case 'B+':
-          case 'B':
-          case 'B-':
-            functionalDecote = 15;
-            break;
-          case 'C+':
-          case 'C':
-          case 'C-':
-            functionalDecote = 30;
-            break;
-          case 'D+':
-          case 'D':
-          case 'D-':
-            functionalDecote = 50;
-            break;
-          case 'E':
-            functionalDecote = 70;
-            break;
-          default:
-            functionalDecote = 20;
-        }
-      }
-      
-      if (functionalDecote > 0) {
-        // Appliquer la décote fonctionnelle en pourcentage
-        const decoteValue = (basePrice * functionalDecote) / 100;
-        finalPrice -= decoteValue;
-        
-        adjustments.push({
-          factor: `Grade fonctionnel ${grade}`,
-          impact: functionalDecote,
-          isPercentage: true,
-          description: `Décote de ${functionalDecote}% pour les problèmes fonctionnels`,
-          category: 'functional'
-        });
-      }
-      
+    if (functionalCategory?.parts) {
       // Vérifier les défauts spécifiques des fonctionnalités qui nécessitent réparation
-      functionalCategory.parts?.forEach(part => {
+      functionalCategory.parts.forEach(part => {
         if (part.score < 50) {
           let componentType = '';
           let componentName = '';
@@ -637,19 +584,16 @@ export default function Evaluation() {
                 needsReplacement: true
               });
               
-              // Pour éviter les doubles pénalités, nous n'appliquons pas le coût de réparation
-              // si nous avons déjà appliqué une décote fonctionnelle significative
-              if (functionalDecote < 30) {
-                finalPrice -= repairCost;
-                
-                adjustments.push({
-                  factor: `${componentName} défectueux`,
-                  impact: repairCost,
-                  isPercentage: false,
-                  description: `Coût de réparation de ${componentName}`,
-                  category: 'repair'
-                });
-              }
+              // Appliquer directement le coût de réparation
+              finalPrice -= repairCost;
+              
+              adjustments.push({
+                factor: `${componentName} défectueux`,
+                impact: repairCost,
+                isPercentage: false,
+                description: `Coût de réparation de ${componentName}`,
+                category: 'repair'
+              });
             }
           }
         }

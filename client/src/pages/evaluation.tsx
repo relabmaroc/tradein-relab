@@ -1560,24 +1560,40 @@ export default function Evaluation() {
                   <h3 className="text-lg font-semibold text-blue-800 mb-4">📋 Tests de diagnostic manuels</h3>
                   <p className="text-blue-600 mb-4">Veuillez effectuer les tests suivants et cocher ceux qui sont réussis :</p>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    {diagnosticConfig.selectedTests.map((test) => (
-                      <label key={test} className="flex items-center space-x-3 p-3 bg-white rounded-lg border hover:bg-blue-50">
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                          checked={step4Checklist[test] || false}
-                          onChange={(e) => {
-                            setStep4Checklist(prev => ({
-                              ...prev,
-                              [test]: e.target.checked
-                            }));
-                          }}
-                          data-testid={`manual-test-${test}`}
-                        />
-                        <span className="text-sm text-gray-700 font-medium">{test}</span>
-                      </label>
-                    ))}
+                  <div className="grid grid-cols-1 gap-4">
+                    {diagnosticConfig.selectedTests.map((testId) => {
+                      // Find the full test definition
+                      const testDef = availableTests.find(t => t.id === testId);
+                      const testName = testDef?.name || testId;
+                      const testDescription = testDef?.description || '';
+                      const testIcon = testDef?.icon;
+                      
+                      return (
+                        <label key={testId} className="flex items-start space-x-3 p-4 bg-white rounded-lg border hover:bg-blue-50 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-1"
+                            checked={step4Checklist[testId] || false}
+                            onChange={(e) => {
+                              setStep4Checklist(prev => ({
+                                ...prev,
+                                [testId]: e.target.checked
+                              }));
+                            }}
+                            data-testid={`manual-test-${testId}`}
+                          />
+                          <div className="flex items-start space-x-2 flex-1">
+                            {testIcon && <div className="text-blue-600 mt-0.5">{testIcon}</div>}
+                            <div className="flex-1">
+                              <div className="text-sm text-gray-900 font-medium">{testName}</div>
+                              {testDescription && (
+                                <div className="text-xs text-gray-500 mt-1">{testDescription}</div>
+                              )}
+                            </div>
+                          </div>
+                        </label>
+                      );
+                    })}
                   </div>
                   
                   <div className="mt-6 flex justify-between">

@@ -12,6 +12,7 @@ export const users = pgTable("users", {
   role: text("role").notNull().default("user"), // user, mid_admin, admin
   credits: integer("credits").notNull().default(0),
   stripeCustomerId: text("stripe_customer_id"),
+  buyerProfile: jsonb("buyer_profile"), // Buyer company information for contracts
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -350,6 +351,33 @@ export const customerInfoInsertSchema = customerInfoSchema.partial({
 
 export type CustomerInfo = z.infer<typeof customerInfoSchema>;
 export type CustomerInfoInsert = z.infer<typeof customerInfoInsertSchema>;
+
+// Buyer Profile Schema for Contracts
+export const buyerProfileSchema = z.object({
+  companyName: z.string().min(2, "La raison sociale doit contenir au moins 2 caractères").max(200),
+  address: z.object({
+    line1: z.string().min(1, "L'adresse est requise").max(200),
+    line2: z.string().max(200).optional(),
+    postalCode: z.string().min(1, "Le code postal est requis").max(10),
+    city: z.string().min(1, "La ville est requise").max(100),
+    country: z.string().min(1, "Le pays est requis").max(100)
+  }),
+  ice: z.string()
+    .min(1, "L'ICE est requis")
+    .regex(/^\d{15}$/, "L'ICE doit contenir exactement 15 chiffres"),
+  signerName: z.string().min(2, "Le nom du signataire doit contenir au moins 2 caractères").max(100).optional(),
+  signerTitle: z.string().min(2, "Le titre du signataire doit contenir au moins 2 caractères").max(100).optional(),
+  logoUrl: z.string().url("L'URL du logo doit être valide").optional()
+});
+
+export const buyerProfileInsertSchema = buyerProfileSchema.partial({
+  signerName: true,
+  signerTitle: true,
+  logoUrl: true
+});
+
+export type BuyerProfile = z.infer<typeof buyerProfileSchema>;
+export type BuyerProfileInsert = z.infer<typeof buyerProfileInsertSchema>;
 
 // Type exports
 export type User = typeof users.$inferSelect;

@@ -40,7 +40,9 @@ import {
   insertGradeDiscountSchema,
   InsertPromptConfig,
   loginUserInputSchema,
-  customerInfoInsertSchema
+  customerInfoInsertSchema,
+  buyerProfileInsertSchema,
+  buyerProfileSchema
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
@@ -202,6 +204,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/me', authenticate, (req: Request, res: Response) => {
     // User is already attached to request by authenticate middleware
     res.status(200).json(req.user);
+  });
+
+  // Buyer Profile Routes
+  app.get('/api/user/profile/buyer', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      res.status(200).json({ buyerProfile: user.buyerProfile || null });
+    } catch (error) {
+      console.error('[Buyer Profile] Error fetching buyer profile:', error instanceof Error ? error.message : 'Unknown error');
+      res.status(500).json({ message: 'Failed to fetch buyer profile' });
+    }
+  });
+
+  app.put('/api/user/profile/buyer', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      
+      // Validate request body with Zod schema
+      const validatedData = buyerProfileInsertSchema.parse(req.body);
+      console.log('[Buyer Profile] Updating buyer profile for user:', userId);
+      
+      // Update user with new buyer profile
+      const updatedUser = await storage.updateUser(userId, { buyerProfile: validatedData });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      console.log('[Buyer Profile] Buyer profile updated successfully for user:', userId);
+      res.status(200).json({ 
+        success: true, 
+        buyerProfile: updatedUser.buyerProfile 
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        console.log('[Buyer Profile] Validation error:', error.issues);
+        res.status(400).json({ 
+          message: 'Invalid buyer profile data', 
+          errors: error.issues 
+        });
+      } else {
+        console.error('[Buyer Profile] Error updating buyer profile:', error instanceof Error ? error.message : 'Unknown error');
+        res.status(500).json({ message: 'Failed to update buyer profile' });
+      }
+    }
   });
 
   // TradeIn Routes

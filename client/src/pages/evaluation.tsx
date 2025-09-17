@@ -10,6 +10,7 @@ import { useRepairCosts } from "@/hooks/use-repair-costs";
 import { useGradeDiscounts } from "@/hooks/use-grade-discounts";
 import { useDevicePricing } from "@/hooks/use-device-pricing";
 import { usePricingRules, PricingRulesUtil } from "@/hooks/use-pricing-rules";
+import { useDiagnosticConfig } from "@/hooks/use-diagnostic-config";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import ProgressTracker from "@/components/evaluation/progress-tracker";
@@ -22,6 +23,8 @@ import SequentialFeatureTest from "@/components/evaluation/sequential-feature-te
 import EvaluationResults from "@/components/evaluation/evaluation-results";
 import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
+import DeviceTestCapture from "@/components/device-verification/device-test-capture";
+import SequentialFeatureTest from "@/components/evaluation/sequential-feature-test";
 import { DeviceReport } from "@/types/report";
 
 // Define types for our evaluation flow
@@ -123,6 +126,12 @@ export default function Evaluation() {
   const { toast } = useToast();
   const [location, setLocation] = useLocation();
   
+  // State pour les checkboxes de l'étape 4
+  const [step4Checklist, setStep4Checklist] = useState<Record<string, boolean>>({});
+  
+  // State pour les données de diagnostic du mode app
+  const [appModeResults, setAppModeResults] = useState<Record<string, any>>({});
+  
   // Utilisation des hooks pour les prix, décotes et coûts de réparation
   const { getDefaultRepairCost } = useRepairCosts();
   const { getDiscountForGrade, getDefaultDiscountForGrade } = useGradeDiscounts();
@@ -130,6 +139,9 @@ export default function Evaluation() {
   
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
+  
+  // Hook pour récupérer la configuration de diagnostic de l'admin
+  const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();
 
   // Calcule les facteurs d'évaluation basés sur les données de l'appareil et son état
   const calculateValuationFactors = () => {
@@ -172,7 +184,7 @@ export default function Evaluation() {
       }
     }
     
-    // Ajouter des ajustements basés sur le checklist
+    // Ajouter des ajustements basés sur le checklist (étapes 3 et 4)
     if (tradeInData.checklist) {
       // Condition de la coque
       if (tradeInData.checklist['case-good'] === false) {
@@ -210,6 +222,90 @@ export default function Evaluation() {
           category: 'repair'
         });
       }
+      
+      // Condition tactile
+      if (tradeInData.checklist['touchscreen-working'] === false) {
+        adjustments.push({
+          factor: 'Problèmes tactiles',
+          impact: 15,
+          isPercentage: true,
+          description: 'Décote pour problèmes de tactile',
+          category: 'functional'
+        });
+      }
+      
+      // Condition des boutons physiques
+      if (tradeInData.checklist['buttons-working'] === false) {
+        adjustments.push({
+          factor: 'Boutons défectueux',
+          impact: 8,
+          isPercentage: true,
+          description: 'Décote pour boutons non fonctionnels',
+          category: 'functional'
+        });
+      }
+      
+      // Condition de la caméra
+      if (tradeInData.checklist['camera-working'] === false) {
+        const cameraRepairCost = getDefaultRepairCost('camera');
+        adjustments.push({
+          factor: 'Problèmes de caméra',
+          impact: cameraRepairCost,
+          isPercentage: false,
+          description: 'Coût de réparation de la caméra',
+          category: 'repair'
+        });
+      }
+      
+      // Condition de démarrage
+      if (tradeInData.checklist['powers-on'] === false) {
+        adjustments.push({
+          factor: 'Problèmes de démarrage',
+          impact: 25,
+          isPercentage: true,
+          description: 'Décote pour problèmes de démarrage',
+          category: 'functional'
+        });
+      }
+      
+      // Gestion des tests configurables de l'étape 4 (mode manuel et app)
+      // Parcourir tous les éléments du checklist pour détecter les tests supplémentaires
+      Object.entries(tradeInData.checklist).forEach(([testKey, passed]) => {
+        // Ignorer les tests déjà traités ci-dessus
+        const knownTests = ['case-good', 'screen-working', 'holds-charge', 'touchscreen-working', 'buttons-working', 'camera-working', 'powers-on'];
+        if (!knownTests.includes(testKey) && passed === false) {
+          // Appliquer une décote générique pour les tests échoués de l'étape 4
+          adjustments.push({
+            factor: `Test ${testKey} échoué`,
+            impact: 3,
+            isPercentage: true,
+            description: `Décote pour échec du test ${testKey}`,
+            category: 'functional'
+          });
+        }
+      });
+    }
+    
+    // Ajout d'ajustements techniques basés sur les données diagnostiques
+    if (tradeInData.diagnosticData?.score) {
+      const diagnosticScore = tradeInData.diagnosticData.score;
+      if (diagnosticScore > 80) {
+        adjustments.push({
+          factor: 'Diagnostic excellent',
+          impact: -3, // Bonus (impact négatif = augmentation)
+          isPercentage: true,
+          description: 'Bonus pour excellent diagnostic vidéo',
+          category: 'technical'
+        });
+      } else if (diagnosticScore < 60) {
+        adjustments.push({
+          factor: 'Diagnostic faible',
+          impact: 8,
+          isPercentage: true,
+          description: 'Décote pour diagnostic vidéo faible',
+          category: 'technical'
+        });
+      }
     }
     
     // Calculer le prix final après ajustements
@@ -221,6 +317,9 @@ export default function Evaluation() {
         finalPrice -= adjustment.impact;
       }
     }
+    
+    // S'assurer que le prix ne descend pas en dessous de 0
+    finalPrice = Math.max(0, finalPrice);
     
     // Arrondir le prix final à la dizaine la plus proche
     finalPrice = Math.round(finalPrice / 10) * 10;
@@ -1043,6 +1142,49 @@ export default function Evaluation() {
     }
   };
 
+  // Handle step 4 completion - finalize evaluation
+  const handleStep4Complete = () => {
+    // Persister les données de l'étape 4 vers tradeInData.checklist
+    setTradeInData(prev => ({
+      ...prev,
+      checklist: { ...prev.checklist, ...step4Checklist, ...appModeResults }
+    }));
+    
+    // Recalculer l'évaluation avec les nouvelles données
+    const evaluationValue = calculateEvaluationValue();
+    setTradeInData(prev => ({
+      ...prev,
+      evaluationValue
+    }));
+    
+    // Naviguer vers les résultats d'évaluation (étape 5)
+    setCurrentStep(4);
+    
+    toast({
+      title: "Évaluation terminée !",
+      description: "Toutes les étapes d'évaluation ont été complétées avec succès."
+    });
+  };
+  
+  // Handle app mode diagnostic completion
+  const handleAppModeComplete = (results: Record<string, any>) => {
+    // Convertir les résultats de diagnostic en checklist format
+    const checklist: Record<string, boolean> = {};
+    
+    if (results.testResults && Array.isArray(results.testResults)) {
+      results.testResults.forEach((test: any) => {
+        checklist[test.name?.toLowerCase().replace(/\s+/g, '-')] = test.status === 'success';
+      });
+    }
+    
+    setAppModeResults(checklist);
+    
+    toast({
+      title: "Tests de diagnostic terminés",
+      description: "Les tests avec l'application de diagnostic ont été complétés."
+    });
+  };
+
   // Handle evaluation acceptance
   const handleAcceptOffer = () => {
     // Permettre l'acceptation de l'offre même avec iCloud activé
@@ -1399,24 +1541,101 @@ export default function Evaluation() {
                 </div>
               )}
               
-              <EvaluationResults
-                deviceInfo={tradeInData.deviceInfo || {
-                  deviceType: '',
-                  deviceModel: '',
-                  serialNumber: '',
-                  specifications: {},
-                  condition: ''
-                }}
-                evaluationValue={tradeInData.evaluationValue || 0}
-                valuationFactors={calculateValuationFactors()}
-                onBack={() => setCurrentStep(2)}
-                onAccept={handleAcceptOffer}
-                onDecline={handleDeclineOffer}
-                tradeInId={tradeInData.tradeInId}
-                testResults={tradeInData.testResults}
-                structuredTestResults={tradeInData.structuredTestResults}
-                iCloudDisableRequired={false}
-              />
+              {/* Afficher le mode de diagnostic configuré */}
+              {isDiagnosticConfigLoading ? (
+                <div className="text-center py-8">
+                  <div className="text-gray-500">Chargement de la configuration des tests...</div>
+                </div>
+              ) : diagnosticConfigError ? (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                  <p className="text-red-800">❌ Erreur de chargement de la configuration des tests</p>
+                  <p className="text-red-600 text-sm mt-1">Configuration par défaut : Tests manuels</p>
+                </div>
+              ) : null}
+              
+              {/* Mode configurable : Tests manuels ou Application */}
+              {diagnosticConfig?.diagnosticMode === 'manual' ? (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                  <h3 className="text-lg font-semibold text-blue-800 mb-4">📋 Tests de diagnostic manuels</h3>
+                  <p className="text-blue-600 mb-4">Veuillez effectuer les tests suivants et cocher ceux qui sont réussis :</p>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    {diagnosticConfig.selectedTests.map((test) => (
+                      <label key={test} className="flex items-center space-x-3 p-3 bg-white rounded-lg border hover:bg-blue-50">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          checked={step4Checklist[test] || false}
+                          onChange={(e) => {
+                            setStep4Checklist(prev => ({
+                              ...prev,
+                              [test]: e.target.checked
+                            }));
+                          }}
+                          data-testid={`manual-test-${test}`}
+                        />
+                        <span className="text-sm text-gray-700 font-medium">{test}</span>
+                      </label>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-6 flex justify-between">
+                    <Button variant="outline" onClick={() => setCurrentStep(2)} data-testid="button-back-step3">
+                      <ChevronLeft className="w-4 h-4 mr-2" />
+                      Retour
+                    </Button>
+                    <Button
+                      onClick={handleStep4Complete}
+                      data-testid="button-complete-manual-tests"
+                    >
+                      Finaliser l'évaluation
+                      <ChevronRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
+                  <h3 className="text-lg font-semibold text-green-800 mb-4">📱 Tests avec application de diagnostic</h3>
+                  <p className="text-green-600 mb-4">Utilisez l'outil de diagnostic intégré pour tester les fonctionnalités de l'appareil :</p>
+                  
+                  {/* Intégrer le composant DeviceTestCapture pour le mode app */}
+                  <div className="border border-green-300 rounded-lg p-4 bg-white">
+                    <DeviceTestCapture />
+                  </div>
+                  
+                  <div className="mt-6 flex justify-between">
+                    <Button variant="outline" onClick={() => setCurrentStep(2)} data-testid="button-back-step3-app">
+                      <ChevronLeft className="w-4 h-4 mr-2" />
+                      Retour
+                    </Button>
+                    <Button
+                      onClick={handleStep4Complete}
+                      data-testid="button-complete-app-tests"
+                      disabled={Object.keys(appModeResults).length === 0}
+                    >
+                      Finaliser l'évaluation
+                      <ChevronRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+                  
+                  {/* Afficher les résultats des tests de diagnostic si disponibles */}
+                  {Object.keys(appModeResults).length > 0 && (
+                    <div className="mt-4 p-3 bg-green-100 border border-green-200 rounded-lg">
+                      <h4 className="text-sm font-medium text-green-800 mb-2">Résultats des tests :</h4>
+                      <div className="grid grid-cols-2 gap-2">
+                        {Object.entries(appModeResults).map(([test, passed]) => (
+                          <div key={test} className="flex items-center gap-2 text-sm">
+                            <span className={`w-3 h-3 rounded-full ${
+                              passed ? 'bg-green-500' : 'bg-red-500'
+                            }`}></span>
+                            <span className="text-green-700">{test}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
               
               {/* Afficher le bouton de diagnostic si on a un trade-in ID */}
               {tradeInData.tradeInId && !tradeInData.diagnosticData && (
@@ -1486,6 +1705,28 @@ export default function Evaluation() {
             />
           )}
 
+          {/* Étape 5: Affichage des résultats d'évaluation */}
+          {currentStep === 4 && (
+            <EvaluationResults
+              deviceInfo={tradeInData.deviceInfo!}
+              evaluationValue={tradeInData.evaluationValue || 0}
+              valuationFactors={tradeInData.pricingFactors}
+              onBack={() => setCurrentStep(3)}
+              onAccept={handleAcceptOffer}
+              onDecline={() => {
+                toast({
+                  title: "Offre déclinée",
+                  description: "Vous avez décliné l'offre d'évaluation."
+                });
+                setLocation('/');
+              }}
+              tradeInId={tradeInData.tradeInId}
+              testResults={tradeInData.testResults}
+              structuredTestResults={tradeInData.structuredTestResults}
+              iCloudDisableRequired={(tradeInData as any).contractRequirements?.iCloudDisableRequired}
+            />
+          )}
+          
           {/* Workflow à 4 étapes terminé - plus d'étapes après l'étape 3 */}
         </CardContent>
       </Card>

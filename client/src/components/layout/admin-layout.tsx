@@ -11,7 +11,8 @@ import {
   LayoutDashboard,
   FileCheck, 
   Users,
-  Settings
+  Settings,
+  Euro
 } from "lucide-react";
 
 interface AdminLayoutProps {
@@ -38,6 +39,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 </SidebarLink>
                 <SidebarLink href="/admin/users" icon={Users}>
                   Utilisateurs
+                </SidebarLink>
+                <SidebarLink href="/admin/pricing-rules" icon={Euro}>
+                  Règles de Pricing
                 </SidebarLink>
                 <SidebarLink href="/admin/credit-report" icon={Coins}>
                   Rapports Crédits

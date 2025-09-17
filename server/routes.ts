@@ -5060,5 +5060,15 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       console.error('Erreur lors du chargement des routes de pricing-parameters:', err);
     });
 
+  // Ajouter les routes de règles de pricing simples
+  import('./simple-pricing-rules-routes.js')
+    .then(module => {
+      app.use('/api/admin/pricing-rules', module.simplePricingRulesRouter);
+      console.log('Routes des règles de pricing simples initialisées');
+    })
+    .catch(err => {
+      console.error('Erreur lors du chargement des routes simple-pricing-rules:', err);
+    });
+
   return httpServer;
 }

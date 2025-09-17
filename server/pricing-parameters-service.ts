@@ -34,6 +34,20 @@ export class PricingParametersService {
     return result[0] || null;
   }
 
+  // Récupérer un paramètre par ID
+  async getParameterById(id: number): Promise<PricingParameter | null> {
+    const result = await db
+      .select()
+      .from(pricingParameters)
+      .where(and(
+        eq(pricingParameters.id, id),
+        eq(pricingParameters.isActive, true)
+      ))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
   // Récupérer la valeur d'un paramètre
   async getParameterValue(category: string, subcategory: string, parameterName: string, defaultValue: number = 0): Promise<number> {
     const parameter = await this.getParameter(category, subcategory, parameterName);

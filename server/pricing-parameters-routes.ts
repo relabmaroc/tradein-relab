@@ -56,25 +56,15 @@ pricingParametersRouter.get('/:id', requireSuperAdmin, async (req, res) => {
       return res.status(400).json({ success: false, error: 'ID invalide' });
     }
 
-    // Pour récupérer un paramètre par ID, nous devons le chercher dans la base
-    const allParams = await pricingParametersService.getAllParameters();
-    let foundParam = null;
-    
-    for (const categoryParams of Object.values(allParams)) {
-      const param = categoryParams.find(p => p.id === id);
-      if (param) {
-        foundParam = param;
-        break;
-      }
-    }
+    const parameter = await pricingParametersService.getParameterById(id);
 
-    if (!foundParam) {
+    if (!parameter) {
       return res.status(404).json({ success: false, error: 'Paramètre non trouvé' });
     }
 
     res.json({
       success: true,
-      data: foundParam
+      data: parameter
     });
   } catch (error) {
     console.error('Erreur lors de la récupération du paramètre:', error);
@@ -134,16 +124,7 @@ pricingParametersRouter.put('/:id', requireSuperAdmin, async (req, res) => {
     }
 
     // Récupérer le paramètre existant pour validation des limites
-    const allParams = await pricingParametersService.getAllParameters();
-    let existingParam = null;
-    
-    for (const categoryParams of Object.values(allParams)) {
-      const param = categoryParams.find(p => p.id === id);
-      if (param) {
-        existingParam = param;
-        break;
-      }
-    }
+    const existingParam = await pricingParametersService.getParameterById(id);
 
     if (!existingParam) {
       return res.status(404).json({ success: false, error: 'Paramètre non trouvé' });

@@ -39,7 +39,8 @@ import {
   creditPackages,
   insertGradeDiscountSchema,
   InsertPromptConfig,
-  loginUserInputSchema
+  loginUserInputSchema,
+  customerInfoInsertSchema
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
@@ -484,6 +485,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(200).json(updatedTradeIn);
     } catch (error) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Customer info update endpoint
+  app.patch('/api/trade-ins/:id/customer-info', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+      
+      // Check if trade-in exists
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+      
+      // Check if user has access to update this trade-in
+      const userId = req.session.user.id;
+      const role = req.session.user.role;
+      
+      if (tradeIn.userId !== userId && role !== 'admin' && role !== 'mid_admin') {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      
+      // Validate customer info with Zod schema
+      const validatedCustomerInfo = customerInfoInsertSchema.parse(req.body);
+      console.log('[Customer Info] Updating customer info for trade-in:', tradeInId);
+      
+      // Update trade-in with customer info
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, { 
+        customerInfo: validatedCustomerInfo 
+      });
+      
+      if (!updatedTradeIn) {
+        return res.status(500).json({ error: 'Failed to update customer information' });
+      }
+      
+      res.status(200).json({ 
+        success: true, 
+        customerInfo: updatedTradeIn.customerInfo 
+      });
+      
+    } catch (error) {
+      if (error instanceof ZodError) {
+        console.log('[Customer Info] Validation failed:', error.issues);
+        res.status(400).json({ 
+          error: 'Invalid customer information format', 
+          details: error.issues 
+        });
+      } else {
+        console.error('[Customer Info] Update failed:', error instanceof Error ? error.message : 'Unknown error');
+        res.status(500).json({ error: 'Failed to update customer information' });
+      }
     }
   });
 

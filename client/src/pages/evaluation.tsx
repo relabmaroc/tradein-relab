@@ -5,7 +5,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { extractIdentityInfoFromImage, IdentityExtractionResult } from "@/lib/ocr";
 import { useRepairCosts } from "@/hooks/use-repair-costs";
 import { useGradeDiscounts } from "@/hooks/use-grade-discounts";
 import { useDevicePricing } from "@/hooks/use-device-pricing";
@@ -29,9 +36,17 @@ import {
   Shield,
   Speaker,
   Eye,
-  Wrench
+  Wrench,
+  User,
+  FileText,
+  Scan,
+  CheckCircle,
+  AlertCircle,
+  Upload
 } from "lucide-react";
 import { availableTests } from "@shared/test-definitions";
+import { customerInfoInsertSchema, CustomerInfoInsert } from "@shared/schema";
+import { z } from "zod";
 
 // Helper function to convert iconName to JSX Icon
 const getIcon = (iconName: string) => {
@@ -162,6 +177,11 @@ interface TradeInData {
     score?: number;
   };
   securityRequirements?: Record<string, any>;
+  // Informations client pour l'étape 6
+  customerInfo?: CustomerInfoInsert;
+  customerInfoMode?: 'manual' | 'scan';
+  idDocumentPhoto?: File;
+  ocrExtractionResult?: IdentityExtractionResult;
 }
 
 export default function Evaluation() {
@@ -176,6 +196,12 @@ export default function Evaluation() {
   
   // State pour les données de diagnostic du mode app
   const [appModeResults, setAppModeResults] = useState<Record<string, any>>({});
+  
+  // State pour l'étape 6 - collecte d'informations client
+  const [customerInfoMode, setCustomerInfoMode] = useState<'manual' | 'scan'>('manual');
+  const [isOcrProcessing, setIsOcrProcessing] = useState(false);
+  const [ocrResult, setOcrResult] = useState<IdentityExtractionResult | null>(null);
+  const [idDocumentPhoto, setIdDocumentPhoto] = useState<File | null>(null);
 
   // Fonctions utilitaires pour le checkbox "tout sélectionner"
   const getAllTestsCount = () => {
@@ -221,6 +247,23 @@ export default function Evaluation() {
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();
+  
+  // Form pour les informations client avec validation
+  const customerInfoForm = useForm<CustomerInfoInsert>({
+    resolver: zodResolver(customerInfoInsertSchema),
+    defaultValues: {
+      firstName: '',
+      lastName: '',
+      address: {
+        line1: '',
+        line2: '',
+        postalCode: '',
+        city: '',
+        country: 'France'
+      },
+      idNumber: ''
+    }
+  });
 
   // Calcule les facteurs d'évaluation basés sur les données de l'appareil et son état
   const calculateValuationFactors = () => {
@@ -987,7 +1030,7 @@ export default function Evaluation() {
     }
   });
 
-  // Create trade-in mutation
+  // Create trade-in mutation - maintenant navigue vers l'étape 6
   const createTradeInMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await apiRequest('POST', '/api/trade-ins', data);
@@ -1000,23 +1043,53 @@ export default function Evaluation() {
       }));
       
       toast({
-        title: "Trade-in created",
-        description: "Your trade-in has been submitted successfully.",
+        title: "Offre acceptée !",
+        description: "Veuillez maintenant renseigner vos informations pour finaliser la reprise.",
       });
       
-      // Workflow à 4 étapes terminé - afficher les résultats
-      toast({
-        title: "Évaluation terminée !",
-        description: "Votre appareil a été évalué avec succès."
-      });
+      // Naviguer vers l'étape 6 pour collecter les informations client
+      setCurrentStep(5);
     },
     onError: (error: Error) => {
       toast({
-        title: "Submission failed",
-        description: error.message || "There was an error submitting your trade-in. Please try again.",
+        title: "Erreur lors de la création",
+        description: error.message || "Erreur lors de la création de votre reprise. Veuillez réessayer.",
         variant: "destructive",
       });
     }
+  });
+  
+  // Mutation pour mettre à jour les informations client
+  const updateCustomerInfoMutation = useMutation({
+    mutationFn: async (data: CustomerInfoInsert) => {
+      if (!tradeInData.tradeInId) {
+        throw new Error('No trade-in ID available');
+      }
+      const response = await apiRequest('PATCH', `/api/trade-ins/${tradeInData.tradeInId}/customer-info`, data);
+      return response.json();
+    },
+    onSuccess: (result) => {
+      console.log('Customer info updated successfully:', result);
+      
+      toast({
+        title: "✓ Informations enregistrées",
+        description: "Vos informations ont été enregistrées avec succès. Reprise finalisée !",
+      });
+      
+      // Invalider le cache pour actualiser les données
+      queryClient.invalidateQueries({ queryKey: ['trade-ins', tradeInData.tradeInId] });
+      
+      // Navigation vers la page de génération du document final
+      setLocation(`/document/${tradeInData.tradeInId}`);
+    },
+    onError: (error: Error) => {
+      console.error('Error updating customer info:', error);
+      toast({
+        title: "Erreur lors de l'enregistrement",
+        description: error.message || "Erreur lors de l'enregistrement de vos informations. Veuillez réessayer.",
+        variant: "destructive",
+      });
+    },
   });
 
   // Check authentication when component mounts
@@ -1264,7 +1337,7 @@ export default function Evaluation() {
     });
   };
 
-  // Handle evaluation acceptance
+  // Handle evaluation acceptance - maintenant navigue vers l'étape 6 pour collecter les infos client
   const handleAcceptOffer = () => {
     // Permettre l'acceptation de l'offre même avec iCloud activé
     // La vérification iCloud se fera seulement au moment de la signature du contrat
@@ -1277,7 +1350,6 @@ export default function Evaluation() {
       return;
     }
     
-    // Submit the trade-in to the server
     const { deviceInfo, evaluationValue, checklist, photoUrl, ocrText } = tradeInData;
     
     if (!deviceInfo || !evaluationValue) {
@@ -1289,6 +1361,7 @@ export default function Evaluation() {
       return;
     }
     
+    // D'abord créer le trade-in, puis passer à la collecte des informations client
     createTradeInMutation.mutate({
       deviceType: deviceInfo.deviceType || 'unknown',
       deviceModel: deviceInfo.deviceModel || 'Unknown Device',
@@ -1315,6 +1388,90 @@ export default function Evaluation() {
     // Return to home page
     setLocation('/');
   };
+  
+  // Gestion de la capture de pièce d'identité pour l'OCR
+  const handleIdDocumentCapture = async (file: File) => {
+    setIdDocumentPhoto(file);
+    setIsOcrProcessing(true);
+    setOcrResult(null);
+    
+    try {
+      // Utiliser la fonction OCR pour extraire les informations
+      const result = await extractIdentityInfoFromImage(file);
+      setOcrResult(result);
+      
+      if (result.success && result.data) {
+        // Pré-remplir le formulaire avec les données extraites
+        const formData = {
+          firstName: result.data.firstName.value || '',
+          lastName: result.data.lastName.value || '',
+          address: {
+            line1: result.data.address.line1.value || '',
+            line2: result.data.address.line2?.value || '',
+            postalCode: result.data.address.postalCode.value || '',
+            city: result.data.address.city.value || '',
+            country: 'France'
+          },
+          idNumber: result.data.idNumber.value || ''
+        };
+        
+        customerInfoForm.reset(formData);
+        
+        toast({
+          title: "✅ Informations extraites",
+          description: `Informations détectées avec succès. Veuillez vérifier et corriger si nécessaire.`,
+        });
+      } else {
+        toast({
+          title: "⚠️ Extraction partielle",
+          description: result.error || "Certaines informations n'ont pas pu être extraites automatiquement.",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Erreur OCR:', error);
+      toast({
+        title: "❌ Erreur de lecture",
+        description: "Impossible de lire le document. Veuillez utiliser la saisie manuelle.",
+        variant: "destructive"
+      });
+      // Basculer vers le mode manuel en cas d'erreur
+      setCustomerInfoMode('manual');
+    } finally {
+      setIsOcrProcessing(false);
+    }
+  };
+  
+  // Soumission des informations client
+  const handleCustomerInfoSubmit = (data: CustomerInfoInsert) => {
+    console.log('Submitting customer info:', data);
+    
+    // Ajouter les informations OCR si disponibles
+    const finalData = {
+      ...data,
+      ...(ocrResult && {
+        ocr: {
+          rawText: ocrResult.rawText,
+          fieldsConfidence: ocrResult.data ? {
+            firstName: ocrResult.data.firstName.confidence,
+            lastName: ocrResult.data.lastName.confidence,
+            idNumber: ocrResult.data.idNumber.confidence,
+            postalCode: ocrResult.data.address.postalCode.confidence,
+            city: ocrResult.data.address.city.confidence,
+            line1: ocrResult.data.address.line1.confidence
+          } : {},
+          provider: 'tesseract' as const,
+          extractedAt: new Date().toISOString()
+        }
+      }),
+      ...(idDocumentPhoto && customerInfoMode === 'scan' && {
+        // Note: L'URL de la photo sera générée côté serveur si besoin
+        // idDocPhotoUrl: 'will_be_generated_server_side'
+      })
+    };
+    
+    updateCustomerInfoMutation.mutate(finalData);
+  };
 
   return (
     <div id="evaluation-page" className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
@@ -1324,8 +1481,8 @@ export default function Evaluation() {
         {/* Progress Tracker */}
         <ProgressTracker
           currentStep={currentStep}
-          totalSteps={5}
-          labels={["Vérification sécurité", "Analyse cosmétique", "Analyse fonctionnelle IA", "Tests configurables", "Résultats et offre"]}
+          totalSteps={6}
+          labels={["Vérification sécurité", "Analyse cosmétique", "Analyse fonctionnelle IA", "Tests configurables", "Résultats et offre", "Informations client"]}
           onStepClick={(step) => {
             // En mode démo, on permet d'accéder directement à n'importe quelle étape
             console.log(`Navigation directe vers l'étape ${step}`);
@@ -1380,6 +1537,22 @@ export default function Evaluation() {
                 ...prev,
                 tradeInId: 99999
               }));
+            }
+            
+            // Si on accède à l'étape 6 (customer info), on précharge des données fictives
+            if (adjustedStep >= 5) {
+              customerInfoForm.reset({
+                firstName: 'Jean',
+                lastName: 'Dupont', 
+                address: {
+                  line1: '123 Rue de la Paix',
+                  line2: '',
+                  postalCode: '75001',
+                  city: 'Paris',
+                  country: 'France'
+                },
+                idNumber: 'AB123456'
+              });
             }
             
             setCurrentStep(adjustedStep);
@@ -1911,7 +2084,366 @@ export default function Evaluation() {
             />
           )}
           
-          {/* Workflow à 5 étapes terminé - étape 5 est la dernière étape */}
+          {/* Étape 6: Collecte des informations client */}
+          {currentStep === 5 && (
+            <div className="bg-white p-6 rounded-lg border border-gray-200">
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-blue-800 mb-2">
+                  <User className="inline-block w-6 h-6 mr-2" />
+                  📝 Étape 6 : Informations client
+                </h2>
+                <p className="text-blue-600">
+                  Renseignez vos informations personnelles pour finaliser la reprise
+                </p>
+              </div>
+              
+              {/* Sélecteur de mode */}
+              <div className="mb-8 p-4 bg-gray-50 rounded-lg">
+                <h3 className="text-lg font-medium mb-4">Mode de saisie</h3>
+                <RadioGroup
+                  value={customerInfoMode}
+                  onValueChange={(value) => setCustomerInfoMode(value as 'manual' | 'scan')}
+                  className="flex flex-col space-y-3"
+                >
+                  <div className="flex items-center space-x-2" data-testid="radio-manual-mode">
+                    <RadioGroupItem value="manual" id="manual" />
+                    <Label htmlFor="manual" className="flex items-center cursor-pointer">
+                      <FileText className="w-4 h-4 mr-2" />
+                      <span className="font-medium">Saisie manuelle</span>
+                      <span className="ml-2 text-sm text-gray-500">Remplir le formulaire manuellement</span>
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2" data-testid="radio-scan-mode">
+                    <RadioGroupItem value="scan" id="scan" />
+                    <Label htmlFor="scan" className="flex items-center cursor-pointer">
+                      <Scan className="w-4 h-4 mr-2" />
+                      <span className="font-medium">Scan de pièce d'identité</span>
+                      <span className="ml-2 text-sm text-gray-500">Prendre une photo pour extraction automatique</span>
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
+              
+              {/* Mode Scan */}
+              {customerInfoMode === 'scan' && (
+                <div className="mb-8">
+                  <div className="border-2 border-dashed border-blue-300 rounded-lg p-6 text-center bg-blue-50">
+                    {!idDocumentPhoto ? (
+                      <div>
+                        <Scan className="mx-auto h-12 w-12 text-blue-400 mb-4" />
+                        <h3 className="text-lg font-medium text-blue-900 mb-2">
+                          Photographier votre pièce d'identité
+                        </h3>
+                        <p className="text-blue-600 mb-4">
+                          Prenez une photo claire de votre CNI, passeport ou permis de conduire
+                        </p>
+                        <div className="mt-4">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                handleIdDocumentCapture(file);
+                              }
+                            }}
+                            className="hidden"
+                            id="id-document-capture"
+                            data-testid="input-id-capture"
+                          />
+                          <label
+                            htmlFor="id-document-capture"
+                            className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md cursor-pointer transition-colors"
+                            data-testid="button-capture-id"
+                          >
+                            <Camera className="w-4 h-4 mr-2" />
+                            Prendre une photo
+                          </label>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          Assurez-vous que le document est bien éclairé et lisible
+                        </p>
+                      </div>
+                    ) : (
+                      <div>
+                        <CheckCircle className="mx-auto h-12 w-12 text-green-500 mb-4" />
+                        <h3 className="text-lg font-medium text-green-800 mb-2">
+                          Document photographé
+                        </h3>
+                        <p className="text-green-600 mb-4">
+                          {isOcrProcessing ? 'Extraction des informations en cours...' : 'Informations extraites avec succès'}
+                        </p>
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setIdDocumentPhoto(null);
+                            setOcrResult(null);
+                            customerInfoForm.reset();
+                          }}
+                          data-testid="button-retake-photo"
+                        >
+                          <Upload className="w-4 h-4 mr-2" />
+                          Prendre une nouvelle photo
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* Affichage des résultats OCR */}
+                  {ocrResult && (
+                    <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <div className="flex items-start">
+                        <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5 mr-2" />
+                        <div className="flex-1">
+                          <h4 className="font-medium text-yellow-800 mb-2">
+                            Résultats de l'extraction automatique
+                          </h4>
+                          {ocrResult.success && ocrResult.data ? (
+                            <div className="space-y-2 text-sm">
+                              <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                  <span className="font-medium">Prénom :</span> {ocrResult.data.firstName.value || 'Non détecté'}
+                                  <span className="ml-2 text-xs text-gray-500">({Math.round(ocrResult.data.firstName.confidence * 100)}%)</span>
+                                </div>
+                                <div>
+                                  <span className="font-medium">Nom :</span> {ocrResult.data.lastName.value || 'Non détecté'}
+                                  <span className="ml-2 text-xs text-gray-500">({Math.round(ocrResult.data.lastName.confidence * 100)}%)</span>
+                                </div>
+                                <div>
+                                  <span className="font-medium">N° pièce :</span> {ocrResult.data.idNumber.value || 'Non détecté'}
+                                  <span className="ml-2 text-xs text-gray-500">({Math.round(ocrResult.data.idNumber.confidence * 100)}%)</span>
+                                </div>
+                                <div>
+                                  <span className="font-medium">Code postal :</span> {ocrResult.data.address.postalCode.value || 'Non détecté'}
+                                  <span className="ml-2 text-xs text-gray-500">({Math.round(ocrResult.data.address.postalCode.confidence * 100)}%)</span>
+                                </div>
+                              </div>
+                              <p className="text-yellow-700 mt-3">
+                                ⚠️ Vérifiez et corrigez les informations dans le formulaire ci-dessous avant de valider.
+                              </p>
+                            </div>
+                          ) : (
+                            <p className="text-yellow-700">
+                              {ocrResult.error || 'Aucune information n’a pu être extraite automatiquement.'}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+              
+              {/* Formulaire client (commun aux deux modes) */}
+              <Form {...customerInfoForm}>
+                <form onSubmit={customerInfoForm.handleSubmit(handleCustomerInfoSubmit)} className="space-y-6">
+                  
+                  {/* Informations personnelles */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={customerInfoForm.control}
+                      name="firstName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Prénom *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              {...field} 
+                              placeholder="Jean"
+                              data-testid="input-first-name"
+                              disabled={isOcrProcessing}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={customerInfoForm.control}
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nom de famille *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              {...field} 
+                              placeholder="Dupont"
+                              data-testid="input-last-name"
+                              disabled={isOcrProcessing}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  
+                  {/* Adresse */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium text-gray-900">Adresse</h3>
+                    
+                    <FormField
+                      control={customerInfoForm.control}
+                      name="address.line1"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Adresse (ligne 1) *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              {...field} 
+                              placeholder="123 Rue de la Paix"
+                              data-testid="input-address-line1"
+                              disabled={isOcrProcessing}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={customerInfoForm.control}
+                      name="address.line2"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Adresse (ligne 2)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              {...field} 
+                              placeholder="Appartement, étage, etc. (optionnel)"
+                              data-testid="input-address-line2"
+                              disabled={isOcrProcessing}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <FormField
+                        control={customerInfoForm.control}
+                        name="address.postalCode"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Code postal *</FormLabel>
+                            <FormControl>
+                              <Input 
+                                {...field} 
+                                placeholder="75001"
+                                maxLength={5}
+                                data-testid="input-postal-code"
+                                disabled={isOcrProcessing}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={customerInfoForm.control}
+                        name="address.city"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Ville *</FormLabel>
+                            <FormControl>
+                              <Input 
+                                {...field} 
+                                placeholder="Paris"
+                                data-testid="input-city"
+                                disabled={isOcrProcessing}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={customerInfoForm.control}
+                        name="address.country"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Pays *</FormLabel>
+                            <FormControl>
+                              <Input 
+                                {...field} 
+                                placeholder="France"
+                                data-testid="input-country"
+                                disabled={isOcrProcessing}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                  
+                  {/* Numéro de pièce d'identité */}
+                  <FormField
+                    control={customerInfoForm.control}
+                    name="idNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Numéro de pièce d'identité *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            {...field} 
+                            placeholder="AB123456 (CNI, passeport, permis)"
+                            data-testid="input-id-number"
+                            disabled={isOcrProcessing}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Numéro de votre carte nationale d'identité, passeport ou permis de conduire
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  {/* Boutons de navigation */}
+                  <div className="flex justify-between pt-6 border-t">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setCurrentStep(4)}
+                      data-testid="button-back-step6"
+                      disabled={isOcrProcessing || updateCustomerInfoMutation.isPending}
+                    >
+                      <ChevronLeft className="w-4 h-4 mr-2" />
+                      Retour à l'offre
+                    </Button>
+                    
+                    <Button
+                      type="submit"
+                      className="bg-blue-600 hover:bg-blue-700 text-white"
+                      data-testid="button-submit-customer-info"
+                      disabled={isOcrProcessing || updateCustomerInfoMutation.isPending}
+                    >
+                      {updateCustomerInfoMutation.isPending ? (
+                        <>
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                          Enregistrement...
+                        </>
+                      ) : (
+                        <>
+                          Finaliser la reprise
+                          <ChevronRight className="w-4 h-4 ml-2" />
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </div>
+          )}
+          
+          {/* Workflow à 6 étapes - étape 6 est maintenant la dernière étape */}
         </CardContent>
       </Card>
     </div>

@@ -116,12 +116,19 @@ export class PricingParametersService {
 
     // Définir tous les paramètres par défaut du système
     const defaultParameters: InsertPricingParameter[] = [
-      // Vision Analysis Weights
+      // Vision Analysis Weights (for aggregation)
       { category: 'vision_weights', subcategory: 'screen', parameterName: 'weight', parameterValue: 0.3, parameterType: 'percentage', description: 'Poids de l\'écran dans l\'analyse globale', unit: '%', minValue: 0, maxValue: 1, order: 1 },
       { category: 'vision_weights', subcategory: 'back', parameterName: 'weight', parameterValue: 0.3, parameterType: 'percentage', description: 'Poids du dos dans l\'analyse globale', unit: '%', minValue: 0, maxValue: 1, order: 2 },
       { category: 'vision_weights', subcategory: 'sideRight', parameterName: 'weight', parameterValue: 0.15, parameterType: 'percentage', description: 'Poids du côté droit dans l\'analyse globale', unit: '%', minValue: 0, maxValue: 1, order: 3 },
       { category: 'vision_weights', subcategory: 'sideLeft', parameterName: 'weight', parameterValue: 0.15, parameterType: 'percentage', description: 'Poids du côté gauche dans l\'analyse globale', unit: '%', minValue: 0, maxValue: 1, order: 4 },
       { category: 'vision_weights', subcategory: 'bottom', parameterName: 'weight', parameterValue: 0.1, parameterType: 'percentage', description: 'Poids du bas dans l\'analyse globale', unit: '%', minValue: 0, maxValue: 1, order: 5 },
+
+      // Vision Analysis Part Factors (for severity adjustments)
+      { category: 'vision_weights', subcategory: 'screen', parameterName: 'factor', parameterValue: 1.0, parameterType: 'number', description: 'Facteur de sévérité pour l\'écran', unit: '', minValue: 0.5, maxValue: 1.5, order: 6 },
+      { category: 'vision_weights', subcategory: 'back', parameterName: 'factor', parameterValue: 0.95, parameterType: 'number', description: 'Facteur de sévérité pour le dos', unit: '', minValue: 0.5, maxValue: 1.5, order: 7 },
+      { category: 'vision_weights', subcategory: 'sideRight', parameterName: 'factor', parameterValue: 0.9, parameterType: 'number', description: 'Facteur de sévérité pour le côté droit', unit: '', minValue: 0.5, maxValue: 1.5, order: 8 },
+      { category: 'vision_weights', subcategory: 'sideLeft', parameterName: 'factor', parameterValue: 0.9, parameterType: 'number', description: 'Facteur de sévérité pour le côté gauche', unit: '', minValue: 0.5, maxValue: 1.5, order: 9 },
+      { category: 'vision_weights', subcategory: 'bottom', parameterName: 'factor', parameterValue: 0.85, parameterType: 'number', description: 'Facteur de sévérité pour le bas', unit: '', minValue: 0.5, maxValue: 1.5, order: 10 },
 
       // Grade Thresholds
       { category: 'grade_thresholds', subcategory: 'general', parameterName: 'a_plus', parameterValue: 95, parameterType: 'number', description: 'Seuil minimum pour le grade A+', unit: 'points', minValue: 90, maxValue: 100, order: 1 },

@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import fetch from 'node-fetch';
+import { pricingParametersService } from './pricing-parameters-service.js';
 
 // Nous n'utiliserons plus la bibliothèque @google-cloud/vision
 // car elle pose des problèmes de compatibilité avec ESM.
@@ -23,7 +24,7 @@ interface VisionAnalysisResult {
 }
 
 /**
- * Grading scale utility function
+ * Grading scale utility function (synchronous fallback with default values)
  */
 function calculateGrade(score: number): string {
   if (score >= 95) return "A+";
@@ -36,12 +37,17 @@ function calculateGrade(score: number): string {
   return "E";
 }
 
+
 /**
  * Service for analyzing phone images using Google Cloud Vision API or simulation
  */
 export class VisionService {
   private useSimulation: boolean;
   private apiKey?: string;
+  private gradeThresholds: any = null;
+  private visionWeights: any = null;
+  private lastConfigUpdate: number = 0;
+  private configCacheTTL: number = 60000; // 1 minute cache
   
   constructor(apiKey?: string) {
     this.apiKey = apiKey;
@@ -56,9 +62,283 @@ export class VisionService {
       } else {
         console.log('Vision service initialized in simulation mode');
       }
+      
+      // Précharger les paramètres configurables
+      this.loadConfigurableParameters();
     } catch (error) {
       console.error('Error in Vision service constructor:', error);
       this.useSimulation = true;
+    }
+  }
+
+  /**
+   * Load and cache configurable parameters
+   */
+  private async loadConfigurableParameters(): Promise<void> {
+    try {
+      console.log('[VisionService] Chargement des paramètres configurables...');
+      
+      // Récupérer tous les seuils de grades en une seule fois
+      const gradeThresholds = await pricingParametersService.getParametersByCategory('grade_thresholds');
+      this.gradeThresholds = {};
+      for (const param of gradeThresholds) {
+        this.gradeThresholds[param.parameterName] = param.parameterValue;
+      }
+
+      // Récupérer tous les weights de vision et construire l'objet avec les bonnes clés
+      const visionWeights = await pricingParametersService.getParametersByCategory('vision_weights');
+      this.visionWeights = {};
+      
+      // Construire les clés attendues par les getters
+      for (const param of visionWeights) {
+        // Pour les paramètres 'weight', garder pour l'agrégation future (pas utilisé actuellement)
+        if (param.parameterName === 'weight') {
+          this.visionWeights[`${param.subcategory}_weight`] = param.parameterValue;
+        } else if (param.parameterName === 'factor') {
+          // Pour les paramètres 'factor', mapper vers les part factors de sévérité
+          this.visionWeights[`${param.subcategory}_factor`] = param.parameterValue;
+        } else if (param.parameterName === 'importance') {
+          // Si des paramètres d'importance spécifiques existent
+          this.visionWeights[`${param.subcategory}_importance`] = param.parameterValue;
+        } else {
+          // Stockage direct pour autres paramètres
+          this.visionWeights[`${param.subcategory}_${param.parameterName}`] = param.parameterValue;
+        }
+      }
+
+      // Définir les ajustements d'importance par défaut si pas configurés
+      const defaultImportanceValues = {
+        screen: 0,
+        back: -3,
+        sideLeft: -6,
+        sideRight: -6,
+        bottom: -8
+      };
+      for (const [part, defaultValue] of Object.entries(defaultImportanceValues)) {
+        const importanceKey = `${part}_importance`;
+        if (this.visionWeights[importanceKey] === undefined) {
+          this.visionWeights[importanceKey] = defaultValue;
+        }
+      }
+
+      // Valider les seuils (doivent être en ordre décroissant)
+      const thresholds = [
+        { name: 'a_plus', value: this.gradeThresholds.a_plus || 95 },
+        { name: 'a', value: this.gradeThresholds.a || 88 },
+        { name: 'b_plus', value: this.gradeThresholds.b_plus || 80 },
+        { name: 'b', value: this.gradeThresholds.b || 75 },
+        { name: 'c_plus', value: this.gradeThresholds.c_plus || 70 },
+        { name: 'c', value: this.gradeThresholds.c || 60 },
+        { name: 'd', value: this.gradeThresholds.d || 50 }
+      ];
+
+      // Vérifier l'ordre décroissant
+      for (let i = 0; i < thresholds.length - 1; i++) {
+        if (thresholds[i].value <= thresholds[i + 1].value) {
+          console.warn(`[VisionService] Seuils de grades mal configurés: ${thresholds[i].name} (${thresholds[i].value}) <= ${thresholds[i + 1].name} (${thresholds[i + 1].value})`);
+          this.gradeThresholds = null; // Force utilisation des valeurs par défaut
+          break;
+        }
+      }
+
+      // Vérifier les weights de vision avec les nouvelles clés (cohérence camelCase)
+      const expectedWeights = [
+        { part: 'screen', factor: 'screen_factor', importance: 'screen_importance', defaultFactor: 1.0, defaultImportance: 0 },
+        { part: 'back', factor: 'back_factor', importance: 'back_importance', defaultFactor: 0.95, defaultImportance: -3 },
+        { part: 'sideRight', factor: 'sideRight_factor', importance: 'sideRight_importance', defaultFactor: 0.9, defaultImportance: -6 },
+        { part: 'sideLeft', factor: 'sideLeft_factor', importance: 'sideLeft_importance', defaultFactor: 0.9, defaultImportance: -6 },
+        { part: 'bottom', factor: 'bottom_factor', importance: 'bottom_importance', defaultFactor: 0.85, defaultImportance: -8 }
+      ];
+      
+      for (const weight of expectedWeights) {
+        if (!this.visionWeights[weight.factor]) {
+          console.warn(`[VisionService] Weight factor manquant pour ${weight.part}, utilisation de la valeur par défaut`);
+          this.visionWeights[weight.factor] = weight.defaultFactor;
+        }
+        if (this.visionWeights[weight.importance] === undefined) {
+          console.warn(`[VisionService] Weight importance manquant pour ${weight.part}, utilisation de la valeur par défaut`);
+          this.visionWeights[weight.importance] = weight.defaultImportance;
+        }
+      }
+
+      this.lastConfigUpdate = Date.now();
+      
+      // Validation et logging pour débogage
+      console.log('[VisionService] Paramètres configurables chargés et validés');
+      console.log('[VisionService] Vision weights keys loaded:', Object.keys(this.visionWeights || {}));
+      console.log('[VisionService] Grade thresholds keys loaded:', Object.keys(this.gradeThresholds || {}));
+      
+      // Test de résolution des clés critiques pour validation
+      const criticalParts = ['screen', 'back', 'sideRight', 'sideLeft', 'bottom'];
+      const missingParameters: string[] = [];
+      
+      for (const part of criticalParts) {
+        const factorKey = `${part}_factor`;
+        const importanceKey = `${part}_importance`;
+        
+        if (!this.visionWeights[factorKey]) {
+          missingParameters.push(factorKey);
+        }
+        if (this.visionWeights[importanceKey] === undefined) {
+          missingParameters.push(importanceKey);
+        }
+      }
+      
+      if (missingParameters.length > 0) {
+        console.warn(`[VisionService] Paramètres manquants détectés:`, missingParameters);
+        console.warn(`[VisionService] Ces paramètres utiliseront les valeurs par défaut`);
+      } else {
+        console.log('[VisionService] ✅ Tous les paramètres critiques sont résolus correctement');
+      }
+    } catch (error) {
+      console.error('[VisionService] Erreur lors du chargement des paramètres configurables:', error);
+      // En cas d'erreur, les valeurs null forceront l'utilisation des valeurs par défaut
+      this.gradeThresholds = null;
+      this.visionWeights = null;
+    }
+  }
+
+  /**
+   * Refresh configuration if cache is expired
+   */
+  private async ensureConfigIsFresh(): Promise<void> {
+    const now = Date.now();
+    if (now - this.lastConfigUpdate > this.configCacheTTL) {
+      await this.loadConfigurableParameters();
+    }
+  }
+
+  /**
+   * Invalidate configuration cache (call this when admin updates parameters)
+   */
+  public async invalidateConfigCache(): Promise<void> {
+    this.gradeThresholds = null;
+    this.visionWeights = null;
+    this.lastConfigUpdate = 0;
+    await this.loadConfigurableParameters();
+  }
+
+  /**
+   * Calculate grade using cached thresholds or fallback to defaults
+   */
+  private calculateGradeWithCache(score: number): string {
+    if (!this.gradeThresholds) {
+      return calculateGrade(score); // Fallback à la fonction par défaut
+    }
+
+    try {
+      const thresholds = this.gradeThresholds;
+      if (score >= (thresholds.a_plus || 95)) return "A+";
+      if (score >= (thresholds.a || 88)) return "A";
+      if (score >= (thresholds.b_plus || 80)) return "B+";
+      if (score >= (thresholds.b || 75)) return "B";
+      if (score >= (thresholds.c_plus || 70)) return "C+";
+      if (score >= (thresholds.c || 60)) return "C";
+      if (score >= (thresholds.d || 50)) return "D";
+      return "E";
+    } catch (error) {
+      console.error('[VisionService] Erreur lors du calcul de grade avec cache:', error);
+      return calculateGrade(score); // Fallback
+    }
+  }
+
+  /**
+   * Get part factor from cached weights or fallback to defaults
+   */
+  private getPartFactor(partType: string): number {
+    if (!this.visionWeights) {
+      // Fallback hardcoded values
+      const defaultFactors: Record<string, number> = {
+        screen: 1.0,
+        back: 0.95,
+        sideLeft: 0.9,
+        sideRight: 0.9,
+        bottom: 0.85
+      };
+      return defaultFactors[partType] || 1.0;
+    }
+
+    try {
+      // Utiliser une approche cohérente camelCase pour tous les partType
+      const factorKey = `${partType}_factor`;
+      const resolvedValue = this.visionWeights[factorKey];
+      
+      // Log pour debugging si paramètre non trouvé
+      if (resolvedValue === undefined) {
+        console.warn(`[VisionService] Paramètre '${factorKey}' non trouvé, utilisation de la valeur par défaut`);
+        console.warn(`[VisionService] Clés disponibles:`, Object.keys(this.visionWeights));
+      }
+      
+      switch(partType) {
+        case 'screen': return resolvedValue || 1.0;
+        case 'back': return resolvedValue || 0.95;
+        case 'sideLeft': return resolvedValue || 0.9;
+        case 'sideRight': return resolvedValue || 0.9;
+        case 'bottom': return resolvedValue || 0.85;
+        default: 
+          console.warn(`[VisionService] PartType inconnu: '${partType}'`);
+          return 1.0;
+      }
+    } catch (error) {
+      console.error('[VisionService] Erreur lors de la récupération du part factor:', error);
+      const defaultFactors: Record<string, number> = {
+        screen: 1.0,
+        back: 0.95,
+        sideLeft: 0.9,
+        sideRight: 0.9,
+        bottom: 0.85
+      };
+      return defaultFactors[partType] || 1.0;
+    }
+  }
+
+  /**
+   * Get part importance adjustment from cached weights or fallback to defaults
+   */
+  private getPartImportanceAdjustment(partType: string): number {
+    if (!this.visionWeights) {
+      // Fallback hardcoded values
+      const defaultAdjustments: Record<string, number> = {
+        screen: 0,
+        back: -3,
+        sideLeft: -6,
+        sideRight: -6,
+        bottom: -8
+      };
+      return defaultAdjustments[partType] || 0;
+    }
+
+    try {
+      // Utiliser une approche cohérente camelCase pour tous les partType
+      const importanceKey = `${partType}_importance`;
+      const resolvedValue = this.visionWeights[importanceKey];
+      
+      // Log pour debugging si paramètre non trouvé
+      if (resolvedValue === undefined) {
+        console.warn(`[VisionService] Paramètre '${importanceKey}' non trouvé, utilisation de la valeur par défaut`);
+        console.warn(`[VisionService] Clés disponibles:`, Object.keys(this.visionWeights));
+      }
+      
+      switch(partType) {
+        case 'screen': return resolvedValue ?? 0;
+        case 'back': return resolvedValue ?? -3;
+        case 'sideLeft': return resolvedValue ?? -6;
+        case 'sideRight': return resolvedValue ?? -6;
+        case 'bottom': return resolvedValue ?? -8;
+        default: 
+          console.warn(`[VisionService] PartType inconnu pour importance: '${partType}'`);
+          return 0;
+      }
+    } catch (error) {
+      console.error('[VisionService] Erreur lors de la récupération de l\'importance adjustment:', error);
+      const defaultAdjustments: Record<string, number> = {
+        screen: 0,
+        back: -3,
+        sideLeft: -6,
+        sideRight: -6,
+        bottom: -8
+      };
+      return defaultAdjustments[partType] || 0;
     }
   }
   
@@ -214,32 +494,20 @@ export class VisionService {
       defects.push('Film protecteur détecté (simulation)');
     }
     
-    // Facteur d'importance par type de partie
-    const partImportanceAdjustment = {
-      screen: 0,
-      back: -3,
-      sideLeft: -6,
-      sideRight: -6,
-      bottom: -8
-    }[partType] || 0;
+    // Facteur d'importance par type de partie (configurable)
+    const partImportanceAdjustment = this.getPartImportanceAdjustment(partType);
     
     // Ajuster le score
     score += partImportanceAdjustment;
     
-    // Ajuster le score en fonction du type de partie
-    const partFactor = {
-      screen: 1.0,
-      back: 0.95,
-      sideLeft: 0.9,
-      sideRight: 0.9,
-      bottom: 0.85
-    }[partType] || 1.0;
+    // Ajuster le score en fonction du type de partie (configurable)
+    const partFactor = this.getPartFactor(partType);
     
     score = Math.floor(score * partFactor);
     
     // Garantir que le score reste dans les limites
     score = Math.max(0, Math.min(100, score));
-    const grade = calculateGrade(score);
+    const grade = this.calculateGradeWithCache(score);
     
     // Créer le résultat simulé
     return {
@@ -268,6 +536,9 @@ export class VisionService {
    */
   async analyzeImage(base64Image: string, partType: string): Promise<VisionAnalysisResult> {
     console.log(`Analyze image (base64) for part type: ${partType}`);
+    
+    // Ensure config is fresh before analysis
+    await this.ensureConfigIsFresh();
     
     try {
       // Si une clé API est disponible, utiliser l'API Google Cloud Vision REST
@@ -540,14 +811,8 @@ export class VisionService {
             defects.push('Film protecteur détecté');
           }
           
-          // Facteur d'importance par type de partie - aligné avec Google AI Studio
-          const partImportanceAdjustment = {
-            screen: 0,      // Pas d'ajustement pour l'écran (partie la plus importante)
-            back: -3,       // Légère réduction pour la coque arrière
-            sideLeft: -6,   // Réduction modérée pour les côtés
-            sideRight: -6,  // Réduction modérée pour les côtés
-            bottom: -8      // Réduction plus importante pour le bas
-          }[partType] || 0;
+          // Facteur d'importance par type de partie (configurable)
+          const partImportanceAdjustment = this.getPartImportanceAdjustment(partType);
           
           // Ajuster le score en fonction de l'importance de la partie
           score += partImportanceAdjustment;
@@ -555,20 +820,14 @@ export class VisionService {
           // Nous ignorons volontairement les critères de qualité d'image
           // comme isDark, isBlurry et hasReflections
           
-          // Ajuster le score en fonction du type de partie
-          const partFactor = {
-            screen: 1.0,
-            back: 0.95,
-            sideLeft: 0.9,
-            sideRight: 0.9,
-            bottom: 0.85
-          }[partType] || 1.0;
+          // Ajuster le score en fonction du type de partie (configurable)
+          const partFactor = this.getPartFactor(partType);
           
           score = Math.floor(score * partFactor);
           
           // Garantir que le score reste dans les limites
           score = Math.max(0, Math.min(100, score));
-          const grade = calculateGrade(score);
+          const grade = this.calculateGradeWithCache(score);
           
           // Générer le résultat final
           const result: VisionAnalysisResult = {
@@ -623,6 +882,9 @@ export class VisionService {
    * @returns Analysis result with defect detection and scoring
    */
   async analyzePhoneImage(imagePath: string, partType: string): Promise<VisionAnalysisResult> {
+    // Ensure config is fresh before analysis
+    await this.ensureConfigIsFresh();
+    
     // Pour la détection de rayures profondes sur tout l'écran pour Ecran.jpeg
     const forceScreenDeepScratches = imagePath.includes("Ecran.jpeg") && partType === 'screen';
     if (forceScreenDeepScratches) {
@@ -852,14 +1114,8 @@ export class VisionService {
             defects.push('Film protecteur détecté');
           }
           
-          // Facteur d'importance par type de partie - aligné avec Google AI Studio
-          const partImportanceAdjustment = {
-            screen: 0,      // Pas d'ajustement pour l'écran (partie la plus importante)
-            back: -3,       // Légère réduction pour la coque arrière
-            sideLeft: -6,   // Réduction modérée pour les côtés
-            sideRight: -6,  // Réduction modérée pour les côtés
-            bottom: -8      // Réduction plus importante pour le bas
-          }[partType] || 0;
+          // Facteur d'importance par type de partie (configurable)
+          const partImportanceAdjustment = this.getPartImportanceAdjustment(partType);
           
           // Ajuster le score en fonction de l'importance de la partie
           score += partImportanceAdjustment;
@@ -867,20 +1123,14 @@ export class VisionService {
           // Nous ignorons volontairement les critères de qualité d'image
           // comme isDark, isBlurry et hasReflections
           
-          // Ajuster le score en fonction du type de partie
-          const partFactor = {
-            screen: 1.0,
-            back: 0.95,
-            sideLeft: 0.9,
-            sideRight: 0.9,
-            bottom: 0.85
-          }[partType] || 1.0;
+          // Ajuster le score en fonction du type de partie (configurable)
+          const partFactor = this.getPartFactor(partType);
           
           score = Math.floor(score * partFactor);
           
           // Garantir que le score reste dans les limites
           score = Math.max(0, Math.min(100, score));
-          const grade = calculateGrade(score);
+          const grade = this.calculateGradeWithCache(score);
           
           // Générer un rapport détaillé, structuré comme le modèle Google AI Studio
           let note = '';
@@ -1136,20 +1386,14 @@ export class VisionService {
           }
         }
         
-        // Appliquer une variabilité spécifique au type de partie
-        const partFactor = {
-          screen: 1.0,
-          back: 0.95,
-          sideLeft: 0.9,
-          sideRight: 0.9,
-          bottom: 0.85
-        }[partType] || 1.0;
+        // Appliquer une variabilité spécifique au type de partie (configurable)
+        const partFactor = this.getPartFactor(partType);
         
         score = Math.floor(score * partFactor);
         
         // Garantir que le score reste dans les limites
         score = Math.max(0, Math.min(100, score));
-        const grade = calculateGrade(score);
+        const grade = this.calculateGradeWithCache(score);
         
         // Générer un rapport détaillé, structuré comme le modèle Google AI Studio
         // Déterminer la note globale en fonction du score
@@ -1287,35 +1531,52 @@ export class VisionService {
   }
   
   /**
-   * Calculate overall grade based on results from multiple parts
+   * Calculate overall grade based on results from multiple parts using cached configuration
    */
-  calculateOverallGrade(results: Record<string, VisionAnalysisResult>): { overallScore: number, overallGrade: string } {
-    const weights = {
-      screen: 0.3,   // 30%
-      back: 0.3,     // 30%
-      sideRight: 0.15, // 15%
-      sideLeft: 0.15,  // 15%
-      bottom: 0.1    // 10%
+  async calculateOverallGrade(results: Record<string, VisionAnalysisResult>): Promise<{ overallScore: number, overallGrade: string }> {
+    // Ensure config is fresh before calculations
+    await this.ensureConfigIsFresh();
+    
+    // Utiliser les weights du cache ou les valeurs par défaut
+    const getWeight = (partType: string): number => {
+      if (this.visionWeights && this.visionWeights[`${partType}_weight`] !== undefined) {
+        return this.visionWeights[`${partType}_weight`];
+      }
+      // Fallback vers les valeurs par défaut
+      const defaultWeights: Record<string, number> = {
+        screen: 0.3,
+        back: 0.3,
+        sideRight: 0.15,
+        sideLeft: 0.15,
+        bottom: 0.1
+      };
+      return defaultWeights[partType] || 0.1;
     };
     
     let totalScore = 0;
     let totalWeight = 0;
     
     for (const [partType, result] of Object.entries(results)) {
-      const weight = weights[partType as keyof typeof weights] || 0.1;
+      if (!result || typeof result.score !== 'number' || result.score < 0) {
+        console.warn(`[VisionService] Score invalide pour ${partType}:`, result);
+        continue; // Skip invalid scores
+      }
+      
+      const weight = getWeight(partType);
       totalScore += result.score * weight;
       totalWeight += weight;
     }
     
     // Calculate weighted average
     const overallScore = totalWeight > 0 ? totalScore / totalWeight : 0;
-    const overallGrade = calculateGrade(overallScore);
+    const overallGrade = this.calculateGradeWithCache(overallScore);
     
     return {
       overallScore: Math.round(overallScore),
       overallGrade
     };
   }
+
 }
 
 // Singleton instance
@@ -1335,3 +1596,6 @@ export function getVisionService(apiKey?: string): VisionService {
   }
   return visionServiceInstance;
 }
+
+// Export singleton instance for use in routes
+export const visionService = getVisionService();

@@ -1,6 +1,7 @@
 import express from 'express';
 import { pricingParametersService } from './pricing-parameters-service.js';
 import { insertPricingParameterSchema } from '@shared/schema.js';
+import { visionService } from './vision-service.js';
 import { z } from 'zod';
 
 export const pricingParametersRouter = express.Router();
@@ -88,6 +89,10 @@ pricingParametersRouter.post('/', requireSuperAdmin, async (req, res) => {
     }
 
     const newParameter = await pricingParametersService.createParameter(validationResult.data);
+    
+    // Invalider le cache VisionService après création
+    await visionService.invalidateConfigCache();
+    
     res.status(201).json({
       success: true,
       data: newParameter
@@ -146,6 +151,10 @@ pricingParametersRouter.put('/:id', requireSuperAdmin, async (req, res) => {
     }
 
     const updatedParameter = await pricingParametersService.updateParameter(id, validationResult.data);
+    
+    // Invalider le cache VisionService après mise à jour
+    await visionService.invalidateConfigCache();
+    
     res.json({
       success: true,
       data: updatedParameter
@@ -176,6 +185,10 @@ pricingParametersRouter.delete('/:id', requireSuperAdmin, async (req, res) => {
     }
 
     await pricingParametersService.deleteParameter(id);
+    
+    // Invalider le cache VisionService après suppression
+    await visionService.invalidateConfigCache();
+    
     res.json({
       success: true,
       message: 'Paramètre supprimé avec succès'
@@ -193,6 +206,10 @@ pricingParametersRouter.delete('/:id', requireSuperAdmin, async (req, res) => {
 pricingParametersRouter.post('/reset-defaults', requireSuperAdmin, async (req, res) => {
   try {
     await pricingParametersService.initializeDefaultParameters();
+    
+    // Invalider le cache VisionService après réinitialisation
+    await visionService.invalidateConfigCache();
+    
     res.json({
       success: true,
       message: 'Paramètres par défaut réinitialisés avec succès'
@@ -250,6 +267,10 @@ pricingParametersRouter.post('/import', requireSuperAdmin, async (req, res) => {
     }
 
     await pricingParametersService.importParameters(parameters);
+    
+    // Invalider le cache VisionService après import
+    await visionService.invalidateConfigCache();
+    
     res.json({
       success: true,
       message: `${parameters.length} paramètres importés avec succès`

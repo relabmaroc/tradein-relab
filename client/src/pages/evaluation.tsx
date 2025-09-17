@@ -606,22 +606,22 @@ export default function Evaluation() {
       // Vérifier les verrous de sécurité - condition d'éligibilité
       const securityPart = technicalCategory.parts.find(part => part.partType === 'Sécurité iCloud');
       if (securityPart && securityPart.score < 50) {
-        // L'appareil est verrouillé iCloud - action requise du client
+        // L'appareil a iCloud activé - information pour la signature finale
         adjustments.push({
-          factor: 'iCloud activé - Désactivation requise',
+          factor: 'iCloud activé - Désactivation requise pour signature',
           impact: 0,
           isPercentage: false,
-          description: 'Le client devra désactiver iCloud avant la finalisation de la reprise',
-          category: 'security_requirement'
+          description: 'iCloud devra être désactivé avant la signature du contrat final',
+          category: 'contract_requirement'
         });
         
-        // Marquer cette évaluation comme nécessitant une action client
+        // Marquer cette évaluation comme ayant besoin de désactivation iCloud pour la signature
         setTradeInData(prev => ({
           ...prev,
-          securityRequirements: {
+          contractRequirements: {
             iCloudDisableRequired: true,
             iCloudCurrentStatus: 'ACTIVE',
-            clientActionRequired: true
+            requiredForContractSigning: true
           }
         }));
       }
@@ -1039,15 +1039,8 @@ export default function Evaluation() {
 
   // Handle evaluation acceptance
   const handleAcceptOffer = () => {
-    // Vérifier si iCloud doit être désactivé avant de permettre la finalisation
-    if ((tradeInData as any).securityRequirements?.iCloudDisableRequired) {
-      toast({
-        title: "Action requise",
-        description: "Vous devez d'abord désactiver iCloud avant de pouvoir finaliser cette reprise.",
-        variant: "destructive"
-      });
-      return;
-    }
+    // Permettre l'acceptation de l'offre même avec iCloud activé
+    // La vérification iCloud se fera seulement au moment de la signature du contrat
     if (!isAuthenticated) {
       toast({
         title: "Authentication required",
@@ -1357,37 +1350,22 @@ export default function Evaluation() {
           {/* Step 4: Evaluation */}
           {currentStep === 3 && (
             <div className="space-y-6">
-              {/* Message d'alerte si iCloud doit être désactivé */}
-              {(tradeInData as any).securityRequirements?.iCloudDisableRequired && (
-                <div className="bg-orange-50 border-l-4 border-orange-400 p-4 mb-6">
+              {/* Message informatif si iCloud est activé */}
+              {(tradeInData as any).contractRequirements?.iCloudDisableRequired && (
+                <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
                   <div className="flex">
                     <div className="flex-shrink-0">
-                      <svg className="h-5 w-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                      <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div className="ml-3">
-                      <h3 className="text-sm font-medium text-orange-800">
-                        Action requise : Désactivation iCloud
+                      <h3 className="text-sm font-medium text-blue-800">
+                        Information : iCloud détecté
                       </h3>
-                      <div className="mt-2 text-sm text-orange-700">
-                        <p>Votre appareil a iCloud activé. Pour finaliser la reprise, vous devez :</p>
-                        <ol className="mt-2 ml-4 list-decimal">
-                          <li>Aller dans Réglages → [Votre nom] → Localiser</li>
-                          <li>Désactiver "Localiser mon iPhone"</li>
-                          <li>Entrer votre mot de passe Apple ID</li>
-                          <li>Revenir ici et cliquer sur "Vérifier la désactivation"</li>
-                        </ol>
-                      </div>
-                      <div className="mt-4">
-                        <Button 
-                          onClick={() => {
-                            handleReVerifyiCloud();
-                          }}
-                          className="bg-orange-600 hover:bg-orange-700 text-white"
-                        >
-                          Vérifier la désactivation iCloud
-                        </Button>
+                      <div className="mt-2 text-sm text-blue-700">
+                        <p>Votre appareil a iCloud activé. Vous pourrez accepter cette offre maintenant, mais vous devrez désactiver iCloud avant la signature finale du contrat.</p>
+                        <p className="mt-1 text-xs">Étapes : Réglages → [Votre nom] → Localiser → Désactiver "Localiser mon iPhone"</p>
                       </div>
                     </div>
                   </div>
@@ -1410,7 +1388,7 @@ export default function Evaluation() {
                 tradeInId={tradeInData.tradeInId}
                 testResults={tradeInData.testResults}
                 structuredTestResults={tradeInData.structuredTestResults}
-                iCloudDisableRequired={(tradeInData as any).securityRequirements?.iCloudDisableRequired || false}
+                iCloudDisableRequired={false}
               />
               
               {/* Afficher le bouton de diagnostic si on a un trade-in ID */}

@@ -176,6 +176,40 @@ export default function Evaluation() {
   
   // State pour les données de diagnostic du mode app
   const [appModeResults, setAppModeResults] = useState<Record<string, any>>({});
+
+  // Fonctions utilitaires pour le checkbox "tout sélectionner"
+  const getAllTestsCount = () => {
+    if (!diagnosticConfig?.selectedTests) return 0;
+    return diagnosticConfig.selectedTests.length;
+  };
+
+  const getCheckedTestsCount = () => {
+    if (!diagnosticConfig?.selectedTests) return 0;
+    return diagnosticConfig.selectedTests.filter(testId => step4Checklist[testId]).length;
+  };
+
+  const getSelectAllState = () => {
+    const totalTests = getAllTestsCount();
+    const checkedTests = getCheckedTestsCount();
+    
+    if (checkedTests === 0) return 'none'; // Aucun test coché
+    if (checkedTests === totalTests) return 'all'; // Tous les tests cochés
+    return 'partial'; // Partiellement cochés
+  };
+
+  const handleSelectAllToggle = () => {
+    if (!diagnosticConfig?.selectedTests) return;
+    
+    const selectAllState = getSelectAllState();
+    const shouldCheckAll = selectAllState !== 'all';
+    
+    const newChecklist: Record<string, boolean> = {};
+    diagnosticConfig.selectedTests.forEach(testId => {
+      newChecklist[testId] = shouldCheckAll;
+    });
+    
+    setStep4Checklist(newChecklist);
+  };
   
   // Utilisation des hooks pour les prix, décotes et coûts de réparation
   const { getDefaultRepairCost } = useRepairCosts();
@@ -1603,6 +1637,34 @@ export default function Evaluation() {
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
                   <h3 className="text-lg font-semibold text-blue-800 mb-4">📋 Tests de diagnostic manuels</h3>
                   <p className="text-blue-600 mb-4">Veuillez effectuer les tests suivants et cocher ceux qui sont réussis :</p>
+                  
+                  {/* Checkbox "Tout sélectionner" */}
+                  {diagnosticConfig?.selectedTests && diagnosticConfig.selectedTests.length > 0 && (
+                    <div className="mb-4 p-3 bg-white border border-blue-200 rounded-lg">
+                      <label className="flex items-center space-x-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          checked={getSelectAllState() === 'all'}
+                          ref={(checkbox) => {
+                            if (checkbox) {
+                              checkbox.indeterminate = getSelectAllState() === 'partial';
+                            }
+                          }}
+                          onChange={handleSelectAllToggle}
+                          data-testid="checkbox-select-all-tests"
+                        />
+                        <div className="flex-1">
+                          <span className="text-sm font-medium text-gray-900">
+                            {getSelectAllState() === 'all' ? 'Tout désélectionner' : 'Tout sélectionner'}
+                          </span>
+                          <div className="text-xs text-gray-500 mt-1">
+                            {getCheckedTestsCount()} sur {getAllTestsCount()} tests sélectionnés
+                          </div>
+                        </div>
+                      </label>
+                    </div>
+                  )}
                   
                   <div className="grid grid-cols-1 gap-4">
                     {diagnosticConfig.selectedTests.map((testId) => {

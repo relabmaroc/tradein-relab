@@ -362,3 +362,33 @@ export type InsertPriceConfigRule = z.infer<typeof insertPriceConfigRuleSchema>;
 
 export type PromptConfig = typeof promptConfigs.$inferSelect;
 export type InsertPromptConfig = z.infer<typeof insertPromptConfigSchema>;
+
+// Pricing Parameters - Configuration de tous les paramètres de calcul de prix
+export const pricingParameters = pgTable("pricing_parameters", {
+  id: serial("id").primaryKey(),
+  category: text("category").notNull(), // vision_weights, grade_thresholds, pricing_coefficients, evaluation_factors, repair_impacts, defect_impacts
+  subcategory: text("subcategory").notNull(), // pour spécifier le type exact (ex: screen, back, etc.)
+  parameterName: text("parameter_name").notNull(), // nom du paramètre (ex: weight, threshold_a_plus, etc.)
+  parameterValue: real("parameter_value").notNull(), // valeur numérique du paramètre
+  parameterType: text("parameter_type").notNull().default("number"), // number, percentage, boolean, grade
+  description: text("description"), // description du paramètre
+  unit: text("unit"), // unité (%, €, points, etc.)
+  minValue: real("min_value"), // valeur minimale autorisée
+  maxValue: real("max_value"), // valeur maximale autorisée
+  isActive: boolean("is_active").default(true),
+  order: integer("order").default(0), // pour l'ordre d'affichage dans l'interface
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  // Index unique pour éviter les doublons de paramètres
+  categoryParamUnique: uniqueIndex("category_param_unique").on(table.category, table.subcategory, table.parameterName),
+}));
+
+export const insertPricingParameterSchema = createInsertSchema(pricingParameters).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type PricingParameter = typeof pricingParameters.$inferSelect;
+export type InsertPricingParameter = z.infer<typeof insertPricingParameterSchema>;

@@ -5050,5 +5050,15 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     }
   });
 
+  // Ajouter les routes de configuration des paramètres de pricing
+  import('./pricing-parameters-routes.js')
+    .then(module => {
+      app.use('/api/pricing-parameters', module.pricingParametersRouter);
+      console.log('Routes de configuration des paramètres de pricing initialisées');
+    })
+    .catch(err => {
+      console.error('Erreur lors du chargement des routes de pricing-parameters:', err);
+    });
+
   return httpServer;
 }

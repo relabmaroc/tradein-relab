@@ -1368,22 +1368,22 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // Fonction utilitaire pour obtenir le nom d'un test à partir de son ID
   function getTestName(testId: string): string {
     const testNames: Record<string, string> = {
-      'battery': 'Batterie',
-      'usb': 'Port USB / Charge',
-      'network': 'Réseau mobile',
-      'wifi': 'Wi-Fi et Bluetooth',
-      'microphone': 'Microphone',
-      'speaker': 'Haut-parleur',
-      'touchscreen': 'Écran tactile',
-      'display': 'Affichage',
-      'cameras': 'Caméras',
-      'flash': 'Flash LED',
-      'rotation': 'Rotation auto',
-      'biometric': 'Capteurs biométriques',
-      'call': 'Appel test',
-      'gps': 'GPS',
-      'proximity': 'Capteur de proximité',
-      'vibration': 'Vibration'
+      'battery': 'Test de la Batterie',
+      'usb': 'Test du Port USB/Charge',
+      'network': 'Test du Réseau Mobile',
+      'wifi': 'Test Wi-Fi et Bluetooth',
+      'microphone': 'Test du Microphone',
+      'speaker': 'Test du Haut-parleur',
+      'touchscreen': 'Test de l\'Écran Tactile',
+      'display': 'Test de l\'Affichage LCD',
+      'cameras': 'Test des Caméras',
+      'flash': 'Test du Flash LED',
+      'rotation': 'Test de Rotation Automatique',
+      'biometric': 'Test Biométrique (Face ID/Touch ID)',
+      'call': 'Test d\'Appel Téléphonique',
+      'gps': 'Test de Géolocalisation GPS',
+      'proximity': 'Test du Capteur de Proximité',
+      'vibration': 'Test du Moteur de Vibration'
     };
     
     return testNames[testId] || 'Test inconnu';
@@ -1392,22 +1392,22 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // Fonction utilitaire pour obtenir la description d'un test à partir de son ID
   function getTestDescription(testId: string): string {
     const testDescriptions: Record<string, string> = {
-      'battery': 'État de la batterie, niveau, tenue et cycles de charge',
-      'usb': 'Fonctionnement du port de charge et connexion USB',
-      'network': 'Détection SIM et connectivité réseau mobile',
-      'wifi': 'Connectivité sans fil Wi-Fi et Bluetooth',
-      'microphone': 'Qualité d\'enregistrement et fonctionnement du microphone',
-      'speaker': 'Clarté audio et puissance du haut-parleur',
-      'touchscreen': 'Sensibilité et précision de l\'écran tactile',
-      'display': 'Pixels défectueux, luminosité et couleurs de l\'écran',
-      'cameras': 'Fonctionnement des caméras avant et arrière',
-      'flash': 'Intensité et fonctionnement du flash',
-      'rotation': 'Capteur de rotation et fonctionnement du gyroscope',
-      'biometric': 'Fonctionnement de Face ID / Touch ID / Empreinte digitale',
-      'call': 'Qualité audio des appels entrants et sortants',
-      'gps': 'Précision et rapidité de la localisation GPS',
-      'proximity': 'Extinction de l\'écran lors des appels',
-      'vibration': 'Intensité et fonctionnement du moteur de vibration'
+      'battery': '• Vérifiez le niveau de charge actuel (%)\n• Testez la vitesse de décharge en utilisant l\'appareil\n• Contrôlez la tenue de charge (pas de chute brutale)\n• Vérifiez l\'absence de surchauffe pendant la charge\n• Mesurez le temps de charge (0-80% en ~1h pour batteries saines)',
+      'usb': '• Insérez et retirez le câble de charge plusieurs fois\n• Vérifiez la connexion stable sans jeu mécanique\n• Testez la charge : voyant ou indicateur doit s\'allumer\n• Contrôlez la vitesse de charge (watts affichés)\n• Vérifiez la reconnaissance par un ordinateur (mode transfert)',
+      'network': '• Vérifiez la détection de la carte SIM\n• Contrôlez la force du signal (minimum 2 barres)\n• Testez la connectivité 4G/5G selon le modèle\n• Vérifiez les appels sortants ET entrants\n• Contrôlez la réception SMS et appels',
+      'wifi': '• Scannez les réseaux Wi-Fi disponibles (minimum 5-10 détectés)\n• Connectez-vous à un réseau et vérifiez la stabilité\n• Testez la vitesse de navigation internet\n• Pour Bluetooth : jumelage avec un autre appareil\n• Vérifiez la portée de connexion (5-10m minimum)',
+      'microphone': '• Enregistrez votre voix pendant 10-15 secondes\n• Réécoutez : aucun grésillement, distorsion ou bruit parasite\n• Testez à volume normal ET à voix basse\n• Vérifiez que le niveau sonore est cohérent\n• Contrôlez l\'absence d\'écho ou de résonance anormale',
+      'speaker': '• Diffusez de la musique à 50% puis 100% du volume\n• Vérifiez l\'absence de distorsion, grésillement ou crachotement\n• Contrôlez les basses et les aigus (son équilibré)\n• Testez les deux haut-parleurs si stéréo\n• Vérifiez que le volume maximum est suffisant',
+      'touchscreen': '• Tapotez dans tous les coins et zones de l\'écran\n• Vérifiez qu\'aucune zone ne reste insensible (zone morte)\n• Testez le multi-touch avec 2-3 doigts simultanément\n• Contrôlez la précision : tapez des petits boutons\n• Vérifiez la réactivité : pas de délai dans la réponse',
+      'display': '• Affichez un écran tout blanc : recherchez pixels morts (noirs)\n• Affichez un écran tout noir : recherchez pixels allumés\n• Testez rouge, vert, bleu purs : couleurs uniformes\n• Vérifiez la luminosité max/min (réglage fonctionnel)\n• Contrôlez l\'absence de taches, lignes ou décolorations',
+      'cameras': '• Caméra arrière : prenez une photo nette d\'un objet proche (30cm)\n• Caméra avant (selfie) : vérifiez la netteté et couleurs\n• Testez la mise au point automatique (tap to focus)\n• Contrôlez le zoom si disponible\n• Vérifiez l\'enregistrement vidéo et stabilisation',
+      'flash': '• Activez le flash en mode photo dans un endroit sombre\n• Vérifiez que la LED s\'allume avec intensité suffisante\n• Contrôlez l\'éclairage uniforme (pas de zones sombres)\n• Testez le mode torche depuis les raccourcis\n• Vérifiez que le flash ne scintille pas',
+      'rotation': '• Tournez l\'appareil : portrait → paysage → portrait\n• Vérifiez que l\'écran pivote automatiquement\n• Testez dans les 4 orientations (0°, 90°, 180°, 270°)\n• Contrôlez la fluidité de la rotation (pas de à-coups)\n• Vérifiez que le verrouillage de rotation fonctionne',
+      'biometric': '• Face ID : regardez l\'écran, vérifiez le déverrouillage rapide (<2s)\n• Touch ID : posez le doigt, contrôlez la reconnaissance\n• Testez avec doigt/visage légèrement humide\n• Vérifiez le rejet d\'une autre personne\n• Contrôlez la cohérence : 5 essais réussis sur 5',
+      'call': '• Passez un appel test vers un autre numéro\n• Vérifiez la qualité audio des deux côtés\n• Testez le haut-parleur (mode mains-libres)\n• Contrôlez l\'absence d\'écho ou de grésillement\n• Vérifiez que la conversation est claire et audible',
+      'gps': '• Ouvrez l\'app Maps et activez la localisation\n• Vérifiez que votre position s\'affiche (<30 secondes)\n• Contrôlez la précision (erreur < 10 mètres)\n• Testez la navigation : démarrez un itinéraire\n• Vérifiez que la position se met à jour en mouvement',
+      'proximity': '• Simulez un appel ou utilisez l\'app téléphone\n• Approchez votre main de l\'écouteur/capteur\n• Vérifiez que l\'écran s\'éteint automatiquement\n• Éloignez votre main : l\'écran doit se rallumer\n• Contrôlez la distance d\'activation (2-5cm)',
+      'vibration': '• Activez le mode vibration dans les paramètres\n• Testez avec un appel entrant ou notification\n• Vérifiez que la vibration est ferme et régulière\n• Contrôlez l\'absence de bruit de pièce détachée\n• Testez différents motifs de vibration si disponibles'
     };
     
     return testDescriptions[testId] || 'Aucune description disponible';

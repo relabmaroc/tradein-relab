@@ -826,8 +826,11 @@ export default function Evaluation() {
         description: "Your trade-in has been submitted successfully.",
       });
       
-      // Move to the next step (document generation)
-      setCurrentStep(4);
+      // Workflow à 4 étapes terminé - afficher les résultats
+      toast({
+        title: "Évaluation terminée !",
+        description: "Votre appareil a été évalué avec succès."
+      });
     },
     onError: (error: Error) => {
       toast({
@@ -922,8 +925,11 @@ export default function Evaluation() {
       }));
     }
     
-    // Continuez au prochain step
-    setCurrentStep(tradeInData.tradeInId ? 4 : 3);
+    // Le workflow à 4 étapes est maintenant terminé
+    toast({
+      title: "Évaluation complète !",
+      description: "Toutes les étapes d'évaluation ont été complétées avec succès."
+    });
   };
 
   // Handle feature checklist submission
@@ -966,7 +972,7 @@ export default function Evaluation() {
       evaluationValue
     }));
     
-    // Aller directement à l'étape d'évaluation
+    // Aller à l'étape 4 : Tests configurables
     setCurrentStep(3);
   };
 
@@ -1097,8 +1103,8 @@ export default function Evaluation() {
         {/* Progress Tracker */}
         <ProgressTracker
           currentStep={currentStep}
-          totalSteps={6}
-          labels={["Rapport", "Photo", "Analysis", "Features", "Valuation", "Document"]}
+          totalSteps={4}
+          labels={["Vérification sécurité", "Analyse cosmétique", "Analyse fonctionnelle IA", "Tests configurables"]}
           onStepClick={(step) => {
             // En mode démo, on permet d'accéder directement à n'importe quelle étape
             console.log(`Navigation directe vers l'étape ${step}`);
@@ -1162,9 +1168,13 @@ export default function Evaluation() {
 
       <Card className="shadow overflow-hidden">
         <CardContent className="px-4 py-5 sm:p-6">
-          {/* Report Analysis */}
+          {/* Étape 1: Vérification de sécurité - Analyse du rapport */}
           {currentStep === 0 && (
             <div className="space-y-6">
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-blue-800 mb-2">🔵 Étape 1 : Vérification de sécurité</h2>
+                <p className="text-blue-600">Analyse du rapport de sécurité et vérification de l'éligibilité de l'appareil</p>
+              </div>
               <ReportAnalysis
                 onAnalysisComplete={(reportData) => {
                   console.log("Rapport analysé:", reportData);
@@ -1320,10 +1330,15 @@ export default function Evaluation() {
             </div>
           )}
 
-          {/* Étape 1: Photographie de l'appareil - Remplace 'ReportAnalysis' dupliqué */}
+          {/* Étape 2: Analyse cosmétique - Photographie de l'appareil */}
           {currentStep === 1 && (
-            <GuidedPhotoCapture
-              onBack={() => setCurrentStep(0.5)}
+            <div className="space-y-6">
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-green-800 mb-2">🟢 Étape 2 : Analyse cosmétique</h2>
+                <p className="text-green-600">Évaluation de l'état physique et esthétique de l'appareil via photos</p>
+              </div>
+              <GuidedPhotoCapture
+              onBack={() => setCurrentStep(0)}
               onContinue={(photos) => {
                 setTradeInData(prev => ({
                   ...prev,
@@ -1333,23 +1348,35 @@ export default function Evaluation() {
               }}
               deviceType={tradeInData.deviceInfo?.deviceType}
               deviceModel={tradeInData.deviceInfo?.deviceModel}
-            />
+              />
+            </div>
           )}
 
-          {/* Step 3: Feature Test (Séquentiel) */}
+          {/* Étape 3: Analyse fonctionnelle IA - Tests automatiques */}
           {currentStep === 2 && (
-            <SequentialFeatureTest
+            <div className="space-y-6">
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-purple-800 mb-2">🟣 Étape 3 : Analyse fonctionnelle IA</h2>
+                <p className="text-purple-600">Tests automatiques des fonctionnalités par intelligence artificielle</p>
+              </div>
+              <SequentialFeatureTest
               onBack={() => setCurrentStep(1)}
               onContinue={handleFeatureSubmit}
               deviceInfo={tradeInData.deviceInfo}
-            />
+              />
+            </div>
           )}
 
           {/* On supprime l'étape 2.5 qui créait un doublon */}
 
-          {/* Step 4: Evaluation */}
+          {/* Étape 4: Tests configurables - Selon configuration admin */}
           {currentStep === 3 && (
             <div className="space-y-6">
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-orange-800 mb-2">🟠 Étape 4 : Tests configurables</h2>
+                <p className="text-orange-600">Tests de diagnostic selon la configuration administrative</p>
+              </div>
+              
               {/* Message informatif si iCloud est activé */}
               {(tradeInData as any).contractRequirements?.iCloudDisableRequired && (
                 <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
@@ -1459,14 +1486,7 @@ export default function Evaluation() {
             />
           )}
 
-          {/* Step 5: Document Generation */}
-          {currentStep === 4 && (
-            <DocumentGeneration
-              tradeInId={tradeInData.tradeInId || 0}
-              deviceModel={tradeInData.deviceInfo?.deviceModel || 'Unknown Device'}
-              evaluationValue={tradeInData.evaluationValue || 0}
-            />
-          )}
+          {/* Workflow à 4 étapes terminé - plus d'étapes après l'étape 3 */}
         </CardContent>
       </Card>
     </div>

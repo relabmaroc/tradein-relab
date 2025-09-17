@@ -83,6 +83,7 @@ import EvaluationResults from "@/components/evaluation/evaluation-results";
 import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
 import DeviceTestCapture from "@/components/device-verification/device-test-capture";
+import ContractGenerationStep from "@/components/evaluation/contract-generation-step";
 import { DeviceReport } from "@/types/report";
 
 // Define types for our evaluation flow
@@ -1073,14 +1074,14 @@ export default function Evaluation() {
       
       toast({
         title: "✓ Informations enregistrées",
-        description: "Vos informations ont été enregistrées avec succès. Reprise finalisée !",
+        description: "Vos informations ont été enregistrées avec succès. Passage à l'étape contrat.",
       });
       
       // Invalider le cache pour actualiser les données
       queryClient.invalidateQueries({ queryKey: ['trade-ins', tradeInData.tradeInId] });
       
-      // Navigation vers la page de génération du document final
-      setLocation(`/document/${tradeInData.tradeInId}`);
+      // Passer à l'étape 7 (contrat et signature)
+      setCurrentStep(6);
     },
     onError: (error: Error) => {
       console.error('Error updating customer info:', error);
@@ -1481,8 +1482,8 @@ export default function Evaluation() {
         {/* Progress Tracker */}
         <ProgressTracker
           currentStep={currentStep}
-          totalSteps={6}
-          labels={["Vérification sécurité", "Analyse cosmétique", "Analyse fonctionnelle IA", "Tests configurables", "Résultats et offre", "Informations client"]}
+          totalSteps={7}
+          labels={["Vérification sécurité", "Analyse cosmétique", "Analyse fonctionnelle IA", "Tests configurables", "Résultats et offre", "Informations client", "Contrat et signature"]}
           onStepClick={(step) => {
             // En mode démo, on permet d'accéder directement à n'importe quelle étape
             console.log(`Navigation directe vers l'étape ${step}`);
@@ -2432,7 +2433,7 @@ export default function Evaluation() {
                         </>
                       ) : (
                         <>
-                          Finaliser la reprise
+                          Continuer vers le contrat
                           <ChevronRight className="w-4 h-4 ml-2" />
                         </>
                       )}
@@ -2443,7 +2444,33 @@ export default function Evaluation() {
             </div>
           )}
           
-          {/* Workflow à 6 étapes - étape 6 est maintenant la dernière étape */}
+          {/* Étape 7: Génération et signature de contrat */}
+          {currentStep === 6 && (
+            <div className="bg-white p-6 rounded-lg border border-gray-200">
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-blue-800 mb-2">
+                  <FileText className="inline-block w-6 h-6 mr-2" />
+                  📋 Étape 7 : Contrat et signature
+                </h2>
+                <p className="text-blue-600">
+                  Génération et signature du contrat de rachat
+                </p>
+              </div>
+              
+              <ContractGenerationStep
+                tradeInData={tradeInData}
+                onComplete={() => {
+                  toast({
+                    title: "Processus terminé !",
+                    description: "Votre trade-in a été finalisé avec succès.",
+                  });
+                  setLocation('/dashboard');
+                }}
+              />
+            </div>
+          )}
+          
+          {/* Workflow à 7 étapes - étape 7 est maintenant la dernière étape */}
         </CardContent>
       </Card>
     </div>

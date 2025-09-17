@@ -1,0 +1,183 @@
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+
+// Types pour les règles de pricing configurables
+export interface CosmeticGradeRule {
+  grade: string;
+  screenDiscount: number;
+  caseDiscount: number;
+  description: string;
+}
+
+export interface FunctionalGradeRule {
+  grade: string;
+  discount: number;
+  description: string;
+}
+
+export interface RepairCostRule {
+  component: string;
+  cost: number;
+  description: string;
+}
+
+export interface RepairThreshold {
+  component: string;
+  threshold: number;
+  description: string;
+}
+
+export interface SimplePricingRules {
+  cosmetic: CosmeticGradeRule[];
+  functional: FunctionalGradeRule[];
+  thresholds: RepairThreshold[];
+  repairs: RepairCostRule[];
+}
+
+/**
+ * Hook pour récupérer les règles de pricing configurables
+ */
+export function usePricingRules() {
+  return useQuery<SimplePricingRules>({
+    queryKey: ['/api/admin/pricing-rules'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/pricing-rules');
+      if (!response.ok) {
+        throw new Error('Erreur lors de la récupération des règles');
+      }
+      const result = await response.json();
+      if (!result.success) {
+        throw new Error(result.error || 'Erreur lors de la récupération des règles');
+      }
+      return result.data;
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    retry: (failureCount, error: any) => {
+      // Ne pas retry si c'est une erreur d'autorisation
+      if (error?.status === 403 || error?.status === 401) {
+        return false;
+      }
+      return failureCount < 3;
+    }
+  });
+}
+
+/**
+ * Utilitaires pour travailler avec les règles de pricing
+ */
+export class PricingRulesUtil {
+  
+  /**
+   * Trouve la décote cosmétique pour un grade donné
+   */
+  static getCosmeticDiscount(rules: SimplePricingRules, grade: string, partType: 'screen' | 'case'): number {
+    const normalizedGrade = grade.replace(/[+-]/g, '');
+    const rule = rules.cosmetic.find(r => r.grade === normalizedGrade);
+    
+    if (!rule) {
+      console.warn(`[PricingRules] Grade cosmétique non trouvé: ${normalizedGrade}, utilisation de 20%`);
+      return 20;
+    }
+    
+    return partType === 'screen' ? rule.screenDiscount : rule.caseDiscount;
+  }
+  
+  /**
+   * Trouve la décote fonctionnelle pour un grade donné
+   */
+  static getFunctionalDiscount(rules: SimplePricingRules, grade: string): number {
+    const normalizedGrade = grade.replace(/[+-]/g, '');
+    const rule = rules.functional.find(r => r.grade === normalizedGrade);
+    
+    if (!rule) {
+      console.warn(`[PricingRules] Grade fonctionnel non trouvé: ${normalizedGrade}, utilisation de 30%`);
+      return 30;
+    }
+    
+    return rule.discount;
+  }
+  
+  /**
+   * Trouve le seuil de réparation pour un composant donné
+   */
+  static getRepairThreshold(rules: SimplePricingRules, component: string): number {
+    const rule = rules.thresholds.find(r => 
+      r.component.toLowerCase() === component.toLowerCase()
+    );
+    
+    if (!rule) {
+      console.warn(`[PricingRules] Seuil non trouvé pour ${component}, utilisation de 60`);
+      return 60;
+    }
+    
+    return rule.threshold;
+  }
+  
+  /**
+   * Trouve le coût de réparation pour un composant donné
+   */
+  static getRepairCost(rules: SimplePricingRules, component: string): number {
+    const rule = rules.repairs.find(r => 
+      r.component.toLowerCase() === component.toLowerCase() ||
+      component.toLowerCase().includes(r.component.toLowerCase())
+    );
+    
+    if (!rule) {
+      console.warn(`[PricingRules] Coût de réparation non trouvé pour ${component}, utilisation de 100`);
+      return 100;
+    }
+    
+    return rule.cost;
+  }
+
+  /**
+   * Calcule les décotes cosmétiques avec les règles configurables
+   */
+  static calculateCosmeticDeductions(
+    rules: SimplePricingRules, 
+    basePrice: number, 
+    screenGrade: string, 
+    caseGrade: string
+  ): number {
+    const screenDiscount = this.getCosmeticDiscount(rules, screenGrade, 'screen');
+    const caseDiscount = this.getCosmeticDiscount(rules, caseGrade, 'case');
+
+    const screenDeduction = Math.round(basePrice * (screenDiscount / 100));
+    const caseDeduction = Math.round(basePrice * (caseDiscount / 100));
+
+    return screenDeduction + caseDeduction;
+  }
+
+  /**
+   * Calcule les décotes de réparation avec les règles configurables
+   */
+  static calculateRepairDeductions(rules: SimplePricingRules, issues: string[]): number {
+    let totalRepairCost = 0;
+
+    for (const issue of issues) {
+      const issueLower = issue.toLowerCase();
+      
+      if (issueLower.includes('screen') || issueLower.includes('écran')) {
+        totalRepairCost += this.getRepairCost(rules, 'screen');
+      } else if (issueLower.includes('battery') || issueLower.includes('batterie')) {
+        totalRepairCost += this.getRepairCost(rules, 'battery');
+      } else if (issueLower.includes('back') || issueLower.includes('dos')) {
+        totalRepairCost += this.getRepairCost(rules, 'back_glass');
+      } else if (issueLower.includes('camera')) {
+        totalRepairCost += this.getRepairCost(rules, 'camera');
+      } else if (issueLower.includes('speaker') || issueLower.includes('haut-parleur')) {
+        totalRepairCost += this.getRepairCost(rules, 'speaker');
+      }
+    }
+
+    return totalRepairCost;
+  }
+  
+  /**
+   * Détermine si une réparation est nécessaire selon les seuils configurés
+   */
+  static needsRepair(rules: SimplePricingRules, component: string, score: number): boolean {
+    const threshold = this.getRepairThreshold(rules, component);
+    return score < threshold;
+  }
+}

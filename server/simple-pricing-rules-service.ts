@@ -6,6 +6,7 @@
 import { eq, and } from "drizzle-orm";
 import { db } from "./db.js";
 import { gradeDiscounts } from "@shared/schema.js";
+import { storage } from "./storage.js";
 
 export interface CosmeticGradeRule {
   grade: string;
@@ -77,8 +78,16 @@ export class SimplePricingRulesService {
    */
   static async getRules(): Promise<SimplePricingRules> {
     try {
-      // Pour l'instant, on retourne les règles par défaut
-      // Dans le futur, on pourrait les stocker en DB si nécessaire
+      // Récupérer les règles sauvegardées depuis le storage
+      const savedRules = await storage.getSimplePricingRules();
+      
+      // Si des règles sont sauvegardées, les retourner, sinon utiliser les règles par défaut
+      if (savedRules) {
+        console.log('[SimplePricingRules] Utilisation des règles persistées');
+        return savedRules;
+      }
+      
+      console.log('[SimplePricingRules] Utilisation des règles par défaut');
       return this.getDefaultRules();
     } catch (error) {
       console.error('[SimplePricingRules] Erreur lors de la récupération:', error);
@@ -88,7 +97,6 @@ export class SimplePricingRulesService {
 
   /**
    * Sauvegarder les règles de pricing simples
-   * Pour l'instant on log les changements, dans le futur on pourrait les persister
    */
   static async saveRules(rules: SimplePricingRules): Promise<boolean> {
     try {
@@ -100,6 +108,9 @@ export class SimplePricingRulesService {
 
       // Validation des données
       this.validateRules(rules);
+
+      // Sauvegarder en storage
+      await storage.saveSimplePricingRules(rules);
 
       // Synchroniser avec les gradeDiscounts existants si nécessaire
       await this.syncGradeDiscounts(rules.cosmetic);

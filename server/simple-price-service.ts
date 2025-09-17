@@ -3,7 +3,11 @@
  * 1. Vérifications de sécurité (non blacklisté, non bloqué opérateur)
  * 2. Décote cosmétique (grading écran/coque)
  * 3. Décote pannes (coûts de réparation)
+ * 
+ * Utilise désormais les règles configurables via SimplePricingRulesService
  */
+
+import { SimplePricingRulesService, type SimplePricingRules } from './simple-pricing-rules-service.js';
 
 export interface PriceResult {
   success: boolean;
@@ -22,16 +26,16 @@ export interface PriceResult {
 export class SimplePriceService {
   
   /**
-   * Calcule le prix final d'un appareil
+   * Calcule le prix final d'un appareil avec les règles configurables
    */
-  static calculatePrice(analysis: {
+  static async calculatePrice(analysis: {
     model: string;
     imeiVerification?: { isBlacklisted?: boolean };
     securityStatus?: { carrierLock?: string };
     screenGrade?: string;
     caseGrade?: string;
     detectedIssues?: string[];
-  }): PriceResult {
+  }): Promise<PriceResult> {
     
     try {
       console.log(`[SimplePricing] Calcul pour ${analysis.model}`);
@@ -62,16 +66,20 @@ export class SimplePriceService {
         };
       }
 
-      // 3. Décotes cosmétiques
-      const cosmeticDeductions = this.calculateCosmeticDeductions(
+      // 3. Récupérer les règles de pricing configurables
+      const pricingRules = await SimplePricingRulesService.getRules();
+
+      // 4. Décotes cosmétiques avec règles configurables
+      const cosmeticDeductions = this.calculateCosmeticDeductionsWithRules(
+        pricingRules,
         basePrice, 
         analysis.screenGrade || 'C', 
         analysis.caseGrade || 'C'
       );
 
-      // 4. Décotes pannes
-      const repairDeductions = this.calculateRepairDeductions(
-        analysis.model,
+      // 5. Décotes pannes avec règles configurables
+      const repairDeductions = this.calculateRepairDeductionsWithRules(
+        pricingRules,
         analysis.detectedIssues || []
       );
 
@@ -119,18 +127,17 @@ export class SimplePriceService {
   }
 
   /**
-   * Calcule les décotes cosmétiques
+   * Calcule les décotes cosmétiques avec les règles configurables
    */
-  private static calculateCosmeticDeductions(basePrice: number, screenGrade: string, caseGrade: string): number {
-    const gradeDiscounts: Record<string, number> = {
-      'A': 0,   // Parfait
-      'B': 8,   // Très bon
-      'C': 18,  // Bon  
-      'D': 35   // Acceptable
-    };
-
-    const screenDiscount = gradeDiscounts[screenGrade.replace(/[+-]/g, '')] || 20;
-    const caseDiscount = gradeDiscounts[caseGrade.replace(/[+-]/g, '')] || 20;
+  private static calculateCosmeticDeductionsWithRules(
+    pricingRules: SimplePricingRules, 
+    basePrice: number, 
+    screenGrade: string, 
+    caseGrade: string
+  ): number {
+    // Utiliser les règles configurables
+    const screenDiscount = this.getCosmeticDiscount(pricingRules, screenGrade, 'screen');
+    const caseDiscount = this.getCosmeticDiscount(pricingRules, caseGrade, 'case');
 
     const screenDeduction = Math.round(basePrice * (screenDiscount / 100));
     const caseDeduction = Math.round(basePrice * (caseDiscount / 100));
@@ -139,45 +146,59 @@ export class SimplePriceService {
   }
 
   /**
-   * Calcule les décotes pour pannes
+   * Trouve la décote cosmétique pour un grade donné selon les règles configurables
    */
-  private static calculateRepairDeductions(model: string, issues: string[]): number {
-    const repairCosts: Record<string, Record<string, number>> = {
-      'iPhone 13 Pro': {
-        'screen': 280,
-        'battery': 89,
-        'back_glass': 150,
-        'camera': 120,
-        'speaker': 60
-      },
-      'iPhone 13': {
-        'screen': 250,
-        'battery': 89,
-        'back_glass': 130,
-        'camera': 100,
-        'speaker': 60
-      }
-    };
+  private static getCosmeticDiscount(pricingRules: SimplePricingRules, grade: string, partType: 'screen' | 'case'): number {
+    const normalizedGrade = grade.replace(/[+-]/g, '');
+    const rule = pricingRules.cosmetic.find(r => r.grade === normalizedGrade);
+    
+    if (!rule) {
+      console.warn(`[SimplePricing] Grade cosmétique non trouvé: ${normalizedGrade}, utilisation de 20%`);
+      return 20;
+    }
+    
+    return partType === 'screen' ? rule.screenDiscount : rule.caseDiscount;
+  }
 
-    const modelCosts = repairCosts[model] || repairCosts['iPhone 13'];
+  /**
+   * Calcule les décotes pour pannes avec les règles configurables
+   */
+  private static calculateRepairDeductionsWithRules(pricingRules: SimplePricingRules, issues: string[]): number {
     let totalRepairCost = 0;
 
     for (const issue of issues) {
       const issueLower = issue.toLowerCase();
       
       if (issueLower.includes('screen') || issueLower.includes('écran')) {
-        totalRepairCost += modelCosts.screen || 250;
+        totalRepairCost += this.getRepairCost(pricingRules, 'screen');
       } else if (issueLower.includes('battery') || issueLower.includes('batterie')) {
-        totalRepairCost += modelCosts.battery || 89;
+        totalRepairCost += this.getRepairCost(pricingRules, 'battery');
       } else if (issueLower.includes('back') || issueLower.includes('dos')) {
-        totalRepairCost += modelCosts.back_glass || 130;
+        totalRepairCost += this.getRepairCost(pricingRules, 'back_glass');
       } else if (issueLower.includes('camera')) {
-        totalRepairCost += modelCosts.camera || 100;
+        totalRepairCost += this.getRepairCost(pricingRules, 'camera');
       } else if (issueLower.includes('speaker') || issueLower.includes('haut-parleur')) {
-        totalRepairCost += modelCosts.speaker || 60;
+        totalRepairCost += this.getRepairCost(pricingRules, 'speaker');
       }
     }
 
     return totalRepairCost;
+  }
+
+  /**
+   * Trouve le coût de réparation pour un composant donné selon les règles configurables
+   */
+  private static getRepairCost(pricingRules: SimplePricingRules, component: string): number {
+    const rule = pricingRules.repairs.find(r => 
+      r.component.toLowerCase() === component.toLowerCase() ||
+      component.toLowerCase().includes(r.component.toLowerCase())
+    );
+    
+    if (!rule) {
+      console.warn(`[SimplePricing] Coût de réparation non trouvé pour ${component}, utilisation de 100`);
+      return 100;
+    }
+    
+    return rule.cost;
   }
 }

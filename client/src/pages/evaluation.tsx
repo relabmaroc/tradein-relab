@@ -9,6 +9,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useRepairCosts } from "@/hooks/use-repair-costs";
 import { useGradeDiscounts } from "@/hooks/use-grade-discounts";
 import { useDevicePricing } from "@/hooks/use-device-pricing";
+import { usePricingRules, PricingRulesUtil } from "@/hooks/use-pricing-rules";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import ProgressTracker from "@/components/evaluation/progress-tracker";
@@ -126,6 +127,9 @@ export default function Evaluation() {
   const { getDefaultRepairCost } = useRepairCosts();
   const { getDiscountForGrade, getDefaultDiscountForGrade } = useGradeDiscounts();
   const { calculateTotalPrice, getBasePrice } = useDevicePricing();
+  
+  // Hook pour les règles de pricing configurables
+  const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
 
   // Calcule les facteurs d'évaluation basés sur les données de l'appareil et son état
   const calculateValuationFactors = () => {
@@ -268,32 +272,36 @@ export default function Evaluation() {
     // 1. Organiser les analyses cosmétiques (partAnalysis)
     if (tradeInData.partAnalysis && tradeInData.partAnalysis.length > 0) {
       const cosmeticCategory = categorizedData.find(cat => cat.category === 'Cosmétique');
-      cosmeticCategory.parts = [...tradeInData.partAnalysis];
-      
-      // Calculer le score moyen et attribuer un grade
-      const avgScore = cosmeticCategory.parts.reduce((sum, part) => sum + part.score, 0) / cosmeticCategory.parts.length;
-      cosmeticCategory.score = Math.round(avgScore);
-      cosmeticCategory.grade = getGradeFromScore(avgScore);
+      if (cosmeticCategory) {
+        cosmeticCategory.parts = [...tradeInData.partAnalysis];
+        
+        // Calculer le score moyen et attribuer un grade
+        const avgScore = cosmeticCategory.parts.reduce((sum, part) => sum + part.score, 0) / cosmeticCategory.parts.length;
+        cosmeticCategory.score = Math.round(avgScore);
+        cosmeticCategory.grade = getGradeFromScore(avgScore);
+      }
     }
     
     // 2. Organiser les analyses fonctionnelles (testResults)
     if (tradeInData.testResults && tradeInData.testResults.length > 0) {
       const functionalCategory = categorizedData.find(cat => cat.category === 'Fonctionnel');
       
-      // Convertir les testResults en format PartAnalysis pour uniformité
-      functionalCategory.parts = tradeInData.testResults.map(test => ({
-        partType: test.name,
-        grade: test.status === 'success' ? 'A' : (test.status === 'failure' ? 'E' : 'C'),
-        score: test.status === 'success' ? 100 : (test.status === 'failure' ? 0 : 50),
-        defects: test.status === 'failure' ? [test.details || 'Défectueux'] : [],
-        details: test.details || ''
-      }));
-      
-      // Calculer le score moyen et attribuer un grade
-      const successCount = tradeInData.testResults.filter(test => test.status === 'success').length;
-      const functionalScore = (successCount / tradeInData.testResults.length) * 100;
-      functionalCategory.score = Math.round(functionalScore);
-      functionalCategory.grade = getGradeFromScore(functionalScore);
+      if (functionalCategory) {
+        // Convertir les testResults en format PartAnalysis pour uniformité
+        functionalCategory.parts = tradeInData.testResults.map(test => ({
+          partType: test.name,
+          grade: test.status === 'success' ? 'A' : (test.status === 'failure' ? 'E' : 'C'),
+          score: test.status === 'success' ? 100 : (test.status === 'failure' ? 0 : 50),
+          defects: test.status === 'failure' ? [test.details || 'Défectueux'] : [],
+          details: test.details || ''
+        }));
+        
+        // Calculer le score moyen et attribuer un grade
+        const successCount = tradeInData.testResults.filter(test => test.status === 'success').length;
+        const functionalScore = (successCount / tradeInData.testResults.length) * 100;
+        functionalCategory.score = Math.round(functionalScore);
+        functionalCategory.grade = getGradeFromScore(functionalScore);
+      }
     }
     
     // 3. Organiser les analyses techniques (reportData)
@@ -390,12 +398,14 @@ export default function Evaluation() {
       }
       
       // Ajouter les analyses techniques à la catégorie
-      technicalCategory.parts = technicalParts;
-      
-      // Calculer le score moyen et attribuer un grade
-      const avgScore = technicalParts.reduce((sum, part) => sum + part.score, 0) / technicalParts.length;
-      technicalCategory.score = Math.round(avgScore);
-      technicalCategory.grade = getGradeFromScore(avgScore);
+      if (technicalCategory) {
+        technicalCategory.parts = technicalParts;
+        
+        // Calculer le score moyen et attribuer un grade
+        const avgScore = technicalParts.reduce((sum, part) => sum + part.score, 0) / technicalParts.length;
+        technicalCategory.score = Math.round(avgScore);
+        technicalCategory.grade = getGradeFromScore(avgScore);
+      }
     }
     
     return categorizedData;
@@ -441,10 +451,20 @@ export default function Evaluation() {
     let finalPrice = basePrice;
     
     // Liste des décotes à appliquer
-    const adjustments = [];
+    const adjustments: Array<{
+      factor: string;
+      impact: number;
+      isPercentage: boolean;
+      description: string;
+      category: string;
+    }> = [];
     
     // Liste des coûts de réparation
-    const repairCosts = [];
+    const repairCosts: Array<{
+      part: string;
+      cost: number;
+      needsReplacement: boolean;
+    }> = [];
     
     // Obtenir les données d'analyse organisées
     const categoryAnalyses = organizeAnalysisData();
@@ -486,11 +506,13 @@ export default function Evaluation() {
     }
     
     // Vérifier s'il y a des défauts spécifiques qui nécessitent des coûts de réparation
-    if (cosmeticCategory && cosmeticCategory.parts) {
+    if (cosmeticCategory?.parts) {
       cosmeticCategory.parts.forEach(part => {
-        if (part.partType === 'screen' && part.score < 60) {
+        // Utiliser le seuil configurable pour l'écran
+        const screenThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Écran') : 60;
+        if (part.partType === 'screen' && part.score < screenThreshold) {
           // L'écran est gravement endommagé et nécessite un remplacement
-          const screenRepairCost = getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          const screenRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'screen') : getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
           repairCosts.push({
             part: 'Écran',
             cost: screenRepairCost,
@@ -508,9 +530,11 @@ export default function Evaluation() {
           finalPrice -= screenRepairCost;
         }
         
-        if (part.partType === 'back' && part.score < 70) {
+        // Utiliser le seuil configurable pour le dos
+        const backThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Dos') : 70;
+        if (part.partType === 'back' && part.score < backThreshold) {
           // Le dos de l'appareil est endommagé
-          const backRepairCost = getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          const backRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'back_glass') : getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
           repairCosts.push({
             part: 'Coque arrière',
             cost: backRepairCost,
@@ -532,37 +556,44 @@ export default function Evaluation() {
     
     // 2. Appliquer les décotes pour les problèmes fonctionnels
     const functionalCategory = categoryAnalyses.find(cat => cat.category === 'Fonctionnel');
-    if (functionalCategory) {
+    if (functionalCategory?.grade) {
       const grade = functionalCategory.grade;
+      
+      // Utiliser les règles configurables pour la décote fonctionnelle
       let functionalDecote = 0;
       
-      // Appliquer la décote en fonction du grade fonctionnel
-      switch(grade) {
-        case 'A+':
-        case 'A':
-        case 'A-':
-          // Aucune décote pour les grades A
-          break;
-        case 'B+':
-        case 'B':
-        case 'B-':
-          functionalDecote = 15; // 15% de décote
-          break;
-        case 'C+':
-        case 'C':
-        case 'C-':
-          functionalDecote = 30; // 30% de décote
-          break;
-        case 'D+':
-        case 'D':
-        case 'D-':
-          functionalDecote = 50; // 50% de décote
-          break;
-        case 'E':
-          functionalDecote = 70; // 70% de décote
-          break;
-        default:
-          functionalDecote = 20;
+      if (pricingRules) {
+        // Utiliser les règles configurables
+        functionalDecote = PricingRulesUtil.getFunctionalDiscount(pricingRules, grade);
+      } else {
+        // Valeurs par défaut si les règles ne sont pas encore chargées
+        switch(grade) {
+          case 'A+':
+          case 'A':
+          case 'A-':
+            functionalDecote = 0;
+            break;
+          case 'B+':
+          case 'B':
+          case 'B-':
+            functionalDecote = 15;
+            break;
+          case 'C+':
+          case 'C':
+          case 'C-':
+            functionalDecote = 30;
+            break;
+          case 'D+':
+          case 'D':
+          case 'D-':
+            functionalDecote = 50;
+            break;
+          case 'E':
+            functionalDecote = 70;
+            break;
+          default:
+            functionalDecote = 20;
+        }
       }
       
       if (functionalDecote > 0) {
@@ -580,7 +611,7 @@ export default function Evaluation() {
       }
       
       // Vérifier les défauts spécifiques des fonctionnalités qui nécessitent réparation
-      functionalCategory.parts.forEach(part => {
+      functionalCategory.parts?.forEach(part => {
         if (part.score < 50) {
           let componentType = '';
           let componentName = '';
@@ -943,7 +974,7 @@ export default function Evaluation() {
   // Handle feature checklist submission
   const handleFeatureSubmit = (checklist: Record<string, boolean>) => {
     // Structurer les données de test pour l'affichage
-    const testResults = [
+    const testResults: TestResult[] = [
       { name: 'État de l\'écran', status: checklist['screen-working'] ? 'success' : 'failure', details: checklist['screen-working'] ? 'Fonctionnel' : 'Défectueux' },
       { name: 'Tactile', status: checklist['touchscreen-working'] ? 'success' : 'failure', details: checklist['touchscreen-working'] ? 'Fonctionnel' : 'Défectueux' },
       { name: 'Boutons physiques', status: checklist['buttons-working'] ? 'success' : 'failure', details: checklist['buttons-working'] ? 'Fonctionnels' : 'Défectueux' },
@@ -954,15 +985,15 @@ export default function Evaluation() {
     ];
     
     // Grouper les tests par catégorie
-    const structuredTestResults = {
+    const structuredTestResults: Record<string, TestResult[]> = {
       "Écran": testResults.filter(t => t.name.includes('écran') || t.name.includes('Tactile')),
-      "Boutons et ports": [testResults.find(t => t.name.includes('Boutons'))].filter(Boolean),
-      "Caméras": [testResults.find(t => t.name.includes('Caméra'))].filter(Boolean),
+      "Boutons et ports": [testResults.find(t => t.name.includes('Boutons'))].filter((t): t is TestResult => t !== undefined),
+      "Caméras": [testResults.find(t => t.name.includes('Caméra'))].filter((t): t is TestResult => t !== undefined),
       "Batterie et système": [
         testResults.find(t => t.name.includes('Batterie')),
         testResults.find(t => t.name.includes('Démarrage'))
-      ].filter(Boolean),
-      "État général": [testResults.find(t => t.name.includes('État général'))].filter(Boolean)
+      ].filter((t): t is TestResult => t !== undefined),
+      "État général": [testResults.find(t => t.name.includes('État général'))].filter((t): t is TestResult => t !== undefined)
     };
     
     setTradeInData(prev => ({

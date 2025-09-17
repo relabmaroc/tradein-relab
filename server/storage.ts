@@ -144,6 +144,10 @@ export interface IStorage {
   updatePromptConfig(id: number, configData: Partial<PromptConfig>): Promise<PromptConfig | undefined>;
   deletePromptConfig(id: number): Promise<boolean>;
   
+  // Simple Pricing Rules operations
+  getSimplePricingRules(): Promise<any>;
+  saveSimplePricingRules(rules: any): Promise<void>;
+
   // Slack integration
   saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void>;
   getSlackThreadTs(sessionId: string): Promise<string | undefined>;
@@ -166,6 +170,9 @@ export class MemStorage implements IStorage {
   private kpiConfigs: KpiConfig[] = [];
   private priceConfigRules: PriceConfigRule[] = [];
   private promptConfigs: PromptConfig[] = [];
+  
+  // Simple Pricing Rules storage
+  private simplePricingRules: any = null;
   
   // Slack thread mapping (session ID -> Slack message timestamp)
   private slackThreads: Map<string, string> = new Map();
@@ -271,10 +278,13 @@ export class MemStorage implements IStorage {
     
     packages.forEach(pkg => {
       this.creditPackages.push({
-        ...pkg,
+        name: pkg.name,
+        credits: pkg.amount,
+        price: pkg.price,
+        active: pkg.isActive,
+        description: null,
         id: this.nextId.creditPackage++,
         createdAt: new Date(),
-        updatedAt: new Date(),
       });
     });
   }
@@ -397,7 +407,12 @@ export class MemStorage implements IStorage {
     // Insérer les données
     devicePricing.forEach(pricing => {
       this.devicePricings.push({
-        ...pricing,
+        deviceType: pricing.deviceType,
+        brand: pricing.brand,
+        model: pricing.model,
+        basePrice: pricing.basePrice,
+        storageUpcharges: pricing.storageUpcharges,
+        colorUpcharges: pricing.colorUpcharges,
         id: this.nextId.devicePricing++,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -415,7 +430,10 @@ export class MemStorage implements IStorage {
 
     gradeDiscounts.forEach(discount => {
       this.gradeDiscounts.push({
-        ...discount,
+        type: 'general',
+        grade: discount.grade,
+        discountPercentage: discount.discountPercentage,
+        description: discount.description,
         id: this.nextId.gradeDiscount++,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -537,6 +555,8 @@ export class MemStorage implements IStorage {
       id: this.nextId.tradeIn++,
       createdAt: new Date(),
       updatedAt: new Date(),
+      status: tradeInData.status || 'pending',
+      processingMode: tradeInData.processingMode || 'admin_validation',
       ...tradeInData,
       serialNumber: tradeInData.serialNumber || null,
       photoUrl: tradeInData.photoUrl || null,
@@ -645,14 +665,18 @@ export class MemStorage implements IStorage {
     return this.supportTickets.filter(ticket => ticket.userId === userId);
   }
   
-  async createSupportTicket(ticketData: InsertSupportTicket): Promise<SupportTicket> {
+  async createSupportTicket(ticketData: OldInsertSupportTicket): Promise<SupportTicket> {
     const newTicket: SupportTicket = {
       id: this.nextId.supportTicket++,
+      userId: ticketData.userId,
+      subject: ticketData.subject,
+      description: ticketData.message,
+      status: (ticketData.status as any) || "open",
+      priority: (ticketData.priority as any) || "medium",
+      closedAt: null,
+      assignedTo: null,
       createdAt: new Date(),
       updatedAt: new Date(),
-      ...ticketData,
-      status: ticketData.status || "open",
-      priority: ticketData.priority || "medium",
     };
     
     this.supportTickets.push(newTicket);
@@ -685,9 +709,14 @@ export class MemStorage implements IStorage {
   async createDevicePricing(pricingData: InsertDevicePricing): Promise<DevicePricing> {
     const newPricing: DevicePricing = {
       id: this.nextId.devicePricing++,
+      deviceType: pricingData.deviceType,
+      brand: pricingData.brand,
+      model: pricingData.model,
+      basePrice: pricingData.basePrice,
+      storageUpcharges: pricingData.storageUpcharges || {},
+      colorUpcharges: pricingData.colorUpcharges || {},
       createdAt: new Date(),
       updatedAt: new Date(),
-      ...pricingData,
     };
     
     this.devicePricings.push(newPricing);
@@ -775,9 +804,12 @@ export class MemStorage implements IStorage {
   async createGradeDiscount(gradeDiscountData: InsertGradeDiscount): Promise<GradeDiscount> {
     const newGradeDiscount: GradeDiscount = {
       id: this.nextId.gradeDiscount++,
+      type: gradeDiscountData.type,
+      grade: gradeDiscountData.grade,
+      discountPercentage: gradeDiscountData.discountPercentage,
+      description: gradeDiscountData.description || null,
       createdAt: new Date(),
       updatedAt: new Date(),
-      ...gradeDiscountData,
     };
     
     this.gradeDiscounts.push(newGradeDiscount);
@@ -822,7 +854,7 @@ export class MemStorage implements IStorage {
       type: sourceType,
       description: description || `Added ${amount} credits (${sourceType})`,
       balanceAfter: newBalance,
-      stripePaymentIntentId: null,
+      sourceType: sourceType,
       tradeInId: null,
       createdAt: new Date(),
     };
@@ -853,7 +885,7 @@ export class MemStorage implements IStorage {
       type: "usage",
       description: description || `Used ${amount} credits`,
       balanceAfter: newBalance,
-      stripePaymentIntentId: null,
+      sourceType: "usage",
       tradeInId: tradeInId || null,
       createdAt: new Date(),
     };
@@ -866,24 +898,13 @@ export class MemStorage implements IStorage {
   async getCreditTransactions(userId: number): Promise<CreditTransaction[]> {
     return this.creditTransactions
       .filter(transaction => transaction.userId === userId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()); // Du plus récent au plus ancien
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0)); // Du plus récent au plus ancien
   }
   
   async getCreditPackages(): Promise<CreditPackage[]> {
-    return this.creditPackages.filter(pkg => pkg.isActive);
+    return this.creditPackages.filter(pkg => pkg.active);
   }
   
-  // Fonctions pour l'intégration Slack
-  async saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void> {
-    this.slackThreads.set(sessionId, threadTs);
-    console.log(`Thread Slack sauvegardé pour la session ${sessionId}: ${threadTs}`);
-  }
-  
-  async getSlackThreadTs(sessionId: string): Promise<string | undefined> {
-    const threadTs = this.slackThreads.get(sessionId);
-    console.log(`Thread Slack récupéré pour la session ${sessionId}: ${threadTs || 'non trouvé'}`);
-    return threadTs;
-  }
 
   // Partner Inventory operations
   async getPartnerInventory(id: number): Promise<PartnerInventory | undefined> {
@@ -901,7 +922,21 @@ export class MemStorage implements IStorage {
   async createPartnerInventory(inventory: InsertPartnerInventory): Promise<PartnerInventory> {
     const newInventory: PartnerInventory = {
       id: this.nextId.partnerInventory++,
-      ...inventory,
+      partnerId: inventory.partnerId,
+      partnerName: inventory.partnerName,
+      deviceType: inventory.deviceType,
+      brand: inventory.brand,
+      model: inventory.model,
+      storage: inventory.storage || null,
+      color: inventory.color || null,
+      condition: inventory.condition,
+      quantity: inventory.quantity || 0,
+      currentPrice: inventory.currentPrice || null,
+      costPrice: inventory.costPrice || null,
+      targetMargin: inventory.targetMargin || null,
+      rotationDays: inventory.rotationDays || null,
+      location: inventory.location || null,
+      notes: inventory.notes || null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -956,7 +991,16 @@ export class MemStorage implements IStorage {
   async createPriceRecommendation(recommendation: InsertPriceRecommendation): Promise<PriceRecommendation> {
     const newRecommendation: PriceRecommendation = {
       id: this.nextId.priceRecommendation++,
-      ...recommendation,
+      status: recommendation.status || 'pending',
+      currentPrice: recommendation.currentPrice || null,
+      marketDataId: recommendation.marketDataId || null,
+      inventoryId: recommendation.inventoryId || null,
+      recommendationType: recommendation.recommendationType,
+      recommendedPrice: recommendation.recommendedPrice,
+      confidence: recommendation.confidence || null,
+      factors: recommendation.factors || null,
+      reasoning: recommendation.reasoning || null,
+      appliedAt: recommendation.appliedAt || null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -1064,19 +1108,23 @@ export class MemStorage implements IStorage {
   async createKpiConfig(config: InsertKpiConfig): Promise<KpiConfig> {
     const newConfig: KpiConfig = {
       id: this.nextId.kpiConfig++,
-      configName: config.configName,
-      stockPressureThresholds: config.stockPressureThresholds || {
-        "low": { "min": 0, "max": 2, "discount": 0 },
-        "medium": { "min": 2, "max": 4, "discount": 0.05 },
-        "high": { "min": 4, "max": 999, "discount": 0.15 }
+      name: config.name,
+      description: config.description || null,
+      parameters: {
+        configName: config.name,
+        stockPressureThresholds: {
+          "low": { "min": 0, "max": 2, "discount": 0 },
+          "medium": { "min": 2, "max": 4, "discount": 0.05 },
+          "high": { "min": 4, "max": 999, "discount": 0.15 }
+        },
+        agingPenaltyRules: {
+          "30": 0.02,
+          "60": 0.05,
+          "90": 0.10,
+          "120": 0.20
+        },
+        baseProfitMargin: 0.30,
       },
-      agingPenaltyRules: config.agingPenaltyRules || {
-        "30": 0.02,
-        "60": 0.05,
-        "90": 0.10,
-        "120": 0.20
-      },
-      baseProfitMargin: config.baseProfitMargin || 0.30,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -1109,13 +1157,21 @@ export class MemStorage implements IStorage {
   }
 
   async getAllPriceConfigRules(): Promise<PriceConfigRule[]> {
-    return this.priceConfigRules.sort((a, b) => a.priority - b.priority);
+    return this.priceConfigRules.sort((a, b) => (a.priority || 0) - (b.priority || 0));
   }
 
   async createPriceConfigRule(ruleData: InsertPriceConfigRule): Promise<PriceConfigRule> {
     const newRule: PriceConfigRule = {
       id: this.nextId.priceConfigRules++,
-      ...ruleData,
+      name: ruleData.name,
+      description: ruleData.description || null,
+      priority: ruleData.priority || null,
+      sellThroughRateMin: ruleData.sellThroughRateMin,
+      sellThroughRateMax: ruleData.sellThroughRateMax || null,
+      daysInStockMin: ruleData.daysInStockMin,
+      daysInStockMax: ruleData.daysInStockMax || null,
+      priceAdjustmentFactor: ruleData.priceAdjustmentFactor,
+      isActive: ruleData.isActive ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -1317,7 +1373,11 @@ Formatez votre réponse en JSON avec la structure suivante :
 
     const newConfig: PromptConfig = {
       id: this.nextId.promptConfig++,
-      ...configData,
+      name: configData.name,
+      prompt: configData.prompt,
+      isActive: configData.isActive ?? null,
+      pricingConditions: configData.pricingConditions || {},
+      gradeMapping: configData.gradeMapping || {},
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -1356,6 +1416,25 @@ Formatez votre réponse en JSON avec la structure suivante :
     
     this.promptConfigs.splice(configIndex, 1);
     return true;
+  }
+
+  // Simple Pricing Rules operations
+  async getSimplePricingRules(): Promise<any> {
+    return this.simplePricingRules;
+  }
+
+  async saveSimplePricingRules(rules: any): Promise<void> {
+    this.simplePricingRules = { ...rules };
+    console.log('[Storage] Règles de pricing simples sauvegardées:', rules);
+  }
+
+  // Slack thread operations
+  async saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void> {
+    this.slackThreads.set(sessionId, threadTs);
+  }
+
+  async getSlackThreadTs(sessionId: string): Promise<string | undefined> {
+    return this.slackThreads.get(sessionId);
   }
 }
 

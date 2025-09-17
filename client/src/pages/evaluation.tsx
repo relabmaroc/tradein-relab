@@ -23,10 +23,6 @@ import {
   Smartphone,
   Monitor,
   Camera,
-  Zap as FlashIcon,
-  RotateCcw,
-  Fingerprint,
-  Phone,
   MapPin,
   Gauge,
   Vibrate,
@@ -35,6 +31,31 @@ import {
   Eye,
   Wrench
 } from "lucide-react";
+import { availableTests } from "@shared/test-definitions";
+
+// Helper function to convert iconName to JSX Icon
+const getIcon = (iconName: string) => {
+  const iconMap: Record<string, any> = {
+    Battery,
+    Zap,
+    Radio,
+    Wifi,
+    Mic,
+    Volume2,
+    Smartphone,
+    Monitor,
+    Camera,
+    Gauge,
+    MapPin,
+    Vibrate,
+    Shield,
+    Speaker,
+    Eye,
+    Wrench,
+  };
+  const IconComponent = iconMap[iconName];
+  return IconComponent ? <IconComponent className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />;
+};
 
 import ProgressTracker from "@/components/evaluation/progress-tracker";
 import PhotoCapture from "@/components/evaluation/photo-capture";
@@ -48,170 +69,6 @@ import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
 import DeviceTestCapture from "@/components/device-verification/device-test-capture";
 import { DeviceReport } from "@/types/report";
-
-// Définition des tests fonctionnels disponibles
-const availableTests = [
-  {
-    id: "battery",
-    name: "Batterie",
-    description: "État de la batterie, niveau, tenue et cycles de charge",
-    icon: <Battery className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: true,
-  },
-  {
-    id: "usb",
-    name: "Port USB / Charge",
-    description: "Fonctionnement du port de charge et connexion USB",
-    icon: <Zap className="h-5 w-5" />,
-    category: "connectivity",
-    defaultEnabled: true,
-  },
-  {
-    id: "network",
-    name: "Réseau mobile",
-    description: "Détection SIM et connectivité réseau mobile",
-    icon: <Radio className="h-5 w-5" />,
-    category: "connectivity",
-    defaultEnabled: true,
-  },
-  {
-    id: "wifi",
-    name: "Wi-Fi et Bluetooth",
-    description: "Connectivité sans fil Wi-Fi et Bluetooth",
-    icon: <Wifi className="h-5 w-5" />,
-    category: "connectivity",
-    defaultEnabled: true,
-  },
-  {
-    id: "microphone",
-    name: "Microphone",
-    description: "Qualité d'enregistrement et fonctionnement du microphone",
-    icon: <Mic className="h-5 w-5" />,
-    category: "multimedia",
-    defaultEnabled: true,
-  },
-  {
-    id: "speaker",
-    name: "Haut-parleur",
-    description: "Clarté audio et puissance du haut-parleur",
-    icon: <Volume2 className="h-5 w-5" />,
-    category: "multimedia",
-    defaultEnabled: true,
-  },
-  {
-    id: "touchscreen",
-    name: "Écran tactile",
-    description: "Sensibilité et précision de l'écran tactile",
-    icon: <Smartphone className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: true,
-  },
-  {
-    id: "display",
-    name: "Affichage",
-    description: "Pixels défectueux, luminosité et couleurs de l'écran",
-    icon: <Monitor className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: true,
-  },
-  {
-    id: "cameras",
-    name: "Caméras",
-    description: "Fonctionnement des caméras avant et arrière",
-    icon: <Camera className="h-5 w-5" />,
-    category: "multimedia",
-    defaultEnabled: true,
-  },
-  {
-    id: "flash",
-    name: "Flash LED",
-    description: "Fonctionnement du flash et de la lampe torche",
-    icon: <FlashIcon className="h-5 w-5" />,
-    category: "multimedia",
-    defaultEnabled: false,
-  },
-  {
-    id: "vibration",
-    name: "Vibration",
-    description: "Fonctionnement du vibreur et retour haptique",
-    icon: <Vibrate className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "fingerprint",
-    name: "Capteur d'empreintes",
-    description: "Reconnaissance et fonctionnement du capteur d'empreintes",
-    icon: <Fingerprint className="h-5 w-5" />,
-    category: "sensors",
-    defaultEnabled: false,
-  },
-  {
-    id: "accelerometer",
-    name: "Accéléromètre",
-    description: "Détection d'orientation et de mouvement",
-    icon: <RotateCcw className="h-5 w-5" />,
-    category: "sensors",
-    defaultEnabled: false,
-  },
-  {
-    id: "gps",
-    name: "GPS / Localisation",
-    description: "Précision de géolocalisation et signal GPS",
-    icon: <MapPin className="h-5 w-5" />,
-    category: "sensors",
-    defaultEnabled: false,
-  },
-  {
-    id: "proximity",
-    name: "Capteur de proximité",
-    description: "Détection de proximité pendant les appels",
-    icon: <Phone className="h-5 w-5" />,
-    category: "sensors",
-    defaultEnabled: false,
-  },
-  {
-    id: "glass-check",
-    name: "Check vitre si décollé",
-    description: "Vérification visuelle et tactile de l'adhérence de la vitre d'écran",
-    icon: <Shield className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "speaker-holes",
-    name: "Check haut parleurs si troués",
-    description: "Inspection des grilles de haut-parleurs pour détecter les perforations",
-    icon: <Speaker className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "camera-dust",
-    name: "Check poussière caméra",
-    description: "Vérification de la présence de poussière sur les lentilles des caméras",
-    icon: <Eye className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "screws-check",
-    name: "Check des vis",
-    description: "Inspection de l'état et de la présence de toutes les vis apparentes",
-    icon: <Wrench className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "ambient_light",
-    name: "Capteur de luminosité",
-    description: "Ajustement automatique de la luminosité",
-    icon: <Gauge className="h-5 w-5" />,
-    category: "sensors",
-    defaultEnabled: false,
-  },
-];
 
 // Define types for our evaluation flow
 interface DeviceInfo {
@@ -1753,7 +1610,7 @@ export default function Evaluation() {
                       const testDef = availableTests.find(t => t.id === testId);
                       const testName = testDef?.name || testId;
                       const testDescription = testDef?.description || '';
-                      const testIcon = testDef?.icon;
+                      const testIcon = testDef?.iconName ? getIcon(testDef.iconName) : null;
                       
                       return (
                         <label key={testId} className="flex items-start space-x-3 p-4 bg-white rounded-lg border hover:bg-blue-50 cursor-pointer">

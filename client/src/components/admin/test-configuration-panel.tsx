@@ -41,10 +41,6 @@ import {
   Volume2,
   Monitor,
   Camera,
-  Zap as FlashIcon,
-  RotateCcw,
-  Fingerprint,
-  Phone,
   MapPin,
   Gauge,
   Vibrate,
@@ -58,154 +54,43 @@ import {
   Eye,
   Speaker,
 } from "lucide-react";
+import { availableTests, testCategories, TestDefinition, TestCategory } from "@shared/test-definitions";
 
-// Définition des tests fonctionnels disponibles
-const availableTests = [
-  {
-    id: "battery",
-    name: "Batterie",
-    description: "État de la batterie, niveau, tenue et cycles de charge",
-    icon: <Battery className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: true,
-  },
-  {
-    id: "usb",
-    name: "Port USB / Charge",
-    description: "Fonctionnement du port de charge et connexion USB",
-    icon: <Zap className="h-5 w-5" />,
-    category: "connectivity",
-    defaultEnabled: true,
-  },
-  {
-    id: "network",
-    name: "Réseau mobile",
-    description: "Détection SIM et connectivité réseau mobile",
-    icon: <Radio className="h-5 w-5" />,
-    category: "connectivity",
-    defaultEnabled: true,
-  },
-  {
-    id: "wifi",
-    name: "Wi-Fi et Bluetooth",
-    description: "Connectivité sans fil Wi-Fi et Bluetooth",
-    icon: <Wifi className="h-5 w-5" />,
-    category: "connectivity",
-    defaultEnabled: true,
-  },
-  {
-    id: "microphone",
-    name: "Microphone",
-    description: "Qualité d'enregistrement et fonctionnement du microphone",
-    icon: <Mic className="h-5 w-5" />,
-    category: "multimedia",
-    defaultEnabled: true,
-  },
-  {
-    id: "speaker",
-    name: "Haut-parleur",
-    description: "Clarté audio et puissance du haut-parleur",
-    icon: <Volume2 className="h-5 w-5" />,
-    category: "multimedia",
-    defaultEnabled: true,
-  },
-  {
-    id: "touchscreen",
-    name: "Écran tactile",
-    description: "Sensibilité et précision de l'écran tactile",
-    icon: <Smartphone className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: true,
-  },
-  {
-    id: "display",
-    name: "Affichage",
-    description: "Pixels défectueux, luminosité et couleurs de l'écran",
-    icon: <Monitor className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: true,
-  },
-  {
-    id: "cameras",
-    name: "Caméras",
-    description: "Fonctionnement des caméras avant et arrière",
-    icon: <Camera className="h-5 w-5" />,
-    category: "multimedia",
-    defaultEnabled: true,
-  },
-  {
-    id: "flash",
-    name: "Flash LED",
-    description: "Intensité et fonctionnement du flash",
-    icon: <FlashIcon className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "gps",
-    name: "GPS",
-    description: "Précision et rapidité de la localisation GPS",
-    icon: <MapPin className="h-5 w-5" />,
-    category: "sensors",
-    defaultEnabled: false,
-  },
-  {
-    id: "proximity",
-    name: "Capteur de proximité",
-    description: "Extinction de l'écran lors des appels",
-    icon: <Gauge className="h-5 w-5" />,
-    category: "sensors",
-    defaultEnabled: false,
-  },
-  {
-    id: "vibration",
-    name: "Vibration",
-    description: "Intensité et fonctionnement du moteur de vibration",
-    icon: <Vibrate className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "glass-check",
-    name: "Check vitre si décollé",
-    description: "Vérification visuelle et tactile de l'adhérence de la vitre d'écran",
-    icon: <Shield className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "speaker-holes",
-    name: "Check haut parleurs si troués",
-    description: "Inspection des grilles de haut-parleurs pour détecter les perforations",
-    icon: <Speaker className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "camera-dust",
-    name: "Check poussière caméra",
-    description: "Vérification de la présence de poussière sur les lentilles des caméras",
-    icon: <Eye className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-  {
-    id: "screws-check",
-    name: "Check des vis",
-    description: "Inspection de l'état et de la présence de toutes les vis apparentes",
-    icon: <Wrench className="h-5 w-5" />,
-    category: "hardware",
-    defaultEnabled: false,
-  },
-];
+// Helper function to convert iconName to JSX Icon
+const getIcon = (iconName: string) => {
+  const iconMap: Record<string, any> = {
+    Battery,
+    Zap,
+    Radio,
+    Wifi,
+    Mic,
+    Volume2,
+    Smartphone,
+    Monitor,
+    Camera,
+    Gauge,
+    MapPin,
+    Vibrate,
+    Shield,
+    Speaker,
+    Eye,
+    Wrench,
+  };
+  const IconComponent = iconMap[iconName];
+  return IconComponent ? <IconComponent className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />;
+};
 
-// Grouper les tests par catégorie
-const testCategories = [
-  { id: "hardware", name: "Matériel", icon: <Smartphone className="h-5 w-5" /> },
-  { id: "connectivity", name: "Connectivité", icon: <Wifi className="h-5 w-5" /> },
-  { id: "multimedia", name: "Multimédia", icon: <Camera className="h-5 w-5" /> },
-  { id: "sensors", name: "Capteurs", icon: <Gauge className="h-5 w-5" /> },
-];
+// Helper function to get icons for categories
+const getCategoryIcon = (iconName: string) => {
+  const iconMap: Record<string, any> = {
+    Smartphone,
+    Wifi,
+    Camera,
+    Gauge,
+  };
+  const IconComponent = iconMap[iconName];
+  return IconComponent ? <IconComponent className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />;
+};
 
 export default function TestConfigurationPanel() {
   const { toast } = useToast();
@@ -457,7 +342,7 @@ export default function TestConfigurationPanel() {
                     <AccordionTrigger>
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                          {category.icon}
+                          {getCategoryIcon(category.iconName)}
                         </div>
                         <span>{category.name}</span>
                         <div className="ml-2">
@@ -507,7 +392,7 @@ export default function TestConfigurationPanel() {
                                   htmlFor={`test-${test.id}`}
                                   className="font-medium cursor-pointer flex items-center gap-2"
                                 >
-                                  {test.icon}
+                                  {getIcon(test.iconName)}
                                   {test.name}
                                 </Label>
                                 <p className="text-sm text-muted-foreground">
@@ -549,7 +434,7 @@ export default function TestConfigurationPanel() {
                             htmlFor={`list-test-${test.id}`}
                             className="font-medium cursor-pointer flex items-center gap-2"
                           >
-                            {test.icon}
+                            {getIcon(test.iconName)}
                             {test.name}
                           </Label>
                           <p className="text-sm text-muted-foreground mt-1">

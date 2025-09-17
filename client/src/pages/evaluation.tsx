@@ -725,17 +725,14 @@ export default function Evaluation() {
       });
     }
     
-    // Utiliser les paramètres configurables pour prix minimum et arrondi
-    if (pricingRules) {
-      // Appliquer prix minimum configurable
-      finalPrice = Math.max(pricingRules.minimumPrice || 50, finalPrice);
-      
-      // Appliquer arrondi configurable
-      const roundingInterval = pricingRules.roundingInterval || 10;
-      finalPrice = Math.round(finalPrice / roundingInterval) * roundingInterval;
+    // Aucun prix minimum - juste s'assurer que le prix ne soit pas négatif
+    finalPrice = Math.max(0, finalPrice);
+    
+    // Arrondi configurable ou par défaut à 10€
+    if (pricingRules && pricingRules.roundingInterval) {
+      finalPrice = Math.round(finalPrice / pricingRules.roundingInterval) * pricingRules.roundingInterval;
     } else {
-      // Fallback temporaire si règles pas encore chargées
-      finalPrice = Math.max(50, finalPrice);
+      // Arrondi par défaut à la dizaine
       finalPrice = Math.round(finalPrice / 10) * 10;
     }
     

@@ -38,7 +38,6 @@ export interface SimplePricingRules {
   functional: FunctionalGradeRule[];
   thresholds: RepairThreshold[];
   repairs: RepairCostRule[];
-  minimumPrice: number;
   roundingInterval: number;
 }
 
@@ -72,7 +71,6 @@ export class SimplePricingRulesService {
         { component: "camera", cost: 120, description: "Réparation caméra" },
         { component: "speaker", cost: 60, description: "Réparation haut-parleur" }
       ],
-      minimumPrice: 50,
       roundingInterval: 10
     };
   }
@@ -163,10 +161,7 @@ export class SimplePricingRulesService {
       }
     }
 
-    // Validation prix minimum et arrondi
-    if (rules.minimumPrice < 0) {
-      throw new Error('Prix minimum ne peut pas être négatif');
-    }
+    // Validation arrondi
     if (rules.roundingInterval <= 0) {
       throw new Error('Intervalle d\'arrondi doit être positif');
     }
@@ -281,9 +276,8 @@ export class SimplePricingRulesService {
       );
 
       const totalDeductions = cosmeticDeductions + repairDeductions;
-      // Appliquer le prix minimum configurable
-      const rawPrice = analysis.basePrice - totalDeductions;
-      const finalPrice = Math.max(rules.minimumPrice, rawPrice);
+      // Aucun prix minimum - le prix peut descendre à 0€ selon les décotes
+      const finalPrice = Math.max(0, analysis.basePrice - totalDeductions);
 
       console.log(`[SimplePricingRules] Prix calculé: ${finalPrice}€ (base: ${analysis.basePrice}€, décotes: -${totalDeductions}€)`);
 

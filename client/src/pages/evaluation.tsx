@@ -11,7 +11,26 @@ import { useGradeDiscounts } from "@/hooks/use-grade-discounts";
 import { useDevicePricing } from "@/hooks/use-device-pricing";
 import { usePricingRules, PricingRulesUtil } from "@/hooks/use-pricing-rules";
 import { useDiagnosticConfig } from "@/hooks/use-diagnostic-config";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { 
+  ChevronLeft, 
+  ChevronRight,
+  Battery,
+  Zap,
+  Radio,
+  Wifi,
+  Mic,
+  Volume2,
+  Smartphone,
+  Monitor,
+  Camera,
+  Zap as FlashIcon,
+  RotateCcw,
+  Fingerprint,
+  Phone,
+  MapPin,
+  Gauge,
+  Vibrate
+} from "lucide-react";
 
 import ProgressTracker from "@/components/evaluation/progress-tracker";
 import PhotoCapture from "@/components/evaluation/photo-capture";
@@ -25,6 +44,138 @@ import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
 import DeviceTestCapture from "@/components/device-verification/device-test-capture";
 import { DeviceReport } from "@/types/report";
+
+// Définition des tests fonctionnels disponibles
+const availableTests = [
+  {
+    id: "battery",
+    name: "Batterie",
+    description: "État de la batterie, niveau, tenue et cycles de charge",
+    icon: <Battery className="h-5 w-5" />,
+    category: "hardware",
+    defaultEnabled: true,
+  },
+  {
+    id: "usb",
+    name: "Port USB / Charge",
+    description: "Fonctionnement du port de charge et connexion USB",
+    icon: <Zap className="h-5 w-5" />,
+    category: "connectivity",
+    defaultEnabled: true,
+  },
+  {
+    id: "network",
+    name: "Réseau mobile",
+    description: "Détection SIM et connectivité réseau mobile",
+    icon: <Radio className="h-5 w-5" />,
+    category: "connectivity",
+    defaultEnabled: true,
+  },
+  {
+    id: "wifi",
+    name: "Wi-Fi et Bluetooth",
+    description: "Connectivité sans fil Wi-Fi et Bluetooth",
+    icon: <Wifi className="h-5 w-5" />,
+    category: "connectivity",
+    defaultEnabled: true,
+  },
+  {
+    id: "microphone",
+    name: "Microphone",
+    description: "Qualité d'enregistrement et fonctionnement du microphone",
+    icon: <Mic className="h-5 w-5" />,
+    category: "multimedia",
+    defaultEnabled: true,
+  },
+  {
+    id: "speaker",
+    name: "Haut-parleur",
+    description: "Clarté audio et puissance du haut-parleur",
+    icon: <Volume2 className="h-5 w-5" />,
+    category: "multimedia",
+    defaultEnabled: true,
+  },
+  {
+    id: "touchscreen",
+    name: "Écran tactile",
+    description: "Sensibilité et précision de l'écran tactile",
+    icon: <Smartphone className="h-5 w-5" />,
+    category: "hardware",
+    defaultEnabled: true,
+  },
+  {
+    id: "display",
+    name: "Affichage",
+    description: "Pixels défectueux, luminosité et couleurs de l'écran",
+    icon: <Monitor className="h-5 w-5" />,
+    category: "hardware",
+    defaultEnabled: true,
+  },
+  {
+    id: "cameras",
+    name: "Caméras",
+    description: "Fonctionnement des caméras avant et arrière",
+    icon: <Camera className="h-5 w-5" />,
+    category: "multimedia",
+    defaultEnabled: true,
+  },
+  {
+    id: "flash",
+    name: "Flash LED",
+    description: "Fonctionnement du flash et de la lampe torche",
+    icon: <FlashIcon className="h-5 w-5" />,
+    category: "multimedia",
+    defaultEnabled: false,
+  },
+  {
+    id: "vibration",
+    name: "Vibration",
+    description: "Fonctionnement du vibreur et retour haptique",
+    icon: <Vibrate className="h-5 w-5" />,
+    category: "hardware",
+    defaultEnabled: false,
+  },
+  {
+    id: "fingerprint",
+    name: "Capteur d'empreintes",
+    description: "Reconnaissance et fonctionnement du capteur d'empreintes",
+    icon: <Fingerprint className="h-5 w-5" />,
+    category: "sensors",
+    defaultEnabled: false,
+  },
+  {
+    id: "accelerometer",
+    name: "Accéléromètre",
+    description: "Détection d'orientation et de mouvement",
+    icon: <RotateCcw className="h-5 w-5" />,
+    category: "sensors",
+    defaultEnabled: false,
+  },
+  {
+    id: "gps",
+    name: "GPS / Localisation",
+    description: "Précision de géolocalisation et signal GPS",
+    icon: <MapPin className="h-5 w-5" />,
+    category: "sensors",
+    defaultEnabled: false,
+  },
+  {
+    id: "proximity",
+    name: "Capteur de proximité",
+    description: "Détection de proximité pendant les appels",
+    icon: <Phone className="h-5 w-5" />,
+    category: "sensors",
+    defaultEnabled: false,
+  },
+  {
+    id: "ambient_light",
+    name: "Capteur de luminosité",
+    description: "Ajustement automatique de la luminosité",
+    icon: <Gauge className="h-5 w-5" />,
+    category: "sensors",
+    defaultEnabled: false,
+  },
+];
 
 // Define types for our evaluation flow
 interface DeviceInfo {

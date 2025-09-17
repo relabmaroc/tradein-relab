@@ -24,7 +24,6 @@ import EvaluationResults from "@/components/evaluation/evaluation-results";
 import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
 import DeviceTestCapture from "@/components/device-verification/device-test-capture";
-import SequentialFeatureTest from "@/components/evaluation/sequential-feature-test";
 import { DeviceReport } from "@/types/report";
 
 // Define types for our evaluation flow
@@ -32,6 +31,7 @@ interface DeviceInfo {
   deviceType: string;
   deviceModel: string;
   serialNumber: string;
+  imei?: string;
   specifications: Record<string, string>;
   condition: string;
 }
@@ -117,6 +117,7 @@ interface TradeInData {
     }>;
     score?: number;
   };
+  securityRequirements?: Record<string, any>;
 }
 
 export default function Evaluation() {

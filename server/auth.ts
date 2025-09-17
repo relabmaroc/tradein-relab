@@ -2,20 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { RegisterUserInput, LoginUserInput, User } from "../shared/schema";
 import { storage } from "./storage";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
-
-// Étendre l'interface Request d'Express pour inclure l'utilisateur
-declare global {
-  namespace Express {
-    interface Request {
-      user?: User;
-    }
-    
-    interface Session {
-      userId?: number;
-      user?: User;
-    }
-  }
-}
+import "./types"; // Import types to extend Express interfaces
 
 /**
  * Hache un mot de passe avec un sel aléatoire

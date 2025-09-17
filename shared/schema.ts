@@ -321,6 +321,23 @@ export const insertPromptConfigSchema = createInsertSchema(promptConfigs).omit({
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 
+// Auth schemas
+export const registerUserInputSchema = z.object({
+  username: z.string().min(3).max(50),
+  email: z.string().email(),
+  password: z.string().min(6),
+  phone: z.string().optional(),
+  role: z.string().optional().default("client"),
+});
+
+export const loginUserInputSchema = z.object({
+  username: z.string(),
+  password: z.string(),
+});
+
+export type RegisterUserInput = z.infer<typeof registerUserInputSchema>;
+export type LoginUserInput = z.infer<typeof loginUserInputSchema>;
+
 export type TradeIn = typeof tradeIns.$inferSelect;
 export type InsertTradeIn = z.infer<typeof insertTradeInSchema>;
 

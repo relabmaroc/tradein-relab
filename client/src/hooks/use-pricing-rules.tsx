@@ -32,6 +32,8 @@ export interface SimplePricingRules {
   functional: FunctionalGradeRule[];
   thresholds: RepairThreshold[];
   repairs: RepairCostRule[];
+  minimumPrice: number;
+  roundingInterval: number;
 }
 
 /**

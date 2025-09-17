@@ -725,12 +725,19 @@ export default function Evaluation() {
       });
     }
     
-    // Garantir un prix minimum
-    const minimumPrice = 50;
-    finalPrice = Math.max(minimumPrice, finalPrice);
-    
-    // Arrondir à la dizaine la plus proche
-    finalPrice = Math.round(finalPrice / 10) * 10;
+    // Utiliser les paramètres configurables pour prix minimum et arrondi
+    if (pricingRules) {
+      // Appliquer prix minimum configurable
+      finalPrice = Math.max(pricingRules.minimumPrice || 50, finalPrice);
+      
+      // Appliquer arrondi configurable
+      const roundingInterval = pricingRules.roundingInterval || 10;
+      finalPrice = Math.round(finalPrice / roundingInterval) * roundingInterval;
+    } else {
+      // Fallback temporaire si règles pas encore chargées
+      finalPrice = Math.max(50, finalPrice);
+      finalPrice = Math.round(finalPrice / 10) * 10;
+    }
     
     // Mettre à jour les facteurs de prix
     const pricingFactors = {

@@ -85,7 +85,10 @@ export class SimplePriceService {
       );
 
       const totalDeductions = cosmeticDeductions + repairDeductions;
-      const finalPrice = Math.max(0, basePrice - totalDeductions);
+      const rawPrice = basePrice - totalDeductions;
+      
+      // Appliquer le prix minimum configurable
+      const finalPrice = Math.max(pricingRules.minimumPrice, rawPrice);
 
       console.log(`[SimplePricing] Prix calculé: ${finalPrice}€ (base: ${basePrice}€, décotes: -${totalDeductions}€)`);
 

@@ -181,7 +181,7 @@ export class PricingService {
       if (updateData.basePrice !== undefined) updateFields.basePrice = updateData.basePrice;
       
       // Gérer les stockages - fusionner avec les valeurs existantes
-      const currentStorageUpcharges = existing.storageUpcharges || {};
+      const currentStorageUpcharges = (existing.storageUpcharges || {}) as Record<string, number>;
       console.log('Current storage upcharges:', currentStorageUpcharges);
       
       const newStorageUpcharges = { ...currentStorageUpcharges };
@@ -358,16 +358,17 @@ export class PricingService {
   /**
    * Mettre à jour les remises de grade
    */
-  async updateGradeDiscounts(gradeDiscounts: any[]) {
+  async updateGradeDiscounts(gradeDiscountsData: any[]) {
     try {
       // Clear existing data
       await db.delete(gradeDiscounts);
       
       // Insert new data
       const results = [];
-      for (const discount of gradeDiscounts) {
+      for (const discount of gradeDiscountsData) {
         const [inserted] = await db.insert(gradeDiscounts)
           .values({
+            type: discount.type,
             grade: discount.grade,
             discountPercentage: discount.discountPercentage,
             description: discount.description

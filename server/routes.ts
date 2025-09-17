@@ -5070,5 +5070,15 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       console.error('Erreur lors du chargement des routes simple-pricing-rules:', err);
     });
 
+  // Ajouter les routes de vérification iCloud
+  import('./icloud-routes.js')
+    .then(module => {
+      module.setupiCloudRoutes(app);
+      console.log('Routes de vérification iCloud initialisées');
+    })
+    .catch(err => {
+      console.error('Erreur lors du chargement des routes iCloud:', err);
+    });
+
   return httpServer;
 }

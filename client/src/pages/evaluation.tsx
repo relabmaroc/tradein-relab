@@ -659,20 +659,27 @@ export default function Evaluation() {
     // 3. Appliquer les décotes techniques
     const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');
     if (technicalCategory) {
-      // Vérifier les verrous de sécurité - pénalité majeure
+      // Vérifier les verrous de sécurité - condition d'éligibilité
       const securityPart = technicalCategory.parts.find(part => part.partType === 'Sécurité iCloud');
       if (securityPart && securityPart.score < 50) {
-        // L'appareil est verrouillé, décote de 90%
-        const decoteValue = (basePrice * 90) / 100;
-        finalPrice -= decoteValue;
-        
+        // L'appareil est verrouillé iCloud - action requise du client
         adjustments.push({
-          factor: 'Appareil verrouillé (iCloud)',
-          impact: 90,
-          isPercentage: true,
-          description: 'Appareil lié à un compte iCloud, valeur très réduite',
-          category: 'technical'
+          factor: 'iCloud activé - Désactivation requise',
+          impact: 0,
+          isPercentage: false,
+          description: 'Le client devra désactiver iCloud avant la finalisation de la reprise',
+          category: 'security_requirement'
         });
+        
+        // Marquer cette évaluation comme nécessitant une action client
+        setTradeInData(prev => ({
+          ...prev,
+          securityRequirements: {
+            iCloudDisableRequired: true,
+            iCloudCurrentStatus: 'ACTIVE',
+            clientActionRequired: true
+          }
+        }));
       }
       
       // Batterie
@@ -1019,8 +1026,84 @@ export default function Evaluation() {
     setCurrentStep(3);
   };
 
+  /**
+   * Re-vérifie le statut iCloud après que le client l'ait désactivé
+   */
+  const handleReVerifyiCloud = async () => {
+    if (!tradeInData.deviceInfo?.serialNumber && !tradeInData.deviceInfo?.imei) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de vérifier iCloud : aucun identifiant d'appareil disponible",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      toast({
+        title: "Vérification en cours...",
+        description: "Nous vérifions si iCloud a été désactivé"
+      });
+
+      // Appeler l'API de vérification iCloud
+      const identifier = tradeInData.deviceInfo?.imei || tradeInData.deviceInfo?.serialNumber;
+      const response = await apiRequest('POST', '/api/check-icloud-status', {
+        identifier: identifier,
+        type: tradeInData.deviceInfo?.imei ? 'imei' : 'serial'
+      });
+
+      const result = await response.json();
+
+      if (result.success && !result.isLocked) {
+        // iCloud a été désactivé avec succès
+        setTradeInData(prev => ({
+          ...prev,
+          securityRequirements: {
+            ...prev.securityRequirements,
+            iCloudDisableRequired: false,
+            iCloudCurrentStatus: 'DISABLED',
+            clientActionRequired: false
+          }
+        }));
+
+        toast({
+          title: "✅ iCloud désactivé !",
+          description: "Parfait ! iCloud a été désactivé. Vous pouvez maintenant finaliser votre reprise."
+        });
+
+        // Recalculer l'évaluation sans la pénalité iCloud
+        calculateEvaluationValue();
+
+      } else {
+        // iCloud est toujours actif
+        toast({
+          title: "⚠️ iCloud toujours actif",
+          description: "iCloud semble encore être activé. Veuillez vérifier que vous avez bien désactivé 'Localiser mon iPhone' dans les réglages.",
+          variant: "destructive"
+        });
+      }
+
+    } catch (error) {
+      console.error('Erreur lors de la vérification iCloud:', error);
+      toast({
+        title: "Erreur de vérification",
+        description: "Impossible de vérifier le statut iCloud. Veuillez réessayer dans quelques instants.",
+        variant: "destructive"
+      });
+    }
+  };
+
   // Handle evaluation acceptance
   const handleAcceptOffer = () => {
+    // Vérifier si iCloud doit être désactivé avant de permettre la finalisation
+    if ((tradeInData as any).securityRequirements?.iCloudDisableRequired) {
+      toast({
+        title: "Action requise",
+        description: "Vous devez d'abord désactiver iCloud avant de pouvoir finaliser cette reprise.",
+        variant: "destructive"
+      });
+      return;
+    }
     if (!isAuthenticated) {
       toast({
         title: "Authentication required",
@@ -1330,6 +1413,43 @@ export default function Evaluation() {
           {/* Step 4: Evaluation */}
           {currentStep === 3 && (
             <div className="space-y-6">
+              {/* Message d'alerte si iCloud doit être désactivé */}
+              {(tradeInData as any).securityRequirements?.iCloudDisableRequired && (
+                <div className="bg-orange-50 border-l-4 border-orange-400 p-4 mb-6">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <svg className="h-5 w-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="ml-3">
+                      <h3 className="text-sm font-medium text-orange-800">
+                        Action requise : Désactivation iCloud
+                      </h3>
+                      <div className="mt-2 text-sm text-orange-700">
+                        <p>Votre appareil a iCloud activé. Pour finaliser la reprise, vous devez :</p>
+                        <ol className="mt-2 ml-4 list-decimal">
+                          <li>Aller dans Réglages → [Votre nom] → Localiser</li>
+                          <li>Désactiver "Localiser mon iPhone"</li>
+                          <li>Entrer votre mot de passe Apple ID</li>
+                          <li>Revenir ici et cliquer sur "Vérifier la désactivation"</li>
+                        </ol>
+                      </div>
+                      <div className="mt-4">
+                        <Button 
+                          onClick={() => {
+                            handleReVerifyiCloud();
+                          }}
+                          className="bg-orange-600 hover:bg-orange-700 text-white"
+                        >
+                          Vérifier la désactivation iCloud
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
               <EvaluationResults
                 deviceInfo={tradeInData.deviceInfo || {
                   deviceType: '',
@@ -1346,6 +1466,7 @@ export default function Evaluation() {
                 tradeInId={tradeInData.tradeInId}
                 testResults={tradeInData.testResults}
                 structuredTestResults={tradeInData.structuredTestResults}
+                iCloudDisableRequired={(tradeInData as any).securityRequirements?.iCloudDisableRequired || false}
               />
               
               {/* Afficher le bouton de diagnostic si on a un trade-in ID */}

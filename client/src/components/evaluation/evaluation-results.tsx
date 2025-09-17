@@ -34,6 +34,7 @@ interface EvaluationResultsProps {
   tradeInId?: number;
   testResults?: any; // Résultats des tests de l'appareil
   structuredTestResults?: Record<string, any[]>; // Résultats de tests structurés par catégorie
+  iCloudDisableRequired?: boolean; // Indique si la désactivation iCloud est requise
 }
 
 // Interface pour les résultats des tests de fonctionnalités
@@ -52,7 +53,8 @@ export default function EvaluationResults({
   onDecline,
   tradeInId,
   testResults,
-  structuredTestResults
+  structuredTestResults,
+  iCloudDisableRequired = false
 }: EvaluationResultsProps) {
   const handleProcessed = (result: any) => {
     // After processing is complete through either real-time diagnostics or admin validation
@@ -93,7 +95,7 @@ export default function EvaluationResults({
   const allTests = testResults || Object.values(featureTestCategories).flat();
   
   // Calcul du score global basé sur les résultats des tests
-  const successCount = allTests.filter(test => test.status === 'success').length;
+  const successCount = allTests.filter((test: TestResult) => test.status === 'success').length;
   const totalTests = allTests.length;
   const overallScore = Math.round((successCount / totalTests) * 100);
   
@@ -115,6 +117,14 @@ export default function EvaluationResults({
         <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
           <div className="sm:flex sm:items-center sm:justify-between">
             <div>
+              {/* Alerte si iCloud doit être désactivé */}
+              {iCloudDisableRequired && (
+                <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                  <p className="font-medium">⚠️ Action requise avant finalisation</p>
+                  <p className="text-sm">Vous devez désactiver iCloud (« Localiser mon iPhone ») avant de pouvoir finaliser cette reprise.</p>
+                </div>
+              )}
+              
               <h4 className="text-xl font-bold text-gray-900">{deviceInfo.deviceModel || 'Unknown Device'}</h4>
               <p className="text-sm text-gray-500">
                 {Object.entries(deviceInfo.specifications || {}).length > 0

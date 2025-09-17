@@ -27,6 +27,10 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/radio-group";
+import {
   CheckCircle,
   Battery,
   Zap,
@@ -48,6 +52,8 @@ import {
   Save,
   Info,
   Shield,
+  Upload,
+  ClipboardCheck,
 } from "lucide-react";
 
 // Définition des tests fonctionnels disponibles
@@ -200,24 +206,33 @@ export default function TestConfigurationPanel() {
     availableTests.filter(test => test.defaultEnabled).map(test => test.id)
   );
   
+  // État pour le mode de diagnostic (étape 4)
+  const [diagnosticMode, setDiagnosticMode] = useState<'manual' | 'app'>('manual');
+  
   // Requête pour charger la configuration actuelle
   const { data: configData, isLoading } = useQuery<{
     selectedTests: string[]
+    diagnosticMode?: 'manual' | 'app'
   }>({
     queryKey: ["/api/admin/test-configuration"],
   });
   
   // Met à jour l'état local lorsque les données sont chargées
   useEffect(() => {
-    if (configData && configData.selectedTests) {
-      setSelectedTests(configData.selectedTests);
+    if (configData) {
+      if (configData.selectedTests) {
+        setSelectedTests(configData.selectedTests);
+      }
+      if (configData.diagnosticMode) {
+        setDiagnosticMode(configData.diagnosticMode);
+      }
     }
   }, [configData]);
   
   // Mutation pour sauvegarder la configuration
   const saveConfigMutation = useMutation({
-    mutationFn: async (testIds: string[]) => {
-      const response = await apiRequest("POST", "/api/admin/test-configuration", { testIds });
+    mutationFn: async (config: { testIds: string[], diagnosticMode: 'manual' | 'app' }) => {
+      const response = await apiRequest("POST", "/api/admin/test-configuration", config);
       return await response.json();
     },
     onSuccess: () => {
@@ -247,7 +262,7 @@ export default function TestConfigurationPanel() {
   
   // Sauvegarder la configuration
   const saveConfiguration = () => {
-    saveConfigMutation.mutate(selectedTests);
+    saveConfigMutation.mutate({ testIds: selectedTests, diagnosticMode });
   };
   
   // Sélectionner tous les tests d'une catégorie
@@ -280,13 +295,118 @@ export default function TestConfigurationPanel() {
   
   return (
     <div className="space-y-6">
+      {/* Configuration du workflow d'évaluation à 4 étapes */}
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Configuration des tests fonctionnels</CardTitle>
+              <CardTitle>Workflow d'évaluation à 4 étapes</CardTitle>
               <CardDescription>
-                Sélectionnez les tests qui seront effectués lors des évaluations de trade-in
+                Configuration des 4 étapes du processus d'évaluation
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <div className="flex items-center gap-3 p-4 border border-blue-200 rounded-lg bg-blue-50">
+              <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">1</div>
+              <div>
+                <h3 className="font-medium text-blue-800">Vérification de sécurité</h3>
+                <p className="text-sm text-blue-600">Analyse du rapport de sécurité</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 p-4 border border-green-200 rounded-lg bg-green-50">
+              <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-sm font-bold">2</div>
+              <div>
+                <h3 className="font-medium text-green-800">Analyse cosmétique</h3>
+                <p className="text-sm text-green-600">État physique de l'appareil</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 p-4 border border-purple-200 rounded-lg bg-purple-50">
+              <div className="w-8 h-8 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm font-bold">3</div>
+              <div>
+                <h3 className="font-medium text-purple-800">Analyse fonctionnelle IA</h3>
+                <p className="text-sm text-purple-600">Tests automatiques</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 p-4 border border-orange-200 rounded-lg bg-orange-50">
+              <div className="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center text-sm font-bold">4</div>
+              <div>
+                <h3 className="font-medium text-orange-800">Tests configurables</h3>
+                <p className="text-sm text-orange-600">À configurer ci-dessous</p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {/* Configuration de l'étape 4 : Tests configurables */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Étape 4 : Configuration des tests de diagnostic</CardTitle>
+              <CardDescription>
+                Choisissez le mode de diagnostic pour la dernière étape d'évaluation
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <RadioGroup value={diagnosticMode} onValueChange={(value: 'manual' | 'app') => setDiagnosticMode(value)}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="manual" id="manual" />
+                <Label htmlFor="manual" className="flex-1 cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <ClipboardCheck className="h-5 w-5 text-blue-500" />
+                    <div>
+                      <div className="font-medium">Tests manuels</div>
+                      <div className="text-sm text-muted-foreground">Checklist interactive des composants à vérifier</div>
+                    </div>
+                  </div>
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2 p-4 border rounded-lg hover:bg-gray-50">
+                <RadioGroupItem value="app" id="app" />
+                <Label htmlFor="app" className="flex-1 cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <Upload className="h-5 w-5 text-green-500" />
+                    <div>
+                      <div className="font-medium">Tests avec application</div>
+                      <div className="text-sm text-muted-foreground">Upload des résultats d'une app de diagnostic externe</div>
+                    </div>
+                  </div>
+                </Label>
+              </div>
+            </div>
+          </RadioGroup>
+          
+          <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <div className="flex gap-2">
+              <Info className="h-5 w-5 text-yellow-500 flex-shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-medium text-yellow-800 mb-1">Mode sélectionné : {diagnosticMode === 'manual' ? 'Tests manuels' : 'Tests avec application'}</h3>
+                <p className="text-sm text-yellow-700">
+                  {diagnosticMode === 'manual' 
+                    ? 'Les clients devront cocher une checklist des composants fonctionnels pendant l\'évaluation.'
+                    : 'Les clients devront uploader une photo des résultats de diagnostic d\'une application externe.'
+                  }
+                </p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Configuration des tests fonctionnels (Étape 3)</CardTitle>
+              <CardDescription>
+                Sélectionnez les tests IA qui seront effectués lors de l'analyse fonctionnelle
               </CardDescription>
             </div>
             <Button 

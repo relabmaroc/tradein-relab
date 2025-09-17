@@ -104,11 +104,12 @@ const uploadExcel = multer({
   }
 });
 
-// Variable pour stocker les tests sélectionnés (visible uniquement dans ce module)
+// Variables pour stocker la configuration des tests (visible uniquement dans ce module)
 let selectedTests = [
   "battery", "usb", "network", "wifi", "microphone", 
   "speaker", "touchscreen", "display", "cameras", "biometric"
 ];
+let diagnosticMode: 'manual' | 'app' = 'manual';
 
 // Importer notre nouveau module de routes API
 import { registerApiRoutes } from './api-routes';
@@ -1304,8 +1305,8 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // Configuration des tests fonctionnels
   app.get("/api/admin/test-configuration", authenticate, async (req: Request, res: Response) => {
     try {
-      // Retourner les tests sélectionnés
-      res.json({ selectedTests });
+      // Retourner les tests sélectionnés et le mode de diagnostic
+      res.json({ selectedTests, diagnosticMode });
     } catch (error) {
       console.error("Error getting test configuration:", error);
       res.status(500).json({ message: "Erreur lors de la récupération de la configuration des tests" });
@@ -1314,18 +1315,25 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   
   app.post("/api/admin/test-configuration", authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const { testIds } = req.body;
+      const { testIds, diagnosticMode: newDiagnosticMode } = req.body;
       
       if (!testIds || !Array.isArray(testIds)) {
         return res.status(400).json({ message: "Les données de configuration des tests sont invalides" });
       }
       
-      // Mettre à jour la liste des tests sélectionnés
+      if (newDiagnosticMode && !['manual', 'app'].includes(newDiagnosticMode)) {
+        return res.status(400).json({ message: "Mode de diagnostic invalide. Doit être 'manual' ou 'app'." });
+      }
+      
+      // Mettre à jour la liste des tests sélectionnés et le mode de diagnostic
       selectedTests = testIds;
+      if (newDiagnosticMode) {
+        diagnosticMode = newDiagnosticMode;
+      }
       
-      console.log("Saving test configuration:", testIds);
+      console.log("Saving test configuration:", { testIds, diagnosticMode });
       
-      res.json({ success: true, selectedTests });
+      res.json({ success: true, selectedTests, diagnosticMode });
     } catch (error) {
       console.error("Error saving test configuration:", error);
       res.status(500).json({ message: "Erreur lors de la sauvegarde de la configuration des tests" });

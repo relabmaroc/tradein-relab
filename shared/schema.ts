@@ -40,6 +40,7 @@ export const tradeIns = pgTable("trade_ins", {
   needsRepair: boolean("needs_repair").default(false),
   repairDetails: text("repair_details"),
   repairCost: real("repair_cost"),
+  customerInfo: jsonb("customer_info"), // Customer information after offer acceptance
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -316,6 +317,39 @@ export const insertPromptConfigSchema = createInsertSchema(promptConfigs).omit({
   createdAt: true,
   updatedAt: true,
 });
+
+// Customer Information Schema for Trade-ins
+export const customerInfoSchema = z.object({
+  firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères").max(50),
+  lastName: z.string().min(2, "Le nom de famille doit contenir au moins 2 caractères").max(50),
+  address: z.object({
+    line1: z.string().min(1, "L'adresse est requise").max(200),
+    line2: z.string().max(200).optional(),
+    postalCode: z.string().min(1, "Le code postal est requis").max(10),
+    city: z.string().min(1, "La ville est requise").max(100),
+    country: z.string().min(1, "Le pays est requis").max(100)
+  }),
+  idNumber: z.string()
+    .regex(/^[A-Z0-9-]{6,20}$/i, "Le numéro de pièce d'identité doit contenir 6 à 20 caractères alphanumériques avec tirets possibles")
+    .transform(val => val.toUpperCase()),
+  idDocPhotoUrl: z.string().url().optional(),
+  ocr: z.object({
+    rawText: z.string(),
+    fieldsConfidence: z.record(z.string(), z.number().min(0).max(1)),
+    provider: z.enum(['tesseract', 'server']),
+    extractedAt: z.string().datetime()
+  }).optional(),
+  verificationStatus: z.enum(['pending', 'verified']).default('pending')
+});
+
+export const customerInfoInsertSchema = customerInfoSchema.partial({
+  verificationStatus: true,
+  idDocPhotoUrl: true,
+  ocr: true
+});
+
+export type CustomerInfo = z.infer<typeof customerInfoSchema>;
+export type CustomerInfoInsert = z.infer<typeof customerInfoInsertSchema>;
 
 // Type exports
 export type User = typeof users.$inferSelect;

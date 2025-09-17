@@ -216,7 +216,7 @@ export class MemStorage implements IStorage {
       {
         username: "admin",
         email: "admin@test.com",
-        password: hashPassword("TradeIn@2025!Admin"), // Strong secure password
+        password: hashPassword("admin123"), // Simplified for debugging
         role: "admin",
         phone: "+33612345678",
         credits: 999,
@@ -224,7 +224,7 @@ export class MemStorage implements IStorage {
       {
         username: "manager",
         email: "manager@test.com",
-        password: hashPassword("Manager#2025$"), // Strong secure password
+        password: hashPassword("manager123"), // Simplified for debugging
         role: "mid_admin",
         phone: "+33698765432",
         credits: 100,
@@ -232,7 +232,7 @@ export class MemStorage implements IStorage {
       {
         username: "client",
         email: "client@test.com",
-        password: hashPassword("Client@Demo123"), // Strong secure password
+        password: hashPassword("client123"), // Simplified for debugging
         role: "client",
         phone: "+33601020304",
         credits: 10,

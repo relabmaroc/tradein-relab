@@ -7,7 +7,7 @@ import fs from "fs";
 import { tmpdir } from "os";
 import { v4 as uuidv4 } from "uuid";
 import session from "express-session";
-import MemoryStore from "memorystore";
+// MemoryStore removed - using singleton storage's sessionStore
 import { authenticate, authorize, loginUser, registerUser, currentUser } from "./auth";
 import "./types"; // Import types to extend Express interfaces
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
@@ -38,7 +38,8 @@ import {
   insertCreditTransactionSchema,
   creditPackages,
   insertGradeDiscountSchema,
-  InsertPromptConfig
+  InsertPromptConfig,
+  loginUserInputSchema
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
@@ -134,8 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Routes d'inventaire partenaire supprimées pour reset complet
   
-  // Setup session middleware
-  const SessionStore = MemoryStore(session);
+  // Setup session middleware using singleton storage's sessionStore
   app.use(session({
     secret: process.env.SESSION_SECRET || 'tradein-evaluation-secret',
     resave: false,
@@ -145,9 +145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       httpOnly: true,
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     },
-    store: new SessionStore({
-      checkPeriod: 86400000 // prune expired entries every 24h
-    })
+    store: storage.sessionStore // Use singleton storage's sessionStore
   }));
   
   // Add current user middleware
@@ -167,15 +165,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/auth/login', async (req: Request, res: Response) => {
     try {
-      const user = await loginUser(req.body);
+      // Validate request body with Zod schema
+      const validatedInput = loginUserInputSchema.parse(req.body);
+      console.log('[Auth] Login attempt for username:', validatedInput.username);
+      
+      const user = await loginUser(validatedInput);
       // Store only sanitized user in session (no password)
       const { password, ...userWithoutPassword } = user;
       req.session.userId = user.id;
       req.session.user = userWithoutPassword;
       
+      console.log('[Auth] Login successful for user:', user.username);
       res.status(200).json(userWithoutPassword);
     } catch (error) {
-      res.status(401).json({ message: error instanceof Error ? error.message : 'Authentication failed' });
+      if (error instanceof ZodError) {
+        console.log('[Auth] Invalid login request format:', error.issues);
+        res.status(400).json({ message: 'Invalid request format' });
+      } else {
+        console.log('[Auth] Login failed:', error instanceof Error ? error.message : 'Unknown error');
+        res.status(401).json({ message: error instanceof Error ? error.message : 'Authentication failed' });
+      }
     }
   });
   

@@ -109,7 +109,7 @@ const uploadExcel = multer({
 // Variables pour stocker la configuration des tests (visible uniquement dans ce module)
 let selectedTests = [
   "battery", "usb", "network", "wifi", "microphone", 
-  "speaker", "touchscreen", "display", "cameras", "biometric"
+  "speaker", "touchscreen", "display", "cameras"
 ];
 let diagnosticMode: 'manual' | 'app' = 'manual';
 
@@ -1389,9 +1389,6 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       'display': 'Test de l\'Affichage LCD',
       'cameras': 'Test des Caméras',
       'flash': 'Test du Flash LED',
-      'rotation': 'Test de Rotation Automatique',
-      'biometric': 'Test Biométrique (Face ID/Touch ID)',
-      'call': 'Test d\'Appel Téléphonique',
       'gps': 'Test de Géolocalisation GPS',
       'proximity': 'Test du Capteur de Proximité',
       'vibration': 'Test du Moteur de Vibration'
@@ -1413,9 +1410,6 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       'display': '• Affichez un écran tout blanc : recherchez pixels morts (noirs)\n• Affichez un écran tout noir : recherchez pixels allumés\n• Testez rouge, vert, bleu purs : couleurs uniformes\n• Vérifiez la luminosité max/min (réglage fonctionnel)\n• Contrôlez l\'absence de taches, lignes ou décolorations',
       'cameras': '• Caméra arrière : prenez une photo nette d\'un objet proche (30cm)\n• Caméra avant (selfie) : vérifiez la netteté et couleurs\n• Testez la mise au point automatique (tap to focus)\n• Contrôlez le zoom si disponible\n• Vérifiez l\'enregistrement vidéo et stabilisation',
       'flash': '• Activez le flash en mode photo dans un endroit sombre\n• Vérifiez que la LED s\'allume avec intensité suffisante\n• Contrôlez l\'éclairage uniforme (pas de zones sombres)\n• Testez le mode torche depuis les raccourcis\n• Vérifiez que le flash ne scintille pas',
-      'rotation': '• Tournez l\'appareil : portrait → paysage → portrait\n• Vérifiez que l\'écran pivote automatiquement\n• Testez dans les 4 orientations (0°, 90°, 180°, 270°)\n• Contrôlez la fluidité de la rotation (pas de à-coups)\n• Vérifiez que le verrouillage de rotation fonctionne',
-      'biometric': '• Face ID : regardez l\'écran, vérifiez le déverrouillage rapide (<2s)\n• Touch ID : posez le doigt, contrôlez la reconnaissance\n• Testez avec doigt/visage légèrement humide\n• Vérifiez le rejet d\'une autre personne\n• Contrôlez la cohérence : 5 essais réussis sur 5',
-      'call': '• Passez un appel test vers un autre numéro\n• Vérifiez la qualité audio des deux côtés\n• Testez le haut-parleur (mode mains-libres)\n• Contrôlez l\'absence d\'écho ou de grésillement\n• Vérifiez que la conversation est claire et audible',
       'gps': '• Ouvrez l\'app Maps et activez la localisation\n• Vérifiez que votre position s\'affiche (<30 secondes)\n• Contrôlez la précision (erreur < 10 mètres)\n• Testez la navigation : démarrez un itinéraire\n• Vérifiez que la position se met à jour en mouvement',
       'proximity': '• Simulez un appel ou utilisez l\'app téléphone\n• Approchez votre main de l\'écouteur/capteur\n• Vérifiez que l\'écran s\'éteint automatiquement\n• Éloignez votre main : l\'écran doit se rallumer\n• Contrôlez la distance d\'activation (2-5cm)',
       'vibration': '• Activez le mode vibration dans les paramètres\n• Testez avec un appel entrant ou notification\n• Vérifiez que la vibration est ferme et régulière\n• Contrôlez l\'absence de bruit de pièce détachée\n• Testez différents motifs de vibration si disponibles'
@@ -1437,9 +1431,6 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       'display': 'monitor',
       'cameras': 'camera',
       'flash': 'zap',
-      'rotation': 'rotate-ccw',
-      'biometric': 'fingerprint',
-      'call': 'phone',
       'gps': 'map-pin',
       'proximity': 'gauge',
       'vibration': 'vibrate'

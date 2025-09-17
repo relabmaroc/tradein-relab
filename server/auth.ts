@@ -1,32 +1,22 @@
 import { Request, Response, NextFunction } from "express";
 import { RegisterUserInput, LoginUserInput, User } from "../shared/schema";
 import { storage } from "./storage";
-import { createHash, randomBytes, timingSafeEqual } from "crypto";
+import bcrypt from "bcryptjs";
 import "./types"; // Import types to extend Express interfaces
 
 /**
- * Hache un mot de passe avec un sel aléatoire
+ * Hache un mot de passe avec bcrypt (sécurisé)
  */
 export function hashPassword(password: string): string {
-  const salt = randomBytes(16).toString("hex");
-  const hash = createHash("sha256");
-  hash.update(password + salt);
-  return `${hash.digest("hex")}.${salt}`;
+  const saltRounds = 12; // Cost factor for security
+  return bcrypt.hashSync(password, saltRounds);
 }
 
 /**
- * Vérifie un mot de passe par rapport à sa version hachée
+ * Vérifie un mot de passe par rapport à sa version hachée avec bcrypt
  */
 export function verifyPassword(password: string, hashedPassword: string): boolean {
-  const [hash, salt] = hashedPassword.split(".");
-  const passwordHash = createHash("sha256");
-  passwordHash.update(password + salt);
-  const passwordHashed = passwordHash.digest("hex");
-  
-  const hashBuffer = Buffer.from(hash, "hex");
-  const passwordHashBuffer = Buffer.from(passwordHashed, "hex");
-  
-  return timingSafeEqual(hashBuffer, passwordHashBuffer);
+  return bcrypt.compareSync(password, hashedPassword);
 }
 
 /**
@@ -83,7 +73,7 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
   }
   
   // Ajouter l'utilisateur à l'objet req pour faciliter l'accès dans les routes
-  req.user = req.session.user || { id: req.session.userId };
+  req.user = req.session.user as User;
   
   next();
 }
@@ -99,10 +89,10 @@ export function authorize(roles: string[]) {
 
     // S'assurer que l'utilisateur est défini sur req
     if (!req.user) {
-      req.user = req.session.user || { id: req.session.userId };
+      req.user = req.session.user as User;
     }
 
-    const userRole = req.user.role || req.session.user?.role;
+    const userRole = req.user?.role || req.session.user?.role;
     
     if (!userRole || !roles.includes(userRole)) {
       return res.status(403).json({ message: "Unauthorized access" });
@@ -120,7 +110,9 @@ export async function currentUser(req: Request, res: Response, next: NextFunctio
     try {
       const user = await storage.getUser(req.session.userId);
       if (user) {
-        req.session.user = user;
+        // Store only sanitized user in session (no password)
+        const { password, ...userWithoutPassword } = user;
+        req.session.user = userWithoutPassword;
       }
     } catch (error) {
       console.error("Error fetching current user:", error);

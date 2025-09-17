@@ -9,6 +9,7 @@ import { v4 as uuidv4 } from "uuid";
 import session from "express-session";
 import MemoryStore from "memorystore";
 import { authenticate, authorize, loginUser, registerUser, currentUser } from "./auth";
+import "./types"; // Import types to extend Express interfaces
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
 import { generateTradeInDocument } from "./pdf-generator";
 import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription, analyzeFunctionalTest, detectTestType, analyzeAestheticPart, calculateAestheticGrade } from "./openai";
@@ -160,20 +161,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { password, ...userWithoutPassword } = newUser;
       res.status(201).json(userWithoutPassword);
     } catch (error) {
-      res.status(400).json({ message: error.message });
+      res.status(400).json({ message: error instanceof Error ? error.message : 'Unknown error' });
     }
   });
 
   app.post('/api/auth/login', async (req: Request, res: Response) => {
     try {
       const user = await loginUser(req.body);
-      // Set user in session
+      // Store only sanitized user in session (no password)
+      const { password, ...userWithoutPassword } = user;
       req.session.userId = user.id;
-      req.session.user = user;
+      req.session.user = userWithoutPassword;
       
-      res.status(200).json(user);
+      res.status(200).json(userWithoutPassword);
     } catch (error) {
-      res.status(401).json({ message: error.message });
+      res.status(401).json({ message: error instanceof Error ? error.message : 'Authentication failed' });
     }
   });
   

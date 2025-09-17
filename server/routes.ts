@@ -11,7 +11,7 @@ import session from "express-session";
 import { authenticate, authorize, loginUser, registerUser, currentUser } from "./auth";
 import "./types"; // Import types to extend Express interfaces
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
-import { generateTradeInDocument } from "./pdf-generator";
+import { generateTradeInDocument, generateContractDocument } from "./pdf-generator";
 import { analyzeDeviceCondition, calculateTradeInValue, generateDeviceDescription, analyzeFunctionalTest, detectTestType, analyzeAestheticPart, calculateAestheticGrade } from "./openai";
 import { creditService } from "./credit-service";
 import { db } from "./db";
@@ -1111,6 +1111,109 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     } catch (error) {
       console.error('Error generating PDF document:', error);
       res.status(500).json({ message: 'Error generating PDF document', error: error.message });
+    }
+  });
+
+  // Generate Contract PDF
+  app.post('/api/trade-ins/:id/contract', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+      
+      // Get trade-in
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+      
+      // Check if user has access to this trade-in
+      const userId = req.session.user.id;
+      const role = req.session.user.role;
+      
+      if (tradeIn.userId !== userId && role !== 'admin' && role !== 'mid_admin') {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      
+      // Validate that customerInfo exists
+      if (!tradeIn.customerInfo) {
+        return res.status(400).json({ 
+          error: 'Customer information is required to generate a contract. Please complete the customer information first.' 
+        });
+      }
+      
+      // Get user and validate buyerProfile exists
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      if (!user.buyerProfile) {
+        return res.status(400).json({ 
+          error: 'Buyer profile is required to generate a contract. Please complete your company information first.' 
+        });
+      }
+      
+      // Validate that evaluation value exists
+      if (!tradeIn.evaluationValue || tradeIn.evaluationValue <= 0) {
+        return res.status(400).json({ 
+          error: 'Trade-in evaluation value is required to generate a contract.' 
+        });
+      }
+      
+      // Generate contract PDF
+      const contractBuffer = await generateContractDocument(
+        tradeIn,
+        user.buyerProfile,
+        tradeIn.customerInfo
+      );
+      
+      // Create contracts directory if it doesn't exist
+      const contractsDir = path.join(process.cwd(), 'uploads', 'contracts');
+      if (!fs.existsSync(contractsDir)) {
+        fs.mkdirSync(contractsDir, { recursive: true });
+      }
+      
+      // Generate secure filename
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const contractFilename = `contract-${tradeInId}-${timestamp}.pdf`;
+      const contractPath = path.join(contractsDir, contractFilename);
+      
+      // Save the contract file
+      fs.writeFileSync(contractPath, contractBuffer);
+      
+      // Update trade-in with document URL
+      const contractUrl = `/uploads/contracts/${contractFilename}`;
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
+        documentUrl: contractUrl
+      });
+      
+      if (!updatedTradeIn) {
+        // Clean up the file if update failed
+        try {
+          fs.unlinkSync(contractPath);
+        } catch (cleanupError) {
+          console.error('Error cleaning up contract file:', cleanupError);
+        }
+        return res.status(500).json({ error: 'Failed to update trade-in with contract URL' });
+      }
+      
+      console.log(`[Contract Generation] Contract generated successfully for trade-in ${tradeInId}`);
+      
+      res.status(200).json({
+        success: true,
+        contractUrl: contractUrl,
+        message: 'Contract generated successfully'
+      });
+      
+    } catch (error) {
+      console.error('[Contract Generation] Error generating contract:', error instanceof Error ? error.message : 'Unknown error');
+      res.status(500).json({ 
+        error: 'Failed to generate contract',
+        message: error instanceof Error ? error.message : 'Unknown error occurred'
+      });
     }
   });
 

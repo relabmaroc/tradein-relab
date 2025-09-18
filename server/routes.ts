@@ -136,13 +136,13 @@ async function addToInventoryAfterSignature(tradeIn: any): Promise<void> {
   
   // Convert trade-in to inventory format
   const inventoryEntry = {
-    partnerId: 1, // Internal company ID
+    partnerId: "1", // Internal company ID (string type)
     partnerName: "Trade-In Internal",
     deviceType: tradeIn.deviceType,
     brand: deviceInfo.brand,
     model: deviceInfo.model,
-    storage: deviceInfo.storage || "Unknown",
-    color: deviceInfo.color || "Unknown", 
+    storage: deviceInfo.storage, // Keep undefined if not available for proper matching
+    color: deviceInfo.color, // Keep undefined if not available for proper matching
     condition: determineCondition(tradeIn),
     quantity: 1,
     currentPrice: tradeIn.evaluationValue || 0,
@@ -166,7 +166,7 @@ async function addToInventoryAfterSignature(tradeIn: any): Promise<void> {
     console.log(`[Inventory] Successfully added ${tradeIn.deviceModel} to inventory`);
   } catch (error) {
     console.error('[Inventory] Failed to add device to inventory:', error);
-    throw error;
+    // Don't throw error - we don't want inventory failures to break contract signing
   }
 }
 

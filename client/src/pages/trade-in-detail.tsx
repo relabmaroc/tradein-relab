@@ -257,26 +257,20 @@ export default function TradeInDetail() {
                   <label className="text-sm font-medium text-gray-500">Modèle</label>
                   <p className="text-sm text-gray-900">{tradeIn.deviceModel}</p>
                 </div>
-                {tradeIn.deviceStorage && (
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">Stockage</label>
-                    <p className="text-sm text-gray-900">{tradeIn.deviceStorage}</p>
-                  </div>
-                )}
-                {tradeIn.deviceCondition && (
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">État</label>
-                    <p className="text-sm text-gray-900">{tradeIn.deviceCondition}</p>
-                  </div>
-                )}
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Stockage</label>
+                  <p className="text-sm text-gray-900">{tradeIn.deviceStorage || 'En attente'}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">État</label>
+                  <p className="text-sm text-gray-900">{tradeIn.deviceCondition || 'En attente'}</p>
+                </div>
               </div>
               
-              {tradeIn.deviceDescription && (
-                <div>
-                  <label className="text-sm font-medium text-gray-500">Description</label>
-                  <p className="text-sm text-gray-900 mt-1">{tradeIn.deviceDescription}</p>
-                </div>
-              )}
+              <div>
+                <label className="text-sm font-medium text-gray-500">Description</label>
+                <p className="text-sm text-gray-900 mt-1">{tradeIn.deviceDescription || 'En attente'}</p>
+              </div>
             </CardContent>
           </Card>
 

@@ -1558,10 +1558,22 @@ class DrizzleStorage extends MemStorage {
 
   async createUser(userData: InsertUser): Promise<User> {
     try {
+      // Vérifier si l'utilisateur existe déjà par nom d'utilisateur
+      const existingUser = await this.getUserByUsername(userData.username);
+      if (existingUser) {
+        console.log(`[DrizzleStorage] User ${userData.username} already exists, skipping creation`);
+        return existingUser;
+      }
+
       const result = await db.insert(users).values(userData).returning();
       return result[0];
     } catch (error) {
       console.error('[DrizzleStorage] Error creating user:', error);
+      // En cas d'erreur, vérifier si l'utilisateur existe déjà
+      const existingUser = await this.getUserByUsername(userData.username);
+      if (existingUser) {
+        return existingUser;
+      }
       // Fallback sur MemStorage en cas d'erreur
       return super.createUser(userData);
     }

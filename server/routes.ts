@@ -58,6 +58,117 @@ import { createGeminiAnalysisRoutes } from "./gemini-analysis-routes";
 import { SimplePriceService } from "./simple-price-service";
 import { createFeatureTestRoutes } from "./feature-test-routes";
 
+// Helper function to extract device brand and model information for inventory
+function extractDeviceInfoForInventory(tradeIn: any): { brand: string; model: string; storage?: string; color?: string } {
+  const deviceModel = tradeIn.deviceModel;
+  
+  // Common brand patterns
+  const brandPatterns = {
+    'iPhone': 'Apple',
+    'iPad': 'Apple',
+    'Samsung': 'Samsung',
+    'Galaxy': 'Samsung',
+    'Huawei': 'Huawei',
+    'Xiaomi': 'Xiaomi',
+    'OnePlus': 'OnePlus',
+    'Google': 'Google',
+    'Pixel': 'Google'
+  };
+  
+  // Extract brand
+  let brand = 'Unknown';
+  let model = deviceModel;
+  
+  for (const [pattern, brandName] of Object.entries(brandPatterns)) {
+    if (deviceModel.toLowerCase().includes(pattern.toLowerCase())) {
+      brand = brandName;
+      break;
+    }
+  }
+  
+  // Extract storage from OCR results if available
+  let storage: string | undefined;
+  let color: string | undefined;
+  
+  if (tradeIn.ocrResults && typeof tradeIn.ocrResults === 'object') {
+    const ocrData = tradeIn.ocrResults as any;
+    
+    // Try to extract storage
+    if (ocrData.storage || ocrData.specifications?.storage) {
+      storage = ocrData.storage || ocrData.specifications?.storage;
+    }
+    
+    // Try to extract color
+    if (ocrData.color || ocrData.specifications?.color) {
+      color = ocrData.color || ocrData.specifications?.color;
+    }
+  }
+  
+  return { brand, model, storage, color };
+}
+
+// Helper function to determine device condition from evaluation
+function determineCondition(tradeIn: any): string {
+  // If we have repair information, lower the condition
+  if (tradeIn.needsRepair) {
+    return 'C'; // Needs repair
+  }
+  
+  // Try to extract condition from evaluation value compared to a baseline
+  const evaluationValue = tradeIn.evaluationValue || 0;
+  
+  // Basic heuristic based on evaluation value (this could be improved)
+  if (evaluationValue >= 500) {
+    return 'A'; // Excellent condition
+  } else if (evaluationValue >= 300) {
+    return 'B'; // Good condition  
+  } else if (evaluationValue >= 150) {
+    return 'C'; // Fair condition
+  } else {
+    return 'D'; // Poor condition
+  }
+}
+
+// Function to add device to inventory after contract signature
+async function addToInventoryAfterSignature(tradeIn: any): Promise<void> {
+  // Extract device information from trade-in
+  const deviceInfo = extractDeviceInfoForInventory(tradeIn);
+  
+  // Convert trade-in to inventory format
+  const inventoryEntry = {
+    partnerId: 1, // Internal company ID
+    partnerName: "Trade-In Internal",
+    deviceType: tradeIn.deviceType,
+    brand: deviceInfo.brand,
+    model: deviceInfo.model,
+    storage: deviceInfo.storage || "Unknown",
+    color: deviceInfo.color || "Unknown", 
+    condition: determineCondition(tradeIn),
+    quantity: 1,
+    currentPrice: tradeIn.evaluationValue || 0,
+    costPrice: tradeIn.evaluationValue || 0,
+    targetMargin: 0.20, // 20% margin by default
+    rotationDays: 30,
+    location: tradeIn.inventoryLocation || "warehouse",
+    notes: `Added from signed contract ${tradeIn.id}. ${tradeIn.needsRepair ? 'Needs repair: ' + tradeIn.repairDetails : 'Good condition'}`
+  };
+  
+  try {
+    // Use the inventory service to add the item
+    await inventoryService.uploadInventory([inventoryEntry]);
+    
+    // Update trade-in inventory status 
+    await storage.updateTradeIn(tradeIn.id, {
+      inventoryStatus: "in_inventory",
+      inventoryLocation: inventoryEntry.location
+    });
+    
+    console.log(`[Inventory] Successfully added ${tradeIn.deviceModel} to inventory`);
+  } catch (error) {
+    console.error('[Inventory] Failed to add device to inventory:', error);
+    throw error;
+  }
+}
 
 // Setup storage for file uploads
 const storage_config = multer.diskStorage({
@@ -1364,6 +1475,15 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       }
       
       console.log(`[Contract Signing] Contract signed successfully for trade-in ${tradeInId}`);
+      
+      // Add device to inventory after successful contract signing
+      try {
+        await addToInventoryAfterSignature(finalUpdatedTradeIn);
+        console.log(`[Inventory] Device ${finalUpdatedTradeIn.deviceModel} added to inventory after contract signature`);
+      } catch (inventoryError) {
+        console.error('[Inventory] Error adding device to inventory:', inventoryError);
+        // Note: We don't fail the contract signing if inventory addition fails
+      }
       
       // Create notification for successful signing
       try {

@@ -52,6 +52,7 @@ import PricingTest from "@/pages/pricing-test";
 import SupportTickets from "@/pages/support/tickets";
 import TicketDetail from "@/pages/support/ticketDetail";
 import ChatSupport from "@/pages/support/chat";
+import TradeInDetail from "@/pages/trade-in-detail";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -76,6 +77,7 @@ function Router() {
       <ProtectedRoute path="/dashboard" component={Dashboard} />
       <ProtectedRoute path="/quick-estimate" component={QuickEstimate} />
       <ProtectedRoute path="/trade-ins" component={History} />
+      <ProtectedRoute path="/trade-in/:id" component={TradeInDetail} />
       <ProtectedRoute path="/history" component={History} />
       <ProtectedRoute path="/support" component={Support} />
       <ProtectedRoute path="/support/tickets" component={SupportTickets} />

@@ -104,8 +104,12 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
 
   // Mutation pour générer le contrat après création du trade-in
   const generateContractAfterCreation = useMutation({
-    mutationFn: () => apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract`),
+    mutationFn: async () => {
+      const response = await apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract`);
+      return response.json();
+    },
     onSuccess: (data: any) => {
+      console.log('Contract generated successfully:', data);
       setContractUrl(data.contractUrl);
       setCurrentState('signature');
       toast({
@@ -114,6 +118,7 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       });
     },
     onError: (error: any) => {
+      console.error('Error generating contract:', error);
       toast({
         title: "Erreur",
         description: error.message || "Erreur lors de la génération du contrat",
@@ -124,8 +129,12 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
 
   // Mutation pour générer le contrat (directement si trade-in existe déjà)
   const generateContractMutation = useMutation({
-    mutationFn: () => apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract`),
+    mutationFn: async () => {
+      const response = await apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract`);
+      return response.json();
+    },
     onSuccess: (data: any) => {
+      console.log('Contract generated successfully:', data);
       setContractUrl(data.contractUrl);
       setCurrentState('signature');
       toast({
@@ -134,6 +143,7 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       });
     },
     onError: (error: any) => {
+      console.error('Error generating contract:', error);
       toast({
         title: "Erreur",
         description: error.message || "Erreur lors de la génération du contrat",

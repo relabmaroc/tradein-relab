@@ -38,7 +38,7 @@ export default function Dashboard() {
 
     const total = tradeIns.length;
     const pending = tradeIns.filter(item => item.status === 'pending').length;
-    const completedItems = tradeIns.filter(item => item.status === 'completed');
+    const completedItems = tradeIns.filter(item => item.status === 'completed' || item.status === 'signed');
     const totalValue = completedItems.reduce((sum, item) => sum + (item.evaluationValue || 0), 0);
 
     return { total, pending, value: totalValue };

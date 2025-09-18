@@ -46,6 +46,8 @@ const StatusBadge = ({ status }: { status: string }) => {
     switch (status) {
       case 'completed':
         return "bg-green-100 text-green-800";
+      case 'signed':
+        return "bg-emerald-100 text-emerald-800";
       case 'pending':
         return "bg-yellow-100 text-yellow-800";
       case 'pending_review':

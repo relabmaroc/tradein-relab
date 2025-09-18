@@ -63,6 +63,7 @@ export default function History() {
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
                   <option value="completed">Completed</option>
+                  <option value="signed">Signed</option>
                 </select>
               </div>
             </div>

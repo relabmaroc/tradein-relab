@@ -191,6 +191,16 @@ export async function generateContractDocument(
       const currency = tradeIn.currency || options?.currency || 'MAD';
       const contractUrl = options?.contractUrl;
       
+      // Color palette from website
+      const colors = {
+        primary: '#3B82F6',      // Blue primary
+        secondary: '#F1F5F9',    // Light gray
+        accent: '#EBF2FF',       // Very light blue
+        text: '#1E293B',         // Dark gray text
+        border: '#E2E8F0',       // Border gray
+        white: '#FFFFFF'
+      };
+      
       // Currency formatting helpers
       const formatCurrency = (amount: number) => {
         if (currency === 'EUR') {
@@ -207,10 +217,19 @@ export async function generateContractDocument(
         return currency === 'EUR' ? 'euros' : 'dirhams';
       };
       
-      // Create a document with reduced margins for single page
+      // Helper function to draw rounded rectangles with color backgrounds
+      const drawColoredBox = (x: number, y: number, width: number, height: number, color: string, radius = 5) => {
+        doc.save();
+        doc.fillColor(color);
+        doc.roundedRect(x, y, width, height, radius);
+        doc.fill();
+        doc.restore();
+      };
+      
+      // Create a document with optimized margins
       const doc = new PDFDocument({
         size: 'A4',
-        margin: 30  // Reduced from 50 to fit more content
+        margin: 25
       });
       
       // Buffers for PDF stream
@@ -220,261 +239,367 @@ export async function generateContractDocument(
         resolve(Buffer.concat(buffers));
       });
       
-      // Document header - reduced for space optimization
-      doc.fontSize(14)
+      // Modern header with blue background
+      const headerHeight = 60;
+      drawColoredBox(0, 0, doc.page.width, headerHeight, colors.primary);
+      
+      doc.fillColor(colors.white)
+         .fontSize(16)
          .font('Helvetica-Bold')
-         .text('CONTRAT DE VENTE D\'APPAREILS ÉLECTRONIQUES D\'OCCASION', { align: 'center' });
+         .text('CONTRAT DE VENTE', 50, 20, { align: 'center' });
       
-      doc.moveDown(1);
+      doc.fontSize(12)
+         .font('Helvetica')
+         .text('Appareils Électroniques d\'Occasion', 50, 38, { align: 'center' });
       
-      // Contract number and date
+      // Reset text color and move down
+      doc.fillColor(colors.text);
+      doc.y = headerHeight + 15;
+      
+      // Contract info box
       const contractNumber = `CNT-${String(tradeIn.id).padStart(6, '0')}`;
       const contractDate = new Date().toLocaleDateString('fr-FR');
+      const infoBoxY = doc.y;
+      
+      drawColoredBox(25, infoBoxY, doc.page.width - 50, 35, colors.accent);
+      
+      doc.fontSize(11)
+         .font('Helvetica-Bold')
+         .text(`Contrat N° : ${contractNumber}`, 35, infoBoxY + 8);
+      doc.fontSize(11)
+         .font('Helvetica')
+         .text(`Date : ${contractDate}`, 35, infoBoxY + 22);
+      
+      doc.y = infoBoxY + 50;
+      
+      // Parties section with modern styling
+      doc.fontSize(13)
+         .font('Helvetica-Bold')
+         .fillColor(colors.primary)
+         .text('Entre les soussignés :', { align: 'center' });
+      
+      doc.fillColor(colors.text);
+      doc.moveDown();
+      
+      // Seller and Buyer in two columns with boxes
+      const leftCol = 30;
+      const rightCol = doc.page.width / 2 + 15;
+      const colWidth = doc.page.width / 2 - 45;
+      const boxHeight = 85;
+      const currentY = doc.y;
+      
+      // Seller box
+      drawColoredBox(leftCol - 5, currentY - 5, colWidth + 10, boxHeight, colors.secondary);
+      
+      doc.fontSize(11)
+         .font('Helvetica-Bold')
+         .fillColor(colors.primary)
+         .text('LE VENDEUR', leftCol, currentY, { width: colWidth });
+      
+      doc.fontSize(9)
+         .font('Helvetica')
+         .fillColor(colors.text)
+         .text(`${customerInfo.firstName} ${customerInfo.lastName}`, leftCol, currentY + 15, { width: colWidth })
+         .text(`CIN: ${customerInfo.idNumber}`, leftCol, currentY + 28, { width: colWidth })
+         .text(`${customerInfo.address.line1}`, leftCol, currentY + 41, { width: colWidth });
+      
+      let yOffset = 54;
+      if (customerInfo.address.line2) {
+        doc.text(`${customerInfo.address.line2}`, leftCol, currentY + yOffset, { width: colWidth });
+        yOffset += 13;
+      }
+      doc.text(`${customerInfo.address.postalCode} ${customerInfo.address.city}`, leftCol, currentY + yOffset, { width: colWidth });
+      
+      // Buyer box
+      drawColoredBox(rightCol - 5, currentY - 5, colWidth + 10, boxHeight, colors.secondary);
+      
+      doc.fontSize(11)
+         .font('Helvetica-Bold')
+         .fillColor(colors.primary)
+         .text('L\'ACQUÉREUR', rightCol, currentY, { width: colWidth });
+      
+      doc.fontSize(9)
+         .font('Helvetica')
+         .fillColor(colors.text)
+         .text(`${buyerProfile.companyName}`, rightCol, currentY + 15, { width: colWidth })
+         .text(`ICE: ${buyerProfile.ice}`, rightCol, currentY + 28, { width: colWidth })
+         .text(`${buyerProfile.address.line1}`, rightCol, currentY + 41, { width: colWidth });
+      
+      yOffset = 54;
+      if (buyerProfile.address.line2) {
+        doc.text(`${buyerProfile.address.line2}`, rightCol, currentY + yOffset, { width: colWidth });
+        yOffset += 13;
+      }
+      doc.text(`${buyerProfile.address.postalCode} ${buyerProfile.address.city}`, rightCol, currentY + yOffset, { width: colWidth });
+      
+      doc.y = currentY + boxHeight + 15;
+      
+      // Article 1 - Device Information with styled box
+      doc.fontSize(12)
+         .font('Helvetica-Bold')
+         .fillColor(colors.primary)
+         .text('Article 1 : Objet du contrat');
       
       doc.fontSize(10)
          .font('Helvetica')
-         .text(`Contrat N° : ${contractNumber}`, { align: 'left' });
-      doc.text(`Date : ${contractDate}`, { align: 'left' });
-      
-      doc.moveDown(1);
-      
-      // Parties section
-      doc.fontSize(14)
-         .font('Helvetica-Bold')
-         .text('Entre les soussignés :');
-      
-      doc.moveDown();
-      
-      // Vendeur (Seller - Customer)
-      doc.fontSize(12)
-         .font('Helvetica-Bold')
-         .text('LE VENDEUR :');
-      
-      doc.fontSize(11)
-         .font('Helvetica')
-         .text(`Nom et Prénom : ${customerInfo.firstName} ${customerInfo.lastName}`);
-      doc.text(`N° CIN : ${customerInfo.idNumber}`);
-      doc.text(`Adresse : ${customerInfo.address.line1}`);
-      if (customerInfo.address.line2) {
-        doc.text(`          ${customerInfo.address.line2}`);
-      }
-      doc.text(`          ${customerInfo.address.postalCode} ${customerInfo.address.city}`);
-      doc.text(`          ${customerInfo.address.country}`);
-      
-      doc.moveDown();
-      
-      // Acquéreur (Buyer - Company)
-      doc.fontSize(12)
-         .font('Helvetica-Bold')
-         .text('L\'ACQUÉREUR :');
-      
-      doc.fontSize(11)
-         .font('Helvetica')
-         .text(`Raison sociale : ${buyerProfile.companyName}`);
-      doc.text(`ICE : ${buyerProfile.ice}`);
-      doc.text(`Adresse : ${buyerProfile.address.line1}`);
-      if (buyerProfile.address.line2) {
-        doc.text(`          ${buyerProfile.address.line2}`);
-      }
-      doc.text(`          ${buyerProfile.address.postalCode} ${buyerProfile.address.city}`);
-      doc.text(`          ${buyerProfile.address.country}`);
-      
-      doc.moveDown(2);
-      
-      // Article 1 - Objet
-      doc.fontSize(14)
-         .font('Helvetica-Bold')
-         .text('Article 1 : Objet du contrat');
-      
-      doc.fontSize(11)
-         .font('Helvetica')
+         .fillColor(colors.text)
          .text('Le vendeur cède à l\'acquéreur l\'appareil électronique suivant :');
       
-      doc.moveDown();
-      doc.text(`• Type d'appareil : ${tradeIn.deviceType}`);
-      doc.text(`• Modèle : ${tradeIn.deviceModel}`);
+      doc.moveDown(0.5);
+      
+      // Device info in styled box
+      const deviceBoxY = doc.y;
+      const deviceBoxHeight = 45;
+      drawColoredBox(25, deviceBoxY, doc.page.width - 50, deviceBoxHeight, colors.accent, 8);
+      
+      // Add border
+      doc.strokeColor(colors.border)
+         .lineWidth(1)
+         .roundedRect(25, deviceBoxY, doc.page.width - 50, deviceBoxHeight, 8)
+         .stroke();
+      
+      doc.fontSize(10)
+         .font('Helvetica-Bold')
+         .fillColor(colors.text)
+         .text(`${tradeIn.deviceType} - ${tradeIn.deviceModel}`, 35, deviceBoxY + 8);
+      
+      let deviceInfoY = deviceBoxY + 22;
       if (tradeIn.serialNumber) {
-        doc.text(`• Numéro de série/IMEI : ${tradeIn.serialNumber}`);
+        doc.fontSize(9)
+           .font('Helvetica')
+           .text(`IMEI/Série: ${tradeIn.serialNumber}`, 35, deviceInfoY);
+        deviceInfoY += 12;
       }
       
       // Add OCR specifications if available
       if (tradeIn.ocrResults && typeof tradeIn.ocrResults === 'object') {
         const specs = (tradeIn.ocrResults as any).specifications;
         if (specs && typeof specs === 'object') {
-          if (specs.storage) {
-            doc.text(`• Capacité : ${specs.storage}`);
-          }
-          if (specs.color) {
-            doc.text(`• Couleur : ${specs.color}`);
+          let specsText = '';
+          if (specs.storage) specsText += `${specs.storage} • `;
+          if (specs.color) specsText += `${specs.color}`;
+          if (specsText) {
+            doc.fontSize(9)
+               .text(specsText.replace(' • $', ''), 35, deviceInfoY);
           }
         }
       }
       
-      doc.moveDown(2);
+      doc.y = deviceBoxY + deviceBoxHeight + 12;
       
-      // Article 2 - Prix
-      doc.fontSize(14)
+      // Article 2 - Prix with highlighted price box
+      doc.fontSize(12)
          .font('Helvetica-Bold')
+         .fillColor(colors.primary)
          .text('Article 2 : Prix');
       
       doc.fontSize(10)
          .font('Helvetica')
-         .text(`Le prix de vente de l'appareil est fixé à : ${formatCurrency(tradeIn.evaluationValue || 0)} (${numberToWords(tradeIn.evaluationValue || 0)} ${getCurrencyWord()})`);
-      doc.text(`Date de fixation du prix : ${contractDate}`);
+         .fillColor(colors.text)
+         .text('Le prix de vente de l\'appareil est fixé à :');
       
-      doc.moveDown(2);
+      // Price highlight box
+      const priceBoxY = doc.y + 5;
+      const priceBoxHeight = 35;
+      drawColoredBox(25, priceBoxY, doc.page.width - 50, priceBoxHeight, colors.primary, 8);
       
-      // Article 3 - Conditions de vente
-      doc.fontSize(14)
+      doc.fontSize(16)
          .font('Helvetica-Bold')
-         .text('Article 3 : Conditions de vente');
+         .fillColor(colors.white)
+         .text(`${formatCurrency(tradeIn.evaluationValue || 0)}`, 25, priceBoxY + 8, {
+           width: doc.page.width - 50,
+           align: 'center'
+         });
       
-      doc.fontSize(11)
+      doc.fontSize(9)
          .font('Helvetica')
-         .text('Le vendeur déclare que le produit n\'est pas un bien volé, ou perdu par un tiers. Il lui en revient donc la responsabilité de ce dernier. La signature du bon de cession de votre ancien appareil entraîne le transfert de propriété du produit au bénéfice du recycleur. Ce transfert est définitif et le produit repris ne pourra être rendu.');
+         .text(`(${numberToWords(tradeIn.evaluationValue || 0)} ${getCurrencyWord()})`, 25, priceBoxY + 22, {
+           width: doc.page.width - 50,
+           align: 'center'
+         });
       
-      doc.moveDown();
-      doc.text('Refurb Tech décline toute responsabilité en cas de perte de données qui n\'auraient pas été sauvegardées sur un autre support que l\'appareil objet de la reprise.');
+      doc.fontSize(9)
+         .font('Helvetica')
+         .fillColor(colors.text)
+         .text(`Date de fixation : ${contractDate}`, 25, priceBoxY + priceBoxHeight + 5, { align: 'center' });
       
-      doc.moveDown();
-      doc.text('Le vendeur certifie l\'exactitude des informations ci-dessus.');
+      doc.y = priceBoxY + priceBoxHeight + 20;
       
-      doc.moveDown(3);
-      
-      // Signatures section
-      const signatureY = doc.y;
-      
-      // Vendeur signature
+      // Article 3 - Conditions with better typography
       doc.fontSize(12)
          .font('Helvetica-Bold')
-         .text('Signature du Vendeur :', 50, signatureY);
+         .fillColor(colors.primary)
+         .text('Article 3 : Conditions de vente');
       
-      // Acquéreur signature
-      doc.text('Signature de l\'Acquéreur :', 300, signatureY);
+      doc.fontSize(9)
+         .font('Helvetica')
+         .fillColor(colors.text)
+         .text('Le vendeur déclare que le produit n\'est pas un bien volé, ou perdu par un tiers. La signature du bon de cession entraîne le transfert définitif de propriété.', {
+           align: 'justify',
+           width: doc.page.width - 50
+         });
       
-      doc.moveDown(3);
+      doc.moveDown(0.5);
+      doc.text('Refurb Tech décline toute responsabilité en cas de perte de données non sauvegardées.', {
+         align: 'justify',
+         width: doc.page.width - 50
+       });
       
-      // If customer signature exists, add it
+      doc.moveDown(0.5);
+      doc.font('Helvetica-Bold')
+         .text('Le vendeur certifie l\'exactitude des informations ci-dessus.', {
+           align: 'center',
+           width: doc.page.width - 50
+         });
+      
+      doc.font('Helvetica');
+      doc.moveDown(1.5);
+      
+      // Modern signatures section with boxes
+      const sigSectionY = doc.y;
+      const sigBoxHeight = 60;
+      
+      // Vendor signature box
+      drawColoredBox(25, sigSectionY, (doc.page.width - 75) / 2, sigBoxHeight, colors.secondary, 8);
+      doc.strokeColor(colors.border)
+         .lineWidth(1)
+         .roundedRect(25, sigSectionY, (doc.page.width - 75) / 2, sigBoxHeight, 8)
+         .stroke();
+      
+      // Buyer signature box
+      const buyerSigX = 25 + (doc.page.width - 75) / 2 + 25;
+      drawColoredBox(buyerSigX, sigSectionY, (doc.page.width - 75) / 2, sigBoxHeight, colors.secondary, 8);
+      doc.strokeColor(colors.border)
+         .lineWidth(1)
+         .roundedRect(buyerSigX, sigSectionY, (doc.page.width - 75) / 2, sigBoxHeight, 8)
+         .stroke();
+      
+      // Labels
+      doc.fontSize(10)
+         .font('Helvetica-Bold')
+         .fillColor(colors.primary)
+         .text('Signature du Vendeur', 30, sigSectionY + 5, { width: (doc.page.width - 75) / 2 - 10 });
+      
+      doc.text('Signature de l\'Acquéreur', buyerSigX + 5, sigSectionY + 5, { width: (doc.page.width - 75) / 2 - 10 });
+      
+      // Add customer signature if exists
       if (tradeIn.signature) {
         try {
           const signatureData = tradeIn.signature.split(',')[1] || tradeIn.signature;
-          doc.image(Buffer.from(signatureData, 'base64'), 50, doc.y, {
-            fit: [150, 60]
+          doc.image(Buffer.from(signatureData, 'base64'), 30, sigSectionY + 18, {
+            fit: [120, 35]
           });
         } catch (error) {
           console.error('Error adding signature to contract:', error);
-          // Continue without signature if there's an error
         }
       }
       
-      // Date lines
-      const dateY = doc.y + 70;
-      doc.fontSize(10)
+      // Date at bottom of boxes
+      doc.fontSize(8)
          .font('Helvetica')
-         .text(`Date : ${contractDate}`, 50, dateY);
-      doc.text(`Date : ${contractDate}`, 300, dateY);
+         .fillColor(colors.text)
+         .text(`Date : ${contractDate}`, 30, sigSectionY + sigBoxHeight - 12);
+      doc.text(`Date : ${contractDate}`, buyerSigX + 5, sigSectionY + sigBoxHeight - 12);
       
-      // Add QR Code if contractUrl is provided
-      if (contractUrl) {
-        try {
-          // Generate QR code buffer synchronously
-          QRCode.toBuffer(contractUrl, {
-            width: 80,
-            margin: 1,
-            color: {
-              dark: '#000000',
-              light: '#FFFFFF'
-            }
-          }).then((qrBuffer) => {
-            // Add QR code in bottom right corner
-            doc.image(qrBuffer, doc.page.width - 110, doc.page.height - 110, {
-              fit: [80, 80]
-            });
-            
-            // Add label for QR code
-            doc.fontSize(8)
-               .font('Helvetica')
-               .text('Contrat numérique', doc.page.width - 110, doc.page.height - 25, {
-                 width: 80,
-                 align: 'center'
-               });
-            
-            // Add footer
-            doc.fontSize(8)
-               .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 50, doc.page.height - 50, {
-                 width: doc.page.width - 130, // Leave space for QR code
-                 align: 'center'
-               });
-            
-            // Finalize the PDF after adding QR code
-            doc.end();
-          }).catch((error) => {
-            console.error('Error generating QR code:', error);
-            // Finalize without QR code if there's an error
-            doc.end();
-          });
-        } catch (error) {
-          console.error('Error adding QR code to contract:', error);
-          // Finalize without QR code if there's an error
-          doc.end();
-        }
-      }
+      doc.y = sigSectionY + sigBoxHeight + 10;
       
-      // Add QR Code and finalize document
+      // Add modern footer with separator line
+      const footerY = doc.page.height - 60;
+      
+      // Draw separator line
+      doc.strokeColor(colors.border)
+         .lineWidth(1)
+         .moveTo(25, footerY - 10)
+         .lineTo(doc.page.width - 25, footerY - 10)
+         .stroke();
+      
+      // Modern QR code styling if URL provided
       if (contractUrl) {
         QRCode.toDataURL(contractUrl, {
-          width: 80,
+          width: 60,
           margin: 1,
           color: {
-            dark: '#000000',
-            light: '#FFFFFF'
+            dark: colors.primary,
+            light: colors.white
           }
         }).then((qrDataUrl) => {
           try {
-            // Convert data URL to buffer
             const base64Data = qrDataUrl.split(',')[1];
             const qrBuffer = Buffer.from(base64Data, 'base64');
             
-            // Add QR code in top right corner
-            doc.image(qrBuffer, doc.page.width - 100, 30, {
-              fit: [80, 80]
+            // QR code with modern styling - positioned in top right with background
+            const qrX = doc.page.width - 90;
+            const qrY = 70;
+            
+            // QR background box
+            drawColoredBox(qrX - 10, qrY - 5, 80, 80, colors.white, 8);
+            doc.strokeColor(colors.border)
+               .lineWidth(1)
+               .roundedRect(qrX - 10, qrY - 5, 80, 80, 8)
+               .stroke();
+            
+            // Add QR code
+            doc.image(qrBuffer, qrX, qrY, {
+              fit: [60, 60]
             });
             
-            // Add label for QR code
-            doc.fontSize(8)
+            // QR label
+            doc.fontSize(7)
                .font('Helvetica')
-               .text('Contrat numérique', doc.page.width - 100, 115, {
+               .fillColor(colors.text)
+               .text('Contrat numérique', qrX - 10, qrY + 65, {
                  width: 80,
                  align: 'center'
                });
           } catch (error) {
-            console.error('Error adding QR code image to PDF:', error);
+            console.error('Error adding QR code:', error);
           }
           
-          // Add footer and finalize
+          // Modern footer
           doc.fontSize(8)
-             .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 50, doc.page.height - 50, {
-               width: doc.page.width - 130,
+             .font('Helvetica')
+             .fillColor(colors.text)
+             .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 25, footerY, {
+               width: doc.page.width - 120,
+               align: 'center'
+             });
+          
+          doc.fontSize(7)
+             .fillColor('#666666')
+             .text('Document sécurisé et authentifié', 25, footerY + 12, {
+               width: doc.page.width - 120,
                align: 'center'
              });
           
           doc.end();
         }).catch((error) => {
           console.error('Error generating QR code:', error);
-          // Add footer and finalize without QR
+          
+          // Footer without QR
           doc.fontSize(8)
-             .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 50, doc.page.height - 50, {
-               width: doc.page.width - 100,
+             .font('Helvetica')
+             .fillColor(colors.text)
+             .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 25, footerY, {
+               width: doc.page.width - 50,
                align: 'center'
              });
           
           doc.end();
         });
       } else {
-        // Add footer and finalize without QR code
+        // Footer without QR code
         doc.fontSize(8)
-           .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 50, doc.page.height - 50, {
-             width: doc.page.width - 100,
+           .font('Helvetica')
+           .fillColor(colors.text)
+           .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 25, footerY, {
+             width: doc.page.width - 50,
+             align: 'center'
+           });
+        
+        doc.fontSize(7)
+           .fillColor('#666666')
+           .text('Document sécurisé et authentifié', 25, footerY + 12, {
+             width: doc.page.width - 50,
              align: 'center'
            });
         

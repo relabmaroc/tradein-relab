@@ -1176,13 +1176,16 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         fs.mkdirSync(contractsDir, { recursive: true });
       }
       
-      // Generate secure filename
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const contractFilename = `contract-${tradeInId}-${timestamp}.pdf`;
+      // Use consistent filename pattern (no timestamp for stability)
+      const contractFilename = `contract-${tradeInId}.pdf`;
       const contractPath = path.join(contractsDir, contractFilename);
       
-      // Save the contract file
-      fs.writeFileSync(contractPath, contractBuffer);
+      // Write to temp file first for atomic operation
+      const tempPath = contractPath + '.tmp';
+      fs.writeFileSync(tempPath, contractBuffer);
+      
+      // Atomic rename to final location
+      fs.renameSync(tempPath, contractPath);
       
       // Update trade-in with document URL
       const contractUrl = `/uploads/contracts/${contractFilename}`;
@@ -1313,30 +1316,21 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         fs.mkdirSync(contractsDir, { recursive: true });
       }
       
-      // Generate new filename for signed contract
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const signedContractFilename = `contract-signed-${tradeInId}-${timestamp}.pdf`;
-      const signedContractPath = path.join(contractsDir, signedContractFilename);
+      // Use server-controlled filename for security - never trust client data for file paths
+      const contractFilename = `contract-${tradeInId}.pdf`;
+      const contractPath = path.join(contractsDir, contractFilename);
+      const contractUrl = `/uploads/contracts/${contractFilename}`;
       
-      // Save the signed contract file
-      fs.writeFileSync(signedContractPath, contractBuffer);
+      // Write to temp file first for atomic operation
+      const tempPath = contractPath + '.tmp';
+      fs.writeFileSync(tempPath, contractBuffer);
       
-      // Clean up old contract file if it exists
-      if (tradeIn.documentUrl) {
-        try {
-          const oldContractPath = path.join(process.cwd(), tradeIn.documentUrl.replace(/^\//, ''));
-          if (fs.existsSync(oldContractPath)) {
-            fs.unlinkSync(oldContractPath);
-            console.log(`[Contract Signing] Cleaned up old contract file: ${oldContractPath}`);
-          }
-        } catch (cleanupError) {
-          console.warn('[Contract Signing] Failed to clean up old contract file:', cleanupError);
-          // Don't fail the request for cleanup errors
-        }
-      }
+      // Atomic rename to final location (prevents partial reads)
+      fs.renameSync(tempPath, contractPath);
+      console.log(`[Contract Signing] Updated contract file with signature: ${contractPath}`);
       
-      // Update trade-in with new signed contract URL and status
-      const signedContractUrl = `/uploads/contracts/${signedContractFilename}`;
+      // Use consistent contract URL
+      const signedContractUrl = contractUrl;
       const finalUpdatedTradeIn = await storage.updateTradeIn(tradeInId, {
         documentUrl: signedContractUrl,
         status: 'signed'

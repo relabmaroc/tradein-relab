@@ -35,10 +35,12 @@ export default function TradeInDetail() {
   const [, navigate] = useLocation();
   const tradeInId = params?.id ? parseInt(params.id) : null;
 
-  const { data: tradeIn, isLoading, error } = useQuery<TradeIn>({
-    queryKey: ['/api/trade-ins', tradeInId],
-    enabled: !!tradeInId
-  });
+  const { data: tradeIn, isLoading, error, refetch } = useQuery({
+    queryKey: ['/api/trade-ins', tradeInId, 'detail-v2'],
+    enabled: !!tradeInId,
+    staleTime: 0, // Force fresh data
+    gcTime: 0, // Don't cache
+  }) as { data: TradeIn | undefined, isLoading: boolean, error: any, refetch: any };
 
   // Fetch trade-in history
   const { data: history, isLoading: historyLoading } = useQuery<TradeInEvent[]>({

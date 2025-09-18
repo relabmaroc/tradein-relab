@@ -193,12 +193,24 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
 
     // Si le trade-in n'a pas d'ID valide (utilise l'ID fictif 99999), le créer d'abord
     if (!tradeInData.tradeInId || tradeInData.tradeInId === 99999 || selectedTradeIn.id === 99999) {
+      // Vérifier que les informations client sont présentes
+      const customerInfo = tradeInData.customerInfo || selectedTradeIn.customerInfo;
+      
+      if (!customerInfo || !customerInfo.firstName || !customerInfo.lastName) {
+        toast({
+          title: "Informations client manquantes",
+          description: "Veuillez d'abord remplir les informations client à l'étape 5",
+          variant: "destructive"
+        });
+        return;
+      }
+
       const tradeInPayload = {
         deviceType: tradeInData.deviceInfo?.deviceType || 'iPhone',
         deviceModel: tradeInData.deviceInfo?.deviceModel || 'iPhone 13 Pro',
         serialNumber: tradeInData.deviceInfo?.serialNumber || 'DEMO12345XYZ',
         evaluationValue: tradeInData.evaluationValue || 545,
-        customerInfo: tradeInData.customerInfo,
+        customerInfo: customerInfo,
         status: 'pending',
         processingMode: 'admin_validation'
       };

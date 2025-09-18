@@ -14,6 +14,8 @@ import {
   KpiConfig, InsertKpiConfig,
   PriceConfigRule, InsertPriceConfigRule,
   PromptConfig, InsertPromptConfig,
+  TradeInEvent, InsertTradeInEvent,
+  TradeInLogistics, InsertTradeInLogistics,
 } from "../shared/schema";
 
 import {
@@ -26,7 +28,7 @@ import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { users, tradeIns } from "@shared/schema";
+import { users, tradeIns, tradeInEvents, tradeInLogistics } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
 // Créer un store de session en mémoire
@@ -153,6 +155,15 @@ export interface IStorage {
   // Slack integration
   saveSlackThreadTs(sessionId: string, threadTs: string): Promise<void>;
   getSlackThreadTs(sessionId: string): Promise<string | undefined>;
+  
+  // TradeIn Events operations
+  addTradeInEvent(event: InsertTradeInEvent): Promise<TradeInEvent>;
+  listTradeInEvents(tradeInId: number): Promise<TradeInEvent[]>;
+  
+  // TradeIn Logistics operations
+  getLogistics(tradeInId: number): Promise<TradeInLogistics | undefined>;
+  upsertLogistics(logistics: InsertTradeInLogistics): Promise<TradeInLogistics>;
+  appendCheckpoint(tradeInId: number, checkpoint: any): Promise<TradeInLogistics | undefined>;
 }
 
 // Implémentation en mémoire pour le développement
@@ -172,6 +183,8 @@ export class MemStorage implements IStorage {
   private kpiConfigs: KpiConfig[] = [];
   private priceConfigRules: PriceConfigRule[] = [];
   private promptConfigs: PromptConfig[] = [];
+  private tradeInEvents: TradeInEvent[] = [];
+  private tradeInLogistics: TradeInLogistics[] = [];
   
   // Simple Pricing Rules storage
   private simplePricingRules: any = null;
@@ -198,6 +211,8 @@ export class MemStorage implements IStorage {
     kpiConfig: 1,
     priceConfigRules: 1,
     promptConfig: 1,
+    tradeInEvent: 1,
+    tradeInLogistics: 1,
   };
   
   constructor() {
@@ -1432,6 +1447,73 @@ Formatez votre réponse en JSON avec la structure suivante :
   async getSlackThreadTs(sessionId: string): Promise<string | undefined> {
     return this.slackThreads.get(sessionId);
   }
+
+  // TradeIn Events operations
+  async addTradeInEvent(event: InsertTradeInEvent): Promise<TradeInEvent> {
+    const newEvent: TradeInEvent = {
+      id: this.nextId.tradeInEvent++,
+      ...event,
+      createdAt: new Date(),
+    };
+    this.tradeInEvents.push(newEvent);
+    return newEvent;
+  }
+
+  async listTradeInEvents(tradeInId: number): Promise<TradeInEvent[]> {
+    return this.tradeInEvents
+      .filter(event => event.tradeInId === tradeInId)
+      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
+  }
+
+  // TradeIn Logistics operations
+  async getLogistics(tradeInId: number): Promise<TradeInLogistics | undefined> {
+    return this.tradeInLogistics.find(logistics => logistics.tradeInId === tradeInId);
+  }
+
+  async upsertLogistics(logistics: InsertTradeInLogistics): Promise<TradeInLogistics> {
+    const existingIndex = this.tradeInLogistics.findIndex(l => l.tradeInId === logistics.tradeInId);
+    
+    if (existingIndex >= 0) {
+      // Update existing logistics
+      const updated: TradeInLogistics = {
+        ...this.tradeInLogistics[existingIndex],
+        ...logistics,
+        lastUpdate: new Date(),
+      };
+      this.tradeInLogistics[existingIndex] = updated;
+      return updated;
+    } else {
+      // Create new logistics
+      const newLogistics: TradeInLogistics = {
+        id: this.nextId.tradeInLogistics++,
+        ...logistics,
+        createdAt: new Date(),
+        lastUpdate: new Date(),
+      };
+      this.tradeInLogistics.push(newLogistics);
+      return newLogistics;
+    }
+  }
+
+  async appendCheckpoint(tradeInId: number, checkpoint: any): Promise<TradeInLogistics | undefined> {
+    const logistics = await this.getLogistics(tradeInId);
+    if (!logistics) return undefined;
+
+    const checkpoints = Array.isArray(logistics.checkpoints) ? logistics.checkpoints : [];
+    checkpoints.push({
+      ...checkpoint,
+      timestamp: new Date().toISOString(),
+    });
+
+    return this.upsertLogistics({
+      tradeInId,
+      carrier: logistics.carrier,
+      trackingNumber: logistics.trackingNumber,
+      status: logistics.status,
+      checkpoints,
+      labelUrl: logistics.labelUrl,
+    });
+  }
 }
 
 // Classe DrizzleStorage qui utilise la vraie base de données pour les données utilisateur
@@ -1615,6 +1697,112 @@ class DrizzleStorage extends MemStorage {
       console.error('[DrizzleStorage] Error deleting trade-in:', error);
       // Fallback sur MemStorage en cas d'erreur
       return super.deleteTradeIn(id);
+    }
+  }
+
+  // Override des méthodes TradeIn Events pour utiliser PostgreSQL
+  async addTradeInEvent(event: InsertTradeInEvent): Promise<TradeInEvent> {
+    try {
+      const result = await db.insert(tradeInEvents).values(event).returning();
+      console.log(`[DrizzleStorage] TradeIn event created successfully for trade-in ${event.tradeInId}`);
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error creating trade-in event:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.addTradeInEvent(event);
+    }
+  }
+
+  async listTradeInEvents(tradeInId: number): Promise<TradeInEvent[]> {
+    try {
+      const result = await db.select()
+        .from(tradeInEvents)
+        .where(eq(tradeInEvents.tradeInId, tradeInId))
+        .orderBy(desc(tradeInEvents.createdAt));
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting trade-in events:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.listTradeInEvents(tradeInId);
+    }
+  }
+
+  // Override des méthodes TradeIn Logistics pour utiliser PostgreSQL
+  async getLogistics(tradeInId: number): Promise<TradeInLogistics | undefined> {
+    try {
+      const result = await db.select()
+        .from(tradeInLogistics)
+        .where(eq(tradeInLogistics.tradeInId, tradeInId))
+        .limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting trade-in logistics:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getLogistics(tradeInId);
+    }
+  }
+
+  async upsertLogistics(logistics: InsertTradeInLogistics): Promise<TradeInLogistics> {
+    try {
+      // Try to find existing logistics first
+      const existing = await this.getLogistics(logistics.tradeInId);
+      
+      if (existing) {
+        // Update existing logistics
+        const result = await db
+          .update(tradeInLogistics)
+          .set({
+            ...logistics,
+            lastUpdate: new Date(),
+          })
+          .where(eq(tradeInLogistics.tradeInId, logistics.tradeInId))
+          .returning();
+        
+        console.log(`[DrizzleStorage] TradeIn logistics updated for trade-in ${logistics.tradeInId}`);
+        return result[0];
+      } else {
+        // Create new logistics
+        const result = await db
+          .insert(tradeInLogistics)
+          .values({
+            ...logistics,
+            lastUpdate: new Date(),
+          })
+          .returning();
+        
+        console.log(`[DrizzleStorage] TradeIn logistics created for trade-in ${logistics.tradeInId}`);
+        return result[0];
+      }
+    } catch (error) {
+      console.error('[DrizzleStorage] Error upserting trade-in logistics:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.upsertLogistics(logistics);
+    }
+  }
+
+  async appendCheckpoint(tradeInId: number, checkpoint: any): Promise<TradeInLogistics | undefined> {
+    try {
+      const logistics = await this.getLogistics(tradeInId);
+      if (!logistics) return undefined;
+
+      const checkpoints = Array.isArray(logistics.checkpoints) ? logistics.checkpoints : [];
+      checkpoints.push({
+        ...checkpoint,
+        timestamp: new Date().toISOString(),
+      });
+
+      return this.upsertLogistics({
+        tradeInId,
+        carrier: logistics.carrier,
+        trackingNumber: logistics.trackingNumber,
+        status: logistics.status,
+        checkpoints,
+        labelUrl: logistics.labelUrl,
+      });
+    } catch (error) {
+      console.error('[DrizzleStorage] Error appending checkpoint:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.appendCheckpoint(tradeInId, checkpoint);
     }
   }
 }

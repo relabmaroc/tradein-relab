@@ -472,3 +472,46 @@ export const insertPricingParameterSchema = createInsertSchema(pricingParameters
 
 export type PricingParameter = typeof pricingParameters.$inferSelect;
 export type InsertPricingParameter = z.infer<typeof insertPricingParameterSchema>;
+
+// Trade-in Events - Pour suivre l'historique détaillé des trade-ins
+export const tradeInEvents = pgTable("trade_in_events", {
+  id: serial("id").primaryKey(),
+  tradeInId: integer("trade_in_id").notNull(),
+  type: text("type").notNull(), // photo_upload, ocr_analysis, ai_analysis, report_generated, contract_generated, signature_added, inventory_added, evaluation_updated, status_changed
+  actor: text("actor").notNull(), // user, admin, system
+  status: text("status").notNull(), // success, error, in_progress
+  message: text("message").notNull(),
+  payload: jsonb("payload").notNull().default({}), // Données spécifiques à l'événement
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Trade-in Logistics - Pour le suivi logistique
+export const tradeInLogistics = pgTable("trade_in_logistics", {
+  id: serial("id").primaryKey(),
+  tradeInId: integer("trade_in_id").notNull().unique(),
+  carrier: text("carrier"), // La Poste, Chronopost, Amana, etc.
+  trackingNumber: text("tracking_number"),
+  status: text("status").notNull().default("label_created"), // label_created, picked_up, in_transit, facility_received, qc_completed, in_inventory, delivered, cancelled
+  checkpoints: jsonb("checkpoints").notNull().default([]), // Historique des étapes avec timestamps
+  labelUrl: text("label_url"), // URL du bon de transport
+  lastUpdate: timestamp("last_update").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertTradeInEventSchema = createInsertSchema(tradeInEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertTradeInLogisticsSchema = createInsertSchema(tradeInLogistics).omit({
+  id: true,
+  createdAt: true,
+  lastUpdate: true,
+});
+
+export type TradeInEvent = typeof tradeInEvents.$inferSelect;
+export type InsertTradeInEvent = z.infer<typeof insertTradeInEventSchema>;
+
+export type TradeInLogistics = typeof tradeInLogistics.$inferSelect;
+export type InsertTradeInLogistics = z.infer<typeof insertTradeInLogisticsSchema>;

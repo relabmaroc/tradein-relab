@@ -14,9 +14,21 @@ import {
   User, 
   Package,
   MapPin,
-  Download
+  Download,
+  Clock,
+  Camera,
+  Brain,
+  FileCheck,
+  PenTool,
+  Truck,
+  CheckCircle,
+  Circle,
+  AlertCircle,
+  Upload,
+  Eye,
+  Zap
 } from "lucide-react";
-import { TradeIn } from "@shared/schema";
+import { TradeIn, TradeInEvent, TradeInLogistics } from "@shared/schema";
 
 export default function TradeInDetail() {
   const [, params] = useRoute("/trade-in/:id");
@@ -25,6 +37,18 @@ export default function TradeInDetail() {
 
   const { data: tradeIn, isLoading, error } = useQuery<TradeIn>({
     queryKey: ['/api/trade-ins', tradeInId],
+    enabled: !!tradeInId
+  });
+
+  // Fetch trade-in history
+  const { data: history, isLoading: historyLoading } = useQuery<TradeInEvent[]>({
+    queryKey: ['/api/trade-ins', tradeInId, 'history'],
+    enabled: !!tradeInId
+  });
+
+  // Fetch trade-in logistics
+  const { data: logistics, isLoading: logisticsLoading } = useQuery<TradeInLogistics>({
+    queryKey: ['/api/trade-ins', tradeInId, 'logistics'],
     enabled: !!tradeInId
   });
 
@@ -75,6 +99,89 @@ export default function TradeInDetail() {
       hour: '2-digit',
       minute: '2-digit'
     });
+  };
+
+  // Helper functions for history and logistics
+  const getEventIcon = (type: string) => {
+    switch (type) {
+      case 'photo_upload':
+        return <Upload className="h-4 w-4" />;
+      case 'ocr_analysis':
+        return <Eye className="h-4 w-4" />;
+      case 'ai_analysis':
+        return <Brain className="h-4 w-4" />;
+      case 'report_generated':
+        return <FileCheck className="h-4 w-4" />;
+      case 'contract_generated':
+        return <FileText className="h-4 w-4" />;
+      case 'contract_signed':
+        return <PenTool className="h-4 w-4" />;
+      case 'inventory_added':
+        return <Package className="h-4 w-4" />;
+      default:
+        return <Clock className="h-4 w-4" />;
+    }
+  };
+
+  const getEventTitle = (type: string) => {
+    switch (type) {
+      case 'photo_upload':
+        return 'Photo téléchargée';
+      case 'ocr_analysis':
+        return 'Analyse OCR';
+      case 'ai_analysis':
+        return 'Analyse IA';
+      case 'report_generated':
+        return 'Rapport généré';
+      case 'contract_generated':
+        return 'Contrat généré';
+      case 'contract_signed':
+        return 'Contrat signé';
+      case 'inventory_added':
+        return 'Ajouté à l\'inventaire';
+      default:
+        return type;
+    }
+  };
+
+  const getLogisticsStatusColor = (status: string) => {
+    switch (status) {
+      case 'delivered':
+      case 'in_inventory':
+        return 'text-green-600 bg-green-50';
+      case 'in_transit':
+      case 'picked_up':
+        return 'text-blue-600 bg-blue-50';
+      case 'label_created':
+        return 'text-yellow-600 bg-yellow-50';
+      case 'cancelled':
+        return 'text-red-600 bg-red-50';
+      default:
+        return 'text-gray-600 bg-gray-50';
+    }
+  };
+
+  const getLogisticsStatusText = (status: string) => {
+    switch (status) {
+      case 'label_created':
+        return 'Étiquette créée';
+      case 'picked_up':
+        return 'Collecté';
+      case 'in_transit':
+        return 'En transit';
+      case 'facility_received':
+        return 'Reçu en entrepôt';
+      case 'qc_completed':
+        return 'Contrôle qualité terminé';
+      case 'in_inventory':
+        return 'En inventaire';
+      case 'delivered':
+        return 'Livré';
+      case 'cancelled':
+        return 'Annulé';
+      default:
+        return status;
+    }
   };
 
   if (isLoading) {
@@ -336,6 +443,222 @@ export default function TradeInDetail() {
             </CardContent>
           </Card>
         </div>
+      </div>
+
+      {/* Historique du diagnostic */}
+      <div className="mt-8">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center" data-testid="history-section-title">
+              <Clock className="mr-2 h-5 w-5" />
+              Historique du diagnostic
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {historyLoading ? (
+              <div className="space-y-4" data-testid="history-loading">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-start space-x-4 animate-pulse">
+                    <div className="w-8 h-8 bg-gray-200 rounded-full"></div>
+                    <div className="flex-1">
+                      <div className="h-4 bg-gray-200 rounded w-1/4 mb-2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : history && history.length > 0 ? (
+              <div className="space-y-4" data-testid="history-timeline">
+                {history.map((event, index) => (
+                  <div key={event.id} className="flex items-start space-x-4 relative" data-testid={`history-event-${event.id}`}>
+                    {/* Timeline line */}
+                    {index < history.length - 1 && (
+                      <div className="absolute left-4 top-8 w-px h-16 bg-gray-200"></div>
+                    )}
+                    
+                    {/* Event icon */}
+                    <div className={`p-2 rounded-full ${
+                      event.status === 'success' ? 'bg-green-100 text-green-600' :
+                      event.status === 'error' ? 'bg-red-100 text-red-600' :
+                      event.status === 'in_progress' ? 'bg-blue-100 text-blue-600' :
+                      'bg-gray-100 text-gray-600'
+                    }`} data-testid={`event-icon-${event.type}`}>
+                      {getEventIcon(event.type)}
+                    </div>
+                    
+                    {/* Event content */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-medium text-gray-900" data-testid={`event-title-${event.id}`}>
+                          {getEventTitle(event.type)}
+                        </h4>
+                        <time className="text-xs text-gray-500" data-testid={`event-time-${event.id}`}>
+                          {formatDate(event.createdAt)}
+                        </time>
+                      </div>
+                      <p className="text-sm text-gray-600 mt-1" data-testid={`event-message-${event.id}`}>
+                        {event.message}
+                      </p>
+                      <div className="flex items-center mt-2">
+                        <Badge variant="outline" className={`text-xs ${
+                          event.status === 'success' ? 'border-green-300 text-green-700' :
+                          event.status === 'error' ? 'border-red-300 text-red-700' :
+                          event.status === 'in_progress' ? 'border-blue-300 text-blue-700' :
+                          'border-gray-300 text-gray-700'
+                        }`} data-testid={`event-status-${event.id}`}>
+                          {event.status === 'success' ? 'Succès' :
+                           event.status === 'error' ? 'Erreur' :
+                           event.status === 'in_progress' ? 'En cours' :
+                           event.status}
+                        </Badge>
+                        <span className="mx-2 text-xs text-gray-400">•</span>
+                        <span className="text-xs text-gray-500" data-testid={`event-actor-${event.id}`}>
+                          par {event.actor}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500" data-testid="history-empty">
+                <Clock className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+                <p>Aucun événement dans l'historique pour le moment.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Suivi logistique */}
+      <div className="mt-8">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center" data-testid="logistics-section-title">
+              <Truck className="mr-2 h-5 w-5" />
+              Suivi logistique
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {logisticsLoading ? (
+              <div className="animate-pulse" data-testid="logistics-loading">
+                <div className="flex items-center space-x-4 mb-4">
+                  <div className="w-4 h-4 bg-gray-200 rounded-full"></div>
+                  <div className="h-4 bg-gray-200 rounded w-1/3"></div>
+                </div>
+                <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+              </div>
+            ) : logistics ? (
+              <div className="space-y-6" data-testid="logistics-tracker">
+                {/* Current status */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className={`px-3 py-1 rounded-full text-sm font-medium ${getLogisticsStatusColor(logistics.status)}`} data-testid="logistics-current-status">
+                      {getLogisticsStatusText(logistics.status)}
+                    </div>
+                    {logistics.carrier && (
+                      <span className="text-sm text-gray-500" data-testid="logistics-carrier">
+                        via {logistics.carrier}
+                      </span>
+                    )}
+                  </div>
+                  {logistics.trackingNumber && (
+                    <div className="text-sm text-gray-500" data-testid="logistics-tracking">
+                      Suivi: {logistics.trackingNumber}
+                    </div>
+                  )}
+                </div>
+
+                {/* Status stepper */}
+                <div className="relative">
+                  <div className="flex items-center justify-between">
+                    {['label_created', 'picked_up', 'in_transit', 'facility_received', 'in_inventory'].map((status, index) => {
+                      const isActive = index <= ['label_created', 'picked_up', 'in_transit', 'facility_received', 'in_inventory'].indexOf(logistics.status);
+                      const isCurrent = status === logistics.status;
+                      
+                      return (
+                        <div key={status} className="flex flex-col items-center" data-testid={`status-step-${status}`}>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                            isActive ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-400'
+                          } ${isCurrent ? 'ring-4 ring-blue-200' : ''}`}>
+                            {isActive ? <CheckCircle className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+                          </div>
+                          <div className={`mt-2 text-xs text-center ${isActive ? 'text-blue-600 font-medium' : 'text-gray-400'}`}>
+                            {getLogisticsStatusText(status)}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  
+                  {/* Connecting lines */}
+                  <div className="absolute top-4 left-0 right-0 h-px bg-gray-200 -z-10"></div>
+                </div>
+
+                {/* Checkpoints */}
+                {logistics.checkpoints && logistics.checkpoints.length > 0 && (
+                  <div className="mt-6">
+                    <h4 className="text-sm font-medium text-gray-900 mb-4" data-testid="checkpoints-title">
+                      Points de contrôle
+                    </h4>
+                    <div className="space-y-3" data-testid="logistics-checkpoints">
+                      {logistics.checkpoints.map((checkpoint: any, index: number) => (
+                        <div key={index} className="flex items-start space-x-3 p-3 border rounded-lg bg-gray-50" data-testid={`checkpoint-${index}`}>
+                          <MapPin className="h-4 w-4 text-gray-500 mt-0.5" />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between">
+                              <span className="text-sm font-medium text-gray-900" data-testid={`checkpoint-location-${index}`}>
+                                {checkpoint.location}
+                              </span>
+                              <time className="text-xs text-gray-500" data-testid={`checkpoint-time-${index}`}>
+                                {formatDate(checkpoint.timestamp || new Date())}
+                              </time>
+                            </div>
+                            {checkpoint.description && (
+                              <p className="text-sm text-gray-600 mt-1" data-testid={`checkpoint-description-${index}`}>
+                                {checkpoint.description}
+                              </p>
+                            )}
+                            <div className="flex items-center mt-2">
+                              <Badge variant="outline" className="text-xs" data-testid={`checkpoint-status-${index}`}>
+                                {checkpoint.status}
+                              </Badge>
+                              {checkpoint.actor && (
+                                <>
+                                  <span className="mx-2 text-xs text-gray-400">•</span>
+                                  <span className="text-xs text-gray-500" data-testid={`checkpoint-actor-${index}`}>
+                                    par {checkpoint.actor}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Label URL if available */}
+                {logistics.labelUrl && (
+                  <div className="mt-4">
+                    <Button variant="outline" size="sm" asChild data-testid="logistics-label-download">
+                      <a href={logistics.labelUrl} target="_blank" rel="noopener noreferrer">
+                        <Download className="mr-2 h-4 w-4" />
+                        Télécharger l'étiquette d'expédition
+                      </a>
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500" data-testid="logistics-empty">
+                <Truck className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+                <p>Aucune information logistique disponible pour le moment.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -42,7 +42,9 @@ import {
   loginUserInputSchema,
   customerInfoInsertSchema,
   buyerProfileInsertSchema,
-  buyerProfileSchema
+  buyerProfileSchema,
+  insertTradeInEventSchema,
+  insertTradeInLogisticsSchema
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
@@ -718,8 +720,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const filePath = req.file.path;
       const imageBuffer = fs.readFileSync(filePath);
       
+      // Get tradeInId if provided for event logging
+      const tradeInId = req.body.tradeInId ? parseInt(req.body.tradeInId) : null;
+      
+      // Log photo upload event if tradeInId is provided
+      if (tradeInId && !isNaN(tradeInId)) {
+        try {
+          await storage.addTradeInEvent({
+            tradeInId,
+            type: 'photo_upload',
+            actor: 'user',
+            status: 'success',
+            message: 'Photo uploaded successfully',
+            payload: {
+              filename: req.file.filename,
+              originalname: req.file.originalname,
+              size: req.file.size,
+              mimetype: req.file.mimetype
+            }
+          });
+        } catch (eventError) {
+          console.warn('Failed to log photo upload event:', eventError);
+        }
+      }
+      
       // Process image with OCR
       const ocrText = await processImage(imageBuffer);
+      
+      // Log OCR analysis event if tradeInId is provided
+      if (tradeInId && !isNaN(tradeInId)) {
+        try {
+          await storage.addTradeInEvent({
+            tradeInId,
+            type: 'ocr_analysis',
+            actor: 'system',
+            status: 'success',
+            message: 'OCR analysis completed',
+            payload: {
+              ocrText,
+              extractedLength: ocrText.length
+            }
+          });
+        } catch (eventError) {
+          console.warn('Failed to log OCR analysis event:', eventError);
+        }
+      }
       
       // Extract device information
       const deviceInfo = extractDeviceInfo(ocrText);
@@ -735,6 +780,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (process.env.OPENAI_API_KEY) {
         const base64Image = imageBuffer.toString('base64');
         conditionAnalysis = await analyzeDeviceCondition(base64Image);
+        
+        // Log AI analysis event if tradeInId is provided
+        if (tradeInId && !isNaN(tradeInId)) {
+          try {
+            await storage.addTradeInEvent({
+              tradeInId,
+              type: 'ai_analysis',
+              actor: 'system',
+              status: 'success',
+              message: 'OpenAI condition analysis completed',
+              payload: {
+                analysisType: 'openai_vision',
+                score: conditionAnalysis?.score,
+                results: conditionAnalysis
+              }
+            });
+          } catch (eventError) {
+            console.warn('Failed to log AI analysis event:', eventError);
+          }
+        }
       }
       
       // Calculate trade-in value with AI if available
@@ -771,6 +836,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log("Analyse d'écran éteint pour l'image:", req.file.filename);
+      
+      // Get tradeInId for event logging
+      const tradeInId = req.body.tradeInId ? parseInt(req.body.tradeInId) : null;
+      
+      // Log analysis start event if tradeInId is provided
+      if (tradeInId && !isNaN(tradeInId)) {
+        try {
+          await storage.addTradeInEvent({
+            tradeInId,
+            type: 'ai_analysis',
+            actor: 'system',
+            status: 'in_progress',
+            message: 'Screen analysis (off) started',
+            payload: {
+              analysisType: 'screen-off',
+              filename: req.file.filename
+            }
+          });
+        } catch (eventError) {
+          console.warn('Failed to log screen analysis start event:', eventError);
+        }
+      }
       
       // Récupérer le prompt spécifique pour l'écran éteint depuis le tableau SEQUENTIAL_TEST_STEPS
       const screenOffPrompt = `Tu es un expert en grading esthétique d'écrans de téléphones mobiles. Examine attentivement cette image d'un écran éteint de téléphone mobile et évalue son état selon les critères suivants:
@@ -812,6 +899,27 @@ Sois particulièrement attentif aux coins et bords de l'écran où les rayures s
         screenOffPrompt,
         'JSON'
       );
+      
+      // Log analysis success event if tradeInId is provided
+      if (tradeInId && !isNaN(tradeInId)) {
+        try {
+          await storage.addTradeInEvent({
+            tradeInId,
+            type: 'ai_analysis',
+            actor: 'system',
+            status: 'success',
+            message: 'Screen analysis (off) completed successfully',
+            payload: {
+              analysisType: 'screen-off',
+              score: result?.score,
+              grade: result?.grade,
+              results: result
+            }
+          });
+        } catch (eventError) {
+          console.warn('Failed to log screen analysis success event:', eventError);
+        }
+      }
       
       // Nettoyer le fichier temporaire après l'analyse
       fs.unlinkSync(req.file.path);
@@ -1209,8 +1317,44 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         return res.status(404).json({ message: 'User not found' });
       }
       
+      // Log document generation event
+      try {
+        await storage.addTradeInEvent({
+          tradeInId,
+          type: 'report_generated',
+          actor: 'system',
+          status: 'in_progress',
+          message: 'Trade-in evaluation document generation started',
+          payload: {
+            documentType: 'evaluation_pdf',
+            userId: tradeIn.userId,
+            requestedBy: req.session.user.username || 'unknown'
+          }
+        });
+      } catch (eventError) {
+        console.warn('Failed to log document generation start event:', eventError);
+      }
+
       // Generate PDF document
       const pdfBuffer = await generateTradeInDocument(tradeIn, user);
+      
+      // Log document generation success event
+      try {
+        await storage.addTradeInEvent({
+          tradeInId,
+          type: 'report_generated',
+          actor: 'system',
+          status: 'success',
+          message: 'Trade-in evaluation document generated successfully',
+          payload: {
+            documentType: 'evaluation_pdf',
+            documentSize: pdfBuffer.length,
+            filename: `TradeIn-${tradeInId}.pdf`
+          }
+        });
+      } catch (eventError) {
+        console.warn('Failed to log document generation success event:', eventError);
+      }
       
       // Set response headers
       res.setHeader('Content-Type', 'application/pdf');
@@ -1274,6 +1418,25 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         });
       }
       
+      // Log contract generation event
+      try {
+        await storage.addTradeInEvent({
+          tradeInId,
+          type: 'contract_generated',
+          actor: 'system',
+          status: 'in_progress',
+          message: 'Trade-in contract generation started',
+          payload: {
+            documentType: 'contract_pdf',
+            currency: tradeIn.currency || 'MAD',
+            evaluationValue: tradeIn.evaluationValue,
+            requestedBy: req.session.user.username || 'unknown'
+          }
+        });
+      } catch (eventError) {
+        console.warn('Failed to log contract generation start event:', eventError);
+      }
+
       // Calculate absolute contract URL for QR code
       const contractFilename = `contract-${tradeInId}.pdf`;
       const baseUrl = process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`;
@@ -1622,6 +1785,188 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       res.status(500).json({ message: error.message });
     }
   });
+
+  // ============ NOUVELLES ROUTES POUR HISTORIQUE ET LOGISTIQUE ============
+  
+  // GET /api/trade-ins/:id/history - Récupérer l'historique des événements d'un trade-in
+  app.get('/api/trade-ins/:id/history', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+
+      // Check if user has access to this trade-in
+      const userId = req.session.user.id;
+      const role = req.session.user.role;
+      
+      if (tradeIn.userId !== userId && role !== 'admin' && role !== 'mid_admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const events = await storage.listTradeInEvents(tradeInId);
+      res.status(200).json(events);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // POST /api/trade-ins/:id/events - Ajouter un événement à l'historique d'un trade-in
+  app.post('/api/trade-ins/:id/events', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+
+      // Check if user has access to this trade-in (usually admin or system)
+      const userId = req.session.user.id;
+      const role = req.session.user.role;
+      
+      if (tradeIn.userId !== userId && role !== 'admin' && role !== 'mid_admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const eventData = insertTradeInEventSchema.parse({
+        ...req.body,
+        tradeInId,
+        actor: req.session.user.role || 'user'
+      });
+
+      const event = await storage.addTradeInEvent(eventData);
+      res.status(201).json(event);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Invalid event data', errors: error.errors });
+      } else {
+        res.status(500).json({ message: error.message });
+      }
+    }
+  });
+
+  // GET /api/trade-ins/:id/logistics - Récupérer les informations logistiques d'un trade-in
+  app.get('/api/trade-ins/:id/logistics', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+
+      // Check if user has access to this trade-in
+      const userId = req.session.user.id;
+      const role = req.session.user.role;
+      
+      if (tradeIn.userId !== userId && role !== 'admin' && role !== 'mid_admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const logistics = await storage.getLogistics(tradeInId);
+      res.status(200).json(logistics || null);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // POST /api/trade-ins/:id/logistics - Créer ou mettre à jour les informations logistiques
+  app.post('/api/trade-ins/:id/logistics', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+
+      // Only admin/mid_admin can update logistics
+      const role = req.session.user.role;
+      if (role !== 'admin' && role !== 'mid_admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      const logisticsData = insertTradeInLogisticsSchema.parse({
+        ...req.body,
+        tradeInId
+      });
+
+      const logistics = await storage.upsertLogistics(logisticsData);
+      res.status(200).json(logistics);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Invalid logistics data', errors: error.errors });
+      } else {
+        res.status(500).json({ message: error.message });
+      }
+    }
+  });
+
+  // POST /api/trade-ins/:id/logistics/checkpoints - Ajouter un checkpoint logistique
+  app.post('/api/trade-ins/:id/logistics/checkpoints', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+
+      // Only admin/mid_admin can add checkpoints
+      const role = req.session.user.role;
+      if (role !== 'admin' && role !== 'mid_admin') {
+        return res.status(403).json({ message: 'Admin access required' });
+      }
+
+      const { location, status, description } = req.body;
+
+      if (!location || !status) {
+        return res.status(400).json({ message: 'Location and status are required' });
+      }
+
+      const checkpoint = {
+        location,
+        status,
+        description: description || '',
+        actor: req.session.user.username || 'system'
+      };
+
+      const logistics = await storage.appendCheckpoint(tradeInId, checkpoint);
+      
+      if (!logistics) {
+        return res.status(404).json({ message: 'Logistics not found. Create logistics entry first.' });
+      }
+
+      res.status(200).json(logistics);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // =========================================================================
 
   // API endpoint pour analyser des images de test fonctionnel
   app.post('/api/analyze-functional-test', authenticate, upload.array('images', 10), async (req: Request, res: Response) => {

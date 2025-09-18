@@ -81,7 +81,48 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   const buyerProfile = buyerProfileData?.buyerProfile;
 
 
-  // Mutation pour générer le contrat
+  // Mutation pour créer le trade-in s'il n'existe pas
+  const createTradeInMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/trade-ins', data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      // Mettre à jour l'ID du trade-in
+      selectedTradeIn.id = data.id;
+      // Maintenant générer le contrat avec le vrai ID
+      generateContractAfterCreation.mutate();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Erreur lors de la création du trade-in",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Mutation pour générer le contrat après création du trade-in
+  const generateContractAfterCreation = useMutation({
+    mutationFn: () => apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract`),
+    onSuccess: (data: any) => {
+      setContractUrl(data.contractUrl);
+      setCurrentState('signature');
+      toast({
+        title: "Contrat généré",
+        description: "Le contrat a été généré avec succès",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Erreur lors de la génération du contrat",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Mutation pour générer le contrat (directement si trade-in existe déjà)
   const generateContractMutation = useMutation({
     mutationFn: () => apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract`),
     onSuccess: (data: any) => {
@@ -149,7 +190,24 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       });
       return;
     }
-    generateContractMutation.mutate();
+
+    // Si le trade-in n'a pas d'ID valide (utilise l'ID fictif 99999), le créer d'abord
+    if (!tradeInData.tradeInId || tradeInData.tradeInId === 99999 || selectedTradeIn.id === 99999) {
+      const tradeInPayload = {
+        deviceType: tradeInData.deviceInfo?.deviceType || 'iPhone',
+        deviceModel: tradeInData.deviceInfo?.deviceModel || 'iPhone 13 Pro',
+        serialNumber: tradeInData.deviceInfo?.serialNumber || 'DEMO12345XYZ',
+        evaluationValue: tradeInData.evaluationValue || 545,
+        customerInfo: tradeInData.customerInfo,
+        status: 'pending',
+        processingMode: 'admin_validation'
+      };
+      
+      createTradeInMutation.mutate(tradeInPayload);
+    } else {
+      // Le trade-in existe déjà, générer directement le contrat
+      generateContractMutation.mutate();
+    }
   };
 
   const handleSignature = (signatureData: string) => {
@@ -301,10 +359,10 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
             <Button 
               size="lg" 
               onClick={handleGenerateContract}
-              disabled={generateContractMutation.isPending || !buyerProfile}
+              disabled={generateContractMutation.isPending || createTradeInMutation.isPending || generateContractAfterCreation.isPending || !buyerProfile}
               data-testid="button-generate-contract"
             >
-              {generateContractMutation.isPending ? (
+              {(generateContractMutation.isPending || createTradeInMutation.isPending || generateContractAfterCreation.isPending) ? (
                 <>
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   Génération en cours...

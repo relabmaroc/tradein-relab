@@ -1163,11 +1163,20 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         });
       }
       
-      // Generate contract PDF
+      // Calculate absolute contract URL for QR code
+      const contractFilename = `contract-${tradeInId}.pdf`;
+      const baseUrl = process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`;
+      const absoluteContractUrl = `${baseUrl}/uploads/contracts/${contractFilename}`;
+      
+      // Generate contract PDF with currency and QR code
       const contractBuffer = await generateContractDocument(
         tradeIn,
         user.buyerProfile,
-        tradeIn.customerInfo
+        tradeIn.customerInfo,
+        {
+          currency: tradeIn.currency || 'MAD',
+          contractUrl: absoluteContractUrl
+        }
       );
       
       // Create contracts directory if it doesn't exist
@@ -1176,9 +1185,9 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         fs.mkdirSync(contractsDir, { recursive: true });
       }
       
-      // Use consistent filename pattern (no timestamp for stability)
-      const contractFilename = `contract-${tradeInId}.pdf`;
-      const contractPath = path.join(contractsDir, contractFilename);
+      // Use consistent filename pattern (no timestamp for stability)  
+      const stableContractFilename = `contract-${tradeInId}.pdf`;
+      const contractPath = path.join(contractsDir, stableContractFilename);
       
       // Write to temp file first for atomic operation
       const tempPath = contractPath + '.tmp';
@@ -1188,7 +1197,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       fs.renameSync(tempPath, contractPath);
       
       // Update trade-in with document URL
-      const contractUrl = `/uploads/contracts/${contractFilename}`;
+      const contractUrl = `/uploads/contracts/${stableContractFilename}`;
       const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
         documentUrl: contractUrl
       });
@@ -1303,11 +1312,20 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
         return res.status(500).json({ error: 'Failed to save signature' });
       }
       
+      // Calculate absolute contract URL for QR code
+      const contractFilename = `contract-${tradeInId}.pdf`;
+      const baseUrl = process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`;
+      const absoluteContractUrl = `${baseUrl}/uploads/contracts/${contractFilename}`;
+      
       // Regenerate contract PDF with signature included
       const contractBuffer = await generateContractDocument(
         tradeInWithSignature,
         user.buyerProfile,
-        tradeInWithSignature.customerInfo
+        tradeInWithSignature.customerInfo,
+        {
+          currency: tradeInWithSignature.currency || 'MAD',
+          contractUrl: absoluteContractUrl
+        }
       );
       
       // Create contracts directory if it doesn't exist
@@ -1317,20 +1335,19 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       }
       
       // Use server-controlled filename for security - never trust client data for file paths
-      const contractFilename = `contract-${tradeInId}.pdf`;
-      const contractPath = path.join(contractsDir, contractFilename);
-      const contractUrl = `/uploads/contracts/${contractFilename}`;
+      const signedContractFilename = `contract-${tradeInId}.pdf`;
+      const signedContractPath = path.join(contractsDir, signedContractFilename);
+      const signedContractUrl = `/uploads/contracts/${signedContractFilename}`;
       
       // Write to temp file first for atomic operation
-      const tempPath = contractPath + '.tmp';
+      const tempPath = signedContractPath + '.tmp';
       fs.writeFileSync(tempPath, contractBuffer);
       
       // Atomic rename to final location (prevents partial reads)
-      fs.renameSync(tempPath, contractPath);
-      console.log(`[Contract Signing] Updated contract file with signature: ${contractPath}`);
+      fs.renameSync(tempPath, signedContractPath);
+      console.log(`[Contract Signing] Updated contract file with signature: ${signedContractPath}`);
       
-      // Use consistent contract URL
-      const signedContractUrl = contractUrl;
+      // Use the signedContractUrl already defined above
       const finalUpdatedTradeIn = await storage.updateTradeIn(tradeInId, {
         documentUrl: signedContractUrl,
         status: 'signed'

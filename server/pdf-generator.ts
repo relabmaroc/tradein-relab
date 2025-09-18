@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import QRCode from 'qrcode';
 import { TradeIn, BuyerProfile, CustomerInfo } from '@shared/schema';
 
 export async function generateTradeInDocument(tradeIn: TradeIn, userData: any): Promise<Buffer> {
@@ -143,9 +144,8 @@ export async function generateTradeInDocument(tradeIn: TradeIn, userData: any): 
         const signatureData = tradeIn.signature.split(',')[1] || tradeIn.signature;
         
         // Dessiner l'image de la signature
-        doc.image(Buffer.from(signatureData, 'base64'), {
-          fit: [200, 100],
-          align: 'left'
+        doc.image(Buffer.from(signatureData, 'base64'), 50, doc.y, {
+          fit: [200, 100]
         });
         
         doc.text(`Date: ${new Date().toLocaleDateString()}`, { align: 'left' });
@@ -165,9 +165,9 @@ export async function generateTradeInDocument(tradeIn: TradeIn, userData: any): 
       
       // Add footer
       doc.fontSize(10)
-         .text('Trade-In Evaluation Platform', {
-           align: 'center',
-           y: doc.page.height - 50
+         .text('Trade-In Evaluation Platform', 50, doc.page.height - 50, {
+           width: doc.page.width - 100,
+           align: 'center'
          });
       
       // Finalize the PDF and end the stream
@@ -182,14 +182,35 @@ export async function generateTradeInDocument(tradeIn: TradeIn, userData: any): 
 export async function generateContractDocument(
   tradeIn: TradeIn, 
   buyerProfile: BuyerProfile, 
-  customerInfo: CustomerInfo
+  customerInfo: CustomerInfo,
+  options?: { currency?: string; contractUrl?: string }
 ): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     try {
-      // Create a document
+      // Extract options with defaults
+      const currency = tradeIn.currency || options?.currency || 'MAD';
+      const contractUrl = options?.contractUrl;
+      
+      // Currency formatting helpers
+      const formatCurrency = (amount: number) => {
+        if (currency === 'EUR') {
+          return new Intl.NumberFormat('fr-FR', { 
+            style: 'currency', 
+            currency: 'EUR' 
+          }).format(amount);
+        } else {
+          return `${amount.toFixed(2)} DH`;
+        }
+      };
+      
+      const getCurrencyWord = () => {
+        return currency === 'EUR' ? 'euros' : 'dirhams';
+      };
+      
+      // Create a document with reduced margins for single page
       const doc = new PDFDocument({
         size: 'A4',
-        margin: 50
+        margin: 30  // Reduced from 50 to fit more content
       });
       
       // Buffers for PDF stream
@@ -199,23 +220,23 @@ export async function generateContractDocument(
         resolve(Buffer.concat(buffers));
       });
       
-      // Document header
-      doc.fontSize(18)
+      // Document header - reduced for space optimization
+      doc.fontSize(14)
          .font('Helvetica-Bold')
          .text('CONTRAT DE VENTE D\'APPAREILS ÉLECTRONIQUES D\'OCCASION', { align: 'center' });
       
-      doc.moveDown(2);
+      doc.moveDown(1);
       
       // Contract number and date
       const contractNumber = `CNT-${String(tradeIn.id).padStart(6, '0')}`;
       const contractDate = new Date().toLocaleDateString('fr-FR');
       
-      doc.fontSize(12)
+      doc.fontSize(10)
          .font('Helvetica')
          .text(`Contrat N° : ${contractNumber}`, { align: 'left' });
       doc.text(`Date : ${contractDate}`, { align: 'left' });
       
-      doc.moveDown(2);
+      doc.moveDown(1);
       
       // Parties section
       doc.fontSize(14)
@@ -296,9 +317,9 @@ export async function generateContractDocument(
          .font('Helvetica-Bold')
          .text('Article 2 : Prix');
       
-      doc.fontSize(11)
+      doc.fontSize(10)
          .font('Helvetica')
-         .text(`Le prix de vente de l'appareil est fixé à : ${tradeIn.evaluationValue?.toFixed(2)} DH (${numberToWords(tradeIn.evaluationValue || 0)} dirhams)`);
+         .text(`Le prix de vente de l'appareil est fixé à : ${formatCurrency(tradeIn.evaluationValue || 0)} (${numberToWords(tradeIn.evaluationValue || 0)} ${getCurrencyWord()})`);
       doc.text(`Date de fixation du prix : ${contractDate}`);
       
       doc.moveDown(2);
@@ -353,15 +374,112 @@ export async function generateContractDocument(
          .text(`Date : ${contractDate}`, 50, dateY);
       doc.text(`Date : ${contractDate}`, 300, dateY);
       
-      // Footer
-      doc.fontSize(8)
-         .text('Ce contrat est généré automatiquement par la plateforme Trade-In', {
-           align: 'center',
-           y: doc.page.height - 50
-         });
+      // Add QR Code if contractUrl is provided
+      if (contractUrl) {
+        try {
+          // Generate QR code buffer synchronously
+          QRCode.toBuffer(contractUrl, {
+            width: 80,
+            margin: 1,
+            color: {
+              dark: '#000000',
+              light: '#FFFFFF'
+            }
+          }).then((qrBuffer) => {
+            // Add QR code in bottom right corner
+            doc.image(qrBuffer, doc.page.width - 110, doc.page.height - 110, {
+              fit: [80, 80]
+            });
+            
+            // Add label for QR code
+            doc.fontSize(8)
+               .font('Helvetica')
+               .text('Contrat numérique', doc.page.width - 110, doc.page.height - 25, {
+                 width: 80,
+                 align: 'center'
+               });
+            
+            // Add footer
+            doc.fontSize(8)
+               .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 50, doc.page.height - 50, {
+                 width: doc.page.width - 130, // Leave space for QR code
+                 align: 'center'
+               });
+            
+            // Finalize the PDF after adding QR code
+            doc.end();
+          }).catch((error) => {
+            console.error('Error generating QR code:', error);
+            // Finalize without QR code if there's an error
+            doc.end();
+          });
+        } catch (error) {
+          console.error('Error adding QR code to contract:', error);
+          // Finalize without QR code if there's an error
+          doc.end();
+        }
+      }
       
-      // Finalize the PDF and end the stream
-      doc.end();
+      // Add QR Code and finalize document
+      if (contractUrl) {
+        QRCode.toDataURL(contractUrl, {
+          width: 80,
+          margin: 1,
+          color: {
+            dark: '#000000',
+            light: '#FFFFFF'
+          }
+        }).then((qrDataUrl) => {
+          try {
+            // Convert data URL to buffer
+            const base64Data = qrDataUrl.split(',')[1];
+            const qrBuffer = Buffer.from(base64Data, 'base64');
+            
+            // Add QR code in top right corner
+            doc.image(qrBuffer, doc.page.width - 100, 30, {
+              fit: [80, 80]
+            });
+            
+            // Add label for QR code
+            doc.fontSize(8)
+               .font('Helvetica')
+               .text('Contrat numérique', doc.page.width - 100, 115, {
+                 width: 80,
+                 align: 'center'
+               });
+          } catch (error) {
+            console.error('Error adding QR code image to PDF:', error);
+          }
+          
+          // Add footer and finalize
+          doc.fontSize(8)
+             .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 50, doc.page.height - 50, {
+               width: doc.page.width - 130,
+               align: 'center'
+             });
+          
+          doc.end();
+        }).catch((error) => {
+          console.error('Error generating QR code:', error);
+          // Add footer and finalize without QR
+          doc.fontSize(8)
+             .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 50, doc.page.height - 50, {
+               width: doc.page.width - 100,
+               align: 'center'
+             });
+          
+          doc.end();
+        });
+      } else {
+        // Add footer and finalize without QR code
+        doc.fontSize(8)
+           .text('Ce contrat est généré automatiquement par la plateforme Trade-In', 50, doc.page.height - 50, {
+             width: doc.page.width - 100,
+             align: 'center'
+           });
+        
+        doc.end();
+      }
       
     } catch (error) {
       reject(error);

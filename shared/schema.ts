@@ -28,6 +28,7 @@ export const tradeIns = pgTable("trade_ins", {
   ocrResults: json("ocr_results"),
   featureChecklist: json("feature_checklist"),
   evaluationValue: real("evaluation_value"),
+  currency: text("currency").notNull().default("MAD"), // Currency of the evaluation (MAD, EUR, etc.)
   documentUrl: text("document_url"),
   signature: text("signature"),
   processingMode: text("processing_mode").notNull().default("admin_validation"),

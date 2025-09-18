@@ -145,10 +145,10 @@ export default function TradeInTable({
                       <StatusBadge status={tradeIn.status} />
                     </TableCell>
                     <TableCell className="text-sm text-gray-900">
-                      {tradeIn.evaluationValue ? `$${tradeIn.evaluationValue.toFixed(2)}` : 'N/A'}
+                      {tradeIn.evaluationValue ? `${tradeIn.evaluationValue.toFixed(2)} ${tradeIn.currency || 'MAD'}` : 'N/A'}
                     </TableCell>
                     <TableCell className="text-sm text-gray-500">
-                      {formatDate(tradeIn.createdAt)}
+                      {tradeIn.createdAt ? formatDate(tradeIn.createdAt) : 'N/A'}
                     </TableCell>
                     <TableCell className="text-right text-sm font-medium">
                       {showActions && isAdmin && (tradeIn.status === 'pending' || tradeIn.status === 'pending_review') ? (

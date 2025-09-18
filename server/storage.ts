@@ -568,6 +568,11 @@ export class MemStorage implements IStorage {
       status: tradeInData.status || 'pending',
       processingMode: tradeInData.processingMode || 'admin_validation',
       ...tradeInData,
+      deviceStorage: tradeInData.deviceStorage || null,
+      deviceCondition: tradeInData.deviceCondition || null,
+      deviceDescription: tradeInData.deviceDescription || null,
+      evaluationNotes: tradeInData.evaluationNotes || null,
+      contractUrl: tradeInData.contractUrl || null,
       serialNumber: tradeInData.serialNumber || null,
       photoUrl: tradeInData.photoUrl || null,
       ocrResults: tradeInData.ocrResults || null,
@@ -1453,6 +1458,7 @@ Formatez votre réponse en JSON avec la structure suivante :
     const newEvent: TradeInEvent = {
       id: this.nextId.tradeInEvent++,
       ...event,
+      payload: event.payload || null,
       createdAt: new Date(),
     };
     this.tradeInEvents.push(newEvent);
@@ -1487,6 +1493,11 @@ Formatez votre réponse en JSON avec la structure suivante :
       const newLogistics: TradeInLogistics = {
         id: this.nextId.tradeInLogistics++,
         ...logistics,
+        status: logistics.status || 'label_created',
+        carrier: logistics.carrier || null,
+        trackingNumber: logistics.trackingNumber || null,
+        checkpoints: logistics.checkpoints || null,
+        labelUrl: logistics.labelUrl || null,
         createdAt: new Date(),
         lastUpdate: new Date(),
       };

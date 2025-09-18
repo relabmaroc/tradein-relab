@@ -25,6 +25,9 @@ import {
 import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
+import { db } from "./db";
+import { users } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 // Créer un store de session en mémoire
 const MemoryStore = createMemoryStore(session);
@@ -500,6 +503,7 @@ export class MemStorage implements IStorage {
       role: userData.role || "user",
       credits: userData.credits || 0,
       stripeCustomerId: null,
+      buyerProfile: userData.buyerProfile || null,
     };
     
     this.users.push(newUser);
@@ -566,6 +570,7 @@ export class MemStorage implements IStorage {
       needsRepair: tradeInData.needsRepair || false,
       repairDetails: tradeInData.repairDetails || null,
       repairCost: tradeInData.repairCost || null,
+      customerInfo: tradeInData.customerInfo || null,
     };
     
     this.tradeIns.push(newTradeIn);
@@ -1429,5 +1434,87 @@ Formatez votre réponse en JSON avec la structure suivante :
   }
 }
 
-// Exporter une instance
-export const storage = new MemStorage();
+// Classe DrizzleStorage qui utilise la vraie base de données pour les données utilisateur
+class DrizzleStorage extends MemStorage {
+  constructor() {
+    super();
+  }
+
+  // Override des méthodes utilisateur pour utiliser PostgreSQL
+  async getUser(id: number): Promise<User | undefined> {
+    try {
+      const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting user:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getUser(id);
+    }
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    try {
+      const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting user by username:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getUserByUsername(username);
+    }
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    try {
+      const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting user by email:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getUserByEmail(email);
+    }
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    try {
+      const result = await db.insert(users).values(userData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error creating user:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.createUser(userData);
+    }
+  }
+
+  async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {
+    try {
+      const result = await db.update(users)
+        .set(userData)
+        .where(eq(users.id, id))
+        .returning();
+      
+      if (result.length > 0) {
+        console.log(`[DrizzleStorage] User ${id} updated successfully with buyerProfile:`, userData.buyerProfile ? 'YES' : 'NO');
+        return result[0];
+      }
+      return undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating user:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.updateUser(id, userData);
+    }
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    try {
+      const result = await db.delete(users).where(eq(users.id, id)).returning();
+      return result.length > 0;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error deleting user:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.deleteUser(id);
+    }
+  }
+}
+
+// Exporter une instance qui utilise la vraie base de données
+export const storage = new DrizzleStorage();

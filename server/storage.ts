@@ -26,8 +26,8 @@ import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { users } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { users, tradeIns } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 // Créer un store de session en mémoire
 const MemoryStore = createMemoryStore(session);
@@ -1512,6 +1512,109 @@ class DrizzleStorage extends MemStorage {
       console.error('[DrizzleStorage] Error deleting user:', error);
       // Fallback sur MemStorage en cas d'erreur
       return super.deleteUser(id);
+    }
+  }
+
+  // Override des méthodes TradeIn pour utiliser PostgreSQL
+  async getTradeIn(id: number): Promise<TradeIn | undefined> {
+    try {
+      const result = await db.select().from(tradeIns).where(eq(tradeIns.id, id)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting trade-in:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getTradeIn(id);
+    }
+  }
+
+  async getAllTradeIns(): Promise<TradeIn[]> {
+    try {
+      const result = await db.select().from(tradeIns).orderBy(desc(tradeIns.createdAt));
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting all trade-ins:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getAllTradeIns();
+    }
+  }
+
+  async getTradeInsByUserId(userId: number): Promise<TradeIn[]> {
+    try {
+      const result = await db.select().from(tradeIns)
+        .where(eq(tradeIns.userId, userId))
+        .orderBy(desc(tradeIns.createdAt));
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting trade-ins by user ID:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getTradeInsByUserId(userId);
+    }
+  }
+
+  async getTradeInsByStatus(status: string): Promise<TradeIn[]> {
+    try {
+      const result = await db.select().from(tradeIns)
+        .where(eq(tradeIns.status, status))
+        .orderBy(desc(tradeIns.createdAt));
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting trade-ins by status:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getTradeInsByStatus(status);
+    }
+  }
+
+  async createTradeIn(tradeInData: InsertTradeIn): Promise<TradeIn> {
+    try {
+      const result = await db.insert(tradeIns).values({
+        ...tradeInData,
+        status: tradeInData.status || 'pending',
+        processingMode: tradeInData.processingMode || 'admin_validation',
+        inventoryStatus: tradeInData.inventoryStatus || 'received',
+        needsRepair: tradeInData.needsRepair || false,
+        currency: tradeInData.currency || 'MAD'
+      }).returning();
+      
+      console.log(`[DrizzleStorage] Trade-in created successfully with ID: ${result[0].id}`);
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error creating trade-in:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.createTradeIn(tradeInData);
+    }
+  }
+
+  async updateTradeIn(id: number, tradeInData: Partial<TradeIn>): Promise<TradeIn | undefined> {
+    try {
+      const result = await db.update(tradeIns)
+        .set({
+          ...tradeInData,
+          updatedAt: new Date()
+        })
+        .where(eq(tradeIns.id, id))
+        .returning();
+      
+      if (result.length > 0) {
+        console.log(`[DrizzleStorage] Trade-in ${id} updated successfully`);
+        return result[0];
+      }
+      return undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating trade-in:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.updateTradeIn(id, tradeInData);
+    }
+  }
+
+  async deleteTradeIn(id: number): Promise<boolean> {
+    try {
+      const result = await db.delete(tradeIns).where(eq(tradeIns.id, id)).returning();
+      console.log(`[DrizzleStorage] Trade-in ${id} deleted:`, result.length > 0);
+      return result.length > 0;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error deleting trade-in:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.deleteTradeIn(id);
     }
   }
 }

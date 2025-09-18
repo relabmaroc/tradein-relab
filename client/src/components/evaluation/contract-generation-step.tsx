@@ -169,6 +169,8 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     if (!isBuyerProfileLoading) {
       if (!buyerProfile) {
         setCurrentState('configuration');
+        // Ouvrir automatiquement la modal de configuration
+        setShowBuyerProfileModal(true);
       } else if (!contractUrl && !selectedTradeIn.documentUrl) {
         setCurrentState('generation');
       } else if (!signature && !selectedTradeIn.signature) {

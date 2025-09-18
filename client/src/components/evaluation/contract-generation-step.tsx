@@ -1,17 +1,12 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { buyerProfileInsertSchema, BuyerProfileInsert, BuyerProfile } from "@shared/schema";
+import { BuyerProfile } from "@shared/schema";
 import { SignaturePad } from "@/components/signature/signature-pad";
 import { 
   FileText, 
@@ -27,7 +22,8 @@ import {
   Edit,
   Eye,
   FileSignature,
-  Loader2
+  Loader2,
+  ExternalLink
 } from "lucide-react";
 
 interface ContractGenerationStepProps {
@@ -49,8 +45,7 @@ interface TradeInForContract {
 
 export default function ContractGenerationStep({ tradeInData, onComplete }: ContractGenerationStepProps) {
   const { toast } = useToast();
-  const [currentState, setCurrentState] = useState<'configuration' | 'generation' | 'signature' | 'completed'>('configuration');
-  const [showBuyerProfileModal, setShowBuyerProfileModal] = useState(false);
+  const [currentState, setCurrentState] = useState<'generation' | 'signature' | 'completed'>('generation');
   const [contractUrl, setContractUrl] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
 
@@ -78,49 +73,13 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   };
 
   // Récupérer le profil acheteur
-  const { data: buyerProfile, isLoading: isBuyerProfileLoading, error: buyerProfileError } = useQuery<BuyerProfile>({
+  const { data: buyerProfileData, isLoading: isBuyerProfileLoading, error: buyerProfileError } = useQuery<{buyerProfile: BuyerProfile | null}>({
     queryKey: ['/api/user/profile/buyer'],
     retry: 1
   });
 
-  // Formulaire pour le profil acheteur
-  const buyerProfileForm = useForm<BuyerProfileInsert>({
-    resolver: zodResolver(buyerProfileInsertSchema),
-    defaultValues: {
-      companyName: '',
-      address: {
-        line1: '',
-        line2: '',
-        postalCode: '',
-        city: '',
-        country: 'France'
-      },
-      ice: '',
-      signerName: '',
-      signerTitle: ''
-    }
-  });
+  const buyerProfile = buyerProfileData?.buyerProfile;
 
-  // Mutation pour sauvegarder le profil acheteur
-  const saveBuyerProfileMutation = useMutation({
-    mutationFn: (data: BuyerProfileInsert) => apiRequest('PUT', '/api/user/profile/buyer', data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/user/profile/buyer'] });
-      setShowBuyerProfileModal(false);
-      toast({
-        title: "Profil sauvegardé",
-        description: "Votre profil d'entreprise a été enregistré avec succès",
-      });
-      setCurrentState('generation');
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Erreur",
-        description: error.message || "Erreur lors de la sauvegarde du profil",
-        variant: "destructive",
-      });
-    }
-  });
 
   // Mutation pour générer le contrat
   const generateContractMutation = useMutation({
@@ -167,11 +126,7 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   // Déterminer l'état initial basé sur les données disponibles
   useEffect(() => {
     if (!isBuyerProfileLoading) {
-      if (!buyerProfile) {
-        setCurrentState('configuration');
-        // Ouvrir automatiquement la modal de configuration
-        setShowBuyerProfileModal(true);
-      } else if (!contractUrl && !selectedTradeIn.documentUrl) {
+      if (!contractUrl && !selectedTradeIn.documentUrl) {
         setCurrentState('generation');
       } else if (!signature && !selectedTradeIn.signature) {
         setCurrentState('signature');
@@ -184,11 +139,16 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     }
   }, [buyerProfile, isBuyerProfileLoading, contractUrl, signature, selectedTradeIn]);
 
-  const handleSaveBuyerProfile = (data: BuyerProfileInsert) => {
-    saveBuyerProfileMutation.mutate(data);
-  };
 
   const handleGenerateContract = () => {
+    if (!buyerProfile) {
+      toast({
+        title: "Profil manquant",
+        description: "Veuillez configurer votre profil d'entreprise avant de générer le contrat",
+        variant: "destructive"
+      });
+      return;
+    }
     generateContractMutation.mutate();
   };
 
@@ -284,235 +244,89 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     </Card>
   );
 
-  // Rendu de la configuration du profil acheteur
-  const renderBuyerProfileConfiguration = () => (
-    <Card data-testid="buyer-profile-config">
+  // Rendu du message de profil manquant
+  const renderMissingProfile = () => (
+    <Card data-testid="missing-buyer-profile" className="border-orange-200 dark:border-orange-800">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Settings className="h-5 w-5" />
-          Configuration du profil d'entreprise
+        <CardTitle className="flex items-center gap-2 text-orange-800 dark:text-orange-200">
+          <AlertCircle className="h-5 w-5" />
+          Profil d'entreprise requis
         </CardTitle>
         <CardDescription>
-          Configurez les informations de votre entreprise pour générer le contrat
+          Vous devez configurer votre profil d'entreprise avant de pouvoir générer un contrat
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="flex justify-center">
-          <Dialog open={showBuyerProfileModal} onOpenChange={setShowBuyerProfileModal}>
-            <DialogTrigger asChild>
-              <Button data-testid="button-configure-buyer-profile">
-                <Building2 className="mr-2 h-4 w-4" />
-                Configurer le profil d'entreprise
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Profil d'entreprise</DialogTitle>
-                <DialogDescription>
-                  Saisissez les informations de votre entreprise pour les contrats
-                </DialogDescription>
-              </DialogHeader>
-              <Form {...buyerProfileForm}>
-                <form onSubmit={buyerProfileForm.handleSubmit(handleSaveBuyerProfile)} className="space-y-4">
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="companyName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Raison sociale *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Nom de l'entreprise" {...field} data-testid="input-company-name" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="ice"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>ICE (Identifiant Commun de l'Entreprise) *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="15 chiffres" {...field} data-testid="input-ice" />
-                        </FormControl>
-                        <FormDescription>15 chiffres exactement</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="address.line1"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Adresse *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Numéro et rue" {...field} data-testid="input-address-line1" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="address.line2"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Complément d'adresse</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Bâtiment, étage..." {...field} data-testid="input-address-line2" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="address.postalCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Code postal *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="75001" {...field} data-testid="input-postal-code" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="address.city"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Ville *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Paris" {...field} data-testid="input-city" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="address.country"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Pays *</FormLabel>
-                        <FormControl>
-                          <Input {...field} data-testid="input-country" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <Separator />
-
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="signerName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Nom du signataire</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Prénom Nom" {...field} data-testid="input-signer-name" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="signerTitle"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Titre du signataire</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Directeur général, Gérant..." {...field} data-testid="input-signer-title" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="flex justify-end space-x-2 pt-4">
-                    <Button type="button" variant="outline" onClick={() => setShowBuyerProfileModal(false)}>
-                      Annuler
-                    </Button>
-                    <Button type="submit" disabled={saveBuyerProfileMutation.isPending} data-testid="button-save-buyer-profile">
-                      {saveBuyerProfileMutation.isPending ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Sauvegarde...
-                        </>
-                      ) : (
-                        'Sauvegarder'
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
+      <CardContent className="text-center space-y-4">
+        <div className="mx-auto w-16 h-16 bg-orange-100 dark:bg-orange-900/20 rounded-full flex items-center justify-center">
+          <Building2 className="h-8 w-8 text-orange-600 dark:text-orange-400" />
         </div>
+        <div>
+          <p className="text-orange-800 dark:text-orange-200 font-medium">
+            Profil d'entreprise non configuré
+          </p>
+          <p className="text-orange-600 dark:text-orange-400 text-sm mt-1">
+            Configurez une seule fois les informations de votre entreprise dans votre profil
+          </p>
+        </div>
+        <Link href="/profile">
+          <Button data-testid="button-go-to-profile" size="lg" className="bg-orange-600 hover:bg-orange-700 text-white">
+            <Building2 className="mr-2 h-4 w-4" />
+            Configurer mon profil d'entreprise
+            <ExternalLink className="ml-2 h-4 w-4" />
+          </Button>
+        </Link>
       </CardContent>
     </Card>
   );
 
   // Rendu de la génération de contrat
-  const renderContractGeneration = () => (
-    <Card data-testid="contract-generation">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="h-5 w-5" />
-          Génération du contrat
-        </CardTitle>
-        <CardDescription>
-          Générez le contrat de rachat au format PDF
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="text-center space-y-4">
-        <div className="flex justify-center">
-          <Button 
-            size="lg" 
-            onClick={handleGenerateContract}
-            disabled={generateContractMutation.isPending}
-            data-testid="button-generate-contract"
-          >
-            {generateContractMutation.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Génération en cours...
-              </>
-            ) : (
-              <>
-                <FileText className="mr-2 h-5 w-5" />
-                Générer le contrat
-              </>
-            )}
-          </Button>
-        </div>
-        
-        {buyerProfile && (
+  const renderContractGeneration = () => {
+    if (!buyerProfile) {
+      return renderMissingProfile();
+    }
+
+    return (
+      <Card data-testid="contract-generation">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            Génération du contrat
+          </CardTitle>
+          <CardDescription>
+            Générez le contrat de rachat au format PDF
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="text-center space-y-4">
+          <div className="flex justify-center">
+            <Button 
+              size="lg" 
+              onClick={handleGenerateContract}
+              disabled={generateContractMutation.isPending || !buyerProfile}
+              data-testid="button-generate-contract"
+            >
+              {generateContractMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Génération en cours...
+                </>
+              ) : (
+                <>
+                  <FileText className="mr-2 h-5 w-5" />
+                  Générer le contrat
+                </>
+              )}
+            </Button>
+          </div>
+          
           <div className="text-sm text-gray-600 dark:text-gray-400">
-            <p>✓ Profil d'entreprise configuré</p>
+            <p>✓ Profil d'entreprise configuré ({buyerProfile.companyName})</p>
             <p>✓ Informations client complètes</p>
             <p>✓ Évaluation finalisée</p>
           </div>
-        )}
-      </CardContent>
-    </Card>
-  );
+        </CardContent>
+      </Card>
+    );
+  };
 
   // Rendu de la signature électronique
   const renderSignature = () => (
@@ -643,23 +457,19 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       {/* États de progression */}
       <div className="flex justify-center mb-6">
         <div className="flex items-center space-x-4">
-          <Badge variant={currentState === 'configuration' ? 'default' : currentState === 'generation' || currentState === 'signature' || currentState === 'completed' ? 'secondary' : 'outline'}>
-            1. Configuration
-          </Badge>
           <Badge variant={currentState === 'generation' ? 'default' : currentState === 'signature' || currentState === 'completed' ? 'secondary' : 'outline'}>
-            2. Génération
+            1. Génération
           </Badge>
           <Badge variant={currentState === 'signature' ? 'default' : currentState === 'completed' ? 'secondary' : 'outline'}>
-            3. Signature
+            2. Signature
           </Badge>
           <Badge variant={currentState === 'completed' ? 'default' : 'outline'}>
-            4. Finalisé
+            3. Finalisé
           </Badge>
         </div>
       </div>
 
       {/* Contenu selon l'état */}
-      {currentState === 'configuration' && renderBuyerProfileConfiguration()}
       {currentState === 'generation' && renderContractGeneration()}
       {currentState === 'signature' && renderSignature()}
       {currentState === 'completed' && renderCompleted()}

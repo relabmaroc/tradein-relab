@@ -12,6 +12,7 @@ import Support from "@/pages/support";
 import SupportSlack from "@/pages/support-slack";
 import SupportTawk from "@/pages/support-tawk";
 import Credits from "@/pages/credits";
+import Profile from "@/pages/profile";
 import AdminDashboard from "@/pages/admin/admin-dashboard";
 import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";
 import ManagerDashboard from "@/pages/admin/manager-dashboard";
@@ -100,7 +101,7 @@ function Router() {
       <Route path="/back-analyzer" component={BackAnalyzer} />
       <Route path="/screen-grade" component={ScreenGrade} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
-      <ProtectedRoute path="/profile" component={Dashboard} />
+      <ProtectedRoute path="/profile" component={Profile} />
       
       {/* Routes administrateurs (admin complet) */}
       <RoleProtectedRoute 

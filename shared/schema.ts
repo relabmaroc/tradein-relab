@@ -23,13 +23,18 @@ export const tradeIns = pgTable("trade_ins", {
   status: text("status").notNull().default("pending"), // pending, approved, rejected, completed, signed
   deviceType: text("device_type").notNull(),
   deviceModel: text("device_model").notNull(),
+  deviceStorage: text("device_storage"), // Storage capacity (e.g., "128GB", "256GB")
+  deviceCondition: text("device_condition"), // Device condition (e.g., "Excellent", "Good", "Fair")
+  deviceDescription: text("device_description"), // Additional device description
   serialNumber: text("serial_number"),
   photoUrl: text("photo_url"),
   ocrResults: json("ocr_results"),
   featureChecklist: json("feature_checklist"),
   evaluationValue: real("evaluation_value"),
+  evaluationNotes: text("evaluation_notes"), // Notes from evaluation process
   currency: text("currency").notNull().default("MAD"), // Currency of the evaluation (MAD, EUR, etc.)
   documentUrl: text("document_url"),
+  contractUrl: text("contract_url"), // URL to the signed contract
   signature: text("signature"),
   processingMode: text("processing_mode").notNull().default("admin_validation"),
   adminComment: text("admin_comment"),

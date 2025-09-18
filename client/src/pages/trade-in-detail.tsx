@@ -28,7 +28,7 @@ import {
   Eye,
   Zap
 } from "lucide-react";
-import { TradeIn, TradeInEvent, TradeInLogistics } from "@shared/schema";
+import { TradeIn, TradeInEvent, TradeInLogistics, CustomerInfo } from "@shared/schema";
 
 export default function TradeInDetail() {
   const [, params] = useRoute("/trade-in/:id");
@@ -90,7 +90,8 @@ export default function TradeInDetail() {
     }
   };
 
-  const formatDate = (dateString: string | Date) => {
+  const formatDate = (dateString: string | Date | null) => {
+    if (!dateString) return 'Non défini';
     const date = new Date(dateString);
     return date.toLocaleDateString('fr-FR', {
       year: 'numeric',
@@ -290,7 +291,7 @@ export default function TradeInDetail() {
                 <div>
                   <label className="text-sm font-medium text-gray-500">Valeur d'évaluation</label>
                   <p className="text-lg font-semibold text-gray-900">
-                    {tradeIn.evaluationValue ? `${tradeIn.evaluationValue.toFixed(2)} MAD` : 'En attente'}
+                    {tradeIn.evaluationValue ? `${tradeIn.evaluationValue.toFixed(2)} ${tradeIn.currency}` : 'En attente'}
                   </p>
                 </div>
                 <div>
@@ -323,26 +324,26 @@ export default function TradeInDetail() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-gray-500">Prénom</label>
-                    <p className="text-sm text-gray-900">{tradeIn.customerInfo.firstName}</p>
+                    <p className="text-sm text-gray-900">{(tradeIn.customerInfo as CustomerInfo)?.firstName}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500">Nom</label>
-                    <p className="text-sm text-gray-900">{tradeIn.customerInfo.lastName}</p>
+                    <p className="text-sm text-gray-900">{(tradeIn.customerInfo as CustomerInfo)?.lastName}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500">Numéro d'identité</label>
-                    <p className="text-sm text-gray-900">{tradeIn.customerInfo.idNumber}</p>
+                    <p className="text-sm text-gray-900">{(tradeIn.customerInfo as CustomerInfo)?.idNumber}</p>
                   </div>
                 </div>
                 
-                {tradeIn.customerInfo.address && (
+                {(tradeIn.customerInfo as CustomerInfo)?.address && (
                   <div>
                     <label className="text-sm font-medium text-gray-500">Adresse</label>
                     <div className="text-sm text-gray-900 mt-1">
-                      <p>{tradeIn.customerInfo.address.line1}</p>
-                      {tradeIn.customerInfo.address.line2 && <p>{tradeIn.customerInfo.address.line2}</p>}
-                      <p>{tradeIn.customerInfo.address.postalCode} {tradeIn.customerInfo.address.city}</p>
-                      <p>{tradeIn.customerInfo.address.country}</p>
+                      <p>{(tradeIn.customerInfo as CustomerInfo).address?.line1}</p>
+                      {(tradeIn.customerInfo as CustomerInfo).address?.line2 && <p>{(tradeIn.customerInfo as CustomerInfo).address?.line2}</p>}
+                      <p>{(tradeIn.customerInfo as CustomerInfo).address?.postalCode} {(tradeIn.customerInfo as CustomerInfo).address?.city}</p>
+                      <p>{(tradeIn.customerInfo as CustomerInfo).address?.country}</p>
                     </div>
                   </div>
                 )}
@@ -596,13 +597,13 @@ export default function TradeInDetail() {
                 </div>
 
                 {/* Checkpoints */}
-                {logistics.checkpoints && logistics.checkpoints.length > 0 && (
+                {logistics.checkpoints && Array.isArray(logistics.checkpoints) && logistics.checkpoints.length > 0 && (
                   <div className="mt-6">
                     <h4 className="text-sm font-medium text-gray-900 mb-4" data-testid="checkpoints-title">
                       Points de contrôle
                     </h4>
                     <div className="space-y-3" data-testid="logistics-checkpoints">
-                      {logistics.checkpoints.map((checkpoint: any, index: number) => (
+                      {(logistics.checkpoints as Array<any>).map((checkpoint: any, index: number) => (
                         <div key={index} className="flex items-start space-x-3 p-3 border rounded-lg bg-gray-50" data-testid={`checkpoint-${index}`}>
                           <MapPin className="h-4 w-4 text-gray-500 mt-0.5" />
                           <div className="flex-1 min-w-0">

@@ -108,6 +108,11 @@ export default function WorkflowStepsPanel() {
     );
   }
 
+  // Filtrer les étapes configurables (exclure les étapes 5, 6 et 7 qui sont obligatoires)
+  const configurableSteps = workflowSteps?.filter(step => 
+    !['evaluation_results', 'customer_information', 'contract_signature'].includes(step.stepId)
+  );
+
   return (
     <Card>
       <CardHeader>
@@ -116,12 +121,12 @@ export default function WorkflowStepsPanel() {
           Configuration des étapes du workflow
         </CardTitle>
         <CardDescription>
-          Activez ou désactivez les étapes de l'évaluation. Les étapes désactivées seront ignorées lors du processus d'évaluation.
+          Activez ou désactivez les étapes configurables de l'évaluation. Les étapes "Résultats d'évaluation", "Informations client" et "Contrat et signature" sont obligatoires et toujours activées.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {workflowSteps?.map((step) => (
+          {configurableSteps?.map((step) => (
             <div
               key={step.stepId}
               className="flex items-center justify-between p-4 border rounded-lg bg-gray-50/50"
@@ -186,10 +191,10 @@ export default function WorkflowStepsPanel() {
           ))}
         </div>
         
-        {(!workflowSteps || workflowSteps.length === 0) && (
+        {(!configurableSteps || configurableSteps.length === 0) && (
           <div className="text-center py-8 text-gray-500">
             <Settings className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-            <p>Aucune étape de workflow configurée</p>
+            <p>Aucune étape de workflow configurable</p>
           </div>
         )}
       </CardContent>

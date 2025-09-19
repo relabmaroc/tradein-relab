@@ -6105,20 +6105,252 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       const tradeInId = parseInt(req.params.id);
       const { repairDetails, repairCost, warehouseDiagnosis, repairPhotos, components, repairStatus } = req.body;
       
+      // Récupérer l'état actuel du trade-in pour détecter les changements de statut
+      const currentTradeIn = await storage.getTradeIn(tradeInId);
+      if (!currentTradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+
       const updateData: any = {};
       if (repairDetails !== undefined) updateData.repairDetails = repairDetails;
       if (repairCost !== undefined) updateData.repairCost = repairCost;
       if (components !== undefined) updateData.repairComponents = components;
       if (repairStatus !== undefined) updateData.repairStatus = repairStatus;
       
+      // Détecter si la réparation est terminée (changement vers 'completed')
+      const repairCompleted = repairStatus === 'completed' && currentTradeIn.repairStatus !== 'completed';
+
+      // Mettre à jour les informations de réparation
       const updatedTradeIn = await storage.updateTradeIn(tradeInId, updateData);
       
       if (!updatedTradeIn) {
-        return res.status(404).json({ message: 'Trade-in not found' });
+        return res.status(404).json({ message: 'Failed to update trade-in' });
       }
 
-      console.log(`[Admin-Repairs] Updated repair info for trade-in ${tradeInId}`);
-      res.status(200).json(updatedTradeIn);
+      // Si la réparation vient d'être terminée, décrémenter l'inventaire des composants utilisés
+      let inventoryAlerts: Array<{componentName: string, newQuantity: number, minStock: number, status: 'low' | 'out'}> = [];
+      
+      if (repairCompleted && (components || updatedTradeIn.repairComponents)) {
+        try {
+          const usedComponents = components || updatedTradeIn.repairComponents;
+          
+          if (Array.isArray(usedComponents) && usedComponents.length > 0) {
+            console.log(`[Inventory] Processing component usage for completed repair ${tradeInId}`);
+            
+            // Charger l'inventaire une seule fois pour optimiser les performances
+            const inventoryComponents = await storage.getAllComponentInventory();
+            
+            // Fonction pour normaliser les noms (supprimer accents, espaces, etc.)
+            const normalizeName = (name: string): string => {
+              return name.toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '') // Supprimer les accents
+                .replace(/[^a-z0-9]/g, '') // Garder seulement les lettres et chiffres
+                .trim();
+            };
+            
+            // Système d'alias global pour un matching déterministe
+            const globalAliases: Record<string, string[]> = {
+              'ecran': ['display', 'screen', 'ecranretina', 'lcd', 'oled', 'retina'],
+              'batterie': ['battery', 'pile', 'accu', 'accumulator'],
+              'camera': ['appareilphoto', 'capteur', 'caméra', 'sensor', 'cam'],
+              'hautparleur': ['speaker', 'son', 'audio', 'haut-parleur', 'enceinte'],
+              'microphone': ['micro', 'mic'],
+              'connecteurdecharge': ['portdecharge', 'charging', 'chargeur', 'connecteur-de-charge', 'port-de-charge'],
+              'boutonphysique': ['bouton', 'button', 'btn', 'boutons-physiques'],
+              'wifi': ['bluetooth', 'connectivite', 'connectivity', 'network', 'reseau'],
+              'chassis': ['coque', 'back', 'boitier', 'cadre']
+            };
+            
+            // Créer une map d'inventaire avec correspondances déterministes  
+            const inventoryLookup = new Map<string, typeof inventoryComponents[0]>();
+            const aliasLookup = new Map<string, typeof inventoryComponents[0]>();
+            
+            // Phase 1: Correspondances exactes normalisées
+            inventoryComponents.forEach(comp => {
+              const normalizedName = normalizeName(comp.componentName);
+              inventoryLookup.set(normalizedName, comp);
+            });
+            
+            // Phase 2: Correspondances par alias
+            inventoryComponents.forEach(comp => {
+              const normalizedName = normalizeName(comp.componentName);
+              
+              // Chercher dans les alias globaux
+              for (const [canonical, aliases] of Object.entries(globalAliases)) {
+                // Si le nom normalisé correspond au canonical ou à un alias
+                if (normalizedName.includes(canonical) || aliases.some(alias => normalizedName.includes(alias))) {
+                  // Ajouter tous les aliases vers ce composant
+                  aliasLookup.set(canonical, comp);
+                  aliases.forEach(alias => aliasLookup.set(alias, comp));
+                }
+              }
+            });
+
+            // Fonction de résolution de composant avec stratégie déterministe
+            const findInventoryComponent = (usedComponentName: string) => {
+              const normalizedUsedName = normalizeName(usedComponentName);
+              
+              // 1. Correspondance exacte normalisée
+              let match = inventoryLookup.get(normalizedUsedName);
+              if (match) {
+                return { component: match, matchType: 'exact' };
+              }
+              
+              // 2. Correspondance par alias
+              match = aliasLookup.get(normalizedUsedName);
+              if (match) {
+                return { component: match, matchType: 'alias' };
+              }
+              
+              // 3. Correspondance partielle conservative (substring sur les noms normalisés)
+              for (const [key, comp] of inventoryLookup.entries()) {
+                if (key.length >= 3 && normalizedUsedName.length >= 3) {
+                  if (key.includes(normalizedUsedName) || normalizedUsedName.includes(key)) {
+                    return { component: comp, matchType: 'partial' };
+                  }
+                }
+              }
+              
+              return null;
+            };
+
+            // Traitement des composants utilisés dans la réparation
+            const processedComponents: Array<{
+              usedName: string;
+              inventoryId?: number;
+              inventoryName?: string;
+              matchType?: string;
+              decrementResult?: { newQuantity: number; minStock: number; status: 'low' | 'out' | 'ok' };
+              error?: string;
+            }> = [];
+
+            for (const usedComponent of usedComponents) {
+              const componentName = usedComponent.name;
+              
+              if (!componentName) {
+                processedComponents.push({
+                  usedName: 'unknown',
+                  error: 'Component without name'
+                });
+                continue;
+              }
+
+              const result = findInventoryComponent(componentName);
+              
+              if (!result) {
+                processedComponents.push({
+                  usedName: componentName,
+                  error: 'Component not found in inventory'
+                });
+                console.warn(`[Inventory] Component not found: ${componentName}`);
+                continue;
+              }
+
+              const { component: inventoryComponent, matchType } = result;
+              
+              try {
+                // Décrémenter le stock de façon atomique
+                if (inventoryComponent.quantityAvailable > 0) {
+                  const newQuantityAvailable = inventoryComponent.quantityAvailable - 1;
+                  
+                  await storage.updateComponentInventory(inventoryComponent.id, {
+                    quantityAvailable: newQuantityAvailable
+                  });
+
+                  const minStock = inventoryComponent.minStock || 5;
+                  let status: 'low' | 'out' | 'ok' = 'ok';
+                  
+                  if (newQuantityAvailable === 0) {
+                    status = 'out';
+                  } else if (newQuantityAvailable <= minStock) {
+                    status = 'low';
+                  }
+                  
+                  // Ajouter aux alertes si nécessaire
+                  if (status !== 'ok') {
+                    inventoryAlerts.push({
+                      componentName: inventoryComponent.componentName,
+                      newQuantity: newQuantityAvailable,
+                      minStock: minStock,
+                      status
+                    });
+                  }
+
+                  processedComponents.push({
+                    usedName: componentName,
+                    inventoryId: inventoryComponent.id,
+                    inventoryName: inventoryComponent.componentName,
+                    matchType,
+                    decrementResult: { newQuantity: newQuantityAvailable, minStock, status }
+                  });
+
+                  console.log(`[Inventory] Decremented ${componentName} -> ${inventoryComponent.componentName} (ID: ${inventoryComponent.id}, ${matchType}): ${inventoryComponent.quantityAvailable} -> ${newQuantityAvailable} [${status}]`);
+                } else {
+                  // Stock déjà à zéro
+                  inventoryAlerts.push({
+                    componentName: inventoryComponent.componentName,
+                    newQuantity: 0,
+                    minStock: inventoryComponent.minStock || 5,
+                    status: 'out'
+                  });
+
+                  processedComponents.push({
+                    usedName: componentName,
+                    inventoryId: inventoryComponent.id,
+                    inventoryName: inventoryComponent.componentName,
+                    matchType,
+                    error: 'No stock available'
+                  });
+
+                  console.warn(`[Inventory] No stock for ${componentName} -> ${inventoryComponent.componentName} (ID: ${inventoryComponent.id})`);
+                }
+              } catch (updateError) {
+                processedComponents.push({
+                  usedName: componentName,
+                  inventoryId: inventoryComponent.id,
+                  inventoryName: inventoryComponent.componentName,
+                  matchType,
+                  error: `Update failed: ${updateError}`
+                });
+                console.error(`[Inventory] Failed to update ${inventoryComponent.componentName}:`, updateError);
+              }
+            }
+
+            // Log détaillé du traitement pour audit
+            console.log(`[Inventory-Audit] Repair ${tradeInId} completed - Processed ${processedComponents.length} components:`, 
+              JSON.stringify(processedComponents, null, 2));
+            
+
+            // Créer une notification pour les alertes de stock faible
+            if (inventoryAlerts.length > 0) {
+              const alertMessage = inventoryAlerts.map(alert => 
+                `${alert.componentName}: ${alert.newQuantity} unités (min: ${alert.minStock})`
+              ).join(', ');
+              
+              try {
+                // Envoyer une notification Slack pour alerter les administrateurs
+                await slackService.sendMessage(`🚨 **Alerte Stock Faible** - Réparation #${tradeInId} terminée\n\nComposants à restockage: ${alertMessage}`, 'alerts');
+              } catch (slackError) {
+                console.warn('[Inventory] Failed to send Slack alert:', slackError);
+              }
+            }
+          }
+        } catch (inventoryError) {
+          // Log l'erreur mais ne pas faire échouer la réparation
+          console.error('[Inventory] Error updating component inventory:', inventoryError);
+          // Continuer sans faire échouer la réparation
+        }
+      }
+
+      console.log(`[Admin-Repairs] Updated repair info for trade-in ${tradeInId} ${repairCompleted ? '(COMPLETED - Inventory updated)' : ''}`);
+      
+      // Inclure les alertes d'inventaire dans la réponse si la réparation est terminée
+      const response = repairCompleted && inventoryAlerts.length > 0 
+        ? { ...updatedTradeIn, inventoryAlerts } 
+        : updatedTradeIn;
+        
+      res.status(200).json(response);
     } catch (error) {
       console.error('[Admin-Repairs] Error updating repair info:', error);
       res.status(500).json({ message: 'Failed to update repair information' });

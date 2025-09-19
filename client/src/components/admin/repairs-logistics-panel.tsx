@@ -304,28 +304,37 @@ export default function RepairsLogisticsPanel() {
 
             <TabsContent value="details" className="space-y-4">
               {/* Résumé des coûts */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg border">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-blue-600">{totalPartsCost}€</div>
                   <div className="text-sm text-gray-600">Coût pièces</div>
+                  <div className="text-xs text-blue-500 mt-1">📝 Modifiable</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-green-600">{totalLaborCost}€</div>
                   <div className="text-sm text-gray-600">Main d'œuvre</div>
+                  <div className="text-xs text-green-500 mt-1">⚙️ Calculé en temps réel</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-purple-600">{totalLaborHours}h</div>
                   <div className="text-sm text-gray-600">Temps estimé</div>
+                  <div className="text-xs text-purple-500 mt-1">⏰ Ajustable</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-orange-600">{totalCost}€</div>
                   <div className="text-sm text-gray-600">Total</div>
+                  <div className="text-xs text-orange-500 mt-1">💰 Auto-calculé</div>
                 </div>
               </div>
 
               {/* Détails de chaque besoin identifié */}
               <div className="space-y-3">
-                <h4 className="font-medium">Besoins identifiés:</h4>
+                <div className="flex justify-between items-center">
+                  <h4 className="font-medium">Besoins identifiés:</h4>
+                  <div className="text-sm text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                    🔧 Cliquez sur "Modifier" pour éditer les coûts et délais
+                  </div>
+                </div>
                 {editedComponents.length > 0 ? (
                   editedComponents.map((component, index) => (
                     <div key={index} className="border rounded-lg p-4 bg-white">
@@ -358,68 +367,92 @@ export default function RepairsLogisticsPanel() {
                       
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
-                          <Label className="text-gray-500 text-sm">Coût pièce (€)</Label>
+                          <Label className="text-gray-500 text-sm flex items-center gap-1">
+                            Coût pièce (€)
+                            {editingComponent !== index && <span className="text-blue-500">✏️</span>}
+                          </Label>
                           {editingComponent === index ? (
                             <Input
                               type="number"
                               value={component.cost}
                               onChange={(e) => handleComponentUpdate(index, 'cost', Number(e.target.value))}
-                              className="mt-1"
+                              className="mt-1 border-blue-300 focus:border-blue-500"
+                              placeholder="Prix de la pièce"
                             />
                           ) : (
-                            <div className="font-medium text-lg">{component.cost}€</div>
+                            <div className="font-medium text-lg cursor-pointer hover:text-blue-600 transition-colors">{component.cost}€</div>
                           )}
                         </div>
                         
                         <div>
-                          <Label className="text-gray-500 text-sm">Taux horaire (€/h)</Label>
+                          <Label className="text-gray-500 text-sm flex items-center gap-1">
+                            Taux horaire (€/h)
+                            {editingComponent !== index && <span className="text-green-500">✏️</span>}
+                          </Label>
                           {editingComponent === index ? (
                             <Input
                               type="number"
                               value={component.laborRate}
                               onChange={(e) => handleComponentUpdate(index, 'laborRate', Number(e.target.value))}
-                              className="mt-1"
+                              className="mt-1 border-green-300 focus:border-green-500"
+                              placeholder="€ par heure"
                             />
                           ) : (
-                            <div className="font-medium text-lg">{component.laborRate}€/h</div>
+                            <div className="font-medium text-lg cursor-pointer hover:text-green-600 transition-colors">{component.laborRate}€/h</div>
                           )}
                         </div>
                         
                         <div>
-                          <Label className="text-gray-500 text-sm">Temps (heures)</Label>
+                          <Label className="text-gray-500 text-sm flex items-center gap-1">
+                            Temps (heures)
+                            {editingComponent !== index && <span className="text-purple-500">✏️</span>}
+                          </Label>
                           {editingComponent === index ? (
                             <Input
                               type="number"
                               step="0.5"
                               value={component.laborHours}
                               onChange={(e) => handleComponentUpdate(index, 'laborHours', Number(e.target.value))}
-                              className="mt-1"
+                              className="mt-1 border-purple-300 focus:border-purple-500"
+                              placeholder="Heures nécessaires"
                             />
                           ) : (
-                            <div className="font-medium text-lg">{component.laborHours}h</div>
+                            <div className="font-medium text-lg cursor-pointer hover:text-purple-600 transition-colors">{component.laborHours}h</div>
                           )}
                         </div>
                         
                         <div>
-                          <Label className="text-gray-500 text-sm">Délai (jours)</Label>
+                          <Label className="text-gray-500 text-sm flex items-center gap-1">
+                            Délai (jours)
+                            {editingComponent !== index && <span className="text-orange-500">✏️</span>}
+                          </Label>
                           {editingComponent === index ? (
                             <Input
                               type="number"
                               value={component.estimatedDays}
                               onChange={(e) => handleComponentUpdate(index, 'estimatedDays', Number(e.target.value))}
-                              className="mt-1"
+                              className="mt-1 border-orange-300 focus:border-orange-500"
+                              placeholder="Jours de délai"
                             />
                           ) : (
-                            <div className="font-medium text-lg">{component.estimatedDays} jours</div>
+                            <div className="font-medium text-lg cursor-pointer hover:text-orange-600 transition-colors">{component.estimatedDays} jours</div>
                           )}
                         </div>
                       </div>
                       
                       {editingComponent === index && (
-                        <div className="mt-3 p-3 bg-blue-50 rounded border">
-                          <div className="text-sm font-medium text-blue-800">
-                            Coût M.O.: {(component.laborHours * component.laborRate).toFixed(0)}€ 
-                            | Total: {(component.cost + (component.laborHours * component.laborRate)).toFixed(0)}€
+                        <div className="mt-4 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
+                          <div className="flex items-center justify-between">
+                            <div className="text-sm font-medium text-gray-700">
+                              💡 Calcul en temps réel:
+                            </div>
+                            <div className="text-sm font-bold text-green-700">
+                              Coût M.O.: {(component.laborHours * component.laborRate).toFixed(0)}€ 
+                              | Total: {(component.cost + (component.laborHours * component.laborRate)).toFixed(0)}€
+                            </div>
+                          </div>
+                          <div className="text-xs text-gray-600 mt-1">
+                            ⚡ Les totaux se mettent à jour automatiquement pendant que vous modifiez
                           </div>
                         </div>
                       )}

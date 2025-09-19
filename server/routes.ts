@@ -38,6 +38,7 @@ import {
   insertCreditTransactionSchema,
   creditPackages,
   insertGradeDiscountSchema,
+  insertComponentInventorySchema,
   InsertPromptConfig,
   loginUserInputSchema,
   customerInfoInsertSchema,
@@ -6076,6 +6077,220 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // GET /api/admin/repairs-logistics - Mock data (keep for backward compatibility)
   app.get('/api/admin/repairs-logistics', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     res.status(200).json([]);
+  });
+
+  // ==========================================
+  // COMPONENT INVENTORY ROUTES
+  // ==========================================
+
+  // GET /api/admin/components - Get all components with filtering
+  app.get('/api/admin/components', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const { category, componentType, isActive, lowStock } = req.query;
+      
+      let components = await storage.getAllComponentInventory();
+      
+      // Apply filters
+      if (category) {
+        components = components.filter(comp => comp.category === category);
+      }
+      if (componentType) {
+        components = components.filter(comp => comp.componentType === componentType);
+      }
+      if (isActive !== undefined) {
+        const activeFilter = isActive === 'true';
+        components = components.filter(comp => comp.isActive === activeFilter);
+      }
+      if (lowStock === 'true') {
+        components = components.filter(comp => comp.quantityAvailable <= (comp.minStock || 5));
+      }
+      
+      res.status(200).json(components);
+    } catch (error) {
+      console.error('[Components] Error fetching components:', error);
+      res.status(500).json({ message: 'Failed to fetch components' });
+    }
+  });
+
+  // GET /api/admin/components/:id - Get specific component
+  app.get('/api/admin/components/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const componentId = parseInt(req.params.id);
+      if (isNaN(componentId)) {
+        return res.status(400).json({ message: 'Invalid component ID' });
+      }
+      
+      const component = await storage.getComponentInventory(componentId);
+      if (!component) {
+        return res.status(404).json({ message: 'Component not found' });
+      }
+      
+      res.status(200).json(component);
+    } catch (error) {
+      console.error('[Components] Error fetching component:', error);
+      res.status(500).json({ message: 'Failed to fetch component' });
+    }
+  });
+
+  // POST /api/admin/components - Create new component
+  app.post('/api/admin/components', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const componentData = insertComponentInventorySchema.parse(req.body);
+      const newComponent = await storage.createComponentInventory(componentData);
+      
+      console.log(`[Components] Created component: ${newComponent.componentName}`);
+      res.status(201).json(newComponent);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Invalid component data', errors: error.errors });
+      } else {
+        console.error('[Components] Error creating component:', error);
+        res.status(500).json({ message: 'Failed to create component' });
+      }
+    }
+  });
+
+  // PUT /api/admin/components/:id - Update component
+  app.put('/api/admin/components/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const componentId = parseInt(req.params.id);
+      if (isNaN(componentId)) {
+        return res.status(400).json({ message: 'Invalid component ID' });
+      }
+      
+      const updateData = insertComponentInventorySchema.partial().parse(req.body);
+      const updatedComponent = await storage.updateComponentInventory(componentId, updateData);
+      
+      if (!updatedComponent) {
+        return res.status(404).json({ message: 'Component not found' });
+      }
+      
+      console.log(`[Components] Updated component: ${updatedComponent.componentName}`);
+      res.status(200).json(updatedComponent);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        res.status(400).json({ message: 'Invalid component data', errors: error.errors });
+      } else {
+        console.error('[Components] Error updating component:', error);
+        res.status(500).json({ message: 'Failed to update component' });
+      }
+    }
+  });
+
+  // PATCH /api/admin/components/:id/stock - Update stock levels
+  app.patch('/api/admin/components/:id/stock', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const componentId = parseInt(req.params.id);
+      if (isNaN(componentId)) {
+        return res.status(400).json({ message: 'Invalid component ID' });
+      }
+      
+      const { quantity, quantityAvailable, operation } = req.body;
+      
+      const component = await storage.getComponentInventory(componentId);
+      if (!component) {
+        return res.status(404).json({ message: 'Component not found' });
+      }
+      
+      let newQuantity = component.quantity;
+      let newQuantityAvailable = component.quantityAvailable;
+      
+      if (operation === 'restock') {
+        newQuantity += quantity || 0;
+        newQuantityAvailable += quantity || 0;
+      } else if (operation === 'consume') {
+        newQuantityAvailable = Math.max(0, newQuantityAvailable - (quantity || 0));
+      } else {
+        // Direct update
+        if (quantity !== undefined) newQuantity = quantity;
+        if (quantityAvailable !== undefined) newQuantityAvailable = quantityAvailable;
+      }
+      
+      const updateData = {
+        quantity: newQuantity,
+        quantityAvailable: newQuantityAvailable,
+        lastRestockDate: operation === 'restock' ? new Date() : component.lastRestockDate
+      };
+      
+      const updatedComponent = await storage.updateComponentInventory(componentId, updateData);
+      
+      console.log(`[Components] Updated stock for ${component.componentName}: ${newQuantityAvailable} available`);
+      res.status(200).json(updatedComponent);
+    } catch (error) {
+      console.error('[Components] Error updating stock:', error);
+      res.status(500).json({ message: 'Failed to update stock' });
+    }
+  });
+
+  // DELETE /api/admin/components/:id - Delete component
+  app.delete('/api/admin/components/:id', authenticate, authorize(['admin']), async (req: Request, res: Response) => {
+    try {
+      const componentId = parseInt(req.params.id);
+      if (isNaN(componentId)) {
+        return res.status(400).json({ message: 'Invalid component ID' });
+      }
+      
+      const deleted = await storage.deleteComponentInventory(componentId);
+      if (!deleted) {
+        return res.status(404).json({ message: 'Component not found' });
+      }
+      
+      console.log(`[Components] Deleted component ID: ${componentId}`);
+      res.status(200).json({ message: 'Component deleted successfully' });
+    } catch (error) {
+      console.error('[Components] Error deleting component:', error);
+      res.status(500).json({ message: 'Failed to delete component' });
+    }
+  });
+
+  // GET /api/admin/components/stats - Get inventory statistics
+  app.get('/api/admin/components/stats', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const components = await storage.getAllComponentInventory();
+      
+      const stats = {
+        total: components.length,
+        active: components.filter(c => c.isActive).length,
+        lowStock: components.filter(c => c.quantityAvailable <= (c.minStock || 5)).length,
+        outOfStock: components.filter(c => c.quantityAvailable === 0).length,
+        totalValue: components.reduce((sum, c) => sum + (c.unitCost * c.quantityAvailable), 0),
+        byCategory: {} as Record<string, number>,
+        byComponentType: {} as Record<string, number>,
+        totalCarbonFootprint: components.reduce((sum, c) => sum + ((c.carbonFootprint || 0) * c.quantityAvailable), 0)
+      };
+      
+      // Group by category
+      components.forEach(comp => {
+        stats.byCategory[comp.category] = (stats.byCategory[comp.category] || 0) + 1;
+        stats.byComponentType[comp.componentType] = (stats.byComponentType[comp.componentType] || 0) + 1;
+      });
+      
+      res.status(200).json(stats);
+    } catch (error) {
+      console.error('[Components] Error fetching stats:', error);
+      res.status(500).json({ message: 'Failed to fetch component statistics' });
+    }
+  });
+
+  // GET /api/admin/components/compatible/:model - Get components compatible with a device model
+  app.get('/api/admin/components/compatible/:model', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const deviceModel = req.params.model;
+      const components = await storage.getAllComponentInventory();
+      
+      const compatibleComponents = components.filter(comp => {
+        if (!comp.compatibleModels || !Array.isArray(comp.compatibleModels)) return false;
+        return comp.compatibleModels.some((model: string) => 
+          model.toLowerCase().includes(deviceModel.toLowerCase()) ||
+          deviceModel.toLowerCase().includes(model.toLowerCase())
+        );
+      });
+      
+      res.status(200).json(compatibleComponents);
+    } catch (error) {
+      console.error('[Components] Error fetching compatible components:', error);
+      res.status(500).json({ message: 'Failed to fetch compatible components' });
+    }
   });
 
   return httpServer;

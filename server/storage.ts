@@ -17,6 +17,7 @@ import {
   TradeInEvent, InsertTradeInEvent,
   TradeInLogistics, InsertTradeInLogistics,
   WorkflowStepConfig, InsertWorkflowStepConfig,
+  ComponentInventory, InsertComponentInventory,
 } from "../shared/schema";
 
 import {
@@ -152,6 +153,13 @@ export interface IStorage {
   // Workflow Step Config operations
   getAllWorkflowSteps(): Promise<WorkflowStepConfig[]>;
   getWorkflowStep(stepId: string): Promise<WorkflowStepConfig | undefined>;
+
+  // Component Inventory operations
+  getComponentInventory(id: number): Promise<ComponentInventory | undefined>;
+  getAllComponentInventory(): Promise<ComponentInventory[]>;
+  createComponentInventory(component: InsertComponentInventory): Promise<ComponentInventory>;
+  updateComponentInventory(id: number, componentData: Partial<ComponentInventory>): Promise<ComponentInventory | undefined>;
+  deleteComponentInventory(id: number): Promise<boolean>;
   updateWorkflowStep(stepId: string, stepData: Partial<WorkflowStepConfig>): Promise<WorkflowStepConfig | undefined>;
   getEnabledWorkflowSteps(): Promise<WorkflowStepConfig[]>;
   
@@ -193,6 +201,7 @@ export class MemStorage implements IStorage {
   private workflowStepConfigs: WorkflowStepConfig[] = [];
   private tradeInEvents: TradeInEvent[] = [];
   private tradeInLogistics: TradeInLogistics[] = [];
+  private componentInventory: ComponentInventory[] = [];
   
   // Simple Pricing Rules storage
   private simplePricingRules: any = null;
@@ -222,6 +231,7 @@ export class MemStorage implements IStorage {
     workflowStepConfig: 1,
     tradeInEvent: 1,
     tradeInLogistics: 1,
+    componentInventory: 1,
   };
   
   constructor() {
@@ -986,6 +996,65 @@ export class MemStorage implements IStorage {
     const index = this.partnerInventory.findIndex(inventory => inventory.id === id);
     if (index === -1) return false;
     this.partnerInventory.splice(index, 1);
+    return true;
+  }
+
+  // Component Inventory operations
+  async getComponentInventory(id: number): Promise<ComponentInventory | undefined> {
+    return this.componentInventory.find(component => component.id === id);
+  }
+
+  async getAllComponentInventory(): Promise<ComponentInventory[]> {
+    return [...this.componentInventory];
+  }
+
+  async createComponentInventory(component: InsertComponentInventory): Promise<ComponentInventory> {
+    const newComponent: ComponentInventory = {
+      id: this.nextId.componentInventory++,
+      componentType: component.componentType,
+      componentName: component.componentName,
+      compatibleModels: component.compatibleModels || [],
+      category: component.category || 'repair',
+      quantity: component.quantity || 0,
+      quantityAvailable: component.quantityAvailable || 0,
+      unitCost: component.unitCost,
+      sellingPrice: component.sellingPrice || null,
+      supplier: component.supplier || null,
+      supplierRef: component.supplierRef || null,
+      minStock: component.minStock || 5,
+      maxStock: component.maxStock || 50,
+      location: component.location || null,
+      carbonFootprint: component.carbonFootprint || 0,
+      carbonFootprintUnit: component.carbonFootprintUnit || 'kg_co2',
+      isRecycled: component.isRecycled || false,
+      qualityGrade: component.qualityGrade || 'A',
+      warranty: component.warranty || 90,
+      notes: component.notes || null,
+      isActive: component.isActive !== undefined ? component.isActive : true,
+      lastRestockDate: component.lastRestockDate || null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.componentInventory.push(newComponent);
+    return newComponent;
+  }
+
+  async updateComponentInventory(id: number, componentData: Partial<ComponentInventory>): Promise<ComponentInventory | undefined> {
+    const index = this.componentInventory.findIndex(component => component.id === id);
+    if (index === -1) return undefined;
+
+    this.componentInventory[index] = {
+      ...this.componentInventory[index],
+      ...componentData,
+      updatedAt: new Date(),
+    };
+    return this.componentInventory[index];
+  }
+
+  async deleteComponentInventory(id: number): Promise<boolean> {
+    const index = this.componentInventory.findIndex(component => component.id === id);
+    if (index === -1) return false;
+    this.componentInventory.splice(index, 1);
     return true;
   }
 

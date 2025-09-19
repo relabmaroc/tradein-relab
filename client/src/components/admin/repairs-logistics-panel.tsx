@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   Wrench, 
   Package, 
@@ -16,14 +19,26 @@ import {
   Calendar,
   MapPin,
   Truck,
-  Target
+  Target,
+  Camera,
+  RotateCcw,
+  Upload
 } from "lucide-react";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface RepairItem {
   tradeInId: number;
   deviceType: string;
   deviceModel: string;
+  deviceStorage?: string;
   status: string;
+  needsRepair: boolean;
+  repairDetails?: string;
+  repairCost?: number;
+  evaluationValue?: number;
+  createdAt: string;
+  updatedAt: string;
   diagnosisPhase: 'takein' | 'warehouse' | 'completed';
   components: Array<{
     name: string;
@@ -34,18 +49,9 @@ interface RepairItem {
     estimatedDays: number;
     required: boolean;
   }>;
-  logistics: {
-    currentLocation: string;
-    status: string;
-    carrier?: string;
-    trackingNumber?: string;
-    lastUpdate: string;
-    checkpoints: Array<{
-      location: string;
-      status: string;
-      timestamp: string;
-    }>;
-  };
+  repairStatus: 'pending' | 'in_progress' | 'waiting_parts' | 'completed';
+  repairPhotos?: string[];
+  warehouseDiagnosis?: string;
   diagnosisReliability?: {
     takeInDiagnosis: string[];
     warehouseDiagnosis: string[];
@@ -56,101 +62,90 @@ interface RepairItem {
 export default function RepairsLogisticsPanel() {
   const [selectedTab, setSelectedTab] = useState("active");
   const [selectedRepair, setSelectedRepair] = useState<RepairItem | null>(null);
+  const [editingRepair, setEditingRepair] = useState<number | null>(null);
+  const { toast } = useToast();
 
-  // Simuler des données de réparations avec suivi logistique
-  const mockRepairs: RepairItem[] = [
-    {
-      tradeInId: 123,
-      deviceType: "iPhone",
-      deviceModel: "iPhone 13 Pro",
-      status: "in_repair",
-      diagnosisPhase: "warehouse",
-      components: [
-        {
-          name: "Écran OLED",
-          partType: "new",
-          cost: 185,
+  // Récupérer les trade-ins qui nécessitent des réparations
+  const { data: repairs = [], isLoading } = useQuery<RepairItem[]>({
+    queryKey: ['/api/admin/repairs/trade-ins'],
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // Récupérer les coûts de réparation
+  const { data: repairCosts = [] } = useQuery({
+    queryKey: ['/api/admin/pricing/repairs'],
+    staleTime: 10 * 60 * 1000,
+  });
+
+  // Mutation pour mettre à jour une réparation
+  const updateRepairMutation = useMutation({
+    mutationFn: async ({ tradeInId, updateData }: { tradeInId: number; updateData: any }) => {
+      return apiRequest(`/api/admin/repairs/trade-ins/${tradeInId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updateData),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
+      toast({
+        title: "Succès",
+        description: "Réparation mise à jour avec succès",
+      });
+      setEditingRepair(null);
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur",
+        description: "Erreur lors de la mise à jour de la réparation",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Fonction pour analyser les détails de réparation et extraire les composants
+  const parseRepairDetails = (repairDetails: string, deviceModel: string): RepairItem['components'] => {
+    if (!repairDetails) return [];
+    
+    const components: RepairItem['components'] = [];
+    const details = repairDetails.toLowerCase();
+    
+    // Rechercher les coûts pour ce modèle d'appareil
+    const deviceRepairCosts = repairCosts.find((cost: any) => 
+      cost.model.toLowerCase().includes(deviceModel.toLowerCase().split(' ')[1]) || 
+      deviceModel.toLowerCase().includes(cost.model.toLowerCase())
+    );
+
+    const repairMap = deviceRepairCosts?.repairs || {};
+    
+    // Mapper les termes trouvés aux composants avec leurs coûts
+    const componentMappings = [
+      { keywords: ['écran', 'screen', 'display'], name: 'Écran', key: 'ecran' },
+      { keywords: ['batterie', 'battery'], name: 'Batterie', key: 'batterie' },
+      { keywords: ['caméra', 'camera', 'appareil photo'], name: 'Caméra', key: 'camera' },
+      { keywords: ['haut-parleur', 'speaker', 'son'], name: 'Haut-parleur', key: 'haut_parleur' },
+      { keywords: ['micro'], name: 'Microphone', key: 'micro' },
+      { keywords: ['connecteur', 'charge', 'charging'], name: 'Connecteur de charge', key: 'connecteur_de_charge' },
+      { keywords: ['bouton', 'button'], name: 'Boutons physiques', key: 'boutons_physiques' },
+      { keywords: ['wifi', 'bluetooth'], name: 'Connectivité', key: 'wifi' },
+    ];
+
+    componentMappings.forEach(mapping => {
+      if (mapping.keywords.some(keyword => details.includes(keyword))) {
+        const cost = repairMap[mapping.key] || repairMap[mapping.name] || 50; // Prix par défaut
+        components.push({
+          name: mapping.name,
+          partType: 'new',
+          cost: cost,
           laborHours: 1.5,
           laborRate: 45,
           estimatedDays: 2,
           required: true
-        },
-        {
-          name: "Batterie",
-          partType: "new",
-          cost: 55,
-          laborHours: 0.8,
-          laborRate: 45,
-          estimatedDays: 1,
-          required: true
-        }
-      ],
-      logistics: {
-        currentLocation: "Atelier réparation",
-        status: "in_repair",
-        carrier: "La Poste",
-        trackingNumber: "LX123456789FR",
-        lastUpdate: "2025-01-19T10:30:00Z",
-        checkpoints: [
-          { location: "Réception entrepôt", status: "received", timestamp: "2025-01-18T09:00:00Z" },
-          { location: "Diagnostic complet", status: "diagnosed", timestamp: "2025-01-18T14:30:00Z" },
-          { location: "Atelier réparation", status: "in_repair", timestamp: "2025-01-19T08:00:00Z" }
-        ]
-      },
-      diagnosisReliability: {
-        takeInDiagnosis: ["Écran fissuré", "Batterie faible"],
-        warehouseDiagnosis: ["Écran fissuré", "Batterie défaillante", "Caméra arrière floue"],
-        matchPercentage: 67
+        });
       }
-    },
-    {
-      tradeInId: 124,
-      deviceType: "Samsung",
-      deviceModel: "Galaxy S22",
-      status: "pending_parts",
-      diagnosisPhase: "warehouse",
-      components: [
-        {
-          name: "Écran Super AMOLED",
-          partType: "used",
-          cost: 120,
-          laborHours: 2,
-          laborRate: 45,
-          estimatedDays: 5,
-          required: true
-        },
-        {
-          name: "Module caméra",
-          partType: "new",
-          cost: 95,
-          laborHours: 1,
-          laborRate: 45,
-          estimatedDays: 3,
-          required: false
-        }
-      ],
-      logistics: {
-        currentLocation: "En attente pièces",
-        status: "waiting_parts",
-        lastUpdate: "2025-01-19T11:15:00Z",
-        checkpoints: [
-          { location: "Réception entrepôt", status: "received", timestamp: "2025-01-17T14:00:00Z" },
-          { location: "Diagnostic complet", status: "diagnosed", timestamp: "2025-01-18T09:30:00Z" },
-          { location: "Commande pièces", status: "parts_ordered", timestamp: "2025-01-18T16:00:00Z" }
-        ]
-      },
-      diagnosisReliability: {
-        takeInDiagnosis: ["Écran rayé", "Performances lentes"],
-        warehouseDiagnosis: ["Écran fissuré", "Module caméra défaillant"],
-        matchPercentage: 25
-      }
-    }
-  ];
+    });
 
-  const { data: repairs = mockRepairs, isLoading } = useQuery<RepairItem[]>({
-    queryKey: ['/api/admin/repairs-logistics'],
-    staleTime: 5 * 60 * 1000,
-  });
+    return components;
+  };
 
   // Calculer les KPIs
   const totalRepairs = repairs.length;

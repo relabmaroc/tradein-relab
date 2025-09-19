@@ -6007,5 +6007,76 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
       console.error('Erreur lors du chargement des routes iCloud:', err);
     });
 
+  // Helper function to determine repair status
+  function determineRepairStatus(tradeIn: any): 'pending' | 'in_progress' | 'waiting_parts' | 'completed' {
+    if (!tradeIn.needsRepair) return 'completed';
+    if (tradeIn.repairCost && tradeIn.repairDetails) return 'in_progress';
+    return 'pending';
+  }
+
+  // GET /api/admin/repairs/trade-ins - Get trade-ins that need repairs
+  app.get('/api/admin/repairs/trade-ins', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const allTradeIns = await storage.getTradeIns();
+      
+      // Filter trade-ins that need repairs
+      const repairsNeeded = allTradeIns
+        .filter(tradeIn => tradeIn.needsRepair)
+        .map(tradeIn => ({
+          tradeInId: tradeIn.id,
+          deviceType: tradeIn.deviceType,
+          deviceModel: tradeIn.deviceModel,
+          deviceStorage: tradeIn.deviceStorage,
+          status: tradeIn.status,
+          needsRepair: tradeIn.needsRepair,
+          repairDetails: tradeIn.repairDetails,
+          repairCost: tradeIn.repairCost,
+          evaluationValue: tradeIn.evaluationValue,
+          createdAt: tradeIn.createdAt?.toISOString() || new Date().toISOString(),
+          updatedAt: tradeIn.updatedAt?.toISOString() || new Date().toISOString(),
+          diagnosisPhase: 'warehouse' as const,
+          components: [],
+          repairStatus: determineRepairStatus(tradeIn),
+          repairPhotos: [],
+          warehouseDiagnosis: null
+        }));
+
+      console.log(`[Admin-Repairs] Found ${repairsNeeded.length} trade-ins needing repairs`);
+      res.status(200).json(repairsNeeded);
+    } catch (error) {
+      console.error('[Admin-Repairs] Error fetching repair trade-ins:', error);
+      res.status(500).json({ message: 'Failed to fetch repair trade-ins' });
+    }
+  });
+
+  // PATCH /api/admin/repairs/trade-ins/:id - Update repair information
+  app.patch('/api/admin/repairs/trade-ins/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const { repairDetails, repairCost, warehouseDiagnosis, repairPhotos } = req.body;
+      
+      const updateData: any = {};
+      if (repairDetails !== undefined) updateData.repairDetails = repairDetails;
+      if (repairCost !== undefined) updateData.repairCost = repairCost;
+      
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, updateData);
+      
+      if (!updatedTradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+
+      console.log(`[Admin-Repairs] Updated repair info for trade-in ${tradeInId}`);
+      res.status(200).json(updatedTradeIn);
+    } catch (error) {
+      console.error('[Admin-Repairs] Error updating repair info:', error);
+      res.status(500).json({ message: 'Failed to update repair information' });
+    }
+  });
+  
+  // GET /api/admin/repairs-logistics - Mock data (keep for backward compatibility)
+  app.get('/api/admin/repairs-logistics', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    res.status(200).json([]);
+  });
+
   return httpServer;
 }

@@ -520,3 +520,25 @@ export type InsertTradeInEvent = z.infer<typeof insertTradeInEventSchema>;
 
 export type TradeInLogistics = typeof tradeInLogistics.$inferSelect;
 export type InsertTradeInLogistics = z.infer<typeof insertTradeInLogisticsSchema>;
+
+// Workflow Step Configuration - Pour activer/désactiver les étapes du workflow d'évaluation
+export const workflowStepConfig = pgTable("workflow_step_config", {
+  id: serial("id").primaryKey(),
+  stepId: text("step_id").notNull().unique(), // security_verification, cosmetic_analysis, ai_functional_analysis, configurable_tests, evaluation_results, customer_information, contract_signature
+  stepName: text("step_name").notNull(),
+  stepDescription: text("step_description"),
+  stepOrder: integer("step_order").notNull(),
+  isEnabled: boolean("is_enabled").notNull().default(true),
+  isRequired: boolean("is_required").notNull().default(false), // Certaines étapes peuvent être obligatoires
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertWorkflowStepConfigSchema = createInsertSchema(workflowStepConfig).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type WorkflowStepConfig = typeof workflowStepConfig.$inferSelect;
+export type InsertWorkflowStepConfig = z.infer<typeof insertWorkflowStepConfigSchema>;

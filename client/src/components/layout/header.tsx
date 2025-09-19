@@ -33,6 +33,7 @@ import {
   FileText,
   PanelLeft,
   Headphones,
+  Wrench,
 } from "lucide-react";
 import {
   Sheet,
@@ -146,6 +147,16 @@ export default function Header() {
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
             <Link href="/admin/market-kpi">
               KPI Marché
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
+      
+      links.push(
+        <NavigationMenuItem key="admin-repairs">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/admin/repairs">
+              Réparations
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -306,6 +317,16 @@ export default function Header() {
                       </Button>
                     </SheetClose>
                     
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start" asChild>
+                        <Link href="/admin/repairs">
+                          <div className="flex items-center">
+                            <Wrench className="mr-2 h-4 w-4" />
+                            Réparations
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
                     
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start" asChild>

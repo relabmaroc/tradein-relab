@@ -27,7 +27,6 @@ import {
 import StatsCard from "@/components/dashboard/stats-card";
 import TradeInTable from "@/components/dashboard/trade-in-table";
 import TradeInDetailModal from "@/components/admin/trade-in-detail-modal";
-import RepairsLogisticsPanel from "@/components/admin/repairs-logistics-panel";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
 
@@ -266,7 +265,7 @@ export default function AdminDashboard() {
           onValueChange={setActiveTab}
           className="mt-6"
         >
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="overview" className="flex items-center space-x-2">
               <BarChart className="h-4 w-4" />
               <span>Overview</span>
@@ -274,10 +273,6 @@ export default function AdminDashboard() {
             <TabsTrigger value="validation" className="flex items-center space-x-2">
               <ClipboardCheck className="h-4 w-4" />
               <span>Validation Panel</span>
-            </TabsTrigger>
-            <TabsTrigger value="repairs" className="flex items-center space-x-2">
-              <Smartphone className="h-4 w-4" />
-              <span>Réparations</span>
             </TabsTrigger>
             <TabsTrigger value="reports" className="flex items-center space-x-2">
               <PieChart className="h-4 w-4" />
@@ -442,11 +437,6 @@ export default function AdminDashboard() {
                 )}
               </CardContent>
             </Card>
-          </TabsContent>
-          
-          {/* Repairs Tab */}
-          <TabsContent value="repairs" className="space-y-4 mt-4">
-            <RepairsLogisticsPanel />
           </TabsContent>
           
           {/* Reports Tab */}

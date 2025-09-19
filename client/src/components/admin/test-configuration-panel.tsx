@@ -169,7 +169,7 @@ export default function TestConfigurationPanel() {
     
     if (select) {
       // Ajouter tous les tests de la catégorie
-      setSelectedTests(prev => [...new Set([...prev, ...testsInCategory])]);
+      setSelectedTests(prev => Array.from(new Set([...prev, ...testsInCategory])));
     } else {
       // Retirer tous les tests de la catégorie
       setSelectedTests(prev => prev.filter(id => !testsInCategory.includes(id)));
@@ -191,52 +191,6 @@ export default function TestConfigurationPanel() {
   
   return (
     <div className="space-y-6">
-      {/* Configuration du workflow d'évaluation à 4 étapes */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Workflow d'évaluation à 4 étapes</CardTitle>
-              <CardDescription>
-                Configuration des 4 étapes du processus d'évaluation
-              </CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div className="flex items-center gap-3 p-4 border border-blue-200 rounded-lg bg-blue-50">
-              <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">1</div>
-              <div>
-                <h3 className="font-medium text-blue-800">Vérification de sécurité</h3>
-                <p className="text-sm text-blue-600">Analyse du rapport de sécurité</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-4 border border-green-200 rounded-lg bg-green-50">
-              <div className="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-sm font-bold">2</div>
-              <div>
-                <h3 className="font-medium text-green-800">Analyse cosmétique</h3>
-                <p className="text-sm text-green-600">État physique de l'appareil</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-4 border border-purple-200 rounded-lg bg-purple-50">
-              <div className="w-8 h-8 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm font-bold">3</div>
-              <div>
-                <h3 className="font-medium text-purple-800">Analyse fonctionnelle IA</h3>
-                <p className="text-sm text-purple-600">Tests automatiques</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 p-4 border border-orange-200 rounded-lg bg-orange-50">
-              <div className="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center text-sm font-bold">4</div>
-              <div>
-                <h3 className="font-medium text-orange-800">Tests configurables</h3>
-                <p className="text-sm text-orange-600">À configurer ci-dessous</p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-      
       {/* Configuration de l'étape 4 : Tests configurables */}
       <Card>
         <CardHeader className="pb-3">

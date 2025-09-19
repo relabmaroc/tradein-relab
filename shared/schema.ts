@@ -47,6 +47,8 @@ export const tradeIns = pgTable("trade_ins", {
   needsRepair: boolean("needs_repair").default(false),
   repairDetails: text("repair_details"),
   repairCost: real("repair_cost"),
+  repairComponents: jsonb("repair_components"), // Components structure for repair tracking
+  repairStatus: text("repair_status").default("pending"), // pending, in_progress, waiting_parts, completed
   customerInfo: jsonb("customer_info"), // Customer information after offer acceptance
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

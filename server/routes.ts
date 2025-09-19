@@ -6103,11 +6103,13 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   app.patch('/api/admin/repairs/trade-ins/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
-      const { repairDetails, repairCost, warehouseDiagnosis, repairPhotos } = req.body;
+      const { repairDetails, repairCost, warehouseDiagnosis, repairPhotos, components, repairStatus } = req.body;
       
       const updateData: any = {};
       if (repairDetails !== undefined) updateData.repairDetails = repairDetails;
       if (repairCost !== undefined) updateData.repairCost = repairCost;
+      if (components !== undefined) updateData.repairComponents = components;
+      if (repairStatus !== undefined) updateData.repairStatus = repairStatus;
       
       const updatedTradeIn = await storage.updateTradeIn(tradeInId, updateData);
       

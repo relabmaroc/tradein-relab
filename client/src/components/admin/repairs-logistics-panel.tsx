@@ -135,7 +135,7 @@ export default function RepairsLogisticsPanel() {
   // Enrichir les données de réparation avec les composants analysés
   const repairs = rawRepairs.map(repair => ({
     ...repair,
-    components: parseRepairDetails(repair.repairDetails || '', repair.deviceModel),
+    components: (repair as any).repairComponents || parseRepairDetails(repair.repairDetails || '', repair.deviceModel),
     logistics: {
       currentLocation: "Atelier de réparation",
       status: repair.repairStatus,
@@ -228,18 +228,38 @@ export default function RepairsLogisticsPanel() {
 
     const handleSaveComponent = (index: number) => {
       const component = editedComponents[index];
-      // Ici on sauvegarderait normalement le composant individuel
-      // Pour l'instant, on met à jour les détails de réparation
-      const newDetails = editedComponents
-        .map(c => `${c.name}: ${c.cost}€ pièce + ${(c.laborHours * c.laborRate).toFixed(0)}€ M.O. (${c.laborHours}h à ${c.laborRate}€/h)`)
-        .join('; ');
       
-      handleUpdateRepair('repairDetails', `${repair.repairDetails} - Mise à jour: ${newDetails}`);
-      setEditingComponent(null);
+      // Calculer le coût total des composants
+      const totalPartsCost = editedComponents.reduce((acc, comp) => acc + comp.cost, 0);
+      const totalLaborCost = editedComponents.reduce((acc, comp) => acc + (comp.laborHours * comp.laborRate), 0);
+      const totalCost = totalPartsCost + totalLaborCost;
       
-      toast({
-        title: "Composant sauvegardé",
-        description: `${component.name} mis à jour avec succès`,
+      // Sauvegarder les composants et le coût total
+      updateRepairMutation.mutate({
+        tradeInId: repair.tradeInId,
+        updateData: { 
+          components: editedComponents,
+          repairCost: totalCost
+        }
+      }, {
+        onSuccess: () => {
+          setEditingComponent(null);
+          toast({
+            title: "Composant sauvegardé",
+            description: `${component.name} - Coût: ${component.cost}€, M.O.: ${(component.laborHours * component.laborRate).toFixed(0)}€, Total: ${totalCost.toFixed(0)}€`,
+          });
+          
+          // Rafraîchir les données
+          queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
+        },
+        onError: (error) => {
+          console.error('[RepairSave] Error saving component:', error);
+          toast({
+            title: "Erreur de sauvegarde",
+            description: "Impossible de sauvegarder les modifications du composant",
+            variant: "destructive",
+          });
+        }
       });
     };
 

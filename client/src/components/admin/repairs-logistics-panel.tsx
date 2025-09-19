@@ -66,10 +66,26 @@ export default function RepairsLogisticsPanel() {
   const { toast } = useToast();
 
   // Récupérer les trade-ins qui nécessitent des réparations
-  const { data: repairs = [], isLoading } = useQuery<RepairItem[]>({
+  const { data: rawRepairs = [], isLoading } = useQuery<RepairItem[]>({
     queryKey: ['/api/admin/repairs/trade-ins'],
     staleTime: 2 * 60 * 1000,
   });
+
+  // Enrichir les données de réparation avec les composants analysés
+  const repairs = rawRepairs.map(repair => ({
+    ...repair,
+    components: parseRepairDetails(repair.repairDetails || '', repair.deviceModel),
+    logistics: {
+      currentLocation: "Atelier de réparation",
+      status: repair.repairStatus,
+      lastUpdate: repair.updatedAt,
+      checkpoints: [
+        { location: "Réception", status: "received", timestamp: repair.createdAt },
+        { location: "Diagnostic", status: "diagnosed", timestamp: repair.updatedAt },
+        ...(repair.repairStatus === 'in_progress' ? [{ location: "En réparation", status: "in_repair", timestamp: new Date().toISOString() }] : [])
+      ]
+    }
+  }));
 
   // Récupérer les coûts de réparation
   const { data: repairCosts = [] } = useQuery({
@@ -157,8 +173,10 @@ export default function RepairsLogisticsPanel() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'in_repair': return 'bg-blue-100 text-blue-800';
-      case 'pending_parts': return 'bg-yellow-100 text-yellow-800';
+      case 'in_repair':
+      case 'in_progress': return 'bg-blue-100 text-blue-800';
+      case 'pending_parts':
+      case 'pending': return 'bg-yellow-100 text-yellow-800';
       case 'completed': return 'bg-green-100 text-green-800';
       case 'waiting_parts': return 'bg-orange-100 text-orange-800';
       default: return 'bg-gray-100 text-gray-800';
@@ -187,8 +205,8 @@ export default function RepairsLogisticsPanel() {
               </CardTitle>
               <p className="text-sm text-gray-500">Trade-in #{repair.tradeInId}</p>
             </div>
-            <Badge className={getStatusColor(repair.status)}>
-              {repair.status.replace('_', ' ')}
+            <Badge className={getStatusColor(repair.repairStatus)}>
+              {repair.repairStatus.replace('_', ' ')}
             </Badge>
           </div>
         </CardHeader>
@@ -404,7 +422,7 @@ export default function RepairsLogisticsPanel() {
               <span className="text-sm font-medium">En cours</span>
             </div>
             <div className="text-2xl font-bold">
-              {repairs.filter(r => r.status === 'in_repair').length}
+              {repairs.filter(r => r.repairStatus === 'in_progress' || r.repairStatus === 'in_repair').length}
             </div>
           </CardContent>
         </Card>
@@ -425,7 +443,7 @@ export default function RepairsLogisticsPanel() {
             
             <TabsContent value="active" className="space-y-4">
               {repairs
-                .filter(r => r.status === 'in_repair')
+                .filter(r => r.repairStatus === 'in_progress' || r.repairStatus === 'in_repair')
                 .map(repair => (
                   <RepairDetailCard key={repair.tradeInId} repair={repair} />
                 ))}
@@ -433,7 +451,7 @@ export default function RepairsLogisticsPanel() {
             
             <TabsContent value="pending" className="space-y-4">
               {repairs
-                .filter(r => r.status === 'pending_parts' || r.status === 'waiting_parts')
+                .filter(r => r.repairStatus === 'pending' || r.repairStatus === 'waiting_parts')
                 .map(repair => (
                   <RepairDetailCard key={repair.tradeInId} repair={repair} />
                 ))}
@@ -441,7 +459,7 @@ export default function RepairsLogisticsPanel() {
             
             <TabsContent value="completed" className="space-y-4">
               {repairs
-                .filter(r => r.status === 'completed')
+                .filter(r => r.repairStatus === 'completed')
                 .map(repair => (
                   <RepairDetailCard key={repair.tradeInId} repair={repair} />
                 ))}

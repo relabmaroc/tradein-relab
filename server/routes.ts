@@ -6017,7 +6017,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   // GET /api/admin/repairs/trade-ins - Get trade-ins that need repairs
   app.get('/api/admin/repairs/trade-ins', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
-      const allTradeIns = await storage.getTradeIns();
+      const allTradeIns = await storage.getAllTradeIns();
       
       // Filter trade-ins that need repairs
       const repairsNeeded = allTradeIns

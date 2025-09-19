@@ -52,6 +52,16 @@ interface RepairItem {
   repairStatus: 'pending' | 'in_progress' | 'waiting_parts' | 'completed';
   repairPhotos?: string[];
   warehouseDiagnosis?: string;
+  logistics?: {
+    currentLocation: string;
+    status: string;
+    lastUpdate: string;
+    checkpoints: Array<{
+      location: string;
+      status: string;
+      timestamp: string;
+    }>;
+  };
   diagnosisReliability?: {
     takeInDiagnosis: string[];
     warehouseDiagnosis: string[];
@@ -65,57 +75,10 @@ export default function RepairsLogisticsPanel() {
   const [editingRepair, setEditingRepair] = useState<number | null>(null);
   const { toast } = useToast();
 
-  // Récupérer les trade-ins qui nécessitent des réparations
-  const { data: rawRepairs = [], isLoading } = useQuery<RepairItem[]>({
-    queryKey: ['/api/admin/repairs/trade-ins'],
-    staleTime: 2 * 60 * 1000,
-  });
-
-  // Enrichir les données de réparation avec les composants analysés
-  const repairs = rawRepairs.map(repair => ({
-    ...repair,
-    components: parseRepairDetails(repair.repairDetails || '', repair.deviceModel),
-    logistics: {
-      currentLocation: "Atelier de réparation",
-      status: repair.repairStatus,
-      lastUpdate: repair.updatedAt,
-      checkpoints: [
-        { location: "Réception", status: "received", timestamp: repair.createdAt },
-        { location: "Diagnostic", status: "diagnosed", timestamp: repair.updatedAt },
-        ...(repair.repairStatus === 'in_progress' ? [{ location: "En réparation", status: "in_repair", timestamp: new Date().toISOString() }] : [])
-      ]
-    }
-  }));
-
   // Récupérer les coûts de réparation
   const { data: repairCosts = [] } = useQuery({
     queryKey: ['/api/admin/pricing/repairs'],
     staleTime: 10 * 60 * 1000,
-  });
-
-  // Mutation pour mettre à jour une réparation
-  const updateRepairMutation = useMutation({
-    mutationFn: async ({ tradeInId, updateData }: { tradeInId: number; updateData: any }) => {
-      return apiRequest(`/api/admin/repairs/trade-ins/${tradeInId}`, {
-        method: 'PATCH',
-        body: JSON.stringify(updateData),
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
-      toast({
-        title: "Succès",
-        description: "Réparation mise à jour avec succès",
-      });
-      setEditingRepair(null);
-    },
-    onError: (error) => {
-      toast({
-        title: "Erreur",
-        description: "Erreur lors de la mise à jour de la réparation",
-        variant: "destructive",
-      });
-    },
   });
 
   // Fonction pour analyser les détails de réparation et extraire les composants
@@ -162,6 +125,57 @@ export default function RepairsLogisticsPanel() {
 
     return components;
   };
+
+  // Récupérer les trade-ins qui nécessitent des réparations
+  const { data: rawRepairs = [], isLoading } = useQuery<RepairItem[]>({
+    queryKey: ['/api/admin/repairs/trade-ins'],
+    staleTime: 2 * 60 * 1000,
+  });
+
+  // Enrichir les données de réparation avec les composants analysés
+  const repairs = rawRepairs.map(repair => ({
+    ...repair,
+    components: parseRepairDetails(repair.repairDetails || '', repair.deviceModel),
+    logistics: {
+      currentLocation: "Atelier de réparation",
+      status: repair.repairStatus,
+      lastUpdate: repair.updatedAt,
+      checkpoints: [
+        { location: "Réception", status: "received", timestamp: repair.createdAt },
+        { location: "Diagnostic", status: "diagnosed", timestamp: repair.updatedAt },
+        ...(repair.repairStatus === 'in_progress' ? [{ location: "En réparation", status: "in_repair", timestamp: new Date().toISOString() }] : [])
+      ]
+    }
+  }));
+
+  // Mutation pour mettre à jour une réparation
+  const updateRepairMutation = useMutation({
+    mutationFn: async ({ tradeInId, updateData }: { tradeInId: number; updateData: any }) => {
+      const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updateData),
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
+      toast({
+        title: "Succès",
+        description: "Réparation mise à jour avec succès",
+      });
+      setEditingRepair(null);
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur",
+        description: "Erreur lors de la mise à jour de la réparation",
+        variant: "destructive",
+      });
+    },
+  });
 
   // Calculer les KPIs
   const totalRepairs = repairs.length;
@@ -280,20 +294,18 @@ export default function RepairsLogisticsPanel() {
                     <MapPin className="h-4 w-4 text-blue-600" />
                     <span className="font-medium">Position actuelle</span>
                   </div>
-                  <p className="text-sm text-gray-600">{repair.logistics.currentLocation}</p>
+                  <p className="text-sm text-gray-600">{repair.logistics?.currentLocation}</p>
                 </div>
                 
-                {repair.logistics.trackingNumber && (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Truck className="h-4 w-4 text-green-600" />
-                      <span className="font-medium">Suivi</span>
-                    </div>
-                    <p className="text-sm text-gray-600">
-                      {repair.logistics.carrier} - {repair.logistics.trackingNumber}
-                    </p>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Truck className="h-4 w-4 text-green-600" />
+                    <span className="font-medium">Statut</span>
                   </div>
-                )}
+                  <p className="text-sm text-gray-600">
+                    {repair.logistics?.status || 'En cours'}
+                  </p>
+                </div>
               </div>
               
               <div className="space-y-3">
@@ -301,7 +313,7 @@ export default function RepairsLogisticsPanel() {
                   <Calendar className="h-4 w-4" />
                   Historique des étapes
                 </h4>
-                {repair.logistics.checkpoints.map((checkpoint, index) => (
+                {repair.logistics?.checkpoints.map((checkpoint: any, index: number) => (
                   <div key={index} className="flex items-center gap-3 p-2 bg-gray-50 rounded">
                     <CheckCircle className="h-4 w-4 text-green-600" />
                     <div className="flex-1">

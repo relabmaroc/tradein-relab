@@ -40,7 +40,7 @@ export default function TradeInDetail() {
   const tradeInId = params?.id ? parseInt(params.id) : null;
 
   const { data: tradeIn, isLoading, error, refetch } = useQuery({
-    queryKey: ['/api/trade-ins', tradeInId, 'detail-v2'],
+    queryKey: [`/api/trade-ins/${tradeInId}`],
     enabled: !!tradeInId,
     staleTime: 0, // Force fresh data
     gcTime: 0, // Don't cache
@@ -48,19 +48,19 @@ export default function TradeInDetail() {
 
   // Fetch trade-in history
   const { data: history, isLoading: historyLoading } = useQuery<TradeInEvent[]>({
-    queryKey: ['/api/trade-ins', tradeInId, 'history'],
+    queryKey: [`/api/trade-ins/${tradeInId}/history`],
     enabled: !!tradeInId
   });
 
   // Fetch trade-in logistics
   const { data: logistics, isLoading: logisticsLoading } = useQuery<TradeInLogistics>({
-    queryKey: ['/api/trade-ins', tradeInId, 'logistics'],
+    queryKey: [`/api/trade-ins/${tradeInId}/logistics`],
     enabled: !!tradeInId
   });
 
   // Fetch seller information
   const { data: seller, isLoading: sellerLoading } = useQuery<{id: number, username: string, email: string, role: string, phone?: string}>({
-    queryKey: ['/api/users', tradeIn?.userId],
+    queryKey: [`/api/users/${tradeIn?.userId}`],
     enabled: !!tradeIn?.userId
   });
 

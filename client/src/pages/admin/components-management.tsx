@@ -17,8 +17,8 @@ import {
   AlertTriangle
 } from "lucide-react";
 import { Link } from "wouter";
-import { ComponentEditModal } from "@/components/admin/component-edit-modal";
-import { ComponentAddModal } from "@/components/admin/component-add-modal";
+// import { ComponentEditModal } from "@/components/admin/component-edit-modal";
+// import { ComponentAddModal } from "@/components/admin/component-add-modal";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
@@ -201,8 +201,8 @@ export default function ComponentsManagement() {
         </Card>
       </div>
 
-      {/* Modals */}
-      <ComponentEditModal
+      {/* Modals - Temporarily disabled for testing */}
+      {/* <ComponentEditModal
         componentId={selectedComponentId}
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
@@ -213,7 +213,7 @@ export default function ComponentsManagement() {
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onSuccess={() => refetch()}
-      />
+      /> */}
 
       {/* Tableau des composants */}
       <Card>

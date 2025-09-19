@@ -48,9 +48,5 @@ externalPort = 3001
 localPort = 42221
 externalPort = 3000
 
-[[ports]]
-localPort = 43319
-externalPort = 3003
-
 [agent]
 integrations = ["javascript_sendgrid==1.0.0", "javascript_slack==1.0.0", "javascript_websocket==1.0.0", "javascript_anthropic==1.0.0", "javascript_stripe==1.0.0"]

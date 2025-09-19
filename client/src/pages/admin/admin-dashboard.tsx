@@ -7,7 +7,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   BarChart,
   PieChart,
-  Users,
   Smartphone,
   ClipboardCheck,
   Clock,
@@ -16,12 +15,7 @@ import {
   CheckCircle,
   XCircle,
   X,
-  Filter,
-  Edit,
-  Trash,
-  UserCheck,
-  UserPlus,
-  BadgeCheck
+  Filter
 } from "lucide-react";
 import {
   Select,
@@ -33,7 +27,6 @@ import {
 import StatsCard from "@/components/dashboard/stats-card";
 import TradeInTable from "@/components/dashboard/trade-in-table";
 import TradeInDetailModal from "@/components/admin/trade-in-detail-modal";
-import { UserEditModal } from "@/components/admin/user-edit-modal";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
 
@@ -46,8 +39,6 @@ export default function AdminDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   // For user edit modal
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [, params] = useLocation();
   
   // For status filtering
@@ -267,12 +258,6 @@ export default function AdminDashboard() {
           onClose={handleCloseModal}
         />
         
-        {/* User Edit Modal */}
-        <UserEditModal
-          userId={selectedUserId}
-          isOpen={isUserModalOpen}
-          onClose={() => setIsUserModalOpen(false)}
-        />
         
         <Tabs 
           defaultValue="overview" 
@@ -280,7 +265,7 @@ export default function AdminDashboard() {
           onValueChange={setActiveTab}
           className="mt-6"
         >
-          <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:grid-cols-4">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="overview" className="flex items-center space-x-2">
               <BarChart className="h-4 w-4" />
               <span>Overview</span>
@@ -293,12 +278,6 @@ export default function AdminDashboard() {
               <PieChart className="h-4 w-4" />
               <span>Reports</span>
             </TabsTrigger>
-            {user?.role === "admin" && (
-              <TabsTrigger value="users" className="flex items-center space-x-2">
-                <Users className="h-4 w-4" />
-                <span>User Management</span>
-              </TabsTrigger>
-            )}
           </TabsList>
           
           {/* Overview Tab */}
@@ -515,96 +494,6 @@ export default function AdminDashboard() {
           </TabsContent>
           
 
-          {/* User Management Tab (Admin Only) */}
-          {user?.role === "admin" && (
-            <TabsContent value="users" className="space-y-4 mt-4">
-              <Card>
-                <CardHeader className="px-6 flex flex-row items-center justify-between">
-                  <CardTitle>User Management</CardTitle>
-                  <Button size="sm">
-                    <Users className="mr-2 h-4 w-4" />
-                    Add New User
-                  </Button>
-                </CardHeader>
-                <CardContent>
-                  {isUsersLoading ? (
-                    <div className="text-center py-4">Loading users...</div>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full table-auto">
-                        <thead>
-                          <tr className="bg-muted/50 text-left">
-                            <th className="p-2 font-medium">ID</th>
-                            <th className="p-2 font-medium">Username</th>
-                            <th className="p-2 font-medium">Email</th>
-                            <th className="p-2 font-medium">Role</th>
-                            <th className="p-2 font-medium">Needs Validation</th>
-                            <th className="p-2 font-medium">Created</th>
-                            <th className="p-2 font-medium">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {users?.map((user) => (
-                            <tr key={user.id} className="border-b">
-                              <td className="p-2">{user.id}</td>
-                              <td className="p-2">{user.username}</td>
-                              <td className="p-2">{user.email}</td>
-                              <td className="p-2">
-                                <span className={`px-2 py-1 rounded-full text-xs ${
-                                  user.role === 'admin' 
-                                    ? 'bg-red-100 text-red-800' 
-                                    : user.role === 'mid_admin' 
-                                    ? 'bg-amber-100 text-amber-800' 
-                                    : 'bg-green-100 text-green-800'
-                                }`}>
-                                  {user.role}
-                                </span>
-                              </td>
-                              <td className="p-2">
-                                {user.needsValidation ? (
-                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-800">
-                                    <BadgeCheck className="h-3 w-3 mr-1" />
-                                    Oui
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">
-                                    <X className="h-3 w-3 mr-1" />
-                                    Non
-                                  </span>
-                                )}
-                              </td>
-                              <td className="p-2">
-                                {new Date(user.createdAt).toLocaleDateString()}
-                              </td>
-                              <td className="p-2">
-                                <div className="flex space-x-2">
-                                  <Button 
-                                    variant="outline" 
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedUserId(user.id);
-                                      setIsUserModalOpen(true);
-                                    }}
-                                  >
-                                    <Edit className="h-3 w-3 mr-1" />
-                                    Edit
-                                  </Button>
-                                  <Button variant="destructive" size="sm">
-                                    <Trash className="h-3 w-3 mr-1" />
-                                    Delete
-                                  </Button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          )}
         </Tabs>
       </div>
     </AdminProtectedRoute>

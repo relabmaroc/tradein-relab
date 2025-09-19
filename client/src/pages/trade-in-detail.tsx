@@ -297,7 +297,7 @@ export default function TradeInDetail() {
                 <div>
                   <label className="text-sm font-medium text-gray-500">Valeur d'évaluation</label>
                   <p className="text-lg font-semibold text-gray-900">
-                    {tradeIn.evaluationValue ? `${tradeIn.evaluationValue.toFixed(2)} ${tradeIn.currency}` : 'En attente'}
+                    {tradeIn.evaluationValue !== null && tradeIn.evaluationValue !== undefined ? `${tradeIn.evaluationValue.toFixed(2)} ${tradeIn.currency}` : 'En attente'}
                   </p>
                 </div>
                 <div>
@@ -405,7 +405,7 @@ export default function TradeInDetail() {
                   </div>
                 )}
 
-                {tradeIn.repairCost && (
+                {tradeIn.repairCost !== null && tradeIn.repairCost !== undefined && (
                   <div>
                     <label className="text-sm font-medium text-gray-500">Coût de réparation</label>
                     <p className="text-sm text-gray-900">{tradeIn.repairCost} {tradeIn.currency}</p>
@@ -426,7 +426,7 @@ export default function TradeInDetail() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  {tradeIn.diagnosticScore && (
+                  {tradeIn.diagnosticScore !== null && tradeIn.diagnosticScore !== undefined && (
                     <div>
                       <label className="text-sm font-medium text-gray-500">Score diagnostic</label>
                       <p className="text-lg font-semibold text-gray-900">{tradeIn.diagnosticScore}/100</p>

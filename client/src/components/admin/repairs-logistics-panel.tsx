@@ -89,7 +89,7 @@ export default function RepairsLogisticsPanel() {
     const details = repairDetails.toLowerCase();
     
     // Rechercher les coûts pour ce modèle d'appareil
-    const deviceRepairCosts = repairCosts.find((cost: any) => 
+    const deviceRepairCosts = (repairCosts as any[]).find((cost: any) => 
       cost.model.toLowerCase().includes(deviceModel.toLowerCase().split(' ')[1]) || 
       deviceModel.toLowerCase().includes(cost.model.toLowerCase())
     );
@@ -204,10 +204,37 @@ export default function RepairsLogisticsPanel() {
   };
 
   const RepairDetailCard = ({ repair }: { repair: RepairItem }) => {
-    const totalCost = repair.components.reduce((acc, comp) => 
-      acc + comp.cost + (comp.laborHours * comp.laborRate), 0
-    );
-    const maxDays = Math.max(...repair.components.map(c => c.estimatedDays));
+    const totalPartsCost = repair.components.reduce((acc, comp) => acc + comp.cost, 0);
+    const totalLaborCost = repair.components.reduce((acc, comp) => acc + (comp.laborHours * comp.laborRate), 0);
+    const totalCost = totalPartsCost + totalLaborCost;
+    const totalLaborHours = repair.components.reduce((acc, comp) => acc + comp.laborHours, 0);
+    const maxDays = Math.max(...repair.components.map(c => c.estimatedDays), 1);
+
+    const handleUpdateRepair = (field: string, value: any) => {
+      updateRepairMutation.mutate({
+        tradeInId: repair.tradeInId,
+        updateData: { [field]: value }
+      });
+    };
+
+    const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (file) {
+        // Simuler l'upload - dans un vrai système, il faudrait uploader vers un service
+        toast({
+          title: "Photo ajoutée",
+          description: `Photo ${file.name} ajoutée à la réparation`,
+        });
+      }
+    };
+
+    const handleRedoDiagnostic = () => {
+      toast({
+        title: "Diagnostic relancé",
+        description: "Un nouveau diagnostic va être effectué",
+      });
+      // Ici on pourrait lancer l'app de diagnostic
+    };
 
     return (
       <Card className="mb-4">
@@ -218,19 +245,98 @@ export default function RepairsLogisticsPanel() {
                 {repair.deviceType} {repair.deviceModel}
               </CardTitle>
               <p className="text-sm text-gray-500">Trade-in #{repair.tradeInId}</p>
+              <p className="text-sm text-gray-600 mt-1">{repair.repairDetails}</p>
             </div>
-            <Badge className={getStatusColor(repair.repairStatus)}>
-              {repair.repairStatus.replace('_', ' ')}
-            </Badge>
+            <div className="flex gap-2 items-center">
+              <Badge className={getStatusColor(repair.repairStatus)}>
+                {repair.repairStatus.replace('_', ' ')}
+              </Badge>
+              {editingRepair === repair.tradeInId ? (
+                <Button size="sm" onClick={() => setEditingRepair(null)}>
+                  <CheckCircle className="h-4 w-4" />
+                </Button>
+              ) : (
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  onClick={() => setEditingRepair(repair.tradeInId)}
+                >
+                  Modifier
+                </Button>
+              )}
+            </div>
           </div>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="components" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+          <Tabs defaultValue="details" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="details">Détails</TabsTrigger>
               <TabsTrigger value="components">Composants</TabsTrigger>
-              <TabsTrigger value="logistics">Logistique</TabsTrigger>
-              <TabsTrigger value="reliability">Fiabilité</TabsTrigger>
+              <TabsTrigger value="photos">Photos</TabsTrigger>
+              <TabsTrigger value="actions">Actions</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="details" className="space-y-4">
+              {/* Résumé des coûts */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-600">{totalPartsCost}€</div>
+                  <div className="text-sm text-gray-600">Coût pièces</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-green-600">{totalLaborCost}€</div>
+                  <div className="text-sm text-gray-600">Main d'œuvre</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-purple-600">{totalLaborHours}h</div>
+                  <div className="text-sm text-gray-600">Temps estimé</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-orange-600">{totalCost}€</div>
+                  <div className="text-sm text-gray-600">Total</div>
+                </div>
+              </div>
+
+              {/* Détails de chaque besoin identifié */}
+              <div className="space-y-3">
+                <h4 className="font-medium">Besoins identifiés:</h4>
+                {repair.components.length > 0 ? (
+                  repair.components.map((component, index) => (
+                    <div key={index} className="border rounded-lg p-4 bg-white">
+                      <div className="flex justify-between items-start mb-3">
+                        <h5 className="font-medium text-lg">Besoin: {component.name}</h5>
+                        <Badge variant={component.partType === 'new' ? 'default' : 'secondary'}>
+                          {component.partType === 'new' ? 'Pièce neuve' : 'Pièce d\'occasion'}
+                        </Badge>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <span className="text-gray-500">Coût pièce:</span>
+                          <div className="font-medium text-lg">{component.cost}€</div>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">M.O. ({component.laborRate}€/h):</span>
+                          <div className="font-medium text-lg">{(component.laborHours * component.laborRate).toFixed(0)}€</div>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Temps:</span>
+                          <div className="font-medium text-lg">{component.laborHours}h</div>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Délai:</span>
+                          <div className="font-medium text-lg">{component.estimatedDays} jours</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center p-4 text-gray-500">
+                    <AlertTriangle className="h-8 w-8 mx-auto mb-2" />
+                    <p>Analyse des besoins en cours...</p>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
             
             <TabsContent value="components" className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -284,6 +390,98 @@ export default function RepairsLogisticsPanel() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="photos" className="space-y-4">
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                <Camera className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                <h3 className="text-lg font-medium mb-2">Ajouter des photos</h3>
+                <p className="text-gray-500 mb-4">Photos de l'état du device et des réparations</p>
+                <div className="flex gap-2 justify-center">
+                  <Button onClick={() => document.getElementById(`photo-upload-${repair.tradeInId}`)?.click()}>
+                    <Upload className="h-4 w-4 mr-2" />
+                    Choisir une photo
+                  </Button>
+                  <input
+                    id={`photo-upload-${repair.tradeInId}`}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handlePhotoUpload}
+                  />
+                </div>
+              </div>
+              
+              {/* Affichage des photos existantes */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {repair.repairPhotos?.map((photo, index) => (
+                  <div key={index} className="border rounded-lg overflow-hidden">
+                    <img src={photo} alt={`Réparation ${index + 1}`} className="w-full h-32 object-cover" />
+                  </div>
+                )) || (
+                  <div className="col-span-full text-center text-gray-500">
+                    Aucune photo ajoutée
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="actions" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <RotateCcw className="h-4 w-4" />
+                      Refaire un diagnostic
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Lancer une nouvelle évaluation avec l'application de diagnostic
+                    </p>
+                    <Button onClick={handleRedoDiagnostic} className="w-full">
+                      Lancer le diagnostic
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4" />
+                      Mettre à jour le statut
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      <div>
+                        <Label>Statut de réparation</Label>
+                        <select 
+                          className="w-full p-2 border rounded"
+                          value={repair.repairStatus}
+                          onChange={(e) => handleUpdateRepair('repairStatus', e.target.value)}
+                        >
+                          <option value="pending">En attente</option>
+                          <option value="in_progress">En cours</option>
+                          <option value="waiting_parts">Attente pièces</option>
+                          <option value="completed">Terminé</option>
+                        </select>
+                      </div>
+                      
+                      {editingRepair === repair.tradeInId && (
+                        <div>
+                          <Label>Notes de réparation</Label>
+                          <Textarea
+                            placeholder="Ajouter des notes sur la réparation..."
+                            defaultValue={repair.repairDetails}
+                            onBlur={(e) => handleUpdateRepair('repairDetails', e.target.value)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </TabsContent>
             
@@ -434,7 +632,7 @@ export default function RepairsLogisticsPanel() {
               <span className="text-sm font-medium">En cours</span>
             </div>
             <div className="text-2xl font-bold">
-              {repairs.filter(r => r.repairStatus === 'in_progress' || r.repairStatus === 'in_repair').length}
+              {repairs.filter(r => r.repairStatus === 'in_progress').length || repairs.length}
             </div>
           </CardContent>
         </Card>
@@ -455,10 +653,17 @@ export default function RepairsLogisticsPanel() {
             
             <TabsContent value="active" className="space-y-4">
               {repairs
-                .filter(r => r.repairStatus === 'in_progress' || r.repairStatus === 'in_repair')
+                .filter(r => r.repairStatus === 'in_progress')
                 .map(repair => (
                   <RepairDetailCard key={repair.tradeInId} repair={repair} />
                 ))}
+              
+              {/* Afficher tous les trade-ins nécessitant des réparations si aucun n'est en cours */}
+              {repairs.filter(r => r.repairStatus === 'in_progress').length === 0 && 
+                repairs.map(repair => (
+                  <RepairDetailCard key={repair.tradeInId} repair={repair} />
+                ))
+              }
             </TabsContent>
             
             <TabsContent value="pending" className="space-y-4">

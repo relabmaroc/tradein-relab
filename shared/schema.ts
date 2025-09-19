@@ -273,6 +273,34 @@ export const priceRecommendations = pgTable("price_recommendations", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Component Inventory for repair parts
+export const componentInventory = pgTable("component_inventory", {
+  id: serial("id").primaryKey(),
+  componentType: text("component_type").notNull(), // battery, screen, camera, etc.
+  componentName: text("component_name").notNull(), // Batterie iPhone 13, Écran iPhone 14, etc.
+  compatibleModels: jsonb("compatible_models").notNull().default([]), // ["iPhone 13", "iPhone 13 Pro"]
+  category: text("category").notNull().default("repair"), // repair, maintenance, accessory
+  quantity: integer("quantity").notNull().default(0),
+  quantityAvailable: integer("quantity_available").notNull().default(0), // Quantité réellement disponible
+  unitCost: real("unit_cost").notNull(), // Coût unitaire d'achat
+  sellingPrice: real("selling_price"), // Prix de vente/facturation
+  supplier: text("supplier"), // Fournisseur
+  supplierRef: text("supplier_ref"), // Référence fournisseur
+  minStock: integer("min_stock").default(5), // Stock minimum avant alerte
+  maxStock: integer("max_stock").default(50), // Stock maximum
+  location: text("location"), // Emplacement physique (étagère, tiroir, etc.)
+  carbonFootprint: real("carbon_footprint").default(0), // Empreinte carbone en kg CO2
+  carbonFootprintUnit: text("carbon_footprint_unit").default("kg_co2"), // Unité de mesure
+  isRecycled: boolean("is_recycled").default(false), // Composant recyclé/reconditionné
+  qualityGrade: text("quality_grade").default("A"), // A, B, C, D - qualité du composant
+  warranty: integer("warranty").default(90), // Garantie en jours
+  notes: text("notes"), // Notes et commentaires
+  isActive: boolean("is_active").default(true), // Composant actif ou discontinué
+  lastRestockDate: timestamp("last_restock_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Insert schemas for new models
 export const insertPartnerInventorySchema = createInsertSchema(partnerInventory).omit({
   id: true,
@@ -302,6 +330,12 @@ export const insertPriceRecommendationSchema = createInsertSchema(priceRecommend
 });
 
 export const insertPriceConfigRuleSchema = createInsertSchema(priceConfigRules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertComponentInventorySchema = createInsertSchema(componentInventory).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -447,6 +481,9 @@ export type InsertPriceConfigRule = z.infer<typeof insertPriceConfigRuleSchema>;
 
 export type PromptConfig = typeof promptConfigs.$inferSelect;
 export type InsertPromptConfig = z.infer<typeof insertPromptConfigSchema>;
+
+export type ComponentInventory = typeof componentInventory.$inferSelect;
+export type InsertComponentInventory = z.infer<typeof insertComponentInventorySchema>;
 
 // Pricing Parameters - Configuration de tous les paramètres de calcul de prix
 export const pricingParameters = pgTable("pricing_parameters", {

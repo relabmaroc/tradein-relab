@@ -151,39 +151,6 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
-      if (user?.role === "admin") {
-        links.push(
-          <NavigationMenuItem key="admin-prompt-config">
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/admin/prompt-config">
-                Config. Prompts
-              </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        );
-      }
-      
-      if (user?.role === "admin") {
-        links.push(
-          <NavigationMenuItem key="admin-users">
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/admin/users">
-                Utilisateurs
-              </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        );
-        
-        links.push(
-          <NavigationMenuItem key="admin-reports">
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/admin/reports">
-                Rapports
-              </Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        );
-      }
     }
     
     return links;
@@ -339,31 +306,6 @@ export default function Header() {
                       </Button>
                     </SheetClose>
                     
-                    {user?.role === "admin" && (
-                      <>
-                        <SheetClose asChild>
-                          <Button variant="ghost" className="w-full justify-start" asChild>
-                            <Link href="/admin/users">
-                              <div className="flex items-center">
-                                <Users className="mr-2 h-4 w-4" />
-                                Utilisateurs
-                              </div>
-                            </Link>
-                          </Button>
-                        </SheetClose>
-                        
-                        <SheetClose asChild>
-                          <Button variant="ghost" className="w-full justify-start" asChild>
-                            <Link href="/admin/reports">
-                              <div className="flex items-center">
-                                <FileText className="mr-2 h-4 w-4" />
-                                Rapports
-                              </div>
-                            </Link>
-                          </Button>
-                        </SheetClose>
-                      </>
-                    )}
                     
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start" asChild>
@@ -431,6 +373,26 @@ export default function Header() {
             </div>
           </Link>
         </DropdownMenuItem>
+        {user?.role === "admin" && (
+          <>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/users">
+                <div className="flex items-center">
+                  <Users className="mr-2 h-4 w-4" />
+                  Utilisateurs
+                </div>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/reports">
+                <div className="flex items-center">
+                  <FileText className="mr-2 h-4 w-4" />
+                  Rapports
+                </div>
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={logout}>
           <LogOut className="mr-2 h-4 w-4" />

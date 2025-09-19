@@ -26,7 +26,11 @@ import {
   AlertCircle,
   Upload,
   Eye,
-  Zap
+  Zap,
+  Settings,
+  Shield,
+  Video,
+  XCircle
 } from "lucide-react";
 import { TradeIn, TradeInEvent, TradeInLogistics, CustomerInfo } from "@shared/schema";
 
@@ -265,6 +269,12 @@ export default function TradeInDetail() {
                   <label className="text-sm font-medium text-gray-500">État</label>
                   <p className="text-sm text-gray-900">{tradeIn.deviceCondition || 'En attente'}</p>
                 </div>
+                {tradeIn.serialNumber && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Numéro de série</label>
+                    <p className="text-sm text-gray-900 font-mono">{tradeIn.serialNumber}</p>
+                  </div>
+                )}
               </div>
               
               <div>
@@ -306,6 +316,146 @@ export default function TradeInDetail() {
               )}
             </CardContent>
           </Card>
+
+          {/* Détails techniques */}
+          {(tradeIn.ocrResults || tradeIn.featureChecklist) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Settings className="mr-2 h-5 w-5" />
+                  Détails techniques
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Résultats OCR */}
+                {tradeIn.ocrResults && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Spécifications OCR</label>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-2">
+                      {Object.entries((tradeIn.ocrResults as any)?.specifications || {}).map(([key, value]) => (
+                        <div key={key} className="bg-gray-50 p-2 rounded">
+                          <span className="text-xs text-gray-500 block">{key}</span>
+                          <span className="text-sm font-medium">{value as string}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Checklist des fonctionnalités */}
+                {tradeIn.featureChecklist && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Tests fonctionnels</label>
+                    <div className="grid grid-cols-2 gap-2 mt-2">
+                      {Object.entries(tradeIn.featureChecklist as Record<string, boolean>).map(([feature, status]) => (
+                        <div key={feature} className="flex items-center space-x-2">
+                          {status ? (
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                          ) : (
+                            <XCircle className="h-4 w-4 text-red-500" />
+                          )}
+                          <span className="text-sm">
+                            {feature.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Informations administratives */}
+          {(tradeIn.processingMode || tradeIn.adminComment || tradeIn.needsRepair) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Shield className="mr-2 h-5 w-5" />
+                  Informations administratives
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  {tradeIn.processingMode && (
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Mode de traitement</label>
+                      <p className="text-sm text-gray-900">{tradeIn.processingMode}</p>
+                    </div>
+                  )}
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Réparation nécessaire</label>
+                    <p className="text-sm text-gray-900">
+                      {tradeIn.needsRepair ? 'Oui' : 'Non'}
+                    </p>
+                  </div>
+                </div>
+
+                {tradeIn.adminComment && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Commentaire administrateur</label>
+                    <p className="text-sm text-gray-900 mt-1">{tradeIn.adminComment}</p>
+                  </div>
+                )}
+
+                {tradeIn.repairDetails && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Détails de réparation</label>
+                    <p className="text-sm text-gray-900 mt-1">{tradeIn.repairDetails}</p>
+                  </div>
+                )}
+
+                {tradeIn.repairCost && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Coût de réparation</label>
+                    <p className="text-sm text-gray-900">{tradeIn.repairCost} {tradeIn.currency}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Informations de diagnostic */}
+          {(tradeIn.diagnosticVideoUrl || tradeIn.diagnosticScore || tradeIn.diagnosticCode) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Video className="mr-2 h-5 w-5" />
+                  Diagnostic
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  {tradeIn.diagnosticScore && (
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Score diagnostic</label>
+                      <p className="text-lg font-semibold text-gray-900">{tradeIn.diagnosticScore}/100</p>
+                    </div>
+                  )}
+                  {tradeIn.diagnosticCode && (
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Code diagnostic</label>
+                      <p className="text-sm text-gray-900 font-mono">{tradeIn.diagnosticCode}</p>
+                    </div>
+                  )}
+                </div>
+                
+                {tradeIn.diagnosticVideoUrl && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Vidéo diagnostic</label>
+                    <div className="mt-2">
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={tradeIn.diagnosticVideoUrl} target="_blank" rel="noopener noreferrer">
+                          <Video className="mr-2 h-4 w-4" />
+                          Voir la vidéo
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Informations client */}
           {tradeIn.customerInfo && (

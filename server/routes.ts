@@ -44,7 +44,9 @@ import {
   buyerProfileInsertSchema,
   buyerProfileSchema,
   insertTradeInEventSchema,
-  insertTradeInLogisticsSchema
+  insertTradeInLogisticsSchema,
+  workflowStepConfig,
+  insertWorkflowStepConfigSchema
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
@@ -2204,6 +2206,53 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
     } catch (error) {
       console.error("Error saving test configuration:", error);
       res.status(500).json({ message: "Erreur lors de la sauvegarde de la configuration des tests" });
+    }
+  });
+
+  // Routes pour la configuration des étapes du workflow d'évaluation
+  
+  // Récupérer toutes les étapes du workflow avec leur configuration
+  app.get("/api/admin/workflow-steps", authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const steps = await storage.getAllWorkflowSteps();
+      res.json(steps);
+    } catch (error) {
+      console.error("Error getting workflow steps:", error);
+      res.status(500).json({ message: "Erreur lors de la récupération des étapes du workflow" });
+    }
+  });
+
+  // Mettre à jour la configuration d'une étape du workflow
+  app.put("/api/admin/workflow-steps/:stepId", authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const { stepId } = req.params;
+      const { isEnabled, isRequired } = req.body;
+      
+      if (typeof isEnabled !== 'boolean') {
+        return res.status(400).json({ message: "isEnabled doit être un booléen" });
+      }
+      
+      const updatedStep = await storage.updateWorkflowStep(stepId, { isEnabled, isRequired });
+      
+      if (!updatedStep) {
+        return res.status(404).json({ message: "Étape non trouvée" });
+      }
+      
+      res.json(updatedStep);
+    } catch (error) {
+      console.error("Error updating workflow step:", error);
+      res.status(500).json({ message: "Erreur lors de la mise à jour de l'étape" });
+    }
+  });
+
+  // Récupérer les étapes activées pour le frontend
+  app.get("/api/evaluation/workflow-steps", async (req: Request, res: Response) => {
+    try {
+      const enabledSteps = await storage.getEnabledWorkflowSteps();
+      res.json(enabledSteps);
+    } catch (error) {
+      console.error("Error getting enabled workflow steps:", error);
+      res.status(500).json({ message: "Erreur lors de la récupération des étapes activées" });
     }
   });
 

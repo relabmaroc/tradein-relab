@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { AlertCircle } from "lucide-react";
 import TestConfigurationPanel from "@/components/admin/test-configuration-panel";
 import EnabledTestsDisplay from "@/components/evaluation/enabled-tests-display";
+import WorkflowStepsPanel from "@/components/admin/workflow-steps-panel";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -68,18 +69,25 @@ export default function MidAdminDashboard() {
       )}
       
       <div className="mb-8 flex flex-col space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Configuration des tests</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Configuration du système</h1>
         <p className="text-gray-500">
-          Configurez les tests disponibles pour l'évaluation des appareils
+          Configurez les étapes du workflow et les tests disponibles pour l'évaluation des appareils
         </p>
       </div>
 
-      {/* Configuration des tests uniquement */}
-      <div className="space-y-6">
-
-        {/* Configuration des tests uniquement */}
+      <div className="space-y-8">
+        {/* Configuration des étapes du workflow */}
         <ErrorBoundary onError={handleError}>
-          <div className="space-y-6">
+          <div className="space-y-4">
+            <h2 className="text-2xl font-semibold tracking-tight">Étapes du workflow</h2>
+            <WorkflowStepsPanel />
+          </div>
+        </ErrorBoundary>
+
+        {/* Configuration des tests */}
+        <ErrorBoundary onError={handleError}>
+          <div className="space-y-4">
+            <h2 className="text-2xl font-semibold tracking-tight">Configuration des tests</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="md:col-span-2">
                 <TestConfigurationPanel />

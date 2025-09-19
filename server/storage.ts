@@ -16,6 +16,7 @@ import {
   PromptConfig, InsertPromptConfig,
   TradeInEvent, InsertTradeInEvent,
   TradeInLogistics, InsertTradeInLogistics,
+  WorkflowStepConfig, InsertWorkflowStepConfig,
 } from "../shared/schema";
 
 import {
@@ -28,7 +29,7 @@ import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { users, tradeIns, tradeInEvents, tradeInLogistics } from "@shared/schema";
+import { users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
 // Créer un store de session en mémoire
@@ -147,6 +148,12 @@ export interface IStorage {
   createPromptConfig(config: InsertPromptConfig): Promise<PromptConfig>;
   updatePromptConfig(id: number, configData: Partial<PromptConfig>): Promise<PromptConfig | undefined>;
   deletePromptConfig(id: number): Promise<boolean>;
+
+  // Workflow Step Config operations
+  getAllWorkflowSteps(): Promise<WorkflowStepConfig[]>;
+  getWorkflowStep(stepId: string): Promise<WorkflowStepConfig | undefined>;
+  updateWorkflowStep(stepId: string, stepData: Partial<WorkflowStepConfig>): Promise<WorkflowStepConfig | undefined>;
+  getEnabledWorkflowSteps(): Promise<WorkflowStepConfig[]>;
   
   // Simple Pricing Rules operations
   getSimplePricingRules(): Promise<any>;
@@ -183,6 +190,7 @@ export class MemStorage implements IStorage {
   private kpiConfigs: KpiConfig[] = [];
   private priceConfigRules: PriceConfigRule[] = [];
   private promptConfigs: PromptConfig[] = [];
+  private workflowStepConfigs: WorkflowStepConfig[] = [];
   private tradeInEvents: TradeInEvent[] = [];
   private tradeInLogistics: TradeInLogistics[] = [];
   
@@ -211,6 +219,7 @@ export class MemStorage implements IStorage {
     kpiConfig: 1,
     priceConfigRules: 1,
     promptConfig: 1,
+    workflowStepConfig: 1,
     tradeInEvent: 1,
     tradeInLogistics: 1,
   };
@@ -226,6 +235,7 @@ export class MemStorage implements IStorage {
     this.seedPricingData();
     this.seedKpiConfigs();
     this.seedPromptConfigs();
+    this.seedWorkflowStepConfigs();
   }
   
   // Initialisation des utilisateurs de test
@@ -1365,6 +1375,85 @@ Formatez votre réponse en JSON avec la structure suivante :
     console.log('[Storage] Configuration des prompts initialisée');
   }
 
+  // Initialisation des configurations d'étapes du workflow
+  private seedWorkflowStepConfigs() {
+    const defaultWorkflowSteps = [
+      {
+        stepId: "security_verification",
+        stepName: "Vérification de sécurité",
+        stepDescription: "Analyse du rapport de sécurité et vérification de l'éligibilité de l'appareil",
+        stepOrder: 1,
+        isEnabled: true,
+        isRequired: true,
+      },
+      {
+        stepId: "cosmetic_analysis",
+        stepName: "Analyse cosmétique",
+        stepDescription: "Prise de photos et analyse de l'état cosmétique de l'appareil",
+        stepOrder: 2,
+        isEnabled: true,
+        isRequired: true,
+      },
+      {
+        stepId: "ai_functional_analysis",
+        stepName: "Analyse fonctionnelle AI",
+        stepDescription: "Tests fonctionnels automatisés utilisant l'intelligence artificielle",
+        stepOrder: 3,
+        isEnabled: true,
+        isRequired: false,
+      },
+      {
+        stepId: "configurable_tests",
+        stepName: "Tests configurables",
+        stepDescription: "Tests manuels ou via application selon la configuration administrateur",
+        stepOrder: 4,
+        isEnabled: true,
+        isRequired: false,
+      },
+      {
+        stepId: "evaluation_results",
+        stepName: "Résultats d'évaluation",
+        stepDescription: "Affichage du prix final et des détails de l'évaluation",
+        stepOrder: 5,
+        isEnabled: true,
+        isRequired: true,
+      },
+      {
+        stepId: "customer_information",
+        stepName: "Informations client",
+        stepDescription: "Collecte des informations personnelles du client",
+        stepOrder: 6,
+        isEnabled: true,
+        isRequired: true,
+      },
+      {
+        stepId: "contract_signature",
+        stepName: "Contrat et signature",
+        stepDescription: "Génération et signature du contrat de reprise",
+        stepOrder: 7,
+        isEnabled: true,
+        isRequired: true,
+      }
+    ];
+
+    defaultWorkflowSteps.forEach(stepData => {
+      const workflowStep: WorkflowStepConfig = {
+        id: this.nextId.workflowStepConfig++,
+        stepId: stepData.stepId,
+        stepName: stepData.stepName,
+        stepDescription: stepData.stepDescription,
+        stepOrder: stepData.stepOrder,
+        isEnabled: stepData.isEnabled,
+        isRequired: stepData.isRequired,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      this.workflowStepConfigs.push(workflowStep);
+    });
+
+    console.log('[Storage] Configuration des étapes du workflow initialisée');
+  }
+
   // Prompt Config operations
   async getPromptConfig(id: number): Promise<PromptConfig | undefined> {
     return this.promptConfigs.find(config => config.id === id);
@@ -1432,6 +1521,34 @@ Formatez votre réponse en JSON avec la structure suivante :
     
     this.promptConfigs.splice(configIndex, 1);
     return true;
+  }
+
+  // Workflow Step Config operations
+  async getAllWorkflowSteps(): Promise<WorkflowStepConfig[]> {
+    return this.workflowStepConfigs.sort((a, b) => a.stepOrder - b.stepOrder);
+  }
+
+  async getWorkflowStep(stepId: string): Promise<WorkflowStepConfig | undefined> {
+    return this.workflowStepConfigs.find(step => step.stepId === stepId);
+  }
+
+  async updateWorkflowStep(stepId: string, stepData: Partial<WorkflowStepConfig>): Promise<WorkflowStepConfig | undefined> {
+    const stepIndex = this.workflowStepConfigs.findIndex(step => step.stepId === stepId);
+    if (stepIndex === -1) return undefined;
+
+    this.workflowStepConfigs[stepIndex] = {
+      ...this.workflowStepConfigs[stepIndex],
+      ...stepData,
+      updatedAt: new Date(),
+    };
+
+    return this.workflowStepConfigs[stepIndex];
+  }
+
+  async getEnabledWorkflowSteps(): Promise<WorkflowStepConfig[]> {
+    return this.workflowStepConfigs
+      .filter(step => step.isEnabled)
+      .sort((a, b) => a.stepOrder - b.stepOrder);
   }
 
   // Simple Pricing Rules operations

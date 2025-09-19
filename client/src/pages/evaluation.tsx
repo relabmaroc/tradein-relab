@@ -1380,14 +1380,41 @@ export default function Evaluation() {
   };
 
   // Handle evaluation rejection
-  const handleDeclineOffer = () => {
-    toast({
-      title: "Offer declined",
-      description: "You have declined the trade-in offer.",
-    });
-    
-    // Return to home page
-    setLocation('/');
+  const handleDeclineOffer = async () => {
+    if (!tradeInData.tradeInId) {
+      toast({
+        title: "Erreur",
+        description: "Aucun trade-in trouvé à décliner.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Faire l'appel API pour changer le statut à 'declined'
+      const response = await apiRequest('PATCH', `/api/trade-ins/${tradeInData.tradeInId}`, {
+        status: 'declined'
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Offre déclinée",
+          description: "Vous avez décliné l'offre de trade-in.",
+        });
+        
+        // Return to home page after successful decline
+        setLocation('/');
+      } else {
+        throw new Error('Erreur lors de la déclinaison');
+      }
+    } catch (error) {
+      console.error('[DeclineOffer] Error declining trade-in:', error);
+      toast({
+        title: "Erreur",
+        description: "Impossible de décliner l'offre. Veuillez réessayer.",
+        variant: "destructive",
+      });
+    }
   };
   
   // Gestion de la capture de pièce d'identité pour l'OCR

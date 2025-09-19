@@ -204,16 +204,42 @@ export default function RepairsLogisticsPanel() {
   };
 
   const RepairDetailCard = ({ repair }: { repair: RepairItem }) => {
-    const totalPartsCost = repair.components.reduce((acc, comp) => acc + comp.cost, 0);
-    const totalLaborCost = repair.components.reduce((acc, comp) => acc + (comp.laborHours * comp.laborRate), 0);
+    const [editingComponent, setEditingComponent] = useState<number | null>(null);
+    const [editedComponents, setEditedComponents] = useState(repair.components);
+    
+    const totalPartsCost = editedComponents.reduce((acc, comp) => acc + comp.cost, 0);
+    const totalLaborCost = editedComponents.reduce((acc, comp) => acc + (comp.laborHours * comp.laborRate), 0);
     const totalCost = totalPartsCost + totalLaborCost;
-    const totalLaborHours = repair.components.reduce((acc, comp) => acc + comp.laborHours, 0);
-    const maxDays = Math.max(...repair.components.map(c => c.estimatedDays), 1);
+    const totalLaborHours = editedComponents.reduce((acc, comp) => acc + comp.laborHours, 0);
+    const maxDays = Math.max(...editedComponents.map(c => c.estimatedDays), 1);
 
     const handleUpdateRepair = (field: string, value: any) => {
       updateRepairMutation.mutate({
         tradeInId: repair.tradeInId,
         updateData: { [field]: value }
+      });
+    };
+
+    const handleComponentUpdate = (index: number, field: string, value: any) => {
+      const updated = [...editedComponents];
+      updated[index] = { ...updated[index], [field]: value };
+      setEditedComponents(updated);
+    };
+
+    const handleSaveComponent = (index: number) => {
+      const component = editedComponents[index];
+      // Ici on sauvegarderait normalement le composant individuel
+      // Pour l'instant, on met à jour les détails de réparation
+      const newDetails = editedComponents
+        .map(c => `${c.name}: ${c.cost}€ pièce + ${(c.laborHours * c.laborRate).toFixed(0)}€ M.O. (${c.laborHours}h à ${c.laborRate}€/h)`)
+        .join('; ');
+      
+      handleUpdateRepair('repairDetails', `${repair.repairDetails} - Mise à jour: ${newDetails}`);
+      setEditingComponent(null);
+      
+      toast({
+        title: "Composant sauvegardé",
+        description: `${component.name} mis à jour avec succès`,
       });
     };
 
@@ -300,33 +326,103 @@ export default function RepairsLogisticsPanel() {
               {/* Détails de chaque besoin identifié */}
               <div className="space-y-3">
                 <h4 className="font-medium">Besoins identifiés:</h4>
-                {repair.components.length > 0 ? (
-                  repair.components.map((component, index) => (
+                {editedComponents.length > 0 ? (
+                  editedComponents.map((component, index) => (
                     <div key={index} className="border rounded-lg p-4 bg-white">
                       <div className="flex justify-between items-start mb-3">
                         <h5 className="font-medium text-lg">Besoin: {component.name}</h5>
-                        <Badge variant={component.partType === 'new' ? 'default' : 'secondary'}>
-                          {component.partType === 'new' ? 'Pièce neuve' : 'Pièce d\'occasion'}
-                        </Badge>
+                        <div className="flex gap-2">
+                          <Badge variant={component.partType === 'new' ? 'default' : 'secondary'}>
+                            {component.partType === 'new' ? 'Pièce neuve' : 'Pièce d\'occasion'}
+                          </Badge>
+                          {editingComponent === index ? (
+                            <Button 
+                              size="sm" 
+                              onClick={() => handleSaveComponent(index)}
+                              disabled={updateRepairMutation.isPending}
+                            >
+                              <CheckCircle className="h-4 w-4 mr-1" />
+                              Sauvegarder
+                            </Button>
+                          ) : (
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              onClick={() => setEditingComponent(index)}
+                            >
+                              Modifier
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                      
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
-                          <span className="text-gray-500">Coût pièce:</span>
-                          <div className="font-medium text-lg">{component.cost}€</div>
+                          <Label className="text-gray-500 text-sm">Coût pièce (€)</Label>
+                          {editingComponent === index ? (
+                            <Input
+                              type="number"
+                              value={component.cost}
+                              onChange={(e) => handleComponentUpdate(index, 'cost', Number(e.target.value))}
+                              className="mt-1"
+                            />
+                          ) : (
+                            <div className="font-medium text-lg">{component.cost}€</div>
+                          )}
                         </div>
+                        
                         <div>
-                          <span className="text-gray-500">M.O. ({component.laborRate}€/h):</span>
-                          <div className="font-medium text-lg">{(component.laborHours * component.laborRate).toFixed(0)}€</div>
+                          <Label className="text-gray-500 text-sm">Taux horaire (€/h)</Label>
+                          {editingComponent === index ? (
+                            <Input
+                              type="number"
+                              value={component.laborRate}
+                              onChange={(e) => handleComponentUpdate(index, 'laborRate', Number(e.target.value))}
+                              className="mt-1"
+                            />
+                          ) : (
+                            <div className="font-medium text-lg">{component.laborRate}€/h</div>
+                          )}
                         </div>
+                        
                         <div>
-                          <span className="text-gray-500">Temps:</span>
-                          <div className="font-medium text-lg">{component.laborHours}h</div>
+                          <Label className="text-gray-500 text-sm">Temps (heures)</Label>
+                          {editingComponent === index ? (
+                            <Input
+                              type="number"
+                              step="0.5"
+                              value={component.laborHours}
+                              onChange={(e) => handleComponentUpdate(index, 'laborHours', Number(e.target.value))}
+                              className="mt-1"
+                            />
+                          ) : (
+                            <div className="font-medium text-lg">{component.laborHours}h</div>
+                          )}
                         </div>
+                        
                         <div>
-                          <span className="text-gray-500">Délai:</span>
-                          <div className="font-medium text-lg">{component.estimatedDays} jours</div>
+                          <Label className="text-gray-500 text-sm">Délai (jours)</Label>
+                          {editingComponent === index ? (
+                            <Input
+                              type="number"
+                              value={component.estimatedDays}
+                              onChange={(e) => handleComponentUpdate(index, 'estimatedDays', Number(e.target.value))}
+                              className="mt-1"
+                            />
+                          ) : (
+                            <div className="font-medium text-lg">{component.estimatedDays} jours</div>
+                          )}
                         </div>
                       </div>
+                      
+                      {editingComponent === index && (
+                        <div className="mt-3 p-3 bg-blue-50 rounded border">
+                          <div className="text-sm font-medium text-blue-800">
+                            Coût M.O.: {(component.laborHours * component.laborRate).toFixed(0)}€ 
+                            | Total: {(component.cost + (component.laborHours * component.laborRate)).toFixed(0)}€
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))
                 ) : (
@@ -355,7 +451,7 @@ export default function RepairsLogisticsPanel() {
               </div>
               
               <div className="space-y-3">
-                {repair.components.map((component, index) => (
+                {editedComponents.map((component, index) => (
                   <div key={index} className="border rounded-lg p-3 bg-gray-50">
                     <div className="flex justify-between items-start mb-2">
                       <h4 className="font-medium">{component.name}</h4>

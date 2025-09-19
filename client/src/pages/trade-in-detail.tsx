@@ -332,10 +332,10 @@ export default function TradeInDetail() {
                   <div>
                     <label className="text-sm font-medium text-gray-500">Spécifications OCR</label>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-2">
-                      {Object.entries((tradeIn.ocrResults as any)?.specifications || {}).map(([key, value]) => (
+                      {Object.entries((tradeIn.ocrResults as Record<string, any>)?.specifications || {}).map(([key, value]) => (
                         <div key={key} className="bg-gray-50 p-2 rounded">
                           <span className="text-xs text-gray-500 block">{key}</span>
-                          <span className="text-sm font-medium">{value as string}</span>
+                          <span className="text-sm font-medium">{String(value)}</span>
                         </div>
                       ))}
                     </div>
@@ -349,7 +349,7 @@ export default function TradeInDetail() {
                     <div className="grid grid-cols-2 gap-2 mt-2">
                       {Object.entries(tradeIn.featureChecklist as Record<string, boolean>).map(([feature, status]) => (
                         <div key={feature} className="flex items-center space-x-2">
-                          {status ? (
+                          {Boolean(status) ? (
                             <CheckCircle className="h-4 w-4 text-green-500" />
                           ) : (
                             <XCircle className="h-4 w-4 text-red-500" />
@@ -579,6 +579,22 @@ export default function TradeInDetail() {
                   <a href={tradeIn.contractUrl} target="_blank" rel="noopener noreferrer">
                     <Download className="mr-2 h-4 w-4" />
                     Voir le contrat
+                  </a>
+                </Button>
+              )}
+              {tradeIn.documentUrl && (
+                <Button variant="outline" className="w-full" asChild>
+                  <a href={tradeIn.documentUrl} target="_blank" rel="noopener noreferrer">
+                    <FileText className="mr-2 h-4 w-4" />
+                    Document d'évaluation
+                  </a>
+                </Button>
+              )}
+              {tradeIn.photoUrl && (
+                <Button variant="outline" className="w-full" asChild>
+                  <a href={tradeIn.photoUrl} target="_blank" rel="noopener noreferrer">
+                    <Camera className="mr-2 h-4 w-4" />
+                    Photo de l'appareil
                   </a>
                 </Button>
               )}

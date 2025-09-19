@@ -59,7 +59,7 @@ export default function TradeInDetail() {
   });
 
   // Fetch seller information
-  const { data: seller, isLoading: sellerLoading } = useQuery({
+  const { data: seller, isLoading: sellerLoading } = useQuery<{id: number, username: string, email: string, role: string, phone?: string}>({
     queryKey: ['/api/users', tradeIn?.userId],
     enabled: !!tradeIn?.userId
   });

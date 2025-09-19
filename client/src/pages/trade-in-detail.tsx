@@ -58,6 +58,12 @@ export default function TradeInDetail() {
     enabled: !!tradeInId
   });
 
+  // Fetch seller information
+  const { data: seller, isLoading: sellerLoading } = useQuery({
+    queryKey: ['/api/users', tradeIn?.userId],
+    enabled: !!tradeIn?.userId
+  });
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed':
@@ -453,6 +459,40 @@ export default function TradeInDetail() {
                     </div>
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Informations vendeur */}
+          {seller && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <User className="mr-2 h-5 w-5" />
+                  Informations vendeur
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Nom d'utilisateur</label>
+                    <p className="text-sm text-gray-900">{seller.username}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Email</label>
+                    <p className="text-sm text-gray-900">{seller.email}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-500">Rôle</label>
+                    <p className="text-sm text-gray-900">{seller.role}</p>
+                  </div>
+                  {seller.phone && (
+                    <div>
+                      <label className="text-sm font-medium text-gray-500">Téléphone</label>
+                      <p className="text-sm text-gray-900">{seller.phone}</p>
+                    </div>
+                  )}
+                </div>
               </CardContent>
             </Card>
           )}

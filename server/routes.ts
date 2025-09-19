@@ -650,7 +650,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: 'Access denied' });
       }
       
+      // Check if status is being changed to add to history
+      const currentStatus = tradeIn.status;
+      const newStatus = req.body.status;
+      
       const updatedTradeIn = await storage.updateTradeIn(tradeInId, req.body);
+      
+      // Add event to history if status changed
+      if (newStatus && newStatus !== currentStatus) {
+        let eventTitle = '';
+        let eventDescription = '';
+        
+        switch (newStatus) {
+          case 'declined':
+          case 'rejected':
+            eventTitle = 'Offre refusée';
+            eventDescription = `L'offre de trade-in a été refusée par ${role === 'admin' || role === 'mid_admin' ? 'l\'administrateur' : 'le client'}`;
+            break;
+          case 'approved':
+            eventTitle = 'Offre approuvée';
+            eventDescription = 'L\'offre de trade-in a été approuvée';
+            break;
+          case 'cancelled':
+            eventTitle = 'Trade-in annulé';
+            eventDescription = 'Le trade-in a été annulé';
+            break;
+          default:
+            eventTitle = `Statut mis à jour: ${newStatus}`;
+            eventDescription = `Le statut du trade-in a été changé de "${currentStatus}" à "${newStatus}"`;
+        }
+        
+        try {
+          await storage.addTradeInEvent({
+            tradeInId: tradeInId,
+            eventType: 'status_change',
+            title: eventTitle,
+            description: eventDescription,
+            data: {
+              previousStatus: currentStatus,
+              newStatus: newStatus,
+              userId: userId,
+              userRole: role,
+              timestamp: new Date().toISOString()
+            }
+          });
+        } catch (eventError) {
+          console.error('[TradeIn] Error adding event to history:', eventError);
+          // Continue even if event logging fails
+        }
+      }
+      
       res.status(200).json(updatedTradeIn);
     } catch (error) {
       res.status(500).json({ message: error.message });

@@ -133,9 +133,7 @@ export default function Header() {
       links.push(
         <NavigationMenuItem key="admin-pricing">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/pricing">
-              Tarification
-            </Link>
+            <Link href="/admin/pricing">Prix & Décotes</Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
       );

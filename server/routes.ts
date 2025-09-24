@@ -444,7 +444,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Supprimer estimatedDays des repairComponents
       const sanitizedTradeIns = filteredTradeIns.map(tradeIn => ({
         ...tradeIn,
-        repairComponents: (tradeIn.repairComponents || []).map(({ estimatedDays, ...rest }) => rest)
+        repairComponents: ((tradeIn.repairComponents as any[]) || []).map(({ estimatedDays, ...rest }: any) => rest)
       }));
       
       res.status(200).json(sanitizedTradeIns);
@@ -543,32 +543,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin repair management endpoints
   app.get('/api/admin/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
+      // Force cache invalidation
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      
       const repairCosts = await storage.getAllRepairCosts();
       res.status(200).json(repairCosts);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: (error as Error).message });
     }
   });
 
   app.get('/api/admin/repairs/trade-ins', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
+      // Force cache invalidation
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      
       const allTradeIns = await storage.getAllTradeIns();
+      console.log(`[DEBUG] Total trade-ins found: ${allTradeIns.length}`);
+      
       // Filter trade-ins that have repair components or are repair-related
-      const repairTradeIns = allTradeIns.filter(tradeIn => 
-        tradeIn.repairComponents && 
-        Array.isArray(tradeIn.repairComponents) && 
-        tradeIn.repairComponents.length > 0
-      );
+      const repairTradeIns = allTradeIns.filter(tradeIn => {
+        const hasRepairComponents = tradeIn.repairComponents && 
+          Array.isArray(tradeIn.repairComponents) && 
+          tradeIn.repairComponents.length > 0;
+        
+        if (tradeIn.id <= 10) { // Only log first few for debugging
+          console.log(`[DEBUG] Trade-in ${tradeIn.id}: hasRepairComponents=${hasRepairComponents}, repairComponents=${JSON.stringify(tradeIn.repairComponents)}`);
+        }
+        return hasRepairComponents;
+      });
+      
+      console.log(`[DEBUG] Repair trade-ins found: ${repairTradeIns.length}`);
       
       // Strip estimatedDays from repair components
       const sanitizedTradeIns = repairTradeIns.map(tradeIn => ({
         ...tradeIn,
-        repairComponents: stripEstimatedDays(tradeIn.repairComponents)
+        repairComponents: stripEstimatedDays(tradeIn.repairComponents as any[])
       }));
       
       res.status(200).json(sanitizedTradeIns);
     } catch (error) {
-      res.status(500).json({ message: error.message });
+      res.status(500).json({ message: (error as Error).message });
     }
   });
 

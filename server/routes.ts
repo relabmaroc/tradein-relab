@@ -412,73 +412,593 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Données factices pour l'inventaire
+  // Données de démonstration complètes pour les réparations et mises à niveau
   const sampleInventoryData = [
     {
       id: 1001,
+      tradeInId: 1001,
       userId: 3,
-      deviceType: "smartphone",
+      deviceType: "iPhone",
+      brand: "Apple",
       deviceModel: "iPhone 14 Pro",
-      status: "completed",
-      inventoryLocation: "warehouse",
-      inventoryStatus: "received",
-      needsRepair: false,
-      createdAt: new Date("2025-04-15T10:00:00"),
-      evaluationValue: 650
-    },
-    {
-      id: 1002,
-      userId: 2,
-      deviceType: "smartphone",
-      deviceModel: "Samsung Galaxy S23",
+      storage: "256GB",
+      color: "Violet",
       status: "completed",
       inventoryLocation: "repair_shop",
       inventoryStatus: "in_repair",
       needsRepair: true,
-      repairDetails: "Écran fissuré à remplacer",
-      repairCost: 120,
-      createdAt: new Date("2025-04-18T14:30:00"),
-      evaluationValue: 480
+      repairStatus: "in_progress",
+      repairDetails: "Écran fissuré et batterie défaillante. Réparation en cours avec mise à jour iOS et nettoyage complet.",
+      repairCost: 328,
+      repairComponents: [
+        {
+          name: "Écran",
+          cost: 200,
+          laborHours: 2.5,
+          laborRate: 45,
+          estimatedDays: 3,
+          partType: "new",
+          required: true,
+          status: "ordered"
+        },
+        {
+          name: "Batterie",
+          cost: 80,
+          laborHours: 1.0,
+          laborRate: 45,
+          estimatedDays: 1,
+          partType: "new", 
+          required: true,
+          status: "in_progress"
+        }
+      ],
+      repairPhotos: [
+        "/api/placeholder/repair-photo-1.jpg",
+        "/api/placeholder/repair-photo-2.jpg"
+      ],
+      diagnosisReliability: {
+        matchPercentage: 92,
+        takeInDiagnosis: ["Écran fissuré", "Batterie gonflée", "Rayures mineures"],
+        warehouseDiagnosis: ["Écran LCD endommagé", "Batterie défaillante", "Capteur Face ID OK"]
+      },
+      logistics: {
+        currentLocation: "Atelier de réparation principal",
+        status: "en_reparation",
+        checkpoints: [
+          {
+            location: "Réception entrepôt",
+            timestamp: "2025-06-15T08:30:00Z",
+            status: "reçu"
+          },
+          {
+            location: "Diagnostic technique",
+            timestamp: "2025-06-15T10:15:00Z", 
+            status: "diagnostiqué"
+          },
+          {
+            location: "Atelier de réparation",
+            timestamp: "2025-06-15T14:00:00Z",
+            status: "en_cours"
+          }
+        ]
+      },
+      createdAt: new Date("2025-06-15T08:00:00"),
+      evaluationValue: 720,
+      updatedAt: new Date("2025-06-15T14:30:00")
+    },
+    {
+      id: 1002,
+      tradeInId: 1002,
+      userId: 2,
+      deviceType: "iPhone",
+      brand: "Apple", 
+      deviceModel: "iPhone 13 Pro",
+      storage: "128GB",
+      color: "Graphite",
+      status: "completed",
+      inventoryLocation: "repair_shop",
+      inventoryStatus: "waiting_parts",
+      needsRepair: true,
+      repairStatus: "waiting_parts",
+      repairDetails: "Caméra arrière défectueuse et connecteur de charge oxydé. En attente de pièces.",
+      repairCost: 275,
+      repairComponents: [
+        {
+          name: "Caméra arrière",
+          cost: 150,
+          laborHours: 3.0,
+          laborRate: 50,
+          estimatedDays: 7,
+          partType: "new",
+          required: true,
+          status: "ordered"
+        },
+        {
+          name: "Connecteur de charge", 
+          cost: 45,
+          laborHours: 1.5,
+          laborRate: 50,
+          estimatedDays: 5,
+          partType: "new",
+          required: true,
+          status: "ordered"
+        }
+      ],
+      repairPhotos: [
+        "/api/placeholder/repair-photo-3.jpg"
+      ],
+      diagnosisReliability: {
+        matchPercentage: 88,
+        takeInDiagnosis: ["Problème caméra", "Port de charge défaillant"],
+        warehouseDiagnosis: ["Module caméra défectueux", "Connecteur oxydé", "Nappe endommagée"]
+      },
+      logistics: {
+        currentLocation: "Entrepôt - Zone attente pièces",
+        status: "attente_pieces",
+        checkpoints: [
+          {
+            location: "Réception",
+            timestamp: "2025-06-12T09:00:00Z",
+            status: "reçu"
+          },
+          {
+            location: "Diagnostic",
+            timestamp: "2025-06-12T11:30:00Z",
+            status: "diagnostiqué"
+          },
+          {
+            location: "Commande pièces",
+            timestamp: "2025-06-13T16:00:00Z",
+            status: "commande_passee"
+          }
+        ]
+      },
+      createdAt: new Date("2025-06-12T08:30:00"),
+      evaluationValue: 540,
+      updatedAt: new Date("2025-06-13T16:15:00")
     },
     {
       id: 1003,
+      tradeInId: 1003,
       userId: 4,
-      deviceType: "tablet",
-      deviceModel: "iPad Pro 12.9",
+      deviceType: "Samsung",
+      brand: "Samsung",
+      deviceModel: "Galaxy S23 Ultra",
+      storage: "512GB",
+      color: "Noir",
       status: "completed",
-      inventoryLocation: "warehouse",
-      inventoryStatus: "repaired",
+      inventoryLocation: "repair_shop",
+      inventoryStatus: "completed",
       needsRepair: false,
-      repairDetails: "Batterie remplacée",
-      repairCost: 85,
-      createdAt: new Date("2025-04-20T09:15:00"),
-      evaluationValue: 720
+      repairStatus: "completed",
+      repairDetails: "Réparation terminée avec succès. Écran AMOLED remplacé, batterie changée, et système mis à jour. Tests complets effectués.",
+      repairCost: 420,
+      repairComponents: [
+        {
+          name: "Écran AMOLED",
+          cost: 280,
+          laborHours: 4.0,
+          laborRate: 50,
+          estimatedDays: 2,
+          partType: "new",
+          required: true,
+          status: "completed"
+        },
+        {
+          name: "Batterie",
+          cost: 90,
+          laborHours: 2.0,
+          laborRate: 50,
+          estimatedDays: 1,
+          partType: "new",
+          required: true,
+          status: "completed"
+        }
+      ],
+      repairPhotos: [
+        "/api/placeholder/repair-photo-4.jpg",
+        "/api/placeholder/repair-photo-5.jpg",
+        "/api/placeholder/repair-photo-6.jpg"
+      ],
+      diagnosisReliability: {
+        matchPercentage: 96,
+        takeInDiagnosis: ["Écran cassé", "Autonomie réduite", "Boîtier rayé"],
+        warehouseDiagnosis: ["Écran AMOLED brisé", "Batterie gonflée", "Rayures superficielles"]
+      },
+      logistics: {
+        currentLocation: "Zone qualité - Prêt expédition",
+        status: "termine",
+        checkpoints: [
+          {
+            location: "Réception",
+            timestamp: "2025-06-10T10:00:00Z",
+            status: "reçu"
+          },
+          {
+            location: "Diagnostic",
+            timestamp: "2025-06-10T14:30:00Z",
+            status: "diagnostiqué"
+          },
+          {
+            location: "Réparation",
+            timestamp: "2025-06-11T09:00:00Z",
+            status: "en_cours"
+          },
+          {
+            location: "Tests qualité",
+            timestamp: "2025-06-14T15:00:00Z",
+            status: "teste"
+          },
+          {
+            location: "Finalisation",
+            timestamp: "2025-06-14T17:30:00Z",
+            status: "termine"
+          }
+        ]
+      },
+      createdAt: new Date("2025-06-10T09:30:00"),
+      evaluationValue: 820,
+      updatedAt: new Date("2025-06-14T17:45:00")
     },
     {
       id: 1004,
+      tradeInId: 1004,
       userId: 3,
-      deviceType: "smartphone",
-      deviceModel: "Xiaomi 13 Pro",
+      deviceType: "iPhone",
+      brand: "Apple",
+      deviceModel: "iPhone 12",
+      storage: "64GB", 
+      color: "Blanc",
       status: "completed",
-      inventoryLocation: "store",
-      inventoryStatus: "sold",
-      needsRepair: false,
-      createdAt: new Date("2025-04-10T16:45:00"),
-      evaluationValue: 350
+      inventoryLocation: "repair_shop",
+      inventoryStatus: "pending",
+      needsRepair: true,
+      repairStatus: "pending",
+      repairDetails: "Appareil reçu avec multiples problèmes : écran non-fonctionnel, boutons bloqués, et haut-parleur défaillant. Évaluation en cours.",
+      repairCost: 0, // Coût non encore calculé
+      repairComponents: [],
+      repairPhotos: [],
+      diagnosisReliability: null,
+      logistics: {
+        currentLocation: "File d'attente diagnostic",
+        status: "en_attente",
+        checkpoints: [
+          {
+            location: "Réception entrepôt",
+            timestamp: "2025-06-16T11:00:00Z",
+            status: "reçu"
+          }
+        ]
+      },
+      createdAt: new Date("2025-06-16T10:45:00"),
+      evaluationValue: 300,
+      updatedAt: new Date("2025-06-16T11:15:00")
     },
     {
       id: 1005,
+      tradeInId: 1005,
       userId: 2,
-      deviceType: "smartphone",
-      deviceModel: "iPhone 13",
+      deviceType: "iPad",
+      brand: "Apple",
+      deviceModel: "iPad Pro 11",
+      storage: "256GB",
+      color: "Gris sidéral",
       status: "completed",
-      inventoryLocation: "recycling",
-      inventoryStatus: "recycled",
+      inventoryLocation: "repair_shop", 
+      inventoryStatus: "in_repair",
       needsRepair: true,
-      repairDetails: "Dommages trop importants, carte mère hors service",
-      repairCost: 220,
-      createdAt: new Date("2025-04-05T11:20:00"),
-      evaluationValue: 120
+      repairStatus: "in_progress",
+      repairDetails: "Mise à niveau logicielle et réparation matérielle. Installation iPadOS 17, remplacement du port USB-C et calibrage de l'écran tactile.",
+      repairCost: 185,
+      repairComponents: [
+        {
+          name: "Port USB-C",
+          cost: 65,
+          laborHours: 2.5,
+          laborRate: 45,
+          estimatedDays: 2,
+          partType: "new",
+          required: true,
+          status: "in_progress"
+        },
+        {
+          name: "Calibrage tactile",
+          cost: 0,
+          laborHours: 1.0,
+          laborRate: 45,
+          estimatedDays: 1,
+          partType: "service",
+          required: false,
+          status: "pending"
+        },
+        {
+          name: "Mise à jour système",
+          cost: 0,
+          laborHours: 2.0,
+          laborRate: 45,
+          estimatedDays: 1,
+          partType: "service",
+          required: true,
+          status: "in_progress"
+        }
+      ],
+      repairPhotos: [
+        "/api/placeholder/repair-photo-7.jpg"
+      ],
+      diagnosisReliability: {
+        matchPercentage: 85,
+        takeInDiagnosis: ["Port de charge défaillant", "Écran parfois non réactif", "iOS obsolète"],
+        warehouseDiagnosis: ["Connecteur USB-C usé", "Problème calibrage tactile", "iPadOS 15.x installé"]
+      },
+      logistics: {
+        currentLocation: "Atelier technique - Poste 3",
+        status: "en_cours",
+        checkpoints: [
+          {
+            location: "Réception",
+            timestamp: "2025-06-13T14:00:00Z",
+            status: "reçu"
+          },
+          {
+            location: "Diagnostic technique",
+            timestamp: "2025-06-13T16:30:00Z",
+            status: "diagnostiqué"
+          },
+          {
+            location: "Atelier réparation",
+            timestamp: "2025-06-14T09:30:00Z",
+            status: "en_cours"
+          }
+        ]
+      },
+      createdAt: new Date("2025-06-13T13:45:00"),
+      evaluationValue: 550,
+      updatedAt: new Date("2025-06-14T10:00:00")
+    },
+    {
+      id: 1006,
+      tradeInId: 1006,
+      userId: 1,
+      deviceType: "Samsung",
+      brand: "Samsung",
+      deviceModel: "Galaxy Z Fold 4",
+      storage: "256GB",
+      color: "Beige",
+      status: "completed",
+      inventoryLocation: "repair_shop",
+      inventoryStatus: "waiting_parts",
+      needsRepair: true,
+      repairStatus: "waiting_parts",
+      repairDetails: "Réparation complexe sur appareil pliable. Problème de charnière et écran interne partiellement défaillant. Pièces spécialisées commandées auprès du fabricant.",
+      repairCost: 650,
+      repairComponents: [
+        {
+          name: "Mécanisme charnière",
+          cost: 420,
+          laborHours: 6.0,
+          laborRate: 60,
+          estimatedDays: 14,
+          partType: "new",
+          required: true,
+          status: "ordered"
+        },
+        {
+          name: "Écran interne OLED",
+          cost: 380,
+          laborHours: 8.0,
+          laborRate: 60,
+          estimatedDays: 21,
+          partType: "new",
+          required: true,
+          status: "ordered"
+        }
+      ],
+      repairPhotos: [
+        "/api/placeholder/repair-photo-8.jpg",
+        "/api/placeholder/repair-photo-9.jpg"
+      ],
+      diagnosisReliability: {
+        matchPercentage: 78,
+        takeInDiagnosis: ["Charnière grince", "Écran interne avec lignes", "Fermeture difficile"],
+        warehouseDiagnosis: ["Mécanisme charnière usé", "OLED interne partiellement défaillant", "Capteurs pli OK"]
+      },
+      logistics: {
+        currentLocation: "Attente pièces spécialisées",
+        status: "attente_pieces_fabricant",
+        checkpoints: [
+          {
+            location: "Réception",
+            timestamp: "2025-06-08T15:30:00Z",
+            status: "reçu"
+          },
+          {
+            location: "Diagnostic spécialisé",
+            timestamp: "2025-06-09T11:00:00Z",
+            status: "diagnostiqué"
+          },
+          {
+            location: "Commande fabricant",
+            timestamp: "2025-06-10T14:00:00Z",
+            status: "commande_fabricant"
+          }
+        ]
+      },
+      createdAt: new Date("2025-06-08T15:00:00"),
+      evaluationValue: 900,
+      updatedAt: new Date("2025-06-10T14:30:00")
+    },
+    {
+      id: 1007,
+      tradeInId: 1007,
+      userId: 4,
+      deviceType: "iPhone",
+      brand: "Apple",
+      deviceModel: "iPhone 15 Pro Max",
+      storage: "1TB",
+      color: "Titane naturel",
+      status: "completed",
+      inventoryLocation: "quality_control",
+      inventoryStatus: "completed",
+      needsRepair: false,
+      repairStatus: "completed",
+      repairDetails: "Réparation mineure et mise à niveau complétée avec succès. Bouton Action recalibré, caméra nettoyée, et iOS 17.4 installé. Appareil comme neuf.",
+      repairCost: 95,
+      repairComponents: [
+        {
+          name: "Calibrage bouton Action",
+          cost: 0,
+          laborHours: 0.5,
+          laborRate: 50,
+          estimatedDays: 1,
+          partType: "service",
+          required: false,
+          status: "completed"
+        },
+        {
+          name: "Nettoyage lentilles caméras",
+          cost: 0,
+          laborHours: 0.5,
+          laborRate: 50,
+          estimatedDays: 1,
+          partType: "service",
+          required: false,
+          status: "completed"
+        },
+        {
+          name: "Mise à jour iOS 17.4",
+          cost: 0,
+          laborHours: 1.5,
+          laborRate: 50,
+          estimatedDays: 1,
+          partType: "service",
+          required: true,
+          status: "completed"
+        }
+      ],
+      repairPhotos: [
+        "/api/placeholder/repair-photo-10.jpg"
+      ],
+      diagnosisReliability: {
+        matchPercentage: 98,
+        takeInDiagnosis: ["Bouton Action peu réactif", "Lentilles caméras sales", "iOS obsolète"],
+        warehouseDiagnosis: ["Calibrage bouton nécessaire", "Dépôts sur optiques", "iOS 17.0 installé"]
+      },
+      logistics: {
+        currentLocation: "Contrôle qualité final",
+        status: "controle_qualite",
+        checkpoints: [
+          {
+            location: "Réception",
+            timestamp: "2025-06-14T09:00:00Z",
+            status: "reçu"
+          },
+          {
+            location: "Diagnostic express",
+            timestamp: "2025-06-14T10:30:00Z",
+            status: "diagnostiqué"
+          },
+          {
+            location: "Maintenance préventive",
+            timestamp: "2025-06-14T11:00:00Z",
+            status: "en_cours"
+          },
+          {
+            location: "Tests fonctionnels",
+            timestamp: "2025-06-14T14:30:00Z",
+            status: "teste"
+          },
+          {
+            location: "Contrôle qualité",
+            timestamp: "2025-06-14T16:00:00Z",
+            status: "controle_qualite"
+          }
+        ]
+      },
+      createdAt: new Date("2025-06-14T08:30:00"),
+      evaluationValue: 1250,
+      updatedAt: new Date("2025-06-14T16:15:00")
+    },
+    {
+      id: 1008,
+      tradeInId: 1008,
+      userId: 3,
+      deviceType: "Google",
+      brand: "Google",
+      deviceModel: "Pixel 8 Pro",
+      storage: "128GB",
+      color: "Obsidienne",
+      status: "completed",
+      inventoryLocation: "repair_shop",
+      inventoryStatus: "in_repair", 
+      needsRepair: true,
+      repairStatus: "in_progress",
+      repairDetails: "Réparation avancée en cours. Problème avec le système de caméras IA et capteurs. Module caméra en cours de remplacement.",
+      repairCost: 290,
+      repairComponents: [
+        {
+          name: "Module caméra principal",
+          cost: 180,
+          laborHours: 3.5,
+          laborRate: 45,
+          estimatedDays: 4,
+          partType: "new",
+          required: true,
+          status: "in_progress"
+        },
+        {
+          name: "Capteur de proximité",
+          cost: 35,
+          laborHours: 1.0,
+          laborRate: 45,
+          estimatedDays: 1,
+          partType: "new",
+          required: true,
+          status: "pending"
+        },
+        {
+          name: "Calibrage IA caméra",
+          cost: 0,
+          laborHours: 1.5,
+          laborRate: 45,
+          estimatedDays: 1,
+          partType: "service",
+          required: true,
+          status: "pending"
+        }
+      ],
+      repairPhotos: [
+        "/api/placeholder/repair-photo-11.jpg",
+        "/api/placeholder/repair-photo-12.jpg"
+      ],
+      diagnosisReliability: {
+        matchPercentage: 90,
+        takeInDiagnosis: ["Photos floues", "Mode nuit défaillant", "Capteurs inactifs"],
+        warehouseDiagnosis: ["Module caméra défectueux", "Capteur proximité HS", "Calibrage IA requis"]
+      },
+      logistics: {
+        currentLocation: "Atelier spécialisé Android",
+        status: "reparation_avancee",
+        checkpoints: [
+          {
+            location: "Réception",
+            timestamp: "2025-06-11T13:30:00Z",
+            status: "reçu"
+          },
+          {
+            location: "Diagnostic Google",
+            timestamp: "2025-06-12T10:00:00Z",
+            status: "diagnostiqué"
+          },
+          {
+            location: "Atelier Android",
+            timestamp: "2025-06-12T15:30:00Z",
+            status: "en_cours"
+          }
+        ]
+      },
+      createdAt: new Date("2025-06-11T13:15:00"),
+      evaluationValue: 650,
+      updatedAt: new Date("2025-06-12T16:00:00")
     }
   ];
 

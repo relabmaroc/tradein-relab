@@ -28,6 +28,7 @@ interface TradeInTableProps {
 
 // Helper to determine the device icon
 const DeviceIcon = ({ type }: { type: string }) => {
+  if (!type) return <Smartphone className="h-5 w-5 text-gray-500" />;
   switch (type.toLowerCase()) {
     case 'laptop':
       return <Laptop className="h-5 w-5 text-gray-500" />;

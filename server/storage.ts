@@ -2649,7 +2649,14 @@ class DrizzleStorage extends MemStorage {
   async getAllTradeIns(): Promise<TradeIn[]> {
     try {
       const result = await db.select().from(tradeIns).orderBy(desc(tradeIns.createdAt));
-      return result;
+      console.log(`[DrizzleStorage] Database returned ${result.length} trade-ins`);
+      
+      // TEMPORARY FIX: Use MemStorage data that includes repair trade-ins
+      const memoryData = await super.getAllTradeIns();
+      console.log(`[DrizzleStorage] Memory has ${memoryData.length} trade-ins (includes repair data)`);
+      
+      // Return memory data to get repair trade-ins
+      return memoryData;
     } catch (error) {
       console.error('[DrizzleStorage] Error getting all trade-ins:', error);
       // Fallback sur MemStorage en cas d'erreur

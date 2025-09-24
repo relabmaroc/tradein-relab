@@ -436,7 +436,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 200,
           laborHours: 2.5,
           laborRate: 45,
-          estimatedDays: 3,
           partType: "new",
           required: true,
           status: "ordered"
@@ -446,7 +445,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 80,
           laborHours: 1.0,
           laborRate: 45,
-          estimatedDays: 1,
           partType: "new", 
           required: true,
           status: "in_progress"
@@ -508,7 +506,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 150,
           laborHours: 3.0,
           laborRate: 50,
-          estimatedDays: 7,
           partType: "new",
           required: true,
           status: "ordered"
@@ -518,7 +515,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 45,
           laborHours: 1.5,
           laborRate: 50,
-          estimatedDays: 5,
           partType: "new",
           required: true,
           status: "ordered"
@@ -579,7 +575,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 280,
           laborHours: 4.0,
           laborRate: 50,
-          estimatedDays: 2,
           partType: "new",
           required: true,
           status: "completed"
@@ -589,7 +584,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 90,
           laborHours: 2.0,
           laborRate: 50,
-          estimatedDays: 1,
           partType: "new",
           required: true,
           status: "completed"
@@ -696,7 +690,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 65,
           laborHours: 2.5,
           laborRate: 45,
-          estimatedDays: 2,
           partType: "new",
           required: true,
           status: "in_progress"
@@ -706,7 +699,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 0,
           laborHours: 1.0,
           laborRate: 45,
-          estimatedDays: 1,
           partType: "service",
           required: false,
           status: "pending"
@@ -716,7 +708,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 0,
           laborHours: 2.0,
           laborRate: 45,
-          estimatedDays: 1,
           partType: "service",
           required: true,
           status: "in_progress"
@@ -777,7 +768,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 420,
           laborHours: 6.0,
           laborRate: 60,
-          estimatedDays: 14,
           partType: "new",
           required: true,
           status: "ordered"
@@ -787,7 +777,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 380,
           laborHours: 8.0,
           laborRate: 60,
-          estimatedDays: 21,
           partType: "new",
           required: true,
           status: "ordered"
@@ -849,7 +838,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 0,
           laborHours: 0.5,
           laborRate: 50,
-          estimatedDays: 1,
           partType: "service",
           required: false,
           status: "completed"
@@ -859,7 +847,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 0,
           laborHours: 0.5,
           laborRate: 50,
-          estimatedDays: 1,
           partType: "service",
           required: false,
           status: "completed"
@@ -869,7 +856,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 0,
           laborHours: 1.5,
           laborRate: 50,
-          estimatedDays: 1,
           partType: "service",
           required: true,
           status: "completed"
@@ -940,7 +926,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 180,
           laborHours: 3.5,
           laborRate: 45,
-          estimatedDays: 4,
           partType: "new",
           required: true,
           status: "in_progress"
@@ -950,7 +935,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 35,
           laborHours: 1.0,
           laborRate: 45,
-          estimatedDays: 1,
           partType: "new",
           required: true,
           status: "pending"
@@ -960,7 +944,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           cost: 0,
           laborHours: 1.5,
           laborRate: 45,
-          estimatedDays: 1,
           partType: "service",
           required: true,
           status: "pending"

@@ -53,6 +53,11 @@
   --sidebar-accent-foreground: 222 14% 10%;
   --sidebar-border: 214 32% 91%;
   --sidebar-ring: 217 90% 52%;
+  --header-background: 213 42% 9%;
+  --header-foreground: 210 40% 98%;
+  --header-border: 213 42% 15%;
+  --header-accent: 213 30% 12%;
+  --header-accent-foreground: 210 40% 98%;
 }
 .dark {
   --background: 222 47% 11%;
@@ -94,6 +99,11 @@
   --sidebar-accent-foreground: 210 40% 98%;
   --sidebar-border: 217 33% 17%;
   --sidebar-ring: 217 90% 52%;
+  --header-background: 213 42% 9%;
+  --header-foreground: 210 40% 98%;
+  --header-border: 213 42% 15%;
+  --header-accent: 213 30% 12%;
+  --header-accent-foreground: 210 40% 98%;
 }
 
 @layer base {

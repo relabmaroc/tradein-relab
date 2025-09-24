@@ -169,17 +169,17 @@ export default function Header() {
   const MobileMenu = () => (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden">
+        <Button variant="ghost" size="icon" className="md:hidden text-header-foreground hover:text-header-foreground/80 hover:bg-header-accent">
           <Menu className="h-6 w-6" />
           <span className="sr-only">Menu</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="left">
+      <SheetContent side="left" className="bg-header border-header-border">
         <div className="flex flex-col h-full">
           <div className="flex items-center justify-between mb-6">
-            <div className="font-semibold text-lg">Trade-In Evaluation</div>
+            <div className="font-semibold text-lg text-header-foreground">Trade-In Evaluation</div>
             <SheetClose asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" className="text-header-foreground hover:text-header-foreground/80 hover:bg-header-accent">
                 <X className="h-5 w-5" />
               </Button>
             </SheetClose>
@@ -196,18 +196,18 @@ export default function Header() {
               </>
             ) : (
               <>
-                <div className="flex items-center mb-4 p-2 bg-muted/50 rounded-lg">
+                <div className="flex items-center mb-4 p-2 bg-header-accent rounded-lg">
                   <Avatar className="mr-2">
                     <AvatarFallback>{getUserInitials()}</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">
-                    <span className="font-medium">{user?.username}</span>
-                    <span className="text-xs text-muted-foreground">{user?.role}</span>
+                    <span className="font-medium text-header-foreground">{user?.username}</span>
+                    <span className="text-xs text-header-foreground/70">{user?.role}</span>
                   </div>
                 </div>
                 
                 <SheetClose asChild>
-                  <Button variant="ghost" className="w-full justify-start" asChild>
+                  <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
                     <Link href="/dashboard">
                       <div className="flex items-center">
                         <BarChart className="mr-2 h-4 w-4" />
@@ -218,7 +218,7 @@ export default function Header() {
                 </SheetClose>
                 
                 <SheetClose asChild>
-                  <Button variant="ghost" className="w-full justify-start" asChild>
+                  <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
                     <Link href="/trade-ins">
                       <div className="flex items-center">
                         <Smartphone className="mr-2 h-4 w-4" />
@@ -229,7 +229,7 @@ export default function Header() {
                 </SheetClose>
                 
                 <SheetClose asChild>
-                  <Button variant="ghost" className="w-full justify-start" asChild>
+                  <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
                     <Link href="/communication">
                       <div className="flex items-center">
                         <Headphones className="mr-2 h-4 w-4" />
@@ -240,7 +240,7 @@ export default function Header() {
                 </SheetClose>
                 
                 <SheetClose asChild>
-                  <Button variant="ghost" className="w-full justify-start" asChild>
+                  <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
                     <Link href="/notifications">
                       <div className="flex items-center">
                         <Bell className="mr-2 h-4 w-4" />
@@ -256,7 +256,7 @@ export default function Header() {
                 {(user?.role === "admin" || user?.role === "mid_admin") && (
                   <>
                     <div className="pt-2 pb-2">
-                      <div className="text-sm font-medium text-muted-foreground pl-1">Administration</div>
+                      <div className="text-sm font-medium text-header-foreground/70 pl-1">Administration</div>
                     </div>
                     
                     <SheetClose asChild>
@@ -363,7 +363,7 @@ export default function Header() {
   const UserMenu = () => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+        <Button variant="ghost" className="relative h-10 w-10 rounded-full text-header-foreground hover:text-header-foreground/80 hover:bg-header-accent">
           <Avatar>
             <AvatarFallback>{getUserInitials()}</AvatarFallback>
           </Avatar>
@@ -425,7 +425,7 @@ export default function Header() {
   const NotificationMenu = () => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
+        <Button variant="ghost" size="icon" className="relative text-header-foreground hover:text-header-foreground/80 hover:bg-header-accent">
           <Bell className="h-5 w-5" />
           {unreadNotifications > 0 && (
             <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
@@ -472,14 +472,14 @@ export default function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
+    <header className="sticky top-0 z-40 border-b border-header-border bg-header shadow-lg backdrop-blur-sm">
       <div className="container flex h-16 items-center">
         <div className="flex items-center justify-between w-full">
           {/* Logo et titre */}
           <div className="flex items-center gap-2">
             {isMobile && <MobileMenu />}
             <Link href="/">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 text-header-foreground hover:text-header-foreground/80 transition-colors">
                 <Smartphone className="h-5 w-5" />
                 <span className="font-bold text-lg hidden sm:inline-block">Trade-In Evaluation</span>
                 <span className="font-bold text-lg sm:hidden">TIE</span>

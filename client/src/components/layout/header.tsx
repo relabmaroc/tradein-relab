@@ -365,7 +365,7 @@ export default function Header() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full text-header-foreground hover:text-header-foreground/80 hover:bg-header-accent">
           <Avatar>
-            <AvatarFallback>{getUserInitials()}</AvatarFallback>
+            <AvatarFallback className="text-[#16181d]">{getUserInitials()}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>

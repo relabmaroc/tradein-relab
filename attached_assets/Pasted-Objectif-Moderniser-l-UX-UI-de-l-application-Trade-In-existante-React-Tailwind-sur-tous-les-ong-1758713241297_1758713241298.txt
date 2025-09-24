@@ -1,0 +1,126 @@
+Objectif. Moderniser l’UX/UI de l’application Trade-In existante (React + Tailwind) sur tous les onglets : Tableau de bord, Mes trade-ins, Validations, Config. Tests, Prix & Décotes, KPI Marché, Réparations, Notifications/Support. Conserver les API et la logique métier, n’opérer que sur l’ergonomie, les composants UI et de petits helpers.
+
+Périmètre & stack
+	•	Garder React + Tailwind. Ajouter/standardiser shadcn/ui, lucide-react, framer-motion, recharts (graphiques).
+	•	Activer dark mode (via next-themes ou équivalent), accessibilité AA, navigation clavier.
+	•	Aucune régression fonctionnelle : mêmes endpoints, mêmes routes, même auth.
+
+⸻
+
+1) Design system (global)
+	•	Créer un theme Tailwind : rayon rounded-2xl, ombres douces, espacement homogène, tokens de couleur (primary, success, warning, danger, muted).
+	•	Composants partagés (réutilisables partout) :
+	•	KpiCard (avec sparkline optionnelle)
+	•	StatusBadge (pending/approved/rejected/in_progress…)
+	•	DataTable (colonnes configurables, tri, filtre, recherche, pagination, select lignes, bulk actions)
+	•	Toolbar (filtres, période, export)
+	•	EmptyState (titre + paragraphe + CTA)
+	•	ConfirmDialog, Toast, Skeleton
+	•	FAB (desktop) + BottomActionBar (mobile)
+	•	ActivityTimeline
+	•	FormSheet (panneau latéral pour créer/éditer)
+	•	Micro-interactions : hover, focus, transitions légères (framer-motion).
+	•	i18n FR/EN minimal (structure prête + dictionnaire clés critiques).
+
+⸻
+
+2) Navigation & Layout
+	•	Header sticky avec breadcrumbs, recherche globale, cloche notifications, menu user (profil, thème, déconnexion).
+	•	Sidebar claire avec l’onglet actif mis en évidence.
+	•	Dark mode toggle dans le menu user (et persistance).
+
+⸻
+
+3) Pages (onglets)
+
+A. Tableau de bord
+	•	Grille responsive de KpiCards : Total, En attente, Valeur reçue (€), Taux d’acceptation, Délai moyen (SLA).
+	•	Timeline “Dernières activités” (reprises, validations, tickets).
+	•	Sparklines (7/30 jours) sur KPIs critiques.
+	•	CTA primaire : “+ Nouvelle Reprise” (FAB). Sur mobile : BottomActionBar (Nouvelle Reprise / Estimation rapide).
+	•	Cartes Support : Notifications, Tickets (badge nombre), Chat (statut).
+
+B. Mes trade-ins (liste)
+	•	Remplacer la liste par DataTable :
+	•	Colonnes : Device, Référence, Client, Statut (badge), Valeur, Date, Actions.
+	•	Filtres par statut, période, appareil ; recherche texte.
+	•	Bulk actions : changer statut, exporter CSV, assigner à un agent.
+	•	Row click ouvre un FormSheet (détails, notes, pièces jointes).
+	•	États vides utiles (CTA créer/Importer).
+
+C. Validations
+	•	Vue Kanban (colonnes : Pending review → Approved → Rejected → Needs info) ou liste groupée.
+	•	Drag & drop entre colonnes (maj statut).
+	•	Carte compacte : device, estimation, client, âge de la demande, actions rapides (Voir, Commenter, Approuver/Rejeter).
+	•	Filtres (priorité, source, période), compteur par colonne.
+
+D. Config. Tests (config diagnostic & QA)
+	•	Regrouper par sections accordéon : Profils tests, Check-lists, Pondérations, Seuils.
+	•	FormSheet pour créer/éditer un test (validation, hints, tooltips).
+	•	Boutons : Tester (dry-run) avec résultat dans un Drawer (log clair).
+	•	Versioning minimal (afficher version active + bouton “Dupliquer”).
+
+E. Prix & Décotes
+	•	Tableau “Grille de prix” avec édition inline (clic → input), validation immédiate.
+	•	Filtres : modèle, capacité, état, grade ; recherche rapide.
+	•	Bulk edit (ajouter une décote % à une sélection).
+	•	Import CSV (mapping colonnes + aperçu) & Export.
+	•	Afficher historique des changements (icône horloge → Drawer).
+
+F. KPI Marché
+	•	Vue analytique : graphique ligne prix moyen par modèle dans le temps, bar chart par grade, heatmap modèle × état.
+	•	Filtres temporels (7/30/90 jours, custom), select appareils.
+	•	Cards synthèse (écart vs mois dernier, spread médian).
+	•	Bouton Exporter PNG/CSV des données visibles.
+
+G. Réparations
+	•	DataTable ordres de réparation : Appareil, Panne, Priorité (badge), Assigné à, Coût estimé, Statut, ETA.
+	•	Flux rapide : Créer OR (FormSheet), Changer statut (menu en ligne).
+	•	Widget Charge atelier (progress global, backlog).
+	•	Raccourcis : “Convertir en validation” / “Marquer terminé”.
+
+H. Notifications & Support
+	•	Liste des Notifications triables (non lues en premier, groupées par type).
+	•	Tickets : état, SLA (badge temps restant), liens vers conversation.
+	•	Chat support : état Disponible/Occupé clair, bouton Contacter.
+
+⸻
+
+4) Accessibilité & Performance
+	•	Contrastes AA min., ordre de tabulation, aria-*, skip to content.
+	•	Skeletons pendant chargement, debounce sur recherche, virtualisation tables si >500 lignes.
+	•	Lighthouse Accessibilité ≥ 90, Perf ≥ 85.
+
+⸻
+
+5) Règles UX
+	•	Une action primaire par page (CTA accent).
+	•	Statuts toujours en badge couleur + libellé textuel.
+	•	États vides pédagogiques (quoi faire, lien doc).
+	•	Feedback systématique : Toast pour succès/erreur, ConfirmDialog pour actions destructives.
+	•	Persistences UI (ordre colonnes, densité, thème) via localStorage.
+
+⸻
+
+6) Critères d’acceptation (QA)
+	•	Responsive complet (≤360px à ≥1440px).
+	•	Dark mode opérationnel et mémorisé.
+	•	DataTable : tri, filtres, recherche, pagination, sélection multiple, export CSV.
+	•	Kanban Validations avec DnD et mises à jour statut sans rechargement.
+	•	Prix & Décotes : édition inline + import/export + historique.
+	•	KPI Marché : au moins 2 graphiques + filtres temporels fonctionnels.
+	•	Zéro erreur console, build propre, aucune régression API.
+
+⸻
+
+7) Livrables
+	•	PR unique avec nouveaux composants dans components/ui et components/[feature].
+	•	README court : comment lancer, config dark mode, points d’entrée.
+	•	Mocks sûrs si certaines données manquent (ne pas bloquer l’UI).
+
+⸻
+
+Notes d’implémentation
+	•	Préfixer classes : utiliser variables Tailwind (bg-card, text-muted-foreground, etc.).
+	•	Centraliser mapping statut → couleur/texte/icône dans une utilitaire commune.
+	•	Prévoir useUIPrefs() (persist préférences utilisateur).

@@ -612,6 +612,7 @@ export class MemStorage implements IStorage {
       needsRepair: tradeInData.needsRepair || false,
       repairDetails: tradeInData.repairDetails || null,
       repairCost: tradeInData.repairCost || null,
+      repairComponents: tradeInData.repairComponents || null,
       customerInfo: tradeInData.customerInfo || null,
     };
     

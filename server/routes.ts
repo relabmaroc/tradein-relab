@@ -540,6 +540,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin repair management endpoints
+  app.get('/api/admin/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const repairCosts = await storage.getAllRepairCosts();
+      res.status(200).json(repairCosts);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/admin/repairs/trade-ins', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const allTradeIns = await storage.getAllTradeIns();
+      // Filter trade-ins that have repair components or are repair-related
+      const repairTradeIns = allTradeIns.filter(tradeIn => 
+        tradeIn.repairComponents && 
+        Array.isArray(tradeIn.repairComponents) && 
+        tradeIn.repairComponents.length > 0
+      );
+      
+      // Strip estimatedDays from repair components
+      const sanitizedTradeIns = repairTradeIns.map(tradeIn => ({
+        ...tradeIn,
+        repairComponents: stripEstimatedDays(tradeIn.repairComponents)
+      }));
+      
+      res.status(200).json(sanitizedTradeIns);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
   // Create HTTP server with the configured Express app

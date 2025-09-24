@@ -246,6 +246,8 @@ export class MemStorage implements IStorage {
     this.seedKpiConfigs();
     this.seedPromptConfigs();
     this.seedWorkflowStepConfigs();
+    this.seedRepairComponents();
+    this.seedRepairTradeIns();
   }
   
   // Initialisation des utilisateurs de test
@@ -1521,6 +1523,389 @@ Formatez votre réponse en JSON avec la structure suivante :
     });
 
     console.log('[Storage] Configuration des étapes du workflow initialisée');
+  }
+
+  private seedRepairComponents() {
+    const repairComponents = [
+      {
+        componentType: 'battery',
+        componentName: 'Batterie iPhone 13',
+        compatibleModels: ['iPhone 13'],
+        category: 'repair',
+        quantity: 25,
+        quantityAvailable: 20,
+        unitCost: 45.50,
+        sellingPrice: 89,
+        supplier: 'TechParts Pro',
+        supplierRef: 'BAT-IP13-OEM',
+        minStock: 5,
+        maxStock: 50,
+        location: 'A1-B3',
+        carbonFootprint: 2.3,
+        carbonFootprintUnit: 'kg_co2',
+        isRecycled: false,
+        qualityGrade: 'A',
+        warranty: 180,
+        notes: 'Batterie OEM haute qualité avec certificat de capacité',
+        isActive: true,
+        lastRestockDate: new Date('2024-01-15'),
+      },
+      {
+        componentType: 'screen',
+        componentName: 'Écran iPhone 13 Pro OLED',
+        compatibleModels: ['iPhone 13 Pro'],
+        category: 'repair',
+        quantity: 15,
+        quantityAvailable: 12,
+        unitCost: 180.00,
+        sellingPrice: 280,
+        supplier: 'Display Solutions',
+        supplierRef: 'SCR-IP13P-OLED',
+        minStock: 3,
+        maxStock: 30,
+        location: 'A2-C1',
+        carbonFootprint: 4.7,
+        carbonFootprintUnit: 'kg_co2',
+        isRecycled: false,
+        qualityGrade: 'A',
+        warranty: 365,
+        notes: 'Écran OLED original avec True Tone et 3D Touch',
+        isActive: true,
+        lastRestockDate: new Date('2024-01-20'),
+      },
+      {
+        componentType: 'camera',
+        componentName: 'Caméra principale iPhone 14 Pro',
+        compatibleModels: ['iPhone 14 Pro', 'iPhone 14 Pro Max'],
+        category: 'repair',
+        quantity: 8,
+        quantityAvailable: 5,
+        unitCost: 95.00,
+        sellingPrice: 150,
+        supplier: 'Camera Tech Ltd',
+        supplierRef: 'CAM-IP14P-MAIN',
+        minStock: 2,
+        maxStock: 20,
+        location: 'B1-A2',
+        carbonFootprint: 1.8,
+        carbonFootprintUnit: 'kg_co2',
+        isRecycled: false,
+        qualityGrade: 'A+',
+        warranty: 270,
+        notes: 'Caméra 48MP avec stabilisation optique',
+        isActive: true,
+        lastRestockDate: new Date('2024-01-10'),
+      },
+      {
+        componentType: 'back_glass',
+        componentName: 'Vitre arrière iPhone 13 Pro Max',
+        compatibleModels: ['iPhone 13 Pro Max'],
+        category: 'repair',
+        quantity: 12,
+        quantityAvailable: 8,
+        unitCost: 85.00,
+        sellingPrice: 150,
+        supplier: 'Glass Masters',
+        supplierRef: 'BG-IP13PM-GOLD',
+        minStock: 3,
+        maxStock: 25,
+        location: 'C1-D2',
+        carbonFootprint: 3.2,
+        carbonFootprintUnit: 'kg_co2',
+        isRecycled: true,
+        qualityGrade: 'B+',
+        warranty: 120,
+        notes: 'Vitre arrière reconditionnée, couleur Or',
+        isActive: true,
+        lastRestockDate: new Date('2024-01-25'),
+      },
+      {
+        componentType: 'charging_port',
+        componentName: 'Connecteur Lightning iPhone 13 Mini',
+        compatibleModels: ['iPhone 13 Mini'],
+        category: 'repair',
+        quantity: 18,
+        quantityAvailable: 15,
+        unitCost: 25.00,
+        sellingPrice: 45,
+        supplier: 'Connector Pro',
+        supplierRef: 'CP-IP13M-LTG',
+        minStock: 5,
+        maxStock: 40,
+        location: 'D2-E1',
+        carbonFootprint: 0.5,
+        carbonFootprintUnit: 'kg_co2',
+        isRecycled: false,
+        qualityGrade: 'A',
+        warranty: 90,
+        notes: 'Connecteur Lightning avec flex intégré',
+        isActive: true,
+        lastRestockDate: new Date('2024-01-18'),
+      },
+      {
+        componentType: 'speaker',
+        componentName: 'Haut-parleur iPhone 14 stéréo',
+        compatibleModels: ['iPhone 14', 'iPhone 14 Plus'],
+        category: 'repair',
+        quantity: 22,
+        quantityAvailable: 18,
+        unitCost: 15.00,
+        sellingPrice: 35,
+        supplier: 'Audio Components Inc',
+        supplierRef: 'SPK-IP14-STEREO',
+        minStock: 8,
+        maxStock: 50,
+        location: 'E1-F3',
+        carbonFootprint: 0.3,
+        carbonFootprintUnit: 'kg_co2',
+        isRecycled: false,
+        qualityGrade: 'A',
+        warranty: 90,
+        notes: 'Haut-parleur stéréo avec qualité audio optimisée',
+        isActive: true,
+        lastRestockDate: new Date('2024-01-22'),
+      }
+    ];
+
+    repairComponents.forEach(component => {
+      this.componentInventory.push({
+        ...component,
+        id: this.nextId.componentInventory++,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    });
+
+    console.log(`[Storage] ${repairComponents.length} composants de réparation ajoutés à l'inventaire`);
+  }
+
+  private seedRepairTradeIns() {
+    // Créer des trade-ins avec des composants de réparation
+    const repairTradeIns = [
+      {
+        userId: 2, // admin user
+        deviceModel: 'iPhone 13 Pro',
+        deviceBrand: 'Apple',
+        deviceStorage: '256GB',
+        deviceColor: 'Sierra Blue',
+        imei: '356789012345678',
+        status: 'repair_in_progress',
+        condition: 'damaged',
+        grade: 'C',
+        estimatedValue: 420.00,
+        currency: 'EUR',
+        repairComponents: [
+          {
+            name: 'Écran iPhone 13 Pro OLED',
+            cost: 180.00,
+            laborHours: 1.5,
+            laborRate: 45,
+            partType: 'new',
+            required: true
+          },
+          {
+            name: 'Batterie iPhone 13',
+            cost: 45.50,
+            laborHours: 0.5,
+            laborRate: 45,
+            partType: 'new',
+            required: true
+          }
+        ],
+        finalValue: 420.00,
+        customerName: 'Marie Dubois',
+        customerEmail: 'marie.dubois@email.com',
+        customerPhone: '+33123456789',
+        isContractGenerated: true,
+        contractUrl: '/uploads/contracts/contract-repair-demo-1.pdf',
+        signatureDate: new Date('2024-01-20T14:30:00'),
+        signatureImageUrl: '/uploads/signatures/signature-repair-1.png'
+      },
+      {
+        userId: 3, // client user
+        deviceModel: 'iPhone 14 Pro Max',
+        deviceBrand: 'Apple',
+        deviceStorage: '512GB',
+        deviceColor: 'Deep Purple',
+        imei: '356789087654321',
+        status: 'repair_completed',
+        condition: 'heavily_damaged',
+        grade: 'D',
+        estimatedValue: 680.00,
+        currency: 'EUR',
+        repairComponents: [
+          {
+            name: 'Caméra principale iPhone 14 Pro',
+            cost: 95.00,
+            laborHours: 2.0,
+            laborRate: 45,
+            partType: 'new',
+            required: true
+          },
+          {
+            name: 'Vitre arrière iPhone 13 Pro Max',
+            cost: 85.00,
+            laborHours: 1.0,
+            laborRate: 45,
+            partType: 'recycled',
+            required: true
+          },
+          {
+            name: 'Haut-parleur iPhone 14 stéréo',
+            cost: 15.00,
+            laborHours: 0.3,
+            laborRate: 45,
+            partType: 'new',
+            required: false
+          }
+        ],
+        finalValue: 680.00,
+        customerName: 'Pierre Martin',
+        customerEmail: 'pierre.martin@email.com',
+        customerPhone: '+33987654321',
+        isContractGenerated: true,
+        contractUrl: '/uploads/contracts/contract-repair-demo-2.pdf',
+        signatureDate: new Date('2024-01-18T09:15:00'),
+        signatureImageUrl: '/uploads/signatures/signature-repair-2.png'
+      }
+    ];
+
+    // Ajouter les trade-ins
+    repairTradeIns.forEach((tradeIn, index) => {
+      const newTradeIn = {
+        ...tradeIn,
+        id: this.nextId.tradeIn++,
+        createdAt: new Date(Date.now() - (index * 24 * 60 * 60 * 1000)), // Échelonner dans le temps
+        updatedAt: new Date(),
+      };
+      
+      this.tradeIns.push(newTradeIn);
+
+      // Ajouter des événements de suivi pour chaque trade-in
+      this.seedTradeInEvents(newTradeIn.id, newTradeIn.status);
+      
+      // Ajouter des données logistiques
+      this.seedTradeInLogistics(newTradeIn.id, index);
+    });
+
+    console.log(`[Storage] ${repairTradeIns.length} trade-ins de démonstration avec réparations créés`);
+  }
+
+  private seedTradeInEvents(tradeInId: number, currentStatus: string) {
+    const baseEvents = [
+      {
+        tradeInId,
+        type: 'photo_upload',
+        actor: 'user',
+        status: 'success',
+        message: 'Photos de l\'appareil téléchargées',
+        payload: { photoCount: 4 }
+      },
+      {
+        tradeInId,
+        type: 'ai_analysis',
+        actor: 'system',
+        status: 'success',
+        message: 'Analyse IA terminée - défauts détectés',
+        payload: { 
+          defects: ['screen_cracked', 'back_scratched'], 
+          confidence: 0.92,
+          analysisTime: 3.2 
+        }
+      },
+      {
+        tradeInId,
+        type: 'evaluation_updated',
+        actor: 'admin',
+        status: 'success',
+        message: 'Évaluation mise à jour après inspection physique',
+        payload: { 
+          previousGrade: 'C+', 
+          newGrade: 'C',
+          previousValue: 450,
+          newValue: 420
+        }
+      }
+    ];
+
+    if (currentStatus === 'repair_in_progress' || currentStatus === 'repair_completed') {
+      baseEvents.push({
+        tradeInId,
+        type: 'status_changed',
+        actor: 'admin',
+        status: 'success',
+        message: 'Appareil envoyé en réparation',
+        payload: { 
+          oldStatus: 'evaluated',
+          newStatus: 'repair_in_progress',
+          repairCenter: 'Centre de Réparation Paris'
+        }
+      });
+    }
+
+    if (currentStatus === 'repair_completed') {
+      baseEvents.push({
+        tradeInId,
+        type: 'status_changed',
+        actor: 'system',
+        status: 'success',
+        message: 'Réparation terminée avec succès',
+        payload: { 
+          oldStatus: 'repair_in_progress',
+          newStatus: 'repair_completed',
+          repairDuration: 3.5,
+          qualityCheck: 'passed'
+        }
+      });
+    }
+
+    baseEvents.forEach((event, index) => {
+      this.tradeInEvents.push({
+        ...event,
+        id: this.nextId.tradeInEvent++,
+        createdAt: new Date(Date.now() - ((baseEvents.length - index) * 2 * 60 * 60 * 1000)), // Échelonner toutes les 2h
+      });
+    });
+  }
+
+  private seedTradeInLogistics(tradeInId: number, index: number) {
+    const carriers = ['La Poste', 'Chronopost', 'DHL'];
+    const statuses = ['in_transit', 'facility_received'];
+    
+    const logistics = {
+      tradeInId,
+      carrier: carriers[index % carriers.length],
+      trackingNumber: `TR${1000000 + tradeInId}${index}`,
+      status: statuses[index % statuses.length],
+      checkpoints: [
+        {
+          status: 'label_created',
+          location: 'Paris Centre',
+          timestamp: new Date(Date.now() - (4 * 24 * 60 * 60 * 1000)).toISOString(),
+          message: 'Étiquette de transport créée'
+        },
+        {
+          status: 'picked_up',
+          location: 'Paris Centre',
+          timestamp: new Date(Date.now() - (3 * 24 * 60 * 60 * 1000)).toISOString(),
+          message: 'Colis récupéré par le transporteur'
+        },
+        {
+          status: 'in_transit',
+          location: 'Centre de tri Lyon',
+          timestamp: new Date(Date.now() - (2 * 24 * 60 * 60 * 1000)).toISOString(),
+          message: 'En transit vers le centre de réparation'
+        }
+      ],
+      labelUrl: `https://tracking.laposte.fr/track/${1000000 + tradeInId}${index}`,
+      lastUpdate: new Date(),
+      createdAt: new Date(Date.now() - (4 * 24 * 60 * 60 * 1000)),
+    };
+
+    this.tradeInLogistics.push({
+      ...logistics,
+      id: this.nextId.tradeInLogistics++,
+    });
   }
 
   // Prompt Config operations

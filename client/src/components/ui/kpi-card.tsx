@@ -118,7 +118,7 @@ export function KpiCard({
       <CardContent className="p-6">
         <div className="flex items-center justify-between">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">
+            <p className="text-sm font-medium text-blue-700 dark:text-blue-300">
               {title}
             </p>
             <p className="text-3xl font-bold tracking-tight">

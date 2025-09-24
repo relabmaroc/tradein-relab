@@ -170,10 +170,10 @@ export default function Dashboard() {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-2"
           >
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="text-3xl font-bold tracking-tight text-blue-900 dark:text-blue-100">
               Tableau de Bord
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-blue-700 dark:text-blue-300">
               Suivez vos évaluations et gérez vos reprises en temps réel
             </p>
           </motion.div>
@@ -310,7 +310,7 @@ export default function Dashboard() {
               {/* Quick Actions */}
               <Card>
                 <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center gap-2">
+                  <CardTitle className="text-lg flex items-center gap-2 text-blue-900 dark:text-blue-100">
                     <Zap className="w-5 h-5" />
                     Actions Rapides
                   </CardTitle>
@@ -341,7 +341,7 @@ export default function Dashboard() {
               {/* Support & Communication */}
               <Card>
                 <CardHeader className="pb-4">
-                  <CardTitle className="text-lg flex items-center gap-2">
+                  <CardTitle className="text-lg flex items-center gap-2 text-blue-900 dark:text-blue-100">
                     <Headphones className="w-5 h-5" />
                     Support & Aide
                   </CardTitle>
@@ -353,8 +353,8 @@ export default function Dashboard() {
                         <Bell className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm">Notifications</p>
-                        <p className="text-xs text-muted-foreground">3 non lues</p>
+                        <p className="font-medium text-sm text-blue-900 dark:text-blue-100">Notifications</p>
+                        <p className="text-xs text-blue-600 dark:text-blue-400">3 non lues</p>
                       </div>
                       <StatusBadge status="pending" size="sm" />
                     </div>
@@ -366,8 +366,8 @@ export default function Dashboard() {
                         <Ticket className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm">Tickets Support</p>
-                        <p className="text-xs text-muted-foreground">2 en attente</p>
+                        <p className="font-medium text-sm text-blue-900 dark:text-blue-100">Tickets Support</p>
+                        <p className="text-xs text-blue-600 dark:text-blue-400">2 en attente</p>
                       </div>
                       <StatusBadge status="needs_review" size="sm" />
                     </div>
@@ -386,8 +386,8 @@ export default function Dashboard() {
                       <Headphones className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm">Chat en Direct</p>
-                      <p className="text-xs text-muted-foreground">Disponible maintenant</p>
+                      <p className="font-medium text-sm text-blue-900 dark:text-blue-100">Chat en Direct</p>
+                      <p className="text-xs text-blue-600 dark:text-blue-400">Disponible maintenant</p>
                     </div>
                     <StatusBadge status="approved" size="sm" />
                   </div>

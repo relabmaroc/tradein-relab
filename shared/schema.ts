@@ -55,6 +55,10 @@ export const tradeIns = pgTable("trade_ins", {
   partsAvailability: jsonb("parts_availability"), // Availability check for required parts
   cannibalizationOptions: jsonb("cannibalization_options"), // Available parts from recycling devices
   customerInfo: jsonb("customer_info"), // Customer information after offer acceptance
+  // Advanced orchestration fields
+  businessFlow: text("business_flow").default("internal"), // internal, external
+  businessStep: text("business_step").default("pending"), // Fine-grained workflow steps (e.g., internal.check_parts, external.awaiting_validation_quote)
+  businessMeta: jsonb("business_meta"), // Advanced business blocks: { purchaseRequest, logistics, payment, qcResult, packagingInfo }
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -586,3 +590,156 @@ export const insertWorkflowStepConfigSchema = createInsertSchema(workflowStepCon
 
 export type WorkflowStepConfig = typeof workflowStepConfig.$inferSelect;
 export type InsertWorkflowStepConfig = z.infer<typeof insertWorkflowStepConfigSchema>;
+
+// ===== ADVANCED REPAIR ORCHESTRATION TYPES =====
+
+// RepairComponent type
+export const repairComponentSchema = z.object({
+  name: z.string(),
+  cost: z.number(),
+  laborHours: z.number(),
+  laborRate: z.number(),
+  partType: z.enum(["new", "used"]),
+  required: z.boolean()
+});
+
+// PartsAvailabilityItem type
+export const partsAvailabilityItemSchema = z.object({
+  componentName: z.string(),
+  available: z.number(),
+  needed: z.number().default(1),
+  status: z.enum(["available", "insufficient"])
+});
+
+// CannibalizationOption type
+export const cannibalizationOptionSchema = z.object({
+  componentName: z.string(),
+  sourceDevices: z.array(z.string())
+});
+
+// RepairAction type
+export const repairActionSchema = z.object({
+  action: z.string(),
+  timestamp: z.string(), // ISO-8601
+  details: z.string().optional()
+});
+
+// BusinessStep enum values
+export const businessStepValues = [
+  // Internal workflow steps
+  "internal.check_parts",
+  "internal.awaiting_validation_purchase",
+  "internal.purchase_order_created", 
+  "internal.awaiting_delivery",
+  "internal.repair_in_progress",
+  "internal.packaging",
+  "internal.available",
+  // External workflow steps
+  "external.awaiting_validation_quote",
+  "external.logistics_pre_deposit",
+  "external.deposited_at_provider",
+  "external.payment_in_progress",
+  "external.pickup_scheduled",
+  "external.received_qc",
+  "external.available"
+] as const;
+
+export const businessStepSchema = z.enum(businessStepValues);
+
+// BusinessMeta blocks
+export const purchaseRequestSchema = z.object({
+  componentName: z.string(),
+  unitPrice: z.number(),
+  supplier: z.string(),
+  etaDays: z.number()
+});
+
+export const logisticsSchema = z.object({
+  carrier: z.string(),
+  tracking: z.string().optional()
+});
+
+export const paymentSchema = z.object({
+  amount: z.number(),
+  method: z.enum(["cash", "card", "transfer"]),
+  status: z.enum(["pending", "paid"])
+});
+
+export const qcResultSchema = z.object({
+  status: z.enum(["ok", "ko"]),
+  notes: z.string().optional()
+});
+
+export const packagingInfoSchema = z.object({
+  date: z.string(), // ISO-8601
+  operator: z.string()
+});
+
+// Complete BusinessMeta schema
+export const businessMetaSchema = z.object({
+  purchaseRequest: purchaseRequestSchema.optional(),
+  logistics: logisticsSchema.optional(),
+  payment: paymentSchema.optional(),
+  qcResult: qcResultSchema.optional(),
+  packagingInfo: packagingInfoSchema.optional()
+});
+
+// Orchestrator Decision types
+export const orchestratorDecisionSchema = z.object({
+  case: z.enum(["internal", "external"]),
+  businessStep: businessStepSchema,
+  explanation: z.string()
+});
+
+export const orchestratorRequirementSchema = z.object({
+  field: z.string(),
+  why: z.string(),
+  example: z.string()
+});
+
+export const orchestratorErrorSchema = z.object({
+  code: z.enum(["VALIDATION", "MISSING", "CONFLICT"]),
+  message: z.string(),
+  hint: z.string().optional()
+});
+
+// Main Orchestrator Response contract
+export const orchestratorResponseSchema = z.object({
+  decision: orchestratorDecisionSchema,
+  patchPayload: z.object({
+    needsRepair: z.boolean(),
+    repairProvider: z.enum(["internal", "external"]),
+    repairStatus: z.enum(["pending", "in_progress", "waiting_parts", "completed"]),
+    repairDetails: z.string().optional(),
+    repairCost: z.number(),
+    externalProviderName: z.string().optional(),
+    repairComponents: z.array(repairComponentSchema),
+    partsAvailability: z.array(partsAvailabilityItemSchema),
+    cannibalizationOptions: z.array(cannibalizationOptionSchema),
+    repairActions: z.array(repairActionSchema),
+    businessFlow: z.enum(["internal", "external"]),
+    businessStep: businessStepSchema,
+    businessMeta: businessMetaSchema.optional()
+  }),
+  requirements: z.array(orchestratorRequirementSchema),
+  nextChecklist: z.array(z.string()),
+  errors: z.array(orchestratorErrorSchema),
+  meta: businessMetaSchema
+});
+
+// Export types
+export type RepairComponent = z.infer<typeof repairComponentSchema>;
+export type PartsAvailabilityItem = z.infer<typeof partsAvailabilityItemSchema>;
+export type CannibalizationOption = z.infer<typeof cannibalizationOptionSchema>;
+export type RepairAction = z.infer<typeof repairActionSchema>;
+export type BusinessStep = z.infer<typeof businessStepSchema>;
+export type BusinessMeta = z.infer<typeof businessMetaSchema>;
+export type PurchaseRequest = z.infer<typeof purchaseRequestSchema>;
+export type Logistics = z.infer<typeof logisticsSchema>;
+export type Payment = z.infer<typeof paymentSchema>;
+export type QcResult = z.infer<typeof qcResultSchema>;
+export type PackagingInfo = z.infer<typeof packagingInfoSchema>;
+export type OrchestratorDecision = z.infer<typeof orchestratorDecisionSchema>;
+export type OrchestratorRequirement = z.infer<typeof orchestratorRequirementSchema>;
+export type OrchestratorError = z.infer<typeof orchestratorErrorSchema>;
+export type OrchestratorResponse = z.infer<typeof orchestratorResponseSchema>;

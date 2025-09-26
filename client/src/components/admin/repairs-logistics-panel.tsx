@@ -634,7 +634,7 @@ export default function RepairsLogisticsPanel() {
                 </div>
                 {editedComponents.length > 0 ? (
                   editedComponents.map((component, index) => (
-                    <div key={index} className="border rounded-lg p-4 bg-white">
+                    <div key={`component-${repair.tradeInId}-${index}`} className="border rounded-lg p-4 bg-white">
                       <div className="flex justify-between items-start mb-3">
                         <h5 className="font-medium text-lg">Besoin: {component.name}</h5>
                         <div className="flex gap-2">
@@ -761,7 +761,7 @@ export default function RepairsLogisticsPanel() {
               
               <div className="space-y-3">
                 {editedComponents.map((component, index) => (
-                  <div key={index} className="border rounded-lg p-3 bg-gray-50">
+                  <div key={`tab-component-${repair.tradeInId}-${index}`} className="border rounded-lg p-3 bg-gray-50">
                     <div className="flex justify-between items-start mb-2">
                       <h4 className="font-medium">{component.name}</h4>
                       <div className="flex gap-2">
@@ -817,7 +817,7 @@ export default function RepairsLogisticsPanel() {
               {/* Affichage des photos existantes */}
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {repair.repairPhotos?.map((photo, index) => (
-                  <div key={index} className="border rounded-lg overflow-hidden">
+                  <div key={`photo-${repair.tradeInId}-${index}`} className="border rounded-lg overflow-hidden">
                     <img src={photo} alt={`Réparation ${index + 1}`} className="w-full h-32 object-cover" />
                   </div>
                 )) || (
@@ -913,7 +913,7 @@ export default function RepairsLogisticsPanel() {
                   Historique des étapes
                 </h4>
                 {repair.logistics?.checkpoints.map((checkpoint: any, index: number) => (
-                  <div key={index} className="flex items-center gap-3 p-2 bg-gray-50 rounded">
+                  <div key={`checkpoint-${repair.tradeInId}-${index}`} className="flex items-center gap-3 p-2 bg-gray-50 rounded">
                     <CheckCircle className="h-4 w-4 text-green-600" />
                     <div className="flex-1">
                       <span className="font-medium">{checkpoint.location}</span>
@@ -947,7 +947,7 @@ export default function RepairsLogisticsPanel() {
                       <h4 className="font-medium mb-2">Diagnostic reprise</h4>
                       <ul className="space-y-1">
                         {repair.diagnosisReliability.takeInDiagnosis.map((item, index) => (
-                          <li key={index} className="text-sm flex items-center gap-2">
+                          <li key={`take-in-${repair.tradeInId}-${index}`} className="text-sm flex items-center gap-2">
                             <div className="w-2 h-2 bg-blue-500 rounded-full" />
                             {item}
                           </li>
@@ -959,7 +959,7 @@ export default function RepairsLogisticsPanel() {
                       <h4 className="font-medium mb-2">Diagnostic entrepôt</h4>
                       <ul className="space-y-1">
                         {repair.diagnosisReliability.warehouseDiagnosis.map((item, index) => (
-                          <li key={index} className="text-sm flex items-center gap-2">
+                          <li key={`warehouse-${repair.tradeInId}-${index}`} className="text-sm flex items-center gap-2">
                             <div className="w-2 h-2 bg-green-500 rounded-full" />
                             {item}
                           </li>
@@ -1470,7 +1470,7 @@ export default function RepairsLogisticsPanel() {
                                 <h4 className="font-medium text-gray-900 border-b pb-2">Pièces Requises</h4>
                                 <div className="space-y-3">
                                   {repair.components.map((comp: any, idx: number) => (
-                                    <div key={idx} className="border rounded-lg p-3 bg-white">
+                                    <div key={`detail-comp-${repair.tradeInId}-${idx}`} className="border rounded-lg p-3 bg-white">
                                       <div className="flex items-center justify-between mb-2">
                                         <span className="font-medium text-sm">{comp.name}</span>
                                         {getPartAvailability(comp.name, repair.tradeInId)}
@@ -1618,7 +1618,7 @@ export default function RepairsLogisticsPanel() {
                                     <label className="text-sm font-medium text-gray-700">Historique des actions</label>
                                     <div className="mt-2 max-h-32 overflow-y-auto space-y-2">
                                       {((repair as any).repairActions || []).map((action: any, idx: number) => (
-                                        <div key={idx} className="text-xs bg-white border rounded p-2">
+                                        <div key={`action-${repair.tradeInId}-${idx}`} className="text-xs bg-white border rounded p-2">
                                           <div className="font-medium">{action.action}</div>
                                           <div className="text-gray-600">{action.details}</div>
                                           <div className="text-gray-500">
@@ -1638,7 +1638,7 @@ export default function RepairsLogisticsPanel() {
                                       <label className="text-sm font-medium text-gray-700">Options de recyclage</label>
                                       <div className="mt-2 space-y-1">
                                         {((repair as any).cannibalizationOptions || []).map((option: any, idx: number) => (
-                                          <div key={idx} className="text-xs bg-yellow-50 border border-yellow-200 rounded p-2">
+                                          <div key={`cannibal-${repair.tradeInId}-${idx}`} className="text-xs bg-yellow-50 border border-yellow-200 rounded p-2">
                                             <div className="font-medium text-yellow-800">{option.componentName}</div>
                                             <div className="text-yellow-700">
                                               Sources: {option.sourceDevices.join(', ')}

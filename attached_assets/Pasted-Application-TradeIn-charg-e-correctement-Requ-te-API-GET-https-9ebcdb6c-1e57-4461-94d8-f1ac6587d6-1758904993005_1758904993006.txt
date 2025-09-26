@@ -1,0 +1,56 @@
+Application TradeIn chargée correctement
+Requête API: GET https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/api/auth/me 
+Object {headers: {…}, data: "aucune donnée"}
+[vite] hot updated: /src/components/admin/repairs-logistics-panel.tsx
+[vite] hot updated: /src/index.css?v=EL_6L8Lnt1NxHXycVS9cJ
+[vite] hot updated: /src/components/admin/repairs-logistics-panel.tsx
+[vite] hot updated: /src/index.css?v=EL_6L8Lnt1NxHXycVS9cJ
+[vite] hot updated: /src/components/admin/repairs-logistics-panel.tsx
+[vite] hot updated: /src/index.css?v=EL_6L8Lnt1NxHXycVS9cJ
+[vite] hot updated: /src/components/admin/repairs-logistics-panel.tsx
+[vite] hot updated: /src/index.css?v=EL_6L8Lnt1NxHXycVS9cJ
+[vite] hot updated: /src/components/admin/repairs-logistics-panel.tsx
+[vite] hot updated: /src/index.css?v=EL_6L8Lnt1NxHXycVS9cJ
+Requête API: POST https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/api/auth/login 
+Object {headers: {…}, data: "données présentes"}
+Warning: Each child in a list should have a unique &quot;key&quot; prop.
+
+Check the render method of `RepairsLogisticsPanel`. See https://reactjs.org/link/warning-keys for more information.
+    at RepairsLogisticsPanel (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/admin/repairs-logistics-panel.tsx?t=1758904364667:58:41)
+    at div
+    at AdminProtectedRoute (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/admin-protected-route.tsx:22:47)
+    at RepairsPage
+    at Route (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7eebb98f:323:16)
+    at RoleProtectedRoute (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/role-protected-route.tsx:21:38)
+    at Switch (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7eebb98f:379:17)
+    at Router
+    at main
+    at div
+    at MainLayout (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/layout/main-layout.tsx:19:38)
+    at Provider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2M7HY3UG.js?v=7eebb98f:38:15)
+    at TooltipProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=7eebb98f:66:5)
+    at AuthProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/auth-provider.tsx:54:32)
+    at QueryClientProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=7eebb98f:2805:3)
+    at App
+
+Check the render method of &#x60;RepairsLogisticsPanel&#x60;. See https://reactjs.org/link/warning-keys for more information.
+at RepairsLogisticsPanel (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/admin/repairs-logistics-panel.tsx?t=1758904364667:58:41)
+at div
+at AdminProtectedRoute (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/admin-protected-route.tsx:22:47)
+at RepairsPage
+at Route (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7eebb98f:323:16)
+at RoleProtectedRoute (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/role-protected-route.tsx:21:38)
+at Switch (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7eebb98f:379:17)
+at Router
+at main
+at div
+at MainLayout (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/layout/main-layout.tsx:19:38)
+at Provider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2M7HY3UG.js?v=7eebb98f:38:15)
+at TooltipProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=7eebb98f:66:5)
+at AuthProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/auth-provider.tsx:54:32)
+at QueryClientProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=7eebb98f:2805:3)
+at App
+at t.value (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -1251,7 +1251,7 @@ export default function RepairsLogisticsPanel() {
                   const isExpanded = expandedDetailRows.has(repair.tradeInId);
                   
                   return (
-                    <>
+                    <React.Fragment key={`repair-row-${repair.tradeInId}`}>
                       <TableRow key={repair.tradeInId} className="hover:bg-gray-50">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
@@ -1655,7 +1655,7 @@ export default function RepairsLogisticsPanel() {
                         </TableCell>
                       </TableRow>
                     )}
-                    </>
+                    </React.Fragment>
                   );
                 })}
               </TableBody>

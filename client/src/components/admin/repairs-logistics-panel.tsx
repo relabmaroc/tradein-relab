@@ -1349,7 +1349,7 @@ export default function RepairsLogisticsPanel() {
                   const isExpanded = expandedDetailRows.has(repair.tradeInId || index);
                   
                   return (
-                    <div key={getRowKey(repair, index)}>
+                    <React.Fragment key={getRowKey(repair, index)}>
                       <TableRow className="hover:bg-gray-50">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
@@ -1374,16 +1374,16 @@ export default function RepairsLogisticsPanel() {
                         <div className="text-sm">
                           <Badge 
                             className={`${
-                              (repair as any).repairProvider === 'external' 
+                              repair.businessFlow === 'external' 
                                 ? 'bg-orange-100 text-orange-800' 
                                 : 'bg-green-100 text-green-800'
                             }`}
                           >
-                            {(repair as any).repairProvider === 'external' ? 'Externe' : 'Interne'}
+                            {getWorkflowType(repair)}
                           </Badge>
-                          {(repair as any).externalProviderName && (
+                          {repair.businessFlow === 'external' && repair.businessMeta?.externalProviderName && (
                             <div className="text-xs text-gray-500 mt-1">
-                              {(repair as any).externalProviderName}
+                              {repair.businessMeta.externalProviderName}
                             </div>
                           )}
                         </div>
@@ -1396,19 +1396,19 @@ export default function RepairsLogisticsPanel() {
                               variant="outline"
                               onClick={() => {
                                 // Vérifier disponibilité des pièces pour réparation interne
-                                if ((repair as any).repairProvider !== 'external') {
+                                if (repair.businessFlow !== 'external') {
                                   checkPartsAvailability(repair.tradeInId);
                                 }
                               }}
                             >
-                              {(repair as any).repairProvider === 'external' ? 'Envoyer' : 'Vérifier stock'}
+                              {repair.businessFlow === 'external' ? 'Envoyer' : 'Vérifier stock'}
                             </Button>
                             <Button 
                               size="sm" 
                               variant="ghost"
                               onClick={() => toggleProviderType(repair.tradeInId)}
                             >
-                              {(repair as any).repairProvider === 'external' ? 'Passer interne' : 'Externaliser'}
+                              {repair.businessFlow === 'external' ? 'Passer interne' : 'Externaliser'}
                             </Button>
                           </div>
                           <div className="text-xs text-gray-500">
@@ -1758,7 +1758,7 @@ export default function RepairsLogisticsPanel() {
                         </TableCell>
                       </TableRow>
                     )}
-                    </div>
+                    </React.Fragment>
                   );
                 })}
               </TableBody>

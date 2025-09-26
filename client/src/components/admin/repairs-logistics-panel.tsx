@@ -82,6 +82,12 @@ interface RepairItem {
   };
 }
 
+// Helper pour générer des clés de ligne robustes
+const getRowKey = (item: any, index: number): string => {
+  const id = item?.tradeInId ?? item?.trade_in_id ?? item?.serial ?? item?.id;
+  return id !== undefined && id !== null ? `repair-row-${id}` : `repair-row-idx-${index}`;
+};
+
 export default function RepairsLogisticsPanel() {
   const [selectedTab, setSelectedTab] = useState("active");
   const [selectedRepair, setSelectedRepair] = useState<RepairItem | null>(null);
@@ -1246,24 +1252,24 @@ export default function RepairsLogisticsPanel() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sortedAndFilteredRepairs.map((repair) => {
+                {sortedAndFilteredRepairs.map((repair, index) => {
                   const totalCost = repair.components.reduce((acc: number, comp: any) => acc + comp.cost + (comp.laborHours * comp.laborRate), 0);
-                  const isExpanded = expandedDetailRows.has(repair.tradeInId);
+                  const isExpanded = expandedDetailRows.has(repair.tradeInId || index);
                   
                   return (
-                    <React.Fragment key={`repair-row-${repair.tradeInId}`}>
-                      <TableRow key={repair.tradeInId} className="hover:bg-gray-50">
+                    <div key={getRowKey(repair, index)}>
+                      <TableRow className="hover:bg-gray-50">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => toggleRowExpansion(repair.tradeInId)}
+                              onClick={() => toggleRowExpansion(repair.tradeInId || index)}
                               className="p-1 h-6 w-6"
                             >
                               {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                             </Button>
-                            #{repair.tradeInId}
+                            #{repair.tradeInId || `IDX-${index}`}
                           </div>
                         </TableCell>
                       <TableCell>
@@ -1324,7 +1330,7 @@ export default function RepairsLogisticsPanel() {
                       <TableCell>
                         <div className="text-sm max-w-xs">
                           {repair.components.map((comp: any, idx: number) => (
-                            <div key={`${repair.tradeInId}-${idx}`} className="mb-1 last:mb-0">
+                            <div key={`${getRowKey(repair, index)}-comp-${idx}`} className="mb-1 last:mb-0">
                               <div className="font-medium text-blue-600">{comp.name}</div>
                               <div className="text-xs text-gray-500 flex items-center gap-2">
                                 <MapPin className="h-3 w-3" />
@@ -1655,7 +1661,7 @@ export default function RepairsLogisticsPanel() {
                         </TableCell>
                       </TableRow>
                     )}
-                    </React.Fragment>
+                    </div>
                   );
                 })}
               </TableBody>

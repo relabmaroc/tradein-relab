@@ -1,0 +1,28 @@
+Warning: Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.%s repair-row-undefined 
+    at tbody
+    at _c5 (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/ui/table.tsx:55:12)
+    at table
+    at div
+    at _c (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/ui/table.tsx:20:11)
+    at div
+    at div
+    at _c9 (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/ui/card.tsx:114:12)
+    at div
+    at _c (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/ui/card.tsx:20:11)
+    at div
+    at RepairsLogisticsPanel (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/admin/repairs-logistics-panel.tsx:58:41)
+    at div
+    at AdminProtectedRoute (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/admin-protected-route.tsx:22:47)
+    at RepairsPage
+    at Route (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7eebb98f:323:16)
+    at RoleProtectedRoute (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/role-protected-route.tsx:21:38)
+    at Switch (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7eebb98f:379:17)
+    at Router
+    at main
+    at div
+    at MainLayout (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/layout/main-layout.tsx:19:38)
+    at Provider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-2M7HY3UG.js?v=7eebb98f:38:15)
+    at TooltipProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=7eebb98f:66:5)
+    at AuthProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/src/components/auth/auth-provider.tsx:54:32)
+    at QueryClientProvider (https://9ebcdb6c-1e57-4461-94d8-f1ac6587d627-00-3rc8kvd4u1qxo.kirk.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=7eebb98f:2805:3)
+    at App

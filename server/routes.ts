@@ -765,6 +765,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST /api/repairs/:id/transition - Trigger orchestration transition
+  app.post('/api/repairs/:id/transition', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+
+      const { action, payload } = req.body;
+      if (!action) {
+        return res.status(400).json({ error: 'Action is required' });
+      }
+
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+
+      // Build orchestration context
+      const context: any = {
+        tradeInId,
+        currentStep: (tradeIn as any).businessStep || "pending",
+        repairComponents: tradeIn.repairComponents || [],
+        partsAvailability: (tradeIn as any).partsAvailability || [],
+        cannibalizationOptions: (tradeIn as any).cannibalizationOptions || [],
+        repairActions: (tradeIn as any).repairActions || [],
+        businessMeta: (tradeIn as any).businessMeta || {},
+        repairCost: tradeIn.repairCost || undefined,
+        externalProviderName: (tradeIn as any).externalProviderName
+      };
+
+      // Build orchestration intent
+      const intent = {
+        userInput: action,
+        payload: payload || {}
+      };
+
+      const result = RepairOrchestrator.orchestrate(context, intent);
+
+      if (result.errors && result.errors.length > 0) {
+        return res.status(400).json({ 
+          error: 'Transition failed', 
+          details: result.errors,
+          requirements: result.requirements 
+        });
+      }
+
+      // Update trade-in with new orchestration state
+      const updateData = {
+        businessFlow: result.decision.case,
+        businessStep: result.decision.businessStep,
+        businessMeta: result.meta,
+        repairActions: [...(context.repairActions || []), {
+          action: action,
+          timestamp: new Date().toISOString(),
+          operator: req.user?.username || 'system',
+          result: result.decision.explanation
+        }],
+        partsAvailability: result.patchPayload.partsAvailability || context.partsAvailability,
+        cannibalizationOptions: result.patchPayload.cannibalizationOptions || context.cannibalizationOptions,
+        updatedAt: new Date()
+      };
+
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, updateData);
+      
+      res.status(200).json({
+        success: true,
+        decision: result.decision,
+        requirements: result.requirements,
+        checklist: result.nextChecklist,
+        tradeIn: updatedTradeIn
+      });
+    } catch (error) {
+      console.error('Orchestration transition error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
   // Create HTTP server with the configured Express app

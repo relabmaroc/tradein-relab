@@ -62,9 +62,34 @@ interface RepairItem {
     estimatedDays: number;
     required: boolean;
   }>;
-  repairStatus: 'pending' | 'in_progress' | 'waiting_parts' | 'completed';
+  // Legacy fields (still supported for backward compatibility)
+  repairStatus?: 'pending' | 'in_progress' | 'waiting_parts' | 'completed';
   repairPhotos?: string[];
   warehouseDiagnosis?: string;
+  // New orchestration fields
+  businessFlow?: 'internal' | 'external';
+  businessStep?: string;
+  businessMeta?: any;
+  repairActions?: Array<{
+    action: string;
+    timestamp: string;
+    operator: string;
+    result: string;
+  }>;
+  partsAvailability?: Array<{
+    componentName: string;
+    available: boolean;
+    eta?: string;
+    supplier?: string;
+    cost?: number;
+  }>;
+  cannibalizationOptions?: Array<{
+    deviceModel: string;
+    componentName: string;
+    condition: string;
+    cost: number;
+    availability: string;
+  }>;
   logistics?: {
     currentLocation: string;
     status: string;
@@ -86,6 +111,59 @@ interface RepairItem {
 const getRowKey = (item: any, index: number): string => {
   const id = item?.tradeInId ?? item?.trade_in_id ?? item?.serial ?? item?.id;
   return id !== undefined && id !== null ? `repair-row-${id}` : `repair-row-idx-${index}`;
+};
+
+// Helper pour mapper businessStep vers un status d'affichage lisible
+const getDisplayStatus = (repair: RepairItem): string => {
+  // Prioritize orchestration fields over legacy fields
+  if (repair.businessStep) {
+    const step = repair.businessStep;
+    if (step === 'pending') return 'En attente';
+    if (step.includes('check_parts')) return 'Vérification pièces';
+    if (step.includes('awaiting_validation')) return 'En attente validation';
+    if (step.includes('purchase_order')) return 'Commande en cours';
+    if (step.includes('awaiting_delivery')) return 'En attente livraison';
+    if (step.includes('repair_in_progress')) return 'En réparation';
+    if (step.includes('deposited_at_provider')) return 'Chez réparateur';
+    if (step.includes('payment_in_progress')) return 'Paiement en cours';
+    if (step.includes('packaging')) return 'Emballage';
+    if (step.includes('available')) return 'Disponible';
+    if (step.includes('logistics')) return 'Logistique';
+    if (step.includes('received_qc')) return 'Contrôle qualité';
+    return step.replace('internal.', '').replace('external.', '').replace('_', ' ');
+  }
+  
+  // Fallback to legacy repairStatus
+  if (repair.repairStatus) {
+    switch (repair.repairStatus) {
+      case 'pending': return 'En attente';
+      case 'in_progress': return 'En réparation';
+      case 'waiting_parts': return 'En attente pièces';
+      case 'completed': return 'Terminé';
+      default: return repair.repairStatus.replace('_', ' ');
+    }
+  }
+  
+  return 'Non défini';
+};
+
+// Helper pour obtenir la couleur du badge basée sur le statut d'orchestration
+const getOrchestrationStatusColor = (repair: RepairItem): string => {
+  const step = repair.businessStep || repair.repairStatus || 'pending';
+  
+  if (step === 'pending' || step.includes('awaiting')) return 'bg-yellow-100 text-yellow-800';
+  if (step.includes('check_parts') || step.includes('validation')) return 'bg-blue-100 text-blue-800';
+  if (step.includes('in_progress') || step.includes('repair') || step.includes('deposited')) return 'bg-orange-100 text-orange-800';
+  if (step.includes('available') || step === 'completed') return 'bg-green-100 text-green-800';
+  if (step.includes('payment') || step.includes('logistics')) return 'bg-purple-100 text-purple-800';
+  if (step.includes('packaging') || step.includes('qc')) return 'bg-indigo-100 text-indigo-800';
+  
+  return 'bg-gray-100 text-gray-800';
+};
+
+// Helper pour obtenir le workflow type (Internal/External)
+const getWorkflowType = (repair: RepairItem): string => {
+  return repair.businessFlow === 'external' ? 'Externe' : 'Interne';
 };
 
 export default function RepairsLogisticsPanel() {
@@ -266,34 +344,7 @@ export default function RepairsLogisticsPanel() {
     });
   };
   
-  // Mutation pour mettre à jour une réparation (fallback pour cas simples)
-  const updateRepairMutation = useMutation({
-    mutationFn: async ({ tradeInId, updateData }: { tradeInId: number; updateData: any }) => {
-      const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(updateData),
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
-      toast({
-        title: "Succès",
-        description: "Réparation mise à jour avec succès",
-      });
-      setEditingRepair(null);
-    },
-    onError: (error) => {
-      toast({
-        title: "Erreur",
-        description: "Erreur lors de la mise à jour de la réparation",
-        variant: "destructive",
-      });
-    },
-  });
+  // Legacy updateRepairMutation supprimé - utilise maintenant orchestrateTransitionMutation
   
   // Fonction pour vérifier la disponibilité des pièces avec orchestration
   const checkPartsAvailability = async (tradeInId: number) => {
@@ -322,7 +373,7 @@ export default function RepairsLogisticsPanel() {
         // Simuler la recherche d'appareils recyclables
         const recyclableDevices = repairs.filter(r => 
           r.tradeInId !== tradeInId && 
-          r.repairStatus === 'completed' &&
+          (r.businessStep?.includes('available') || r.repairStatus === 'completed') &&
           r.components.some((c: any) => c.name === component.name)
         );
         
@@ -494,9 +545,36 @@ export default function RepairsLogisticsPanel() {
     const maxDays = Math.max(...editedComponents.map(c => c.estimatedDays), 1);
 
     const handleUpdateRepair = (field: string, value: any) => {
-      updateRepairMutation.mutate({
+      // Map legacy field updates to orchestration actions
+      let action = '';
+      let payload: any = {};
+      
+      switch (field) {
+        case 'repairStatus':
+          const statusMessages = {
+            'pending': 'Remettre cette réparation en attente',
+            'in_progress': 'Démarrer la réparation de cet appareil',
+            'waiting_parts': 'Mettre cette réparation en attente de pièces',
+            'completed': 'Marquer cette réparation comme terminée'
+          };
+          action = statusMessages[value as keyof typeof statusMessages] || 'Changer le statut de réparation';
+          break;
+        case 'repairDetails':
+          action = 'Mettre à jour les notes de réparation';
+          payload.notes = value;
+          break;
+        case 'components':
+          action = 'Mettre à jour les composants de réparation';
+          payload.repairComponents = value;
+          break;
+        default:
+          action = `Mettre à jour ${field}`;
+          payload[field] = value;
+      }
+      
+      orchestrateTransitionMutation.mutate({
         tradeInId: repair.tradeInId,
-        updateData: { [field]: value }
+        intent: { action, payload }
       });
     };
 
@@ -514,12 +592,15 @@ export default function RepairsLogisticsPanel() {
       const totalLaborCost = editedComponents.reduce((acc, comp) => acc + (comp.laborHours * comp.laborRate), 0);
       const totalCost = totalPartsCost + totalLaborCost;
       
-      // Sauvegarder les composants et le coût total
-      updateRepairMutation.mutate({
+      // Sauvegarder les composants et le coût total via orchestration
+      orchestrateTransitionMutation.mutate({
         tradeInId: repair.tradeInId,
-        updateData: { 
-          components: editedComponents,
-          repairCost: totalCost
+        intent: { 
+          action: 'Mettre à jour les composants de réparation',
+          payload: {
+            repairComponents: editedComponents,
+            repairCost: totalCost
+          }
         }
       }, {
         onSuccess: () => {
@@ -651,7 +732,7 @@ export default function RepairsLogisticsPanel() {
                             <Button 
                               size="sm" 
                               onClick={() => handleSaveComponent(index)}
-                              disabled={updateRepairMutation.isPending}
+                              disabled={orchestrateTransitionMutation.isPending}
                             >
                               <CheckCircle className="h-4 w-4 mr-1" />
                               Sauvegarder
@@ -990,11 +1071,18 @@ export default function RepairsLogisticsPanel() {
   // Fonctions de tri et filtrage
   const sortedAndFilteredRepairs = useMemo(() => {
     let filtered = repairs.filter(repair => {
-      const matchesStatus = filterStatus === 'all' || repair.repairStatus === filterStatus;
+      // Use orchestration fields for status filtering
+      const currentStatus = repair.businessStep || repair.repairStatus || 'pending';
+      const matchesStatus = filterStatus === 'all' || 
+        currentStatus === filterStatus || 
+        currentStatus.includes(filterStatus) ||
+        getDisplayStatus(repair).toLowerCase().includes(filterStatus.toLowerCase());
+      
       const matchesDevice = filterDevice === 'all' || repair.deviceType.toLowerCase() === filterDevice.toLowerCase();
       const matchesSearch = searchTerm === '' || 
         repair.deviceModel.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        repair.tradeInId.toString().includes(searchTerm);
+        repair.tradeInId.toString().includes(searchTerm) ||
+        getDisplayStatus(repair).toLowerCase().includes(searchTerm.toLowerCase());
       const totalCost = repair.components.reduce((acc: number, comp: any) => acc + comp.cost + (comp.laborHours * comp.laborRate), 0);
       const matchesPrice = 
         (priceFilter.min === '' || totalCost >= parseFloat(priceFilter.min)) &&
@@ -1025,8 +1113,9 @@ export default function RepairsLogisticsPanel() {
           bValue = new Date(b.createdAt).getTime();
           break;
         case 'repairStatus':
-          aValue = a.repairStatus || '';
-          bValue = b.repairStatus || '';
+        case 'businessStep':
+          aValue = getDisplayStatus(a);
+          bValue = getDisplayStatus(b);
           break;
         default:
           aValue = a.tradeInId;
@@ -1116,7 +1205,10 @@ export default function RepairsLogisticsPanel() {
               <span className="text-sm font-medium">En cours</span>
             </div>
             <div className="text-2xl font-bold">
-              {repairs.filter(r => (r.repairStatus || 'pending') === 'in_progress').length || repairs.length}
+              {repairs.filter(r => {
+                const status = r.businessStep || r.repairStatus || 'pending';
+                return status.includes('in_progress') || status.includes('repair') || status === 'in_progress';
+              }).length || repairs.length}
             </div>
           </CardContent>
         </Card>
@@ -1380,24 +1472,29 @@ export default function RepairsLogisticsPanel() {
                         ) : (
                           <div>
                             <div className="cursor-pointer" onClick={() => setEditingStatus(repair.tradeInId)}>
-                              <Badge className={getStatusColor(repair.repairStatus)} >
-                                {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
+                              <Badge className={getOrchestrationStatusColor(repair)} >
+                                {getDisplayStatus(repair)}
                               </Badge>
                               <div className="text-xs text-gray-400 mt-1">Cliquer pour modifier</div>
                             </div>
-                            {/* Afficher business step actuel */}
-                            {(repair as any).businessStep && (
-                              <div className="mt-2">
-                                <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
-                                  Step: {(repair as any).businessStep}
+                            {/* Afficher informations d'orchestration */}
+                            <div className="mt-2 space-y-1">
+                              {repair.businessFlow && (
+                                <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700">
+                                  {getWorkflowType(repair)}
                                 </Badge>
-                                {(repair as any).businessFlow && (
-                                  <div className="text-xs text-gray-500 mt-1">
-                                    Flow: {(repair as any).businessFlow}
-                                  </div>
-                                )}
-                              </div>
-                            )}
+                              )}
+                              {repair.businessStep && (
+                                <div className="text-xs text-gray-500">
+                                  Étape: {repair.businessStep.replace('internal.', '').replace('external.', '').replace('_', ' ')}
+                                </div>
+                              )}
+                              {repair.repairActions && repair.repairActions.length > 0 && (
+                                <div className="text-xs text-gray-500">
+                                  Dernière action: {repair.repairActions[repair.repairActions.length - 1]?.action || 'N/A'}
+                                </div>
+                              )}
+                            </div>
                           </div>
                         )}
                       </TableCell>

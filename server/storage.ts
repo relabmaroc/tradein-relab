@@ -248,6 +248,7 @@ export class MemStorage implements IStorage {
     this.seedWorkflowStepConfigs();
     this.seedRepairComponents();
     this.seedRepairTradeIns();
+    this.backfillOrchestrationFields();
   }
   
   // Initialisation des utilisateurs de test
@@ -2349,6 +2350,101 @@ Formatez votre réponse en JSON avec la structure suivante :
       ...logistics,
       id: this.nextId.tradeInLogistics++,
     });
+  }
+
+  // Backfill orchestration fields for existing trade-ins
+  private backfillOrchestrationFields() {
+    console.log('[Storage] Backfilling orchestration fields for existing trade-ins');
+    let backfilledCount = 0;
+
+    this.tradeIns.forEach(tradeIn => {
+      // Skip if already has orchestration fields
+      if ((tradeIn as any).businessStep && (tradeIn as any).businessStep !== 'pending') {
+        return;
+      }
+
+      // Map legacy repairStatus to businessStep
+      let businessStep = 'pending';
+      let businessFlow = 'internal';
+
+      if (tradeIn.repairStatus) {
+        switch (tradeIn.repairStatus) {
+          case 'pending':
+            businessStep = 'pending';
+            break;
+          case 'in_progress':
+            businessStep = 'internal.repair_in_progress';
+            break;
+          case 'waiting_parts':
+            businessStep = 'internal.awaiting_delivery';
+            break;
+          case 'completed':
+            businessStep = 'internal.available';
+            break;
+          default:
+            businessStep = 'internal.check_parts';
+        }
+      } else if (tradeIn.needsRepair) {
+        businessStep = 'internal.check_parts';
+      }
+
+      // If repair cost is high or has external provider info, mark as external
+      if (tradeIn.repairCost && tradeIn.repairCost > 200) {
+        businessFlow = 'external';
+        businessStep = businessStep.replace('internal.', 'external.');
+        
+        // Map internal steps to external equivalents
+        if (businessStep === 'external.check_parts') {
+          businessStep = 'external.awaiting_validation_quote';
+        } else if (businessStep === 'external.repair_in_progress') {
+          businessStep = 'external.deposited_at_provider';
+        } else if (businessStep === 'external.awaiting_delivery') {
+          businessStep = 'external.logistics_pre_deposit';
+        } else if (businessStep === 'external.available') {
+          businessStep = 'external.available';
+        }
+      }
+
+      // Initialize business metadata
+      const businessMeta: any = {};
+      if (tradeIn.repairComponents && Array.isArray(tradeIn.repairComponents)) {
+        businessMeta.purchaseRequest = {
+          unitPrice: tradeIn.repairCost || 0,
+          supplier: 'Fournisseur par défaut',
+          etaDays: 5
+        };
+      }
+
+      // Initialize orchestration fields
+      (tradeIn as any).businessFlow = businessFlow;
+      (tradeIn as any).businessStep = businessStep;
+      (tradeIn as any).businessMeta = businessMeta;
+      
+      // Initialize empty arrays for orchestration fields if not present
+      if (!(tradeIn as any).repairActions) {
+        (tradeIn as any).repairActions = [];
+      }
+      if (!(tradeIn as any).partsAvailability) {
+        (tradeIn as any).partsAvailability = [];
+      }
+      if (!(tradeIn as any).cannibalizationOptions) {
+        (tradeIn as any).cannibalizationOptions = [];
+      }
+
+      // Add initial repair action if needed
+      if (tradeIn.needsRepair && (tradeIn as any).repairActions.length === 0) {
+        (tradeIn as any).repairActions.push({
+          action: 'initial_assessment',
+          timestamp: new Date().toISOString(),
+          operator: 'system',
+          result: `Évaluation initiale: ${businessStep}`
+        });
+      }
+
+      backfilledCount++;
+    });
+
+    console.log(`[Storage] ${backfilledCount} trade-ins mis à jour avec les champs d'orchestration`);
   }
 
   // Prompt Config operations

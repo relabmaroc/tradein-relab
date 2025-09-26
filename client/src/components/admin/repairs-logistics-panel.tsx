@@ -441,23 +441,6 @@ export default function RepairsLogisticsPanel() {
                           )}
                         </div>
                         
-                        <div>
-                          <Label className="text-gray-500 text-sm flex items-center gap-1">
-                            Délai (jours)
-                            {editingComponent !== index && <span className="text-orange-500">✏️</span>}
-                          </Label>
-                          {editingComponent === index ? (
-                            <Input
-                              type="number"
-                              value={component.estimatedDays}
-                              onChange={(e) => handleComponentUpdate(index, 'estimatedDays', Number(e.target.value))}
-                              className="mt-1 border-orange-300 focus:border-orange-500"
-                              placeholder="Jours de délai"
-                            />
-                          ) : (
-                            <div className="font-medium text-lg cursor-pointer hover:text-orange-600 transition-colors">{component.estimatedDays} jours</div>
-                          )}
-                        </div>
                       </div>
                       
                       {editingComponent === index && (
@@ -488,14 +471,10 @@ export default function RepairsLogisticsPanel() {
             </TabsContent>
             
             <TabsContent value="components" className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div className="flex items-center gap-2">
                   <Euro className="h-4 w-4 text-green-600" />
                   <span className="text-sm font-medium">Coût total: {totalCost}€</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-blue-600" />
-                  <span className="text-sm font-medium">Délai: {maxDays} jours</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Wrench className="h-4 w-4 text-purple-600" />
@@ -517,7 +496,7 @@ export default function RepairsLogisticsPanel() {
                         )}
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
                       <div>
                         <span className="text-gray-500">Pièce:</span>
                         <span className="ml-1 font-medium">{component.cost}€</span>
@@ -531,10 +510,6 @@ export default function RepairsLogisticsPanel() {
                       <div>
                         <span className="text-gray-500">Temps:</span>
                         <span className="ml-1 font-medium">{component.laborHours}h</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Délai:</span>
-                        <span className="ml-1 font-medium">{component.estimatedDays}j</span>
                       </div>
                     </div>
                   </div>

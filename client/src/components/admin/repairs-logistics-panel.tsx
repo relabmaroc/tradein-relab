@@ -94,6 +94,7 @@ export default function RepairsLogisticsPanel() {
   const [filterDevice, setFilterDevice] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [priceFilter, setPriceFilter] = useState({ min: '', max: '' });
+  const [editingStatus, setEditingStatus] = useState<number | null>(null);
   
   const { toast } = useToast();
 
@@ -102,6 +103,20 @@ export default function RepairsLogisticsPanel() {
     queryKey: ['/api/admin/pricing/repairs'],
     staleTime: 10 * 60 * 1000,
   });
+  
+  // Charger l'inventaire des composants pour obtenir les localisations
+  const { data: componentInventory = [] } = useQuery<any[]>({
+    queryKey: ['/api/admin/components/inventory'],
+    staleTime: 10 * 60 * 1000,
+  });
+  
+  // Fonction pour obtenir la localisation d'un composant
+  const getComponentLocation = (componentName: string) => {
+    const inventoryItem = componentInventory.find((item: any) => 
+      item.componentName === componentName || item.componentName.includes(componentName)
+    );
+    return inventoryItem?.location || 'Non localisé';
+  };
 
   // Fonction pour analyser les détails de réparation et extraire les composants
   const parseRepairDetails = (repairDetails: string, deviceModel: string): RepairItem['components'] => {
@@ -197,6 +212,28 @@ export default function RepairsLogisticsPanel() {
         variant: "destructive",
       });
     },
+  });
+  
+  // Mutation spécifique pour mettre à jour le statut
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ tradeInId, status }: { tradeInId: number; status: string }) => {
+      const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ repairStatus: status })
+      });
+      if (!response.ok) throw new Error('Erreur lors de la mise à jour du statut');
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: 'Statut mis à jour avec succès' });
+      setEditingStatus(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
+    },
+    onError: (error) => {
+      toast({ title: 'Erreur', description: 'Impossible de mettre à jour le statut', variant: 'destructive' });
+      console.error('Erreur mutation:', error);
+    }
   });
 
   // Calculer les KPIs
@@ -990,7 +1027,7 @@ export default function RepairsLogisticsPanel() {
                       Coût total {getSortIcon('cost')}
                     </div>
                   </TableHead>
-                  <TableHead>Composants</TableHead>
+                  <TableHead>Composants & Localisation</TableHead>
                   <TableHead 
                     className="cursor-pointer hover:bg-gray-50 select-none"
                     onClick={() => handleSort('createdAt')}
@@ -999,7 +1036,7 @@ export default function RepairsLogisticsPanel() {
                       Date {getSortIcon('createdAt')}
                     </div>
                   </TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>Statut</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1024,25 +1061,53 @@ export default function RepairsLogisticsPanel() {
                         {totalCost.toFixed(0)}€
                       </TableCell>
                       <TableCell>
-                        <div className="text-sm">
-                          <div>{repair.components.length} composant{repair.components.length > 1 ? 's' : ''}</div>
-                          <div className="text-xs text-gray-500">
-                            {repair.components.filter((c: any) => c.required).length} obligatoire{repair.components.filter((c: any) => c.required).length > 1 ? 's' : ''}
-                          </div>
+                        <div className="text-sm max-w-xs">
+                          {repair.components.map((comp: any, idx: number) => (
+                            <div key={`${repair.tradeInId}-${idx}`} className="mb-1 last:mb-0">
+                              <div className="font-medium text-blue-600">{comp.name}</div>
+                              <div className="text-xs text-gray-500 flex items-center gap-2">
+                                <MapPin className="h-3 w-3" />
+                                {getComponentLocation(comp.name)}
+                                {comp.required && <Badge variant="outline" className="text-xs px-1 py-0">Requis</Badge>}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </TableCell>
                       <TableCell className="text-sm text-gray-500">
                         {new Date(repair.createdAt).toLocaleDateString('fr-FR')}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex gap-2 justify-end">
-                          <Button size="sm" variant="outline" onClick={() => setSelectedRepair(repair)}>
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button size="sm" variant="outline" onClick={() => setEditingRepair(repair.tradeInId)}>
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </div>
+                      <TableCell>
+                        {editingStatus === repair.tradeInId ? (
+                          <div className="flex gap-2 items-center">
+                            <Select
+                              value={repair.repairStatus || 'pending'}
+                              onValueChange={(value) => {
+                                updateStatusMutation.mutate({ tradeInId: repair.tradeInId, status: value });
+                              }}
+                            >
+                              <SelectTrigger className="w-32">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="pending">En attente</SelectItem>
+                                <SelectItem value="in_progress">En cours</SelectItem>
+                                <SelectItem value="waiting_parts">Attente pièces</SelectItem>
+                                <SelectItem value="completed">Terminé</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <Button size="sm" variant="ghost" onClick={() => setEditingStatus(null)}>
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <div className="cursor-pointer" onClick={() => setEditingStatus(repair.tradeInId)}>
+                            <Badge className={getStatusColor(repair.repairStatus)} >
+                              {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
+                            </Badge>
+                            <div className="text-xs text-gray-400 mt-1">Cliquer pour modifier</div>
+                          </div>
+                        )}
                       </TableCell>
                     </TableRow>
                   );

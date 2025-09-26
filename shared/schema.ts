@@ -49,6 +49,11 @@ export const tradeIns = pgTable("trade_ins", {
   repairCost: real("repair_cost"),
   repairComponents: jsonb("repair_components"), // Components structure for repair tracking
   repairStatus: text("repair_status").default("pending"), // pending, in_progress, waiting_parts, completed
+  repairProvider: text("repair_provider").default("internal"), // internal, external
+  externalProviderName: text("external_provider_name"), // Name of external repair provider
+  repairActions: jsonb("repair_actions"), // Array of repair workflow actions with timestamps
+  partsAvailability: jsonb("parts_availability"), // Availability check for required parts
+  cannibalizationOptions: jsonb("cannibalization_options"), // Available parts from recycling devices
   customerInfo: jsonb("customer_info"), // Customer information after offer acceptance
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

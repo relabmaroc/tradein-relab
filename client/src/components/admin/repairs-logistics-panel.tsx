@@ -235,6 +235,135 @@ export default function RepairsLogisticsPanel() {
       console.error('Erreur mutation:', error);
     }
   });
+  
+  // Fonction pour vérifier la disponibilité des pièces
+  const checkPartsAvailability = async (tradeInId: number) => {
+    const repair = repairs.find(r => r.tradeInId === tradeInId);
+    if (!repair) return;
+    
+    const availability = [];
+    const cannibalOptions = [];
+    
+    for (const component of repair.components) {
+      // Vérifier dans l'inventaire
+      const inventoryItem = componentInventory.find((item: any) => 
+        item.componentName === component.name
+      );
+      
+      const available = inventoryItem?.quantityAvailable || 0;
+      availability.push({
+        componentName: component.name,
+        available,
+        needed: 1,
+        status: available >= 1 ? 'available' : 'insufficient'
+      });
+      
+      // Si insuffisant, chercher possibilités de cannibalisation
+      if (available < 1) {
+        // Simuler la recherche d'appareils recyclables
+        const recyclableDevices = repairs.filter(r => 
+          r.tradeInId !== tradeInId && 
+          r.repairStatus === 'completed' &&
+          r.components.some((c: any) => c.name === component.name)
+        );
+        
+        if (recyclableDevices.length > 0) {
+          cannibalOptions.push({
+            componentName: component.name,
+            sourceDevices: recyclableDevices.map(d => `${d.deviceType} ${d.deviceModel} #${d.tradeInId}`)
+          });
+        }
+      }
+    }
+    
+    // Mettre à jour la réparation avec les infos de disponibilité
+    const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        partsAvailability: availability,
+        cannibalizationOptions: cannibalOptions,
+        repairActions: [
+          ...((repair as any).repairActions || []),
+          {
+            action: 'parts_check',
+            timestamp: new Date().toISOString(),
+            details: `Vérification stock: ${availability.filter(a => a.status === 'available').length}/${availability.length} pièces disponibles`
+          }
+        ]
+      })
+    });
+    
+    if (response.ok) {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
+      toast({ 
+        title: 'Vérification terminée', 
+        description: `${availability.filter(a => a.status === 'available').length}/${availability.length} pièces disponibles` 
+      });
+    }
+  };
+  
+  // Fonction pour basculer le type de prestataire
+  const toggleProviderType = async (tradeInId: number) => {
+    const repair = repairs.find(r => r.tradeInId === tradeInId);
+    if (!repair) return;
+    
+    const newProvider = (repair as any).repairProvider === 'external' ? 'internal' : 'external';
+    
+    const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        repairProvider: newProvider,
+        externalProviderName: newProvider === 'external' ? 'Prestataire A+' : null,
+        repairActions: [
+          ...((repair as any).repairActions || []),
+          {
+            action: 'provider_change',
+            timestamp: new Date().toISOString(),
+            details: `Passage en mode ${newProvider === 'external' ? 'externe' : 'interne'}`
+          }
+        ]
+      })
+    });
+    
+    if (response.ok) {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
+      toast({ title: 'Type de prestataire mis à jour' });
+    }
+  };
+  
+  // Fonction pour obtenir les actions de réparation
+  const getRepairActions = (tradeInId: number) => {
+    const repair = repairs.find(r => r.tradeInId === tradeInId);
+    const actions = (repair as any)?.repairActions || [];
+    if (actions.length === 0) return 'Aucune action';
+    
+    const lastAction = actions[actions.length - 1];
+    return `${lastAction.details} (${new Date(lastAction.timestamp).toLocaleTimeString('fr-FR')})`;
+  };
+  
+  // Fonction pour obtenir la disponibilité des pièces
+  const getPartAvailability = (componentName: string, tradeInId: number) => {
+    const repair = repairs.find(r => r.tradeInId === tradeInId);
+    const availability = (repair as any)?.partsAvailability || [];
+    const partInfo = availability.find((p: any) => p.componentName === componentName);
+    
+    if (!partInfo) return null;
+    
+    if (partInfo.status === 'available') {
+      return <Badge variant="outline" className="text-xs bg-green-100 text-green-700">Stock OK</Badge>;
+    } else {
+      const cannibalOptions = (repair as any)?.cannibalizationOptions || [];
+      const cannibalInfo = cannibalOptions.find((c: any) => c.componentName === componentName);
+      
+      if (cannibalInfo && cannibalInfo.sourceDevices.length > 0) {
+        return <Badge variant="outline" className="text-xs bg-yellow-100 text-yellow-700">Recyclage dispo</Badge>;
+      } else {
+        return <Badge variant="outline" className="text-xs bg-red-100 text-red-700">Manquant</Badge>;
+      }
+    }
+  };
 
   // Calculer les KPIs
   const totalRepairs = repairs.length;
@@ -1027,6 +1156,8 @@ export default function RepairsLogisticsPanel() {
                       Coût total {getSortIcon('cost')}
                     </div>
                   </TableHead>
+                  <TableHead>Prestataire</TableHead>
+                  <TableHead>Actions</TableHead>
                   <TableHead>Composants & Localisation</TableHead>
                   <TableHead 
                     className="cursor-pointer hover:bg-gray-50 select-none"
@@ -1036,7 +1167,7 @@ export default function RepairsLogisticsPanel() {
                       Date {getSortIcon('createdAt')}
                     </div>
                   </TableHead>
-                  <TableHead>Statut</TableHead>
+                  <TableHead>Statut & Workflow</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1053,9 +1184,50 @@ export default function RepairsLogisticsPanel() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge className={getStatusColor(repair.repairStatus)}>
-                          {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
-                        </Badge>
+                        <div className="text-sm">
+                          <Badge 
+                            className={`${
+                              (repair as any).repairProvider === 'external' 
+                                ? 'bg-orange-100 text-orange-800' 
+                                : 'bg-green-100 text-green-800'
+                            }`}
+                          >
+                            {(repair as any).repairProvider === 'external' ? 'Externe' : 'Interne'}
+                          </Badge>
+                          {(repair as any).externalProviderName && (
+                            <div className="text-xs text-gray-500 mt-1">
+                              {(repair as any).externalProviderName}
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          <div className="flex gap-2 mb-2">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => {
+                                // Vérifier disponibilité des pièces pour réparation interne
+                                if ((repair as any).repairProvider !== 'external') {
+                                  checkPartsAvailability(repair.tradeInId);
+                                }
+                              }}
+                            >
+                              {(repair as any).repairProvider === 'external' ? 'Envoyer' : 'Vérifier stock'}
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => toggleProviderType(repair.tradeInId)}
+                            >
+                              {(repair as any).repairProvider === 'external' ? 'Passer interne' : 'Externaliser'}
+                            </Button>
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            {getRepairActions(repair.tradeInId)}
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell className="font-bold text-blue-600">
                         {totalCost.toFixed(0)}€

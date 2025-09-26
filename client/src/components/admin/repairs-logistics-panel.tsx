@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,6 +8,8 @@ import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   Wrench, 
   Package, 
@@ -24,7 +26,15 @@ import {
   RotateCcw,
   Upload,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  Filter,
+  Search,
+  Edit,
+  Eye,
+  X
 } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -76,6 +86,15 @@ export default function RepairsLogisticsPanel() {
   const [selectedRepair, setSelectedRepair] = useState<RepairItem | null>(null);
   const [editingRepair, setEditingRepair] = useState<number | null>(null);
   const [expandedRepairs, setExpandedRepairs] = useState<Set<number>>(new Set());
+  
+  // États pour le tableau Excel-style
+  const [sortBy, setSortBy] = useState<string>('tradeInId');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [filterDevice, setFilterDevice] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [priceFilter, setPriceFilter] = useState({ min: '', max: '' });
+  
   const { toast } = useToast();
 
   // Récupérer les coûts de réparation
@@ -297,64 +316,47 @@ export default function RepairsLogisticsPanel() {
     };
 
     return (
-      <Card className="mb-3 hover:shadow-md transition-all duration-200 border-l-4 border-l-blue-500">
-        {/* Vue récapitulative condensée - toujours visible */}
-        <CardHeader className="pb-3 cursor-pointer" onClick={toggleExpanded}>
+      <Card className="mb-3 border-l-4 border-l-blue-500 shadow-lg">
+        <CardHeader>
           <div className="flex justify-between items-center">
-            <div className="flex items-center gap-4 flex-1">
-              <div className="flex-1">
-                <CardTitle className="text-lg font-medium text-gray-900">
-                  {repair.deviceType} {repair.deviceModel}
-                </CardTitle>
-                <p className="text-sm text-gray-500">Trade-in #{repair.tradeInId}</p>
-              </div>
-              <Badge className={getStatusColor(repair.repairStatus)} onClick={(e) => e.stopPropagation()}>
-                {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
-              </Badge>
-              <div className="text-right">
-                <div className="text-xl font-bold text-blue-600">{totalCost}€</div>
-                <div className="text-xs text-gray-500">{editedComponents.length} composant{editedComponents.length > 1 ? 's' : ''}</div>
-              </div>
+            <div>
+              <CardTitle className="text-lg font-medium text-gray-900">
+                {repair.deviceType} {repair.deviceModel}
+              </CardTitle>
+              <p className="text-sm text-gray-500">Trade-in #{repair.tradeInId}</p>
             </div>
-            <div className="ml-4" onClick={(e) => e.stopPropagation()}>
-              <Button 
-                size="sm" 
-                variant={isExpanded ? "default" : "outline"}
-                onClick={toggleExpanded}
-              >
-                {isExpanded ? 
-                  <><ChevronUp className="h-4 w-4 mr-1" />Masquer</> : 
-                  <><ChevronDown className="h-4 w-4 mr-1" />Détails</>
-                }
-              </Button>
-            </div>
+            <Button 
+              size="sm" 
+              variant="outline" 
+              onClick={() => setSelectedRepair(null)}
+            >
+              <X className="h-4 w-4" />
+            </Button>
           </div>
         </CardHeader>
-        {/* Détails complets (visibles uniquement si expanded) */}
-        {isExpanded && (
-          <CardContent className="pt-0 border-t">
-            <div className="flex justify-end mb-4">
-              {editingRepair === repair.tradeInId ? (
-                <Button size="sm" onClick={(e) => { e.stopPropagation(); setEditingRepair(null); }}>
-                  <CheckCircle className="h-4 w-4 mr-2" />Sauvegarder
-                </Button>
-              ) : (
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  onClick={(e) => { e.stopPropagation(); setEditingRepair(repair.tradeInId); }}
-                >
-                  Modifier
-                </Button>
-              )}
-            </div>
-            <Tabs defaultValue="details" className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="details">Détails</TabsTrigger>
-                <TabsTrigger value="components">Composants</TabsTrigger>
-                <TabsTrigger value="photos">Photos</TabsTrigger>
-                <TabsTrigger value="actions">Actions</TabsTrigger>
-              </TabsList>
+        <CardContent>
+          <div className="flex justify-end mb-4">
+            {editingRepair === repair.tradeInId ? (
+              <Button size="sm" onClick={() => setEditingRepair(null)}>
+                <CheckCircle className="h-4 w-4 mr-2" />Sauvegarder
+              </Button>
+            ) : (
+              <Button 
+                size="sm" 
+                variant="outline" 
+                onClick={() => setEditingRepair(repair.tradeInId)}
+              >
+                Modifier
+              </Button>
+            )}
+          </div>
+          <Tabs defaultValue="details" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="details">Détails</TabsTrigger>
+              <TabsTrigger value="components">Composants</TabsTrigger>
+              <TabsTrigger value="photos">Photos</TabsTrigger>
+              <TabsTrigger value="actions">Actions</TabsTrigger>
+            </TabsList>
 
             <TabsContent value="details" className="space-y-4">
               {/* Résumé des coûts */}
@@ -734,9 +736,85 @@ export default function RepairsLogisticsPanel() {
             </TabsContent>
             </Tabs>
           </CardContent>
-        )}
-      </Card>
+        </Card>
     );
+  };
+
+  // Fonctions de tri et filtrage
+  const sortedAndFilteredRepairs = useMemo(() => {
+    let filtered = repairs.filter(repair => {
+      const matchesStatus = filterStatus === 'all' || repair.repairStatus === filterStatus;
+      const matchesDevice = filterDevice === 'all' || repair.deviceType.toLowerCase() === filterDevice.toLowerCase();
+      const matchesSearch = searchTerm === '' || 
+        repair.deviceModel.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        repair.tradeInId.toString().includes(searchTerm);
+      const totalCost = repair.components.reduce((acc: number, comp: any) => acc + comp.cost + (comp.laborHours * comp.laborRate), 0);
+      const matchesPrice = 
+        (priceFilter.min === '' || totalCost >= parseFloat(priceFilter.min)) &&
+        (priceFilter.max === '' || totalCost <= parseFloat(priceFilter.max));
+      
+      return matchesStatus && matchesDevice && matchesSearch && matchesPrice;
+    });
+    
+    // Tri
+    filtered.sort((a, b) => {
+      let aValue, bValue;
+      
+      switch (sortBy) {
+        case 'tradeInId':
+          aValue = a.tradeInId;
+          bValue = b.tradeInId;
+          break;
+        case 'deviceModel':
+          aValue = a.deviceModel;
+          bValue = b.deviceModel;
+          break;
+        case 'cost':
+          aValue = a.components.reduce((acc: number, comp: any) => acc + comp.cost + (comp.laborHours * comp.laborRate), 0);
+          bValue = b.components.reduce((acc: number, comp: any) => acc + comp.cost + (comp.laborHours * comp.laborRate), 0);
+          break;
+        case 'createdAt':
+          aValue = new Date(a.createdAt).getTime();
+          bValue = new Date(b.createdAt).getTime();
+          break;
+        case 'repairStatus':
+          aValue = a.repairStatus || '';
+          bValue = b.repairStatus || '';
+          break;
+        default:
+          aValue = a.tradeInId;
+          bValue = b.tradeInId;
+      }
+      
+      if (sortOrder === 'asc') {
+        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+      } else {
+        return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
+      }
+    });
+    
+    return filtered;
+  }, [repairs, sortBy, sortOrder, filterStatus, filterDevice, searchTerm, priceFilter]);
+  
+  const handleSort = (column: string) => {
+    if (sortBy === column) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortBy(column);
+      setSortOrder('desc');
+    }
+  };
+  
+  const getSortIcon = (column: string) => {
+    if (sortBy !== column) return <ArrowUpDown className="h-4 w-4" />;
+    return sortOrder === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />;
+  };
+  
+  const clearFilters = () => {
+    setFilterStatus('all');
+    setFilterDevice('all');
+    setSearchTerm('');
+    setPriceFilter({ min: '', max: '' });
   };
 
   if (isLoading) {
@@ -797,52 +875,195 @@ export default function RepairsLogisticsPanel() {
         </Card>
       </div>
 
-      {/* Filtres et liste des réparations */}
+      {/* Tableau Excel-style des réparations */}
       <Card>
         <CardHeader>
-          <CardTitle>Suivi logistique des réparations</CardTitle>
+          <div className="flex justify-between items-center">
+            <CardTitle>Tableau de suivi des réparations</CardTitle>
+            <div className="text-sm text-gray-500">
+              {sortedAndFilteredRepairs.length} sur {repairs.length} réparations
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
-          <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <TabsList>
-              <TabsTrigger value="active">Actives</TabsTrigger>
-              <TabsTrigger value="pending">En attente</TabsTrigger>
-              <TabsTrigger value="completed">Terminées</TabsTrigger>
-            </TabsList>
+          {/* Filtres et recherche */}
+          <div className="flex flex-wrap gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-2">
+              <Search className="h-4 w-4" />
+              <Input
+                placeholder="Rechercher (ID, modèle...)"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-48"
+              />
+            </div>
             
-            <TabsContent value="active" className="space-y-4">
-              {repairs
-                .filter(r => (r.repairStatus || 'pending') === 'in_progress')
-                .map(repair => (
-                  <RepairDetailCard key={repair.tradeInId} repair={repair} />
-                ))}
-              
-              {/* Afficher tous les trade-ins nécessitant des réparations si aucun n'est en cours */}
-              {repairs.filter(r => (r.repairStatus || 'pending') === 'in_progress').length === 0 && 
-                repairs.map(repair => (
-                  <RepairDetailCard key={repair.tradeInId} repair={repair} />
-                ))
-              }
-            </TabsContent>
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4" />
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger className="w-40">
+                  <SelectValue placeholder="Statut" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tous statuts</SelectItem>
+                  <SelectItem value="pending">En attente</SelectItem>
+                  <SelectItem value="in_progress">En cours</SelectItem>
+                  <SelectItem value="waiting_parts">Attente pièces</SelectItem>
+                  <SelectItem value="completed">Terminé</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             
-            <TabsContent value="pending" className="space-y-4">
-              {repairs
-                .filter(r => (r.repairStatus || 'pending') === 'pending' || (r.repairStatus || 'pending') === 'waiting_parts')
-                .map(repair => (
-                  <RepairDetailCard key={repair.tradeInId} repair={repair} />
-                ))}
-            </TabsContent>
+            <div className="flex items-center gap-2">
+              <Select value={filterDevice} onValueChange={setFilterDevice}>
+                <SelectTrigger className="w-32">
+                  <SelectValue placeholder="Device" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tous</SelectItem>
+                  <SelectItem value="phone">Phone</SelectItem>
+                  <SelectItem value="tablet">Tablet</SelectItem>
+                  <SelectItem value="laptop">Laptop</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             
-            <TabsContent value="completed" className="space-y-4">
-              {repairs
-                .filter(r => r.repairStatus === 'completed')
-                .map(repair => (
-                  <RepairDetailCard key={repair.tradeInId} repair={repair} />
-                ))}
-            </TabsContent>
-          </Tabs>
+            <div className="flex items-center gap-2">
+              <span className="text-sm">Prix:</span>
+              <Input
+                type="number"
+                placeholder="Min"
+                value={priceFilter.min}
+                onChange={(e) => setPriceFilter(prev => ({ ...prev, min: e.target.value }))}
+                className="w-20"
+              />
+              <span className="text-sm">-</span>
+              <Input
+                type="number"
+                placeholder="Max"
+                value={priceFilter.max}
+                onChange={(e) => setPriceFilter(prev => ({ ...prev, max: e.target.value }))}
+                className="w-20"
+              />
+              <span className="text-sm">€</span>
+            </div>
+            
+            <Button variant="outline" onClick={clearFilters} size="sm">
+              <X className="h-4 w-4 mr-1" />Effacer
+            </Button>
+          </div>
+          
+          {/* Tableau */}
+          <div className="border rounded-lg">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead 
+                    className="cursor-pointer hover:bg-gray-50 select-none"
+                    onClick={() => handleSort('tradeInId')}
+                  >
+                    <div className="flex items-center gap-2">
+                      ID {getSortIcon('tradeInId')}
+                    </div>
+                  </TableHead>
+                  <TableHead 
+                    className="cursor-pointer hover:bg-gray-50 select-none"
+                    onClick={() => handleSort('deviceModel')}
+                  >
+                    <div className="flex items-center gap-2">
+                      Device {getSortIcon('deviceModel')}
+                    </div>
+                  </TableHead>
+                  <TableHead 
+                    className="cursor-pointer hover:bg-gray-50 select-none"
+                    onClick={() => handleSort('repairStatus')}
+                  >
+                    <div className="flex items-center gap-2">
+                      Statut {getSortIcon('repairStatus')}
+                    </div>
+                  </TableHead>
+                  <TableHead 
+                    className="cursor-pointer hover:bg-gray-50 select-none"
+                    onClick={() => handleSort('cost')}
+                  >
+                    <div className="flex items-center gap-2">
+                      Coût total {getSortIcon('cost')}
+                    </div>
+                  </TableHead>
+                  <TableHead>Composants</TableHead>
+                  <TableHead 
+                    className="cursor-pointer hover:bg-gray-50 select-none"
+                    onClick={() => handleSort('createdAt')}
+                  >
+                    <div className="flex items-center gap-2">
+                      Date {getSortIcon('createdAt')}
+                    </div>
+                  </TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sortedAndFilteredRepairs.map((repair) => {
+                  const totalCost = repair.components.reduce((acc: number, comp: any) => acc + comp.cost + (comp.laborHours * comp.laborRate), 0);
+                  
+                  return (
+                    <TableRow key={repair.tradeInId} className="hover:bg-gray-50">
+                      <TableCell className="font-medium">#{repair.tradeInId}</TableCell>
+                      <TableCell>
+                        <div>
+                          <div className="font-medium">{repair.deviceType} {repair.deviceModel}</div>
+                          <div className="text-xs text-gray-500">{repair.deviceStorage}</div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={getStatusColor(repair.repairStatus)}>
+                          {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-bold text-blue-600">
+                        {totalCost.toFixed(0)}€
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          <div>{repair.components.length} composant{repair.components.length > 1 ? 's' : ''}</div>
+                          <div className="text-xs text-gray-500">
+                            {repair.components.filter((c: any) => c.required).length} obligatoire{repair.components.filter((c: any) => c.required).length > 1 ? 's' : ''}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm text-gray-500">
+                        {new Date(repair.createdAt).toLocaleDateString('fr-FR')}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex gap-2 justify-end">
+                          <Button size="sm" variant="outline" onClick={() => setSelectedRepair(repair)}>
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setEditingRepair(repair.tradeInId)}>
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+            
+            {sortedAndFilteredRepairs.length === 0 && (
+              <div className="text-center py-8 text-gray-500">
+                <AlertTriangle className="h-8 w-8 mx-auto mb-2" />
+                <p>Aucune réparation ne correspond aux filtres</p>
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
+
+      {/* Modal de détails si une réparation est sélectionnée */}
+      {selectedRepair && (
+        <RepairDetailCard repair={selectedRepair} />
+      )}
     </div>
   );
 }

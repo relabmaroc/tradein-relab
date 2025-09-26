@@ -22,7 +22,9 @@ import {
   Target,
   Camera,
   RotateCcw,
-  Upload
+  Upload,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -73,6 +75,7 @@ export default function RepairsLogisticsPanel() {
   const [selectedTab, setSelectedTab] = useState("active");
   const [selectedRepair, setSelectedRepair] = useState<RepairItem | null>(null);
   const [editingRepair, setEditingRepair] = useState<number | null>(null);
+  const [expandedRepairs, setExpandedRepairs] = useState<Set<number>>(new Set());
   const { toast } = useToast();
 
   // Récupérer les coûts de réparation
@@ -207,6 +210,17 @@ export default function RepairsLogisticsPanel() {
     const [editingComponent, setEditingComponent] = useState<number | null>(null);
     const [editedComponents, setEditedComponents] = useState(repair.components);
     
+    const isExpanded = expandedRepairs.has(repair.tradeInId);
+    const toggleExpanded = () => {
+      const newExpanded = new Set(expandedRepairs);
+      if (isExpanded) {
+        newExpanded.delete(repair.tradeInId);
+      } else {
+        newExpanded.add(repair.tradeInId);
+      }
+      setExpandedRepairs(newExpanded);
+    };
+    
     const totalPartsCost = editedComponents.reduce((acc, comp) => acc + comp.cost, 0);
     const totalLaborCost = editedComponents.reduce((acc, comp) => acc + (comp.laborHours * comp.laborRate), 0);
     const totalCost = totalPartsCost + totalLaborCost;
@@ -283,44 +297,64 @@ export default function RepairsLogisticsPanel() {
     };
 
     return (
-      <Card className="mb-4">
-        <CardHeader>
-          <div className="flex justify-between items-start">
-            <div>
-              <CardTitle className="text-lg">
-                {repair.deviceType} {repair.deviceModel}
-              </CardTitle>
-              <p className="text-sm text-gray-500">Trade-in #{repair.tradeInId}</p>
-              <p className="text-sm text-gray-600 mt-1">{repair.repairDetails}</p>
-            </div>
-            <div className="flex gap-2 items-center">
-              <Badge className={getStatusColor(repair.repairStatus)}>
+      <Card className="mb-3 hover:shadow-md transition-all duration-200 border-l-4 border-l-blue-500">
+        {/* Vue récapitulative condensée - toujours visible */}
+        <CardHeader className="pb-3 cursor-pointer" onClick={toggleExpanded}>
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-4 flex-1">
+              <div className="flex-1">
+                <CardTitle className="text-lg font-medium text-gray-900">
+                  {repair.deviceType} {repair.deviceModel}
+                </CardTitle>
+                <p className="text-sm text-gray-500">Trade-in #{repair.tradeInId}</p>
+              </div>
+              <Badge className={getStatusColor(repair.repairStatus)} onClick={(e) => e.stopPropagation()}>
                 {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
               </Badge>
+              <div className="text-right">
+                <div className="text-xl font-bold text-blue-600">{totalCost}€</div>
+                <div className="text-xs text-gray-500">{editedComponents.length} composant{editedComponents.length > 1 ? 's' : ''}</div>
+              </div>
+            </div>
+            <div className="ml-4" onClick={(e) => e.stopPropagation()}>
+              <Button 
+                size="sm" 
+                variant={isExpanded ? "default" : "outline"}
+                onClick={toggleExpanded}
+              >
+                {isExpanded ? 
+                  <><ChevronUp className="h-4 w-4 mr-1" />Masquer</> : 
+                  <><ChevronDown className="h-4 w-4 mr-1" />Détails</>
+                }
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        {/* Détails complets (visibles uniquement si expanded) */}
+        {isExpanded && (
+          <CardContent className="pt-0 border-t">
+            <div className="flex justify-end mb-4">
               {editingRepair === repair.tradeInId ? (
-                <Button size="sm" onClick={() => setEditingRepair(null)}>
-                  <CheckCircle className="h-4 w-4" />
+                <Button size="sm" onClick={(e) => { e.stopPropagation(); setEditingRepair(null); }}>
+                  <CheckCircle className="h-4 w-4 mr-2" />Sauvegarder
                 </Button>
               ) : (
                 <Button 
                   size="sm" 
                   variant="outline" 
-                  onClick={() => setEditingRepair(repair.tradeInId)}
+                  onClick={(e) => { e.stopPropagation(); setEditingRepair(repair.tradeInId); }}
                 >
                   Modifier
                 </Button>
               )}
             </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="details" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="details">Détails</TabsTrigger>
-              <TabsTrigger value="components">Composants</TabsTrigger>
-              <TabsTrigger value="photos">Photos</TabsTrigger>
-              <TabsTrigger value="actions">Actions</TabsTrigger>
-            </TabsList>
+            <Tabs defaultValue="details" className="w-full">
+              <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="details">Détails</TabsTrigger>
+                <TabsTrigger value="components">Composants</TabsTrigger>
+                <TabsTrigger value="photos">Photos</TabsTrigger>
+                <TabsTrigger value="actions">Actions</TabsTrigger>
+              </TabsList>
 
             <TabsContent value="details" className="space-y-4">
               {/* Résumé des coûts */}
@@ -698,8 +732,9 @@ export default function RepairsLogisticsPanel() {
                 </div>
               )}
             </TabsContent>
-          </Tabs>
-        </CardContent>
+            </Tabs>
+          </CardContent>
+        )}
       </Card>
     );
   };

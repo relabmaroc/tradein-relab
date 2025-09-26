@@ -187,7 +187,80 @@ export default function RepairsLogisticsPanel() {
     }
   }));
 
-  // Mutation pour mettre à jour une réparation
+  // Mutation pour orchestrer une transition
+  const orchestrateTransitionMutation = useMutation({
+    mutationFn: async ({ tradeInId, intent }: { tradeInId: number; intent: any }) => {
+      const response = await fetch(`/api/repairs/${tradeInId}/transition`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(intent),
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Erreur lors de l\'orchestration');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (result: any) => {
+      // Invalider les données pour recharger
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
+      
+      // Invalider aussi les query state si elles existent
+      const tradeInId = (result as any)?.patchPayload?.tradeInId;
+      if (tradeInId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/repairs', tradeInId, 'state'] });
+      }
+      
+      // Gérer les erreurs et requirements
+      if (result.errors && result.errors.length > 0) {
+        const errorMessages = result.errors.map((e: any) => `${e.message}${e.hint ? ` (${e.hint})` : ''}`);
+        toast({
+          title: "Action incomplète",
+          description: errorMessages.join(', '),
+          variant: "destructive",
+        });
+      } else {
+        // Afficher le succès avec les détails de la décision
+        const decision = result.decision || {};
+        toast({
+          title: "Action orchestrée",
+          description: decision.explanation || "Transition effectuée avec succès",
+        });
+        
+        // Si des requirements sont fournis, les afficher
+        if (result.requirements && result.requirements.length > 0) {
+          console.log('Requirements pour la prochaine étape:', result.requirements);
+        }
+      }
+      
+      setEditingRepair(null);
+      setEditingStatus(null);
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur d'orchestration",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Helper pour déclencher une orchestration
+  const triggerOrchestration = (tradeInId: number, userInput: string, payload?: any) => {
+    orchestrateTransitionMutation.mutate({
+      tradeInId,
+      intent: {
+        userInput,
+        payload
+      }
+    });
+  };
+  
+  // Mutation pour mettre à jour une réparation (fallback pour cas simples)
   const updateRepairMutation = useMutation({
     mutationFn: async ({ tradeInId, updateData }: { tradeInId: number; updateData: any }) => {
       const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
@@ -216,29 +289,7 @@ export default function RepairsLogisticsPanel() {
     },
   });
   
-  // Mutation spécifique pour mettre à jour le statut
-  const updateStatusMutation = useMutation({
-    mutationFn: async ({ tradeInId, status }: { tradeInId: number; status: string }) => {
-      const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ repairStatus: status })
-      });
-      if (!response.ok) throw new Error('Erreur lors de la mise à jour du statut');
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({ title: 'Statut mis à jour avec succès' });
-      setEditingStatus(null);
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
-    },
-    onError: (error) => {
-      toast({ title: 'Erreur', description: 'Impossible de mettre à jour le statut', variant: 'destructive' });
-      console.error('Erreur mutation:', error);
-    }
-  });
-  
-  // Fonction pour vérifier la disponibilité des pièces
+  // Fonction pour vérifier la disponibilité des pièces avec orchestration
   const checkPartsAvailability = async (tradeInId: number) => {
     const repair = repairs.find(r => r.tradeInId === tradeInId);
     if (!repair) return;
@@ -278,61 +329,49 @@ export default function RepairsLogisticsPanel() {
       }
     }
     
-    // Mettre à jour la réparation avec les infos de disponibilité
-    const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    // Utiliser l'orchestration pour vérifier la disponibilité des pièces ET mettre à jour les données
+    triggerOrchestration(
+      tradeInId,
+      "Vérifier la disponibilité des pièces pour cette réparation", 
+      {
+        // Inclure les données calculées dans le payload pour qu'elles soient persistées
         partsAvailability: availability,
         cannibalizationOptions: cannibalOptions,
-        repairActions: [
-          ...((repair as any).repairActions || []),
-          {
-            action: 'parts_check',
-            timestamp: new Date().toISOString(),
-            details: `Vérification stock: ${availability.filter(a => a.status === 'available').length}/${availability.length} pièces disponibles`
+        businessMeta: {
+          purchaseRequest: {
+            componentName: availability.filter(a => a.status === 'insufficient').map(a => a.componentName).join(', '),
+            quantity: availability.filter(a => a.status === 'insufficient').length,
+            estimatedCost: availability.filter(a => a.status === 'insufficient').reduce((acc, part) => {
+              const component = repair.components.find((c: any) => c.name === part.componentName);
+              return acc + (component?.cost || 0);
+            }, 0),
+            supplier: "Fournisseur principal",
+            urgency: "normal"
           }
-        ]
-      })
-    });
-    
-    if (response.ok) {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
-      toast({ 
-        title: 'Vérification terminée', 
-        description: `${availability.filter(a => a.status === 'available').length}/${availability.length} pièces disponibles` 
-      });
-    }
+        }
+      }
+    );
   };
   
-  // Fonction pour basculer le type de prestataire
+  // Fonction pour basculer le type de prestataire avec orchestration
   const toggleProviderType = async (tradeInId: number) => {
     const repair = repairs.find(r => r.tradeInId === tradeInId);
     if (!repair) return;
     
-    const newProvider = (repair as any).repairProvider === 'external' ? 'internal' : 'external';
+    const currentProvider = (repair as any).repairProvider || 'internal';
+    const newProvider = currentProvider === 'external' ? 'internal' : 'external';
     
-    const response = await fetch(`/api/admin/repairs/trade-ins/${tradeInId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        repairProvider: newProvider,
-        externalProviderName: newProvider === 'external' ? 'Prestataire A+' : null,
-        repairActions: [
-          ...((repair as any).repairActions || []),
-          {
-            action: 'provider_change',
-            timestamp: new Date().toISOString(),
-            details: `Passage en mode ${newProvider === 'external' ? 'externe' : 'interne'}`
-          }
-        ]
-      })
-    });
-    
-    if (response.ok) {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/repairs/trade-ins'] });
-      toast({ title: 'Type de prestataire mis à jour' });
-    }
+    // Utiliser l'orchestration pour changer le type de prestataire
+    triggerOrchestration(
+      tradeInId,
+      newProvider === 'external' 
+        ? "Passer cette réparation en mode externe" 
+        : "Rapatrier cette réparation en mode interne",
+      {
+        externalProviderName: newProvider === 'external' ? 'Prestataire A+' : undefined,
+        repairCost: newProvider === 'external' ? (repair.repairCost || 150) : undefined
+      }
+    );
   };
   
   // Fonction pour obtenir les actions de réparation
@@ -1305,7 +1344,17 @@ export default function RepairsLogisticsPanel() {
                             <Select
                               value={repair.repairStatus || 'pending'}
                               onValueChange={(value) => {
-                                updateStatusMutation.mutate({ tradeInId: repair.tradeInId, status: value });
+                                // Utiliser l'orchestration pour changer le statut
+                                const statusMessages = {
+                                  'pending': 'Remettre cette réparation en attente',
+                                  'in_progress': 'Démarrer la réparation de cet appareil',
+                                  'waiting_parts': 'Mettre cette réparation en attente de pièces',
+                                  'completed': 'Marquer cette réparation comme terminée'
+                                };
+                                triggerOrchestration(
+                                  repair.tradeInId,
+                                  statusMessages[value as keyof typeof statusMessages] || 'Changer le statut de réparation'
+                                );
                               }}
                             >
                               <SelectTrigger className="w-32">
@@ -1323,11 +1372,26 @@ export default function RepairsLogisticsPanel() {
                             </Button>
                           </div>
                         ) : (
-                          <div className="cursor-pointer" onClick={() => setEditingStatus(repair.tradeInId)}>
-                            <Badge className={getStatusColor(repair.repairStatus)} >
-                              {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
-                            </Badge>
-                            <div className="text-xs text-gray-400 mt-1">Cliquer pour modifier</div>
+                          <div>
+                            <div className="cursor-pointer" onClick={() => setEditingStatus(repair.tradeInId)}>
+                              <Badge className={getStatusColor(repair.repairStatus)} >
+                                {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
+                              </Badge>
+                              <div className="text-xs text-gray-400 mt-1">Cliquer pour modifier</div>
+                            </div>
+                            {/* Afficher business step actuel */}
+                            {(repair as any).businessStep && (
+                              <div className="mt-2">
+                                <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
+                                  Step: {(repair as any).businessStep}
+                                </Badge>
+                                {(repair as any).businessFlow && (
+                                  <div className="text-xs text-gray-500 mt-1">
+                                    Flow: {(repair as any).businessFlow}
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </div>
                         )}
                       </TableCell>
@@ -1457,6 +1521,96 @@ export default function RepairsLogisticsPanel() {
                                       <Badge className={getStatusColor(repair.repairStatus)}>
                                         {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
                                       </Badge>
+                                    </div>
+                                  </div>
+                                  
+                                  {/* Business Step et Flow */}
+                                  {(repair as any).businessStep && (
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-700">Orchestration</label>
+                                      <div className="mt-1 space-y-2">
+                                        <div className="flex items-center gap-2">
+                                          <Badge variant="outline" className="bg-blue-50 text-blue-700">
+                                            {(repair as any).businessFlow || 'internal'}
+                                          </Badge>
+                                          <span className="text-sm text-gray-600">→</span>
+                                          <Badge variant="outline" className="bg-green-50 text-green-700">
+                                            {(repair as any).businessStep}
+                                          </Badge>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+                                  
+                                  {/* Actions d'orchestration */}
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700">Actions d'orchestration</label>
+                                    <div className="grid grid-cols-1 gap-2 mt-2">
+                                      <Button 
+                                        size="sm" 
+                                        variant="outline"
+                                        onClick={() => triggerOrchestration(repair.tradeInId, "Créer une demande d'achat pour les pièces manquantes")}
+                                        className="justify-start"
+                                      >
+                                        <Package className="h-4 w-4 mr-2" />
+                                        Demande d'achat
+                                      </Button>
+                                      
+                                      <Button 
+                                        size="sm" 
+                                        variant="outline"
+                                        onClick={() => triggerOrchestration(repair.tradeInId, "Planifier la livraison chez le prestataire externe", {
+                                          businessMeta: {
+                                            logistics: {
+                                              destination: "Prestataire A+",
+                                              estimatedDelivery: new Date(Date.now() + 3*24*60*60*1000).toISOString().split('T')[0],
+                                              transportMethod: "express"
+                                            }
+                                          }
+                                        })}
+                                        className="justify-start"
+                                      >
+                                        <Truck className="h-4 w-4 mr-2" />
+                                        Planifier livraison
+                                      </Button>
+                                      
+                                      <Button 
+                                        size="sm" 
+                                        variant="outline"
+                                        onClick={() => triggerOrchestration(repair.tradeInId, "Effectuer un contrôle qualité de cette réparation", {
+                                          businessMeta: {
+                                            qcResult: {
+                                              grade: "A",
+                                              inspector: "QC Team",
+                                              testResults: "Tous les tests passés",
+                                              visualInspection: "Excellent état"
+                                            }
+                                          }
+                                        })}
+                                        className="justify-start"
+                                      >
+                                        <CheckCircle className="h-4 w-4 mr-2" />
+                                        Contrôle qualité
+                                      </Button>
+                                      
+                                      <Button 
+                                        size="sm" 
+                                        variant="outline"
+                                        onClick={() => triggerOrchestration(repair.tradeInId, "Emballer cet appareil réparé pour expédition", {
+                                          businessMeta: {
+                                            packagingInfo: {
+                                              packageType: "eco-friendly",
+                                              weight: 0.5,
+                                              trackingNumber: `TRK${Math.random().toString(36).substr(2, 9).toUpperCase()}`,
+                                              carrier: "DHL Express"
+                                            }
+                                          }
+                                        })}
+                                        className="justify-start"
+                                      >
+                                        <Package className="h-4 w-4 mr-2" />
+                                        Emballer
+                                      </Button>
                                     </div>
                                   </div>
                                   

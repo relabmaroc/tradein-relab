@@ -138,12 +138,12 @@ export default function RepairsLogisticsPanel() {
     components: (repair as any).repairComponents || parseRepairDetails(repair.repairDetails || '', repair.deviceModel),
     logistics: {
       currentLocation: "Atelier de réparation",
-      status: repair.repairStatus,
+      status: repair.repairStatus || 'pending',
       lastUpdate: repair.updatedAt,
       checkpoints: [
         { location: "Réception", status: "received", timestamp: repair.createdAt },
         { location: "Diagnostic", status: "diagnosed", timestamp: repair.updatedAt },
-        ...(repair.repairStatus === 'in_progress' ? [{ location: "En réparation", status: "in_repair", timestamp: new Date().toISOString() }] : [])
+        ...((repair.repairStatus || 'pending') === 'in_progress' ? [{ location: "En réparation", status: "in_repair", timestamp: new Date().toISOString() }] : [])
       ]
     }
   }));
@@ -295,7 +295,7 @@ export default function RepairsLogisticsPanel() {
             </div>
             <div className="flex gap-2 items-center">
               <Badge className={getStatusColor(repair.repairStatus)}>
-                {repair.repairStatus.replace('_', ' ')}
+                {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
               </Badge>
               {editingRepair === repair.tradeInId ? (
                 <Button size="sm" onClick={() => setEditingRepair(null)}>
@@ -608,7 +608,7 @@ export default function RepairsLogisticsPanel() {
                         <Label>Statut de réparation</Label>
                         <select 
                           className="w-full p-2 border rounded"
-                          value={repair.repairStatus}
+                          value={repair.repairStatus || 'pending'}
                           onChange={(e) => handleUpdateRepair('repairStatus', e.target.value)}
                         >
                           <option value="pending">En attente</option>
@@ -781,7 +781,7 @@ export default function RepairsLogisticsPanel() {
               <span className="text-sm font-medium">En cours</span>
             </div>
             <div className="text-2xl font-bold">
-              {repairs.filter(r => r.repairStatus === 'in_progress').length || repairs.length}
+              {repairs.filter(r => (r.repairStatus || 'pending') === 'in_progress').length || repairs.length}
             </div>
           </CardContent>
         </Card>
@@ -802,13 +802,13 @@ export default function RepairsLogisticsPanel() {
             
             <TabsContent value="active" className="space-y-4">
               {repairs
-                .filter(r => r.repairStatus === 'in_progress')
+                .filter(r => (r.repairStatus || 'pending') === 'in_progress')
                 .map(repair => (
                   <RepairDetailCard key={repair.tradeInId} repair={repair} />
                 ))}
               
               {/* Afficher tous les trade-ins nécessitant des réparations si aucun n'est en cours */}
-              {repairs.filter(r => r.repairStatus === 'in_progress').length === 0 && 
+              {repairs.filter(r => (r.repairStatus || 'pending') === 'in_progress').length === 0 && 
                 repairs.map(repair => (
                   <RepairDetailCard key={repair.tradeInId} repair={repair} />
                 ))
@@ -817,7 +817,7 @@ export default function RepairsLogisticsPanel() {
             
             <TabsContent value="pending" className="space-y-4">
               {repairs
-                .filter(r => r.repairStatus === 'pending' || r.repairStatus === 'waiting_parts')
+                .filter(r => (r.repairStatus || 'pending') === 'pending' || (r.repairStatus || 'pending') === 'waiting_parts')
                 .map(repair => (
                   <RepairDetailCard key={repair.tradeInId} repair={repair} />
                 ))}

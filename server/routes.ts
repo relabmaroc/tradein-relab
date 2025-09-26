@@ -595,6 +595,176 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PATCH route for updating repair trade-ins (existing functionality)
+  app.patch('/api/admin/repairs/trade-ins/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+
+      // Validate update data with Zod (import will be available from above)
+      const { tradeInUpdateSchema } = await import('@shared/schema');
+      const updateValidation = tradeInUpdateSchema.safeParse(req.body);
+      if (!updateValidation.success) {
+        return res.status(400).json({ 
+          error: 'Invalid update data',
+          validationErrors: updateValidation.error.errors
+        });
+      }
+
+      const updateData = updateValidation.data;
+      
+      // Strip estimatedDays from repairComponents if provided
+      if (updateData.repairComponents && Array.isArray(updateData.repairComponents)) {
+        updateData.repairComponents = updateData.repairComponents.map(({ estimatedDays, ...rest }: any) => rest);
+      }
+      
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, updateData);
+      
+      if (!updatedTradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+      
+      res.status(200).json(updatedTradeIn);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // ===== ADVANCED ORCHESTRATION ROUTES =====
+  
+  // Import orchestrator and validation schemas
+  const { RepairOrchestrator } = await import('./orchestrator/stateMachine');
+  const { orchestrationIntentSchema, tradeInUpdateSchema } = await import('@shared/schema');
+  
+  // POST /api/repairs/:id/transition - Trigger orchestrated transition
+  app.post('/api/repairs/:id/transition', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+      
+      // Validate request body with Zod
+      const intentValidation = orchestrationIntentSchema.safeParse(req.body);
+      if (!intentValidation.success) {
+        return res.status(400).json({ 
+          error: 'Invalid orchestration intent',
+          validationErrors: intentValidation.error.errors
+        });
+      }
+      
+      // Get current trade-in state
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+      
+      // Build orchestration context
+      const context = {
+        tradeInId,
+        currentStep: (tradeIn as any).businessStep || "pending",
+        repairComponents: tradeIn.repairComponents as any[] || [],
+        partsAvailability: (tradeIn as any).partsAvailability || [],
+        cannibalizationOptions: (tradeIn as any).cannibalizationOptions || [],
+        repairActions: (tradeIn as any).repairActions || [],
+        businessMeta: (tradeIn as any).businessMeta || {},
+        repairCost: tradeIn.repairCost,
+        externalProviderName: (tradeIn as any).externalProviderName
+      };
+      
+      // Use validated intent
+      const intent = intentValidation.data;
+      
+      // Run orchestration
+      const orchestrationResult = RepairOrchestrator.orchestrate(context, intent);
+      
+      // If no errors, apply the patch
+      if (orchestrationResult.errors.length === 0) {
+        const updatedTradeIn = await storage.updateTradeIn(tradeInId, orchestrationResult.patchPayload);
+        // Note: Remove appliedUpdate as it's not part of the spec contract
+        res.status(200).json({
+          ...orchestrationResult,
+          appliedSuccessfully: true,
+          updatedAt: updatedTradeIn?.updatedAt
+        });
+      } else {
+        res.status(400).json(orchestrationResult);
+      }
+    } catch (error) {
+      res.status(500).json({ 
+        error: (error as Error).message,
+        decision: { case: "internal", businessStep: "pending", explanation: "Erreur serveur" },
+        patchPayload: {},
+        requirements: [],
+        nextChecklist: [],
+        errors: [{ code: "VALIDATION", message: (error as Error).message }],
+        meta: {}
+      });
+    }
+  });
+  
+  // GET /api/repairs/:id/state - Get current repair state
+  app.get('/api/repairs/:id/state', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+      
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+      
+      const state = {
+        tradeInId,
+        businessFlow: (tradeIn as any).businessFlow || "internal",
+        businessStep: (tradeIn as any).businessStep || "pending", 
+        businessMeta: (tradeIn as any).businessMeta || {},
+        repairStatus: tradeIn.repairStatus,
+        repairProvider: (tradeIn as any).repairProvider || "internal",
+        repairActions: (tradeIn as any).repairActions || [],
+        partsAvailability: (tradeIn as any).partsAvailability || [],
+        cannibalizationOptions: (tradeIn as any).cannibalizationOptions || [],
+        lastUpdated: tradeIn.updatedAt
+      };
+      
+      res.status(200).json(state);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
+  // GET /api/repairs/:id/events - Get repair event history
+  app.get('/api/repairs/:id/events', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+      
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+      
+      const events = {
+        tradeInId,
+        repairActions: (tradeIn as any).repairActions || [],
+        eventHistory: (tradeIn as any).repairActions?.map((action: any) => ({
+          ...action,
+          formattedTime: new Date(action.timestamp).toLocaleString('fr-FR')
+        })) || []
+      };
+      
+      res.status(200).json(events);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
   // Create HTTP server with the configured Express app

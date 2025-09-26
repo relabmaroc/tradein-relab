@@ -727,6 +727,34 @@ export const orchestratorResponseSchema = z.object({
   meta: businessMetaSchema
 });
 
+// Orchestration Intent Schema (for API validation)
+export const orchestrationIntentSchema = z.object({
+  userInput: z.string(),
+  targetStep: businessStepSchema.optional(),
+  payload: z.object({
+    businessMeta: businessMetaSchema.optional(),
+    externalProviderName: z.string().optional(),
+    repairCost: z.number().optional(),
+    repairDetails: z.string().optional()
+  }).optional()
+});
+
+// Trade-in update schema for PATCH routes
+export const tradeInUpdateSchema = z.object({
+  repairStatus: z.enum(["pending", "in_progress", "waiting_parts", "completed"]).optional(),
+  repairProvider: z.enum(["internal", "external"]).optional(),
+  externalProviderName: z.string().optional(),
+  repairCost: z.number().optional(),
+  repairDetails: z.string().optional(),
+  repairComponents: z.array(repairComponentSchema).optional(),
+  partsAvailability: z.array(partsAvailabilityItemSchema).optional(),
+  cannibalizationOptions: z.array(cannibalizationOptionSchema).optional(),
+  repairActions: z.array(repairActionSchema).optional(),
+  businessFlow: z.enum(["internal", "external"]).optional(),
+  businessStep: businessStepSchema.optional(),
+  businessMeta: businessMetaSchema.optional()
+});
+
 // Export types
 export type RepairComponent = z.infer<typeof repairComponentSchema>;
 export type PartsAvailabilityItem = z.infer<typeof partsAvailabilityItemSchema>;
@@ -743,3 +771,5 @@ export type OrchestratorDecision = z.infer<typeof orchestratorDecisionSchema>;
 export type OrchestratorRequirement = z.infer<typeof orchestratorRequirementSchema>;
 export type OrchestratorError = z.infer<typeof orchestratorErrorSchema>;
 export type OrchestratorResponse = z.infer<typeof orchestratorResponseSchema>;
+export type OrchestrationIntent = z.infer<typeof orchestrationIntentSchema>;
+export type TradeInUpdate = z.infer<typeof tradeInUpdateSchema>;

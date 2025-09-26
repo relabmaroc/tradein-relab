@@ -1,0 +1,66 @@
+Tu es un ingénieur front-end senior. Mon app (Vite + React + TS, shadcn/ui) affiche 2 warnings bloquants :
+
+Warning: Invalid prop 'data-replit-metadata' supplied to 'React.Fragment'. React.Fragment can only have 'key' and 'children' props.
+
+Warning: Encountered two children with the same key, 'repair-row-undefined'.
+
+Contexte précis
+
+Le 1er warning vient de src/components/admin/repairs-logistics-panel.tsx:58:41 (il y a un Fragment ou <> recevant un attribut via spread).
+
+Le 2ème warning vient du rendering d’un tableau (plusieurs <tr> ont des clés identiques car id est undefined pour certains items).
+
+Ce que je veux comme sortie
+
+Produis des patchs au format diff unifié (diff … ), auto-contenus, pour que je puisse coller directement dans mes fichiers sur Replit.
+
+Exigences de la sortie
+
+Patch 1 — Correction Fragment
+
+Remplacer tout Fragment/<> qui reçoit des props autres que key par un conteneur réel (<div>), ou filtrer explicitement la prop data-replit-metadata avant de propager des props.
+
+Ne change rien d’autre que nécessaire.
+
+Fournis le diff ciblé pour src/components/admin/repairs-logistics-panel.tsx autour de la ligne ~58.
+
+Patch 2 — Clés de lignes uniques
+
+Ajouter un helper robuste rowKey() dans le même fichier (ou un util partagé) avec fallback : id ?? trade_in_id ?? serial ?? \idx-${index}``.
+
+Mettre à jour les key des <tr> en utilisant rowKey(item, index) (et pas une clé basée seulement sur id).
+
+Fournis les diffs des fichiers qui mappent des arrays en <tr> (au minimum repairs-logistics-panel.tsx; si tu détectes d’autres tables du module réparations, fournis aussi).
+
+Patch 3 — Filtrage global de la prop parasite (si nécessaire)
+
+Si tu détectes des spreads du style {...props} qui peuvent contenir data-replit-metadata, ajoute un destructuring de filtre :
+
+const { ["data-replit-metadata"]: _omit, ...safeProps } = props ?? {};
+
+
+et utilise safeProps à la place, uniquement là où c’est pertinent.
+
+Propose un petit util omitDataReplit<T extends object>(props:T):T si ça simplifie plusieurs composants, avec les diffs de ces composants.
+
+Rien d’inutile
+
+Pas de réécriture massive, pas de refactor UI.
+
+Conserve les imports, types, et style existants (shadcn/ui, Radix, etc.).
+
+Données d’exemple (à utiliser dans le code si besoin)
+
+Certains éléments n’ont pas id. Champs possibles : id?: string; trade_in_id?: string; serial?: string;.
+
+Format attendu
+
+Un bloc par fichier modifié, en diff unifié complet (avec chemins), par ex.:
+
+--- a/src/components/admin/repairs-logistics-panel.tsx
++++ b/src/components/admin/repairs-logistics-panel.tsx
+@@ -55,10 +55,24 @@
+ // … le patch ici …
+
+
+Puis, si utile, un bloc “Post-patch checklist” de 5 lignes max (comment tester rapidement).

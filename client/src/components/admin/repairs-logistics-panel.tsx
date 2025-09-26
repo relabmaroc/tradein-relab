@@ -27,6 +27,7 @@ import {
   Upload,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
@@ -95,6 +96,7 @@ export default function RepairsLogisticsPanel() {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [priceFilter, setPriceFilter] = useState({ min: '', max: '' });
   const [editingStatus, setEditingStatus] = useState<number | null>(null);
+  const [expandedDetailRows, setExpandedDetailRows] = useState<Set<number>>(new Set());
   
   const { toast } = useToast();
 
@@ -341,6 +343,40 @@ export default function RepairsLogisticsPanel() {
     
     const lastAction = actions[actions.length - 1];
     return `${lastAction.details} (${new Date(lastAction.timestamp).toLocaleTimeString('fr-FR')})`;
+  };
+  
+  // Fonction pour basculer l'expansion d'une ligne
+  const toggleRowExpansion = (tradeInId: number) => {
+    const newExpanded = new Set(expandedDetailRows);
+    if (expandedDetailRows.has(tradeInId)) {
+      newExpanded.delete(tradeInId);
+    } else {
+      newExpanded.add(tradeInId);
+    }
+    setExpandedDetailRows(newExpanded);
+  };
+  
+  // Fonction pour obtenir la localisation de l'appareil
+  const getDeviceWarehouseLocation = (tradeInId: number) => {
+    // Simuler une localisation basée sur l'ID
+    const warehouses = ['Warehouse A', 'Warehouse B', 'Warehouse C', 'Zone de réception'];
+    return warehouses[tradeInId % warehouses.length];
+  };
+  
+  // Fonction pour calculer les besoins d'achats
+  const getPurchaseNeeds = (tradeInId: number) => {
+    const repair = repairs.find(r => r.tradeInId === tradeInId);
+    const availability = (repair as any)?.partsAvailability || [];
+    const needPurchase = availability.filter((p: any) => p.status === 'insufficient');
+    
+    if (needPurchase.length === 0) return 'Aucun achat nécessaire';
+    
+    const totalCost = needPurchase.reduce((acc: number, part: any) => {
+      const component = repair?.components.find((c: any) => c.name === part.componentName);
+      return acc + (component?.cost || 0);
+    }, 0);
+    
+    return `${needPurchase.length} pièce(s) à acheter - ${totalCost}€`;
   };
   
   // Fonction pour obtenir la disponibilité des pièces
@@ -1173,10 +1209,24 @@ export default function RepairsLogisticsPanel() {
               <TableBody>
                 {sortedAndFilteredRepairs.map((repair) => {
                   const totalCost = repair.components.reduce((acc: number, comp: any) => acc + comp.cost + (comp.laborHours * comp.laborRate), 0);
+                  const isExpanded = expandedDetailRows.has(repair.tradeInId);
                   
                   return (
-                    <TableRow key={repair.tradeInId} className="hover:bg-gray-50">
-                      <TableCell className="font-medium">#{repair.tradeInId}</TableCell>
+                    <>
+                      <TableRow key={repair.tradeInId} className="hover:bg-gray-50">
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => toggleRowExpansion(repair.tradeInId)}
+                              className="p-1 h-6 w-6"
+                            >
+                              {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                            </Button>
+                            #{repair.tradeInId}
+                          </div>
+                        </TableCell>
                       <TableCell>
                         <div>
                           <div className="font-medium">{repair.deviceType} {repair.deviceModel}</div>
@@ -1282,6 +1332,176 @@ export default function RepairsLogisticsPanel() {
                         )}
                       </TableCell>
                     </TableRow>
+                    
+                    {/* Ligne de détail expandable */}
+                    {isExpanded && (
+                      <TableRow>
+                        <TableCell colSpan={9} className="bg-gray-50 p-6">
+                          <div className="space-y-6">
+                            {/* En-tête du détail */}
+                            <div className="flex items-center justify-between border-b pb-4">
+                              <h3 className="text-lg font-semibold text-gray-900">
+                                Détail de la réparation #{repair.tradeInId}
+                              </h3>
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4 text-gray-500" />
+                                <span className="text-sm text-gray-600">
+                                  Localisation: {getDeviceWarehouseLocation(repair.tradeInId)}
+                                </span>
+                              </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                              {/* Section Prestataire et Coûts */}
+                              <div className="space-y-4">
+                                <h4 className="font-medium text-gray-900 border-b pb-2">Prestataire et Coûts</h4>
+                                <div className="space-y-3">
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700">Type de prestataire</label>
+                                    <div className="flex items-center gap-2 mt-1">
+                                      <Badge className={`${
+                                        (repair as any).repairProvider === 'external' 
+                                          ? 'bg-orange-100 text-orange-800' 
+                                          : 'bg-green-100 text-green-800'
+                                      }`}>
+                                        {(repair as any).repairProvider === 'external' ? 'Externe' : 'Interne'}
+                                      </Badge>
+                                      <Button 
+                                        size="sm" 
+                                        variant="outline"
+                                        onClick={() => toggleProviderType(repair.tradeInId)}
+                                      >
+                                        Changer
+                                      </Button>
+                                    </div>
+                                    {(repair as any).externalProviderName && (
+                                      <div className="text-sm text-gray-600 mt-1">
+                                        Prestataire: {(repair as any).externalProviderName}
+                                      </div>
+                                    )}
+                                  </div>
+                                  
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700">Coût total</label>
+                                    <div className="text-2xl font-bold text-blue-600 mt-1">
+                                      {totalCost.toFixed(0)}€
+                                    </div>
+                                    <div className="text-xs text-gray-500">
+                                      Pièces: {repair.components.reduce((acc: number, comp: any) => acc + comp.cost, 0)}€ | 
+                                      Main d'œuvre: {repair.components.reduce((acc: number, comp: any) => acc + (comp.laborHours * comp.laborRate), 0)}€
+                                    </div>
+                                  </div>
+                                  
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700">Besoins d'achats</label>
+                                    <div className="text-sm text-gray-600 mt-1">
+                                      {getPurchaseNeeds(repair.tradeInId)}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              {/* Section Pièces Requises */}
+                              <div className="space-y-4">
+                                <h4 className="font-medium text-gray-900 border-b pb-2">Pièces Requises</h4>
+                                <div className="space-y-3">
+                                  {repair.components.map((comp: any, idx: number) => (
+                                    <div key={idx} className="border rounded-lg p-3 bg-white">
+                                      <div className="flex items-center justify-between mb-2">
+                                        <span className="font-medium text-sm">{comp.name}</span>
+                                        {getPartAvailability(comp.name, repair.tradeInId)}
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
+                                        <div>Coût: {comp.cost}€</div>
+                                        <div>Heures: {comp.laborHours}h</div>
+                                        <div>Taux: {comp.laborRate}€/h</div>
+                                        <div>Localisation: {getComponentLocation(comp.name)}</div>
+                                      </div>
+                                    </div>
+                                  ))}
+                                  
+                                  {(repair as any).repairProvider !== 'external' && (
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline"
+                                      onClick={() => checkPartsAvailability(repair.tradeInId)}
+                                      className="w-full"
+                                    >
+                                      <Package className="h-4 w-4 mr-2" />
+                                      Vérifier disponibilité
+                                    </Button>
+                                  )}
+                                </div>
+                              </div>
+                              
+                              {/* Section Actions et Workflow */}
+                              <div className="space-y-4">
+                                <h4 className="font-medium text-gray-900 border-b pb-2">Actions et Workflow</h4>
+                                <div className="space-y-3">
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700">Date de création</label>
+                                    <div className="text-sm text-gray-600 mt-1">
+                                      {new Date(repair.createdAt).toLocaleDateString('fr-FR', {
+                                        day: '2-digit',
+                                        month: '2-digit', 
+                                        year: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                      })}
+                                    </div>
+                                  </div>
+                                  
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700">Statut actuel</label>
+                                    <div className="mt-1">
+                                      <Badge className={getStatusColor(repair.repairStatus)}>
+                                        {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                  
+                                  <div>
+                                    <label className="text-sm font-medium text-gray-700">Historique des actions</label>
+                                    <div className="mt-2 max-h-32 overflow-y-auto space-y-2">
+                                      {((repair as any).repairActions || []).map((action: any, idx: number) => (
+                                        <div key={idx} className="text-xs bg-white border rounded p-2">
+                                          <div className="font-medium">{action.action}</div>
+                                          <div className="text-gray-600">{action.details}</div>
+                                          <div className="text-gray-500">
+                                            {new Date(action.timestamp).toLocaleString('fr-FR')}
+                                          </div>
+                                        </div>
+                                      ))}
+                                      {((repair as any).repairActions || []).length === 0 && (
+                                        <div className="text-xs text-gray-500">Aucune action enregistrée</div>
+                                      )}
+                                    </div>
+                                  </div>
+                                  
+                                  {/* Possibilités de cannibalisation */}
+                                  {((repair as any).cannibalizationOptions || []).length > 0 && (
+                                    <div>
+                                      <label className="text-sm font-medium text-gray-700">Options de recyclage</label>
+                                      <div className="mt-2 space-y-1">
+                                        {((repair as any).cannibalizationOptions || []).map((option: any, idx: number) => (
+                                          <div key={idx} className="text-xs bg-yellow-50 border border-yellow-200 rounded p-2">
+                                            <div className="font-medium text-yellow-800">{option.componentName}</div>
+                                            <div className="text-yellow-700">
+                                              Sources: {option.sourceDevices.join(', ')}
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )}
+                    </>
                   );
                 })}
               </TableBody>

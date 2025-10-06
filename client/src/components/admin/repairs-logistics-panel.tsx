@@ -140,7 +140,7 @@ const getDisplayStatus = (repair: RepairItem): string => {
       case 'in_progress': return 'En réparation';
       case 'waiting_parts': return 'En attente pièces';
       case 'completed': return 'Terminé';
-      default: return repair.repairStatus.replace('_', ' ');
+      default: return String(repair.repairStatus).replace('_', ' ');
     }
   }
   
@@ -1347,10 +1347,10 @@ export default function RepairsLogisticsPanel() {
                 {sortedAndFilteredRepairs.map((repair, index) => {
                   const totalCost = repair.components.reduce((acc: number, comp: any) => acc + comp.cost + (comp.laborHours * comp.laborRate), 0);
                   const isExpanded = expandedDetailRows.has(repair.tradeInId || index);
+                  const rowKey = getRowKey(repair, index);
                   
-                  return (
-                    <React.Fragment key={getRowKey(repair, index)}>
-                      <TableRow className="hover:bg-gray-50">
+                  return [
+                      <TableRow key={rowKey} className="hover:bg-gray-50">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <Button
@@ -1498,11 +1498,9 @@ export default function RepairsLogisticsPanel() {
                           </div>
                         )}
                       </TableCell>
-                    </TableRow>
-                    
-                    {/* Ligne de détail expandable */}
-                    {isExpanded && (
-                      <TableRow>
+                    </TableRow>,
+                    isExpanded ? (
+                      <TableRow key={`${rowKey}-details`}>
                         <TableCell colSpan={9} className="bg-gray-50 p-6">
                           <div className="space-y-6">
                             {/* En-tête du détail */}
@@ -1621,7 +1619,7 @@ export default function RepairsLogisticsPanel() {
                                   <div>
                                     <label className="text-sm font-medium text-gray-700">Statut actuel</label>
                                     <div className="mt-1">
-                                      <Badge className={getStatusColor(repair.repairStatus)}>
+                                      <Badge className={getStatusColor(repair.repairStatus || 'pending')}>
                                         {repair.repairStatus ? repair.repairStatus.replace('_', ' ') : 'Non défini'}
                                       </Badge>
                                     </div>
@@ -1757,9 +1755,8 @@ export default function RepairsLogisticsPanel() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    )}
-                    </React.Fragment>
-                  );
+                    ) : null
+                  ].filter(Boolean);
                 })}
               </TableBody>
             </Table>

@@ -583,9 +583,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`[DEBUG] Repair trade-ins found: ${repairTradeIns.length}`);
       
-      // Strip estimatedDays from repair components
+      // Strip estimatedDays from repair components and rename id to tradeInId for clarity
       const sanitizedTradeIns = repairTradeIns.map(tradeIn => ({
         ...tradeIn,
+        tradeInId: tradeIn.id,
         repairComponents: stripEstimatedDays(tradeIn.repairComponents as any[])
       }));
       

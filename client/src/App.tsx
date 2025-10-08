@@ -27,6 +27,7 @@ import PromptConfig from "@/pages/admin/prompt-config";
 import UserManagement from "@/pages/admin/user-management";
 import ComponentsManagement from "@/pages/admin/components-management";
 import QuickEstimate from "@/pages/quick-estimate";
+import RepairsPage from "@/pages/RepairsPage";
 
 
 
@@ -173,6 +174,11 @@ function Router() {
       <RoleProtectedRoute 
         path="/admin/components" 
         component={ComponentsManagement} 
+        roles={["admin", "mid_admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/repairs" 
+        component={RepairsPage} 
         roles={["admin", "mid_admin"]} 
       />
       <RoleProtectedRoute 

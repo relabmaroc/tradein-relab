@@ -1,0 +1,67 @@
+Tu es un ingénieur Replit chargé d’intégrer un module “Réparations après trade-in” dans un SaaS existant, sans breaking change.
+
+## CONTEXTE
+- Stack cible : Node.js + Express, Prisma (PostgreSQL/Supabase), React/Vite (front déjà existant).
+- Workflow EXACT à couvrir :
+  1) Réception trade-in → 2) Diagnostic → 3) Bifurcation :
+     - **Sans souci** → Vérification centre → Effacement des données → Nettoyage → Emballage → Prêt pour revente
+     - **Réparation nécessaire** → Choix :
+       a) **Interne** : vérifier disponibilité pièces **neuves** & **cannibalisées** en entrepôts, réserver, puis réparer
+       b) **Externe** : demander devis au prestataire si inconnu → **validation manager** → réparation → retour
+  4) Traçabilité complète (timeline, changements de statuts), **justificatifs optionnels** (photos, devis, preuve de paiement, certificat d’effacement).
+
+## CONTRAINTES & SÉCURITÉ
+- Ne pas écraser l’existant : sauvegarder tout fichier modifié en `*.bak` si besoin.
+- Namespacer les nouvelles routes : `/api/v1/repairs` + couche de **compat** `/api/v1/repairs-compat`.
+- **Feature flag** `.env`: `FEATURE_REPAIRS_V1=true`. Si `false` → compat en read-only/404 + support `X-Dry-Run: 1`.
+- Valider les payloads avec **Zod**. Erreurs homogènes (400/403/404/409).
+- Ajouter tests **Supertest** minimaux + collection Postman (JSON).
+
+## À LIVRER
+1) **Prisma schema** avec :
+   - `enum RepairStatus { RECEIVED, DIAGNOSIS, NO_ISSUE_VERIFY, DATA_WIPE, CLEANING, PACKAGING, READY_FOR_SALE, NEEDS_REPAIR /*= RÉPARATION NÉCESSAIRE */, INTERNAL_IN_PROGRESS, EXTERNAL_QUOTED, EXTERNAL_AWAIT_APPROVAL, EXTERNAL_IN_PROGRESS, QA_CHECK, CLOSED, CANCELLED }`
+   - `enum PartOrigin { NEW, REFURBISHED, CANNIBALIZED }`
+   - Modèles : `User, TradeIn, Warehouse, PartCatalog, StockItem, Vendor, RepairOrder, RepairOrderPart, ExternalRepair, DataWipeProof, Document, RepairUpdate`
+2) **API Express** :
+   - Core : créer ordre depuis trade-in, transition (timeline), assignation interne (réservation pièces neuves/cannibalisées), réparation externe (demande devis), validation manager, preuve d’effacement, upload justificatifs, listes & détail.
+   - Compat : `/api/v1/repairs-compat` (mapping vers vocabulaire EXISTANT).
+3) **Adapter layer** :
+   - `src/config/repair-mapping.ts` avec `StatusMap` (existant → module) où **“A_REPARER”** ou **“AVEC_SOUCI”** mappent vers `NEEDS_REPAIR` (**RÉPARATION NÉCESSAIRE**).
+   - `ReverseStatusMap`, fonctions `toModuleStatus`, `fromModuleStatus`, `adaptOut`.
+4) **Seeds** (entrepôts, pièces neuves + cannibalisées, vendor, 1 trade-in + 1 repair order).
+5) **Scripts npm** (dev/build/start/migrate/seed/test) + **README_INTEGRATION.md**.
+
+## ENDPOINTS CORE (valider avec Zod)
+- `POST /api/v1/repairs` : créer depuis trade-in
+- `POST /api/v1/repairs/:id/transition` : changer statut + `RepairUpdate`
+- `POST /api/v1/repairs/:id/assign-internal` : réserver pièces (NEW/CANNIBALIZED/REFURBISHED) avec décrément de stock
+- `POST /api/v1/repairs/:id/request-external` : lancer réparation **externe** (devis si inconnu)
+- `POST /api/v1/repairs/:id/approve-external` : **manager** approuve/refuse devis
+- `POST /api/v1/repairs/:id/data-wipe` : enregistrer preuve d’effacement (méthode + certif)
+- `POST /api/v1/repairs/:id/documents` : attacher justificatifs (URL)
+- `GET /api/v1/repairs` & `GET /api/v1/repairs/:id` : listing & détail (timeline, parts, docs)
+
+## ENDPOINTS COMPAT
+- `GET /api/v1/repairs-compat` : sortie `adaptOut(...)` avec tes champs historiques (ex. `statut`, `priorite`, `devis`)
+- `POST /api/v1/repairs-compat/:id/transition` : accepte **tes** statuts (ex. `A_REPARER` = **RÉPARATION NÉCESSAIRE**) → traduit vers `NEEDS_REPAIR` (support `X-Dry-Run: 1`)
+- `POST /api/v1/repairs-compat/:id/assign-internal` : `origin: "NEUF"|"RECONDITIONNE"|"CANNIBALISE"` → map vers `{ NEW|REFURBISHED|CANNIBALIZED }`
+- `POST /api/v1/repairs-compat/:id/external-quote` : `vendorId` + `quoteMAD?`
+- `POST /api/v1/repairs-compat/:id/approve-quote` : `{ approve: true|false }`
+
+## RÈGLES DE FLUX (RÉPARATION NÉCESSAIRE)
+- `DIAGNOSIS` → si sans souci : `NO_ISSUE_VERIFY` → `DATA_WIPE` → `CLEANING` → `PACKAGING` → `READY_FOR_SALE`
+- `DIAGNOSIS` → si **RÉPARATION NÉCESSAIRE** : `NEEDS_REPAIR` puis :
+  - **Interne** : `INTERNAL_IN_PROGRESS` (après réservation pièces neuves/cannibalisées)
+  - **Externe** : `EXTERNAL_QUOTED` → `EXTERNAL_AWAIT_APPROVAL` (validation manager) → `EXTERNAL_IN_PROGRESS`
+- Après réparation (interne/externe) : `QA_CHECK` → retour flux standard (`DATA_WIPE` → `CLEANING` → `PACKAGING` → `READY_FOR_SALE`)
+- Chaque transition crée un `RepairUpdate` (timeline) et accepte `message` + `meta` (justificatifs optionnels via `/documents`).
+
+## TESTS (Supertest)
+- GET `/api/v1/repairs` → 200 + shape
+- Transition **Dry-Run** → 200 sans écriture
+- Assignation interne sans stock → 409
+- Externe : request-external → approve-external (true) → statut `EXTERNAL_IN_PROGRESS`
+- Data-wipe → statut passe à `CLEANING`
+
+## ACCEPTANCE
+- Migrations OK, routes OK, feature flag OK, mapping “**Réparation nécessaire**” = `NEEDS_REPAIR`, timeline OK, réservations stock OK, devis externe + validation **manager** OK.

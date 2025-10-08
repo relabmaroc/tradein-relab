@@ -773,3 +773,207 @@ export type OrchestratorError = z.infer<typeof orchestratorErrorSchema>;
 export type OrchestratorResponse = z.infer<typeof orchestratorResponseSchema>;
 export type OrchestrationIntent = z.infer<typeof orchestrationIntentSchema>;
 export type TradeInUpdate = z.infer<typeof tradeInUpdateSchema>;
+
+// ========== MODULE RÉPARATIONS V1 ==========
+
+// Warehouses model
+export const warehouses = pgTable("warehouses", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  location: text("location").notNull(),
+  address: text("address"),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Vendors model (fournisseurs/prestataires)
+export const vendors = pgTable("vendors", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // parts_supplier, repair_service
+  contactEmail: text("contact_email"),
+  contactPhone: text("contact_phone"),
+  address: text("address"),
+  rating: real("rating"),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Part Catalog model
+export const partCatalog = pgTable("part_catalog", {
+  id: serial("id").primaryKey(),
+  partNumber: text("part_number").notNull().unique(),
+  name: text("name").notNull(),
+  category: text("category").notNull(), // screen, battery, camera, etc.
+  compatibleDevices: jsonb("compatible_devices").notNull(), // Array of device models
+  origin: text("origin").notNull().default("NEW"), // NEW, REFURBISHED, CANNIBALIZED
+  unitPrice: real("unit_price").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Stock Items model
+export const stockItems = pgTable("stock_items", {
+  id: serial("id").primaryKey(),
+  partCatalogId: integer("part_catalog_id").notNull(),
+  warehouseId: integer("warehouse_id").notNull(),
+  quantity: integer("quantity").notNull().default(0),
+  reserved: integer("reserved").notNull().default(0), // Quantity reserved for repairs
+  minStock: integer("min_stock").notNull().default(0),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Repair Orders model
+export const repairOrders = pgTable("repair_orders", {
+  id: serial("id").primaryKey(),
+  tradeInId: integer("trade_in_id").notNull().unique(),
+  status: text("status").notNull().default("RECEIVED"), // RECEIVED, DIAGNOSIS, NO_ISSUE_VERIFY, DATA_WIPE, CLEANING, PACKAGING, READY_FOR_SALE, NEEDS_REPAIR, INTERNAL_IN_PROGRESS, EXTERNAL_QUOTED, EXTERNAL_AWAIT_APPROVAL, EXTERNAL_IN_PROGRESS, QA_CHECK, CLOSED, CANCELLED
+  repairType: text("repair_type"), // INTERNAL, EXTERNAL, NO_REPAIR
+  assignedWarehouseId: integer("assigned_warehouse_id"),
+  totalCost: real("total_cost").notNull().default(0),
+  estimatedDays: integer("estimated_days"),
+  priority: text("priority").notNull().default("MEDIUM"), // LOW, MEDIUM, HIGH, URGENT
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Repair Order Parts model (pièces utilisées)
+export const repairOrderParts = pgTable("repair_order_parts", {
+  id: serial("id").primaryKey(),
+  repairOrderId: integer("repair_order_id").notNull(),
+  partCatalogId: integer("part_catalog_id").notNull(),
+  stockItemId: integer("stock_item_id"),
+  quantity: integer("quantity").notNull().default(1),
+  origin: text("origin").notNull(), // NEW, REFURBISHED, CANNIBALIZED
+  unitCost: real("unit_cost").notNull(),
+  status: text("status").notNull().default("PENDING"), // PENDING, RESERVED, INSTALLED, CANCELLED
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// External Repairs model (réparations chez prestataire externe)
+export const externalRepairs = pgTable("external_repairs", {
+  id: serial("id").primaryKey(),
+  repairOrderId: integer("repair_order_id").notNull().unique(),
+  vendorId: integer("vendor_id").notNull(),
+  quoteAmount: real("quote_amount"),
+  quoteDocument: text("quote_document"), // URL to quote document
+  quotedAt: timestamp("quoted_at"),
+  approvedBy: integer("approved_by"), // Manager user ID
+  approvedAt: timestamp("approved_at"),
+  approved: boolean("approved"),
+  rejectionReason: text("rejection_reason"),
+  sentToVendorAt: timestamp("sent_to_vendor_at"),
+  returnedAt: timestamp("returned_at"),
+  invoiceAmount: real("invoice_amount"),
+  invoiceDocument: text("invoice_document"),
+  paymentStatus: text("payment_status").default("PENDING"), // PENDING, PAID, CANCELLED
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Data Wipe Proofs model
+export const dataWipeProofs = pgTable("data_wipe_proofs", {
+  id: serial("id").primaryKey(),
+  repairOrderId: integer("repair_order_id").notNull().unique(),
+  method: text("method").notNull(), // SOFTWARE_WIPE, PHYSICAL_DESTRUCTION, DEGAUSSING
+  certificateUrl: text("certificate_url"),
+  performedBy: text("performed_by"),
+  performedAt: timestamp("performed_at").notNull(),
+  verified: boolean("verified").notNull().default(false),
+  verifiedBy: integer("verified_by"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Repair Documents model (justificatifs photos, factures, etc.)
+export const repairDocuments = pgTable("repair_documents", {
+  id: serial("id").primaryKey(),
+  repairOrderId: integer("repair_order_id").notNull(),
+  type: text("type").notNull(), // PHOTO, QUOTE, INVOICE, CERTIFICATE, OTHER
+  title: text("title"),
+  url: text("url").notNull(),
+  uploadedBy: integer("uploaded_by"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+// Repair Updates model (timeline/historique)
+export const repairUpdates = pgTable("repair_updates", {
+  id: serial("id").primaryKey(),
+  repairOrderId: integer("repair_order_id").notNull(),
+  fromStatus: text("from_status"),
+  toStatus: text("to_status").notNull(),
+  message: text("message"),
+  meta: jsonb("meta"), // Additional metadata
+  createdBy: integer("created_by"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Schemas Zod pour validation
+
+export const warehouseInsertSchema = createInsertSchema(warehouses).omit({ id: true, createdAt: true });
+export const vendorInsertSchema = createInsertSchema(vendors).omit({ id: true, createdAt: true });
+export const partCatalogInsertSchema = createInsertSchema(partCatalog).omit({ id: true, createdAt: true });
+export const stockItemInsertSchema = createInsertSchema(stockItems).omit({ id: true, updatedAt: true });
+
+export const repairOrderInsertSchema = createInsertSchema(repairOrders).omit({ 
+  id: true, 
+  createdAt: true, 
+  updatedAt: true 
+});
+
+export const repairOrderPartInsertSchema = createInsertSchema(repairOrderParts).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export const externalRepairInsertSchema = createInsertSchema(externalRepairs).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export const dataWipeProofInsertSchema = createInsertSchema(dataWipeProofs).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export const repairDocumentInsertSchema = createInsertSchema(repairDocuments).omit({ 
+  id: true, 
+  uploadedAt: true 
+});
+
+export const repairUpdateInsertSchema = createInsertSchema(repairUpdates).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+// Types d'export
+export type Warehouse = typeof warehouses.$inferSelect;
+export type WarehouseInsert = z.infer<typeof warehouseInsertSchema>;
+
+export type Vendor = typeof vendors.$inferSelect;
+export type VendorInsert = z.infer<typeof vendorInsertSchema>;
+
+export type PartCatalog = typeof partCatalog.$inferSelect;
+export type PartCatalogInsert = z.infer<typeof partCatalogInsertSchema>;
+
+export type StockItem = typeof stockItems.$inferSelect;
+export type StockItemInsert = z.infer<typeof stockItemInsertSchema>;
+
+export type RepairOrder = typeof repairOrders.$inferSelect;
+export type RepairOrderInsert = z.infer<typeof repairOrderInsertSchema>;
+
+export type RepairOrderPart = typeof repairOrderParts.$inferSelect;
+export type RepairOrderPartInsert = z.infer<typeof repairOrderPartInsertSchema>;
+
+export type ExternalRepair = typeof externalRepairs.$inferSelect;
+export type ExternalRepairInsert = z.infer<typeof externalRepairInsertSchema>;
+
+export type DataWipeProof = typeof dataWipeProofs.$inferSelect;
+export type DataWipeProofInsert = z.infer<typeof dataWipeProofInsertSchema>;
+
+export type RepairDocument = typeof repairDocuments.$inferSelect;
+export type RepairDocumentInsert = z.infer<typeof repairDocumentInsertSchema>;
+
+export type RepairUpdate = typeof repairUpdates.$inferSelect;
+export type RepairUpdateInsert = z.infer<typeof repairUpdateInsertSchema>;

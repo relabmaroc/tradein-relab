@@ -254,17 +254,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(featureTestRoutes);
   console.log("Routes de tests fonctionnels séquentiels initialisées");
   
-  // Ajouter les routes du module réparations V1
-  setupRepairRoutes(app);
-  console.log("Routes du module réparations V1 initialisées");
-  
-  // Ajouter les routes de compatibilité réparations
-  setupRepairCompatRoutes(app);
-  console.log("Routes de compatibilité réparations initialisées");
-  
-  // Routes d'inventaire partenaire supprimées pour reset complet
-  
   // Setup session middleware using singleton storage's sessionStore
+  // IMPORTANT: Configurer la session AVANT les routes qui utilisent authenticate
   app.use(session({
     secret: process.env.SESSION_SECRET || 'tradein-evaluation-secret',
     resave: false,
@@ -279,6 +270,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Add current user middleware
   app.use(currentUser);
+  
+  // Ajouter les routes du module réparations V1
+  setupRepairRoutes(app);
+  console.log("Routes du module réparations V1 initialisées");
+  
+  // Ajouter les routes de compatibilité réparations
+  setupRepairCompatRoutes(app);
+  console.log("Routes de compatibilité réparations initialisées");
+  
+  // Routes d'inventaire partenaire supprimées pour reset complet
 
   // Auth Routes
   app.post('/api/auth/register', async (req: Request, res: Response) => {

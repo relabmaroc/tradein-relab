@@ -62,6 +62,8 @@ import { ZodError } from "zod";
 import { createGeminiAnalysisRoutes } from "./gemini-analysis-routes";
 import { SimplePriceService } from "./simple-price-service";
 import { createFeatureTestRoutes } from "./feature-test-routes";
+import { setupRepairRoutes } from "./repair-routes";
+import { setupRepairCompatRoutes } from "./repair-compat-routes";
 
 // Helper function to extract device brand and model information for inventory
 function extractDeviceInfoForInventory(tradeIn: any): { brand: string; model: string; storage?: string; color?: string } {
@@ -251,6 +253,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const featureTestRoutes = createFeatureTestRoutes();
   app.use(featureTestRoutes);
   console.log("Routes de tests fonctionnels séquentiels initialisées");
+  
+  // Ajouter les routes du module réparations V1
+  setupRepairRoutes(app);
+  console.log("Routes du module réparations V1 initialisées");
+  
+  // Ajouter les routes de compatibilité réparations
+  setupRepairCompatRoutes(app);
+  console.log("Routes de compatibilité réparations initialisées");
   
   // Routes d'inventaire partenaire supprimées pour reset complet
   

@@ -179,6 +179,56 @@ export interface IStorage {
   getLogistics(tradeInId: number): Promise<TradeInLogistics | undefined>;
   upsertLogistics(logistics: InsertTradeInLogistics): Promise<TradeInLogistics>;
   appendCheckpoint(tradeInId: number, checkpoint: any): Promise<TradeInLogistics | undefined>;
+  
+  // Repair Module V1 operations
+  // Warehouses
+  getWarehouse(id: number): Promise<any | undefined>;
+  getAllWarehouses(): Promise<any[]>;
+  createWarehouse(warehouse: any): Promise<any>;
+  
+  // Vendors
+  getVendor(id: number): Promise<any | undefined>;
+  getAllVendors(): Promise<any[]>;
+  createVendor(vendor: any): Promise<any>;
+  
+  // Part Catalog
+  getPartCatalogById(id: number): Promise<any | undefined>;
+  getAllPartCatalog(): Promise<any[]>;
+  createPartCatalog(part: any): Promise<any>;
+  
+  // Stock Items
+  getStockItemByPartAndWarehouse(partCatalogId: number, warehouseId: number): Promise<any | undefined>;
+  reserveStock(stockItemId: number, quantity: number): Promise<void>;
+  
+  // Repair Orders
+  getRepairOrderById(id: number): Promise<any | undefined>;
+  getAllRepairOrders(): Promise<any[]>;
+  createRepairOrder(order: any): Promise<any>;
+  updateRepairOrder(id: number, orderData: any): Promise<any | undefined>;
+  
+  // Repair Order Parts
+  getRepairOrderParts(repairOrderId: number): Promise<any[]>;
+  createRepairOrderPart(part: any): Promise<any>;
+  
+  // External Repairs
+  getExternalRepairByOrderId(repairOrderId: number): Promise<any | undefined>;
+  createExternalRepair(repair: any): Promise<any>;
+  updateExternalRepair(id: number, repairData: any): Promise<any | undefined>;
+  
+  // Data Wipe Proofs
+  getDataWipeProof(repairOrderId: number): Promise<any | undefined>;
+  createDataWipeProof(proof: any): Promise<any>;
+  
+  // Repair Documents
+  getRepairDocuments(repairOrderId: number): Promise<any[]>;
+  createRepairDocument(document: any): Promise<any>;
+  
+  // Repair Updates (Timeline)
+  getRepairUpdates(repairOrderId: number): Promise<any[]>;
+  createRepairUpdate(update: any): Promise<any>;
+  
+  // Trade-in helper
+  getTradeInById(id: number): Promise<TradeIn | undefined>;
 }
 
 // Implémentation en mémoire pour le développement
@@ -209,6 +259,18 @@ export class MemStorage implements IStorage {
   // Slack thread mapping (session ID -> Slack message timestamp)
   private slackThreads: Map<string, string> = new Map();
   
+  // Repair Module V1 storage
+  private warehouses: any[] = [];
+  private vendors: any[] = [];
+  private partCatalog: any[] = [];
+  private stockItems: any[] = [];
+  private repairOrders: any[] = [];
+  private repairOrderParts: any[] = [];
+  private externalRepairs: any[] = [];
+  private dataWipeProofs: any[] = [];
+  private repairDocuments: any[] = [];
+  private repairUpdates: any[] = [];
+  
   // Session store
   public sessionStore: session.Store;
   
@@ -232,6 +294,16 @@ export class MemStorage implements IStorage {
     tradeInEvent: 1,
     tradeInLogistics: 1,
     componentInventory: 1,
+    warehouse: 1,
+    vendor: 1,
+    partCatalog: 1,
+    stockItem: 1,
+    repairOrder: 1,
+    repairOrderPart: 1,
+    externalRepair: 1,
+    dataWipeProof: 1,
+    repairDocument: 1,
+    repairUpdate: 1,
   };
   
   constructor() {
@@ -249,6 +321,7 @@ export class MemStorage implements IStorage {
     this.seedRepairComponents();
     this.seedRepairTradeIns();
     this.backfillOrchestrationFields();
+    this.seedRepairModuleV1();
   }
   
   // Initialisation des utilisateurs de test
@@ -2461,6 +2534,90 @@ Formatez votre réponse en JSON avec la structure suivante :
     console.log(`[Storage] ${backfilledCount} trade-ins mis à jour avec les champs d'orchestration`);
   }
 
+  // Seeds pour le module réparations V1
+  private seedRepairModuleV1() {
+    // Créer 2 entrepôts
+    const warehouse1 = {
+      id: this.nextId.warehouse++,
+      name: "Entrepôt Principal",
+      location: "Casablanca",
+      address: "Zone industrielle, Casablanca",
+      active: true,
+      createdAt: new Date(),
+    };
+    this.warehouses.push(warehouse1);
+    
+    const warehouse2 = {
+      id: this.nextId.warehouse++,
+      name: "Entrepôt Secondaire",
+      location: "Rabat",
+      address: "Technopolis, Rabat",
+      active: true,
+      createdAt: new Date(),
+    };
+    this.warehouses.push(warehouse2);
+    
+    // Créer 2 vendors/fournisseurs
+    const vendor1 = {
+      id: this.nextId.vendor++,
+      name: "TechRepair Pro",
+      type: "repair_service",
+      contactEmail: "contact@techrepair.ma",
+      contactPhone: "+212 6 12 34 56 78",
+      address: "Casablanca, Maroc",
+      rating: 4.5,
+      active: true,
+      createdAt: new Date(),
+    };
+    this.vendors.push(vendor1);
+    
+    const vendor2 = {
+      id: this.nextId.vendor++,
+      name: "Apple Parts Supply",
+      type: "parts_supplier",
+      contactEmail: "parts@appleparts.com",
+      contactPhone: "+212 5 22 33 44 55",
+      address: "Rabat, Maroc",
+      rating: 4.8,
+      active: true,
+      createdAt: new Date(),
+    };
+    this.vendors.push(vendor2);
+    
+    // Créer des pièces dans le catalogue (neuves, reconditionnées, cannibalisées)
+    const parts = [
+      { partNumber: "IP13-SCREEN-OEM", name: "Écran iPhone 13 OEM", category: "screen", compatibleDevices: ["iPhone 13", "iPhone 13 Pro"], origin: "NEW", unitPrice: 180 },
+      { partNumber: "IP13-BAT-OEM", name: "Batterie iPhone 13 OEM", category: "battery", compatibleDevices: ["iPhone 13"], origin: "NEW", unitPrice: 45 },
+      { partNumber: "IP13-BACK-REF", name: "Coque arrière iPhone 13 (Recond.)", category: "back_panel", compatibleDevices: ["iPhone 13"], origin: "REFURBISHED", unitPrice: 25 },
+      { partNumber: "IP13-CAM-CANN", name: "Caméra iPhone 13 (Cannib.)", category: "camera", compatibleDevices: ["iPhone 13"], origin: "CANNIBALIZED", unitPrice: 15 },
+      { partNumber: "S21-SCREEN-OEM", name: "Écran Samsung S21 OEM", category: "screen", compatibleDevices: ["Samsung Galaxy S21"], origin: "NEW", unitPrice: 150 },
+    ];
+    
+    parts.forEach(part => {
+      const catalogPart = {
+        id: this.nextId.partCatalog++,
+        ...part,
+        createdAt: new Date(),
+      };
+      this.partCatalog.push(catalogPart);
+      
+      // Créer stock items pour chaque pièce dans chaque entrepôt
+      [warehouse1, warehouse2].forEach(warehouse => {
+        this.stockItems.push({
+          id: this.nextId.stockItem++,
+          partCatalogId: catalogPart.id,
+          warehouseId: warehouse.id,
+          quantity: Math.floor(Math.random() * 20) + 5,
+          reserved: 0,
+          minStock: 3,
+          updatedAt: new Date(),
+        });
+      });
+    });
+    
+    console.log(`[Storage] Module Réparations V1: ${this.warehouses.length} entrepôts, ${this.vendors.length} fournisseurs, ${this.partCatalog.length} pièces créés`);
+  }
+
   // Prompt Config operations
   async getPromptConfig(id: number): Promise<PromptConfig | undefined> {
     return this.promptConfigs.find(config => config.id === id);
@@ -2648,6 +2805,149 @@ Formatez votre réponse en JSON avec la structure suivante :
       checkpoints,
       labelUrl: logistics.labelUrl,
     });
+  }
+
+  // ========== REPAIR MODULE V1 IMPLEMENTATIONS ==========
+  
+  async getWarehouse(id: number): Promise<any | undefined> {
+    return this.warehouses.find(w => w.id === id);
+  }
+
+  async getAllWarehouses(): Promise<any[]> {
+    return this.warehouses;
+  }
+
+  async createWarehouse(warehouse: any): Promise<any> {
+    const newWarehouse = { id: this.nextId.warehouse++, ...warehouse, createdAt: new Date() };
+    this.warehouses.push(newWarehouse);
+    return newWarehouse;
+  }
+
+  async getVendor(id: number): Promise<any | undefined> {
+    return this.vendors.find(v => v.id === id);
+  }
+
+  async getAllVendors(): Promise<any[]> {
+    return this.vendors;
+  }
+
+  async createVendor(vendor: any): Promise<any> {
+    const newVendor = { id: this.nextId.vendor++, ...vendor, createdAt: new Date() };
+    this.vendors.push(newVendor);
+    return newVendor;
+  }
+
+  async getPartCatalogById(id: number): Promise<any | undefined> {
+    return this.partCatalog.find(p => p.id === id);
+  }
+
+  async getAllPartCatalog(): Promise<any[]> {
+    return this.partCatalog;
+  }
+
+  async createPartCatalog(part: any): Promise<any> {
+    const newPart = { id: this.nextId.partCatalog++, ...part, createdAt: new Date() };
+    this.partCatalog.push(newPart);
+    return newPart;
+  }
+
+  async getStockItemByPartAndWarehouse(partCatalogId: number, warehouseId: number): Promise<any | undefined> {
+    return this.stockItems.find(s => s.partCatalogId === partCatalogId && s.warehouseId === warehouseId);
+  }
+
+  async reserveStock(stockItemId: number, quantity: number): Promise<void> {
+    const item = this.stockItems.find(s => s.id === stockItemId);
+    if (item) {
+      item.reserved = (item.reserved || 0) + quantity;
+      item.updatedAt = new Date();
+    }
+  }
+
+  async getRepairOrderById(id: number): Promise<any | undefined> {
+    return this.repairOrders.find(r => r.id === id);
+  }
+
+  async getAllRepairOrders(): Promise<any[]> {
+    return this.repairOrders;
+  }
+
+  async createRepairOrder(order: any): Promise<any> {
+    const newOrder = { 
+      id: this.nextId.repairOrder++, 
+      ...order, 
+      createdAt: new Date(), 
+      updatedAt: new Date() 
+    };
+    this.repairOrders.push(newOrder);
+    return newOrder;
+  }
+
+  async updateRepairOrder(id: number, orderData: any): Promise<any | undefined> {
+    const index = this.repairOrders.findIndex(r => r.id === id);
+    if (index === -1) return undefined;
+    this.repairOrders[index] = { ...this.repairOrders[index], ...orderData, updatedAt: new Date() };
+    return this.repairOrders[index];
+  }
+
+  async getRepairOrderParts(repairOrderId: number): Promise<any[]> {
+    return this.repairOrderParts.filter(p => p.repairOrderId === repairOrderId);
+  }
+
+  async createRepairOrderPart(part: any): Promise<any> {
+    const newPart = { id: this.nextId.repairOrderPart++, ...part, createdAt: new Date() };
+    this.repairOrderParts.push(newPart);
+    return newPart;
+  }
+
+  async getExternalRepairByOrderId(repairOrderId: number): Promise<any | undefined> {
+    return this.externalRepairs.find(e => e.repairOrderId === repairOrderId);
+  }
+
+  async createExternalRepair(repair: any): Promise<any> {
+    const newRepair = { id: this.nextId.externalRepair++, ...repair, createdAt: new Date() };
+    this.externalRepairs.push(newRepair);
+    return newRepair;
+  }
+
+  async updateExternalRepair(id: number, repairData: any): Promise<any | undefined> {
+    const index = this.externalRepairs.findIndex(r => r.id === id);
+    if (index === -1) return undefined;
+    this.externalRepairs[index] = { ...this.externalRepairs[index], ...repairData };
+    return this.externalRepairs[index];
+  }
+
+  async getDataWipeProof(repairOrderId: number): Promise<any | undefined> {
+    return this.dataWipeProofs.find(d => d.repairOrderId === repairOrderId);
+  }
+
+  async createDataWipeProof(proof: any): Promise<any> {
+    const newProof = { id: this.nextId.dataWipeProof++, ...proof, createdAt: new Date() };
+    this.dataWipeProofs.push(newProof);
+    return newProof;
+  }
+
+  async getRepairDocuments(repairOrderId: number): Promise<any[]> {
+    return this.repairDocuments.filter(d => d.repairOrderId === repairOrderId);
+  }
+
+  async createRepairDocument(document: any): Promise<any> {
+    const newDoc = { id: this.nextId.repairDocument++, ...document, uploadedAt: new Date() };
+    this.repairDocuments.push(newDoc);
+    return newDoc;
+  }
+
+  async getRepairUpdates(repairOrderId: number): Promise<any[]> {
+    return this.repairUpdates.filter(u => u.repairOrderId === repairOrderId);
+  }
+
+  async createRepairUpdate(update: any): Promise<any> {
+    const newUpdate = { id: this.nextId.repairUpdate++, ...update, createdAt: new Date() };
+    this.repairUpdates.push(newUpdate);
+    return newUpdate;
+  }
+
+  async getTradeInById(id: number): Promise<TradeIn | undefined> {
+    return this.getTradeIn(id);
   }
 }
 
@@ -2958,6 +3258,116 @@ class DrizzleStorage extends MemStorage {
       // Fallback sur MemStorage en cas d'erreur
       return super.appendCheckpoint(tradeInId, checkpoint);
     }
+  }
+
+  // ========== REPAIR MODULE V1 METHODS ==========
+  
+  async getWarehouse(id: number): Promise<any | undefined> {
+    return super.getWarehouse(id); // Fallback to MemStorage for now
+  }
+
+  async getAllWarehouses(): Promise<any[]> {
+    return super.getAllWarehouses();
+  }
+
+  async createWarehouse(warehouse: any): Promise<any> {
+    return super.createWarehouse(warehouse);
+  }
+
+  async getVendor(id: number): Promise<any | undefined> {
+    return super.getVendor(id);
+  }
+
+  async getAllVendors(): Promise<any[]> {
+    return super.getAllVendors();
+  }
+
+  async createVendor(vendor: any): Promise<any> {
+    return super.createVendor(vendor);
+  }
+
+  async getPartCatalogById(id: number): Promise<any | undefined> {
+    return super.getPartCatalogById(id);
+  }
+
+  async getAllPartCatalog(): Promise<any[]> {
+    return super.getAllPartCatalog();
+  }
+
+  async createPartCatalog(part: any): Promise<any> {
+    return super.createPartCatalog(part);
+  }
+
+  async getStockItemByPartAndWarehouse(partCatalogId: number, warehouseId: number): Promise<any | undefined> {
+    return super.getStockItemByPartAndWarehouse(partCatalogId, warehouseId);
+  }
+
+  async reserveStock(stockItemId: number, quantity: number): Promise<void> {
+    return super.reserveStock(stockItemId, quantity);
+  }
+
+  async getRepairOrderById(id: number): Promise<any | undefined> {
+    return super.getRepairOrderById(id);
+  }
+
+  async getAllRepairOrders(): Promise<any[]> {
+    return super.getAllRepairOrders();
+  }
+
+  async createRepairOrder(order: any): Promise<any> {
+    return super.createRepairOrder(order);
+  }
+
+  async updateRepairOrder(id: number, orderData: any): Promise<any | undefined> {
+    return super.updateRepairOrder(id, orderData);
+  }
+
+  async getRepairOrderParts(repairOrderId: number): Promise<any[]> {
+    return super.getRepairOrderParts(repairOrderId);
+  }
+
+  async createRepairOrderPart(part: any): Promise<any> {
+    return super.createRepairOrderPart(part);
+  }
+
+  async getExternalRepairByOrderId(repairOrderId: number): Promise<any | undefined> {
+    return super.getExternalRepairByOrderId(repairOrderId);
+  }
+
+  async createExternalRepair(repair: any): Promise<any> {
+    return super.createExternalRepair(repair);
+  }
+
+  async updateExternalRepair(id: number, repairData: any): Promise<any | undefined> {
+    return super.updateExternalRepair(id, repairData);
+  }
+
+  async getDataWipeProof(repairOrderId: number): Promise<any | undefined> {
+    return super.getDataWipeProof(repairOrderId);
+  }
+
+  async createDataWipeProof(proof: any): Promise<any> {
+    return super.createDataWipeProof(proof);
+  }
+
+  async getRepairDocuments(repairOrderId: number): Promise<any[]> {
+    return super.getRepairDocuments(repairOrderId);
+  }
+
+  async createRepairDocument(document: any): Promise<any> {
+    return super.createRepairDocument(document);
+  }
+
+  async getRepairUpdates(repairOrderId: number): Promise<any[]> {
+    return super.getRepairUpdates(repairOrderId);
+  }
+
+  async createRepairUpdate(update: any): Promise<any> {
+    return super.createRepairUpdate(update);
+  }
+
+  async getTradeInById(id: number): Promise<TradeIn | undefined> {
+    return this.getTradeIn(id);
   }
 }
 

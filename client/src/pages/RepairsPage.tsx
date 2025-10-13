@@ -30,14 +30,12 @@ type RepairStatus =
 type RepairOrder = {
   id: number;
   tradeInId: number;
-  deviceModel: string | null;
-  currentStatus: RepairStatus;
-  repairType: "internal" | "external" | null;
-  estimatedCost: number | null;
-  actualCost: number | null;
-  assignedTechnicianId: number | null;
-  warehouseId: number | null;
-  externalVendorId: number | null;
+  status: RepairStatus;
+  repairType: "INTERNAL" | "EXTERNAL" | "NO_REPAIR" | null;
+  assignedWarehouseId: number | null;
+  totalCost: number;
+  estimatedDays: number | null;
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -132,15 +130,15 @@ export default function RepairsPage() {
 
   const groupedRepairs = {
     pending: repairs?.filter(r => 
-      ["RECEIVED", "DIAGNOSIS", "NEEDS_REPAIR", "EXTERNAL_AWAIT_APPROVAL"].includes(r.currentStatus)
+      ["RECEIVED", "DIAGNOSIS", "NEEDS_REPAIR", "EXTERNAL_AWAIT_APPROVAL"].includes(r.status)
     ) || [],
     inProgress: repairs?.filter(r => 
-      ["INTERNAL_IN_PROGRESS", "EXTERNAL_QUOTED", "EXTERNAL_IN_PROGRESS"].includes(r.currentStatus)
+      ["INTERNAL_IN_PROGRESS", "EXTERNAL_QUOTED", "EXTERNAL_IN_PROGRESS"].includes(r.status)
     ) || [],
     finishing: repairs?.filter(r => 
-      ["QA_CHECK", "NO_ISSUE_VERIFY", "DATA_WIPE", "CLEANING", "PACKAGING", "READY_FOR_SALE"].includes(r.currentStatus)
+      ["QA_CHECK", "NO_ISSUE_VERIFY", "DATA_WIPE", "CLEANING", "PACKAGING", "READY_FOR_SALE"].includes(r.status)
     ) || [],
-    completed: repairs?.filter(r => ["CLOSED", "CANCELLED"].includes(r.currentStatus)) || [],
+    completed: repairs?.filter(r => ["CLOSED", "CANCELLED"].includes(r.status)) || [],
   };
 
   return (
@@ -175,10 +173,10 @@ export default function RepairsPage() {
                     <div className="flex justify-between items-start">
                       <div>
                         <CardTitle className="text-lg">#{repair.id}</CardTitle>
-                        <CardDescription>{repair.deviceModel || "Modèle inconnu"}</CardDescription>
+                        <CardDescription>Trade-In #{repair.tradeInId}</CardDescription>
                       </div>
-                      <Badge className={statusColors[repair.currentStatus]} data-testid={`badge-status-${repair.id}`}>
-                        {statusLabels[repair.currentStatus]}
+                      <Badge className={statusColors[repair.status]} data-testid={`badge-status-${repair.id}`}>
+                        {statusLabels[repair.status]}
                       </Badge>
                     </div>
                   </CardHeader>
@@ -186,24 +184,24 @@ export default function RepairsPage() {
                     <div className="space-y-2 text-sm">
                       {repair.repairType && (
                         <div className="flex items-center gap-2">
-                          {repair.repairType === "internal" ? (
+                          {repair.repairType === "INTERNAL" ? (
                             <Wrench className="h-4 w-4 text-green-600" />
                           ) : (
                             <ExternalLink className="h-4 w-4 text-blue-600" />
                           )}
-                          <span className="capitalize">{repair.repairType}</span>
+                          <span className="capitalize">{repair.repairType.toLowerCase()}</span>
                         </div>
                       )}
-                      {repair.estimatedCost && (
+                      {repair.totalCost > 0 && (
                         <div className="flex items-center gap-2">
                           <Package className="h-4 w-4 text-gray-600" />
-                          <span>Estimé: {repair.estimatedCost}€</span>
+                          <span>Coût: {repair.totalCost}€</span>
                         </div>
                       )}
-                      {repair.actualCost && (
+                      {repair.estimatedDays && (
                         <div className="flex items-center gap-2">
                           <ClipboardCheck className="h-4 w-4 text-gray-600" />
-                          <span>Réel: {repair.actualCost}€</span>
+                          <span>Délai: {repair.estimatedDays}j</span>
                         </div>
                       )}
                     </div>
@@ -225,7 +223,7 @@ export default function RepairsPage() {
                       <DialogContent className="max-w-2xl">
                         <DialogHeader>
                           <DialogTitle>Ordre de réparation #{repair.id}</DialogTitle>
-                          <DialogDescription>{repair.deviceModel}</DialogDescription>
+                          <DialogDescription>Trade-In #{repair.tradeInId}</DialogDescription>
                         </DialogHeader>
                         {selectedRepair && <RepairDetailDialog repair={selectedRepair} onTransition={transitionMutation.mutate} />}
                       </DialogContent>
@@ -272,8 +270,8 @@ function RepairDetailDialog({
     CANCELLED: [],
   };
 
-  const nextStatuses = availableTransitions[repair.currentStatus] || [];
-  const [selectedStatus, setSelectedStatus] = useState<RepairStatus>(nextStatuses[0] || repair.currentStatus);
+  const nextStatuses = availableTransitions[repair.status] || [];
+  const [selectedStatus, setSelectedStatus] = useState<RepairStatus>(nextStatuses[0] || repair.status);
 
   return (
     <div className="space-y-6">
@@ -287,12 +285,12 @@ function RepairDetailDialog({
           <p className="text-lg capitalize">{repair.repairType || "Non défini"}</p>
         </div>
         <div>
-          <p className="text-sm font-medium text-muted-foreground">Coût estimé</p>
-          <p className="text-lg">{repair.estimatedCost ? `${repair.estimatedCost}€` : "N/A"}</p>
+          <p className="text-sm font-medium text-muted-foreground">Coût total</p>
+          <p className="text-lg">{repair.totalCost > 0 ? `${repair.totalCost}€` : "N/A"}</p>
         </div>
         <div>
-          <p className="text-sm font-medium text-muted-foreground">Coût réel</p>
-          <p className="text-lg">{repair.actualCost ? `${repair.actualCost}€` : "N/A"}</p>
+          <p className="text-sm font-medium text-muted-foreground">Priorité</p>
+          <p className="text-lg capitalize">{repair.priority.toLowerCase()}</p>
         </div>
       </div>
 
@@ -321,7 +319,7 @@ function RepairDetailDialog({
             </Select>
             <Button 
               onClick={() => onTransition({ id: repair.id, status: selectedStatus })}
-              disabled={selectedStatus === repair.currentStatus}
+              disabled={selectedStatus === repair.status}
               data-testid="button-transition"
             >
               Confirmer

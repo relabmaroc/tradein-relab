@@ -11,21 +11,21 @@ import { Loader2, Package, Wrench, ExternalLink, ClipboardCheck, FileText, Alert
 import { useState } from "react";
 
 type RepairStatus = 
-  | "NEEDS_REPAIR"
-  | "RECEPTION"
-  | "DIAGNOSTIC"
-  | "AWAITING_DECISION"
-  | "INTERNAL_REPAIR"
-  | "AWAITING_PARTS"
-  | "IN_REPAIR"
-  | "EXTERNAL_QUOTE_REQUESTED"
-  | "EXTERNAL_QUOTE_RECEIVED"
-  | "EXTERNAL_REPAIR_IN_PROGRESS"
-  | "EXTERNAL_REPAIR_COMPLETED"
+  | "RECEIVED"
+  | "DIAGNOSIS"
+  | "NO_ISSUE_VERIFY"
   | "DATA_WIPE"
   | "CLEANING"
-  | "QUALITY_CONTROL"
-  | "COMPLETED";
+  | "PACKAGING"
+  | "READY_FOR_SALE"
+  | "NEEDS_REPAIR"
+  | "INTERNAL_IN_PROGRESS"
+  | "EXTERNAL_QUOTED"
+  | "EXTERNAL_AWAIT_APPROVAL"
+  | "EXTERNAL_IN_PROGRESS"
+  | "QA_CHECK"
+  | "CLOSED"
+  | "CANCELLED";
 
 type RepairOrder = {
   id: number;
@@ -44,39 +44,39 @@ type RepairOrder = {
 };
 
 const statusLabels: Record<RepairStatus, string> = {
-  NEEDS_REPAIR: "Réparation nécessaire",
-  RECEPTION: "Réception",
-  DIAGNOSTIC: "Diagnostic",
-  AWAITING_DECISION: "Décision en attente",
-  INTERNAL_REPAIR: "Réparation interne",
-  AWAITING_PARTS: "Attente pièces",
-  IN_REPAIR: "En réparation",
-  EXTERNAL_QUOTE_REQUESTED: "Devis externe demandé",
-  EXTERNAL_QUOTE_RECEIVED: "Devis externe reçu",
-  EXTERNAL_REPAIR_IN_PROGRESS: "Réparation externe en cours",
-  EXTERNAL_REPAIR_COMPLETED: "Réparation externe terminée",
+  RECEIVED: "Reçu",
+  DIAGNOSIS: "Diagnostic",
+  NO_ISSUE_VERIFY: "Vérification OK",
   DATA_WIPE: "Effacement données",
   CLEANING: "Nettoyage",
-  QUALITY_CONTROL: "Contrôle qualité",
-  COMPLETED: "Terminé"
+  PACKAGING: "Emballage",
+  READY_FOR_SALE: "Prêt à vendre",
+  NEEDS_REPAIR: "Réparation nécessaire",
+  INTERNAL_IN_PROGRESS: "Réparation interne",
+  EXTERNAL_QUOTED: "Devis externe",
+  EXTERNAL_AWAIT_APPROVAL: "Attente validation",
+  EXTERNAL_IN_PROGRESS: "Réparation externe",
+  QA_CHECK: "Contrôle qualité",
+  CLOSED: "Terminé",
+  CANCELLED: "Annulé"
 };
 
 const statusColors: Record<RepairStatus, string> = {
-  NEEDS_REPAIR: "bg-yellow-500",
-  RECEPTION: "bg-blue-500",
-  DIAGNOSTIC: "bg-purple-500",
-  AWAITING_DECISION: "bg-orange-500",
-  INTERNAL_REPAIR: "bg-green-500",
-  AWAITING_PARTS: "bg-amber-500",
-  IN_REPAIR: "bg-green-600",
-  EXTERNAL_QUOTE_REQUESTED: "bg-indigo-500",
-  EXTERNAL_QUOTE_RECEIVED: "bg-indigo-600",
-  EXTERNAL_REPAIR_IN_PROGRESS: "bg-violet-500",
-  EXTERNAL_REPAIR_COMPLETED: "bg-violet-600",
+  RECEIVED: "bg-blue-500",
+  DIAGNOSIS: "bg-purple-500",
+  NO_ISSUE_VERIFY: "bg-green-400",
   DATA_WIPE: "bg-red-500",
   CLEANING: "bg-cyan-500",
-  QUALITY_CONTROL: "bg-teal-500",
-  COMPLETED: "bg-gray-500"
+  PACKAGING: "bg-indigo-400",
+  READY_FOR_SALE: "bg-emerald-500",
+  NEEDS_REPAIR: "bg-yellow-500",
+  INTERNAL_IN_PROGRESS: "bg-green-600",
+  EXTERNAL_QUOTED: "bg-indigo-500",
+  EXTERNAL_AWAIT_APPROVAL: "bg-orange-500",
+  EXTERNAL_IN_PROGRESS: "bg-violet-500",
+  QA_CHECK: "bg-teal-500",
+  CLOSED: "bg-gray-500",
+  CANCELLED: "bg-gray-400"
 };
 
 export default function RepairsPage() {
@@ -90,7 +90,7 @@ export default function RepairsPage() {
 
   const transitionMutation = useMutation({
     mutationFn: async ({ id, status, notes }: { id: number; status: RepairStatus; notes?: string }) => {
-      return apiRequest("POST", `/api/v1/repairs/${id}/transition`, { newStatus: status, notes });
+      return apiRequest("POST", `/api/v1/repairs/${id}/transition`, { toStatus: status, message: notes });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/v1/repairs"] });
@@ -132,16 +132,15 @@ export default function RepairsPage() {
 
   const groupedRepairs = {
     pending: repairs?.filter(r => 
-      ["NEEDS_REPAIR", "RECEPTION", "DIAGNOSTIC", "AWAITING_DECISION"].includes(r.currentStatus)
+      ["RECEIVED", "DIAGNOSIS", "NEEDS_REPAIR", "EXTERNAL_AWAIT_APPROVAL"].includes(r.currentStatus)
     ) || [],
     inProgress: repairs?.filter(r => 
-      ["INTERNAL_REPAIR", "AWAITING_PARTS", "IN_REPAIR", "EXTERNAL_QUOTE_REQUESTED", 
-       "EXTERNAL_QUOTE_RECEIVED", "EXTERNAL_REPAIR_IN_PROGRESS"].includes(r.currentStatus)
+      ["INTERNAL_IN_PROGRESS", "EXTERNAL_QUOTED", "EXTERNAL_IN_PROGRESS"].includes(r.currentStatus)
     ) || [],
     finishing: repairs?.filter(r => 
-      ["EXTERNAL_REPAIR_COMPLETED", "DATA_WIPE", "CLEANING", "QUALITY_CONTROL"].includes(r.currentStatus)
+      ["QA_CHECK", "NO_ISSUE_VERIFY", "DATA_WIPE", "CLEANING", "PACKAGING", "READY_FOR_SALE"].includes(r.currentStatus)
     ) || [],
-    completed: repairs?.filter(r => r.currentStatus === "COMPLETED") || [],
+    completed: repairs?.filter(r => ["CLOSED", "CANCELLED"].includes(r.currentStatus)) || [],
   };
 
   return (
@@ -256,20 +255,21 @@ function RepairDetailDialog({
   onTransition: (data: { id: number; status: RepairStatus; notes?: string }) => void;
 }) {
   const availableTransitions: Partial<Record<RepairStatus, RepairStatus[]>> = {
-    NEEDS_REPAIR: ["RECEPTION"],
-    RECEPTION: ["DIAGNOSTIC"],
-    DIAGNOSTIC: ["AWAITING_DECISION"],
-    AWAITING_DECISION: ["INTERNAL_REPAIR", "EXTERNAL_QUOTE_REQUESTED"],
-    INTERNAL_REPAIR: ["AWAITING_PARTS", "IN_REPAIR"],
-    AWAITING_PARTS: ["IN_REPAIR"],
-    IN_REPAIR: ["DATA_WIPE"],
-    EXTERNAL_QUOTE_REQUESTED: ["EXTERNAL_QUOTE_RECEIVED"],
-    EXTERNAL_QUOTE_RECEIVED: ["EXTERNAL_REPAIR_IN_PROGRESS"],
-    EXTERNAL_REPAIR_IN_PROGRESS: ["EXTERNAL_REPAIR_COMPLETED"],
-    EXTERNAL_REPAIR_COMPLETED: ["DATA_WIPE"],
-    DATA_WIPE: ["CLEANING"],
-    CLEANING: ["QUALITY_CONTROL"],
-    QUALITY_CONTROL: ["COMPLETED"],
+    RECEIVED: ["DIAGNOSIS", "CANCELLED"],
+    DIAGNOSIS: ["NO_ISSUE_VERIFY", "NEEDS_REPAIR", "CANCELLED"],
+    NO_ISSUE_VERIFY: ["DATA_WIPE", "CANCELLED"],
+    DATA_WIPE: ["CLEANING", "CANCELLED"],
+    CLEANING: ["PACKAGING", "CANCELLED"],
+    PACKAGING: ["READY_FOR_SALE", "CANCELLED"],
+    READY_FOR_SALE: ["CLOSED"],
+    NEEDS_REPAIR: ["INTERNAL_IN_PROGRESS", "EXTERNAL_QUOTED", "CANCELLED"],
+    INTERNAL_IN_PROGRESS: ["QA_CHECK", "CANCELLED"],
+    EXTERNAL_QUOTED: ["EXTERNAL_AWAIT_APPROVAL", "CANCELLED"],
+    EXTERNAL_AWAIT_APPROVAL: ["EXTERNAL_IN_PROGRESS", "NEEDS_REPAIR", "CANCELLED"],
+    EXTERNAL_IN_PROGRESS: ["QA_CHECK", "CANCELLED"],
+    QA_CHECK: ["DATA_WIPE", "NEEDS_REPAIR", "CANCELLED"],
+    CLOSED: [],
+    CANCELLED: [],
   };
 
   const nextStatuses = availableTransitions[repair.currentStatus] || [];

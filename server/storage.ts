@@ -2615,7 +2615,88 @@ Formatez votre réponse en JSON avec la structure suivante :
       });
     });
     
-    console.log(`[Storage] Module Réparations V1: ${this.warehouses.length} entrepôts, ${this.vendors.length} fournisseurs, ${this.partCatalog.length} pièces créés`);
+    // Créer des repair orders de test pour les premiers trade-ins
+    const sampleRepairOrders = [
+      {
+        id: this.nextId.repairOrder++,
+        tradeInId: 1,
+        deviceModel: "iPhone 13 Pro",
+        currentStatus: "RECEPTION" as const,
+        repairType: null,
+        estimatedCost: null,
+        actualCost: null,
+        assignedTechnicianId: null,
+        warehouseId: warehouse1.id,
+        externalVendorId: null,
+        notes: "Appareil reçu, en attente de diagnostic",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: this.nextId.repairOrder++,
+        tradeInId: 2,
+        deviceModel: "iPhone 12",
+        currentStatus: "DIAGNOSTIC" as const,
+        repairType: null,
+        estimatedCost: null,
+        actualCost: null,
+        assignedTechnicianId: 3, // admin
+        warehouseId: warehouse1.id,
+        externalVendorId: null,
+        notes: "Diagnostic en cours - écran fissuré détecté",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: this.nextId.repairOrder++,
+        tradeInId: 3,
+        deviceModel: "Samsung Galaxy S21",
+        currentStatus: "INTERNAL_REPAIR" as const,
+        repairType: "internal" as const,
+        estimatedCost: 150,
+        actualCost: null,
+        assignedTechnicianId: 3,
+        warehouseId: warehouse1.id,
+        externalVendorId: null,
+        notes: "Réparation écran décidée - pièces à commander",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: this.nextId.repairOrder++,
+        tradeInId: 4,
+        deviceModel: "iPhone 11",
+        currentStatus: "EXTERNAL_QUOTE_REQUESTED" as const,
+        repairType: "external" as const,
+        estimatedCost: null,
+        actualCost: null,
+        assignedTechnicianId: null,
+        warehouseId: warehouse1.id,
+        externalVendorId: vendor1.id,
+        notes: "Devis demandé à TechRepair Pro pour réparation carte mère",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: this.nextId.repairOrder++,
+        tradeInId: 5,
+        deviceModel: "iPhone 13 Mini",
+        currentStatus: "IN_REPAIR" as const,
+        repairType: "internal" as const,
+        estimatedCost: 180,
+        actualCost: null,
+        assignedTechnicianId: 3,
+        warehouseId: warehouse1.id,
+        externalVendorId: null,
+        notes: "Remplacement écran en cours",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ];
+    
+    sampleRepairOrders.forEach(order => this.repairOrders.push(order));
+    
+    console.log(`[Storage] Module Réparations V1: ${this.warehouses.length} entrepôts, ${this.vendors.length} fournisseurs, ${this.partCatalog.length} pièces, ${sampleRepairOrders.length} ordres de réparation créés`);
   }
 
   // Prompt Config operations

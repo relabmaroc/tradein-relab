@@ -1,0 +1,7 @@
+{
+  "error": "Erreur lors de l'analyse de l'image",
+  "executionTime": 277,
+  "partType": "left",
+  "errorMessage": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1/models/gemini-1.5-pro:generateContent: [404 Not Found] models/gemini-1.5-pro is not found for API version v1, or is not supported for generateContent. Call ListModels to see the list of available models and their supported methods.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1760542285566-635192248.png"
+}

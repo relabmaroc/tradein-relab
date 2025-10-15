@@ -1,0 +1,82 @@
+
+/home/runner/workspace
+├── .DS_Store
+├── .audit
+├── .cache
+├── .config
+├── .git
+├── .gitignore
+├── .local
+├── .pythonlibs
+├── .replit
+├── .upm
+├── README.md
+├── WIREFRAME.md
+├── analyze_phone_photos.py
+├── attached_assets
+├── audit.sh
+├── client
+├── components.json
+├── cookies.txt
+├── data
+├── drizzle.config.ts
+├── gemini_result.json
+├── generated-icon.png
+├── inventory_template.xlsx
+├── list-models.js
+├── modify-secrets.js
+├── node_modules
+├── package-lock.json
+├── package.json
+├── phone_analyzer
+├── postcss.config.js
+├── public
+├── pyproject.toml
+├── replit.md
+├── result.json
+├── server
+├── shared
+├── tailwind.config.ts
+├── temp
+├── test-api.sh
+├── test-apple-serial.js
+├── test-bottom-grade.sh
+├── test-consistency.js
+├── test-consistency.ts
+├── test-existing-image.sh
+├── test-extreme-penalties.js
+├── test-extreme-penalties.xlsx
+├── test-gemini-api.sh
+├── test-gemini-cli.js
+├── test-gemini-connection.js
+├── test-gemini-direct.js
+├── test-gemini.js
+├── test-icloud-direct.js
+├── test-image-analysis.ts
+├── test-market-data-update.xlsx
+├── test-market-data-with-penalties.csv
+├── test-market-data.csv
+├── test-material-identification.js
+├── test-openai-models.js
+├── test-openai-vision.js
+├── test-pricing-upload.js
+├── test-repair-upload.xlsx
+├── test-sample-images.ts
+├── test-scratch-detection.js
+├── test-upload-complete.js
+├── test-vision-api.js
+├── test-vision-integration.ts
+├── test-with-sample-image.sh
+├── test_images
+├── tsconfig.json
+├── uploaded_image.json
+├── uploads
+├── useAuth
+├── uv.lock
+└── vite.config.ts
+
+directory: 18 file: 56
+
+
+
+[2K[1G

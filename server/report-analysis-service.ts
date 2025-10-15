@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { openaiVisionService } from './openai-vision-service';
+import { geminiService } from './gemini-service';
 import { AppleSerialService } from './apple-serial-service';
 import { PriceCalculationService } from './price-calculation-service';
 
@@ -161,15 +161,15 @@ export const reportAnalysisService = {
 
       console.log(`[ReportAnalysis] Analyse de l'image: ${imagePath}`);
 
-      // Appeler OpenAI GPT-4o pour analyser l'image
-      const analysisResult = await openaiVisionService.analyzeImageWithJSON(
+      // Appeler Gemini 2.5 Pro pour analyser l'image
+      const analysisResult = await geminiService.analyzeImageWithJSON(
         imagePath,
         REPORT_ANALYSIS_PROMPT
       );
 
-      // Si OpenAI ne renvoie pas un objet JSON valide
+      // Si Gemini ne renvoie pas un objet JSON valide
       if (!analysisResult || typeof analysisResult !== 'object') {
-        console.error('[ReportAnalysis] Échec: OpenAI n\'a pas renvoyé un objet JSON valide');
+        console.error('[ReportAnalysis] Échec: Gemini n\'a pas renvoyé un objet JSON valide');
         return {
           success: false,
           error: 'L\'analyse n\'a pas produit de résultat valide'

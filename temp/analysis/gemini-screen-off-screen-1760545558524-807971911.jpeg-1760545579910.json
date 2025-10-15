@@ -1,0 +1,12 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "La note est 'D' en raison de la présence d'une fissure clairement visible dans le coin inférieur droit de l'écran. Conformément à l'échelle de notation, la présence d'une seule fissure ou d'un éclat entraîne automatiquement la note 'D'.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Une fissure est visible dans le coin inférieur droit de l'écran. Elle part du bord inférieur et remonte en courbe sur une distance significative.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'analyse visuelle de l'image fournie et se concentre exclusivement sur l'état cosmétique de l'écran. La présence de la fissure est le facteur unique et déterminant pour l'attribution de la note 'D', rendant l'analyse d'éventuelles rayures non pertinente pour la notation finale.",
+  "executionTime": 20136,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1760545558524-807971911.jpeg"
+}

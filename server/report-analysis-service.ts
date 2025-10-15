@@ -149,7 +149,7 @@ export const reportAnalysisService = {
    * @param imagePath Chemin de l'image à analyser
    * @returns Résultat de l'analyse
    */
-  async analyzeReportImage(imagePath: string): Promise<{ success: boolean; data?: DeviceReport; error?: string }> {
+  async analyzeReportImage(imagePath: string): Promise<{ success: boolean; data?: DeviceReport; error?: string; rawText?: string }> {
     try {
       // Vérifier que le fichier existe
       if (!fs.existsSync(imagePath)) {
@@ -167,12 +167,24 @@ export const reportAnalysisService = {
         REPORT_ANALYSIS_PROMPT
       );
 
+      console.log('[ReportAnalysis] Résultat brut de Gemini:', JSON.stringify(analysisResult, null, 2));
+
       // Si Gemini ne renvoie pas un objet JSON valide
       if (!analysisResult || typeof analysisResult !== 'object') {
         console.error('[ReportAnalysis] Échec: Gemini n\'a pas renvoyé un objet JSON valide');
         return {
           success: false,
           error: 'L\'analyse n\'a pas produit de résultat valide'
+        };
+      }
+
+      // Si Gemini a retourné une erreur
+      if (analysisResult.error) {
+        console.error('[ReportAnalysis] Erreur dans la réponse Gemini:', analysisResult.error);
+        return {
+          success: false,
+          error: analysisResult.error,
+          rawText: analysisResult.rawText
         };
       }
 

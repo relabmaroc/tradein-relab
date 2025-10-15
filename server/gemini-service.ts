@@ -64,8 +64,8 @@ Formatez votre réponse en JSON avec la structure suivante :
 
 // Configuration avec le modèle Gemini approprié
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-// Utiliser gemini-2.5-flash (dernière version, plus rapide et performant)
-const MODEL_NAME = 'gemini-2.5-flash';          // Modèle disponible pour l'analyse d'images
+// Utiliser gemini-2.5-pro (version Pro, plus précise pour l'analyse complexe)
+const MODEL_NAME = 'gemini-2.5-pro';          // Modèle disponible pour l'analyse d'images
 
 /**
  * Service pour l'analyse d'images utilisant l'API Gemini de Google

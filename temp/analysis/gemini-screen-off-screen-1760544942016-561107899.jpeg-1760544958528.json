@@ -1,0 +1,21 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'écran présente des micro-rayures généralisées et un petit nombre (deux) de rayures profondes et distinctes, clairement visibles dans la partie inférieure droite de l'écran, conformément aux critères de la note 'B'.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 2,
+  "prominent_scratches": [
+    {
+      "location": "Bas droit",
+      "description": "Une rayure courbe, profonde et distincte, d'environ 1.5 cm de long, partant du bord inférieur et remontant vers le centre droit de l'écran."
+    },
+    {
+      "location": "Bas droit",
+      "description": "Une rayure diagonale, profonde et distincte, d'environ 1 cm de long, partant du coin inférieur droit et remontant vers le centre gauche de cette zone."
+    }
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de la surface vitrée de l'écran. Les reflets, la poussière et les artefacts de l'arrière-plan ont été soigneusement distingués des défauts réels de l'écran. De nombreuses micro-rayures sont également présentes sur l'ensemble de la surface de l'écran, mais ne sont pas comptabilisées comme des rayures distinctes.",
+  "executionTime": 16003,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1760544942016-561107899.jpeg"
+}

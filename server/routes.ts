@@ -279,6 +279,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupRepairCompatRoutes(app);
   console.log("Routes de compatibilité réparations initialisées");
   
+  // Ajouter les routes d'analyse de rapports
+  registerReportAnalysisRoutes(app);
+  console.log("Routes d'analyse de rapports initialisées");
+  
   // Routes d'inventaire partenaire supprimées pour reset complet
 
   // Auth Routes

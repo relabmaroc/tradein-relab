@@ -25,9 +25,13 @@ export const loginSchema = z.object({
 export const registerSchema = z.object({
   username: z.string().min(3, "L'identifiant doit contenir au moins 3 caractères"),
   email: z.string().email("Veuillez entrer une adresse email valide"),
-  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+  passwordConfirmation: z.string(),
   phone: z.string().optional(),
   role: z.string().default("client"),
+}).refine((data) => data.password === data.passwordConfirmation, {
+  message: "Les mots de passe ne correspondent pas",
+  path: ["passwordConfirmation"],
 });
 
 export type LoginData = z.infer<typeof loginSchema>;

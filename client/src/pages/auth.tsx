@@ -53,6 +53,7 @@ export default function AuthPage() {
       username: "",
       email: "",
       password: "",
+      passwordConfirmation: "",
       phone: "",
       role: "client",
     },
@@ -248,7 +249,28 @@ export default function AuthPage() {
                                 <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                                 <Input 
                                   type="password" 
-                                  placeholder="Créez un mot de passe" 
+                                  placeholder="Créez un mot de passe (min. 8 caractères)" 
+                                  className="pl-10" 
+                                  {...field} 
+                                />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="passwordConfirmation"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Confirmer le mot de passe</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                                <Input 
+                                  type="password" 
+                                  placeholder="Confirmez votre mot de passe" 
                                   className="pl-10" 
                                   {...field} 
                                 />

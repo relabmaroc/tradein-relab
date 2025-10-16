@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A+",
+  "grade_justification": "L'analyse de l'image, bien que montrant l'écran sous un angle de profil, ne révèle aucun défaut cosmétique visible sur la surface en verre. Il n'y a aucune fissure, éclat, rayure distincte ou micro-rayure apparente. La surface réfléchissante de l'écran apparaît lisse et sans imperfection, ce qui correspond à la définition d'un état parfait.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie, qui offre une vue de profil et ne montre pas la totalité de la surface de l'écran de face. L'absence de défauts est constatée sur la partie visible de l'écran. Un examen sous d'autres angles serait nécessaire pour une évaluation complète et définitive.",
+  "executionTime": 17380,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1760548087414-175393666.jpeg"
+}

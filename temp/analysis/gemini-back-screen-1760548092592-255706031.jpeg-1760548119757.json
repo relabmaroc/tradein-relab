@@ -1,0 +1,19 @@
+{
+  "material": "verre|titane brossé",
+  "material_justification": "L'identification du matériau est une combinaison de verre pour le panneau arrière et de titane brossé pour le cadre. Le panneau arrière est en verre, identifiable par sa surface parfaitement lisse et mate (traitement dépoli). Le cadre est identifié comme du titane brossé sur la base de 3 caractéristiques critiques : 1. **Finition mate et reflets doux** : Le cadre diffuse la lumière au lieu de la réfléchir, créant des reflets doux et non un effet miroir, ce qui exclut l'acier inoxydable poli. 2. **Texture visible** : Une texture très fine, caractéristique du brossage, est perceptible sur le cadre, ce qui n'est pas le cas de l'aluminium anodisé qui est parfaitement lisse. 3. **Identification du modèle** : La présence d'un port USB-C (visible en bas de l'appareil) combinée au design d'un modèle Pro (triple caméra) confirme qu'il s'agit d'un iPhone 15 Pro/Pro Max, les seuls modèles utilisant du titane brossé selon le guide. L'aluminium est donc exclu.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière, incluant le panneau en verre et le cadre en titane, ne présente absolument aucun dommage cosmétique visible. L'état est impeccable, sans rayures, éclats ou autres marques d'usure.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du cadre comme étant en titane brossé est essentielle. Les légères variations de luminosité et les reflets observés sur le cadre sont des caractéristiques inhérentes à la finition brossée du matériau et n'ont pas été considérées comme des défauts. L'évaluation confirme l'absence totale de dommages permanents.",
+  "executionTime": 26865,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1760548092592-255706031.jpeg"
+}

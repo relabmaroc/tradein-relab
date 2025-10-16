@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "La surface présente une finition très brillante avec un effet miroir prononcé, particulièrement visible sur les coins arrondis. Les reflets de la lumière sont nets, intenses et déformants, ce qui est caractéristique de l'acier poli. Aucune texture de brossage (typique du titane) ou d'aspect satiné (typique de l'aluminium) n'est visible.",
+  "overall_grade": "A",
+  "grade_justification": "L'état général est excellent. La surface est quasi parfaite, à l'exception d'une unique et très légère micro-rayure suspectée sur le coin supérieur droit, visible uniquement sous un angle de lumière spécifique. Aucun autre défaut n'est détecté.",
+  "damages": {
+    "scratches": "Une micro-rayure très légère est suspectée sur le coin supérieur droit, près de la ligne d'antenne.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition PVD (Physical Vapor Deposition) est intacte, brillante et uniforme sur toute la surface visible. Pas d'écaillage ni d'abrasion.",
+  "mic_condition": "Non visible sur la tranche supérieure sur cette image.",
+  "sensors_condition": "Non visible sur la tranche supérieure sur cette image.",
+  "antenna_lines_condition": "Les lignes d'antenne sont parfaitement intégrées, sans décoloration, fissure ou désaffleurement.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation se concentre uniquement sur la tranche métallique. Le reflet intense est une caractéristique normale de l'acier inoxydable poli et n'est pas considéré comme un défaut. La micro-rayure notée est extrêmement mineure et ne sera probablement pas visible pour un utilisateur non averti.",
+  "executionTime": 25932,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1760548135529-55941507.jpeg"
+}

@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface est mate avec des reflets très diffus et atténués. Une texture de brossage horizontal (lignes fines parallèles) est nettement visible sur toute la tranche, particulièrement autour du bouton. Enfin, la teinte est un gris foncé/noir mat, ce qui correspond aux finitions en titane des modèles récents.",
+  "overall_grade": "A+",
+  "grade_justification": "Conformément au protocole d'inspection pour le titane brossé, les légères variations de brillance et les traces d'aspect huileux (visibles sur le coin supérieur) sont ignorées car elles sont temporaires. Après exclusion de ces éléments, la tranche ne présente absolument aucun défaut permanent : ni rayure, ni impact, ni usure. L'état est parfait.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Finition brossée parfaitement intacte, sans aucune abrasion ni altération de la couleur.",
+  "button_condition": "Le bouton power est en parfait état, sans aucune trace d'usure ou rayure.",
+  "antenna_lines_condition": "Les lignes d'antenne visibles en haut et en bas sont propres et parfaitement intégrées, sans dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme titane brossé est certaine. Les marques visibles sont interprétées comme des traces de doigts temporaires et n'ont pas été prises en compte dans la notation, conformément au protocole spécifique à ce matériau.",
+  "executionTime": 25510,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1760548131115-530720367.jpeg"
+}

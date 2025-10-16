@@ -1,0 +1,23 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface est clairement mate avec des reflets diffus, non spéculaires. Une texture de brossage horizontal (lignes parallèles très fines) est visible sur toute la longueur. Les zones plus sombres sont cohérentes avec des traces de doigts superficielles, typiques de ce matériau.",
+  "overall_grade": "B",
+  "grade_justification": "La note est automatiquement limitée à B en raison de la présence d'un impact/enfoncement visible sur l'angle gauche de la tranche. Conformément aux règles, tout impact, même isolé, impose une note maximale de B. Le reste de la surface est en bon état, sans rayures notables ni usure de la finition.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Un petit impact/enfoncement est visible sur l'angle à l'extrême gauche de la tranche, où le bord est légèrement écrasé et déformé.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée est intacte et uniforme sur la majorité de la surface, à l'exception de la zone d'impact sur le coin gauche.",
+  "port_condition": "Le port de charge semble propre et sans dommage visible ou usure anormale sur ses contours.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et ne semblent pas obstruées ou endommagées.",
+  "microphone_condition": "L'orifice du microphone est net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme titane brossé est cruciale pour ne pas pénaliser les traces de doigts, qui sont superficielles et normales pour cette finition. Le défaut principal et déterminant pour la note est l'impact sur le coin gauche, qui impose un grade B maximum selon les directives.",
+  "executionTime": 26271,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1760548121994-299954788.jpeg"
+}

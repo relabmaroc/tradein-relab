@@ -41,6 +41,7 @@ import {
   insertComponentInventorySchema,
   InsertPromptConfig,
   loginUserInputSchema,
+  registerUserInputSchema,
   customerInfoInsertSchema,
   buyerProfileInsertSchema,
   buyerProfileSchema,
@@ -288,12 +289,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth Routes
   app.post('/api/auth/register', async (req: Request, res: Response) => {
     try {
-      const newUser = await registerUser(req.body);
-      // Don't return the password in the response
+      // Validate request body with Zod schema
+      const validatedInput = registerUserInputSchema.parse(req.body);
+      console.log('[Auth] Registration attempt for email:', validatedInput.email);
+      
+      const newUser = await registerUser(validatedInput);
+      
+      // Create session after successful registration
       const { password, ...userWithoutPassword } = newUser;
+      req.session.userId = newUser.id;
+      req.session.user = userWithoutPassword;
+      
+      console.log('[Auth] Registration successful for user:', newUser.username);
       res.status(201).json(userWithoutPassword);
     } catch (error) {
-      res.status(400).json({ message: error instanceof Error ? error.message : 'Unknown error' });
+      if (error instanceof ZodError) {
+        console.log('[Auth] Invalid registration request format:', error.issues);
+        const firstError = error.issues[0];
+        res.status(400).json({ 
+          message: firstError.message || 'Données de formulaire invalides'
+        });
+      } else if (error instanceof Error) {
+        // Check if it's an email or username conflict
+        if (error.message.includes("email")) {
+          console.log('[Auth] Registration failed: Email already exists');
+          res.status(409).json({ message: "Cette adresse email est déjà utilisée" });
+        } else if (error.message.includes("nom d'utilisateur")) {
+          console.log('[Auth] Registration failed: Username already exists');
+          res.status(409).json({ message: "Ce nom d'utilisateur est déjà utilisé" });
+        } else {
+          console.log('[Auth] Registration failed:', error.message);
+          res.status(400).json({ message: error.message });
+        }
+      } else {
+        console.log('[Auth] Unknown registration error');
+        res.status(500).json({ message: 'Une erreur inconnue est survenue' });
+      }
     }
   });
 

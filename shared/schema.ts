@@ -436,11 +436,15 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 
 // Auth schemas
 export const registerUserInputSchema = z.object({
-  username: z.string().min(3).max(50),
-  email: z.string().email(),
-  password: z.string().min(6),
+  username: z.string().min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères").max(50, "Le nom d'utilisateur ne peut pas dépasser 50 caractères"),
+  email: z.string().email("Format d'email invalide"),
+  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+  passwordConfirmation: z.string(),
   phone: z.string().optional(),
   role: z.string().optional().default("client"),
+}).refine((data) => data.password === data.passwordConfirmation, {
+  message: "Les mots de passe ne correspondent pas",
+  path: ["passwordConfirmation"],
 });
 
 export const loginUserInputSchema = z.object({

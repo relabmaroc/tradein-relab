@@ -1,0 +1,12 @@
+{
+  "overall_grade": "Non évaluable",
+  "grade_justification": "L'évaluation est impossible car l'image fournie et ses recadrages ne montrent pas l'écran du smartphone, mais uniquement sa face arrière et ses côtés.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Non évaluable - l'écran n'est pas visible.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'analyse de l'état de l'écran ne peut être effectuée. Toutes les images fournies montrent exclusivement la coque arrière et les bords du téléphone. Pour procéder à une évaluation conforme aux instructions, une image claire de la surface vitrée de l'écran est indispensable.",
+  "executionTime": 16993,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761061975156-970641786.jpeg"
+}

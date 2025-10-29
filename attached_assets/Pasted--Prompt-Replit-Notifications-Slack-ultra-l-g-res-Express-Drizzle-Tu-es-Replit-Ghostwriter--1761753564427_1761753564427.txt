@@ -1,0 +1,83 @@
+🚀 Prompt Replit — Notifications Slack ultra-légères (Express + Drizzle)
+
+Tu es Replit Ghostwriter. Stack : Express + sessions (server/index.ts, server/routes.ts) + Postgres/Drizzle (server/db.ts).
+Objectif : envoyer une notification Slack sans bloquer la route et avec le minimum de ressources à chaque création d’estimation.
+Contraintes d’optimisation :
+	•	Pas de nouvelle dépendance (node-fetch, etc.) → utiliser globalThis.fetch (Node 18+).
+	•	Fire-and-forget : ne pas await la requête Slack.
+	•	Timeout court (1.5s) via AbortController.
+	•	Payload Slack minimal (texte simple).
+	•	Aucune lecture DB additionnelle : utiliser uniquement l’id retourné par INSERT ... returning.
+	•	Feature flag : activer seulement si process.env.SLACK_WEBHOOK_URL et process.env.NOTIFY_SLACK === "1".
+	•	Logs : uniquement en mode debug, pas d’I/O verbeux.
+
+1) Créer server/notifySlack.ts (sans dépendances)
+
+// server/notifySlack.ts
+export function notifySlackMinimal(text: string) {
+  try {
+    if (process.env.NOTIFY_SLACK !== "1") return;
+    const url = process.env.SLACK_WEBHOOK_URL;
+    if (!url) return;
+
+    // Timeout court pour ne pas occuper le runtime
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 1500);
+
+   // Fire-and-forget: ne pas await -> aucune attente CPU
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+      signal: controller.signal,
+    })
+    .catch(() => {})         // no-op : ne pas loguer en prod pour économiser l’I/O
+    .finally(() => clearTimeout(t));
+  } catch { /* no-op */ }
+}
+
+2) Modifier server/routes.ts (appel non bloquant après INSERT)
+	•	Après l’INSERT Drizzle de l’estimation, construire un message court et appeler notifySlackMinimal(msg) sans await.
+	•	Exemples (adapter aux variables déjà présentes dans la route) :
+
+import { notifySlackMinimal } from "./notifySlack";
+import { db, estimations } from "./db"; // existe déjà
+
+app.post("/api/estimations", async (req, res) => {
+  const { partnerId, device, condition, photos, priceWanted } = req.body;
+
+  // INSERT compact : retourner seulement l'id pour réduire le roundtrip
+  const [row] = await db.insert(estimations).values({
+    partnerId, device, condition, photos, priceWanted, status: "NEW"
+  }).returning({ id: estimations.id });
+
+  // Message Slack minimal (unicode OK, pas de blocks)
+  const msg =
+    `🆕 Estimation #${row.id} | P:${partnerId} | ${device}` +
+    (priceWanted ? ` | ${priceWanted}` : "");
+
+  // Fire-and-forget: aucune attente réseau, aucune promesse à suivre
+  notifySlackMinimal(msg);
+
+  // Réponse immédiate: on ne bloque jamais sur la notif
+  return res.status(201).json({ ok: true, id: row.id });
+});
+
+3) Pas de changement de schéma si déjà présent
+	•	Si la table estimations existe, ne rien migrer. Sinon, schéma minimal Drizzle standard (si besoin) : id serial pk, partnerId int not null, device text not null, priceWanted int, condition text, photos text, status text default 'NEW', createdAt timestamp defaultNow().
+
+4) Variables d’environnement (feature-flag)
+	•	SLACK_WEBHOOK_URL : URL du webhook du canal Slack.
+	•	NOTIFY_SLACK=1 : activer/désactiver sans toucher au code.
+(Si absent ou ≠ “1” → aucun envoi.)
+
+5) Tests rapides
+	•	POST /api/estimations avec { partnerId: 10, device: "iPhone 13", condition: "Bon", priceWanted: 250 }
+	•	La route répond 201 immédiatement, le message apparaît dans Slack si les ENV sont posées.
+	•	Vérifier que rien ne bloque si Slack est lent/KO (grâce au timeout et à l’absence de await).
+
+6) Ne pas ajouter de libs ni de middlewares
+	•	Ne pas installer node-fetch, axios, pino, etc.
+	•	Ne pas ajouter de retry/backoff (inutilement coûteux CPU).
+
+Sortie attendue : Diffs complets de server/notifySlack.ts (nouveau) et server/routes.ts (modifié), rien d’autre.

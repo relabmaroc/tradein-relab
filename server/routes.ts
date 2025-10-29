@@ -52,6 +52,7 @@ import {
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
+import { notifySlackMinimal } from "./notifySlack";
 // WebSocketServer supprimé car maintenant nous utilisons l'intégration Slack
 import { registerDeviceDiagnosticRoutes } from "./device-diagnostics";
 import { setupSupportRoutes } from "./support-routes";
@@ -429,6 +430,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       const newTradeIn = await storage.createTradeIn(tradeInData);
+      
+      const msg =
+        `🆕 Trade-In #${newTradeIn.id} | User:${userId} | ${newTradeIn.deviceType} ${newTradeIn.deviceModel}` +
+        (newTradeIn.evaluationValue ? ` | ${newTradeIn.evaluationValue} ${newTradeIn.currency || 'MAD'}` : '');
+      
+      notifySlackMinimal(msg);
+      
       res.status(201).json(newTradeIn);
     } catch (error) {
       if (error instanceof ZodError) {

@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée caractéristique, et non un effet miroir (excluant l'acier). Les reflets sont présents mais légèrement diffus, typiques de l'aluminium anodisé. Aucune texture de brossage en lignes parallèles (spécifique au titane) n'est visible.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche est dans un état quasi parfait. Cependant, un unique et minuscule point d'impact (éclat d'anodisation) est visible sur l'arête supérieure droite. Ce défaut est très localisé et ne justifie pas un passage en grade B, le reste de la surface étant impeccable.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Un minuscule point d'impact/éclat sur l'arête supérieure droite, visible sur les images zoomées."
+  },
+  "paint_condition": "Finition anodisée en excellent état, à l'exception du point d'impact mentionné.",
+  "mic_condition": "Non visible sur l'image.",
+  "sensors_condition": "Non visible sur l'image.",
+  "antenna_lines_condition": "Non visible sur l'image.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation est dégradée de A+ à A en raison d'un seul défaut ponctuel. Il est important de noter qu'il s'agit d'un point d'impact et non d'une micro-rayure. La qualité générale de la surface reste très élevée.",
+  "executionTime": 21326,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761860379972-70515910.jpeg"
+}

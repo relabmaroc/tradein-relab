@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée, non-miroir, caractéristique de l'aluminium anodisé. La présence d'un interrupteur silencieux classique (et non d'un bouton Action ovale) exclut formellement le titane des modèles Pro récents. Enfin, l'absence de reflets très brillants et déformants écarte l'hypothèse de l'acier inoxydable poli.",
+  "overall_grade": "A+",
+  "grade_justification": "L'inspection de la tranche ne révèle absolument aucun défaut cosmétique. La surface est parfaitement uniforme, sans aucune rayure, micro-rayure, impact ou signe d'usure. L'état est conforme à un produit neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Intacte. La finition anodisée est uniforme sur toute la surface, sans aucune altération ni abrasion.",
+  "button_condition": "Parfait. Les boutons de volume et l'interrupteur silencieux sont en excellent état, sans aucune marque d'usure.",
+  "sim_tray_condition": "Parfait. Le tiroir SIM est parfaitement aligné, sans dommage et sa couleur est homogène avec le reste du châssis.",
+  "antenna_lines_condition": "Parfait. Les lignes d'antenne sont propres, intactes et sans décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'état général de cette tranche est exceptionnel. Il n'y a aucune ambiguïté sur le matériau ou l'état cosmétique. Le léger dépôt de poussière autour de l'interrupteur silencieux est ignoré car il s'agit d'un problème de propreté et non d'un défaut permanent.",
+  "executionTime": 24445,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761860371333-610785680.jpeg"
+}

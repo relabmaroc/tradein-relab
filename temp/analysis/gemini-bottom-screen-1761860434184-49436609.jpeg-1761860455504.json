@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface est satinée sans être un miroir, il n'y a pas de texture de brossage visible typique du titane, et les reflets sur les bords sont nets et réguliers. La couleur est un argenté clair, ce qui correspond aux caractéristiques de l'aluminium anodisé.",
+  "overall_grade": "A+",
+  "grade_justification": "L'inspection de la tranche inférieure ne révèle absolument aucun défaut cosmétique. La surface est exempte de rayures, d'impacts ou de toute forme d'usure. La finition est parfaitement uniforme et intacte, ce qui justifie la note maximale.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Finition intacte, couleur uniforme, aucun signe d'usure ou d'écaillage.",
+  "port_condition": "Excellent état, pas de rayures ou d'usure visible autour ou à l'intérieur.",
+  "speaker_grills_condition": "Grilles parfaitement propres et non obstruées.",
+  "microphone_condition": "Visuellement net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'état de la tranche est impeccable. L'éclairage est direct et ne révèle aucun défaut, même superficiel. Le matériau est identifié comme de l'aluminium par défaut, en l'absence des marqueurs distinctifs du titane ou de l'acier.",
+  "executionTime": 21139,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761860434184-49436609.jpeg"
+}

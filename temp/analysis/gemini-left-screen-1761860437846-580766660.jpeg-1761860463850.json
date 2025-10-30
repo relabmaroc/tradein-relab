@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'absence du bouton Action ovale exclut formellement le titane. La finition est satinée avec des reflets réguliers mais non-miroir, ce qui exclut l'acier inoxydable poli. L'aspect général, la couleur et la présence d'un commutateur silencieux classique confirment qu'il s'agit de l'aluminium anodisé utilisé sur les modèles d'iPhone standards.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche est globalement en très bon état, mais la présence d'un petit éclat/point d'impact distinct sur l'arête supérieure empêche l'attribution d'un grade A. Ce type de défaut est plus significatif qu'une simple micro-rayure, justifiant ainsi la note B.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Un petit éclat/point d'impact est visible sur l'arête supérieure de la tranche, au-dessus de la ligne d'antenne supérieure."
+  },
+  "paint_condition": "La finition est excellente et uniforme sur la quasi-totalité de la surface, à l'exception du point d'impact mentionné où le revêtement est manquant.",
+  "button_condition": "Les boutons de volume et le commutateur silencieux sont en parfait état, sans rayures ni usure. De la saleté est visible dans les interstices mais est considérée comme nettoyable.",
+  "sim_tray_condition": "Le tiroir SIM est parfaitement aligné avec le châssis et ne présente aucun défaut cosmétique.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes, sans décoloration ni dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le défaut principal est un unique point d'impact sur l'arête. Sans ce défaut, le téléphone aurait été classé A. La saleté autour des boutons est ignorée car elle n'est pas un dommage permanent.",
+  "executionTime": 25820,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761860437846-580766660.jpeg"
+}

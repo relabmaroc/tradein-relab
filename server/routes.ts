@@ -478,6 +478,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error.message });
     }
   });
+
+  app.get('/api/trade-ins/:id', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const userId = req.session.user.id;
+      const role = req.session.user.role;
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+      
+      const tradeIn = await storage.getTradeInById(tradeInId);
+      
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+      
+      // Check authorization: users can only see their own trade-ins, admins can see all
+      if (role !== 'admin' && role !== 'mid_admin' && tradeIn.userId !== userId) {
+        return res.status(403).json({ message: 'Forbidden: You can only view your own trade-ins' });
+      }
+      
+      res.status(200).json(tradeIn);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/trade-ins/:id/history', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+      
+      const history = await storage.listTradeInEvents(tradeInId);
+      res.status(200).json(history);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/trade-ins/:id/logistics', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+      
+      const logistics = await storage.getLogistics(tradeInId);
+      
+      if (!logistics) {
+        return res.status(404).json({ message: 'Logistics not found' });
+      }
+      
+      res.status(200).json(logistics);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/users/:id', authenticate, async (req: Request, res: Response) => {
+    try {
+      const requestedUserId = parseInt(req.params.id);
+      const currentUserId = req.session.user.id;
+      const currentUserRole = req.session.user.role;
+      
+      if (isNaN(requestedUserId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+      
+      // Users can only see their own info unless they're admin
+      if (requestedUserId !== currentUserId && currentUserRole !== 'admin' && currentUserRole !== 'mid_admin') {
+        return res.status(403).json({ message: 'Forbidden: You can only view your own information' });
+      }
+      
+      const user = await storage.getUserById(requestedUserId);
+      
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      // Return only safe fields (no password)
+      const { password, ...safeUser } = user;
+      res.status(200).json(safeUser);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  });
   
   // Routes pour le suivi d'inventaire (mid_admin)
   app.get('/api/inventory', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {

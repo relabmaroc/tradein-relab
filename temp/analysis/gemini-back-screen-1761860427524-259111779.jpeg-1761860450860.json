@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière est identifiée comme du verre en raison de sa surface parfaitement lisse, de son aspect brillant et des reflets nets et non déformés qu'elle produit, particulièrement visibles sur le logo Apple. Le cadre visible sur les bords a été analysé pour confirmer le modèle et exclure d'autres matériaux : 1) Il présente une finition satinée et colorée, typique de l'aluminium anodisé. 2) Il ne possède pas l'effet miroir intense de l'acier inoxydable poli. 3) Il n'a aucune texture brossée ou finition mate granuleuse, ce qui exclut définitivement le titane brossé. Cette identification du cadre en aluminium est cohérente avec un modèle d'iPhone standard (13 ou 14), qui possède une coque arrière en verre.",
+  "overall_grade": "A",
+  "grade_justification": "La note est 'Excellent' car la coque arrière est dans un état quasi neuf. Les seuls défauts observés sont deux micro-points d'impact à peine visibles qui n'affectent pas l'esthétique générale de l'appareil.",
+  "damages": {
+    "scratches": "Deux micro-points d'impact (moins d'un millimètre chacun) sont visibles dans le coin inférieur gauche de la coque. Aucune rayure linéaire n'est observée sur la surface.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage.",
+  "protective_film": "Non",
+  "assessment_notes": "L'évaluation se concentre sur la coque arrière en verre. L'identification du cadre en aluminium anodisé a permis de confirmer qu'il s'agit d'un modèle standard et que les règles d'évaluation spécifiques au titane ou à l'acier inoxydable ne s'appliquent pas. Les défauts notés sont extrêmement minimes et ne sont visibles que lors d'une inspection minutieuse.",
+  "executionTime": 23164,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761860427524-259111779.jpeg"
+}

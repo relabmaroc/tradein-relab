@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée avec des reflets nets et réguliers, caractéristiques de l'aluminium anodisé. Aucune texture de brossage (lignes parallèles fines) typique du titane n'est visible, et l'aspect n'est pas un effet miroir comme celui de l'acier inoxydable poli. La couleur est un argenté clair, conforme à ce matériau.",
+  "overall_grade": "A",
+  "grade_justification": "L'état général est excellent. Un unique et minuscule point d'impact (pinprick) est visible sur l'arrondi du coin supérieur. Ce défaut est très léger et ne justifie pas un déclassement en B. Le reste de la surface est exempt de rayures ou d'usure.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Un unique point d'impact minuscule (type 'pinprick') est présent sur l'arrondi du coin supérieur droit."
+  },
+  "paint_condition": "La finition anodisée est uniforme et en excellent état, à l'exception du minuscule point d'impact mentionné.",
+  "button_condition": "Le bouton power est en parfait état, sans aucune marque d'usure visible.",
+  "antenna_lines_condition": "La ligne d'antenne visible est propre, intacte et parfaitement alignée avec le châssis.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le défaut identifié est extrêmement petit et ne sera probablement pas remarqué dans des conditions d'éclairage normales. L'évaluation est basée sur une observation attentive des images zoomées.",
+  "executionTime": 21427,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761860376733-851773695.jpeg"
+}

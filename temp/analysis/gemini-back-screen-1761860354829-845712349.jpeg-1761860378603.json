@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "L'identification du matériau comme étant du verre est basée sur trois caractéristiques visuelles claires : 1. **Reflets nets et brillants** : La surface arrière produit des reflets très définis, semblables à un miroir, ce qui est typique du verre poli et non d'un métal mat comme le titane ou l'aluminium anodisé. 2. **Surface parfaitement lisse** : L'observation, y compris sur les images agrandies, montre une surface complètement lisse, sans aucune texture, grain ou motif de brossage visible. 3. **Apparence uniforme et plane** : La coque est parfaitement plane et homogène, une caractéristique du verre utilisé pour les dos de smartphones modernes. Le métal (aluminium/acier/titane) est exclu pour la surface principale car il ne présenterait pas ce type de brillance vitreuse ; ces matériaux sont utilisés pour le cadre.",
+  "overall_grade": "A+",
+  "grade_justification": "La note A+ (Parfait) est attribuée car la coque arrière en verre ne présente absolument aucun défaut cosmétique visible. Il n'y a aucune rayure, éclat, ou autre forme de dommage, ce qui indique un état comme neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage.",
+  "protective_film": "Non",
+  "assessment_notes": "L'évaluation se concentre exclusivement sur la coque arrière en verre. L'état est impeccable. Les quelques points minuscules visibles sur certains agrandissements sont interprétés comme des particules de poussière superficielles et non comme des défauts permanents, conformément aux instructions. L'identification du matériau (verre) confirme que les reflets brillants sont une caractéristique normale et non un défaut.",
+  "executionTime": 23597,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761860354829-845712349.jpeg"
+}

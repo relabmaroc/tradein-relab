@@ -300,13 +300,30 @@ export default function TradeInDetail() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div>
+                <div className="col-span-2">
                   <label className="text-sm font-medium text-gray-500">Valeur d'évaluation</label>
-                  <p className="text-lg font-semibold text-gray-900">
-                    {tradeIn.evaluationValue !== null && tradeIn.evaluationValue !== undefined ? `${tradeIn.evaluationValue.toFixed(2)} ${tradeIn.currency}` : 'En attente'}
-                  </p>
+                  {(tradeIn as any).evaluationStatus === 'pending' ? (
+                    <div className="mt-2 bg-amber-50 border border-amber-200 rounded-md p-4">
+                      <div className="flex items-center space-x-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-amber-600"></div>
+                        <p className="text-sm text-amber-800 font-medium">⏳ En cours de vérification par nos experts</p>
+                      </div>
+                      <p className="text-xs text-amber-600 mt-2">Vous serez notifié dès que votre estimation sera validée</p>
+                    </div>
+                  ) : (tradeIn as any).evaluationStatus === 'revision' && (tradeIn as any).adminValidationComment ? (
+                    <div className="mt-2 space-y-2">
+                      <div className="bg-red-50 border border-red-200 rounded-md p-4">
+                        <p className="text-sm text-red-800 font-medium mb-2">🔁 Révision requise</p>
+                        <p className="text-sm text-red-700">{(tradeIn as any).adminValidationComment}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-lg font-semibold text-gray-900 mt-1">
+                      {tradeIn.evaluationValue !== null && tradeIn.evaluationValue !== undefined ? `${tradeIn.evaluationValue.toFixed(2)} ${tradeIn.currency}` : 'En attente'}
+                    </p>
+                  )}
                 </div>
-                <div>
+                <div className="col-span-2">
                   <label className="text-sm font-medium text-gray-500">Date d'évaluation</label>
                   <p className="text-sm text-gray-900">
                     {tradeIn.updatedAt ? formatDate(tradeIn.updatedAt) : 'En attente'}

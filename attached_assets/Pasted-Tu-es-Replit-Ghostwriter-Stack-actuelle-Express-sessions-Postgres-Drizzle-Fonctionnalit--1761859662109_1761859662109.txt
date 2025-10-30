@@ -1,0 +1,46 @@
+Tu es Replit Ghostwriter.
+Stack actuelle : Express + sessions + Postgres (Drizzle).
+Fonctionnalité à modifier : étape "Trade-In Evaluation Results".
+Objectif :
+Ne plus afficher le prix final directement au client.
+Lorsqu’une évaluation est terminée, une notification Slack est envoyée à l’admin avec un lien vers la fiche de l’estimation (incluant le prix calculé).
+L’admin ouvre cette page pour effectuer une vérification manuelle et choisir :
+✅ Valider → l’estimation est approuvée, le client voit le prix final.
+🔁 Révision → l’estimation est renvoyée au partenaire/client avec un commentaire ou une demande de complément.
+Une notification in-app (ou par WebSocket / push selon ce qui existe déjà) informe le client du changement de statut.
+À implémenter :
+Base de données (Drizzle / Postgres)
+Table estimations: ajouter les colonnes
+status (pending | validated | revision),
+adminComment (text nullable).
+Lorsqu’un calcul de prix est terminé → status = 'pending' (non visible par le client).
+Notification Slack
+Envoyer via notifySlackWebhook(text) dès qu’une estimation passe en pending.
+Format du message :
+🔎 Nouvelle estimation à valider  
+Partner: {partnerId} | Appareil: {device} | Prix estimé: {priceCalculated}  
+➡️ Vérifier : {APP_URL}/admin/estimations/{id}
+Lien cliquable vers la fiche admin.
+Interface Admin (nouvelle route)
+Créer /admin/estimations/:id accessible uniquement aux comptes admin.
+Afficher toutes les données de l’estimation (photos, specs, prix calculé, etc.).
+Ajouter deux boutons :
+Valider → PATCH /api/estimations/:id/validate → status = 'validated'.
+Révision → PATCH /api/estimations/:id/revise → status = 'revision', adminComment rempli.
+Notification client (in-app)
+Lorsqu’une estimation est validée ou révisée → notifier le client via le canal existant (sendClientNotification() ou équivalent).
+Message type :
+Si validée → “✅ Votre estimation a été validée. Prix final disponible.”
+Si révisée → “🔁 Votre estimation a été renvoyée pour révision : {adminComment}”.
+Front (Trade-In Evaluation Results)
+Si status = 'pending' → afficher “En cours de vérification par nos experts.” (pas de prix).
+Si status = 'validated' → afficher le prix final.
+Si status = 'revision' → afficher le commentaire admin et bouton pour renvoyer une version corrigée.
+Contraintes :
+Code TypeScript, Express, Drizzle, propre et documenté.
+Ne pas casser les endpoints existants.
+Utiliser des transactions Drizzle si nécessaire.
+Gérer les erreurs propres et logs succincts.
+Sortie attendue :
+Diffs complets des fichiers modifiés : server/routes.ts, server/db.ts, server/notify.ts, admin/estimations.tsx (ou équivalent front).
+README court décrivant les nouveaux statuts et le flux d’approbation.

@@ -24,6 +24,7 @@ export const tradeIns = pgTable("trade_ins", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
   status: text("status").notNull().default("pending"), // pending, approved, rejected, completed, signed
+  evaluationStatus: text("evaluation_status").notNull().default("pending"), // pending, validated, revision - For price validation workflow
   deviceType: text("device_type").notNull(),
   deviceModel: text("device_model").notNull(),
   deviceStorage: text("device_storage"), // Storage capacity (e.g., "128GB", "256GB")
@@ -41,6 +42,7 @@ export const tradeIns = pgTable("trade_ins", {
   signature: text("signature"),
   processingMode: text("processing_mode").notNull().default("admin_validation"),
   adminComment: text("admin_comment"),
+  adminValidationComment: text("admin_validation_comment"), // Comment for validation/revision workflow
   diagnosticVideoUrl: text("diagnostic_video_url"),
   diagnosticScore: integer("diagnostic_score"),
   diagnosticCode: text("diagnostic_code"),

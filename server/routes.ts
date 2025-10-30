@@ -431,11 +431,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const newTradeIn = await storage.createTradeIn(tradeInData);
       
-      const msg =
-        `🆕 Trade-In #${newTradeIn.id} | User:${userId} | ${newTradeIn.deviceType} ${newTradeIn.deviceModel}` +
-        (newTradeIn.evaluationValue ? ` | ${newTradeIn.evaluationValue} ${newTradeIn.currency || 'MAD'}` : '');
-      
-      notifySlackMinimal(msg);
+      // Send Slack notification with validation link if evaluation has a value
+      if (newTradeIn.evaluationValue && newTradeIn.evaluationStatus === 'pending') {
+        const appUrl = process.env.REPL_SLUG 
+          ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+          : 'http://localhost:5000';
+        
+        const msg = 
+          `🔎 Nouvelle estimation à valider\n` +
+          `Partner: User #${userId} | Appareil: ${newTradeIn.deviceType} ${newTradeIn.deviceModel}\n` +
+          `Prix estimé: ${newTradeIn.evaluationValue} ${newTradeIn.currency || 'MAD'}\n` +
+          `➡️ Vérifier : ${appUrl}/admin/estimations/${newTradeIn.id}`;
+        
+        notifySlackMinimal(msg);
+      } else {
+        const msg =
+          `🆕 Trade-In #${newTradeIn.id} | User:${userId} | ${newTradeIn.deviceType} ${newTradeIn.deviceModel}`;
+        notifySlackMinimal(msg);
+      }
       
       res.status(201).json(newTradeIn);
     } catch (error) {
@@ -687,6 +700,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== EVALUATION VALIDATION ROUTES =====
+  
+  // PATCH /api/estimations/:id/validate - Admin validates an estimation (makes price visible to client)
+  app.patch('/api/estimations/:id/validate', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid estimation ID' });
+      }
+      
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Estimation not found' });
+      }
+      
+      // Update evaluation status to validated
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
+        evaluationStatus: 'validated',
+        updatedAt: new Date(),
+      });
+      
+      // Notify client
+      await storage.createNotification({
+        userId: tradeIn.userId,
+        tradeInId: tradeInId,
+        type: 'success',
+        title: 'Estimation validée',
+        message: '✅ Votre estimation a été validée. Prix final disponible.',
+        iconName: 'CheckCircle',
+        priority: 'high',
+        read: false,
+      });
+      
+      res.status(200).json(updatedTradeIn);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
+  // PATCH /api/estimations/:id/revise - Admin requests revision for an estimation
+  app.patch('/api/estimations/:id/revise', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid estimation ID' });
+      }
+      
+      const { adminValidationComment } = req.body;
+      if (!adminValidationComment || adminValidationComment.trim() === '') {
+        return res.status(400).json({ error: 'Un commentaire est requis pour demander une révision' });
+      }
+      
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Estimation not found' });
+      }
+      
+      // Update evaluation status to revision
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
+        evaluationStatus: 'revision',
+        adminValidationComment,
+        updatedAt: new Date(),
+      });
+      
+      // Notify client
+      await storage.createNotification({
+        userId: tradeIn.userId,
+        tradeInId: tradeInId,
+        type: 'warning',
+        title: 'Révision requise',
+        message: `🔁 Votre estimation a été renvoyée pour révision : ${adminValidationComment}`,
+        iconName: 'AlertTriangle',
+        priority: 'high',
+        read: false,
+      });
+      
+      res.status(200).json(updatedTradeIn);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
+  // GET /api/estimations/pending - Get all pending estimations for admin
+  app.get('/api/estimations/pending', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const allTradeIns = await storage.getAllTradeIns();
+      const pendingEstimations = allTradeIns.filter(t => t.evaluationStatus === 'pending' && t.evaluationValue);
+      res.status(200).json(pendingEstimations);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
   // ===== ADVANCED ORCHESTRATION ROUTES =====
   
   // Import orchestrator and validation schemas

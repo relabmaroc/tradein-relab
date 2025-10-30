@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "La surface présente un effet miroir très prononcé avec des reflets nets et déformants. La teinte est un gris froid/graphite et aucune texture de brossage n'est visible, ce qui correspond aux caractéristiques de l'acier inoxydable poli.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche supérieure est exempte de tout défaut visible, même sous un examen attentif. Aucune rayure, micro-rayure ou altération de la finition n'est détectée. L'état est conforme à un produit neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Finition polie parfaitement intacte, sans aucune abrasion ni écaillement.",
+  "mic_condition": "L'ouverture du microphone est visible, propre et sans obstruction.",
+  "sensors_condition": "Aucun capteur n'est visible sur cette tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont parfaitement intégrées, sans décoloration ni dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme acier inoxydable poli est certaine. Les reflets brillants intenses sont des caractéristiques normales de ce matériau et n'ont pas été considérés comme des défauts, conformément au protocole.",
+  "executionTime": 19997,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761858366902-361901641.jpeg"
+}

@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée/mate, sans texture de brossage visible. Les reflets sont doux et réguliers, non spéculaires comme de l'acier poli. La couleur est uniforme, ce qui est typique de l'aluminium anodisé.",
+  "overall_grade": "A+",
+  "grade_justification": "Aucun défaut cosmétique, rayure, ou signe d'usure n'est visible sur la tranche, même sur les images agrandies. La finition est uniforme et les bords sont intacts. L'état est conforme à un produit neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Finition anodisée parfaitement intacte, sans aucune altération.",
+  "button_condition": "Les boutons de volume et le commutateur silencieux visibles sont en parfait état, sans usure.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et parfaitement intégrées.",
+  "protective_film": "Absent",
+  "assessment_notes": "Note importante : L'image montre le côté gauche du téléphone (boutons de volume, commutateur silencieux) et non le côté droit (bouton power) comme demandé dans le prompt. L'évaluation a été réalisée sur la partie visible.",
+  "executionTime": 19347,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761858362891-770754974.jpeg"
+}

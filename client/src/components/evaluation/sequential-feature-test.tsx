@@ -93,6 +93,7 @@ const SEQUENTIAL_TESTS: PhotoTest[] = [
 export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }: SequentialFeatureTestProps) {
   const { toast } = useToast();
   const [tests, setTests] = useState<PhotoTest[]>(SEQUENTIAL_TESTS);
+  const [skippedTests, setSkippedTests] = useState<Set<string>>(new Set());
   const [currentTestIndex, setCurrentTestIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -232,6 +233,38 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
     
     // Analyser l'image
     analyzeImage(file, currentTest.test_id);
+  };
+  
+  // Ignorer le test actuel
+  const handleSkipTest = () => {
+    const defaultResult: TestResult = {
+      status: 'functional',
+      details: '⚠️ Test ignoré - Considéré comme fonctionnel par défaut. Ce test n\'a pas été réalisé et l\'appareil est présumé en bon état de fonctionnement pour cette fonctionnalité.',
+      components: {}
+    };
+    
+    // Marquer le test comme ignoré
+    setSkippedTests(prev => new Set(prev).add(currentTest.test_id));
+    
+    // Mettre à jour l'état du test
+    setTests(prev => 
+      prev.map((test, index) => 
+        index === currentTestIndex
+          ? { 
+              ...test, 
+              status: 'completed', 
+              result: defaultResult,
+              imageUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5UZXN0IGlnbm9yw6k8L3RleHQ+PC9zdmc+'
+            } 
+          : test
+      )
+    );
+    
+    toast({
+      title: "Test ignoré",
+      description: `${currentTest.test_name} sera considéré comme fonctionnel`,
+      variant: "default"
+    });
   };
   
   // Analyser l'image
@@ -436,6 +469,17 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
                           <Upload className="h-5 w-5 mr-2" />
                           Importer une image
                         </Button>
+                        
+                        <div className="pt-3 border-t">
+                          <Button 
+                            variant="ghost"
+                            className="w-full text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                            onClick={handleSkipTest}
+                          >
+                            <ArrowRight className="h-4 w-4 mr-2" />
+                            Ignorer ce test (fonctionnel présumé)
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </>
@@ -585,7 +629,14 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
                 {/* Si test complété: résultats */}
                 {currentTest.status === 'completed' && currentTest.result && (
                   <div className="space-y-4">
-                    <h3 className="font-medium text-lg mb-4">Résultats</h3>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-medium text-lg">Résultats</h3>
+                      {skippedTests.has(currentTest.test_id) && (
+                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">
+                          Test ignoré
+                        </Badge>
+                      )}
+                    </div>
 
                     <div className="flex items-center">
                       {currentTest.result.status === 'functional' && (

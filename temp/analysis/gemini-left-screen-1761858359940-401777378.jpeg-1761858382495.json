@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La présence du bouton Action de forme ovale au-dessus des boutons de volume est un identifiant certain et exclusif des modèles iPhone Pro en titane. De plus, la surface présente une finition mate avec des reflets diffus et non un effet miroir, ce qui confirme qu'il ne s'agit ni d'aluminium ni d'acier inoxydable.",
+  "overall_grade": "A+",
+  "grade_justification": "L'inspection minutieuse de la tranche, y compris sur les images agrandies, ne révèle absolument aucun défaut permanent. Il n'y a aucune rayure, micro-rayure, impact, ou déformation. L'état est impeccable et correspond à la définition d'un produit parfait.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée du titane est parfaitement intacte sur toute la surface visible. Aucune abrasion ni altération de la couleur.",
+  "button_condition": "Le bouton Action et les deux boutons de volume sont en parfait état, sans aucune marque d'usure ou rayure.",
+  "sim_tray_condition": "Le tiroir SIM est parfaitement aligné, affleurant au châssis, et ne présente aucune marque ou dommage sur son pourtour.",
+  "antenna_lines_condition": "Les lignes d'antenne visibles sont intactes et parfaitement intégrées au châssis.",
+  "protective_film": "Absent",
+  "assessment_notes": "De légères traces de doigts sont visibles autour des boutons, ce qui est une caractéristique normale et temporaire du titane brossé. Conformément au protocole d'inspection, ces marques n'ont pas été considérées comme des défauts et n'affectent en rien le grade final.",
+  "executionTime": 22197,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761858359940-401777378.jpeg"
+}

@@ -1,0 +1,19 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "L'identification du matériau du cadre est l'acier inoxydable poli. Cette conclusion est basée sur trois caractéristiques visuelles clés : 1. La surface du cadre est extrêmement brillante avec un effet miroir prononcé, visible dans les reflets nets et déformants de la main et de l'environnement. 2. Les reflets sont très intenses, ce qui est typique de l'acier inoxydable poli et non de l'aluminium anodisé qui a une finition plus satinée. 3. L'aspect est parfaitement lisse, sans aucune texture brossée ou granuleuse, ce qui exclut définitivement le titane brossé. Le design (bords plats et cadre brillant) correspond aux modèles iPhone 12/13/14 Pro, qui utilisent de l'acier inoxydable.",
+  "overall_grade": "D",
+  "grade_justification": "La note est justifiée par la présence de multiples fissures/cassures sur la vitre avant, notamment dans les coins supérieur gauche et inférieur droit, ce qui représente un dommage structurel majeur.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et rayures superficielles sont visibles sur la surface de la vitre, particulièrement dans la partie centrale et inférieure.",
+    "cracks": "Une cassure nette est visible dans le coin inférieur droit de la vitre, partant du bord et s'étendant vers l'intérieur. Une autre fissure est également présente dans le coin supérieur gauche.",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Le cadre en acier inoxydable présente des signes d'usure et de micro-rayures, notamment près des zones fissurées."
+  },
+  "camera_lens_condition": "La zone de l'encoche abritant la caméra avant et les capteurs ne semble pas présenter de dommage visible, mais une inspection plus rapprochée serait nécessaire pour confirmer.",
+  "protective_film": "Non",
+  "assessment_notes": "L'évaluation a été réalisée sur la face avant (écran et cadre) du téléphone car l'image fournie ne montre pas la coque arrière. L'identification du matériau 'acier inoxydable' se réfère au cadre, dont la finition miroir est un indicateur clé. Les reflets intenses sur le cadre ont été ignorés en tant que défauts, conformément aux instructions, mais les dommages physiques (fissures sur le verre) ont été notés comme étant des défauts majeurs.",
+  "executionTime": 24151,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761858340172-495556794.jpeg"
+}

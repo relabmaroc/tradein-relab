@@ -1,0 +1,12 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "La note est 'D' car l'écran présente au moins deux fissures clairement visibles sur le verre, une dans le coin inférieur droit et une autre dans le coin supérieur gauche. Conformément à l'échelle de notation, la présence d'une seule fissure ou d'un éclat entraîne automatiquement la note 'D'.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Deux fissures sont observées. Une fissure est visible dans le coin inférieur droit, partant du bord et s'étendant vers l'intérieur. Une seconde fissure est visible dans le coin supérieur gauche, également partant du bord.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'analyse visuelle des images fournies et se concentre exclusivement sur l'état cosmétique de l'écran. La présence de fissures est le facteur déterminant pour la notation 'D', rendant l'analyse des rayures non pertinente pour l'attribution de la note finale.",
+  "executionTime": 13014,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761858326404-790283536.jpeg"
+}

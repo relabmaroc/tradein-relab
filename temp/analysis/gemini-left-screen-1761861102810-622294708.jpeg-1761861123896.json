@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La présence du commutateur silencieux traditionnel (rectangulaire) et non du bouton Action (ovale) exclut le titane des modèles Pro récents. La surface présente une finition satinée avec des reflets réguliers, ce qui n'est pas cohérent avec l'effet miroir de l'acier inoxydable. Enfin, aucune texture de brossage n'est visible.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche latérale ne présente aucune rayure, micro-rayure, impact ou altération de la finition visible, même sur les images zoomées. L'état est impeccable et conforme aux standards du grade A+.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Finition intacte, sans aucune abrasion ni écaillement.",
+  "button_condition": "Les boutons de volume et le commutateur silencieux sont en parfait état. Une très légère accumulation de saleté est visible dans les interstices, mais elle est considérée comme nettoyable et n'affecte pas le grade.",
+  "sim_tray_condition": "Le tiroir SIM est parfaitement aligné et ne présente aucun dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres et sans dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme étant de l'aluminium est certaine. L'état cosmétique est excellent, proche du neuf. Les quelques traces autour des boutons sont clairement de la saleté superficielle et non des défauts permanents.",
+  "executionTime": 20910,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761861102810-622294708.jpeg"
+}

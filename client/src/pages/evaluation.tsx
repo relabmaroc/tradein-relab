@@ -141,6 +141,7 @@ interface TradeInData {
   description?: string;
   checklist?: Record<string, boolean>;
   evaluationValue?: number;
+  evaluationStatus?: string; // pending, validated, revision
   tradeInId?: number;
   // Résultats de test et d'analyses
   testResults?: TestResult[];
@@ -1040,7 +1041,8 @@ export default function Evaluation() {
     onSuccess: (data) => {
       setTradeInData(prev => ({
         ...prev,
-        tradeInId: data.id
+        tradeInId: data.id,
+        evaluationStatus: data.evaluationStatus || 'pending'
       }));
       
       toast({
@@ -2095,6 +2097,7 @@ export default function Evaluation() {
             <EvaluationResults
               deviceInfo={tradeInData.deviceInfo!}
               evaluationValue={tradeInData.evaluationValue || 0}
+              evaluationStatus={tradeInData.evaluationStatus || 'pending'}
               valuationFactors={tradeInData.pricingFactors}
               onBack={() => setCurrentStep(3)}
               onAccept={handleAcceptOffer}

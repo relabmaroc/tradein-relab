@@ -12,6 +12,7 @@ interface EvaluationResultsProps {
     condition: string;
   };
   evaluationValue: number;
+  evaluationStatus?: string; // pending, validated, revision
   valuationFactors?: {
     basePrice: number;
     adjustments: Array<{
@@ -47,6 +48,7 @@ interface TestResult {
 export default function EvaluationResults({
   deviceInfo,
   evaluationValue,
+  evaluationStatus = 'pending',
   valuationFactors,
   onBack,
   onAccept,
@@ -143,12 +145,29 @@ export default function EvaluationResults({
           </div>
           
           <div className="mt-6">
-            <div className="flex justify-between items-center">
-              <span className="text-sm font-medium text-gray-500">Trade-In Value:</span>
-              <span className="text-3xl font-bold text-primary-600">${evaluationValue.toFixed(2)}</span>
-            </div>
+            {evaluationStatus === 'pending' ? (
+              <div className="bg-amber-50 border border-amber-200 rounded-md p-6">
+                <div className="flex items-center space-x-3 mb-3">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-amber-600"></div>
+                  <p className="text-lg font-semibold text-amber-800">⏳ Vérification en cours</p>
+                </div>
+                <p className="text-sm text-amber-700 mb-2">
+                  Votre estimation a bien été calculée et est actuellement en cours de vérification par nos experts.
+                </p>
+                <p className="text-xs text-amber-600">
+                  Vous serez notifié dès que votre offre sera validée et le prix final sera affiché.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium text-gray-500">Trade-In Value:</span>
+                  <span className="text-3xl font-bold text-primary-600">${evaluationValue.toFixed(2)}</span>
+                </div>
+              </>
+            )}
             
-            {valuationFactors && (
+            {evaluationStatus !== 'pending' && valuationFactors && (
               <div className="mt-4 bg-white p-4 rounded border border-gray-200">
                 <h5 className="text-sm font-medium text-gray-900">Value Determination Factors:</h5>
                 <ul className="mt-2 text-sm text-gray-600 space-y-1">

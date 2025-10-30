@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée/mate, typique de l'aluminium anodisé. Les reflets sont diffus et non spéculaires (excluant l'acier poli). Aucune texture de brossage en lignes parallèles n'est visible (excluant le titane brossé). La couleur est un argenté clair, conforme à ce matériau.",
+  "overall_grade": "B",
+  "grade_justification": "Un unique point d'impact (micro-éclat) est clairement visible sur l'arête supérieure droite. Bien que le reste de la surface soit exempt de rayures, ce défaut ponctuel mais permanent empêche l'attribution d'une note A ou A+.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Un micro-éclat/point d'impact est présent sur l'arête, dans le coin supérieur droit de la tranche."
+  },
+  "paint_condition": "La finition anodisée est en excellent état général, à l'exception du point d'impact mentionné qui a retiré une minuscule partie du revêtement.",
+  "mic_condition": "Non visible sur l'image fournie.",
+  "sensors_condition": "Non visible sur l'image fournie.",
+  "antenna_lines_condition": "Non visible sur l'image fournie.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le défaut identifié est un éclat ponctuel et non une rayure. Pour une entreprise haut de gamme, tout dommage physique, même minime, qui altère l'intégrité du châssis justifie une dégradation à la note B.",
+  "executionTime": 21214,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761861115736-80136627.jpeg"
+}

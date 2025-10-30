@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "Le matériau principal de la coque arrière est identifié comme du verre. Justification : 1) La surface est parfaitement lisse, plane et non texturée, ce qui est caractéristique du verre. 2) Elle produit des reflets très nets et brillants, comme on peut le voir sur le logo Apple, ce qui correspond à la description du verre poli. 3) Le cadre visible est en aluminium anodisé, identifié par sa finition satinée (non-miroir), sa couleur assortie et le fait que ce modèle (iPhone standard à bords plats et double caméra, probablement un 13 ou 14) utilise ce matériau. L'acier inoxydable (qui aurait un effet miroir beaucoup plus prononcé et est réservé aux modèles Pro) et le titane brossé (qui a une texture mate visible et est exclusif aux iPhone 15 Pro et plus récents) sont clairement exclus.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est dans un état quasi neuf. L'évaluation est excellente car la surface est exempte de rayures, fissures ou autres dommages significatifs. La note n'est pas A+ en raison de la présence de quelques micro-points à peine visibles.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Présence de deux micro-points (moins d'un millimètre) sur la surface en verre dans le coin inférieur droit, visibles sur les images agrandies. Ces marques sont très superficielles et à peine perceptibles."
+  },
+  "camera_lens_condition": "Lentilles de caméra et module environnant propres et sans dommage.",
+  "protective_film": "Non",
+  "assessment_notes": "L'évaluation se concentre sur la coque arrière en verre, qui est dans un état excellent. Le cadre en aluminium anodisé visible sur les bords semble également en parfait état, sans coups ni rayures visibles sur les photos. Les micro-points observés sont extrêmement mineurs et n'impactent que très peu la note globale.",
+  "executionTime": 24113,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761861090942-542516150.jpeg"
+}

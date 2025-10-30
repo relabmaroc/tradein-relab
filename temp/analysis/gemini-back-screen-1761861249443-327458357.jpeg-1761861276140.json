@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "Le matériau principal de la coque arrière est identifié comme du verre (probablement dépoli/mat). Justification : 1. La surface est parfaitement lisse, plane et uniforme, sans aucune texture métallique ou de brossage visible. 2. Les reflets sont doux et diffus, ce qui est caractéristique d'un traitement de verre mat, contrastant avec les reflets nets d'un métal poli ou d'un verre brillant. 3. L'apparence générale, la couleur et la disposition des caméras correspondent aux spécifications des modèles iPhone standard (comme le 13 ou 14), qui utilisent une coque arrière en verre. Le titane est exclu car il n'y a aucun motif de brossage et le modèle n'est pas un iPhone 15/16 Pro. L'aluminium et l'acier inoxydable concernent le cadre et non la surface principale de la coque.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est dans un état quasi neuf. L'absence de rayures, fissures ou autres dommages significatifs justifie une excellente note. La note est A et non A+ uniquement en raison de la présence de deux points minuscules à peine visibles dans la partie inférieure.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Présence de deux minuscules points sombres (moins de 0.5mm) dans le quart inférieur droit, potentiellement des micro-impacts ou des saletés incrustées."
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage.",
+  "protective_film": "Non",
+  "assessment_notes": "L'évaluation se concentre sur la surface en verre dépoli de la coque. Les imperfections notées sont extrêmement mineures et n'affectent pas l'aspect esthétique global de l'appareil. Le cadre en aluminium, visible sur les bords, semble également en excellent état, sans impacts notables sur les portions visibles.",
+  "executionTime": 26522,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761861249443-327458357.jpeg"
+}

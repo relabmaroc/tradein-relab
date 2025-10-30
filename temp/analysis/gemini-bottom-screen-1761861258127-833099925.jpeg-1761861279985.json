@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée, non-miroir et sans texture brossée visible. Les reflets sont nets mais pas déformants, et la couleur argentée claire est typique de l'aluminium anodisé.",
+  "overall_grade": "B",
+  "grade_justification": "L'état général est excellent, mais un petit impact/point est visible à gauche du port de charge. Conformément aux règles, tout impact, même minime, impose une note maximale de B.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Un unique et très petit point d'impact (piqûre) est visible sur la surface métallique, à gauche du port de charge.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en excellent état, uniforme et sans usure visible.",
+  "port_condition": "Le port de charge est propre et ne présente pas de rayures ou d'usure visible sur ses bords.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs et du microphone sont propres, non obstruées et sans dommage.",
+  "microphone_condition": "L'orifice du microphone est net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le défaut est minime mais la règle de grading est stricte : la présence d'un impact, même ponctuel, déclasse automatiquement le produit en grade B. Sans ce défaut, le produit aurait été classé A+.",
+  "executionTime": 21688,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761861258127-833099925.jpeg"
+}

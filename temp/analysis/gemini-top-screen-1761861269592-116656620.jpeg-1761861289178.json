@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée/mate avec des reflets diffus, typique de l'aluminium anodisé moderne. La couleur est un argenté clair (ou rose pâle), et il n'y a pas d'effet miroir (excluant l'acier) ni de texture de brossage en lignes parallèles (excluant le titane brossé). La texture visible est une fine granulation uniforme, caractéristique de ce type de finition.",
+  "overall_grade": "A",
+  "grade_justification": "L'état général de la tranche est excellent. Cependant, un unique et minuscule point d'impact (pinprick) est visible sur l'arête du coin supérieur droit, ce qui empêche l'attribution du grade A+. Ce défaut est très léger et ne serait perceptible que lors d'une inspection rapprochée.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Un unique point d'impact minuscule (pinprick) sur l'arête du coin supérieur droit."
+  },
+  "paint_condition": "Finition mate quasi intacte, à l'exception du point d'impact mentionné. La couleur et la texture sont uniformes sur toute la surface.",
+  "mic_condition": "Non visible sur l'image.",
+  "sensors_condition": "Non visible sur l'image.",
+  "antenna_lines_condition": "Intactes, parfaitement intégrées, sans décoloration ni dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le défaut identifié est extrêmement mineur et n'affecte pas l'esthétique globale du produit. Il est important de ne pas le confondre avec une poussière. L'inspection confirme qu'il s'agit bien d'une altération de la surface.",
+  "executionTime": 19402,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761861269592-116656620.jpeg"
+}

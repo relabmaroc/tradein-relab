@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée sans texture de brossage visible. Le bouton au-dessus des touches de volume est un interrupteur silencieux classique (à bascule) et non le bouton Action ovale, ce qui exclut formellement le titane. L'absence d'effet miroir prononcé écarte l'acier inoxydable.",
+  "overall_grade": "A+",
+  "grade_justification": "Inspection minutieuse de la tranche ne révèle absolument aucun défaut cosmétique. Il n'y a aucune rayure, micro-rayure, impact ou altération de la finition. L'état est impeccable et conforme à la définition du grade 'Parfait'.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Finition anodisée parfaitement intacte, couleur uniforme, sans aucune abrasion ni écaillement.",
+  "button_condition": "Les boutons de volume et l'interrupteur silencieux sont en parfait état, sans usure visible sur les surfaces ou les bords.",
+  "sim_tray_condition": "Le tiroir SIM est parfaitement aligné avec le châssis, sans aucun signe de dommage ou de déformation.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et parfaitement intégrées au châssis.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme étant de l'aluminium est certaine. La légère accumulation de poussière dans la fente de l'interrupteur silencieux est un problème de propreté et non un défaut cosmétique permanent, elle a donc été ignorée conformément au protocole.",
+  "executionTime": 20198,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761861263598-375475991.jpeg"
+}

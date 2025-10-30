@@ -34,6 +34,7 @@ Preferred communication style: Simple, everyday language.
 - **Data Flow**: Streamlined process from image upload to AI analysis, result processing, grade assignment, dynamic price calculation, and comprehensive report generation.
 - **Pricing System**: Implements both coefficient-based and dynamic parameter-based pricing, with automatic price updates based on Market KPI recommendations and configurable dynamic discount rules. Includes advanced grade type system for screen and case evaluations.
 - **Market KPI System**: Facilitates Excel upload for market data, automatic KPI calculations (Stock Pressure Ratio, Aging Penalty), and AI-driven price recommendations with approval/rejection workflow.
+- **Estimation Validation Workflow**: Manual admin approval system where admins review and validate estimations before clients see final prices. Supports three states: pending (awaiting validation), validated (approved), and revision (requires client to resubmit). Includes Slack notifications with admin links and in-app status messages for clients.
 
 ## External Dependencies
 

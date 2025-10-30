@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "La surface est très brillante avec un effet miroir prononcé, les reflets de la lumière sont nets mais déformants, et la teinte est un gris graphite. Ces trois caractéristiques correspondent parfaitement à de l'acier inoxydable poli.",
+  "overall_grade": "A",
+  "grade_justification": "L'état général est excellent. La surface est uniforme et brillante. Un unique et minuscule point d'impact est visible sur l'arête supérieure gauche, ce qui justifie la note A au lieu de A+. Aucune autre rayure ou défaut n'est constaté.",
+  "damages": {
+    "scratches": "Un unique point d'impact minuscule (inférieur à 0.1mm) est visible sur l'arête près du coin supérieur gauche. Pas de rayures linéaires.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition PVD (Physical Vapor Deposition) est intacte, brillante et de couleur uniforme. Aucune abrasion ou écaillement.",
+  "mic_condition": "L'ouverture du microphone est propre et non obstruée.",
+  "sensors_condition": "Non visibles sur cette tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont parfaitement intégrées, sans jeu ni décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation se concentre sur un unique défaut mineur. Les reflets intenses sont normaux pour l'acier inoxydable poli et n'ont pas été considérés comme des défauts, conformément à la procédure.",
+  "executionTime": 21429,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761857465861-418486861.jpeg"
+}

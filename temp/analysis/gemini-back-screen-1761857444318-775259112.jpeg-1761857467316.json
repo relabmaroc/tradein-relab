@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "Le matériau principal de la coque arrière est identifié comme du verre avec une finition mate (dépoli). Le cadre visible est en acier inoxydable poli. Cette identification est basée sur les points suivants : 1. Le cadre présente un effet miroir extrêmement prononcé avec des reflets nets et déformants, ce qui est la caractéristique principale de l'acier inoxydable poli. 2. Le design du téléphone (bords plats, triple module caméra) correspond à un iPhone 12, 13 ou 14 Pro, modèles qui utilisent de l'acier inoxydable pour le cadre. 3. L'aluminium anodisé est exclu car la surface du cadre n'est ni mate ni satinée, et les reflets sont trop intenses. Le titane brossé est exclu car le cadre est brillant et non mat, et il n'y a aucune texture de brossage visible.",
+  "overall_grade": "A",
+  "grade_justification": "La note est justifiée par l'état quasi neuf de l'appareil. Le panneau arrière en verre est impeccable et les seules imperfections sont de très légères micro-rayures sur le cadre en acier inoxydable, ce qui est une usure normale et minime pour ce matériau.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles à peine visibles sur le cadre en acier inoxydable, principalement sur les bords et les coins. Le panneau arrière en verre mat est exempt de rayures.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage.",
+  "protective_film": "Non",
+  "assessment_notes": "L'évaluation a tenu compte de la nature de l'acier inoxydable poli, qui est très sensible aux micro-rayures. Les quelques traces observées sont considérées comme une usure très légère et n'impactent que minimalement la note globale. Les reflets intenses sur le cadre ont été correctement identifiés comme une caractéristique du matériau et non comme un défaut, conformément aux instructions.",
+  "executionTime": 22653,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761857444318-775259112.jpeg"
+}

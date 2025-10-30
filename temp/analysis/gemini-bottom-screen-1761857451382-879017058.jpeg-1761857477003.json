@@ -1,0 +1,23 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La surface est très brillante avec un effet miroir prononcé. Les reflets sont nets mais déformants, ce qui est caractéristique de l'acier poli. Aucune texture de brossage (typique du titane) ou finition satinée (typique de l'aluminium) n'est visible.",
+  "overall_grade": "B",
+  "grade_justification": "Présence de multiples micro-rayures autour du port de charge et d'un très léger point d'impact sur l'arête inférieure gauche. Conformément aux règles, tout impact, même minime, entraîne une note maximale de B.",
+  "damages": {
+    "scratches": "Multiples micro-rayures superficielles concentrées autour du port de charge, typiques de l'insertion du câble.",
+    "impacts": "Un très léger point d'impact/éclat est visible sur l'arête inférieure, près du coin gauche.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie et colorée est en bon état général, sans usure visible, écaillage ou décoloration.",
+  "port_condition": "Fonctionnel, avec des micro-rayures d'usage normal sur ses contours. Pas d'oxydation visible.",
+  "speaker_grills_condition": "Les grilles sont propres, les perforations sont nettes et non obstruées.",
+  "microphone_condition": "L'orifice du microphone est propre et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'état général est très bon, mais le petit impact sur l'arête est le facteur déterminant pour le grade B. Les micro-rayures autour du port sont typiques d'une utilisation normale et n'affectent pas le grade au-delà de B.",
+  "executionTime": 25620,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761857451382-879017058.jpeg"
+}

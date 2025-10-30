@@ -1,0 +1,12 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "La note est 'D' en raison de la présence d'au moins une fissure/un éclat clairement visible sur le verre de l'écran, spécifiquement dans le coin inférieur droit, ce qui entraîne une classification automatique dans cette catégorie.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Une fissure ou un éclat est clairement visible dans le coin inférieur droit de l'écran. Une autre ligne, qui semble être une fissure, est également visible partant du coin supérieur gauche et descendant vers le centre.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'analyse visuelle de l'image fournie et ne couvre que l'état cosmétique de l'écran. Conformément aux règles, la présence d'une fissure ou d'un éclat entraîne automatiquement la note 'D', rendant l'analyse des autres rayures non pertinente pour la détermination de la note finale.",
+  "executionTime": 13245,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1761857437035-631358860.jpeg"
+}

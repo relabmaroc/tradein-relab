@@ -411,6 +411,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   
   const [currentStep, setCurrentStep] = useState(0);
   const [photos, setPhotos] = useState<PhotoData[]>([]);
+  const [skippedSteps, setSkippedSteps] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -574,6 +575,64 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   const handleRetakePhoto = (stepIndex: number) => {
     setCurrentStep(stepIndex);
     setIsReviewMode(false);
+  };
+
+  const handleSkipStep = () => {
+    const step = currentSteps[currentStep];
+    
+    const perfectResult: AnalysisResult = {
+      partType: step.id,
+      overall_grade: 'A+',
+      grade: 'A+',
+      grade_justification: '⚠️ Étape ignorée - Considérée comme parfaite par défaut',
+      details: 'Cette étape a été ignorée par l\'utilisateur. L\'appareil est présumé en état parfait pour cette partie.',
+      screen_scratch_count: 0,
+      microScratches: 0,
+      normalScratches: 0,
+      scratches_visible_from_20cm: false,
+      screen_cracks_present: false,
+      isCracked: false,
+      defects: [],
+      skipped: true
+    };
+    
+    const dummyBlob = new Blob(['skipped'], { type: 'image/jpeg' });
+    const dummyFile = new File([dummyBlob], `skipped_${step.id}.jpg`, { type: 'image/jpeg' });
+    const dummyPreview = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj7DiXRhcGUgaWdub3LDqWU8L3RleHQ+PC9zdmc+';
+    
+    setSkippedSteps(prev => new Set(prev).add(step.label));
+    
+    setPhotos(prev => {
+      const existing = prev.findIndex(p => p.label === step.label);
+      if (existing >= 0) {
+        const newPhotos = [...prev];
+        newPhotos[existing] = { 
+          label: step.label, 
+          file: dummyFile,
+          preview: dummyPreview,
+          analysisResult: perfectResult
+        };
+        return newPhotos;
+      }
+      return [...prev, { 
+        label: step.label, 
+        file: dummyFile,
+        preview: dummyPreview,
+        analysisResult: perfectResult
+      }];
+    });
+    
+    toast({
+      title: "Étape ignorée",
+      description: `${step.label} sera considéré comme en parfait état`,
+      variant: "default"
+    });
+    
+    if (currentStep < currentSteps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      setIsReviewMode(true);
+    }
   };
 
   // Activation et désactivation de la caméra
@@ -2083,6 +2142,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     // Réinitialiser les états
     setCurrentStep(0);
     setPhotos([]);
+    setSkippedSteps(new Set());
     setIsReviewMode(false);
     setDetectionStatus('waiting');
     setDetectionResults(null);
@@ -2165,6 +2225,17 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             )}
           </p>
         </div>
+        
+        {skippedSteps.size > 0 && (
+          <Alert className="bg-amber-50 border-amber-200 mb-4">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            <AlertTitle className="text-amber-900">Étapes ignorées ({skippedSteps.size})</AlertTitle>
+            <AlertDescription className="text-amber-700">
+              Certaines étapes ont été ignorées et seront considérées comme en parfait état par défaut. 
+              Cela peut affecter la précision de l'évaluation finale. Nous vous recommandons de prendre des photos réelles pour une évaluation plus précise.
+            </AlertDescription>
+          </Alert>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {stepsToShow.map((step, index) => {
@@ -2177,11 +2248,20 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                   <div className="p-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
                     <div className="flex items-center space-x-2">
                       {photo ? (
-                        <Check className="h-5 w-5 text-green-500" />
+                        skippedSteps.has(step.label) ? (
+                          <AlertTriangle className="h-5 w-5 text-amber-500" />
+                        ) : (
+                          <Check className="h-5 w-5 text-green-500" />
+                        )
                       ) : (
                         <X className="h-5 w-5 text-red-500" />
                       )}
                       <span className="font-medium">{step.label}</span>
+                      {skippedSteps.has(step.label) && (
+                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">
+                          Ignorée
+                        </Badge>
+                      )}
                     </div>
                     {photo && (
                       <Button 
@@ -2427,6 +2507,18 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                     >
                       <FileText className="h-4 w-4 mr-2" />
                       Choisir un fichier
+                    </Button>
+                  </div>
+                  
+                  <div className="mt-3 pt-3 border-t border-gray-200">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={handleSkipStep}
+                      className="w-full flex items-center justify-center text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                    >
+                      <ChevronRight className="h-4 w-4 mr-2" />
+                      Ignorer cette étape (état parfait présumé)
                     </Button>
                   </div>
                   

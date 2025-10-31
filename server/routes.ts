@@ -824,16 +824,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         read: false,
       });
       
-      // Send Slack notification to client
-      const user = await storage.getUser(tradeIn.userId);
-      const clientContact = user?.email || user?.phone || `User #${tradeIn.userId}`;
-      const msg = 
-        `✅ Estimation validée #${tradeInId}\n` +
-        `Client: ${clientContact}\n` +
-        `Appareil: ${tradeIn.deviceType} ${tradeIn.deviceModel}\n` +
-        `Prix final: ${tradeIn.evaluationValue} ${tradeIn.currency || 'MAD'}`;
-      notifySlackMinimal(msg);
-      
       res.status(200).json(updatedTradeIn);
     } catch (error) {
       res.status(500).json({ error: (error as Error).message });
@@ -876,16 +866,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         priority: 'high',
         read: false,
       });
-      
-      // Send Slack notification to client
-      const user = await storage.getUser(tradeIn.userId);
-      const clientContact = user?.email || user?.phone || `User #${tradeIn.userId}`;
-      const msg = 
-        `🔁 Révision demandée #${tradeInId}\n` +
-        `Client: ${clientContact}\n` +
-        `Appareil: ${tradeIn.deviceType} ${tradeIn.deviceModel}\n` +
-        `Raison: ${adminValidationComment}`;
-      notifySlackMinimal(msg);
       
       res.status(200).json(updatedTradeIn);
     } catch (error) {

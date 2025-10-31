@@ -145,7 +145,8 @@ export default function EvaluationResults({
           </div>
           
           <div className="mt-6">
-            {evaluationStatus === 'pending' ? (
+            {tradeInId && evaluationStatus === 'pending' ? (
+              /* Trade-in déjà créé et en attente de validation admin */
               <div className="bg-amber-50 border border-amber-200 rounded-md p-6">
                 <div className="flex items-center space-x-3 mb-3">
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-amber-600"></div>
@@ -158,7 +159,22 @@ export default function EvaluationResults({
                   Vous serez notifié dès que votre offre sera validée et le prix final sera affiché.
                 </p>
               </div>
+            ) : !tradeInId ? (
+              /* Nouvelle évaluation - afficher le prix mais masqué */
+              <div className="bg-blue-50 border border-blue-200 rounded-md p-6">
+                <div className="flex justify-between items-center mb-4">
+                  <span className="text-sm font-medium text-blue-700">Estimation calculée :</span>
+                  <span className="text-2xl font-bold text-blue-900 blur-sm select-none">$XXX.XX</span>
+                </div>
+                <p className="text-sm text-blue-700 mb-2">
+                  💡 Votre estimation a été calculée avec succès !
+                </p>
+                <p className="text-xs text-blue-600">
+                  Cliquez sur "Soumettre pour validation" ci-dessous pour que nos experts vérifient votre offre. Le prix final vous sera communiqué après validation.
+                </p>
+              </div>
             ) : (
+              /* Trade-in validé - afficher le prix final */
               <>
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-medium text-gray-500">Trade-In Value:</span>
@@ -216,8 +232,26 @@ export default function EvaluationResults({
             )}
           </div>
           
-          {/* Boutons d'action : uniquement visibles si l'évaluation est validée */}
-          {evaluationStatus !== 'pending' && (
+          {/* Boutons d'action selon l'état */}
+          {!tradeInId ? (
+            /* Nouvelle évaluation - bouton pour soumettre */
+            <div className="mt-6 border-t border-gray-200 pt-4">
+              <div className="flex flex-col space-y-4">
+                <div className="sm:flex sm:items-center sm:justify-between">
+                  <p className="text-sm text-gray-500">Soumettez votre estimation pour validation par nos experts. Vous recevrez une notification une fois validée.</p>
+                  <div className="mt-4 sm:mt-0 flex space-x-3">
+                    <Button variant="outline" onClick={onDecline}>
+                      Annuler
+                    </Button>
+                    <Button onClick={onAccept} className="bg-blue-600 hover:bg-blue-700">
+                      Soumettre pour validation
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : tradeInId && evaluationStatus === 'validated' ? (
+            /* Trade-in validé - boutons Accept/Decline */
             <div className="mt-6 border-t border-gray-200 pt-4">
               <div className="flex flex-col space-y-4">
                 <div className="sm:flex sm:items-center sm:justify-between">
@@ -233,7 +267,7 @@ export default function EvaluationResults({
                 </div>
               </div>
             </div>
-          )}
+          ) : null /* tradeInId && evaluationStatus === 'pending' - pas de boutons */}
           
           {/* Section résultats des tests : toujours visible */}
           <div className="mt-6">

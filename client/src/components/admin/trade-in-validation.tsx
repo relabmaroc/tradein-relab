@@ -55,25 +55,21 @@ export default function TradeInValidation({ tradeIn, onClose }: TradeInValidatio
   // Mutation for approving a trade-in
   const approveMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("PATCH", `/api/trade-ins/${tradeIn.id}`, {
-        status: "approved",
-        evaluationValue,
-        adminComment: comment || "Approved by admin"
-      });
-      return res.json();
+      return apiRequest("PATCH", `/api/estimations/${tradeIn.id}/validate`, {});
     },
     onSuccess: () => {
       toast({
-        title: "Trade-In Approved",
-        description: "The trade-in has been successfully approved.",
+        title: "Estimation validée",
+        description: "Le client peut maintenant voir le prix final",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/trade-ins"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/estimations/pending"] });
       handleClose();
     },
     onError: (error: Error) => {
       toast({
-        title: "Approval Failed",
-        description: error.message || "There was an error approving the trade-in.",
+        title: "Échec de la validation",
+        description: error.message || "Une erreur s'est produite lors de la validation.",
         variant: "destructive",
       });
     },
@@ -82,24 +78,26 @@ export default function TradeInValidation({ tradeIn, onClose }: TradeInValidatio
   // Mutation for rejecting a trade-in
   const rejectMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("PATCH", `/api/trade-ins/${tradeIn.id}`, {
-        status: "rejected",
-        adminComment: comment || "Rejected by admin",
+      if (!comment || comment.trim() === '') {
+        throw new Error('Un commentaire est requis pour demander une révision');
+      }
+      return apiRequest("PATCH", `/api/estimations/${tradeIn.id}/revise`, {
+        adminValidationComment: comment
       });
-      return res.json();
     },
     onSuccess: () => {
       toast({
-        title: "Trade-In Rejected",
-        description: "The trade-in has been rejected.",
+        title: "Révision demandée",
+        description: "Le client doit revoir son estimation",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/trade-ins"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/estimations/pending"] });
       handleClose();
     },
     onError: (error: Error) => {
       toast({
-        title: "Rejection Failed",
-        description: error.message || "There was an error rejecting the trade-in.",
+        title: "Échec de la révision",
+        description: error.message || "Une erreur s'est produite.",
         variant: "destructive",
       });
     },

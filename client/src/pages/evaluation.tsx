@@ -2069,8 +2069,8 @@ export default function Evaluation() {
                       <div className="text-sm text-gray-600">Tests échoués</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-xl font-bold text-blue-600">
-                        {tradeInData.evaluationValue ? `€${tradeInData.evaluationValue}` : 'Calcul...'}
+                      <div className="text-xl font-bold text-blue-600 blur-sm select-none">
+                        €XXX
                       </div>
                       <div className="text-sm text-gray-600">Estimation actuelle</div>
                     </div>

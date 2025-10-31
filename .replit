@@ -49,6 +49,10 @@ localPort = 36073
 externalPort = 3002
 
 [[ports]]
+localPort = 39963
+externalPort = 6000
+
+[[ports]]
 localPort = 40233
 externalPort = 3001
 
@@ -63,10 +67,6 @@ externalPort = 3003
 [[ports]]
 localPort = 45231
 externalPort = 5000
-
-[[ports]]
-localPort = 46055
-externalPort = 6000
 
 [agent]
 integrations = ["javascript_sendgrid==1.0.0", "javascript_slack==1.0.0", "javascript_websocket==1.0.0", "javascript_anthropic==1.0.0", "javascript_stripe==1.0.0"]

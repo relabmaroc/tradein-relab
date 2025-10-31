@@ -1054,7 +1054,7 @@ export default function Evaluation() {
       queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
       
       // Rediriger immédiatement vers le tableau de bord
-      setLocation('/mes-trade-ins');
+      setLocation('/trade-ins');
     },
     onError: (error: Error) => {
       toast({

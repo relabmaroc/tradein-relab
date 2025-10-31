@@ -429,10 +429,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId
       });
       
+      console.log('[TradeIn] Création d\'un nouveau trade-in pour user:', userId);
       const newTradeIn = await storage.createTradeIn(tradeInData);
+      console.log('[TradeIn] Trade-in créé #', newTradeIn.id, '| evaluationValue:', newTradeIn.evaluationValue, '| evaluationStatus:', newTradeIn.evaluationStatus);
       
       // Send Slack notification with validation link if evaluation has a value
       if (newTradeIn.evaluationValue && newTradeIn.evaluationStatus === 'pending') {
+        console.log('[TradeIn] ✓ Conditions remplies pour notification Slack (evaluationValue présent + status pending)');
         const appUrl = process.env.REPL_SLUG 
           ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
           : 'http://localhost:5000';
@@ -445,6 +448,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         notifySlackMinimal(msg);
       } else {
+        console.log('[TradeIn] ⚠️ Notification Slack standard (pas d\'evaluationValue ou status != pending)');
         const msg =
           `🆕 Trade-In #${newTradeIn.id} | User:${userId} | ${newTradeIn.deviceType} ${newTradeIn.deviceModel}`;
         notifySlackMinimal(msg);
@@ -452,6 +456,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json(newTradeIn);
     } catch (error) {
+      console.error('[TradeIn] Erreur lors de la création:', error instanceof Error ? error.message : error);
       if (error instanceof ZodError) {
         res.status(400).json({ message: 'Invalid trade-in data', errors: error.errors });
       } else {

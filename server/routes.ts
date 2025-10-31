@@ -556,7 +556,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: 'Forbidden: You can only view your own information' });
       }
       
-      const user = await storage.getUserById(requestedUserId);
+      const user = await storage.getUser(requestedUserId);
       
       if (!user) {
         return res.status(404).json({ message: 'User not found' });

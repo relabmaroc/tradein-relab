@@ -1032,7 +1032,7 @@ export default function Evaluation() {
     }
   });
 
-  // Create trade-in mutation - maintenant navigue vers l'étape 6
+  // Create trade-in mutation - redirige vers le tableau de bord
   const createTradeInMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await apiRequest('POST', '/api/trade-ins', data);
@@ -1046,12 +1046,17 @@ export default function Evaluation() {
       }));
       
       toast({
-        title: "Offre acceptée !",
-        description: "Veuillez maintenant renseigner vos informations pour finaliser la reprise.",
+        title: "✅ Estimation soumise !",
+        description: "Votre estimation est en cours de validation. Vous serez notifié une fois validée.",
       });
       
-      // Naviguer vers l'étape 6 pour collecter les informations client
-      setCurrentStep(5);
+      // Invalider le cache pour rafraîchir la liste des trade-ins
+      queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
+      
+      // Rediriger vers le tableau de bord
+      setTimeout(() => {
+        setLocation('/mes-trade-ins');
+      }, 1500);
     },
     onError: (error: Error) => {
       toast({

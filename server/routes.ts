@@ -889,6 +889,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // ===== NOTIFICATION ROUTES =====
+  
+  // GET /api/notifications - Get all notifications for current user
+  app.get('/api/notifications', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const notifications = await storage.getNotifications(userId);
+      res.status(200).json(notifications);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
+  // GET /api/notifications/unread - Get unread notifications count
+  app.get('/api/notifications/unread', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const unreadNotifications = await storage.getUnreadNotificationsByUserId(userId);
+      res.status(200).json({ count: unreadNotifications.length, notifications: unreadNotifications });
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
+  // PATCH /api/notifications/:id/read - Mark a notification as read
+  app.patch('/api/notifications/:id/read', authenticate, async (req: Request, res: Response) => {
+    try {
+      const notificationId = parseInt(req.params.id);
+      if (isNaN(notificationId)) {
+        return res.status(400).json({ error: 'Invalid notification ID' });
+      }
+      
+      const notification = await storage.getNotification(notificationId);
+      if (!notification) {
+        return res.status(404).json({ error: 'Notification not found' });
+      }
+      
+      // Vérifier que la notification appartient à l'utilisateur
+      const userId = req.session.user.id;
+      if (notification.userId !== userId) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
+      
+      const updatedNotification = await storage.markNotificationAsRead(notificationId);
+      res.status(200).json(updatedNotification);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
+  // POST /api/notifications/read-all - Mark all notifications as read for current user
+  app.post('/api/notifications/read-all', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const count = await storage.markAllNotificationsAsRead(userId);
+      res.status(200).json({ message: `${count} notifications marked as read` });
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
   // ===== ADVANCED ORCHESTRATION ROUTES =====
   
   // Import orchestrator and validation schemas

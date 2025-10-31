@@ -216,20 +216,28 @@ export default function EvaluationResults({
             )}
           </div>
           
-          <div className="mt-6 border-t border-gray-200 pt-4">
-            <div className="flex flex-col space-y-4">
-              <div className="sm:flex sm:items-center sm:justify-between">
-                <p className="text-sm text-gray-500">This offer is valid for the next 7 days. Accepting the offer will generate official documentation.</p>
-                <div className="mt-4 sm:mt-0 flex space-x-3">
-                  <Button variant="outline" onClick={onDecline}>
-                    Decline
-                  </Button>
-                  <Button onClick={onAccept}>
-                    Accept Offer
-                  </Button>
+          {/* Boutons d'action : uniquement visibles si l'évaluation est validée */}
+          {evaluationStatus !== 'pending' && (
+            <div className="mt-6 border-t border-gray-200 pt-4">
+              <div className="flex flex-col space-y-4">
+                <div className="sm:flex sm:items-center sm:justify-between">
+                  <p className="text-sm text-gray-500">This offer is valid for the next 7 days. Accepting the offer will generate official documentation.</p>
+                  <div className="mt-4 sm:mt-0 flex space-x-3">
+                    <Button variant="outline" onClick={onDecline}>
+                      Decline
+                    </Button>
+                    <Button onClick={onAccept}>
+                      Accept Offer
+                    </Button>
+                  </div>
                 </div>
               </div>
-              
+            </div>
+          )}
+          
+          {/* Section résultats des tests : toujours visible */}
+          <div className="mt-6">
+            <div className="flex flex-col space-y-4">
               {/* Résumé des résultats des tests */}
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4">
                 <div className="flex items-center justify-between mb-3">

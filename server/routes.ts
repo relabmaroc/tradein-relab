@@ -436,8 +436,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send Slack notification with validation link if evaluation has a value
       if (newTradeIn.evaluationValue && newTradeIn.evaluationStatus === 'pending') {
         console.log('[TradeIn] ✓ Conditions remplies pour notification Slack (evaluationValue présent + status pending)');
-        const appUrl = process.env.REPL_SLUG 
-          ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+        const appUrl = process.env.REPLIT_DOMAINS 
+          ? `https://${process.env.REPLIT_DOMAINS}`
           : 'http://localhost:5000';
         
         const msg = 

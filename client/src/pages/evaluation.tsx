@@ -1047,16 +1047,14 @@ export default function Evaluation() {
       
       toast({
         title: "✅ Estimation soumise !",
-        description: "Votre estimation est en cours de validation. Vous serez notifié une fois validée.",
+        description: "Redirection vers votre tableau de bord...",
       });
       
       // Invalider le cache pour rafraîchir la liste des trade-ins
       queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
       
-      // Rediriger vers le tableau de bord
-      setTimeout(() => {
-        setLocation('/mes-trade-ins');
-      }, 1500);
+      // Rediriger immédiatement vers le tableau de bord
+      setLocation('/mes-trade-ins');
     },
     onError: (error: Error) => {
       toast({

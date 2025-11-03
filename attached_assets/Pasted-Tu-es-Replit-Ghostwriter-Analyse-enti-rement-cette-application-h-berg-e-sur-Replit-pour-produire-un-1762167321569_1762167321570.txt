@@ -1,0 +1,93 @@
+Tu es Replit Ghostwriter.
+Analyse entièrement cette application hébergée sur Replit pour produire un rapport technique exhaustif prêt à être utilisé comme base de documentation ou pour réimplémentation sur une autre plateforme (Google AI Studio).
+
+Tâches à effectuer :
+
+Analyse globale
+
+Identifier le type d’app (SaaS, marketplace, outil interne, etc.) et son but fonctionnel principal.
+
+Lister tous les modules du projet : backend, frontend, base de données, intégrations externes, notifications, IA, etc.
+
+Fournir un schéma textuel de l’architecture (backend ↔ frontend ↔ DB ↔ services externes).
+
+Backend
+
+Lister tous les fichiers serveur (server, api, routes, controllers, services, etc.).
+
+Décrire pour chaque fichier : rôle, routes exposées (méthode + endpoint), middlewares, dépendances externes, et logique principale.
+
+Identifier les fonctions clés (authentification, évaluation trade-in, notifications Slack/Telegram/WhatsApp, paiements Stripe, OCR, etc.).
+
+Indiquer les variables d’environnement utilisées (process.env) et leur rôle.
+
+Base de données
+
+Indiquer le type (Postgres via Drizzle ORM).
+
+Lister les tables avec colonnes et relations (users, partners, estimations, etc.).
+
+Décrire les contraintes, indexes, clés étrangères, et les statuts possibles (pending, validated, revision, etc.).
+
+Mentionner les triggers ou scripts d’initialisation s’ils existent.
+
+Frontend / UI
+
+Identifier le framework front utilisé (React, Vite, etc.).
+
+Lister les pages principales (/login, /dashboard, /trade-in, /admin/estimations/:id, etc.).
+
+Décrire le flux utilisateur complet (connexion, dépôt d’estimation, validation admin, notification client).
+
+Détailler la logique des composants majeurs et leurs props / hooks utilisés.
+
+Identifier les éléments du design system : couleurs, boutons, modales, typographie, et style global (CSS/Tailwind/Styled Components).
+
+Intégrations externes
+
+Dresser la liste complète : Slack, Make.com, WhatsApp Cloud API, Telegram, Stripe, OpenAI API, Vision/OCR, etc.
+
+Décrire comment et où elles sont utilisées dans le code (fichiers, endpoints).
+
+Indiquer les formats de payloads envoyés/reçus.
+
+Notifications & flux automatisés
+
+Identifier toutes les notifications (Slack, client in-app, admin).
+
+Décrire le mécanisme (webhook, fetch, socket, push, Make, etc.).
+
+Spécifier les événements déclencheurs et les messages envoyés.
+
+IA / Automatisation
+
+Identifier toute logique utilisant un modèle d’IA ou d’automatisation (OCR, évaluation, Make.com, OpenAI API).
+
+Décrire comment les données sont transmises au modèle (format JSON, prompt, etc.).
+
+Mentionner la logique de post-traitement ou d’interprétation des résultats.
+
+Sécurité et performances
+
+Vérifier la gestion des sessions, cookies, CORS, rate-limiting, et protection CSRF.
+
+Mentionner toute mesure de cache, compression, pagination, ou optimisation des requêtes.
+
+Décrire la gestion des logs et erreurs (try/catch, middleware global).
+
+Résumé exécutif
+
+Résumer en 10 à 15 lignes le fonctionnement général de l’app (de la soumission d’un device à la validation admin).
+
+Fournir une vue “haute altitude” expliquant comment l’app serait répliquée sur Google AI Studio (backend, IA, UI, base de données, webhooks).
+
+Format de sortie :
+
+Rapport structuré en Markdown avec titres, sous-titres, et code blocs pour les routes et tables.
+
+Inclure un petit diagramme ASCII si possible (architecture).
+
+Aucun code exécutable, uniquement documentation claire et exploitable.
+
+Objectif final :
+Produire une documentation technique complète et synthétique qui permettra de reconstruire ou migrer l’application sur Google AI Studio, sans dépendre du code source original.

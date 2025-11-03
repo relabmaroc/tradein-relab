@@ -1,0 +1,133 @@
+Tu es Replit Ghostwriter.
+Analyse intégralement cette application (backend, frontend, base de données, intégrations, IA, design system) pour produire un rapport technique complet et une traduction fonctionnelle IA afin de la répliquer sur Google AI Studio (Gemini / PaLM).
+
+🧩 1. Vue d’ensemble
+
+Identifie le type d’application (SaaS, plateforme de reprise, etc.) et son objectif principal.
+
+Décris l’architecture générale :
+
+Backend (Express + Drizzle + Postgres)
+
+Frontend (framework, pages, composants)
+
+Intégrations externes (Slack, Telegram, WhatsApp, Make, Stripe, etc.)
+
+Services IA ou automations (OCR, évaluation, etc.)
+
+Fournis un diagramme logique ASCII de l’ensemble du flux utilisateur (de la soumission à la validation admin).
+
+⚙️ 2. Backend et logique applicative
+
+Dresse la liste complète des endpoints API : méthode, URL, but, paramètres, et réponse.
+
+Indique les fonctions internes (ex : calculateEstimation(), notifySlackWebhook(), updateStatus(), etc.) et leur rôle.
+
+Précise les dépendances clés (express, drizzle-orm, bcrypt, stripe, node-fetch, etc.).
+
+Identifie les points d’intégration IA : où des modèles ou API externes sont utilisés (vision, NLP, scoring, etc.).
+
+🗄️ 3. Base de données et statuts métiers
+
+Liste toutes les tables (users, partners, estimations, etc.) avec leurs colonnes et relations.
+
+Montre les statuts d’un Trade-In : draft → pending → validated → revision.
+
+Spécifie les règles métiers (quand un statut change, qui est notifié, quelles actions sont disponibles).
+
+🎨 4. Frontend et expérience utilisateur
+
+Détaille la structure des pages principales :
+/login, /dashboard, /trade-in, /admin/estimations/:id, /results.
+
+Explique le flux utilisateur complet :
+
+Soumission d’un device
+
+Évaluation automatique
+
+Notification admin
+
+Validation manuelle ou révision
+
+Notification client finale
+
+Résume le design system (couleurs, boutons, typographie, style général).
+
+🧠 5. Traduction IA (Google AI Studio Mapping)
+
+Reformule toute la logique sous forme de modules IA autonomes exploitables dans Google AI Studio :
+
+Agent 1 — Diagnostic & Évaluation
+Entrées : infos appareil, état, photos.
+Sortie : estimation de prix (JSON).
+IA : modèle multimodal (Vision + Text).
+Exemple prompt :
+“Analyse les photos et caractéristiques suivantes d’un appareil et estime sa valeur de reprise sur le marché marocain.”
+
+Agent 2 — Validation Expert (Admin)
+Entrée : estimation calculée.
+Tâche : vérification manuelle, ajustement, validation ou demande de révision.
+Sortie : décision + commentaire.
+
+Agent 3 — Notification & Communication
+Entrées : event (estimation.created, estimation.validated, estimation.revision).
+Actions : Slack, Telegram, WhatsApp, in-app push.
+Utilise : API connectors (https://hooks.slack.com/..., Telegram Bot API, etc.).
+
+Agent 4 — Interface Utilisateur (Web)
+Entrées : états métiers.
+Sortie : vues React/Tailwind, connectées à l’API.
+Fournit l’UX du client et de l’admin.
+
+Agent 5 — Mémoire & Suivi
+Base : Postgres (Drizzle ORM).
+Fonction : historiser toutes les estimations, statuts et actions d’admin.
+Interagit avec les autres agents via API REST.
+
+☁️ 6. Intégrations Cloud et IA Studio
+
+Indique comment migrer vers Google AI Studio :
+
+API backend → Vertex AI Endpoints
+
+Notifications → Google Chat Webhooks ou Pub/Sub
+
+Base de données → Cloud SQL (Postgres)
+
+Stockage fichiers → Cloud Storage
+
+Authentification → Firebase Auth ou OAuth2
+
+Fournis les correspondances exactes (nom des fichiers actuels → service AI Studio équivalent).
+
+🔐 7. Sécurité, variables et secrets
+
+Liste toutes les variables d’environnement (SLACK_WEBHOOK_URL, NOTIFY_SLACK, STRIPE_SECRET_KEY, etc.) et leur usage.
+
+Décris les bonnes pratiques à garder pour le déploiement sur AI Studio (Vault, IAM, environnement séparé).
+
+🧾 8. Résumé exécutif pour migration
+
+Fournis un résumé de 15 lignes maximum expliquant comment reconstruire le projet dans Google AI Studio :
+
+Agents à créer
+
+APIs à déployer
+
+Connecteurs à configurer
+
+Données à migrer
+
+Logique de notification et d’approbation à répliquer.
+
+Format de sortie :
+
+Markdown hiérarchisé, clair, documenté.
+
+Inclure les diagrammes ASCII et les mappings agents ↔ modules IA.
+
+Aucun code exécutable, uniquement documentation complète.
+
+Objectif final :
+Obtenir une cartographie intégrale et intelligible de l’application + une traduction IA prête à importer dans Google AI Studio pour recréer le produit en architecture d’agents.

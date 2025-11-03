@@ -1,0 +1,79 @@
+Tu es Replit Ghostwriter.
+Objectif : produire en moins de 2 minutes un rapport concis décrivant cette application (architecture, fonctions clés, DB, UI, intégrations) + un mapping IA pour Google AI Studio (Gemini).
+Ne liste pas le code, donne uniquement des noms de fichiers, endpoints, tables, et rôles.
+
+Contexte stack (déduit) : Backend Express + sessions, DB Postgres via Drizzle, notifications (Slack/Telegram/WhatsApp/Make), OCR/IA éventuels.
+
+Périmètre à scanner (sans lire chaque ligne) : arborescence et fichiers dans server/**, src/** ou app/**, package.json, server/db.ts (ou équivalent), server/routes.ts, server/auth.ts, server/notify.ts, éventuels *.env.example, et tout fichier admin/**.
+
+Livrables (format Markdown ultra-concis)
+
+Vue d’ensemble (5–8 lignes)
+
+But du SaaS, principaux rôles, flux utilisateur (soumission → évaluation → validation admin → notification client).
+
+Architecture (diagramme ASCII court)
+
+Backend ↔ DB ↔ Frontend ↔ Intégrations (Slack/…).
+
+Backend (liste concise)
+
+Routes principales (méthode + chemin + 3–6 mots de rôle).
+
+Middlewares clés (sessions, auth).
+
+Services : estimation, notifications, paiements, OCR/IA (si présents).
+
+Base de données (schéma condensé)
+
+Tables (ex : users, partners, estimations, …), colonnes majeures, statuts (ex : draft → pending → validated → revision).
+
+Frontend / UX (liste courte)
+
+Pages principales (ex : /login, /dashboard, /trade-in, /admin/estimations/:id, /results).
+
+États d’affichage selon statut (pending/validated/revision).
+
+Intégrations & Notifications (bullet list)
+
+Slack (webhook/bot), Telegram/WhatsApp, Make, Stripe, autres.
+
+Événements déclencheurs → message type → cible.
+
+Sécurité & Perf (3–5 bullets)
+
+Sessions/cookies, CORS, rate-limit, erreurs/logs, pagination/caching s’il y en a.
+
+Mapping IA → Google AI Studio (modules/agents)
+
+Agent A – Diagnostic & Évaluation : entrées (device+photos), sortie JSON (prix estimé).
+
+Agent B – Validation Expert (Admin) : décision validate|revision + commentaire.
+
+Agent C – Notifications : écoute évts estimation.created|validated|revision → Slack/Push.
+
+Agent D – Interface : rend pages client & admin (schéma d’API attendu).
+
+Agent E – Mémoire : schéma tables et champs requis.
+
+Plan de réplication sur Google AI Studio (checklist)
+
+API (Cloud Run/Functions), DB (Cloud SQL Postgres), Fichiers (Cloud Storage), Auth (Firebase Auth), Notifications (Google Chat webhook / Pub/Sub), OCR/IA (Vertex AI).
+
+Variables d’environnement (table courte)
+
+Clé → rôle (ex : SLACK_WEBHOOK_URL → notif admin, NOTIFY_SLACK → interrupteur, STRIPE_SECRET_KEY, etc.).
+
+Résumé exécutif (10–12 lignes max)
+
+Comment réimplémenter l’app sous forme d’agents + APIs dans Google AI Studio, dans le bon ordre.
+
+Contraintes
+
+Sortie ≤ ~600 mots.
+
+Pas de dumps de code, seulement noms de fichiers/chemins/endpoints/tables.
+
+Si une partie est absente, mets “(non détecté)”.
+
+Utilise des listes compactes, pas de phrases longues.

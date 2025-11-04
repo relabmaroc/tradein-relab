@@ -17,6 +17,7 @@ import {
   TradeInEvent, InsertTradeInEvent,
   TradeInLogistics, InsertTradeInLogistics,
   WorkflowStepConfig, InsertWorkflowStepConfig,
+  SystemConfig, InsertSystemConfig,
   ComponentInventory, InsertComponentInventory,
 } from "../shared/schema";
 
@@ -154,6 +155,12 @@ export interface IStorage {
   getAllWorkflowSteps(): Promise<WorkflowStepConfig[]>;
   getWorkflowStep(stepId: string): Promise<WorkflowStepConfig | undefined>;
 
+  // System Config operations
+  getSystemConfig(key: string): Promise<SystemConfig | undefined>;
+  getAllSystemConfig(): Promise<SystemConfig[]>;
+  setSystemConfig(key: string, value: string, description?: string): Promise<SystemConfig>;
+  deleteSystemConfig(key: string): Promise<boolean>;
+
   // Component Inventory operations
   getComponentInventory(id: number): Promise<ComponentInventory | undefined>;
   getAllComponentInventory(): Promise<ComponentInventory[]>;
@@ -249,6 +256,7 @@ export class MemStorage implements IStorage {
   private priceConfigRules: PriceConfigRule[] = [];
   private promptConfigs: PromptConfig[] = [];
   private workflowStepConfigs: WorkflowStepConfig[] = [];
+  private systemConfigs: SystemConfig[] = [];
   private tradeInEvents: TradeInEvent[] = [];
   private tradeInLogistics: TradeInLogistics[] = [];
   private componentInventory: ComponentInventory[] = [];
@@ -291,6 +299,7 @@ export class MemStorage implements IStorage {
     priceConfigRules: 1,
     promptConfig: 1,
     workflowStepConfig: 1,
+    systemConfig: 1,
     tradeInEvent: 1,
     tradeInLogistics: 1,
     componentInventory: 1,
@@ -2784,6 +2793,49 @@ Formatez votre réponse en JSON avec la structure suivante :
     return this.workflowStepConfigs
       .filter(step => step.isEnabled)
       .sort((a, b) => a.stepOrder - b.stepOrder);
+  }
+
+  // System Config operations
+  async getSystemConfig(key: string): Promise<SystemConfig | undefined> {
+    return this.systemConfigs.find(config => config.key === key);
+  }
+
+  async getAllSystemConfig(): Promise<SystemConfig[]> {
+    return this.systemConfigs;
+  }
+
+  async setSystemConfig(key: string, value: string, description?: string): Promise<SystemConfig> {
+    const existingIndex = this.systemConfigs.findIndex(config => config.key === key);
+    
+    if (existingIndex !== -1) {
+      // Update existing config
+      this.systemConfigs[existingIndex] = {
+        ...this.systemConfigs[existingIndex],
+        value,
+        description: description ?? this.systemConfigs[existingIndex].description,
+        updatedAt: new Date(),
+      };
+      return this.systemConfigs[existingIndex];
+    } else {
+      // Create new config
+      const newConfig: SystemConfig = {
+        id: this.nextId.systemConfig++,
+        key,
+        value,
+        description: description ?? null,
+        updatedAt: new Date(),
+      };
+      this.systemConfigs.push(newConfig);
+      return newConfig;
+    }
+  }
+
+  async deleteSystemConfig(key: string): Promise<boolean> {
+    const index = this.systemConfigs.findIndex(config => config.key === key);
+    if (index === -1) return false;
+    
+    this.systemConfigs.splice(index, 1);
+    return true;
   }
 
   // Simple Pricing Rules operations

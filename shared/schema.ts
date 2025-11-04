@@ -12,7 +12,7 @@ export const users = pgTable("users", {
   verificationToken: text("verification_token"),
   verificationTokenExpiry: timestamp("verification_token_expiry"),
   phone: text("phone"),
-  role: text("role").notNull().default("user"), // user, mid_admin, admin
+  role: text("role").notNull().default("client"), // client (commercial), manager (responsable magasin), admin (direction)
   credits: integer("credits").notNull().default(0),
   stripeCustomerId: text("stripe_customer_id"),
   buyerProfile: jsonb("buyer_profile"), // Buyer company information for contracts
@@ -599,6 +599,23 @@ export const insertWorkflowStepConfigSchema = createInsertSchema(workflowStepCon
 
 export type WorkflowStepConfig = typeof workflowStepConfig.$inferSelect;
 export type InsertWorkflowStepConfig = z.infer<typeof insertWorkflowStepConfigSchema>;
+
+// System Configuration - Pour les paramètres globaux de l'application
+export const systemConfig = pgTable("system_config", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull().unique(), // ex: "requireAdminValidation", "maintenanceMode", etc.
+  value: text("value").notNull(), // Stocké en JSON pour flexibilité
+  description: text("description"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertSystemConfigSchema = createInsertSchema(systemConfig).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export type SystemConfig = typeof systemConfig.$inferSelect;
+export type InsertSystemConfig = z.infer<typeof insertSystemConfigSchema>;
 
 // ===== ADVANCED REPAIR ORCHESTRATION TYPES =====
 

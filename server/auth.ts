@@ -120,3 +120,27 @@ export async function currentUser(req: Request, res: Response, next: NextFunctio
   }
   next();
 }
+
+/**
+ * Alias de authorize() pour plus de clarté dans le code
+ * Protège les routes selon le niveau d'accès requis
+ * 
+ * @param role - Rôle minimum requis ('client', 'manager', 'admin')
+ * @returns Middleware d'autorisation
+ * 
+ * @example
+ * // Route accessible uniquement aux managers et admins
+ * router.get('/manager/dashboard', authenticate, requireRole('manager'), handler);
+ * 
+ * // Route accessible uniquement aux admins
+ * router.post('/admin/config', authenticate, requireRole('admin'), handler);
+ */
+export function requireRole(role: 'client' | 'manager' | 'admin') {
+  const roleHierarchy: Record<string, string[]> = {
+    'client': ['client', 'manager', 'admin'],
+    'manager': ['manager', 'admin'],
+    'admin': ['admin']
+  };
+  
+  return authorize(roleHierarchy[role]);
+}

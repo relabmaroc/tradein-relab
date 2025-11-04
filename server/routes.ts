@@ -8,7 +8,7 @@ import { tmpdir } from "os";
 import { v4 as uuidv4 } from "uuid";
 import session from "express-session";
 // MemoryStore removed - using singleton storage's sessionStore
-import { authenticate, authorize, loginUser, registerUser, currentUser } from "./auth";
+import { authenticate, authorize, requireRole, loginUser, registerUser, currentUser } from "./auth";
 import "./types"; // Import types to extend Express interfaces
 import { processImage, extractDeviceInfo, estimateTradeInValue } from "./ocr";
 import { generateTradeInDocument, generateContractDocument } from "./pdf-generator";

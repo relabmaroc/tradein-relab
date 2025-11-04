@@ -159,6 +159,20 @@ export default function EvaluationResults({
                   Vous serez notifié dès que votre offre sera validée et le prix final sera affiché.
                 </p>
               </div>
+            ) : tradeInId && evaluationStatus === 'revision' ? (
+              /* Trade-in en révision - demande de corrections */
+              <div className="bg-orange-50 border border-orange-200 rounded-md p-6">
+                <div className="flex items-center space-x-3 mb-3">
+                  <AlertTriangle className="h-5 w-5 text-orange-600" />
+                  <p className="text-lg font-semibold text-orange-800">🔁 Révision requise</p>
+                </div>
+                <p className="text-sm text-orange-700 mb-2">
+                  Nos experts ont examiné votre estimation et demandent des informations complémentaires ou corrections.
+                </p>
+                <p className="text-xs text-orange-600">
+                  Veuillez vérifier les notifications pour plus de détails et soumettre à nouveau votre estimation après corrections.
+                </p>
+              </div>
             ) : !tradeInId ? (
               /* Nouvelle évaluation - afficher le prix mais masqué */
               <div className="bg-blue-50 border border-blue-200 rounded-md p-6">

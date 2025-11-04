@@ -1,0 +1,84 @@
+1️⃣ Fonction “Validation admin optionnelle”
+
+But : masquer le prix tant que l’admin n’a pas validé, mais uniquement si l’option est activée.
+À faire :
+
+Ajouter dans la table config (ou équivalent) un booléen requireAdminValidation (défaut: false).
+
+Dans l’espace manager (onglet Config tests), afficher un interrupteur “Validation admin obligatoire avant affichage du prix”.
+
+Lorsqu’activée (true), le flux devient :
+
+Le prix calculé passe en statut pending.
+
+Une notification Slack est envoyée à l’admin avec lien vers la fiche estimation.
+
+Le client voit “En cours de vérification par nos experts” tant que status = pending.
+
+L’admin peut ensuite cliquer “Valider” ou “Révision”.
+
+Si l’option est désactivée (false), le prix s’affiche immédiatement comme avant.
+
+2️⃣ Hiérarchie des rôles et accès
+
+But : structurer les accès utilisateurs selon leur rôle dans le réseau.
+Rôles à ajouter :
+
+client → commercial en magasin (soumet des estimations).
+
+manager → responsable de point de vente (contrôle les accès et les résultats de ses commerciaux).
+
+admin → direction réseau (accès total + configuration + KPIs globaux).
+
+À faire :
+
+Étendre la table users : champ role (client | manager | admin).
+
+Créer un middleware requireRole(role) dans server/auth.ts pour protéger les routes selon le niveau :
+
+client : accès à ses propres estimations.
+
+manager : accès aux estimations de ses commerciaux (partnerId ou shopId).
+
+admin : accès global à tout le réseau.
+
+Adapter les menus et pages selon le rôle connecté :
+
+client → vue “Mes estimations”, KPI : taux de validation, nombre de reprises.
+
+manager → vue “Équipe magasin”, KPI : volume par commercial, taux moyen de révision.
+
+admin → vue “Réseau”, KPI : volume global, taux d’acceptation, marge moyenne, performances par région.
+
+3️⃣ Interface & intégration
+
+Dans l’espace manager (/manager/config), ajouter un switch (React) relié à /api/config/require-validation pour activer/désactiver la validation manuelle.
+
+Adapter le composant “Trade-In Result” pour conditionner l’affichage du prix selon config.requireAdminValidation et estimation.status.
+
+Ajouter dans /admin/estimations/:id deux boutons :
+
+Valider → PATCH /api/estimations/:id/validate
+
+Révision → PATCH /api/estimations/:id/revise
+
+Chaque action envoie une notification in-app au client (ou via Slack si configuré).
+
+4️⃣ Contraintes techniques
+
+Respecter le style et la logique actuelle (Express + Drizzle).
+
+Réutiliser les tables existantes, ne pas dupliquer de logique.
+
+Utiliser des middlewares clairs pour la gestion des rôles.
+
+Retourner des messages JSON standardisés ({ok, message, data}).
+
+5️⃣ Sortie attendue
+
+Diffs complets des fichiers :
+server/db.ts, server/routes.ts, server/auth.ts, src/pages/manager/config.tsx, src/pages/admin/estimations.tsx.
+
+Documentation courte (3 lignes) dans le README :
+“Option requireAdminValidation → active la validation manuelle avant affichage du prix.
+Rôles : client, manager, admin (hiérarchie et KPIs dédiés).”

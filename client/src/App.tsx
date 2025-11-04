@@ -30,6 +30,7 @@ import QuickEstimate from "@/pages/quick-estimate";
 import RepairsPage from "@/pages/RepairsPage";
 import EstimationList from "@/pages/admin/estimation-list";
 import EstimationValidation from "@/pages/admin/estimation-validation";
+import ValidationConfig from "@/pages/admin/validation-config";
 
 
 
@@ -191,6 +192,11 @@ function Router() {
       <RoleProtectedRoute 
         path="/admin/estimations/:id" 
         component={EstimationValidation} 
+        roles={["admin", "mid_admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/config/validation" 
+        component={ValidationConfig} 
         roles={["admin", "mid_admin"]} 
       />
       <RoleProtectedRoute 

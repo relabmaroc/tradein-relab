@@ -1161,6 +1161,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== SYSTEM CONFIGURATION ROUTES =====
+  
+  // GET /api/config/require-validation - Get system configuration for admin validation requirement
+  app.get('/api/config/require-validation', authenticate, requireRole('manager'), async (req: Request, res: Response) => {
+    try {
+      const config = await storage.getSystemConfig('requireAdminValidation');
+      const isRequired = config ? JSON.parse(config.value) : false;
+      
+      res.status(200).json({
+        ok: true,
+        requireAdminValidation: isRequired,
+        description: config?.description || 'Masque le prix tant que l\'admin n\'a pas validé',
+      });
+    } catch (error) {
+      console.error('Error fetching admin validation config:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+  
+  // PATCH /api/config/require-validation - Update admin validation requirement (Manager/Admin only)
+  app.patch('/api/config/require-validation', authenticate, requireRole('manager'), async (req: Request, res: Response) => {
+    try {
+      const { enabled } = req.body;
+      
+      if (typeof enabled !== 'boolean') {
+        return res.status(400).json({ 
+          ok: false, 
+          error: 'Le champ "enabled" doit être un booléen' 
+        });
+      }
+      
+      const config = await storage.setSystemConfig(
+        'requireAdminValidation',
+        JSON.stringify(enabled),
+        'Active/désactive la validation manuelle admin avant affichage du prix au client'
+      );
+      
+      res.status(200).json({
+        ok: true,
+        message: enabled 
+          ? 'Validation admin activée - les prix seront masqués tant qu\'un admin ne les valide pas'
+          : 'Validation admin désactivée - les prix s\'affichent immédiatement',
+        requireAdminValidation: enabled,
+        config
+      });
+    } catch (error) {
+      console.error('Error updating admin validation config:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
   // Create HTTP server with the configured Express app

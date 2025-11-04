@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useLocation } from "wouter";
@@ -83,6 +84,7 @@ import EvaluationResults from "@/components/evaluation/evaluation-results";
 import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
 import DeviceTestCapture from "@/components/device-verification/device-test-capture";
+import { DiagnosticQRScanner } from "@/components/device-verification/diagnostic-qr-scanner";
 import ContractGenerationStep from "@/components/evaluation/contract-generation-step";
 import { DeviceReport } from "@/types/report";
 
@@ -198,6 +200,16 @@ export default function Evaluation() {
   
   // State pour les données de diagnostic du mode app
   const [appModeResults, setAppModeResults] = useState<Record<string, any>>({});
+  
+  // State pour les données du QR code de diagnostic
+  const [qrDiagnosticData, setQrDiagnosticData] = useState<{
+    app: string;
+    device: string;
+    os: string;
+    date: string;
+    summary: { total: number; passed: number; failed: number; skipped: number; rate: number };
+    tests: Array<{ name: string; status: 'pass' | 'fail' | 'skip'; details?: string }>;
+  } | null>(null);
   
   // State pour l'étape 6 - collecte d'informations client
   const [customerInfoMode, setCustomerInfoMode] = useState<'manual' | 'scan'>('manual');
@@ -1929,11 +1941,27 @@ export default function Evaluation() {
               ) : (
                 <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-6">
                   <h3 className="text-lg font-semibold text-green-800 mb-4">📱 Tests avec application de diagnostic</h3>
-                  <p className="text-green-600 mb-4">Utilisez l'outil de diagnostic intégré pour tester les fonctionnalités de l'appareil :</p>
+                  <p className="text-green-600 mb-4">Scannez le QR code généré par l'application native de diagnostic :</p>
                   
-                  {/* Intégrer le composant DeviceTestCapture pour le mode app */}
+                  {/* Intégrer le composant DiagnosticQRScanner pour scanner le QR code */}
                   <div className="border border-green-300 rounded-lg p-4 bg-white">
-                    <DeviceTestCapture />
+                    <DiagnosticQRScanner 
+                      onScanComplete={(data) => {
+                        setQrDiagnosticData(data);
+                        
+                        // Convertir les données du QR en format appModeResults
+                        const results: Record<string, any> = {};
+                        data.tests.forEach(test => {
+                          results[test.name] = test.status === 'pass';
+                        });
+                        setAppModeResults(results);
+                        
+                        toast({
+                          title: "✅ Diagnostic importé",
+                          description: `${data.summary.passed}/${data.summary.total} tests réussis (${data.summary.rate}%)`,
+                        });
+                      }}
+                    />
                   </div>
                   
                   <div className="mt-6 flex justify-between">
@@ -1955,19 +1983,42 @@ export default function Evaluation() {
                     </Button>
                   </div>
                   
-                  {/* Afficher les résultats des tests de diagnostic si disponibles */}
-                  {Object.keys(appModeResults).length > 0 && (
-                    <div className="mt-4 p-3 bg-green-100 border border-green-200 rounded-lg">
-                      <h4 className="text-sm font-medium text-green-800 mb-2">Résultats des tests :</h4>
-                      <div className="grid grid-cols-2 gap-2">
-                        {Object.entries(appModeResults).map(([test, passed]) => (
-                          <div key={test} className="flex items-center gap-2 text-sm">
-                            <span className={`w-3 h-3 rounded-full ${
-                              passed ? 'bg-green-500' : 'bg-red-500'
-                            }`}></span>
-                            <span className="text-green-700">{test}</span>
-                          </div>
-                        ))}
+                  {/* Afficher le résumé si les données QR sont disponibles */}
+                  {qrDiagnosticData && (
+                    <div className="mt-4 p-4 bg-white border border-green-300 rounded-lg space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-semibold text-green-800">
+                          📊 Résumé du Diagnostic
+                        </h4>
+                        <Badge variant="default" className="bg-green-600">
+                          {qrDiagnosticData.summary.rate}% réussite
+                        </Badge>
+                      </div>
+                      
+                      <div className="grid grid-cols-4 gap-2 text-center">
+                        <div className="bg-gray-50 rounded p-2">
+                          <div className="text-lg font-bold text-gray-900">{qrDiagnosticData.summary.total}</div>
+                          <div className="text-xs text-gray-600">Total</div>
+                        </div>
+                        <div className="bg-green-50 rounded p-2">
+                          <div className="text-lg font-bold text-green-600">{qrDiagnosticData.summary.passed}</div>
+                          <div className="text-xs text-green-700">Réussis</div>
+                        </div>
+                        <div className="bg-red-50 rounded p-2">
+                          <div className="text-lg font-bold text-red-600">{qrDiagnosticData.summary.failed}</div>
+                          <div className="text-xs text-red-700">Échoués</div>
+                        </div>
+                        <div className="bg-orange-50 rounded p-2">
+                          <div className="text-lg font-bold text-orange-600">{qrDiagnosticData.summary.skipped}</div>
+                          <div className="text-xs text-orange-700">Ignorés</div>
+                        </div>
+                      </div>
+                      
+                      <div className="text-xs text-gray-600 flex items-center gap-2">
+                        <Smartphone className="h-3 w-3" />
+                        <span>{qrDiagnosticData.device} • {qrDiagnosticData.os}</span>
+                        <span>•</span>
+                        <span>{new Date(qrDiagnosticData.date).toLocaleDateString('fr-FR')}</span>
                       </div>
                     </div>
                   )}

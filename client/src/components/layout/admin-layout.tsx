@@ -97,13 +97,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     Rapports Crédits
                   </SidebarLink>
                 )}
-                
-                {/* Configuration Validation - Manager et Admin */}
-                {isAdminOrManager && (
-                  <SidebarLink href="/admin/config/validation" icon={Shield}>
-                    Configuration Validation
-                  </SidebarLink>
-                )}
               </nav>
             </CardContent>
           </Card>

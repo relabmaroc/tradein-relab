@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import {
   Accordion,
   AccordionContent,
@@ -105,12 +106,20 @@ export default function TestConfigurationPanel() {
   // État pour le mode de diagnostic (étape 4)
   const [diagnosticMode, setDiagnosticMode] = useState<'manual' | 'app'>('manual');
   
+  // État pour la validation admin
+  const [requireAdminValidation, setRequireAdminValidation] = useState<boolean>(false);
+  
   // Requête pour charger la configuration actuelle
   const { data: configData, isLoading } = useQuery<{
     selectedTests: string[]
     diagnosticMode?: 'manual' | 'app'
   }>({
     queryKey: ["/api/admin/test-configuration"],
+  });
+  
+  // Requête pour charger la configuration de validation admin
+  const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({
+    queryKey: ["/api/config/require-validation"],
   });
   
   // Met à jour l'état local lorsque les données sont chargées
@@ -124,6 +133,13 @@ export default function TestConfigurationPanel() {
       }
     }
   }, [configData]);
+  
+  // Met à jour l'état de validation admin
+  useEffect(() => {
+    if (validationConfig) {
+      setRequireAdminValidation(validationConfig.requireAdminValidation);
+    }
+  }, [validationConfig]);
   
   // Mutation pour sauvegarder la configuration
   const saveConfigMutation = useMutation({
@@ -146,6 +162,34 @@ export default function TestConfigurationPanel() {
       });
     },
   });
+  
+  // Mutation pour sauvegarder la validation admin
+  const saveValidationMutation = useMutation({
+    mutationFn: async (require: boolean) => {
+      const response = await apiRequest("PATCH", "/api/config/require-validation", { requireAdminValidation: require });
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Configuration mise à jour",
+        description: "La validation admin a été configurée avec succès.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/config/require-validation"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Erreur",
+        description: "Impossible de mettre à jour la configuration de validation.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Gérer le changement du switch de validation admin
+  const handleValidationToggle = (checked: boolean) => {
+    setRequireAdminValidation(checked);
+    saveValidationMutation.mutate(checked);
+  };
   
   // Gérer le changement de sélection des tests
   const handleTestSelection = (testId: string, isSelected: boolean) => {
@@ -191,6 +235,56 @@ export default function TestConfigurationPanel() {
   
   return (
     <div className="space-y-6">
+      {/* Configuration de la validation admin */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Validation manuelle des estimations</CardTitle>
+              <CardDescription>
+                Contrôlez si les prix doivent être validés par un admin avant d'être affichés aux clients
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between p-4 border rounded-lg">
+            <div className="flex items-center gap-3 flex-1">
+              <Shield className="h-5 w-5 text-primary" />
+              <div>
+                <Label htmlFor="require-validation" className="font-medium cursor-pointer">
+                  Validation admin obligatoire
+                </Label>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Si activé, les clients ne verront pas les prix tant qu'un admin ne les aura pas validés
+                </p>
+              </div>
+            </div>
+            <Switch
+              id="require-validation"
+              checked={requireAdminValidation}
+              onCheckedChange={handleValidationToggle}
+              disabled={saveValidationMutation.isPending}
+              data-testid="switch-require-validation"
+            />
+          </div>
+          
+          {requireAdminValidation && (
+            <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex gap-2">
+                <Info className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-medium text-blue-800 mb-1">Workflow de validation activé</h3>
+                  <p className="text-sm text-blue-700">
+                    Les estimations passeront par ces étapes : <strong>Client soumet</strong> → <strong>Admin valide ou demande révision</strong> → <strong>Client voit le prix</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+      
       {/* Configuration de l'étape 4 : Tests configurables */}
       <Card>
         <CardHeader className="pb-3">

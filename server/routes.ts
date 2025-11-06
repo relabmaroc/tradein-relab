@@ -48,7 +48,10 @@ import {
   insertTradeInEventSchema,
   insertTradeInLogisticsSchema,
   workflowStepConfig,
-  insertWorkflowStepConfigSchema
+  insertWorkflowStepConfigSchema,
+  insertShopSchema,
+  insertSubscriptionSchema,
+  insertUserSchema
 } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
@@ -1208,6 +1211,292 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error('Error updating admin validation config:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // ===== MULTI-TENANT: SHOP MANAGEMENT ROUTES =====
+
+  // GET /api/shops - List all shops (global admin only)
+  app.get('/api/shops', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const { query, page, limit } = req.query;
+      
+      const filters = {
+        query: query as string | undefined,
+        page: page ? parseInt(page as string, 10) : undefined,
+        limit: limit ? parseInt(limit as string, 10) : undefined,
+      };
+      
+      const result = await storage.getAllShops(filters);
+      
+      res.status(200).json({
+        ok: true,
+        shops: result.items,
+        total: result.total,
+        page: filters.page || 1,
+        limit: filters.limit || 20,
+      });
+    } catch (error) {
+      console.error('Error fetching shops:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // POST /api/shops - Create a new shop (global admin only)
+  app.post('/api/shops', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const shopData = insertShopSchema.parse(req.body);
+      
+      const newShop = await storage.createShop(shopData);
+      
+      // Create default subscription for the shop
+      const subscriptionData = insertSubscriptionSchema.parse({
+        shopId: newShop.id,
+        plan: req.body.initialPlan || 'starter',
+        status: 'trial',
+        startDate: new Date(),
+        endDate: null,
+        renewalDate: null,
+        graceUntil: null,
+        meta: null,
+      });
+      
+      const subscription = await storage.createSubscription(subscriptionData);
+      
+      res.status(201).json({
+        ok: true,
+        shop: newShop,
+        subscription,
+        message: 'Shop created successfully with trial subscription',
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ ok: false, error: error.errors });
+      }
+      console.error('Error creating shop:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // GET /api/shops/:id - Get shop details (global admin or shop admin)
+  app.get('/api/shops/:id', authenticate, async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.id, 10);
+      
+      if (isNaN(shopId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
+      }
+      
+      // Check permissions: global admin or belongs to this shop
+      if (req.user!.role !== 'admin' && req.user!.shopId !== shopId) {
+        return res.status(403).json({ ok: false, error: 'Access denied' });
+      }
+      
+      const shop = await storage.getShop(shopId);
+      
+      if (!shop) {
+        return res.status(404).json({ ok: false, error: 'Shop not found' });
+      }
+      
+      // Get shop subscription
+      const subscription = await storage.getSubscriptionByShopId(shopId);
+      
+      res.status(200).json({
+        ok: true,
+        shop,
+        subscription,
+      });
+    } catch (error) {
+      console.error('Error fetching shop:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // PATCH /api/shops/:id - Update shop (global admin or shop admin)
+  app.patch('/api/shops/:id', authenticate, async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.id, 10);
+      
+      if (isNaN(shopId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
+      }
+      
+      // Check permissions: global admin or shop admin for this shop
+      if (req.user!.role !== 'admin' && 
+          (req.user!.shopId !== shopId || !['mid_admin', 'manager'].includes(req.user!.role))) {
+        return res.status(403).json({ ok: false, error: 'Access denied' });
+      }
+      
+      const updateData = insertShopSchema.partial().parse(req.body);
+      const updatedShop = await storage.updateShop(shopId, updateData);
+      
+      if (!updatedShop) {
+        return res.status(404).json({ ok: false, error: 'Shop not found' });
+      }
+      
+      res.status(200).json({
+        ok: true,
+        shop: updatedShop,
+        message: 'Shop updated successfully',
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ ok: false, error: error.errors });
+      }
+      console.error('Error updating shop:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // ===== MULTI-TENANT: SUBSCRIPTION MANAGEMENT ROUTES =====
+
+  // GET /api/subscriptions/:shopId - Get subscription for a shop
+  app.get('/api/subscriptions/:shopId', authenticate, async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.shopId, 10);
+      
+      if (isNaN(shopId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
+      }
+      
+      // Check permissions: global admin or belongs to this shop
+      if (req.user!.role !== 'admin' && req.user!.shopId !== shopId) {
+        return res.status(403).json({ ok: false, error: 'Access denied' });
+      }
+      
+      const subscription = await storage.getSubscriptionByShopId(shopId);
+      
+      if (!subscription) {
+        return res.status(404).json({ ok: false, error: 'Subscription not found' });
+      }
+      
+      res.status(200).json({
+        ok: true,
+        subscription,
+      });
+    } catch (error) {
+      console.error('Error fetching subscription:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // PATCH /api/subscriptions/:id - Update subscription (global admin only)
+  app.patch('/api/subscriptions/:id', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const subscriptionId = parseInt(req.params.id, 10);
+      
+      if (isNaN(subscriptionId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid subscription ID' });
+      }
+      
+      const updateData = insertSubscriptionSchema.partial().parse(req.body);
+      const updatedSubscription = await storage.updateSubscription(subscriptionId, updateData);
+      
+      if (!updatedSubscription) {
+        return res.status(404).json({ ok: false, error: 'Subscription not found' });
+      }
+      
+      res.status(200).json({
+        ok: true,
+        subscription: updatedSubscription,
+        message: 'Subscription updated successfully',
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ ok: false, error: error.errors });
+      }
+      console.error('Error updating subscription:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // ===== MULTI-TENANT: USER MANAGEMENT BY SHOP ROUTES =====
+
+  // GET /api/shops/:shopId/users - List users for a shop (hierarchical)
+  app.get('/api/shops/:shopId/users', authenticate, async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.shopId, 10);
+      
+      if (isNaN(shopId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
+      }
+      
+      // Check permissions: global admin or belongs to this shop
+      if (req.user!.role !== 'admin' && req.user!.shopId !== shopId) {
+        return res.status(403).json({ ok: false, error: 'Access denied' });
+      }
+      
+      const { role, q } = req.query;
+      
+      const filters = {
+        role: role as string | undefined,
+        q: q as string | undefined,
+      };
+      
+      const users = await storage.getUsersByShopId(shopId, filters);
+      
+      res.status(200).json({
+        ok: true,
+        users,
+        total: users.length,
+      });
+    } catch (error) {
+      console.error('Error fetching shop users:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // POST /api/shops/:shopId/users - Create user in a shop (shop admin or global admin)
+  app.post('/api/shops/:shopId/users', authenticate, async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.shopId, 10);
+      
+      if (isNaN(shopId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
+      }
+      
+      // Check permissions: global admin or shop admin for this shop
+      if (req.user!.role !== 'admin' && 
+          (req.user!.shopId !== shopId || !['mid_admin', 'manager'].includes(req.user!.role))) {
+        return res.status(403).json({ ok: false, error: 'Access denied' });
+      }
+      
+      // Parse and validate user data
+      const userData = insertUserSchema.parse({
+        ...req.body,
+        shopId, // Force shopId from URL
+      });
+      
+      // Verify that the shop exists
+      const shop = await storage.getShop(shopId);
+      if (!shop) {
+        return res.status(404).json({ ok: false, error: 'Shop not found' });
+      }
+      
+      // If managerId is provided, verify the manager exists and belongs to the shop
+      if (userData.managerId) {
+        const manager = await storage.getUser(userData.managerId);
+        if (!manager || manager.shopId !== shopId) {
+          return res.status(400).json({ ok: false, error: 'Invalid manager ID' });
+        }
+      }
+      
+      const newUser = await storage.createUser(userData);
+      
+      // Remove password from response
+      const { password, ...userWithoutPassword } = newUser;
+      
+      res.status(201).json({
+        ok: true,
+        user: userWithoutPassword,
+        message: 'User created successfully in shop',
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ ok: false, error: error.errors });
+      }
+      console.error('Error creating shop user:', error);
       res.status(500).json({ ok: false, error: (error as Error).message });
     }
   });

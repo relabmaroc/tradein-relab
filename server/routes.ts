@@ -1351,6 +1351,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== MULTI-TENANT: SUBSCRIPTION MANAGEMENT ROUTES =====
 
+  // GET /api/subscriptions/all - Get all subscriptions (global admin only)
+  app.get('/api/subscriptions/all', authenticate, requireRole('global_admin'), async (req: Request, res: Response) => {
+    try {
+      const subscriptions = await storage.getAllSubscriptions();
+      
+      res.status(200).json({
+        ok: true,
+        subscriptions,
+        total: subscriptions.length,
+      });
+    } catch (error) {
+      console.error('Error fetching all subscriptions:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // GET /api/subscriptions/:shopId - Get subscription for a shop
   app.get('/api/subscriptions/:shopId', authenticate, async (req: Request, res: Response) => {
     try {
@@ -1381,8 +1397,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST /api/shops/:shopId/subscriptions - Create subscription for a shop (global admin only)
+  app.post('/api/shops/:shopId/subscriptions', authenticate, requireRole('global_admin'), async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.shopId, 10);
+      
+      if (isNaN(shopId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
+      }
+      
+      // Verify that the shop exists
+      const shop = await storage.getShop(shopId);
+      if (!shop) {
+        return res.status(404).json({ ok: false, error: 'Shop not found' });
+      }
+      
+      const subscriptionData = insertSubscriptionSchema.parse({
+        ...req.body,
+        shopId,
+      });
+      
+      const newSubscription = await storage.createSubscription(subscriptionData);
+      
+      res.status(201).json({
+        ok: true,
+        subscription: newSubscription,
+        message: 'Subscription created successfully',
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ ok: false, error: error.errors });
+      }
+      console.error('Error creating subscription:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // PATCH /api/subscriptions/:id - Update subscription (global admin only)
-  app.patch('/api/subscriptions/:id', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+  app.patch('/api/subscriptions/:id', authenticate, requireRole('global_admin'), async (req: Request, res: Response) => {
     try {
       const subscriptionId = parseInt(req.params.id, 10);
       

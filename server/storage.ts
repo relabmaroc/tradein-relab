@@ -52,6 +52,7 @@ export interface IStorage {
   
   // Subscription operations
   getSubscription(id: number): Promise<Subscription | undefined>;
+  getAllSubscriptions(): Promise<Subscription[]>;
   getSubscriptionByShopId(shopId: number): Promise<Subscription | undefined>;
   createSubscription(subscription: InsertSubscription): Promise<Subscription>;
   updateSubscription(id: number, subscriptionData: Partial<Subscription>): Promise<Subscription | undefined>;
@@ -738,6 +739,10 @@ export class MemStorage implements IStorage {
   // Subscription operations
   async getSubscription(id: number): Promise<Subscription | undefined> {
     return this.subscriptions.find(subscription => subscription.id === id);
+  }
+  
+  async getAllSubscriptions(): Promise<Subscription[]> {
+    return [...this.subscriptions];
   }
   
   async getSubscriptionByShopId(shopId: number): Promise<Subscription | undefined> {
@@ -3386,6 +3391,16 @@ class DrizzleStorage extends MemStorage {
     } catch (error) {
       console.error('[DrizzleStorage] Error getting subscription:', error);
       return undefined;
+    }
+  }
+
+  async getAllSubscriptions(): Promise<Subscription[]> {
+    try {
+      const result = await db.select().from(subscriptions).orderBy(desc(subscriptions.createdAt));
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting all subscriptions:', error);
+      return [];
     }
   }
 

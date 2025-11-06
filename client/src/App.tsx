@@ -16,6 +16,7 @@ import Profile from "@/pages/profile";
 import AdminDashboard from "@/pages/admin/admin-dashboard";
 import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";
 import ManagerDashboard from "@/pages/admin/manager-dashboard";
+import GlobalAdminDashboard from "@/pages/admin/global-admin-dashboard";
 import CreditReport from "@/pages/admin/credit-report";
 
 import PricingManagement from "@/pages/admin/pricing-management";
@@ -110,6 +111,13 @@ function Router() {
       <Route path="/screen-grade" component={ScreenGrade} />
       <ProtectedRoute path="/notifications" component={Dashboard} />
       <ProtectedRoute path="/profile" component={Profile} />
+      
+      {/* Route super admin (global_admin) */}
+      <RoleProtectedRoute 
+        path="/global-admin" 
+        component={GlobalAdminDashboard} 
+        roles={["global_admin"]} 
+      />
       
       {/* Routes administrateurs (admin complet) */}
       <RoleProtectedRoute 

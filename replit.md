@@ -1,7 +1,7 @@
 # Trade-In Evaluation Platform
 
 ## Overview
-This platform is a comprehensive smartphone trade-in evaluation system. It uses AI-powered image analysis to assess device condition and provides multi-tier user access (Client, Manager, Admin). The core purpose is to facilitate accurate device evaluation and dynamic pricing management, leveraging multiple AI services for enhanced accuracy.
+This platform is a comprehensive smartphone trade-in evaluation system with **multi-tenant SaaS architecture**. It uses AI-powered image analysis to assess device condition and provides hierarchical user access (Commercial, Manager, Admin, Global Admin) with subscription-based access control. The core purpose is to facilitate accurate device evaluation, dynamic pricing management, and multi-shop operations, leveraging multiple AI services for enhanced accuracy.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -35,6 +35,39 @@ Preferred communication style: Simple, everyday language.
 - **Pricing System**: Implements both coefficient-based and dynamic parameter-based pricing, with automatic price updates based on Market KPI recommendations and configurable dynamic discount rules. Includes advanced grade type system for screen and case evaluations.
 - **Market KPI System**: Facilitates Excel upload for market data, automatic KPI calculations (Stock Pressure Ratio, Aging Penalty), and AI-driven price recommendations with approval/rejection workflow.
 - **Estimation Validation Workflow**: Manual admin approval system where admins review and validate estimations before clients see final prices. Supports three states: pending (awaiting validation), validated (approved), and revision (requires client to resubmit). Includes Slack notifications with admin links and in-app status messages for clients.
+
+## Recent Changes (November 2025)
+
+### Multi-Tenant Architecture Implementation
+- **Shops Table**: Created with support for multiple tenants (name, address, phone, email, createdAt)
+- **Subscriptions Table**: Subscription management with status tracking (active, suspended, cancelled, expired, trial), billing periods, and price fields
+- **User Hierarchy**: Extended users table with shopId, managerId references for hierarchical organization
+- **Role System**: Implemented four-tier role hierarchy (commercial → manager → admin → global_admin) replacing previous client/manager/admin system
+- **Scope-Based RBAC**: Created comprehensive permission system in `server/utils/rbac.ts` with granular scopes:
+  - `read:own` - View own data
+  - `read:shop` - View shop-wide data
+  - `write:shop` - Modify shop data
+  - `admin:shop` - Full shop administration
+  - `admin:*` - Global administration
+
+### Authentication & Authorization Enhancements
+- **requireAuth**: Base authentication middleware
+- **requireRole**: Hierarchical role-based access control
+- **requireActiveSubscription**: Subscription status validation middleware
+- **Multi-tenant Isolation**: Automatic filtering by shop context in storage layer
+
+### Backend Infrastructure
+- **Storage Layer**: Extended DrizzleStorage with shops, subscriptions, and hierarchical user management
+- **REST Endpoints**: Complete CRUD operations for:
+  - `/api/shops` - Shop management (global admin)
+  - `/api/shops/:shopId/subscriptions` - Subscription management
+  - `/api/shops/:shopId/users` - Hierarchical user management
+- **Seed Script**: Comprehensive demo data generator (`server/seeds/tenant-seed.ts`) creating 3 shops with hierarchical users
+
+### Technical Alignment
+- **Role Consistency**: Aligned all role references across schema, RBAC, authentication, and seed scripts
+- **Default Role**: New user registrations default to "commercial" role
+- **Schema Migration**: Added missing shop columns (address, phone, email) for complete tenant profiles
 
 ## External Dependencies
 

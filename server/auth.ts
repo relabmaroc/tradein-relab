@@ -40,7 +40,7 @@ export async function registerUser(userData: RegisterUserInput) {
     email: userData.email,
     password: hashPassword(userData.password),
     phone: userData.phone || null,
-    role: userData.role || "client", // Rôle par défaut
+    role: userData.role || "commercial", // Rôle par défaut
     credits: 0, // Crédits initiaux
   };
 
@@ -125,7 +125,7 @@ export async function currentUser(req: Request, res: Response, next: NextFunctio
  * Alias de authorize() pour plus de clarté dans le code
  * Protège les routes selon le niveau d'accès requis
  * 
- * @param role - Rôle minimum requis ('client', 'manager', 'admin')
+ * @param role - Rôle minimum requis ('commercial', 'manager', 'admin', 'global_admin')
  * @returns Middleware d'autorisation
  * 
  * @example
@@ -135,11 +135,12 @@ export async function currentUser(req: Request, res: Response, next: NextFunctio
  * // Route accessible uniquement aux admins
  * router.post('/admin/config', authenticate, requireRole('admin'), handler);
  */
-export function requireRole(role: 'client' | 'manager' | 'admin') {
+export function requireRole(role: 'commercial' | 'manager' | 'admin' | 'global_admin') {
   const roleHierarchy: Record<string, string[]> = {
-    'client': ['client', 'manager', 'admin'],
-    'manager': ['manager', 'admin'],
-    'admin': ['admin']
+    'commercial': ['commercial', 'manager', 'admin', 'global_admin'],
+    'manager': ['manager', 'admin', 'global_admin'],
+    'admin': ['admin', 'global_admin'],
+    'global_admin': ['global_admin']
   };
   
   return authorize(roleHierarchy[role]);

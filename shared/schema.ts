@@ -6,6 +6,9 @@ import { z } from "zod";
 export const shops = pgTable("shops", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  address: text("address"),
+  phone: text("phone"),
+  email: text("email"),
   status: text("status").notNull().default("active"), // active, suspended, closed
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -36,7 +39,7 @@ export const users = pgTable("users", {
   verificationToken: text("verification_token"),
   verificationTokenExpiry: timestamp("verification_token_expiry"),
   phone: text("phone"),
-  role: text("role").notNull().default("commercial"), // commercial, manager, admin
+  role: text("role").notNull().default("commercial"), // commercial, manager, admin, global_admin
   shopId: integer("shop_id").references(() => shops.id, { onDelete: "set null" }), // Shop/tenant association
   managerId: integer("manager_id").references((): any => users.id, { onDelete: "set null" }), // Reporting hierarchy
   credits: integer("credits").notNull().default(0),

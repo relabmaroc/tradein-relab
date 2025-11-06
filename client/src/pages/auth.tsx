@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useAuth, loginSchema, registerSchema } from "@/components/auth/auth-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -310,12 +310,19 @@ export default function AuthPage() {
                     </form>
                   </Form>
                 </CardContent>
-                <CardFooter className="flex flex-col">
+                <CardFooter className="flex flex-col gap-2">
                   <div className="text-sm text-muted-foreground text-center mt-4">
                     Déjà un compte ?{" "}
                     <Button variant="link" className="p-0" onClick={() => setActiveTab("login")}>
                       Se connecter
                     </Button>
+                  </div>
+                  <div className="text-sm text-center">
+                    <Link href="/pricing">
+                      <Button variant="link" className="p-0 text-primary">
+                        Voir les tarifs et fonctionnalités
+                      </Button>
+                    </Link>
                   </div>
                 </CardFooter>
               </TabsContent>

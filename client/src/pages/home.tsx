@@ -51,13 +51,24 @@ export default function Home() {
                 </Button>
               </Link>
               {!isAuthenticated && (
-                <Button 
-                  onClick={openLoginModal}
-                  className="bg-blue-800 hover:bg-blue-900 text-white text-lg font-semibold px-8 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
-                  size="lg"
-                >
-                  Sign In
-                </Button>
+                <>
+                  <Link href="/pricing">
+                    <Button 
+                      variant="outline"
+                      className="bg-transparent border-2 border-white text-white hover:bg-white hover:text-blue-600 text-lg font-semibold px-8 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
+                      size="lg"
+                    >
+                      Voir les tarifs
+                    </Button>
+                  </Link>
+                  <Button 
+                    onClick={openLoginModal}
+                    className="bg-blue-800 hover:bg-blue-900 text-white text-lg font-semibold px-8 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
+                    size="lg"
+                  >
+                    Sign In
+                  </Button>
+                </>
               )}
               {isAuthenticated && (
                 <Link href="/admin/mid?tab=tests">

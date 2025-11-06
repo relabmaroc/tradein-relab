@@ -185,8 +185,8 @@ export default function EvaluationResults({
                   Veuillez vérifier les notifications pour plus de détails et soumettre à nouveau votre estimation après corrections.
                 </p>
               </div>
-            ) : !tradeInId ? (
-              /* Nouvelle évaluation - afficher le prix mais masqué */
+            ) : !tradeInId && shouldHidePrice ? (
+              /* Nouvelle évaluation - validation requise - prix masqué */
               <div className="bg-blue-50 border border-blue-200 rounded-md p-6">
                 <div className="flex justify-between items-center mb-4">
                   <span className="text-sm font-medium text-blue-700">Estimation calculée :</span>
@@ -199,6 +199,14 @@ export default function EvaluationResults({
                   Cliquez sur "Soumettre pour validation" ci-dessous pour que nos experts vérifient votre offre. Le prix final vous sera communiqué après validation.
                 </p>
               </div>
+            ) : !tradeInId ? (
+              /* Nouvelle évaluation - validation non requise - afficher le prix */
+              <>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium text-gray-500">Trade-In Value:</span>
+                  <span className="text-3xl font-bold text-primary-600">${evaluationValue.toFixed(2)}</span>
+                </div>
+              </>
             ) : (
               /* Trade-in validé - afficher le prix final */
               <>
@@ -259,8 +267,8 @@ export default function EvaluationResults({
           </div>
           
           {/* Boutons d'action selon l'état */}
-          {!tradeInId ? (
-            /* Nouvelle évaluation - bouton pour soumettre */
+          {!tradeInId && shouldHidePrice ? (
+            /* Nouvelle évaluation avec validation requise - bouton pour soumettre */
             <div className="mt-6 border-t border-gray-200 pt-4">
               <div className="flex flex-col space-y-4">
                 <div className="sm:flex sm:items-center sm:justify-between">
@@ -271,6 +279,23 @@ export default function EvaluationResults({
                     </Button>
                     <Button onClick={onAccept} className="bg-blue-600 hover:bg-blue-700">
                       Soumettre pour validation
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : !tradeInId ? (
+            /* Nouvelle évaluation sans validation requise - boutons Accept/Decline directs */
+            <div className="mt-6 border-t border-gray-200 pt-4">
+              <div className="flex flex-col space-y-4">
+                <div className="sm:flex sm:items-center sm:justify-between">
+                  <p className="text-sm text-gray-500">Cette offre est valide pour les 7 prochains jours. En acceptant, vous recevrez la documentation officielle.</p>
+                  <div className="mt-4 sm:mt-0 flex space-x-3">
+                    <Button variant="outline" onClick={onDecline}>
+                      Décliner
+                    </Button>
+                    <Button onClick={onAccept}>
+                      Accepter l'offre
                     </Button>
                   </div>
                 </div>

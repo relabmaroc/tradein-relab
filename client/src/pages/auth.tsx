@@ -30,6 +30,15 @@ export default function AuthPage() {
   const [location, navigate] = useLocation();
   const { isAuthenticated, loginMutation, registerMutation } = useAuth();
 
+  // Détecter le paramètre ?tab=register dans l'URL
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tab = urlParams.get('tab');
+    if (tab === 'register') {
+      setActiveTab('register');
+    }
+  }, []);
+
   // Rediriger vers le tableau de bord si déjà connecté
   useEffect(() => {
     if (isAuthenticated) {

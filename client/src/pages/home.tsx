@@ -61,13 +61,14 @@ export default function Home() {
                       Voir les tarifs
                     </Button>
                   </Link>
-                  <Button 
-                    onClick={openLoginModal}
-                    className="bg-blue-800 hover:bg-blue-900 text-white text-lg font-semibold px-8 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
-                    size="lg"
-                  >
-                    Sign In
-                  </Button>
+                  <Link href="/auth?tab=register">
+                    <Button 
+                      className="bg-blue-800 hover:bg-blue-900 text-white text-lg font-semibold px-8 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
+                      size="lg"
+                    >
+                      Sign In
+                    </Button>
+                  </Link>
                 </>
               )}
               {isAuthenticated && (

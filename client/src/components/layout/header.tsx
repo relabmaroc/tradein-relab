@@ -118,6 +118,25 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
+      links.push(
+        <NavigationMenuItem key="evaluation">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/evaluation">
+              Nouvelle évaluation
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
+      
+      links.push(
+        <NavigationMenuItem key="support">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/support">
+              Support
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
 
     }
     
@@ -126,18 +145,8 @@ export default function Header() {
       links.push(
         <NavigationMenuItem key="admin-validations">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/trade-ins">
+            <Link href="/admin/estimations">
               Validations
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
-      
-      links.push(
-        <NavigationMenuItem key="test-config">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/mid?tab=tests">
-              Config. Tests
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -150,8 +159,6 @@ export default function Header() {
           </NavigationMenuLink>
         </NavigationMenuItem>
       );
-      
-
       
       links.push(
         <NavigationMenuItem key="admin-market-kpi">
@@ -166,13 +173,25 @@ export default function Header() {
       links.push(
         <NavigationMenuItem key="admin-repairs">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/repairs">
+            <Link href="/repairs">
               Réparations
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
       );
-      
+    }
+    
+    // Liens spécifiques aux admins uniquement
+    if (user?.role === "admin") {
+      links.push(
+        <NavigationMenuItem key="admin-users">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/admin/users">
+              Utilisateurs
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
     }
     
     return links;
@@ -264,10 +283,21 @@ export default function Header() {
                     
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                        <Link href="/communication">
+                        <Link href="/evaluation">
+                          <div className="flex items-center">
+                            <Smartphone className="mr-2 h-4 w-4" />
+                            Nouvelle évaluation
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                        <Link href="/support">
                           <div className="flex items-center">
                             <Headphones className="mr-2 h-4 w-4" />
-                            Communication
+                            Support
                           </div>
                         </Link>
                       </Button>

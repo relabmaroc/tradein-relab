@@ -166,7 +166,7 @@ export default function TestConfigurationPanel() {
   // Mutation pour sauvegarder la validation admin
   const saveValidationMutation = useMutation({
     mutationFn: async (require: boolean) => {
-      const response = await apiRequest("PATCH", "/api/config/require-validation", { requireAdminValidation: require });
+      const response = await apiRequest("PATCH", "/api/config/require-validation", { enabled: require });
       return await response.json();
     },
     onSuccess: () => {

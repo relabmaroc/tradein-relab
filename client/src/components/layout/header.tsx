@@ -83,8 +83,21 @@ export default function Header() {
   const getNavLinks = () => {
     const links = [];
     
+    // Lien pour le super admin (global_admin)
+    if (user?.role === "global_admin") {
+      links.push(
+        <NavigationMenuItem key="global-admin">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/global-admin">
+              Administration Globale
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
+    }
+    
     // Liens communs à tous les utilisateurs authentifiés
-    if (isAuthenticated) {
+    if (isAuthenticated && user?.role !== "global_admin") {
       links.push(
         <NavigationMenuItem key="dashboard">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
@@ -206,52 +219,75 @@ export default function Header() {
                   </div>
                 </div>
                 
-                <SheetClose asChild>
-                  <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                    <Link href="/dashboard">
-                      <div className="flex items-center">
-                        <BarChart className="mr-2 h-4 w-4" />
-                        Tableau de bord
-                      </div>
-                    </Link>
-                  </Button>
-                </SheetClose>
+                {user?.role === "global_admin" && (
+                  <>
+                    <div className="pt-2 pb-2">
+                      <div className="text-sm font-medium text-header-foreground/70 pl-1">Super Admin</div>
+                    </div>
+                    
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                        <Link href="/global-admin">
+                          <div className="flex items-center">
+                            <Settings className="mr-2 h-4 w-4" />
+                            Administration Globale
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                  </>
+                )}
                 
-                <SheetClose asChild>
-                  <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                    <Link href="/trade-ins">
-                      <div className="flex items-center">
-                        <Smartphone className="mr-2 h-4 w-4" />
-                        Mes trade-ins
-                      </div>
-                    </Link>
-                  </Button>
-                </SheetClose>
+                {user?.role !== "global_admin" && (
+                  <>
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                        <Link href="/dashboard">
+                          <div className="flex items-center">
+                            <BarChart className="mr-2 h-4 w-4" />
+                            Tableau de bord
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
                 
-                <SheetClose asChild>
-                  <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                    <Link href="/communication">
-                      <div className="flex items-center">
-                        <Headphones className="mr-2 h-4 w-4" />
-                        Communication
-                      </div>
-                    </Link>
-                  </Button>
-                </SheetClose>
-                
-                <SheetClose asChild>
-                  <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                    <Link href="/notifications">
-                      <div className="flex items-center">
-                        <Bell className="mr-2 h-4 w-4" />
-                        Notifications
-                        {unreadNotifications > 0 && (
-                          <Badge variant="secondary" className="ml-2">{unreadNotifications}</Badge>
-                        )}
-                      </div>
-                    </Link>
-                  </Button>
-                </SheetClose>
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                        <Link href="/trade-ins">
+                          <div className="flex items-center">
+                            <Smartphone className="mr-2 h-4 w-4" />
+                            Mes trade-ins
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                        <Link href="/communication">
+                          <div className="flex items-center">
+                            <Headphones className="mr-2 h-4 w-4" />
+                            Communication
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                        <Link href="/notifications">
+                          <div className="flex items-center">
+                            <Bell className="mr-2 h-4 w-4" />
+                            Notifications
+                            {unreadNotifications > 0 && (
+                              <Badge variant="secondary" className="ml-2">{unreadNotifications}</Badge>
+                            )}
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                  </>
+                )}
                 
                 {(user?.role === "admin" || user?.role === "mid_admin") && (
                   <>
@@ -392,6 +428,16 @@ export default function Header() {
             </div>
           </Link>
         </DropdownMenuItem>
+        {user?.role === "global_admin" && (
+          <DropdownMenuItem asChild>
+            <Link href="/global-admin">
+              <div className="flex items-center">
+                <Settings className="mr-2 h-4 w-4" />
+                Administration Globale
+              </div>
+            </Link>
+          </DropdownMenuItem>
+        )}
         {user?.role === "admin" && (
           <>
             <DropdownMenuItem asChild>

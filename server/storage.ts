@@ -1,5 +1,6 @@
 import { 
   Shop, InsertShop,
+  PlanConfig, InsertPlanConfig,
   Subscription, InsertSubscription,
   User, InsertUser, 
   TradeIn, InsertTradeIn,
@@ -33,8 +34,8 @@ import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { shops, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig } from "@shared/schema";
-import { eq, desc, like, and, or } from "drizzle-orm";
+import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig } from "@shared/schema";
+import { eq, desc, like, and, or, gte, count } from "drizzle-orm";
 
 // Créer un store de session en mémoire
 const MemoryStore = createMemoryStore(session);
@@ -50,12 +51,22 @@ export interface IStorage {
   createShop(shop: InsertShop): Promise<Shop>;
   updateShop(id: number, shopData: Partial<Shop>): Promise<Shop | undefined>;
   
+  // Plan Config operations
+  getPlanConfig(planId: string): Promise<PlanConfig | undefined>;
+  getAllPlanConfigs(activeOnly?: boolean): Promise<PlanConfig[]>;
+  createPlanConfig(planConfig: InsertPlanConfig): Promise<PlanConfig>;
+  updatePlanConfig(id: number, planConfigData: Partial<PlanConfig>): Promise<PlanConfig | undefined>;
+  
   // Subscription operations
   getSubscription(id: number): Promise<Subscription | undefined>;
   getAllSubscriptions(): Promise<Subscription[]>;
   getSubscriptionByShopId(shopId: number): Promise<Subscription | undefined>;
   createSubscription(subscription: InsertSubscription): Promise<Subscription>;
   updateSubscription(id: number, subscriptionData: Partial<Subscription>): Promise<Subscription | undefined>;
+  
+  // Subscription Usage Stats
+  getShopUserCount(shopId: number): Promise<number>;
+  getShopEvaluationCount(shopId: number, startDate?: Date): Promise<number>;
   
   // User operations
   getUser(id: number): Promise<User | undefined>;
@@ -736,6 +747,23 @@ export class MemStorage implements IStorage {
     return updatedShop;
   }
   
+  // Plan Config operations (stubs - not used in memory storage)
+  async getPlanConfig(planId: string): Promise<PlanConfig | undefined> {
+    return undefined;
+  }
+
+  async getAllPlanConfigs(activeOnly: boolean = false): Promise<PlanConfig[]> {
+    return [];
+  }
+
+  async createPlanConfig(planConfig: InsertPlanConfig): Promise<PlanConfig> {
+    throw new Error('PlanConfig operations not supported in memory storage');
+  }
+
+  async updatePlanConfig(id: number, planConfigData: Partial<PlanConfig>): Promise<PlanConfig | undefined> {
+    return undefined;
+  }
+  
   // Subscription operations
   async getSubscription(id: number): Promise<Subscription | undefined> {
     return this.subscriptions.find(subscription => subscription.id === id);
@@ -778,6 +806,23 @@ export class MemStorage implements IStorage {
     this.subscriptions[subscriptionIndex] = updatedSubscription;
     
     return updatedSubscription;
+  }
+  
+  // Subscription Usage Stats (stubs for memory storage)
+  async getShopUserCount(shopId: number): Promise<number> {
+    return this.users.filter(u => u.shopId === shopId).length;
+  }
+
+  async getShopEvaluationCount(shopId: number, startDate?: Date): Promise<number> {
+    const shopUsers = this.users.filter(u => u.shopId === shopId);
+    const shopUserIds = shopUsers.map(u => u.id);
+    let evaluations = this.tradeIns.filter(t => shopUserIds.includes(t.userId));
+    
+    if (startDate) {
+      evaluations = evaluations.filter(t => t.createdAt && t.createdAt >= startDate);
+    }
+    
+    return evaluations.length;
   }
   
   // TradeIn operations
@@ -3383,6 +3428,53 @@ class DrizzleStorage extends MemStorage {
     }
   }
 
+  // Plan Config operations
+  async getPlanConfig(planId: string): Promise<PlanConfig | undefined> {
+    try {
+      const result = await db.select().from(planConfigs).where(eq(planConfigs.planId, planId)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting plan config:', error);
+      return undefined;
+    }
+  }
+
+  async getAllPlanConfigs(activeOnly: boolean = false): Promise<PlanConfig[]> {
+    try {
+      const query = db.select().from(planConfigs);
+      const result = activeOnly 
+        ? await query.where(eq(planConfigs.isActive, true)).orderBy(planConfigs.sortOrder)
+        : await query.orderBy(planConfigs.sortOrder);
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting all plan configs:', error);
+      return [];
+    }
+  }
+
+  async createPlanConfig(planConfig: InsertPlanConfig): Promise<PlanConfig> {
+    try {
+      const result = await db.insert(planConfigs).values(planConfig).returning();
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error creating plan config:', error);
+      throw error;
+    }
+  }
+
+  async updatePlanConfig(id: number, planConfigData: Partial<PlanConfig>): Promise<PlanConfig | undefined> {
+    try {
+      const result = await db.update(planConfigs)
+        .set({ ...planConfigData, updatedAt: new Date() })
+        .where(eq(planConfigs.id, id))
+        .returning();
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating plan config:', error);
+      return undefined;
+    }
+  }
+
   // Subscription operations
   async getSubscription(id: number): Promise<Subscription | undefined> {
     try {
@@ -3434,6 +3526,38 @@ class DrizzleStorage extends MemStorage {
     } catch (error) {
       console.error('[DrizzleStorage] Error updating subscription:', error);
       return undefined;
+    }
+  }
+
+  // Subscription Usage Stats
+  async getShopUserCount(shopId: number): Promise<number> {
+    try {
+      const result = await db.select({ count: count() })
+        .from(users)
+        .where(eq(users.shopId, shopId));
+      return result[0]?.count || 0;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting shop user count:', error);
+      return 0;
+    }
+  }
+
+  async getShopEvaluationCount(shopId: number, startDate?: Date): Promise<number> {
+    try {
+      const conditions = [eq(users.shopId, shopId)];
+      if (startDate) {
+        conditions.push(gte(tradeIns.createdAt, startDate));
+      }
+      
+      const result = await db.select({ count: count() })
+        .from(tradeIns)
+        .innerJoin(users, eq(tradeIns.userId, users.id))
+        .where(and(...conditions));
+      
+      return result[0]?.count || 0;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting shop evaluation count:', error);
+      return 0;
     }
   }
 

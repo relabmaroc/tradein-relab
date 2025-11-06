@@ -60,6 +60,7 @@ import SupportTickets from "@/pages/support/tickets";
 import TicketDetail from "@/pages/support/ticketDetail";
 import ChatSupport from "@/pages/support/chat";
 import TradeInDetail from "@/pages/trade-in-detail";
+import Pricing from "@/pages/pricing";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -72,6 +73,7 @@ function Router() {
       {/* Routes publiques */}
       <Route path="/" component={Home} />
       <Route path="/auth" component={Auth} />
+      <Route path="/pricing" component={Pricing} />
       <Route path="/test-gemini" component={TestGemini} />
       <Route path="/test-gemini-prompt" component={TestGeminiPrompt} />
       <Route path="/custom-analyzer" component={CustomAnalyzer} />

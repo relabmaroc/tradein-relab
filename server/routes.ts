@@ -290,6 +290,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Routes d'inventaire partenaire supprimées pour reset complet
 
+  // Public API Routes (no authentication required)
+  app.get('/api/public/plans', async (req: Request, res: Response) => {
+    try {
+      const plans = await storage.getAllPlanConfigs(true); // Only active plans
+      
+      const formattedPlans = plans.map(plan => ({
+        planId: plan.planId,
+        displayName: plan.displayName,
+        description: plan.description,
+        monthlyPrice: plan.monthlyPriceCents / 100, // Convert cents to euros
+        currency: 'EUR',
+        limits: {
+          maxUsers: plan.maxUsers === 999999 ? 'Illimité' : plan.maxUsers,
+          maxEvaluationsPerMonth: plan.maxEvaluationsPerMonth === 999999 ? 'Illimité' : plan.maxEvaluationsPerMonth,
+        },
+        features: plan.features || [],
+        permissions: {
+          aiAnalysis: plan.allowAiAnalysis,
+          repairWorkflow: plan.allowRepairWorkflow,
+          warehouseManagement: plan.allowWarehouseManagement,
+          dataWipeProof: plan.allowDataWipeProof,
+          advancedReporting: plan.allowAdvancedReporting,
+          prioritySupport: plan.allowPrioritySupport,
+          customBranding: plan.allowCustomBranding,
+          apiAccess: plan.allowApiAccess,
+        },
+        recommended: plan.planId === 'professional', // Highlight Professional plan
+      }));
+      
+      res.status(200).json({ ok: true, data: formattedPlans });
+    } catch (error) {
+      console.error('[Public API] Error fetching plans:', error);
+      res.status(500).json({ ok: false, error: 'Erreur lors de la récupération des plans' });
+    }
+  });
+
   // Auth Routes
   app.post('/api/auth/register', async (req: Request, res: Response) => {
     try {

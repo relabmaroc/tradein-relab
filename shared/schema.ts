@@ -14,12 +14,45 @@ export const shops = pgTable("shops", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Subscription Plan Configurations - Define available plans with pricing and limits
+export const planConfigs = pgTable("plan_configs", {
+  id: serial("id").primaryKey(),
+  planId: text("plan_id").notNull().unique(), // starter, professional, enterprise
+  displayName: text("display_name").notNull(), // User-friendly name
+  monthlyPriceCents: integer("monthly_price_cents").notNull(), // Price in cents (e.g., 4900 = 49.00€)
+  
+  // User & Evaluation Limits
+  maxUsers: integer("max_users").notNull(), // Maximum users per shop
+  maxEvaluationsPerMonth: integer("max_evaluations_per_month").notNull(), // Monthly evaluation quota
+  
+  // Feature Flags
+  allowAiAnalysis: boolean("allow_ai_analysis").notNull().default(false), // AI-powered device analysis
+  allowRepairWorkflow: boolean("allow_repair_workflow").notNull().default(false), // Advanced repair management
+  allowWarehouseManagement: boolean("allow_warehouse_management").notNull().default(false), // Warehouse & inventory
+  allowDataWipeProof: boolean("allow_data_wipe_proof").notNull().default(false), // Data wipe certification
+  allowAdvancedReporting: boolean("allow_advanced_reporting").notNull().default(false), // Analytics & reports
+  allowPrioritySupport: boolean("allow_priority_support").notNull().default(false), // Priority customer support
+  allowCustomBranding: boolean("allow_custom_branding").notNull().default(false), // White-label branding
+  allowApiAccess: boolean("allow_api_access").notNull().default(false), // API access
+  
+  // Display & Marketing
+  description: text("description"), // Marketing description
+  features: jsonb("features"), // Array of feature highlights for pricing page
+  
+  // Admin Control
+  isActive: boolean("is_active").notNull().default(true), // Show on pricing page
+  sortOrder: integer("sort_order").notNull().default(0), // Display order on pricing page
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Subscriptions model - Manage shop subscriptions
 export const subscriptions = pgTable("subscriptions", {
   id: serial("id").primaryKey(),
   shopId: integer("shop_id").notNull().references(() => shops.id, { onDelete: "cascade" }),
-  plan: text("plan").notNull().default("basic"), // basic, pro, enterprise
-  status: text("status").notNull().default("active"), // active, past_due, canceled, trialing
+  plan: text("plan").notNull().default("starter"), // References planConfigs.planId: starter, professional, enterprise
+  status: text("status").notNull().default("active"), // active, past_due, canceled, trial
   startDate: timestamp("start_date").notNull().defaultNow(),
   endDate: timestamp("end_date"),
   renewalDate: timestamp("renewal_date"),
@@ -187,6 +220,12 @@ export const creditTransactions = pgTable("credit_transactions", {
 
 // Insert schemas
 export const insertShopSchema = createInsertSchema(shops).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPlanConfigSchema = createInsertSchema(planConfigs).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -479,6 +518,9 @@ export type BuyerProfileInsert = z.infer<typeof buyerProfileInsertSchema>;
 // Type exports
 export type Shop = typeof shops.$inferSelect;
 export type InsertShop = z.infer<typeof insertShopSchema>;
+
+export type PlanConfig = typeof planConfigs.$inferSelect;
+export type InsertPlanConfig = z.infer<typeof insertPlanConfigSchema>;
 
 export type Subscription = typeof subscriptions.$inferSelect;
 export type InsertSubscription = z.infer<typeof insertSubscriptionSchema>;

@@ -1,0 +1,49 @@
+⚙️ Prompt Replit — Corriger migrations (USING casts) + rename amount→credits + seed
+
+Tu es Replit Ghostwriter.
+Stack: Express + TypeScript + Postgres (Drizzle ORM).
+Problème actuel db:push: conversions de types qui nécessitent USING … et un choix create vs rename pour credits/amount.
+
+Tâches (sans blabla, fais les fichiers + diffs) :
+	1.	Scanner le schéma Drizzle et déduire les noms RÉELS de tables/colonnes pour ces changements (si présents) :
+	•	active → boolean (vient de text/varchar)
+	•	current_price → real (vient de varchar/text)
+	•	confidence → real (vient de text)
+	•	inventory_id → integer (vient de varchar)
+	•	factors → jsonb (vient de boolean)
+	•	reasoning → text (vient de jsonb)
+	•	recommendation_type → text (vient de varchar(50))
+	•	credit_packages.credits ↔ credit_packages.amount : si amount existe et credits est attendu → rename amount → credits; sinon create credits.
+	2.	Créer une migration SQL Drizzle idempotente (un seul fichier) qui applique chaque conversion avec USING correct, par ex. :
+	•	… ALTER COLUMN active TYPE boolean USING (CASE WHEN active IN ('true','t','1',1,TRUE) THEN TRUE ELSE FALSE END);
+	•	… ALTER COLUMN current_price TYPE real USING NULLIF(current_price, '')::real;
+	•	… ALTER COLUMN confidence TYPE real USING NULLIF(confidence, '')::real;
+	•	… ALTER COLUMN inventory_id TYPE integer USING NULLIF(inventory_id, '')::integer;
+	•	… ALTER COLUMN factors TYPE jsonb USING to_jsonb(factors);
+	•	… ALTER COLUMN reasoning TYPE text USING reasoning::text;
+	•	… ALTER COLUMN recommendation_type TYPE text; (pas besoin de USING)
+	•	Rename conditionnel pour credit_packages : si amount existe → ALTER TABLE credit_packages RENAME COLUMN amount TO credits; sinon ALTER TABLE credit_packages ADD COLUMN credits integer;
+	3.	Chemin & code migration :
+Crée drizzle/2025xx_fix_type_casts.sql (pur SQL).
+Sors le diff du fichier complet.
+	4.	Fix du seed (erreur bcrypt ESM & import circulaire) :
+	•	Crée server/utils/crypto.ts :
+
+import bcrypt from "bcryptjs";
+export async function hashPassword(p: string) { return bcrypt.hash(p, 10); }
+
+
+	•	Dans server/seeds/tenant-seed.ts, importe hashPassword depuis server/utils/crypto (ne pas importer depuis auth.ts).
+	•	Remplace tout usage de bcrypt natif par bcryptjs dans le seed uniquement.
+	•	Sors les diffs.
+
+	5.	Docs rapides à la fin du message (3 lignes max) :
+	•	Commandes à exécuter :
+
+npm run db:push
+tsx server/seeds/tenant-seed.ts
+
+
+	•	Si db:push affiche « data loss », confirmer y après cette migration.
+
+Sortie attendue : uniquement les diffs de fichiers créés/modifiés (+ un bloc “Commands” avec les 2 lignes ci-dessus).

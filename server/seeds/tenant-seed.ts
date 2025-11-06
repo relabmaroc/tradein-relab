@@ -1,6 +1,6 @@
 import { db } from '../db';
 import { shops, subscriptions, users } from '@shared/schema';
-import { hashPassword } from '../auth';
+import { hashPassword } from '../utils/crypto';
 
 async function seedTenants() {
   console.log('[Seed] Starting tenant seeding...');
@@ -72,36 +72,30 @@ async function seedTenants() {
     console.log(`[Seed] Created ${createdSubscriptions.length} subscriptions`);
 
     // Create hierarchical users for each shop
-    const userData = [];
-    
     // Shop 1: TechRepair Paris (Complete hierarchy)
-    userData.push(
-      // Shop Admin
-      {
-        username: 'admin_paris',
-        email: 'admin@techrepair-paris.fr',
-        password: hashPassword('paris123'),
-        role: 'admin',
-        shopId: createdShops[0].id,
-        managerId: null,
-        phone: '+33 6 12 34 56 78',
-        credits: 500,
-        emailVerified: true,
-        verificationToken: null,
-        verificationTokenExpiry: null,
-        stripeCustomerId: null,
-        buyerProfile: null,
-      },
-    );
-
-    const parisAdmin = await db.insert(users).values(userData[0]).returning();
+    // Shop Admin
+    const parisAdmin = await db.insert(users).values({
+      username: 'admin_paris',
+      email: 'admin@techrepair-paris.fr',
+      password: await hashPassword('paris123'),
+      role: 'admin',
+      shopId: createdShops[0].id,
+      managerId: null,
+      phone: '+33 6 12 34 56 78',
+      credits: 500,
+      emailVerified: true,
+      verificationToken: null,
+      verificationTokenExpiry: null,
+      stripeCustomerId: null,
+      buyerProfile: null,
+    }).returning();
     
     // Managers for Shop 1
     const parisManagers = await db.insert(users).values([
       {
         username: 'manager_paris_north',
         email: 'manager.north@techrepair-paris.fr',
-        password: hashPassword('paris123'),
+        password: await hashPassword('paris123'),
         role: 'manager',
         shopId: createdShops[0].id,
         managerId: parisAdmin[0].id,
@@ -116,7 +110,7 @@ async function seedTenants() {
       {
         username: 'manager_paris_south',
         email: 'manager.south@techrepair-paris.fr',
-        password: hashPassword('paris123'),
+        password: await hashPassword('paris123'),
         role: 'manager',
         shopId: createdShops[0].id,
         managerId: parisAdmin[0].id,
@@ -135,7 +129,7 @@ async function seedTenants() {
       {
         username: 'commercial_paris_1',
         email: 'commercial1@techrepair-paris.fr',
-        password: hashPassword('paris123'),
+        password: await hashPassword('paris123'),
         role: 'commercial',
         shopId: createdShops[0].id,
         managerId: parisManagers[0].id,
@@ -150,7 +144,7 @@ async function seedTenants() {
       {
         username: 'commercial_paris_2',
         email: 'commercial2@techrepair-paris.fr',
-        password: hashPassword('paris123'),
+        password: await hashPassword('paris123'),
         role: 'commercial',
         shopId: createdShops[0].id,
         managerId: parisManagers[0].id,
@@ -165,7 +159,7 @@ async function seedTenants() {
       {
         username: 'commercial_paris_3',
         email: 'commercial3@techrepair-paris.fr',
-        password: hashPassword('paris123'),
+        password: await hashPassword('paris123'),
         role: 'commercial',
         shopId: createdShops[0].id,
         managerId: parisManagers[1].id,
@@ -183,7 +177,7 @@ async function seedTenants() {
     const lyonAdmin = await db.insert(users).values({
       username: 'admin_lyon',
       email: 'admin@mobilesolutions-lyon.fr',
-      password: hashPassword('lyon123'),
+      password: await hashPassword('lyon123'),
       role: 'admin',
       shopId: createdShops[1].id,
       managerId: null,
@@ -199,7 +193,7 @@ async function seedTenants() {
     const lyonManager = await db.insert(users).values({
       username: 'manager_lyon',
       email: 'manager@mobilesolutions-lyon.fr',
-      password: hashPassword('lyon123'),
+      password: await hashPassword('lyon123'),
       role: 'manager',
       shopId: createdShops[1].id,
       managerId: lyonAdmin[0].id,
@@ -216,7 +210,7 @@ async function seedTenants() {
       {
         username: 'commercial_lyon_1',
         email: 'commercial1@mobilesolutions-lyon.fr',
-        password: hashPassword('lyon123'),
+        password: await hashPassword('lyon123'),
         role: 'commercial',
         shopId: createdShops[1].id,
         managerId: lyonManager[0].id,
@@ -231,7 +225,7 @@ async function seedTenants() {
       {
         username: 'commercial_lyon_2',
         email: 'commercial2@mobilesolutions-lyon.fr',
-        password: hashPassword('lyon123'),
+        password: await hashPassword('lyon123'),
         role: 'commercial',
         shopId: createdShops[1].id,
         managerId: lyonManager[0].id,
@@ -249,7 +243,7 @@ async function seedTenants() {
     await db.insert(users).values({
       username: 'admin_marseille',
       email: 'admin@smartphone-marseille.fr',
-      password: hashPassword('marseille123'),
+      password: await hashPassword('marseille123'),
       role: 'admin',
       shopId: createdShops[2].id,
       managerId: null,

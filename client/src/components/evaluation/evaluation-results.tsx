@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Check, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 // Commentons la ligne qui provoque l'erreur car ce composant n'existe pas
 // import { ProcessingModeSelector } from '@/components/trade-in/processing-mode-selector';
 
@@ -58,6 +59,17 @@ export default function EvaluationResults({
   structuredTestResults,
   iCloudDisableRequired = false
 }: EvaluationResultsProps) {
+  // Charger la configuration de validation admin
+  const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({
+    queryKey: ["/api/config/require-validation"],
+  });
+  
+  // Déterminer si le prix doit être masqué
+  // Le prix est masqué seulement si :
+  // 1. La validation admin est activée ET
+  // 2. Le statut est "pending"
+  const shouldHidePrice = validationConfig?.requireAdminValidation && evaluationStatus === 'pending';
+  
   const handleProcessed = (result: any) => {
     // After processing is complete through either real-time diagnostics or admin validation
     // Call the onAccept function to proceed
@@ -145,7 +157,7 @@ export default function EvaluationResults({
           </div>
           
           <div className="mt-6">
-            {tradeInId && evaluationStatus === 'pending' ? (
+            {tradeInId && shouldHidePrice ? (
               /* Trade-in déjà créé et en attente de validation admin */
               <div className="bg-amber-50 border border-amber-200 rounded-md p-6">
                 <div className="flex items-center space-x-3 mb-3">
@@ -197,7 +209,7 @@ export default function EvaluationResults({
               </>
             )}
             
-            {evaluationStatus !== 'pending' && valuationFactors && (
+            {!shouldHidePrice && valuationFactors && (
               <div className="mt-4 bg-white p-4 rounded border border-gray-200">
                 <h5 className="text-sm font-medium text-gray-900">Value Determination Factors:</h5>
                 <ul className="mt-2 text-sm text-gray-600 space-y-1">
@@ -264,24 +276,24 @@ export default function EvaluationResults({
                 </div>
               </div>
             </div>
-          ) : tradeInId && evaluationStatus === 'validated' ? (
-            /* Trade-in validé - boutons Accept/Decline */
+          ) : tradeInId && !shouldHidePrice && evaluationStatus !== 'revision' ? (
+            /* Trade-in avec prix visible - boutons Accept/Decline */
             <div className="mt-6 border-t border-gray-200 pt-4">
               <div className="flex flex-col space-y-4">
                 <div className="sm:flex sm:items-center sm:justify-between">
-                  <p className="text-sm text-gray-500">This offer is valid for the next 7 days. Accepting the offer will generate official documentation.</p>
+                  <p className="text-sm text-gray-500">Cette offre est valide pour les 7 prochains jours. En acceptant, vous recevrez la documentation officielle.</p>
                   <div className="mt-4 sm:mt-0 flex space-x-3">
                     <Button variant="outline" onClick={onDecline}>
-                      Decline
+                      Décliner
                     </Button>
                     <Button onClick={onAccept}>
-                      Accept Offer
+                      Accepter l'offre
                     </Button>
                   </div>
                 </div>
               </div>
             </div>
-          ) : null /* tradeInId && evaluationStatus === 'pending' - pas de boutons */}
+          ) : null /* Prix masqué ou en révision - pas de boutons */}
           
           {/* Section résultats des tests : toujours visible */}
           <div className="mt-6">

@@ -2,6 +2,30 @@ import { pgTable, text, serial, integer, boolean, timestamp, json, real, jsonb, 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Shop (tenant) model - Multi-tenant support
+export const shops = pgTable("shops", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  status: text("status").notNull().default("active"), // active, suspended, closed
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Subscriptions model - Manage shop subscriptions
+export const subscriptions = pgTable("subscriptions", {
+  id: serial("id").primaryKey(),
+  shopId: integer("shop_id").notNull().references(() => shops.id, { onDelete: "cascade" }),
+  plan: text("plan").notNull().default("basic"), // basic, pro, enterprise
+  status: text("status").notNull().default("active"), // active, past_due, canceled, trialing
+  startDate: timestamp("start_date").notNull().defaultNow(),
+  endDate: timestamp("end_date"),
+  renewalDate: timestamp("renewal_date"),
+  graceUntil: timestamp("grace_until"), // Grace period for expired subscriptions
+  meta: jsonb("meta"), // Additional metadata (payment info, features, etc.)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // User model
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -12,7 +36,9 @@ export const users = pgTable("users", {
   verificationToken: text("verification_token"),
   verificationTokenExpiry: timestamp("verification_token_expiry"),
   phone: text("phone"),
-  role: text("role").notNull().default("client"), // client (commercial), manager (responsable magasin), admin (direction)
+  role: text("role").notNull().default("commercial"), // commercial, manager, admin
+  shopId: integer("shop_id").references(() => shops.id, { onDelete: "set null" }), // Shop/tenant association
+  managerId: integer("manager_id").references((): any => users.id, { onDelete: "set null" }), // Reporting hierarchy
   credits: integer("credits").notNull().default(0),
   stripeCustomerId: text("stripe_customer_id"),
   buyerProfile: jsonb("buyer_profile"), // Buyer company information for contracts
@@ -157,6 +183,18 @@ export const creditTransactions = pgTable("credit_transactions", {
 });
 
 // Insert schemas
+export const insertShopSchema = createInsertSchema(shops).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSubscriptionSchema = createInsertSchema(subscriptions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -436,6 +474,12 @@ export type BuyerProfile = z.infer<typeof buyerProfileSchema>;
 export type BuyerProfileInsert = z.infer<typeof buyerProfileInsertSchema>;
 
 // Type exports
+export type Shop = typeof shops.$inferSelect;
+export type InsertShop = z.infer<typeof insertShopSchema>;
+
+export type Subscription = typeof subscriptions.$inferSelect;
+export type InsertSubscription = z.infer<typeof insertSubscriptionSchema>;
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 

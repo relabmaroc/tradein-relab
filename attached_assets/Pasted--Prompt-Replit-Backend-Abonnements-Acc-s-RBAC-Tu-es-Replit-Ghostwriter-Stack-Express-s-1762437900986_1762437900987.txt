@@ -1,0 +1,104 @@
+ Prompt Replit — Backend “Abonnements & Accès (RBAC)”
+
+Tu es Replit Ghostwriter.
+Stack : Express + sessions + Postgres (Drizzle ORM), TypeScript.
+Objectif : ajouter un module backend pour gérer :
+	•	les clients (tenants/magasins) et leur organigramme
+	•	les comptes et rôles (commercial, manager, admin)
+	•	les abonnements (plan, statut, échéance)
+	•	l’application des autorisations et du statut d’abonnement (active/expiré/grace)
+
+⸻
+
+1) Modèle de données (Drizzle)
+
+Crée/complète ces tables dans server/db.ts (relations FK + index nécessaires) :
+	•	shops (tenant) :
+	•	id PK, name text, status text default 'active', createdAt timestamp
+	•	users (si existe déjà, étendre) :
+	•	id PK, email text UNIQUE, passwordHash text, shopId FK shops.id,
+	•	role text CHECK IN ('commercial','manager','admin'),
+	•	managerId FK users.id NULL (pour organigramme),
+	•	createdAt timestamp
+	•	subscriptions :
+	•	id PK, shopId FK shops.id, plan text (ex: basic/pro), status text (active|past_due|canceled),
+	•	startDate date, endDate date, renewalDate date NULL, graceUntil date NULL, meta jsonb NULL, updatedAt timestamp
+	•	permissions (optionnel léger, si besoin) :
+	•	role text PK, scopes text[] (ex: [‘read:own’, ‘read:shop’, ‘write:shop’, ‘admin:*’])
+
+Donne migrations Drizzle minimales (création/alter + index sur users.shopId, subscriptions.shopId,status).
+
+⸻
+
+2) Middlewares (RBAC + abonnement)
+
+Dans server/auth.ts (ou fichier dédié) :
+	•	requireAuth() : vérifie session + req.user.
+	•	requireRole(...roles) : refuse 403 si req.user.role ∉ roles.
+	•	requireActiveSubscription() : charge subscriptions par req.user.shopId :
+	•	autorise si status='active' ou aujourd’hui ≤ graceUntil.
+	•	sinon 402 JSON { code:'SUBSCRIPTION_REQUIRED' }.
+
+⸻
+
+3) Endpoints REST (JSON)
+
+Implémente dans server/routes.ts (ou server/admin.routes.ts) des endpoints scopés par shop :
+	•	Shops (admin global seulement)
+	•	POST /api/shops → créer un client (shop)
+	•	GET /api/shops?query=&page=&limit= → liste paginée
+	•	GET /api/shops/:id → détail
+	•	PATCH /api/shops/:id → maj nom/statut
+	•	Users (admin/manager du shop)
+	•	POST /api/shops/:shopId/users → créer compte (email, role, managerId?)
+	•	GET /api/shops/:shopId/users → liste par rôle/texte (filtres role, q)
+	•	PATCH /api/shops/:shopId/users/:userId → maj rôle, rattachement manager
+	•	DELETE /api/shops/:shopId/users/:userId → désactiver/supprimer soft
+	•	Subscriptions (admin du shop)
+	•	GET /api/shops/:shopId/subscription → état courant (plan, status, endDate, graceUntil)
+	•	PATCH /api/shops/:shopId/subscription → MAJ plan/status/dates (sans Stripe pour l’instant)
+	•	Hook interne (sans expo publique) : POST /api/hooks/subscription-status (prévu pour Stripe plus tard)
+
+Sécurité / Accès
+	•	Toutes les routes → requireAuth().
+	•	shops/* admin global ; shops/:shopId/* → requireRole('manager','admin') et vérifier req.user.shopId === :shopId (sauf admin global).
+	•	Bloquer actions sensibles si !requireActiveSubscription() (sauf lecture minimale).
+
+⸻
+
+4) Règles d’autorisation (scopes simples)
+	•	commercial : read:own (ses estimations/profil), pas de gestion d’utilisateurs ni d’abonnement.
+	•	manager : read:shop, write:shop.users (créer/éditer commerciaux), lecture abonnement de son shop.
+	•	admin : read:shop, write:shop, write:shop.subscription, write:shop.users (tout le shop).
+	•	Admin global (interne) : accès complet tous shops.
+
+Implémente un petit map en mémoire : ROLE_SCOPES = { commercial: [...], manager: [...], admin: [...] }.
+Ajoute un helper hasScope(user, scope) si utile.
+
+⸻
+
+5) Réponses & validations
+	•	Toutes les réponses JSON : { ok: boolean, data?: any, message?: string, code?: string }.
+	•	Valide bodies (zod/yup léger ou checks manuels).
+	•	Pagination standard : page, limit, total, items.
+
+⸻
+
+6) Sortie attendue
+	•	Diffs des fichiers :
+	•	server/db.ts (schemas + migrations)
+	•	server/auth.ts (middlewares)
+	•	server/routes.ts (ou fichiers routes dédiés)
+	•	server/utils/rbac.ts (si tu sépares scopes)
+	•	Un court README (5 lignes) :
+	•	Comment créer un shop, ajouter des users, définir rôles, mettre à jour l’abonnement, et où s’applique requireActiveSubscription().
+
+⸻
+
+7) (Optionnel – petite graine de données)
+	•	Script npm run seed:tenants qui crée :
+	•	1 shop démo, 1 admin, 1 manager, 2 commerciaux, 1 subscription active (30 jours).
+
+Contraintes : TypeScript strict, Drizzle only, pas de dépendances lourdes, garder le code minimal et clair.
+
+⸻

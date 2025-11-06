@@ -1,4 +1,6 @@
 import { 
+  Shop, InsertShop,
+  Subscription, InsertSubscription,
   User, InsertUser, 
   TradeIn, InsertTradeIn,
   Notification, InsertNotification,
@@ -31,8 +33,8 @@ import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { shops, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig } from "@shared/schema";
+import { eq, desc, like, and, or } from "drizzle-orm";
 
 // Créer un store de session en mémoire
 const MemoryStore = createMemoryStore(session);
@@ -42,10 +44,23 @@ export interface IStorage {
   // Session store
   sessionStore: session.Store;
   
+  // Shop operations
+  getShop(id: number): Promise<Shop | undefined>;
+  getAllShops(filters?: { query?: string; page?: number; limit?: number }): Promise<{ items: Shop[]; total: number }>;
+  createShop(shop: InsertShop): Promise<Shop>;
+  updateShop(id: number, shopData: Partial<Shop>): Promise<Shop | undefined>;
+  
+  // Subscription operations
+  getSubscription(id: number): Promise<Subscription | undefined>;
+  getSubscriptionByShopId(shopId: number): Promise<Subscription | undefined>;
+  createSubscription(subscription: InsertSubscription): Promise<Subscription>;
+  updateSubscription(id: number, subscriptionData: Partial<Subscription>): Promise<Subscription | undefined>;
+  
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUsersByShopId(shopId: number, filters?: { role?: string; q?: string }): Promise<User[]>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
   deleteUser(id: number): Promise<boolean>;
@@ -240,6 +255,8 @@ export interface IStorage {
 
 // Implémentation en mémoire pour le développement
 export class MemStorage implements IStorage {
+  private shops: Shop[] = [];
+  private subscriptions: Subscription[] = [];
   private users: User[] = [];
   private tradeIns: TradeIn[] = [];
   private notifications: Notification[] = [];
@@ -283,6 +300,8 @@ export class MemStorage implements IStorage {
   public sessionStore: session.Store;
   
   private nextId = {
+    shop: 1,
+    subscription: 1,
     user: 1,
     tradeIn: 1,
     notification: 1,
@@ -646,6 +665,114 @@ export class MemStorage implements IStorage {
     
     this.users.splice(userIndex, 1);
     return true;
+  }
+
+  async getUsersByShopId(shopId: number, filters?: { role?: string; q?: string }): Promise<User[]> {
+    let users = this.users.filter(user => user.shopId === shopId);
+    
+    if (filters?.role) {
+      users = users.filter(user => user.role === filters.role);
+    }
+    
+    if (filters?.q) {
+      const query = filters.q.toLowerCase();
+      users = users.filter(user => 
+        user.username.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query)
+      );
+    }
+    
+    return users;
+  }
+  
+  // Shop operations
+  async getShop(id: number): Promise<Shop | undefined> {
+    return this.shops.find(shop => shop.id === id);
+  }
+  
+  async getAllShops(filters?: { query?: string; page?: number; limit?: number }): Promise<{ items: Shop[]; total: number }> {
+    let items = [...this.shops];
+    
+    if (filters?.query) {
+      const query = filters.query.toLowerCase();
+      items = items.filter(shop => shop.name.toLowerCase().includes(query));
+    }
+    
+    const total = items.length;
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 20;
+    const offset = (page - 1) * limit;
+    
+    items = items.slice(offset, offset + limit);
+    
+    return { items, total };
+  }
+  
+  async createShop(shopData: InsertShop): Promise<Shop> {
+    const newShop: Shop = {
+      id: this.nextId.shop++,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      status: 'active',
+      ...shopData,
+    };
+    
+    this.shops.push(newShop);
+    return newShop;
+  }
+  
+  async updateShop(id: number, shopData: Partial<Shop>): Promise<Shop | undefined> {
+    const shopIndex = this.shops.findIndex(shop => shop.id === id);
+    if (shopIndex === -1) return undefined;
+    
+    const updatedShop = { 
+      ...this.shops[shopIndex], 
+      ...shopData,
+      updatedAt: new Date(),
+    };
+    this.shops[shopIndex] = updatedShop;
+    
+    return updatedShop;
+  }
+  
+  // Subscription operations
+  async getSubscription(id: number): Promise<Subscription | undefined> {
+    return this.subscriptions.find(subscription => subscription.id === id);
+  }
+  
+  async getSubscriptionByShopId(shopId: number): Promise<Subscription | undefined> {
+    return this.subscriptions.find(subscription => subscription.shopId === shopId);
+  }
+  
+  async createSubscription(subscriptionData: InsertSubscription): Promise<Subscription> {
+    const newSubscription: Subscription = {
+      id: this.nextId.subscription++,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      startDate: new Date(),
+      ...subscriptionData,
+      endDate: subscriptionData.endDate || null,
+      renewalDate: subscriptionData.renewalDate || null,
+      graceUntil: subscriptionData.graceUntil || null,
+      meta: subscriptionData.meta || null,
+    };
+    
+    this.subscriptions.push(newSubscription);
+    return newSubscription;
+  }
+  
+  async updateSubscription(id: number, subscriptionData: Partial<Subscription>): Promise<Subscription | undefined> {
+    const subscriptionIndex = this.subscriptions.findIndex(subscription => subscription.id === id);
+    if (subscriptionIndex === -1) return undefined;
+    
+    const updatedSubscription = { 
+      ...this.subscriptions[subscriptionIndex], 
+      ...subscriptionData,
+      updatedAt: new Date(),
+    };
+    this.subscriptions[subscriptionIndex] = updatedSubscription;
+    
+    return updatedSubscription;
   }
   
   // TradeIn operations
@@ -3164,6 +3291,134 @@ class DrizzleStorage extends MemStorage {
       console.error('[DrizzleStorage] Error deleting user:', error);
       // Fallback sur MemStorage en cas d'erreur
       return super.deleteUser(id);
+    }
+  }
+
+  async getUsersByShopId(shopId: number, filters?: { role?: string; q?: string }): Promise<User[]> {
+    try {
+      const conditions = [eq(users.shopId, shopId)];
+      
+      if (filters?.role) {
+        conditions.push(eq(users.role, filters.role));
+      }
+      
+      if (filters?.q) {
+        conditions.push(
+          or(
+            like(users.username, `%${filters.q}%`),
+            like(users.email, `%${filters.q}%`)
+          )!
+        );
+      }
+      
+      const result = await db.select().from(users).where(and(...conditions));
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting users by shop ID:', error);
+      return [];
+    }
+  }
+
+  // Shop operations
+  async getShop(id: number): Promise<Shop | undefined> {
+    try {
+      const result = await db.select().from(shops).where(eq(shops.id, id)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting shop:', error);
+      return undefined;
+    }
+  }
+
+  async getAllShops(filters?: { query?: string; page?: number; limit?: number }): Promise<{ items: Shop[]; total: number }> {
+    try {
+      const page = filters?.page || 1;
+      const limit = filters?.limit || 20;
+      const offset = (page - 1) * limit;
+      
+      let query = db.select().from(shops);
+      
+      if (filters?.query) {
+        query = query.where(like(shops.name, `%${filters.query}%`)) as any;
+      }
+      
+      const items = await query.limit(limit).offset(offset);
+      const totalResult = await db.select().from(shops);
+      
+      return {
+        items,
+        total: totalResult.length
+      };
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting all shops:', error);
+      return { items: [], total: 0 };
+    }
+  }
+
+  async createShop(shop: InsertShop): Promise<Shop> {
+    try {
+      const result = await db.insert(shops).values(shop).returning();
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error creating shop:', error);
+      throw error;
+    }
+  }
+
+  async updateShop(id: number, shopData: Partial<Shop>): Promise<Shop | undefined> {
+    try {
+      const result = await db.update(shops)
+        .set({ ...shopData, updatedAt: new Date() })
+        .where(eq(shops.id, id))
+        .returning();
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating shop:', error);
+      return undefined;
+    }
+  }
+
+  // Subscription operations
+  async getSubscription(id: number): Promise<Subscription | undefined> {
+    try {
+      const result = await db.select().from(subscriptions).where(eq(subscriptions.id, id)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting subscription:', error);
+      return undefined;
+    }
+  }
+
+  async getSubscriptionByShopId(shopId: number): Promise<Subscription | undefined> {
+    try {
+      const result = await db.select().from(subscriptions).where(eq(subscriptions.shopId, shopId)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting subscription by shop ID:', error);
+      return undefined;
+    }
+  }
+
+  async createSubscription(subscription: InsertSubscription): Promise<Subscription> {
+    try {
+      const result = await db.insert(subscriptions).values(subscription).returning();
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error creating subscription:', error);
+      throw error;
+    }
+  }
+
+  async updateSubscription(id: number, subscriptionData: Partial<Subscription>): Promise<Subscription | undefined> {
+    try {
+      const result = await db.update(subscriptions)
+        .set({ ...subscriptionData, updatedAt: new Date() })
+        .where(eq(subscriptions.id, id))
+        .returning();
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating subscription:', error);
+      return undefined;
     }
   }
 

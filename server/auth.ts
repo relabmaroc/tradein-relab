@@ -218,7 +218,7 @@ export function requireActiveSubscription(req: Request, res: Response, next: Nex
         }
       });
     })
-    .catch((error) => {
+    .catch((error: Error) => {
       console.error("Error checking subscription:", error);
       return res.status(500).json({ 
         ok: false, 

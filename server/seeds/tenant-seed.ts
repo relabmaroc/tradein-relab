@@ -284,17 +284,15 @@ async function seedTenants() {
   }
 }
 
-// Run the seed if this file is executed directly
-if (require.main === module) {
-  seedTenants()
-    .then(() => {
-      console.log('[Seed] Done!');
-      process.exit(0);
-    })
-    .catch((error) => {
-      console.error('[Seed] Failed:', error);
-      process.exit(1);
-    });
-}
-
 export { seedTenants };
+
+// Run the seed if this file is executed directly
+seedTenants()
+  .then(() => {
+    console.log('[Seed] Done!');
+    process.exit(0);
+  })
+  .catch((error) => {
+    console.error('[Seed] Failed:', error);
+    process.exit(1);
+  });

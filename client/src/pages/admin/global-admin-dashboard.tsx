@@ -21,13 +21,15 @@ export default function GlobalAdminDashboard() {
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
 
   // Récupérer toutes les boutiques
-  const { data: shops, isLoading: shopsLoading } = useQuery<Shop[]>({
+  const { data: shops, isLoading: shopsLoading } = useQuery({
     queryKey: ["/api/shops"],
+    select: (data: any) => data?.shops || [],
   });
 
   // Récupérer tous les abonnements
-  const { data: allSubscriptions } = useQuery<Subscription[]>({
+  const { data: allSubscriptions } = useQuery({
     queryKey: ["/api/subscriptions/all"],
+    select: (data: any) => data?.subscriptions || [],
   });
 
   // Créer une boutique

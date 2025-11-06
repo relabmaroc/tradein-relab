@@ -144,3 +144,116 @@ export function requireRole(role: 'client' | 'manager' | 'admin') {
   
   return authorize(roleHierarchy[role]);
 }
+
+// ============================================================================
+// RBAC & Multi-tenant Middlewares
+// ============================================================================
+
+/**
+ * Middleware requiring authentication (alias for authenticate)
+ */
+export const requireAuth = authenticate;
+
+/**
+ * Middleware requiring active subscription
+ * Checks if the user's shop has an active subscription or is within grace period
+ */
+export function requireActiveSubscription(req: Request, res: Response, next: NextFunction) {
+  // If not authenticated, fail
+  if (!req.session.userId || !req.user) {
+    return res.status(401).json({ 
+      ok: false, 
+      code: "AUTHENTICATION_REQUIRED",
+      message: "Authentication required" 
+    });
+  }
+
+  // If user has no shop, they can't have a subscription (global admin exception)
+  if (!req.user.shopId) {
+    // Allow global admins without shop
+    if (req.user.role === "global_admin") {
+      return next();
+    }
+    return res.status(402).json({ 
+      ok: false, 
+      code: "SUBSCRIPTION_REQUIRED",
+      message: "No shop associated with this account" 
+    });
+  }
+
+  // Get shop's subscription
+  storage.getSubscriptionByShopId(req.user.shopId)
+    .then((subscription) => {
+      if (!subscription) {
+        return res.status(402).json({ 
+          ok: false, 
+          code: "SUBSCRIPTION_REQUIRED",
+          message: "No active subscription found" 
+        });
+      }
+
+      // Check if subscription is active
+      if (subscription.status === "active") {
+        return next();
+      }
+
+      // Check if within grace period
+      if (subscription.graceUntil) {
+        const now = new Date();
+        const graceUntil = new Date(subscription.graceUntil);
+        if (now <= graceUntil) {
+          return next();
+        }
+      }
+
+      // Subscription expired or invalid
+      return res.status(402).json({ 
+        ok: false, 
+        code: "SUBSCRIPTION_EXPIRED",
+        message: "Subscription has expired",
+        data: {
+          status: subscription.status,
+          endDate: subscription.endDate,
+          graceUntil: subscription.graceUntil
+        }
+      });
+    })
+    .catch((error) => {
+      console.error("Error checking subscription:", error);
+      return res.status(500).json({ 
+        ok: false, 
+        message: "Error checking subscription status" 
+      });
+    });
+}
+
+/**
+ * Middleware to check if user belongs to the specified shop
+ * Use after requireAuth and when route contains :shopId parameter
+ */
+export function requireShopAccess(req: Request, res: Response, next: NextFunction) {
+  const shopId = parseInt(req.params.shopId);
+  
+  if (!req.user) {
+    return res.status(401).json({ 
+      ok: false, 
+      message: "Authentication required" 
+    });
+  }
+
+  // Global admin can access all shops
+  if (req.user.role === "global_admin") {
+    return next();
+  }
+
+  // Check if user belongs to the shop
+  if (req.user.shopId !== shopId) {
+    return res.status(403).json({ 
+      ok: false, 
+      code: "SHOP_ACCESS_DENIED",
+      message: "You don't have access to this shop" 
+    });
+  }
+
+  next();
+}

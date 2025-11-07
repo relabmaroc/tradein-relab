@@ -1253,6 +1253,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== MULTI-TENANT: SHOP MANAGEMENT ROUTES =====
 
+  // GET /api/global-admin/users - Get all users grouped by shop (global admin only)
+  app.get('/api/global-admin/users', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const shopsWithUsers = await storage.getAllUsersWithShops();
+      
+      res.status(200).json({
+        ok: true,
+        shopsWithUsers,
+        totalShops: shopsWithUsers.length,
+        totalUsers: shopsWithUsers.reduce((sum, item) => sum + item.users.length, 0),
+      });
+    } catch (error) {
+      console.error('Error fetching all users with shops:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // GET /api/shops - List all shops (global admin only)
   app.get('/api/shops', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
     try {

@@ -73,6 +73,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUsersByShopId(shopId: number, filters?: { role?: string; q?: string }): Promise<User[]>;
+  getAllUsersWithShops(): Promise<Array<{ shop: Shop | null; users: User[] }>>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
   deleteUser(id: number): Promise<boolean>;
@@ -695,6 +696,36 @@ export class MemStorage implements IStorage {
     }
     
     return users;
+  }
+
+  async getAllUsersWithShops(): Promise<Array<{ shop: Shop | null; users: User[] }>> {
+    // Grouper les utilisateurs par shopId
+    const usersByShop = new Map<number | null, User[]>();
+    
+    this.users.forEach(user => {
+      const shopId = user.shopId;
+      if (!usersByShop.has(shopId)) {
+        usersByShop.set(shopId, []);
+      }
+      usersByShop.get(shopId)!.push(user);
+    });
+    
+    // Créer le résultat: boutiques avec leurs utilisateurs
+    const result: Array<{ shop: Shop | null; users: User[] }> = [];
+    
+    // Ajouter les boutiques avec leurs utilisateurs
+    for (const shop of this.shops) {
+      const shopUsers = usersByShop.get(shop.id) || [];
+      result.push({ shop, users: shopUsers });
+    }
+    
+    // Ajouter un groupe pour les utilisateurs sans boutique (global admins)
+    const usersWithoutShop = usersByShop.get(null) || [];
+    if (usersWithoutShop.length > 0) {
+      result.unshift({ shop: null, users: usersWithoutShop });
+    }
+    
+    return result;
   }
   
   // Shop operations
@@ -3365,6 +3396,45 @@ class DrizzleStorage extends MemStorage {
       return result;
     } catch (error) {
       console.error('[DrizzleStorage] Error getting users by shop ID:', error);
+      return [];
+    }
+  }
+
+  async getAllUsersWithShops(): Promise<Array<{ shop: Shop | null; users: User[] }>> {
+    try {
+      // Récupérer toutes les boutiques et tous les utilisateurs
+      const allShops = await db.select().from(shops);
+      const allUsers = await db.select().from(users);
+      
+      // Grouper les utilisateurs par shopId
+      const usersByShop = new Map<number | null, User[]>();
+      
+      allUsers.forEach(user => {
+        const shopId = user.shopId;
+        if (!usersByShop.has(shopId)) {
+          usersByShop.set(shopId, []);
+        }
+        usersByShop.get(shopId)!.push(user);
+      });
+      
+      // Créer le résultat: boutiques avec leurs utilisateurs
+      const result: Array<{ shop: Shop | null; users: User[] }> = [];
+      
+      // Ajouter les boutiques avec leurs utilisateurs
+      for (const shop of allShops) {
+        const shopUsers = usersByShop.get(shop.id) || [];
+        result.push({ shop, users: shopUsers });
+      }
+      
+      // Ajouter un groupe pour les utilisateurs sans boutique (global admins)
+      const usersWithoutShop = usersByShop.get(null) || [];
+      if (usersWithoutShop.length > 0) {
+        result.unshift({ shop: null, users: usersWithoutShop });
+      }
+      
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting all users with shops:', error);
       return [];
     }
   }

@@ -984,11 +984,10 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         analyzeIntervalRef.current = null;
       }
       
-      // Forcer un reset de l'API
-      setTimeout(() => {
-        window.cameraShouldWork = true;
-        console.log(`[${new Date().toISOString()}] Accès caméra réautorisé`);
-      }, 1000);
+      // Réautoriser immédiatement l'accès caméra
+      window.cameraShouldWork = true;
+      window.cameraCleaned = false;
+      console.log(`[${new Date().toISOString()}] Accès caméra réautorisé`);
       
       setIsCameraActive(false);
     };
@@ -1008,10 +1007,12 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       // Exécuter le nettoyage complet
       completeCleanup();
       
-      // Restaurer l'API caméra originale
+      // Restaurer l'API caméra originale et réinitialiser les flags
       if (window.originalGetUserMedia) {
         navigator.mediaDevices.getUserMedia = window.originalGetUserMedia;
         window.originalGetUserMedia = undefined;
+        window.cameraShouldWork = true;
+        window.cameraCleaned = false;
         console.log("[API-BLOCK] Restauration de l'API caméra originale");
       }
     };

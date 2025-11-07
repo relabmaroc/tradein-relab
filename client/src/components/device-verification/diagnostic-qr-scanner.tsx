@@ -92,9 +92,21 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
           // Ignore scanning errors (normal when no QR in view)
         }
       );
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error starting scanner:', error);
-      setScanError('Impossible de démarrer la caméra. Vérifiez les permissions.');
+      let errorMessage = 'Impossible de démarrer la caméra.';
+      
+      if (error?.name === 'NotAllowedError') {
+        errorMessage = 'Accès à la caméra refusé. Veuillez autoriser l\'accès dans les paramètres de votre navigateur.';
+      } else if (error?.name === 'NotFoundError') {
+        errorMessage = 'Aucune caméra détectée sur cet appareil.';
+      } else if (error?.name === 'NotReadableError') {
+        errorMessage = 'La caméra est déjà utilisée par une autre application.';
+      } else if (error?.message) {
+        errorMessage = `Erreur: ${error.message}`;
+      }
+      
+      setScanError(errorMessage);
       setIsScanning(false);
     }
   };

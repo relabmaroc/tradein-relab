@@ -437,9 +437,17 @@ export default function GlobalAdminDashboard() {
                               <Building2 className="h-4 w-4" />
                               <span className="font-medium">{shopName}</span>
                             </div>
-                            <Badge variant="outline" className="ml-auto mr-2">
-                              {userCount} utilisateur{userCount > 1 ? "s" : ""}
-                            </Badge>
+                            <div className="flex items-center gap-2 ml-auto mr-2">
+                              {item.shop && (
+                                <Badge variant="secondary" className="gap-1">
+                                  <CreditCard className="h-3 w-3" />
+                                  {item.shop.credits || 0} crédits
+                                </Badge>
+                              )}
+                              <Badge variant="outline">
+                                {userCount} utilisateur{userCount > 1 ? "s" : ""}
+                              </Badge>
+                            </div>
                           </div>
                         </AccordionTrigger>
                         <AccordionContent>
@@ -452,7 +460,6 @@ export default function GlobalAdminDashboard() {
                                   <TableHead>Email</TableHead>
                                   <TableHead>Rôle</TableHead>
                                   <TableHead>Téléphone</TableHead>
-                                  <TableHead>Crédits</TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
@@ -463,7 +470,6 @@ export default function GlobalAdminDashboard() {
                                     <TableCell>{user.email}</TableCell>
                                     <TableCell>{getRoleBadge(user.role)}</TableCell>
                                     <TableCell>{user.phone || "-"}</TableCell>
-                                    <TableCell>{user.credits}</TableCell>
                                   </TableRow>
                                 ))}
                               </TableBody>

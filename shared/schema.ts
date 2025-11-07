@@ -10,6 +10,7 @@ export const shops = pgTable("shops", {
   phone: text("phone"),
   email: text("email"),
   status: text("status").notNull().default("active"), // active, suspended, closed
+  credits: integer("credits").notNull().default(0), // Shop-level credits (migrated from user-level)
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

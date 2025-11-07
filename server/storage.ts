@@ -123,12 +123,17 @@ export interface IStorage {
   createGradeDiscount(gradeDiscount: InsertGradeDiscount): Promise<GradeDiscount>;
   updateGradeDiscount(id: number, gradeDiscountData: Partial<GradeDiscount>): Promise<GradeDiscount | undefined>;
   
-  // Credit operations
+  // Credit operations (User-level - deprecated)
   getCreditBalance(userId: number): Promise<number>;
   addCredits(userId: number, amount: number, sourceType: string, description?: string): Promise<number>;
   useCredits(userId: number, amount: number, tradeInId?: number, description?: string): Promise<number>;
   getCreditTransactions(userId: number): Promise<CreditTransaction[]>;
   getCreditPackages(): Promise<CreditPackage[]>;
+  
+  // Shop-level Credit operations (New)
+  getShopCreditBalance(shopId: number): Promise<number>;
+  addShopCredits(shopId: number, amount: number, sourceType: string, description?: string): Promise<number>;
+  deductShopCredits(shopId: number, amount: number, description?: string): Promise<number>;
   
   // Partner Inventory operations
   getPartnerInventory(id: number): Promise<PartnerInventory | undefined>;
@@ -1235,6 +1240,37 @@ export class MemStorage implements IStorage {
     return this.creditPackages.filter(pkg => pkg.active);
   }
   
+  // Shop-level Credit operations
+  async getShopCreditBalance(shopId: number): Promise<number> {
+    const shop = await this.getShop(shopId);
+    if (!shop) throw new Error("Shop not found");
+    return shop.credits || 0;
+  }
+  
+  async addShopCredits(shopId: number, amount: number, sourceType: string, description?: string): Promise<number> {
+    const shop = await this.getShop(shopId);
+    if (!shop) throw new Error("Shop not found");
+    
+    const newBalance = (shop.credits || 0) + amount;
+    await this.updateShop(shopId, { credits: newBalance });
+    
+    return newBalance;
+  }
+  
+  async deductShopCredits(shopId: number, amount: number, description?: string): Promise<number> {
+    const shop = await this.getShop(shopId);
+    if (!shop) throw new Error("Shop not found");
+    
+    const currentBalance = shop.credits || 0;
+    if (currentBalance < amount) {
+      throw new Error("Insufficient shop credits");
+    }
+    
+    const newBalance = currentBalance - amount;
+    await this.updateShop(shopId, { credits: newBalance });
+    
+    return newBalance;
+  }
 
   // Partner Inventory operations
   async getPartnerInventory(id: number): Promise<PartnerInventory | undefined> {

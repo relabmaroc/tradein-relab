@@ -85,6 +85,7 @@ import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
 import DeviceTestCapture from "@/components/device-verification/device-test-capture";
 import { DiagnosticQRScanner } from "@/components/device-verification/diagnostic-qr-scanner";
+import { DiagnosticQRGenerator } from "@/components/device-verification/diagnostic-qr-generator";
 import ContractGenerationStep from "@/components/evaluation/contract-generation-step";
 import { DeviceReport } from "@/types/report";
 
@@ -1943,8 +1944,11 @@ export default function Evaluation() {
                   <h3 className="text-lg font-semibold text-green-800 mb-4">📱 Tests avec application de diagnostic</h3>
                   <p className="text-green-600 mb-4">Scannez le QR code généré par l'application native de diagnostic :</p>
                   
-                  {/* Intégrer le composant DiagnosticQRScanner pour scanner le QR code */}
-                  <div className="border border-green-300 rounded-lg p-4 bg-white">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                    {/* Générateur de QR code de test */}
+                    <DiagnosticQRGenerator />
+                    
+                    {/* Scanner de QR code */}
                     <DiagnosticQRScanner 
                       onScanComplete={(data) => {
                         setQrDiagnosticData(data);

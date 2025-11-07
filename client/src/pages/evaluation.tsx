@@ -85,7 +85,6 @@ import DocumentGeneration from "@/components/evaluation/document-generation";
 import DeviceScanAnalysis from "@/components/device-verification/device-scan-analysis";
 import DeviceTestCapture from "@/components/device-verification/device-test-capture";
 import { DiagnosticQRScanner } from "@/components/device-verification/diagnostic-qr-scanner";
-import { DiagnosticQRGenerator } from "@/components/device-verification/diagnostic-qr-generator";
 import ContractGenerationStep from "@/components/evaluation/contract-generation-step";
 import { DeviceReport } from "@/types/report";
 
@@ -1944,29 +1943,23 @@ export default function Evaluation() {
                   <h3 className="text-lg font-semibold text-green-800 mb-4">📱 Tests avec application de diagnostic</h3>
                   <p className="text-green-600 mb-4">Scannez le QR code généré par l'application native de diagnostic :</p>
                   
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-                    {/* Générateur de QR code de test */}
-                    <DiagnosticQRGenerator />
-                    
-                    {/* Scanner de QR code */}
-                    <DiagnosticQRScanner 
-                      onScanComplete={(data) => {
-                        setQrDiagnosticData(data);
-                        
-                        // Convertir les données du QR en format appModeResults
-                        const results: Record<string, any> = {};
-                        data.tests.forEach(test => {
-                          results[test.name] = test.status === 'pass';
-                        });
-                        setAppModeResults(results);
-                        
-                        toast({
-                          title: "✅ Diagnostic importé",
-                          description: `${data.summary.passed}/${data.summary.total} tests réussis (${data.summary.rate}%)`,
-                        });
-                      }}
-                    />
-                  </div>
+                  <DiagnosticQRScanner 
+                    onScanComplete={(data) => {
+                      setQrDiagnosticData(data);
+                      
+                      // Convertir les données du QR en format appModeResults
+                      const results: Record<string, any> = {};
+                      data.tests.forEach(test => {
+                        results[test.name] = test.status === 'pass';
+                      });
+                      setAppModeResults(results);
+                      
+                      toast({
+                        title: "✅ Diagnostic importé",
+                        description: `${data.summary.passed}/${data.summary.total} tests réussis (${data.summary.rate}%)`,
+                      });
+                    }}
+                  />
                   
                   <div className="mt-6 flex justify-between">
                     <Button variant="outline" onClick={() => setCurrentStep(2)} data-testid="button-back-step3-app">

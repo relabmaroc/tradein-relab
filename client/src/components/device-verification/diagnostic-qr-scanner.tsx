@@ -59,6 +59,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
   
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const scannerDivRef = useRef<HTMLDivElement>(null);
+  const isInitializingRef = useRef(false);
 
   // Cleanup au démontage du composant
   useEffect(() => {
@@ -72,9 +73,14 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
   // Initialiser le scanner quand isScanning devient true
   useEffect(() => {
     if (!isScanning) return;
+    if (isInitializingRef.current) {
+      console.log('[QR Scanner] Already initializing, skipping...');
+      return;
+    }
 
     const initScanner = async () => {
       try {
+        isInitializingRef.current = true;
         setIsInitializing(true);
         setScanError(null);
 
@@ -85,24 +91,52 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
           throw new Error('Scanner element not found');
         }
 
+        // Si un scanner existe déjà, l'arrêter d'abord
+        if (scannerRef.current) {
+          console.log('[QR Scanner] Stopping existing scanner...');
+          try {
+            await scannerRef.current.stop();
+          } catch (e) {
+            console.log('[QR Scanner] Error stopping existing scanner:', e);
+          }
+          scannerRef.current = null;
+        }
+
         const html5QrCode = new Html5Qrcode('qr-reader');
         scannerRef.current = html5QrCode;
 
+        console.log('[QR Scanner] Starting camera...');
+        
         await html5QrCode.start(
           { facingMode: 'environment' },
           {
-            fps: 10,
-            qrbox: { width: 250, height: 250 }
+            fps: 30,
+            qrbox: function(viewfinderWidth, viewfinderHeight) {
+              // Utiliser 70% de la largeur/hauteur pour une zone de scan plus grande
+              const minEdgePercentage = 0.7;
+              const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
+              const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
+              return {
+                width: qrboxSize,
+                height: qrboxSize
+              };
+            },
+            aspectRatio: 1.0
           },
           (decodedText) => {
+            console.log('[QR Scanner] QR Code detected:', decodedText.substring(0, 100) + '...');
             handleQRCodeScanned(decodedText);
           },
           (errorMessage) => {
             // Ignore scanning errors (normal when no QR in view)
+            // console.log('[QR Scanner] Scanning...', errorMessage);
           }
         );
+        
+        console.log('[QR Scanner] Camera started successfully');
 
         setIsInitializing(false);
+        isInitializingRef.current = false;
       } catch (error: any) {
         console.error('Error starting scanner:', error);
         let errorMessage = 'Impossible de démarrer la caméra.';
@@ -120,6 +154,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
         setScanError(errorMessage);
         setIsScanning(false);
         setIsInitializing(false);
+        isInitializingRef.current = false;
       }
     };
 
@@ -130,6 +165,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
         scannerRef.current.stop().catch(console.error);
         scannerRef.current = null;
       }
+      isInitializingRef.current = false;
     };
   }, [isScanning]);
 
@@ -152,22 +188,27 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
 
   const handleQRCodeScanned = async (decodedText: string) => {
     try {
+      console.log('[QR Scanner] Processing scanned data...');
       await stopScanning();
 
+      console.log('[QR Scanner] Parsing JSON...');
       const parsedData: DiagnosticData = JSON.parse(decodedText);
 
+      console.log('[QR Scanner] Validating data structure...');
       if (!parsedData.app || !parsedData.device || !parsedData.summary || !parsedData.tests) {
-        throw new Error('Format de QR code invalide');
+        throw new Error('Format de QR code invalide - champs manquants');
       }
 
+      console.log('[QR Scanner] ✅ QR code valid! Setting diagnostic data...');
       setDiagnosticData(parsedData);
       
       if (onScanComplete) {
+        console.log('[QR Scanner] Calling onScanComplete callback...');
         onScanComplete(parsedData);
       }
-    } catch (error) {
-      console.error('Error parsing QR code:', error);
-      setScanError('QR code invalide. Veuillez scanner un QR de diagnostic valide.');
+    } catch (error: any) {
+      console.error('[QR Scanner] ❌ Error parsing QR code:', error);
+      setScanError(`QR code invalide: ${error.message || 'Format non reconnu'}`);
       setIsScanning(false);
     }
   };

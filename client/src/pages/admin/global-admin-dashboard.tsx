@@ -9,9 +9,10 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Building2, Users, CreditCard, Plus, Edit, Trash2, Store } from "lucide-react";
+import { Building2, Users, CreditCard, Plus, Edit, Trash2, Store, ChevronDown } from "lucide-react";
 import type { Shop, Subscription, User } from "@shared/schema";
 
 export default function GlobalAdminDashboard() {
@@ -30,6 +31,15 @@ export default function GlobalAdminDashboard() {
   const { data: allSubscriptions } = useQuery({
     queryKey: ["/api/subscriptions/all"],
     select: (data: any) => data?.subscriptions || [],
+  });
+
+  // Récupérer tous les utilisateurs groupés par boutique
+  const { data: usersData, isLoading: usersLoading } = useQuery({
+    queryKey: ["/api/global-admin/users"],
+    select: (data: any) => ({
+      shopsWithUsers: data?.shopsWithUsers || [],
+      totalUsers: data?.totalUsers || 0,
+    }),
   });
 
   // Créer une boutique
@@ -114,6 +124,26 @@ export default function GlobalAdminDashboard() {
     return <Badge variant={variants[status] || "outline"}>{status}</Badge>;
   };
 
+  const getRoleBadge = (role: string) => {
+    const roleLabels: Record<string, string> = {
+      admin: "Admin",
+      manager: "Manager",
+      commercial: "Commercial",
+      global_admin: "Global Admin",
+    };
+    const roleColors: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
+      admin: "destructive",
+      manager: "default",
+      commercial: "secondary",
+      global_admin: "outline",
+    };
+    return (
+      <Badge variant={roleColors[role] || "outline"}>
+        {roleLabels[role] || role}
+      </Badge>
+    );
+  };
+
   if (shopsLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -185,6 +215,7 @@ export default function GlobalAdminDashboard() {
         <TabsList>
           <TabsTrigger value="shops">Boutiques</TabsTrigger>
           <TabsTrigger value="subscriptions">Abonnements</TabsTrigger>
+          <TabsTrigger value="users">Utilisateurs</TabsTrigger>
         </TabsList>
 
         {/* Onglet Boutiques */}
@@ -375,6 +406,75 @@ export default function GlobalAdminDashboard() {
                   })}
                 </TableBody>
               </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Onglet Utilisateurs */}
+        <TabsContent value="users" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Tous les Utilisateurs</CardTitle>
+              <CardDescription>
+                {usersData?.totalUsers || 0} utilisateur(s) répartis dans {usersData?.shopsWithUsers?.length || 0} boutique(s)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {usersLoading ? (
+                <div className="text-center py-8">Chargement des utilisateurs...</div>
+              ) : (
+                <Accordion type="multiple" className="w-full">
+                  {usersData?.shopsWithUsers?.map((item: any, index: number) => {
+                    const shopName = item.shop ? item.shop.name : "Administration Globale";
+                    const shopId = item.shop ? item.shop.id : "global";
+                    const userCount = item.users.length;
+
+                    return (
+                      <AccordionItem key={shopId} value={`shop-${shopId}`} data-testid={`accordion-shop-${shopId}`}>
+                        <AccordionTrigger className="hover:no-underline">
+                          <div className="flex items-center justify-between w-full pr-4">
+                            <div className="flex items-center gap-2">
+                              <Building2 className="h-4 w-4" />
+                              <span className="font-medium">{shopName}</span>
+                            </div>
+                            <Badge variant="outline" className="ml-auto mr-2">
+                              {userCount} utilisateur{userCount > 1 ? "s" : ""}
+                            </Badge>
+                          </div>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <div className="pl-6 pr-2">
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>ID</TableHead>
+                                  <TableHead>Username</TableHead>
+                                  <TableHead>Email</TableHead>
+                                  <TableHead>Rôle</TableHead>
+                                  <TableHead>Téléphone</TableHead>
+                                  <TableHead>Crédits</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {item.users.map((user: User) => (
+                                  <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
+                                    <TableCell>{user.id}</TableCell>
+                                    <TableCell className="font-medium">{user.username}</TableCell>
+                                    <TableCell>{user.email}</TableCell>
+                                    <TableCell>{getRoleBadge(user.role)}</TableCell>
+                                    <TableCell>{user.phone || "-"}</TableCell>
+                                    <TableCell>{user.credits}</TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    );
+                  })}
+                </Accordion>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

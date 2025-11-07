@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { users, creditTransactions, creditPackages, CreditPackage, CreditTransaction } from "@shared/schema";
+import { users, shops, creditTransactions, creditPackages, CreditPackage, CreditTransaction } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
 import Stripe from "stripe";
 
@@ -13,29 +13,107 @@ const EVALUATION_CREDIT_COST = 1;
 
 class CreditService {
   /**
-   * Vérifie si un utilisateur a suffisamment de crédits
+   * Récupère le shopId d'un utilisateur
    */
-  async hasEnoughCredits(userId: number, amount: number = EVALUATION_CREDIT_COST): Promise<boolean> {
-    const [user] = await db.select({ credits: users.credits })
+  private async getUserShopId(userId: number): Promise<number | null> {
+    const [user] = await db.select({ shopId: users.shopId })
       .from(users)
       .where(eq(users.id, userId));
     
-    return user ? user.credits >= amount : false;
+    return user?.shopId || null;
   }
 
   /**
-   * Consomme des crédits pour une évaluation
+   * Vérifie si un utilisateur (via sa boutique) a suffisamment de crédits
+   */
+  async hasEnoughCredits(userId: number, amount: number = EVALUATION_CREDIT_COST): Promise<boolean> {
+    const shopId = await this.getUserShopId(userId);
+    if (!shopId) {
+      console.warn(`User ${userId} does not have an associated shop`);
+      return false;
+    }
+
+    const [shop] = await db.select({ credits: shops.credits })
+      .from(shops)
+      .where(eq(shops.id, shopId));
+    
+    return shop ? (shop.credits || 0) >= amount : false;
+  }
+
+  /**
+   * Consomme des crédits pour une évaluation (au niveau boutique)
    */
   async useCreditsForEvaluation(userId: number, tradeInId: number): Promise<boolean> {
-    return this.updateUserCredits(userId, -EVALUATION_CREDIT_COST, {
+    const shopId = await this.getUserShopId(userId);
+    if (!shopId) {
+      console.error(`User ${userId} does not have an associated shop`);
+      return false;
+    }
+
+    return this.updateShopCredits(shopId, -EVALUATION_CREDIT_COST, {
       type: 'usage',
-      description: `Évaluation d'un appareil (ID: ${tradeInId})`,
-      tradeInId
+      description: `Évaluation d'un appareil par utilisateur ${userId} (Trade-In ID: ${tradeInId})`,
+      tradeInId,
+      userId
     });
   }
 
   /**
-   * Met à jour le solde de crédits d'un utilisateur
+   * Met à jour le solde de crédits d'une boutique (nouvelle méthode principale)
+   */
+  async updateShopCredits(
+    shopId: number,
+    amount: number,
+    transactionInfo: {
+      type: 'purchase' | 'usage' | 'refund' | 'admin_adjustment',
+      description?: string,
+      stripePaymentIntentId?: string,
+      tradeInId?: number,
+      userId?: number
+    }
+  ): Promise<boolean> {
+    const [shop] = await db.select({ credits: shops.credits })
+      .from(shops)
+      .where(eq(shops.id, shopId));
+
+    if (!shop) return false;
+
+    const currentCredits = shop.credits || 0;
+
+    // Empêcher le solde de devenir négatif
+    if (currentCredits + amount < 0) return false;
+
+    const newBalance = currentCredits + amount;
+
+    try {
+      // Mettre à jour les crédits de la boutique
+      await db.update(shops)
+        .set({ credits: newBalance, updatedAt: new Date() })
+        .where(eq(shops.id, shopId));
+
+      // Enregistrer la transaction (toujours associée à un utilisateur pour l'historique)
+      if (transactionInfo.userId) {
+        await db.insert(creditTransactions).values({
+          userId: transactionInfo.userId,
+          amount,
+          balanceAfter: newBalance,
+          type: transactionInfo.type,
+          description: transactionInfo.description,
+          stripePaymentIntentId: transactionInfo.stripePaymentIntentId,
+          tradeInId: transactionInfo.tradeInId
+        });
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Error updating shop credits:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Met à jour le solde de crédits d'un utilisateur (DEPRECATED - utiliser updateShopCredits)
+   * Conservé pour rétrocompatibilité
    */
   async updateUserCredits(
     userId: number,
@@ -162,7 +240,7 @@ class CreditService {
   }
 
   /**
-   * Traite un paiement réussi (webhook Stripe)
+   * Traite un paiement réussi (webhook Stripe) - Utilise les crédits boutique
    */
   async handleSuccessfulPayment(paymentIntent: any): Promise<boolean> {
     if (!paymentIntent?.metadata?.userId || !paymentIntent?.metadata?.credits) {
@@ -173,10 +251,17 @@ class CreditService {
     const credits = parseInt(paymentIntent.metadata.credits);
     const packageName = paymentIntent.metadata.packageName || 'Forfait de crédits';
 
-    return this.updateUserCredits(userId, credits, {
+    const shopId = await this.getUserShopId(userId);
+    if (!shopId) {
+      console.error(`User ${userId} does not have an associated shop for payment processing`);
+      return false;
+    }
+
+    return this.updateShopCredits(shopId, credits, {
       type: 'purchase',
-      description: `Achat de ${credits} crédits (${packageName})`,
-      stripePaymentIntentId: paymentIntent.id
+      description: `Achat de ${credits} crédits (${packageName}) par utilisateur ${userId}`,
+      stripePaymentIntentId: paymentIntent.id,
+      userId
     });
   }
 

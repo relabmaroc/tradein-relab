@@ -19,6 +19,7 @@ export default function GlobalAdminDashboard() {
   const { toast } = useToast();
   const [shopDialogOpen, setShopDialogOpen] = useState(false);
   const [subscriptionDialogOpen, setSubscriptionDialogOpen] = useState(false);
+  const [creditsDialogOpen, setCreditsDialogOpen] = useState(false);
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
 
   // Récupérer toutes les boutiques
@@ -84,6 +85,26 @@ export default function GlobalAdminDashboard() {
     },
   });
 
+  // Modifier les crédits
+  const updateCreditsMutation = useMutation({
+    mutationFn: async ({ shopId, credits }: { shopId: number; credits: number }) => {
+      return apiRequest("POST", `/api/shops/${shopId}/credits`, { credits });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shops"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/global-admin/users"] });
+      setCreditsDialogOpen(false);
+      toast({ title: "Crédits mis à jour avec succès" });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: "Erreur", 
+        description: error.message,
+        variant: "destructive" 
+      });
+    },
+  });
+
   const handleCreateShop = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -107,6 +128,27 @@ export default function GlobalAdminDashboard() {
       status: formData.get("status"),
       startDate: new Date(),
       renewalDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+    });
+  };
+
+  const handleUpdateCredits = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    if (!selectedShop) return;
+
+    const credits = parseInt(formData.get("credits") as string, 10);
+    if (isNaN(credits) || credits < 0) {
+      toast({ 
+        title: "Erreur", 
+        description: "Le nombre de crédits doit être un nombre positif",
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    updateCreditsMutation.mutate({
+      shopId: selectedShop.id,
+      credits,
     });
   };
 
@@ -304,6 +346,7 @@ export default function GlobalAdminDashboard() {
                     <TableHead>Nom</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Téléphone</TableHead>
+                    <TableHead>Crédits</TableHead>
                     <TableHead>Statut</TableHead>
                     <TableHead>Abonnement</TableHead>
                     <TableHead>Actions</TableHead>
@@ -318,6 +361,12 @@ export default function GlobalAdminDashboard() {
                         <TableCell className="font-medium">{shop.name}</TableCell>
                         <TableCell>{shop.email || "-"}</TableCell>
                         <TableCell>{shop.phone || "-"}</TableCell>
+                        <TableCell>
+                          <Badge variant="secondary" className="gap-1">
+                            <CreditCard className="h-3 w-3" />
+                            {shop.credits || 0}
+                          </Badge>
+                        </TableCell>
                         <TableCell>{getStatusBadge(shop.status)}</TableCell>
                         <TableCell>
                           {subscription ? (
@@ -336,9 +385,22 @@ export default function GlobalAdminDashboard() {
                               size="sm"
                               onClick={() => {
                                 setSelectedShop(shop);
+                                setCreditsDialogOpen(true);
+                              }}
+                              data-testid={`button-edit-credits-${shop.id}`}
+                              title="Modifier les crédits"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedShop(shop);
                                 setSubscriptionDialogOpen(true);
                               }}
                               data-testid={`button-add-subscription-${shop.id}`}
+                              title="Gérer l'abonnement"
                             >
                               <Plus className="h-4 w-4" />
                             </Button>
@@ -351,6 +413,7 @@ export default function GlobalAdminDashboard() {
                                 }
                               }}
                               data-testid={`button-delete-shop-${shop.id}`}
+                              title="Supprimer la boutique"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -532,6 +595,47 @@ export default function GlobalAdminDashboard() {
                 data-testid="button-submit-subscription"
               >
                 {createSubscriptionMutation.isPending ? "Création..." : "Créer"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog Modifier Crédits */}
+      <Dialog open={creditsDialogOpen} onOpenChange={setCreditsDialogOpen}>
+        <DialogContent>
+          <form onSubmit={handleUpdateCredits}>
+            <DialogHeader>
+              <DialogTitle>Modifier les crédits</DialogTitle>
+              <DialogDescription>
+                Boutique : {selectedShop?.name} - Crédits actuels : {selectedShop?.credits || 0}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="credits">Nouveaux crédits *</Label>
+                <Input
+                  id="credits"
+                  name="credits"
+                  type="number"
+                  min="0"
+                  defaultValue={selectedShop?.credits || 0}
+                  required
+                  data-testid="input-credits"
+                  placeholder="Entrez le nombre de crédits"
+                />
+                <p className="text-sm text-muted-foreground">
+                  Les boutiques avec des crédits peuvent accéder à l'application sans abonnement actif.
+                </p>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button 
+                type="submit" 
+                disabled={updateCreditsMutation.isPending}
+                data-testid="button-submit-credits"
+              >
+                {updateCreditsMutation.isPending ? "Mise à jour..." : "Mettre à jour"}
               </Button>
             </DialogFooter>
           </form>

@@ -86,6 +86,35 @@ export default function SelectPlan() {
     }
   };
 
+  // Super admin n'a pas besoin de souscrire à un abonnement
+  if (user?.role === "global_admin") {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 py-12 px-4">
+        <div className="max-w-3xl mx-auto">
+          <Card className="border-primary">
+            <CardHeader className="text-center">
+              <CardTitle className="text-2xl">Administration Globale</CardTitle>
+              <CardDescription>
+                En tant qu'administrateur global, vous n'avez pas besoin de souscrire à un abonnement
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="text-center space-y-4">
+              <p className="text-muted-foreground">
+                Vous avez un accès complet à la plateforme pour gérer les boutiques et les abonnements.
+              </p>
+              <Button 
+                onClick={() => window.location.href = "/global-admin"}
+                data-testid="button-goto-dashboard"
+              >
+                Accéder au tableau de bord
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 py-12 px-4">
       <div className="max-w-7xl mx-auto">

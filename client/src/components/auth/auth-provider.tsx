@@ -130,14 +130,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: async (user: User) => {
       // Connecter automatiquement l'utilisateur après l'inscription
-      loginMutation.mutate({
+      const password = (registerMutation.variables as RegisterData).password;
+      const loginRes = await apiRequest("POST", "/api/auth/login", {
         username: user.username,
-        password: (registerMutation.variables as RegisterData).password,
+        password: password,
       });
-      toast({
-        title: "Inscription réussie",
-        description: "Votre compte a été créé avec succès !",
-      });
+      
+      if (loginRes.ok) {
+        const loggedUser = await loginRes.json();
+        queryClient.setQueryData(["/api/auth/me"], loggedUser);
+        
+        // Rediriger vers la sélection de plan après inscription
+        window.location.href = "/select-plan";
+        
+        toast({
+          title: "Inscription réussie",
+          description: "Choisissez maintenant votre formule d'abonnement !",
+        });
+      }
     },
     onError: (error: Error) => {
       toast({

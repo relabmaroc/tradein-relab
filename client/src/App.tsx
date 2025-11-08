@@ -61,6 +61,9 @@ import TicketDetail from "@/pages/support/ticketDetail";
 import ChatSupport from "@/pages/support/chat";
 import TradeInDetail from "@/pages/trade-in-detail";
 import Pricing from "@/pages/pricing";
+import SelectPlan from "@/pages/select-plan";
+import SubscriptionSuccess from "@/pages/subscription-success";
+import SubscriptionCancel from "@/pages/subscription-cancel";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -80,6 +83,10 @@ function Router() {
       <Route path="/test-pricing" component={TestPricing} />
       <Route path="/pricing-test" component={PricingTest} />
 
+      {/* Routes d'abonnement */}
+      <ProtectedRoute path="/select-plan" component={SelectPlan} />
+      <ProtectedRoute path="/subscription/success" component={SubscriptionSuccess} />
+      <ProtectedRoute path="/subscription/cancel" component={SubscriptionCancel} />
       
       {/* Routes protégées (utilisateur connecté) */}
       <ProtectedRoute path="/evaluation" component={Evaluation} />

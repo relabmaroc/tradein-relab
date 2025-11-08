@@ -78,8 +78,8 @@ export async function createCheckoutSession(
         quantity: 1,
       },
     ],
-    success_url: `${baseUrl}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${baseUrl}/billing/cancel`,
+    success_url: `${baseUrl}/subscription/success`,
+    cancel_url: `${baseUrl}/subscription/cancel`,
     metadata: {
       shopId: shop.id.toString(),
       plan,

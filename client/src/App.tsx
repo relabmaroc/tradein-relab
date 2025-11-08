@@ -67,6 +67,7 @@ import SubscriptionCancel from "@/pages/subscription-cancel";
 import MainLayout from "@/components/layout/main-layout";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { SubscriptionProtectedRoute } from "@/components/auth/subscription-protected-route";
 import { RoleProtectedRoute } from "@/components/auth/role-protected-route";
 import Auth from "@/pages/auth";
 
@@ -88,13 +89,13 @@ function Router() {
       <ProtectedRoute path="/subscription/success" component={SubscriptionSuccess} />
       <ProtectedRoute path="/subscription/cancel" component={SubscriptionCancel} />
       
-      {/* Routes protégées (utilisateur connecté) */}
-      <ProtectedRoute path="/evaluation" component={Evaluation} />
-      <ProtectedRoute path="/dashboard" component={Dashboard} />
-      <ProtectedRoute path="/quick-estimate" component={QuickEstimate} />
-      <ProtectedRoute path="/trade-ins" component={History} />
-      <ProtectedRoute path="/trade-in/:id" component={TradeInDetail} />
-      <ProtectedRoute path="/history" component={History} />
+      {/* Routes protégées (utilisateur connecté + abonnement actif) */}
+      <SubscriptionProtectedRoute path="/evaluation" component={Evaluation} />
+      <SubscriptionProtectedRoute path="/dashboard" component={Dashboard} />
+      <SubscriptionProtectedRoute path="/quick-estimate" component={QuickEstimate} />
+      <SubscriptionProtectedRoute path="/trade-ins" component={History} />
+      <SubscriptionProtectedRoute path="/trade-in/:id" component={TradeInDetail} />
+      <SubscriptionProtectedRoute path="/history" component={History} />
       <ProtectedRoute path="/support" component={Support} />
       <ProtectedRoute path="/support/tickets" component={SupportTickets} />
       <ProtectedRoute path="/support/tickets/:id" component={TicketDetail} />

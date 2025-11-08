@@ -335,12 +335,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const newUser = await registerUser(validatedInput);
       
+      // Create a shop for the new user automatically
+      const newShop = await storage.createShop({
+        name: `Boutique de ${newUser.username}`,
+        address: null,
+        phone: newUser.phone,
+        email: newUser.email,
+      });
+      
+      // Update user with shopId
+      const updatedUser = await storage.updateUser(newUser.id, {
+        shopId: newShop.id,
+      });
+      
       // Create session after successful registration
-      const { password, ...userWithoutPassword } = newUser;
-      req.session.userId = newUser.id;
+      const { password, ...userWithoutPassword } = updatedUser!;
+      req.session.userId = updatedUser!.id;
       req.session.user = userWithoutPassword;
       
-      console.log('[Auth] Registration successful for user:', newUser.username);
+      console.log('[Auth] Registration successful for user:', newUser.username, 'shop:', newShop.id);
       res.status(201).json(userWithoutPassword);
     } catch (error) {
       if (error instanceof ZodError) {
@@ -1608,7 +1621,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== BILLING ROUTES (Stripe Subscription Management) =====
   
-  app.post('/api/billing/checkout', authenticate, requireRole(['admin', 'manager']), async (req: Request, res: Response) => {
+  app.get('/api/user/subscription', authenticate, async (req: Request, res: Response) => {
+    try {
+      if (!req.user!.shopId) {
+        return res.status(200).json({ subscription: null, hasActiveSubscription: false });
+      }
+      
+      const subscription = await storage.getSubscriptionByShopId(req.user!.shopId);
+      
+      if (!subscription) {
+        return res.status(200).json({ subscription: null, hasActiveSubscription: false });
+      }
+      
+      const now = new Date();
+      const hasActiveSubscription = 
+        subscription.status === 'active' || 
+        (subscription.graceUntil && now <= subscription.graceUntil);
+      
+      res.status(200).json({ 
+        subscription, 
+        hasActiveSubscription 
+      });
+    } catch (error) {
+      console.error('[API] Error fetching user subscription:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
+  app.post('/api/billing/checkout', authenticate, async (req: Request, res: Response) => {
     try {
       const { plan } = req.body;
       

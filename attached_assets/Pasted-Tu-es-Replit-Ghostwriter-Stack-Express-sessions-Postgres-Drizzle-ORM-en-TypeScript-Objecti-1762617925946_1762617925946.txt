@@ -1,0 +1,114 @@
+Tu es Replit Ghostwriter.
+Stack : Express + sessions + Postgres (Drizzle ORM) en TypeScript.
+Objectif : intégrer Stripe pour la gestion d’abonnements (création, renouvellement, annulation) avec Checkout, Customer Portal, et Webhook sécurisé. Synchroniser la table subscriptions (déjà créée) et les guards existants (requireActiveSubscription()).
+
+⸻
+
+1) Dépendances & ENV
+	•	Ajouter stripe (SDK officiel).
+	•	Variables d’environnement à lire via process.env :
+	•	STRIPE_SECRET_KEY (clé secrète)
+	•	STRIPE_WEBHOOK_SECRET (signing secret du webhook)
+	•	STRIPE_PRICE_ID_BASIC, STRIPE_PRICE_ID_PRO (ou un seul STRIPE_PRICE_ID)
+	•	APP_BASE_URL (ex: https://…)
+	•	Ne pas hardcoder les price IDs.
+
+⸻
+
+2) Modèles Drizzle (extensions légères)
+
+Dans server/db.ts, si manquants, ajouter champs à subscriptions et shops :
+	•	shops.stripeCustomerId text NULL
+	•	subscriptions.stripeSubscriptionId text NULL
+	•	subscriptions.plan text (basic|pro)
+	•	subscriptions.status text (in Stripe: trialing|active|past_due|canceled|incomplete|incomplete_expired|unpaid)
+	•	subscriptions.currentPeriodEnd timestamp NULL
+	•	Index utiles : (shopId), (stripeSubscriptionId).
+
+⸻
+
+3) Service Stripe
+
+Créer server/services/stripe.ts :
+	•	Exporter une instance stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2024-06-20" }).
+	•	Fonctions utilitaires :
+	•	ensureStripeCustomer(shop) → crée / récupère stripeCustomerId (update DB si créé).
+	•	mapPlanToPriceId(plan: "basic"|"pro") → lit l’ENV correspondante et throw si manquante.
+
+⸻
+
+4) Endpoints Billing
+
+Dans server/routes.ts (ou server/billing.routes.ts), ajouter :
+	•	POST /api/billing/checkout
+	•	Body { plan: "basic" | "pro" }.
+	•	requireAuth() + requireRole("admin","manager").
+	•	Récupère shopId depuis req.user.
+	•	ensureStripeCustomer(shop) → customer.
+	•	Crée CheckoutSession mode subscription avec line_items: [{ price: mapPlanToPriceId(plan), quantity: 1 }], customer, success_url: APP_BASE_URL + "/billing/success?session_id={CHECKOUT_SESSION_ID}", cancel_url: APP_BASE_URL + "/billing/cancel".
+	•	Retourne { ok:true, url: session.url }.
+	•	POST /api/billing/portal
+	•	requireAuth() + requireRole("admin","manager").
+	•	ensureStripeCustomer(shop) puis billingPortal.sessions.create({ customer, return_url: APP_BASE_URL + "/billing" }).
+	•	Retour { ok:true, url }.
+
+⸻
+
+5) Webhook Stripe (critique)
+	•	Créer POST /api/webhooks/stripe (non protégé, mais vérifié par signature).
+	•	Utiliser express.raw({ type: "application/json" }) uniquement pour cette route (ajouter l’override AVANT le body-parser JSON global).
+	•	Vérifier la signature :
+
+const sig = req.headers["stripe-signature"];
+const event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
+
+
+	•	Gérer les events essentiels :
+	•	customer.subscription.created
+	•	customer.subscription.updated
+	•	customer.subscription.deleted (ou canceled)
+	•	Pour chaque event :
+	•	Trouver le shop via event.data.object.customer → shops.stripeCustomerId.
+	•	Upsert/Update subscriptions pour ce shopId :
+	•	stripeSubscriptionId, status, plan (prix → plan), currentPeriodEnd (Unix → timestamp), updatedAt.
+	•	Cas deleted|canceled → mettre status='canceled' et nettoyer graceUntil si tu en as un.
+	•	Répondre 200 rapidement. Pas de logique longue dans le webhook.
+	•	Log léger en cas d’échec (sans secrets).
+
+⸻
+
+6) Synchronisation des guards
+	•	Adapter requireActiveSubscription() pour lire subscriptions.status :
+	•	autoriser si status === "active" ou si date courante ≤ graceUntil (si présent).
+	•	En cas past_due → autoriser lecture minimale mais bloquer actions payantes (si déjà en place).
+
+⸻
+
+7) Sécurité & Robustesse
+	•	Utiliser des idempotency keys Stripe côté server quand pertinent (ex: lors de création d’objets côté Stripe).
+	•	Ne jamais exposer STRIPE_SECRET_KEY côté client.
+	•	Timeout court dans le webhook et aucune requête externe lourde.
+	•	Messages JSON standard { ok, code?, message?, data? }.
+
+⸻
+
+8) Tests (mode Test Stripe)
+	•	Dans le README, ajouter un paragraphe “Tests Stripe” :
+	1.	Créer 2 Prices (basic/pro) dans Dashboard (mode Test) et mettre leurs IDs dans l’ENV.
+	2.	POST /api/billing/checkout { plan:"basic" } → redirection URL Checkout.
+	3.	Payer avec carte test 4242 4242 4242 4242.
+	4.	Configurer l’endpoint Webhook vers https://<app>/api/webhooks/stripe et coller STRIPE_WEBHOOK_SECRET.
+	5.	Vérifier que la table subscriptions se met à jour (status, dates).
+	6.	Tester le Customer Portal via POST /api/billing/portal.
+
+⸻
+
+9) Sortie attendue
+	•	Diffs propres des fichiers :
+	•	server/services/stripe.ts
+	•	server/routes.ts (ou server/billing.routes.ts)
+	•	server/db.ts (champs supplémentaires)
+	•	server/middleware/subscription.ts (si séparé)
+	•	README : variables ENV, parcours de test.
+
+Contraintes : TypeScript strict, aucun code inutile, respecter l’architecture existante, logs discrets, pas de dépendances lourdes.

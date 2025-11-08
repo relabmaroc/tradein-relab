@@ -1606,6 +1606,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== BILLING ROUTES (Stripe Subscription Management) =====
+  
+  app.post('/api/billing/checkout', authenticate, requireRole(['admin', 'manager']), async (req: Request, res: Response) => {
+    try {
+      const { plan } = req.body;
+      
+      if (!plan || !['starter', 'professional', 'enterprise'].includes(plan)) {
+        return res.status(400).json({ ok: false, error: 'Invalid plan. Must be starter, professional, or enterprise' });
+      }
+      
+      if (!req.user!.shopId) {
+        return res.status(400).json({ ok: false, error: 'User must belong to a shop' });
+      }
+      
+      const shop = await storage.getShop(req.user!.shopId);
+      if (!shop) {
+        return res.status(404).json({ ok: false, error: 'Shop not found' });
+      }
+      
+      const { createCheckoutSession } = await import('./services/stripe');
+      const session = await createCheckoutSession(shop, plan as "starter" | "professional" | "enterprise");
+      
+      res.status(200).json({ ok: true, url: session.url });
+    } catch (error) {
+      console.error('[Billing] Checkout error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+  
+  app.post('/api/billing/portal', authenticate, requireRole(['admin', 'manager']), async (req: Request, res: Response) => {
+    try {
+      if (!req.user!.shopId) {
+        return res.status(400).json({ ok: false, error: 'User must belong to a shop' });
+      }
+      
+      const shop = await storage.getShop(req.user!.shopId);
+      if (!shop) {
+        return res.status(404).json({ ok: false, error: 'Shop not found' });
+      }
+      
+      const { createBillingPortalSession } = await import('./services/stripe');
+      const session = await createBillingPortalSession(shop);
+      
+      res.status(200).json({ ok: true, url: session.url });
+    } catch (error) {
+      console.error('[Billing] Portal error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
   // Create HTTP server with the configured Express app

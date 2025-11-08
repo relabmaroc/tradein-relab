@@ -2,8 +2,13 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import cors from "cors";
+import { stripeWebhookRouter } from "./webhooks/stripe";
 
 const app = express();
+
+// Stripe webhook must be registered BEFORE express.json() to access raw body
+app.use("/api/webhooks", stripeWebhookRouter);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

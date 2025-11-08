@@ -47,6 +47,7 @@ export interface IStorage {
   
   // Shop operations
   getShop(id: number): Promise<Shop | undefined>;
+  getShopByStripeCustomerId(stripeCustomerId: string): Promise<Shop | undefined>;
   getAllShops(filters?: { query?: string; page?: number; limit?: number }): Promise<{ items: Shop[]; total: number }>;
   createShop(shop: InsertShop): Promise<Shop>;
   updateShop(id: number, shopData: Partial<Shop>): Promise<Shop | undefined>;
@@ -736,6 +737,10 @@ export class MemStorage implements IStorage {
   // Shop operations
   async getShop(id: number): Promise<Shop | undefined> {
     return this.shops.find(shop => shop.id === id);
+  }
+  
+  async getShopByStripeCustomerId(stripeCustomerId: string): Promise<Shop | undefined> {
+    return this.shops.find(shop => shop.stripeCustomerId === stripeCustomerId);
   }
   
   async getAllShops(filters?: { query?: string; page?: number; limit?: number }): Promise<{ items: Shop[]; total: number }> {
@@ -3482,6 +3487,16 @@ class DrizzleStorage extends MemStorage {
       return result[0] || undefined;
     } catch (error) {
       console.error('[DrizzleStorage] Error getting shop:', error);
+      return undefined;
+    }
+  }
+
+  async getShopByStripeCustomerId(stripeCustomerId: string): Promise<Shop | undefined> {
+    try {
+      const result = await db.select().from(shops).where(eq(shops.stripeCustomerId, stripeCustomerId)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting shop by Stripe customer ID:', error);
       return undefined;
     }
   }

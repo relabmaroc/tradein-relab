@@ -11,6 +11,7 @@ export const shops = pgTable("shops", {
   email: text("email"),
   status: text("status").notNull().default("active"), // active, suspended, closed
   credits: integer("credits").notNull().default(0), // Shop-level credits (migrated from user-level)
+  stripeCustomerId: text("stripe_customer_id"), // Stripe customer ID for billing
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -53,11 +54,13 @@ export const subscriptions = pgTable("subscriptions", {
   id: serial("id").primaryKey(),
   shopId: integer("shop_id").notNull().references(() => shops.id, { onDelete: "cascade" }),
   plan: text("plan").notNull().default("starter"), // References planConfigs.planId: starter, professional, enterprise
-  status: text("status").notNull().default("active"), // active, past_due, canceled, trial
+  status: text("status").notNull().default("active"), // active, past_due, canceled, trial, incomplete, incomplete_expired, unpaid
   startDate: timestamp("start_date").notNull().defaultNow(),
   endDate: timestamp("end_date"),
   renewalDate: timestamp("renewal_date"),
+  currentPeriodEnd: timestamp("current_period_end"), // Stripe subscription current period end
   graceUntil: timestamp("grace_until"), // Grace period for expired subscriptions
+  stripeSubscriptionId: text("stripe_subscription_id"), // Stripe subscription ID
   meta: jsonb("meta"), // Additional metadata (payment info, features, etc.)
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

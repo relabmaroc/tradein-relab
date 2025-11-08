@@ -134,27 +134,40 @@ export function requireActiveSubscription() {
     try {
       const { subscription } = await getUserShopAndSubscription(req);
       
-      const validStatuses = ['active', 'trial'];
-      if (!validStatuses.includes(subscription.status)) {
+      const now = new Date();
+      
+      // Allow access if subscription is active
+      if (subscription.status === 'active') {
+        return next();
+      }
+      
+      // Allow access during grace period (even if status is not active)
+      if (subscription.graceUntil && now <= subscription.graceUntil) {
+        return next();
+      }
+      
+      // Allow limited access for past_due subscriptions
+      // (This allows basic read operations but write operations should be blocked at route level)
+      if (subscription.status === 'past_due') {
+        console.warn(`[Subscription] Shop subscription past due, allowing limited access`);
+        return next();
+      }
+      
+      // Trial subscriptions need to be within grace period
+      if (subscription.status === 'trial') {
         return res.status(402).json({
-          error: 'Subscription not active',
-          status: subscription.status,
-          message: 'Votre abonnement n\'est pas actif. Veuillez contacter le support ou renouveler votre abonnement.'
+          error: 'Trial period expired',
+          expiredAt: subscription.graceUntil,
+          message: 'Votre période d\'essai a expiré. Veuillez souscrire à un plan payant pour continuer.'
         });
       }
       
-      if (subscription.status === 'trial' && subscription.graceUntil) {
-        const now = new Date();
-        if (now > subscription.graceUntil) {
-          return res.status(402).json({
-            error: 'Trial period expired',
-            expiredAt: subscription.graceUntil,
-            message: 'Votre période d\'essai a expiré. Veuillez souscrire à un plan payant pour continuer.'
-          });
-        }
-      }
-      
-      next();
+      // Block access for canceled, incomplete, or other invalid statuses
+      return res.status(402).json({
+        error: 'Subscription not active',
+        status: subscription.status,
+        message: 'Votre abonnement n\'est pas actif. Veuillez contacter le support ou renouveler votre abonnement.'
+      });
     } catch (error) {
       console.error('[Subscription Enforcement] Error checking subscription status:', error);
       next(error);

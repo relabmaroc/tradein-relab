@@ -90,6 +90,8 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     onSuccess: (data) => {
       // Mettre à jour l'ID du trade-in
       selectedTradeIn.id = data.id;
+      // Invalider le cache des crédits pour mettre à jour l'affichage
+      queryClient.invalidateQueries({ queryKey: ['/api/user/credits'] });
       // Maintenant générer le contrat avec le vrai ID
       generateContractAfterCreation.mutate();
     },

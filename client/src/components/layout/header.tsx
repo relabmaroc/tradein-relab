@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { useQuery } from "@tanstack/react-query";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -48,6 +49,13 @@ export default function Header() {
   const { user, isAuthenticated, logout } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+
+  // Récupérer les crédits de la boutique
+  const { data: creditsData } = useQuery<{ balance: number; shopId: number | null; shopName: string | null }>({
+    queryKey: ['/api/user/credits'],
+    enabled: isAuthenticated,
+    refetchInterval: 30000, // Actualiser toutes les 30 secondes
+  });
 
   // Vérifier la taille de l'écran pour le mode mobile
   useEffect(() => {
@@ -447,7 +455,7 @@ export default function Header() {
         </DropdownMenuItem>
         <DropdownMenuItem disabled>
           <CreditCard className="mr-2 h-4 w-4" />
-          <span>Crédits: {user?.credits}</span>
+          <span>Crédits: {creditsData?.balance ?? 0}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>

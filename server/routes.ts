@@ -1624,23 +1624,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/user/subscription', authenticate, async (req: Request, res: Response) => {
     try {
       if (!req.user!.shopId) {
-        return res.status(200).json({ subscription: null, hasActiveSubscription: false });
+        return res.status(200).json({ 
+          subscription: null, 
+          hasActiveSubscription: false,
+          shopCredits: 0,
+          hasAccess: false
+        });
       }
       
+      const shop = await storage.getShop(req.user!.shopId);
       const subscription = await storage.getSubscriptionByShopId(req.user!.shopId);
       
-      if (!subscription) {
-        return res.status(200).json({ subscription: null, hasActiveSubscription: false });
+      const shopCredits = shop?.credits || 0;
+      
+      // Check if shop has access via subscription OR credits
+      let hasActiveSubscription = false;
+      if (subscription) {
+        const now = new Date();
+        hasActiveSubscription = 
+          subscription.status === 'active' || 
+          (subscription.graceUntil && now <= subscription.graceUntil);
       }
       
-      const now = new Date();
-      const hasActiveSubscription = 
-        subscription.status === 'active' || 
-        (subscription.graceUntil && now <= subscription.graceUntil);
+      // Shop has access if they have an active subscription OR credits
+      const hasAccess = hasActiveSubscription || shopCredits > 0;
       
       res.status(200).json({ 
         subscription, 
-        hasActiveSubscription 
+        hasActiveSubscription,
+        shopCredits,
+        hasAccess
       });
     } catch (error) {
       console.error('[API] Error fetching user subscription:', error);

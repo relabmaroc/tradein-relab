@@ -7,6 +7,8 @@ import { Loader2 } from "lucide-react";
 interface SubscriptionResponse {
   subscription: any | null;
   hasActiveSubscription: boolean;
+  shopCredits: number;
+  hasAccess: boolean;
 }
 
 interface SubscriptionProtectedRouteProps {
@@ -37,11 +39,11 @@ export function SubscriptionProtectedRoute({
       return;
     }
 
-    // If user is authenticated but has no active subscription, redirect to plan selection
+    // If user is authenticated but has no access (no subscription AND no credits), redirect to plan selection
     // Exception: allow access to subscription-related pages
     const allowedPaths = ["/select-plan", "/subscription/success", "/subscription/cancel"];
     
-    if (!allowedPaths.includes(location) && subscriptionData && !subscriptionData.hasActiveSubscription) {
+    if (!allowedPaths.includes(location) && subscriptionData && !subscriptionData.hasAccess) {
       setLocation("/select-plan");
     }
   }, [isAuthenticated, authLoading, subLoading, subscriptionData, setLocation, location]);
@@ -58,8 +60,8 @@ export function SubscriptionProtectedRoute({
           );
         }
 
-        // If not authenticated or no subscription, show nothing (redirect in useEffect)
-        if (!isAuthenticated || (subscriptionData && !subscriptionData.hasActiveSubscription)) {
+        // If not authenticated or no access (no subscription AND no credits), show nothing (redirect in useEffect)
+        if (!isAuthenticated || (subscriptionData && !subscriptionData.hasAccess)) {
           const allowedPaths = ["/select-plan", "/subscription/success", "/subscription/cancel"];
           if (!allowedPaths.includes(location)) {
             return null;

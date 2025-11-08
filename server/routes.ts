@@ -1722,6 +1722,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: (error as Error).message });
     }
   });
+
+  // Get shop credits balance for authenticated user
+  app.get('/api/user/credits', authenticate, async (req: Request, res: Response) => {
+    try {
+      if (!req.user!.shopId) {
+        return res.status(200).json({ 
+          balance: 0,
+          shopId: null,
+          shopName: null
+        });
+      }
+      
+      const shop = await storage.getShop(req.user!.shopId);
+      if (!shop) {
+        return res.status(404).json({ error: 'Shop not found' });
+      }
+      
+      res.status(200).json({ 
+        balance: shop.credits || 0,
+        shopId: shop.id,
+        shopName: shop.name
+      });
+    } catch (error) {
+      console.error('[API] Error fetching shop credits:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
   
   app.post('/api/billing/checkout', authenticate, async (req: Request, res: Response) => {
     try {

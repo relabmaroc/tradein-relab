@@ -62,12 +62,25 @@ Preferred communication style: Simple, everyday language.
   - `/api/shops` - Shop management (global admin)
   - `/api/shops/:shopId/subscriptions` - Subscription management
   - `/api/shops/:shopId/users` - Hierarchical user management
+  - `/api/user/credits` - Get shop credit balance for authenticated user
+  - `/api/shops/:shopId/credits` - Manually modify shop credits (global admin)
 - **Seed Script**: Comprehensive demo data generator (`server/seeds/tenant-seed.ts`) creating 3 shops with hierarchical users
+
+### Credit System (November 2025)
+- **Atomic Credit Deduction**: DrizzleStorage implements atomic SQL UPDATE with WHERE clause to prevent race conditions and negative balances
+- **Per-Estimation Deduction**: Each trade-in/estimation creation automatically deducts 1 credit from the shop
+- **Dual Access Control**: Shops can access the platform with either:
+  - Active subscription (any tier), OR
+  - Shop credits > 0 (pay-as-you-go model)
+- **Automatic Rollback**: If trade-in creation fails after credit deduction, the system automatically refunds the credit
+- **Credit Management**: Global admins can manually add/remove credits via dashboard interface
+- **Insufficient Credits**: Returns 403 error with user-friendly message when shop has no credits and no active subscription
 
 ### Technical Alignment
 - **Role Consistency**: Aligned all role references across schema, RBAC, authentication, and seed scripts
 - **Default Role**: New user registrations default to "commercial" role
 - **Schema Migration**: Added missing shop columns (address, phone, email) for complete tenant profiles
+- **Transaction Safety**: Credit operations use atomic SQL to prevent double-spend and orphaned deductions
 
 ## External Dependencies
 

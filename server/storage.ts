@@ -359,6 +359,7 @@ export class MemStorage implements IStorage {
     });
     
     // Ajouter des utilisateurs de test
+    this.seedShops(); // Créer les boutiques d'abord
     this.seedUsers();
     this.seedCreditPackages();
     this.seedPricingData();
@@ -371,8 +372,31 @@ export class MemStorage implements IStorage {
     this.seedRepairModuleV1();
   }
   
+  // Initialisation des boutiques de test
+  private seedShops() {
+    // Créer une boutique de démonstration avec des crédits
+    const demoShop = {
+      name: "Boutique de Démonstration",
+      address: "123 Rue de Test, 75001 Paris",
+      phone: "+33 1 23 45 67 89",
+      email: "demo@test.com",
+      status: "active" as const,
+      credits: 500, // Boutique avec des crédits pour tester l'accès sans abonnement
+    };
+    
+    this.shops.push({
+      id: this.nextId.shop++,
+      ...demoShop,
+      stripeCustomerId: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  }
+
   // Initialisation des utilisateurs de test
   private seedUsers() {
+    const demoShopId = 1; // L'ID de la boutique de démonstration créée ci-dessus
+    
     const testUsers = [
       {
         username: "admin",
@@ -380,7 +404,8 @@ export class MemStorage implements IStorage {
         password: hashPassword("admin123"), // Simplified for debugging
         role: "admin",
         phone: "+33612345678",
-        credits: 999,
+        credits: 0, // Crédits maintenant au niveau boutique
+        shopId: demoShopId,
       },
       {
         username: "manager",
@@ -388,7 +413,8 @@ export class MemStorage implements IStorage {
         password: hashPassword("manager123"), // Simplified for debugging
         role: "mid_admin",
         phone: "+33698765432",
-        credits: 100,
+        credits: 0,
+        shopId: demoShopId,
       },
       {
         username: "client",
@@ -396,7 +422,8 @@ export class MemStorage implements IStorage {
         password: hashPassword("client123"), // Simplified for debugging
         role: "client",
         phone: "+33601020304",
-        credits: 10,
+        credits: 0,
+        shopId: demoShopId,
       }
     ];
     

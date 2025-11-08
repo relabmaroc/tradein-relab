@@ -1415,6 +1415,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST /api/shops/:shopId/credits - Update shop credits (global admin only)
+  app.post('/api/shops/:shopId/credits', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.shopId, 10);
+      
+      if (isNaN(shopId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
+      }
+      
+      const { credits } = req.body;
+      
+      if (typeof credits !== 'number' || credits < 0) {
+        return res.status(400).json({ ok: false, error: 'Credits must be a non-negative number' });
+      }
+      
+      const shop = await storage.getShop(shopId);
+      if (!shop) {
+        return res.status(404).json({ ok: false, error: 'Shop not found' });
+      }
+      
+      const updatedShop = await storage.updateShop(shopId, { credits });
+      
+      if (!updatedShop) {
+        return res.status(500).json({ ok: false, error: 'Failed to update shop credits' });
+      }
+      
+      res.status(200).json({
+        ok: true,
+        shop: updatedShop,
+        message: `Shop credits updated to ${credits}`,
+      });
+    } catch (error) {
+      console.error('Error updating shop credits:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // ===== MULTI-TENANT: SUBSCRIPTION MANAGEMENT ROUTES =====
 
   // GET /api/subscriptions/all - Get all subscriptions (global admin only)

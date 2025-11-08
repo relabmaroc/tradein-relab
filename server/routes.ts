@@ -476,6 +476,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/trade-ins', authenticate, async (req: Request, res: Response) => {
     try {
       const userId = req.session.user.id;
+      const shopId = req.session.user.shopId;
+      
+      // Vérifier que l'utilisateur appartient à une boutique
+      if (!shopId) {
+        return res.status(400).json({ message: 'Utilisateur non associé à une boutique' });
+      }
+      
+      // Vérifier le solde de crédits de la boutique
+      const currentBalance = await storage.getShopCreditBalance(shopId);
+      if (currentBalance < 1) {
+        return res.status(403).json({ 
+          message: 'Crédits insuffisants. Veuillez recharger votre compte ou souscrire à un abonnement.',
+          currentBalance: 0
+        });
+      }
+      
+      // Déduire 1 crédit avant de créer l'estimation
+      try {
+        await storage.deductShopCredits(shopId, 1, `Estimation créée par utilisateur #${userId}`);
+        console.log('[Credits] 1 crédit déduit de la boutique #', shopId, '| Solde restant:', currentBalance - 1);
+      } catch (error) {
+        console.error('[Credits] Erreur lors de la déduction des crédits:', error);
+        return res.status(500).json({ message: 'Erreur lors de la déduction des crédits' });
+      }
+      
       const tradeInData = insertTradeInSchema.parse({
         ...req.body,
         userId

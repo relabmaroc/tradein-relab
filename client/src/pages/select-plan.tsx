@@ -56,9 +56,9 @@ export default function SelectPlan() {
   const [loading, setLoading] = useState<string | null>(null);
 
   const handleSelectPlan = async (planId: string) => {
+    setLoading(planId);
+    
     try {
-      setLoading(planId);
-      
       const response = await apiRequest("POST", "/api/billing/checkout", { plan: planId });
       
       if (!response.ok) {
@@ -72,6 +72,7 @@ export default function SelectPlan() {
         throw new Error("URL de paiement non reçue. Veuillez réessayer.");
       }
       
+      // Redirection vers Stripe Checkout
       window.location.href = data.url;
     } catch (error: any) {
       toast({
@@ -79,6 +80,8 @@ export default function SelectPlan() {
         description: error.message || "Impossible de démarrer le processus de paiement",
         variant: "destructive",
       });
+    } finally {
+      // Toujours réactiver les boutons en cas d'erreur (la redirection empêche l'exécution si succès)
       setLoading(null);
     }
   };

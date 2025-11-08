@@ -141,24 +141,26 @@ export function requireActiveSubscription() {
         return next();
       }
       
-      // Allow access during grace period (even if status is not active)
+      // Allow access during grace period (for trial, past_due, canceled, etc.)
       if (subscription.graceUntil && now <= subscription.graceUntil) {
         return next();
       }
       
-      // Allow limited access for past_due subscriptions
-      // (This allows basic read operations but write operations should be blocked at route level)
-      if (subscription.status === 'past_due') {
-        console.warn(`[Subscription] Shop subscription past due, allowing limited access`);
-        return next();
-      }
-      
-      // Trial subscriptions need to be within grace period
+      // Block access for expired trial
       if (subscription.status === 'trial') {
         return res.status(402).json({
           error: 'Trial period expired',
           expiredAt: subscription.graceUntil,
           message: 'Votre période d\'essai a expiré. Veuillez souscrire à un plan payant pour continuer.'
+        });
+      }
+      
+      // Block access for past_due subscriptions after grace period
+      if (subscription.status === 'past_due') {
+        return res.status(402).json({
+          error: 'Payment past due',
+          status: subscription.status,
+          message: 'Votre paiement est en retard. Veuillez mettre à jour vos informations de paiement pour continuer.'
         });
       }
       

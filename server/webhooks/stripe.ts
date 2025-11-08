@@ -3,6 +3,7 @@ import express from "express";
 import Stripe from "stripe";
 import { stripe } from "../services/stripe";
 import { storage } from "../storage";
+import type { Subscription as DBSubscription } from "@shared/schema";
 
 const router = Router();
 
@@ -69,8 +70,8 @@ router.post(
   }
 );
 
-async function handleSubscriptionUpsert(subscription: Stripe.Subscription) {
-  const customerId = subscription.customer as string;
+async function handleSubscriptionUpsert(stripeSubscription: Stripe.Subscription) {
+  const customerId = stripeSubscription.customer as string;
 
   const shop = await storage.getShopByStripeCustomerId(customerId);
   if (!shop) {
@@ -78,36 +79,54 @@ async function handleSubscriptionUpsert(subscription: Stripe.Subscription) {
     return;
   }
 
-  const plan = mapStripePriceToPlan(subscription.items.data[0]?.price.id);
-  const status = subscription.status;
-  const currentPeriodEnd = new Date(subscription.current_period_end * 1000);
+  const priceId: string = stripeSubscription.items.data[0]?.price.id || "";
+  const plan = mapStripePriceToPlan(priceId);
+  const internalStatus = mapStripeStatusToInternal(stripeSubscription.status);
+  const periodEnd: number = (stripeSubscription as any).current_period_end;
+  const currentPeriodEnd = new Date(periodEnd * 1000);
 
   const existingSubscription = await storage.getSubscriptionByShopId(shop.id);
 
-  const subscriptionData = {
+  const subscriptionData: any = {
     shopId: shop.id,
     plan,
-    status,
-    stripeSubscriptionId: subscription.id,
+    status: internalStatus,
+    stripeSubscriptionId: stripeSubscription.id,
     currentPeriodEnd,
     renewalDate: currentPeriodEnd,
     updatedAt: new Date(),
   };
 
+  if (internalStatus === "trial" || stripeSubscription.status === "trialing") {
+    subscriptionData.graceUntil = currentPeriodEnd;
+  }
+
+  if (internalStatus === "canceled") {
+    subscriptionData.endDate = currentPeriodEnd;
+    subscriptionData.graceUntil = currentPeriodEnd;
+  }
+
+  if (internalStatus === "past_due") {
+    const graceDays = 7;
+    const graceUntil = new Date();
+    graceUntil.setDate(graceUntil.getDate() + graceDays);
+    subscriptionData.graceUntil = graceUntil;
+  }
+
   if (existingSubscription) {
     await storage.updateSubscription(existingSubscription.id, subscriptionData);
-    console.log(`[Stripe Webhook] Updated subscription ${subscription.id} for shop ${shop.id}`);
+    console.log(`[Stripe Webhook] Updated subscription ${stripeSubscription.id} for shop ${shop.id}`);
   } else {
     await storage.createSubscription({
       ...subscriptionData,
-      startDate: new Date(subscription.created * 1000),
+      startDate: new Date(stripeSubscription.created * 1000),
     });
-    console.log(`[Stripe Webhook] Created subscription ${subscription.id} for shop ${shop.id}`);
+    console.log(`[Stripe Webhook] Created subscription ${stripeSubscription.id} for shop ${shop.id}`);
   }
 }
 
-async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
-  const customerId = subscription.customer as string;
+async function handleSubscriptionDeleted(stripeSubscription: Stripe.Subscription) {
+  const customerId = stripeSubscription.customer as string;
 
   const shop = await storage.getShopByStripeCustomerId(customerId);
   if (!shop) {
@@ -117,13 +136,16 @@ async function handleSubscriptionDeleted(subscription: Stripe.Subscription) {
 
   const existingSubscription = await storage.getSubscriptionByShopId(shop.id);
   if (existingSubscription) {
+    const periodEnd: number = (stripeSubscription as any).current_period_end;
+    const paidThroughDate = periodEnd ? new Date(periodEnd * 1000) : new Date();
+    
     await storage.updateSubscription(existingSubscription.id, {
       status: "canceled",
-      endDate: new Date(),
-      graceUntil: undefined,
+      endDate: paidThroughDate,
+      graceUntil: paidThroughDate,
       updatedAt: new Date(),
     });
-    console.log(`[Stripe Webhook] Canceled subscription for shop ${shop.id}`);
+    console.log(`[Stripe Webhook] Canceled subscription for shop ${shop.id}, access until ${paidThroughDate.toISOString()}`);
   }
 }
 
@@ -134,6 +156,25 @@ function mapStripePriceToPlan(priceId: string): string {
   
   console.warn(`[Stripe Webhook] Unknown price ID: ${priceId}, defaulting to starter`);
   return "starter";
+}
+
+function mapStripeStatusToInternal(stripeStatus: string): string {
+  switch (stripeStatus) {
+    case "trialing":
+      return "trial";
+    case "active":
+      return "active";
+    case "past_due":
+      return "past_due";
+    case "canceled":
+    case "unpaid":
+    case "incomplete":
+    case "incomplete_expired":
+      return "canceled";
+    default:
+      console.warn(`[Stripe Webhook] Unknown Stripe status: ${stripeStatus}, defaulting to canceled`);
+      return "canceled";
+  }
 }
 
 export { router as stripeWebhookRouter };

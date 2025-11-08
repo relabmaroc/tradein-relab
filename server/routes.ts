@@ -483,32 +483,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Utilisateur non associé à une boutique' });
       }
       
-      // Vérifier le solde de crédits de la boutique
-      const currentBalance = await storage.getShopCreditBalance(shopId);
-      if (currentBalance < 1) {
-        return res.status(403).json({ 
-          message: 'Crédits insuffisants. Veuillez recharger votre compte ou souscrire à un abonnement.',
-          currentBalance: 0
-        });
-      }
-      
-      // Déduire 1 crédit avant de créer l'estimation
-      try {
-        await storage.deductShopCredits(shopId, 1, `Estimation créée par utilisateur #${userId}`);
-        console.log('[Credits] 1 crédit déduit de la boutique #', shopId, '| Solde restant:', currentBalance - 1);
-      } catch (error) {
-        console.error('[Credits] Erreur lors de la déduction des crédits:', error);
-        return res.status(500).json({ message: 'Erreur lors de la déduction des crédits' });
-      }
-      
+      // Parse and validate trade-in data first
       const tradeInData = insertTradeInSchema.parse({
         ...req.body,
         userId
       });
       
-      console.log('[TradeIn] Création d\'un nouveau trade-in pour user:', userId);
-      const newTradeIn = await storage.createTradeIn(tradeInData);
-      console.log('[TradeIn] Trade-in créé #', newTradeIn.id, '| evaluationValue:', newTradeIn.evaluationValue, '| evaluationStatus:', newTradeIn.evaluationStatus);
+      // Atomically deduct 1 credit (will fail if insufficient credits)
+      let newBalance: number;
+      try {
+        newBalance = await storage.deductShopCredits(shopId, 1, `Estimation créée par utilisateur #${userId}`);
+        console.log('[Credits] 1 crédit déduit de la boutique #', shopId, '| Solde restant:', newBalance);
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        if (errorMessage.includes('Insufficient')) {
+          return res.status(403).json({ 
+            message: 'Crédits insuffisants. Veuillez recharger votre compte ou souscrire à un abonnement.'
+          });
+        }
+        console.error('[Credits] Erreur lors de la déduction des crédits:', error);
+        return res.status(500).json({ message: 'Erreur lors de la déduction des crédits' });
+      }
+      
+      // Create trade-in after successful credit deduction
+      let newTradeIn;
+      try {
+        console.log('[TradeIn] Création d\'un nouveau trade-in pour user:', userId);
+        newTradeIn = await storage.createTradeIn(tradeInData);
+        console.log('[TradeIn] Trade-in créé #', newTradeIn.id, '| evaluationValue:', newTradeIn.evaluationValue, '| evaluationStatus:', newTradeIn.evaluationStatus);
+      } catch (error) {
+        // Rollback: Refund the credit if trade-in creation fails
+        console.error('[TradeIn] Échec de création du trade-in, remboursement du crédit');
+        try {
+          await storage.addShopCredits(shopId, 1, 'refund', `Remboursement après échec création trade-in`);
+        } catch (refundError) {
+          console.error('[Credits] Erreur lors du remboursement:', refundError);
+        }
+        throw error;
+      }
       
       // Send Slack notification with validation link if evaluation has a value
       if (newTradeIn.evaluationValue && newTradeIn.evaluationStatus === 'pending') {
@@ -1726,6 +1738,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get shop credits balance for authenticated user
   app.get('/api/user/credits', authenticate, async (req: Request, res: Response) => {
     try {
+      // Return 0 balance if user has no shop (consistent with subscription endpoint)
       if (!req.user!.shopId) {
         return res.status(200).json({ 
           balance: 0,
@@ -1735,8 +1748,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const shop = await storage.getShop(req.user!.shopId);
+      
+      // Return 0 if shop not found (graceful degradation)
       if (!shop) {
-        return res.status(404).json({ error: 'Shop not found' });
+        return res.status(200).json({ 
+          balance: 0,
+          shopId: req.user!.shopId,
+          shopName: null
+        });
       }
       
       res.status(200).json({ 

@@ -35,7 +35,7 @@ import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
 import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig } from "@shared/schema";
-import { eq, desc, like, and, or, gte, count } from "drizzle-orm";
+import { eq, desc, like, and, or, gte, count, sql } from "drizzle-orm";
 
 // Créer un store de session en mémoire
 const MemoryStore = createMemoryStore(session);
@@ -3573,6 +3573,39 @@ class DrizzleStorage extends MemStorage {
     } catch (error) {
       console.error('[DrizzleStorage] Error updating shop:', error);
       return undefined;
+    }
+  }
+
+  // Override shop credit operations with atomic SQL
+  async deductShopCredits(shopId: number, amount: number, description?: string): Promise<number> {
+    try {
+      // Atomic UPDATE with WHERE clause to prevent negative credits
+      const result = await db.update(shops)
+        .set({ 
+          credits: sql`${shops.credits} - ${amount}`,
+          updatedAt: new Date()
+        })
+        .where(and(
+          eq(shops.id, shopId),
+          gte(shops.credits, amount)
+        ))
+        .returning();
+      
+      if (!result || result.length === 0) {
+        // Either shop doesn't exist or insufficient credits
+        const shop = await this.getShop(shopId);
+        if (!shop) {
+          throw new Error("Shop not found");
+        }
+        throw new Error("Insufficient shop credits");
+      }
+      
+      const newBalance = result[0].credits || 0;
+      console.log(`[DrizzleStorage] Deducted ${amount} credit(s) from shop ${shopId}. New balance: ${newBalance}`);
+      return newBalance;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error deducting shop credits:', error);
+      throw error;
     }
   }
 

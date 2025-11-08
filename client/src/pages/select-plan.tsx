@@ -60,11 +60,19 @@ export default function SelectPlan() {
       setLoading(planId);
       
       const response = await apiRequest("POST", "/api/billing/checkout", { plan: planId });
+      
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.message || data.error || "Impossible de démarrer le processus de paiement");
+      }
+      
       const data = await response.json();
 
-      if (data.url) {
-        window.location.href = data.url;
+      if (!data.url) {
+        throw new Error("URL de paiement non reçue. Veuillez réessayer.");
       }
+      
+      window.location.href = data.url;
     } catch (error: any) {
       toast({
         title: "Erreur",

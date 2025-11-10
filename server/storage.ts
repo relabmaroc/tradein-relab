@@ -34,7 +34,7 @@ import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig } from "@shared/schema";
+import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig } from "@shared/schema";
 import { eq, desc, like, and, or, gte, count, sql } from "drizzle-orm";
 
 // Créer un store de session en mémoire
@@ -3355,8 +3355,80 @@ Formatez votre réponse en JSON avec la structure suivante :
 
 // Classe DrizzleStorage qui utilise la vraie base de données pour les données utilisateur
 class DrizzleStorage extends MemStorage {
+  private initPromise: Promise<void> | null = null;
+
   constructor() {
     super();
+  }
+
+  // Initialiser les configurations essentielles en PostgreSQL (à appeler depuis server/index.ts)
+  // Idempotent et protégé contre les appels multiples
+  async initEssentialConfigs() {
+    // Si déjà en cours d'initialisation, retourner la promesse existante
+    if (this.initPromise) {
+      return this.initPromise;
+    }
+
+    // Créer une nouvelle promesse d'initialisation
+    this.initPromise = (async () => {
+      try {
+        console.log('[DrizzleStorage] Initializing essential configurations...');
+        await this.initializeCreditPackages();
+        await this.initializeKpiConfigs();
+        console.log('[DrizzleStorage] Essential configurations initialized successfully');
+      } catch (error) {
+        console.error('[DrizzleStorage] Error initializing configurations:', error);
+        // Réinitialiser la promesse en cas d'erreur pour permettre un nouvel essai
+        this.initPromise = null;
+        throw error;
+      }
+    })();
+
+    return this.initPromise;
+  }
+
+  private async initializeCreditPackages() {
+    // Vérifier si des packages existent déjà
+    const existing = await db.select().from(creditPackages).limit(1);
+    if (existing.length > 0) {
+      console.log('[DrizzleStorage] Credit packages already exist, skipping');
+      return;
+    }
+
+    console.log('[DrizzleStorage] Creating credit packages...');
+    const packages = [
+      { name: "Pack Démarrage", credits: 5, price: 1500 },
+      { name: "Pack Standard", credits: 20, price: 5000 },
+      { name: "Pack Premium", credits: 50, price: 10000 },
+    ];
+    await db.insert(creditPackages).values(packages);
+    console.log('[DrizzleStorage] Created 3 credit packages');
+  }
+
+  private async initializeKpiConfigs() {
+    // Vérifier si une config existe déjà
+    const existing = await db.select().from(kpiConfig).limit(1);
+    if (existing.length > 0) {
+      console.log('[DrizzleStorage] KPI config already exists, skipping');
+      return;
+    }
+
+    console.log('[DrizzleStorage] Creating default KPI config...');
+    await db.insert(kpiConfig).values({
+      name: "Configuration par défaut",
+      description: "Configuration KPI initiale du système",
+      parameters: {
+        stockPressureWeight: 0.3,
+        agingPenaltyWeight: 0.2,
+        minRecommendedPrice: 50,
+        maxPriceAdjustment: 20,
+        minStockPressure: 1.0,
+        maxStockPressure: 3.0,
+        agingThresholdDays: 30,
+        maxAgingPenaltyPercent: 15,
+      },
+    });
+    console.log('[DrizzleStorage] Created default KPI config');
   }
 
   // Override des méthodes utilisateur pour utiliser PostgreSQL

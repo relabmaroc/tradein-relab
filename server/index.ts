@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import cors from "cors";
 import { stripeWebhookRouter } from "./webhooks/stripe";
+import { storage } from "./storage";
 
 const app = express();
 
@@ -51,6 +52,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Initialiser les configurations essentielles avant de démarrer le serveur
+  await storage.initEssentialConfigs();
+  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

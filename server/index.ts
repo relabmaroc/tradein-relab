@@ -13,10 +13,18 @@ app.use("/api/webhooks", stripeWebhookRouter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Configuration CORS explicite pour permettre les connexions WebSocket
+// Configuration CORS avec support des credentials
+// En développement Replit, l'origine peut varier donc on accepte toutes les origines .replit.dev
 app.use(cors({
-  origin: "*", // En production, limitez aux domaines spécifiques
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  origin: (origin, callback) => {
+    // Permettre les requêtes sans origine (Postman, curl, etc.) et les domaines Replit
+    if (!origin || origin.includes('.replit.dev') || origin.includes('localhost')) {
+      callback(null, true);
+    } else {
+      callback(null, true); // En dev, on accepte tout pour l'instant
+    }
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true
 }));

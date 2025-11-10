@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "L'identification est certaine et basée sur trois points clés : 1. Présence incontestable du bouton Action de forme ovale au-dessus des boutons de volume, un élément exclusif aux modèles d'iPhone Pro en titane. 2. La surface présente un fini mat avec des reflets très diffus, typiques du titane brossé et non de l'aluminium ou de l'acier poli. 3. Une texture très fine de brossage est perceptible, ce qui confirme le matériau.",
+  "overall_grade": "A+",
+  "grade_justification": "Après une inspection minutieuse, la tranche du téléphone est exempte de tout défaut permanent. Aucune rayure, micro-rayure, impact ou décoloration n'est visible. Les quelques marques sombres visibles sont clairement des traces de doigts temporaires, caractéristiques du titane brossé, et sont donc exclues de l'évaluation conformément au protocole. L'état est parfait.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition PVD (Physical Vapor Deposition) et la couleur sont parfaitement uniformes et intactes sur toute la surface visible.",
+  "button_condition": "Le bouton Action et les deux boutons de volume sont en parfait état, sans aucune trace d'usure ou de dommage.",
+  "sim_tray_condition": "Le tiroir SIM est parfaitement aligné avec le châssis, sans aucun signe de dommage sur son contour.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et parfaitement intégrées.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du titane est confirmée sans le moindre doute par la présence du bouton Action. L'évaluation a été réalisée en ignorant scrupuleusement les traces de doigts et les reflets huileux, qui sont des caractéristiques normales et temporaires de ce matériau et non des défauts.",
+  "executionTime": 25634,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1762792021637-299688823.jpeg"
+}

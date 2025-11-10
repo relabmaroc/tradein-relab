@@ -1,0 +1,23 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "La surface est très brillante avec un effet miroir prononcé. Les reflets de la main et de l'environnement sont nets mais déformants, ce qui est caractéristique d'une surface polie. Il n'y a aucune texture brossée ou finition mate visible.",
+  "overall_grade": "B",
+  "grade_justification": "La note est B en raison de la présence d'un petit point d'impact sur l'arête inférieure gauche. Conformément aux règles de notation, tout impact, même minime, entraîne automatiquement une note maximale de B, malgré le très bon état général du reste de la surface.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères peuvent être devinées dans les reflets, mais elles sont superficielles et non marquées.",
+    "impacts": "Un petit point d'impact (éclat de finition) est visible sur l'arête inférieure, à gauche des grilles de haut-parleur.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie est en excellent état, brillante et uniforme, à l'exception du point d'impact mentionné. Aucune usure ou abrasion de la couleur n'est visible.",
+  "port_condition": "Le port de charge semble propre et sans dommage ou usure anormale visible de l'extérieur.",
+  "speaker_grills_condition": "Les grilles de haut-parleur et de microphone semblent propres, non obstruées et non endommagées.",
+  "microphone_condition": "L'orifice du microphone est net et ne présente pas d'obstruction ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'état cosmétique général de la tranche est très bon et serait classé A sans le petit impact. L'application stricte de la règle 'tout impact = grade B maximum' est la raison de cette notation.",
+  "executionTime": 28125,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1762792016733-446104464.jpeg"
+}

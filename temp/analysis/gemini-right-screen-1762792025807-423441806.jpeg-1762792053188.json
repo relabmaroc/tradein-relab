@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente un fini satiné/mat sans la texture brossée caractéristique du titane. Les reflets sont réguliers mais non spéculaires (miroir), ce qui écarte l'acier inoxydable. L'aspect général et la couleur sont typiques de l'aluminium anodisé utilisé sur les modèles d'iPhone récents.",
+  "overall_grade": "A",
+  "grade_justification": "L'état général est excellent. Une inspection minutieuse révèle un unique point d'impact ou micro-défaut à peine visible près du bouton de volume supérieur. Ce défaut est si mineur qu'il ne peut être vu qu'avec un éclairage direct et un fort grossissement, justifiant la note A.",
+  "damages": {
+    "scratches": "Un unique point d'impact/micro-rayure de moins d'un millimètre est visible sous un angle de lumière spécifique, juste au-dessus du bouton de volume haut.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition de la peinture est intacte et uniforme sur toute la surface visible. Aucune abrasion ou écaillement.",
+  "button_condition": "Les boutons de volume et le commutateur de sonnerie sont en parfait état, sans usure ni jeu.",
+  "antenna_lines_condition": "Les lignes d'antenne sont parfaitement intégrées et ne présentent aucun dommage ou décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image montre le côté gauche du téléphone (boutons de volume et commutateur) et non le côté droit (bouton power) comme indiqué dans le prompt. L'évaluation a été réalisée sur la partie visible. Le matériau est identifié comme de l'aluminium en raison de son fini mat et de l'absence de texture brossée typique du titane.",
+  "executionTime": 27020,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1762792025807-423441806.jpeg"
+}

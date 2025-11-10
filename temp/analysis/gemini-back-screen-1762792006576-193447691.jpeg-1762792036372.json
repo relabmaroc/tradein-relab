@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "L'identification du matériau principal de la coque arrière est le verre, avec une finition mate (dépolie). Cette identification est basée sur plusieurs caractéristiques : 1. La surface est parfaitement uniforme et lisse, sans aucune texture de brossage ou de grain métallique. 2. Les reflets sur la surface, bien que diffus en raison de la finition mate, sont caractéristiques du verre et non d'un métal. 3. Le design de l'appareil (bords plats, triple module caméra) correspond à un iPhone Pro (séries 12, 13 ou 14), dont la coque arrière est systématiquement en verre mat. Le cadre visible est en acier inoxydable poli, identifié par son effet miroir intense et ses reflets nets, ce qui exclut l'aluminium (moins brillant) et le titane brossé (mat et texturé, et réservé aux modèles 15 Pro et ultérieurs).",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière en verre mat est dans un état impeccable. Aucune rayure, éclat, ou autre imperfection cosmétique n'est visible sur l'ensemble de la surface, y compris autour du logo Apple.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage. Les trois objectifs ainsi que le flash et le capteur LiDAR sont clairs et ne présentent aucune rayure ou fissure visible.",
+  "protective_film": "Non",
+  "assessment_notes": "L'évaluation se concentre sur la surface principale de la coque, qui est en verre mat. Cet état est parfait. Le cadre en acier inoxydable poli, visible sur les bords, présente des reflets brillants qui sont une caractéristique normale du matériau et non des défauts. L'état général de l'appareil semble exceptionnel.",
+  "executionTime": 29443,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1762792006576-193447691.jpeg"
+}

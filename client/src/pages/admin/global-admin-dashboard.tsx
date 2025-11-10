@@ -83,6 +83,13 @@ export default function GlobalAdminDashboard() {
       setSubscriptionDialogOpen(false);
       toast({ title: "Abonnement créé avec succès" });
     },
+    onError: (error: any) => {
+      toast({ 
+        title: "Erreur de validation", 
+        description: error.message || "Impossible de créer l'abonnement",
+        variant: "destructive" 
+      });
+    },
   });
 
   // Modifier les crédits
@@ -122,12 +129,15 @@ export default function GlobalAdminDashboard() {
     const formData = new FormData(e.currentTarget);
     if (!selectedShop) return;
 
+    const now = new Date();
+    const oneYearLater = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+
     createSubscriptionMutation.mutate({
       shopId: selectedShop.id,
-      plan: formData.get("plan"),
-      status: formData.get("status"),
-      startDate: new Date(),
-      renewalDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+      plan: formData.get("plan") as string,
+      status: formData.get("status") as string,
+      startDate: now.toISOString(),
+      renewalDate: oneYearLater.toISOString(),
     });
   };
 

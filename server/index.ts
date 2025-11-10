@@ -7,6 +7,10 @@ import { storage } from "./storage";
 
 const app = express();
 
+// IMPORTANT: Configure Express to trust Replit's proxy for secure cookies
+// Must be set BEFORE session middleware is initialized
+app.set('trust proxy', 1);
+
 // Stripe webhook must be registered BEFORE express.json() to access raw body
 app.use("/api/webhooks", stripeWebhookRouter);
 

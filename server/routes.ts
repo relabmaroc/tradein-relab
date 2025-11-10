@@ -265,10 +265,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     secret: process.env.SESSION_SECRET || 'tradein-evaluation-secret',
     resave: false,
     saveUninitialized: false,
+    proxy: true, // Replit utilise un proxy, donc on active cette option
     cookie: { 
-      secure: false, // Désactivé pour debug - sera activé en production
+      secure: true, // HTTPS sur Replit
       httpOnly: true,
-      sameSite: 'lax', // Lax pour same-site
+      sameSite: 'none', // Requis pour secure: true
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     },
     store: storage.sessionStore // Use singleton storage's sessionStore

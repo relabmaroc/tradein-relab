@@ -479,7 +479,7 @@ export default function Header() {
         {user?.role === "admin" && (
           <>
             <DropdownMenuItem asChild>
-              <Link href="/admin/users">
+              <Link href="/admin/users-management">
                 <div className="flex items-center">
                   <Users className="mr-2 h-4 w-4" />
                   Utilisateurs

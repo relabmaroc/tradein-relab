@@ -25,7 +25,6 @@ import PricingRules from "@/pages/admin/pricing-rules";
 import MarketKpiPage from "@/pages/market-kpi-page";
 import PriceConfigPage from "@/pages/price-config-page";
 import PromptConfig from "@/pages/admin/prompt-config";
-import UserManagement from "@/pages/admin/user-management";
 import UsersManagement from "@/pages/admin/users-management";
 import ComponentsManagement from "@/pages/admin/components-management";
 import QuickEstimate from "@/pages/quick-estimate";
@@ -188,11 +187,6 @@ function Router() {
         roles={["admin", "mid_admin"]} 
       />
 
-      <RoleProtectedRoute 
-        path="/admin/users" 
-        component={UserManagement} 
-        roles={["admin"]} 
-      />
       <RoleProtectedRoute 
         path="/admin/users-management" 
         component={UsersManagement} 

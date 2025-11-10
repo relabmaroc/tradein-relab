@@ -492,7 +492,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Atomically deduct 1 credit (will fail if insufficient credits)
       let newBalance: number;
       try {
-        newBalance = await storage.deductShopCredits(shopId, 1, `Estimation créée par utilisateur #${userId}`);
+        newBalance = await storage.deductShopCredits(shopId, 1, userId, `Estimation créée par utilisateur #${userId}`);
         console.log('[Credits] 1 crédit déduit de la boutique #', shopId, '| Solde restant:', newBalance);
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -1689,6 +1689,308 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ ok: false, error: error.errors });
       }
       console.error('Error creating shop user:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // PATCH /api/shops/:shopId/users/:userId - Update user (shop admin or global admin)
+  app.patch('/api/shops/:shopId/users/:userId', authenticate, async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.shopId, 10);
+      const userId = parseInt(req.params.userId, 10);
+      
+      if (isNaN(shopId) || isNaN(userId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID or user ID' });
+      }
+      
+      // Check permissions: global admin OR (shop admin for THIS specific shop)
+      const isGlobalAdmin = req.user!.role === 'global_admin';
+      const isShopAdmin = req.user!.role === 'admin' && req.user!.shopId === shopId;
+      
+      if (!isGlobalAdmin && !isShopAdmin) {
+        return res.status(403).json({ ok: false, error: 'Access denied' });
+      }
+      
+      // Verify user belongs to the shop
+      const user = await storage.getUser(userId);
+      if (!user || user.shopId !== shopId) {
+        return res.status(404).json({ ok: false, error: 'User not found in this shop' });
+      }
+      
+      // Parse update data (partial)
+      const updateData = insertUserSchema.partial().parse(req.body);
+      
+      // Prevent self-deactivation
+      if (updateData.isActive === false && userId === req.user!.id) {
+        return res.status(400).json({ ok: false, error: 'Cannot deactivate your own account' });
+      }
+      
+      // Update user
+      const updatedUser = await storage.updateUser(userId, updateData);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ ok: false, error: 'Failed to update user' });
+      }
+      
+      // Remove password from response
+      const { password, ...userWithoutPassword } = updatedUser;
+      
+      res.status(200).json({
+        ok: true,
+        user: userWithoutPassword,
+        message: 'User updated successfully',
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ ok: false, error: error.errors });
+      }
+      console.error('Error updating shop user:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // DELETE /api/shops/:shopId/users/:userId - Delete user (shop admin or global admin)
+  app.delete('/api/shops/:shopId/users/:userId', authenticate, async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.shopId, 10);
+      const userId = parseInt(req.params.userId, 10);
+      
+      if (isNaN(shopId) || isNaN(userId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid shop ID or user ID' });
+      }
+      
+      // Check permissions: global admin OR (shop admin for THIS specific shop)
+      const isGlobalAdmin = req.user!.role === 'global_admin';
+      const isShopAdmin = req.user!.role === 'admin' && req.user!.shopId === shopId;
+      
+      if (!isGlobalAdmin && !isShopAdmin) {
+        return res.status(403).json({ ok: false, error: 'Access denied' });
+      }
+      
+      // Prevent self-deletion
+      if (userId === req.user!.id) {
+        return res.status(400).json({ ok: false, error: 'Cannot delete your own account' });
+      }
+      
+      // Verify user belongs to the shop
+      const user = await storage.getUser(userId);
+      if (!user || user.shopId !== shopId) {
+        return res.status(404).json({ ok: false, error: 'User not found in this shop' });
+      }
+      
+      // Delete user
+      const deleted = await storage.deleteUser(userId);
+      
+      if (!deleted) {
+        return res.status(404).json({ ok: false, error: 'Failed to delete user' });
+      }
+      
+      res.status(200).json({
+        ok: true,
+        message: 'User deleted successfully',
+      });
+    } catch (error) {
+      console.error('Error deleting shop user:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // GET /api/shop/users - List users for current user's shop (shop admin)
+  app.get('/api/shop/users', authenticate, async (req: Request, res: Response) => {
+    try {
+      // Must be shop admin or manager
+      if (!['admin', 'manager'].includes(req.user!.role)) {
+        return res.status(403).json({ ok: false, error: 'Access denied. Admin or manager role required.' });
+      }
+      
+      const shopId = req.user!.shopId;
+      if (!shopId) {
+        return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
+      }
+      
+      const { role, q } = req.query;
+      
+      const filters = {
+        role: role as string | undefined,
+        q: q as string | undefined,
+      };
+      
+      const users = await storage.getUsersByShopId(shopId, filters);
+      
+      // Add creditsUsed to each user (already in schema)
+      const usersWithCredits = users.map(user => {
+        const { password, ...userWithoutPassword } = user;
+        return {
+          ...userWithoutPassword,
+          creditsUsed: user.creditsUsed || 0,
+        };
+      });
+      
+      res.status(200).json({
+        ok: true,
+        users: usersWithCredits,
+        total: usersWithCredits.length,
+      });
+    } catch (error) {
+      console.error('Error fetching shop users:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // POST /api/shop/users - Create user in current user's shop (shop admin)
+  app.post('/api/shop/users', authenticate, async (req: Request, res: Response) => {
+    try {
+      // Must be shop admin
+      if (req.user!.role !== 'admin') {
+        return res.status(403).json({ ok: false, error: 'Access denied. Admin role required.' });
+      }
+      
+      const shopId = req.user!.shopId;
+      if (!shopId) {
+        return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
+      }
+      
+      // Parse and validate user data
+      const userData = insertUserSchema.parse({
+        ...req.body,
+        shopId, // Force current shop
+      });
+      
+      // Only allow creating commercial or manager roles
+      if (!['commercial', 'manager'].includes(userData.role)) {
+        return res.status(400).json({ ok: false, error: 'Can only create commercial or manager users' });
+      }
+      
+      // If managerId is provided, verify the manager exists and belongs to the shop
+      if (userData.managerId) {
+        const manager = await storage.getUser(userData.managerId);
+        if (!manager || manager.shopId !== shopId) {
+          return res.status(400).json({ ok: false, error: 'Invalid manager ID' });
+        }
+      }
+      
+      const newUser = await storage.createUser(userData);
+      
+      // Remove password from response
+      const { password, ...userWithoutPassword } = newUser;
+      
+      res.status(201).json({
+        ok: true,
+        user: userWithoutPassword,
+        message: 'User created successfully',
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ ok: false, error: error.errors });
+      }
+      console.error('Error creating user:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // PATCH /api/shop/users/:userId - Update user in current user's shop (shop admin)
+  app.patch('/api/shop/users/:userId', authenticate, async (req: Request, res: Response) => {
+    try {
+      // Must be shop admin
+      if (req.user!.role !== 'admin') {
+        return res.status(403).json({ ok: false, error: 'Access denied. Admin role required.' });
+      }
+      
+      const shopId = req.user!.shopId;
+      if (!shopId) {
+        return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
+      }
+      
+      const userId = parseInt(req.params.userId, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid user ID' });
+      }
+      
+      // Verify user belongs to the same shop
+      const user = await storage.getUser(userId);
+      if (!user || user.shopId !== shopId) {
+        return res.status(404).json({ ok: false, error: 'User not found in your shop' });
+      }
+      
+      // Parse update data (partial)
+      const updateData = insertUserSchema.partial().parse(req.body);
+      
+      // Prevent self-deactivation
+      if (updateData.isActive === false && userId === req.user!.id) {
+        return res.status(400).json({ ok: false, error: 'Cannot deactivate your own account' });
+      }
+      
+      // Prevent role elevation to admin or global_admin
+      if (updateData.role && !['commercial', 'manager'].includes(updateData.role)) {
+        return res.status(400).json({ ok: false, error: 'Can only set role to commercial or manager' });
+      }
+      
+      // Update user
+      const updatedUser = await storage.updateUser(userId, updateData);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ ok: false, error: 'Failed to update user' });
+      }
+      
+      // Remove password from response
+      const { password, ...userWithoutPassword } = updatedUser;
+      
+      res.status(200).json({
+        ok: true,
+        user: userWithoutPassword,
+        message: 'User updated successfully',
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({ ok: false, error: error.errors });
+      }
+      console.error('Error updating user:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // DELETE /api/shop/users/:userId - Delete user in current user's shop (shop admin)
+  app.delete('/api/shop/users/:userId', authenticate, async (req: Request, res: Response) => {
+    try {
+      // Must be shop admin
+      if (req.user!.role !== 'admin') {
+        return res.status(403).json({ ok: false, error: 'Access denied. Admin role required.' });
+      }
+      
+      const shopId = req.user!.shopId;
+      if (!shopId) {
+        return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
+      }
+      
+      const userId = parseInt(req.params.userId, 10);
+      if (isNaN(userId)) {
+        return res.status(400).json({ ok: false, error: 'Invalid user ID' });
+      }
+      
+      // Prevent self-deletion
+      if (userId === req.user!.id) {
+        return res.status(400).json({ ok: false, error: 'Cannot delete your own account' });
+      }
+      
+      // Verify user belongs to the same shop
+      const user = await storage.getUser(userId);
+      if (!user || user.shopId !== shopId) {
+        return res.status(404).json({ ok: false, error: 'User not found in your shop' });
+      }
+      
+      // Delete user
+      const deleted = await storage.deleteUser(userId);
+      
+      if (!deleted) {
+        return res.status(404).json({ ok: false, error: 'Failed to delete user' });
+      }
+      
+      res.status(200).json({
+        ok: true,
+        message: 'User deleted successfully',
+      });
+    } catch (error) {
+      console.error('Error deleting user:', error);
       res.status(500).json({ ok: false, error: (error as Error).message });
     }
   });

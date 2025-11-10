@@ -194,7 +194,7 @@ export default function Header() {
       links.push(
         <NavigationMenuItem key="admin-users">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/users">
+            <Link href="/admin/users-management">
               Utilisateurs
             </Link>
           </NavigationMenuLink>

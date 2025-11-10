@@ -134,7 +134,7 @@ export interface IStorage {
   // Shop-level Credit operations (New)
   getShopCreditBalance(shopId: number): Promise<number>;
   addShopCredits(shopId: number, amount: number, sourceType: string, description?: string): Promise<number>;
-  deductShopCredits(shopId: number, amount: number, description?: string): Promise<number>;
+  deductShopCredits(shopId: number, amount: number, userId?: number, description?: string): Promise<number>;
   
   // Partner Inventory operations
   getPartnerInventory(id: number): Promise<PartnerInventory | undefined>;
@@ -1289,7 +1289,7 @@ export class MemStorage implements IStorage {
     return newBalance;
   }
   
-  async deductShopCredits(shopId: number, amount: number, description?: string): Promise<number> {
+  async deductShopCredits(shopId: number, amount: number, userId?: number, description?: string): Promise<number> {
     const shop = await this.getShop(shopId);
     if (!shop) throw new Error("Shop not found");
     
@@ -1300,6 +1300,14 @@ export class MemStorage implements IStorage {
     
     const newBalance = currentBalance - amount;
     await this.updateShop(shopId, { credits: newBalance });
+    
+    // If userId is provided, increment their creditsUsed counter
+    if (userId) {
+      const user = this.users.find(u => u.id === userId);
+      if (user) {
+        user.creditsUsed = (user.creditsUsed || 0) + amount;
+      }
+    }
     
     return newBalance;
   }
@@ -3577,7 +3585,7 @@ class DrizzleStorage extends MemStorage {
   }
 
   // Override shop credit operations with atomic SQL
-  async deductShopCredits(shopId: number, amount: number, description?: string): Promise<number> {
+  async deductShopCredits(shopId: number, amount: number, userId?: number, description?: string): Promise<number> {
     try {
       // Atomic UPDATE with WHERE clause to prevent negative credits
       const result = await db.update(shops)
@@ -3600,8 +3608,20 @@ class DrizzleStorage extends MemStorage {
         throw new Error("Insufficient shop credits");
       }
       
+      // If userId is provided, increment their creditsUsed counter
+      if (userId) {
+        await db.update(users)
+          .set({ 
+            creditsUsed: sql`${users.creditsUsed} + ${amount}`
+          })
+          .where(eq(users.id, userId));
+      }
+      
       const newBalance = result[0].credits || 0;
       console.log(`[DrizzleStorage] Deducted ${amount} credit(s) from shop ${shopId}. New balance: ${newBalance}`);
+      if (userId) {
+        console.log(`[DrizzleStorage] Incremented creditsUsed for user ${userId} by ${amount}`);
+      }
       return newBalance;
     } catch (error) {
       console.error('[DrizzleStorage] Error deducting shop credits:', error);

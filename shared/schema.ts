@@ -80,6 +80,8 @@ export const users = pgTable("users", {
   shopId: integer("shop_id").references(() => shops.id, { onDelete: "set null" }), // Shop/tenant association
   managerId: integer("manager_id").references((): any => users.id, { onDelete: "set null" }), // Reporting hierarchy
   credits: integer("credits").notNull().default(0),
+  creditsUsed: integer("credits_used").notNull().default(0), // Track individual user credit consumption
+  isActive: boolean("is_active").notNull().default(true), // Allow blocking users
   stripeCustomerId: text("stripe_customer_id"),
   buyerProfile: jsonb("buyer_profile"), // Buyer company information for contracts
   createdAt: timestamp("created_at").defaultNow(),

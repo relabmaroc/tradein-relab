@@ -358,18 +358,13 @@ export class MemStorage implements IStorage {
       checkPeriod: 86400000 // 24h en millisecondes
     });
     
-    // Ajouter des utilisateurs de test
-    this.seedShops(); // Créer les boutiques d'abord
-    this.seedUsers();
+    // Initialiser uniquement les configurations essentielles (pas de données de démo)
     this.seedCreditPackages();
     this.seedPricingData();
     this.seedKpiConfigs();
     this.seedPromptConfigs();
     this.seedWorkflowStepConfigs();
     this.seedRepairComponents();
-    this.seedRepairTradeIns();
-    this.backfillOrchestrationFields();
-    this.seedRepairModuleV1();
   }
   
   // Initialisation des boutiques de test

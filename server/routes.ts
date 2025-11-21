@@ -954,14 +954,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
             continue;
           }
 
-          const repairCost = await storage.createRepairCost({
-            deviceType: deviceType,
-            brand: String(brand).trim(),
-            model: String(model).trim(),
-            repairs: repairs
-          });
+          // Check if repair cost already exists for this brand/model
+          const existingRepair = await storage.getRepairCostsByModel(String(brand).trim(), String(model).trim());
+          
+          let repairCost;
+          if (existingRepair) {
+            // Update existing repair cost
+            repairCost = await storage.updateRepairCost(existingRepair.id, {
+              deviceType: deviceType,
+              repairs: repairs
+            });
+            console.log('[Repair Upload] Updated:', { brand, model, repairCount: Object.keys(repairs).length });
+          } else {
+            // Create new repair cost
+            repairCost = await storage.createRepairCost({
+              deviceType: deviceType,
+              brand: String(brand).trim(),
+              model: String(model).trim(),
+              repairs: repairs
+            });
+            console.log('[Repair Upload] Created:', { brand, model, repairCount: Object.keys(repairs).length });
+          }
           savedRepairs.push(repairCost);
-          console.log('[Repair Upload] Saved:', { brand, model, repairCount: Object.keys(repairs).length });
         } catch (rowError) {
           console.error('[Repair Upload] Error saving row:', rowError);
           skippedCount++;

@@ -4242,7 +4242,10 @@ class DrizzleStorage extends MemStorage {
   async getRepairCostsByModel(brand: string, model: string): Promise<RepairCost | undefined> {
     try {
       const result = await db.select().from(repairCosts)
-        .where(and(eq(repairCosts.brand, brand), eq(repairCosts.model, model)))
+        .where(and(
+          sql`LOWER(${repairCosts.brand}) = LOWER(${brand})`,
+          sql`LOWER(${repairCosts.model}) = LOWER(${model})`
+        ))
         .limit(1);
       return result[0] || undefined;
     } catch (error) {

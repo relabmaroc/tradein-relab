@@ -558,6 +558,7 @@ export default function PricingManagement() {
                           <TableHeader>
                             <TableRow>
                               <TableHead>Type</TableHead>
+                              <TableHead>Marque</TableHead>
                               <TableHead>Modèle</TableHead>
                               <TableHead>Prix de base</TableHead>
                               <TableHead>+64GB</TableHead>
@@ -571,13 +572,13 @@ export default function PricingManagement() {
                           <TableBody>
                             {isLoadingDevices ? (
                               <TableRow>
-                                <TableCell colSpan={8} className="text-center py-4">
+                                <TableCell colSpan={9} className="text-center py-4">
                                   Chargement des données...
                                 </TableCell>
                               </TableRow>
                             ) : filteredDevices.length === 0 ? (
                               <TableRow>
-                                <TableCell colSpan={8} className="text-center py-4">
+                                <TableCell colSpan={9} className="text-center py-4">
                                   {searchTerm || filterBrand || filterDeviceType ? 
                                     "Aucun appareil ne correspond aux critères de recherche" : 
                                     "Aucune donnée disponible"
@@ -603,6 +604,9 @@ export default function PricingManagement() {
                                     )}
                                   </TableCell>
                                   <TableCell>
+                                    <span className="font-semibold">{device.brand}</span>
+                                  </TableCell>
+                                  <TableCell>
                                     {editingDevice === device.id ? (
                                       <Input
                                         value={editValues.model || device.model}
@@ -610,7 +614,7 @@ export default function PricingManagement() {
                                         className="min-w-[120px]"
                                       />
                                     ) : (
-                                      `${device.brand} ${device.model}`
+                                      device.model
                                     )}
                                   </TableCell>
                                   <TableCell>

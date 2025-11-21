@@ -4245,6 +4245,39 @@ class DrizzleStorage extends MemStorage {
     }
   }
 
+  async getBrandsModels(): Promise<Record<string, string[]>> {
+    try {
+      const result = await db.select().from(devicePricing);
+      const groupedByBrand: Record<string, string[]> = {};
+      const seenModels = new Set<string>();
+      
+      for (const pricing of result) {
+        const brand = pricing.brand.toLowerCase();
+        const model = pricing.model.toLowerCase();
+        const key = `${brand}|${model}`;
+        
+        if (!groupedByBrand[brand]) {
+          groupedByBrand[brand] = [];
+        }
+        
+        if (!seenModels.has(key)) {
+          groupedByBrand[brand].push(model);
+          seenModels.add(key);
+        }
+      }
+      
+      // Sort models within each brand
+      Object.keys(groupedByBrand).forEach(brand => {
+        groupedByBrand[brand].sort();
+      });
+      
+      return groupedByBrand;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting brands/models from database:', error);
+      return super.getBrandsModels();
+    }
+  }
+
   async createRepairCost(repairCostData: InsertRepairCost): Promise<RepairCost> {
     try {
       const result = await db.insert(repairCosts).values(repairCostData).returning();

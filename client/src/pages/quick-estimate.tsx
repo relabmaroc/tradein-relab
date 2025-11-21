@@ -55,6 +55,7 @@ export default function QuickEstimate() {
     
     try {
       const response = await apiRequest("POST", "/api/quick-estimate", {
+        brand,
         model,
         capacity,
         batteryHealth: parseInt(batteryHealth)

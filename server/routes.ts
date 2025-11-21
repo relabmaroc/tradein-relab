@@ -2389,17 +2389,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== QUICK ESTIMATE ROUTE =====
   app.post('/api/quick-estimate', async (req: Request, res: Response) => {
     try {
-      const { model, capacity, batteryHealth } = req.body;
+      const { brand, model, capacity, batteryHealth } = req.body;
       
-      if (!model) {
-        return res.status(400).json({ ok: false, error: 'Model is required' });
+      if (!brand || !model) {
+        return res.status(400).json({ ok: false, error: 'Brand and model are required' });
       }
 
       // Normalize model name to lowercase for matching database records
       const normalizedModel = model.toLowerCase();
+      const normalizedBrand = brand.toLowerCase();
 
-      // Get device pricing from configured data
-      let devicePricing = await storage.getDevicePricingByModel('Apple', normalizedModel);
+      // Get device pricing from configured data using provided brand
+      let devicePricing = await storage.getDevicePricingByModel(normalizedBrand, normalizedModel);
       if (!devicePricing) {
         return res.status(404).json({ ok: false, error: `Prix de base non trouvé pour le modèle: ${model}` });
       }

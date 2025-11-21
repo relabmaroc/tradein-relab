@@ -39,9 +39,14 @@ export function SubscriptionProtectedRoute({
       return;
     }
 
-    // If user is admin or global_admin, don't redirect to plan selection
-    // They have special access
-    if (user?.role === "global_admin" || user?.role === "admin" || user?.role === "mid_admin") {
+    // If user is global_admin, redirect to global-admin (no dashboard access)
+    if (user?.role === "global_admin") {
+      setLocation("/global-admin");
+      return;
+    }
+
+    // If user is admin or mid_admin, allow access (they have special access)
+    if (user?.role === "admin" || user?.role === "mid_admin") {
       return;
     }
 

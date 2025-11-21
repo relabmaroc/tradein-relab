@@ -2386,6 +2386,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== QUICK ESTIMATE ROUTE =====
+  app.post('/api/quick-estimate', async (req: Request, res: Response) => {
+    try {
+      const { model, capacity, batteryHealth } = req.body;
+      
+      if (!model) {
+        return res.status(400).json({ ok: false, error: 'Model is required' });
+      }
+
+      // Get base price from configured pricing data
+      const basePrice = await storage.getBasePrice(model);
+      if (!basePrice) {
+        return res.status(404).json({ ok: false, error: `Prix de base non trouvé pour le modèle: ${model}` });
+      }
+
+      // Calculate prices for each grade using configured grade discounts
+      const grades = ['A+', 'A', 'B', 'C'];
+      const priceByGrade: Record<string, number> = {};
+      
+      for (const grade of grades) {
+        // Normalize grade (remove +/-)
+        const normalizedGrade = grade.replace(/[+-]/g, '');
+        
+        // Get discount percentage from configured data
+        const gradeData = await storage.getGradeDiscountByGrade(normalizedGrade);
+        const discountPercentage = gradeData?.discountPercentage || 0;
+        
+        // Calculate deduction and final price
+        const deduction = Math.round(basePrice * (discountPercentage / 100));
+        const finalPrice = Math.max(0, basePrice - deduction);
+        
+        // Map grades to camelCase keys for frontend
+        const key = grade === 'A+' ? 'gradeAPlus' : `grade${grade}`;
+        priceByGrade[key] = finalPrice;
+      }
+
+      console.log(`[QuickEstimate] Calculated prices for ${model}: ${JSON.stringify(priceByGrade)}`);
+      res.status(200).json({ ok: true, estimate: priceByGrade });
+    } catch (error) {
+      console.error('[QuickEstimate] Error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // ===== BILLING ROUTES (Stripe Subscription Management) =====
   
   app.get('/api/user/subscription', authenticate, async (req: Request, res: Response) => {

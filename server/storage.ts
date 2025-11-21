@@ -4180,6 +4180,41 @@ class DrizzleStorage extends MemStorage {
     }
   }
 
+  async getDevicePricingByModel(brand: string, model: string): Promise<DevicePricing | undefined> {
+    try {
+      const result = await db.select().from(devicePricing)
+        .where(and(eq(devicePricing.brand, brand), eq(devicePricing.model, model)))
+        .limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting device pricing by model:', error);
+      return super.getDevicePricingByModel(brand, model);
+    }
+  }
+
+  async updateDevicePricing(id: number, pricingData: Partial<DevicePricing>): Promise<DevicePricing | undefined> {
+    try {
+      const result = await db.update(devicePricing)
+        .set({ ...pricingData, updatedAt: new Date() })
+        .where(eq(devicePricing.id, id))
+        .returning();
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating device pricing:', error);
+      return super.updateDevicePricing(id, pricingData);
+    }
+  }
+
+  async deleteDevicePricing(id: number): Promise<boolean> {
+    try {
+      const result = await db.delete(devicePricing).where(eq(devicePricing.id, id)).returning();
+      return result.length > 0;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error deleting device pricing:', error);
+      return super.deleteDevicePricing(id);
+    }
+  }
+
   async createRepairCost(repairCostData: InsertRepairCost): Promise<RepairCost> {
     try {
       const result = await db.insert(repairCosts).values(repairCostData).returning();
@@ -4204,6 +4239,31 @@ class DrizzleStorage extends MemStorage {
     }
   }
 
+  async getRepairCostsByModel(brand: string, model: string): Promise<RepairCost | undefined> {
+    try {
+      const result = await db.select().from(repairCosts)
+        .where(and(eq(repairCosts.brand, brand), eq(repairCosts.model, model)))
+        .limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting repair costs by model:', error);
+      return super.getRepairCostsByModel(brand, model);
+    }
+  }
+
+  async updateRepairCost(id: number, repairCostData: Partial<RepairCost>): Promise<RepairCost | undefined> {
+    try {
+      const result = await db.update(repairCosts)
+        .set({ ...repairCostData, updatedAt: new Date() })
+        .where(eq(repairCosts.id, id))
+        .returning();
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating repair cost:', error);
+      return super.updateRepairCost(id, repairCostData);
+    }
+  }
+
   async createGradeDiscount(gradeDiscountData: InsertGradeDiscount): Promise<GradeDiscount> {
     try {
       const result = await db.insert(gradeDiscounts).values(gradeDiscountData).returning();
@@ -4225,6 +4285,41 @@ class DrizzleStorage extends MemStorage {
       console.error('[DrizzleStorage] Error getting grade discounts from database:', error);
       // Fallback to memory storage
       return super.getAllGradeDiscounts();
+    }
+  }
+
+  async getGradeDiscountByGrade(grade: string): Promise<GradeDiscount | undefined> {
+    try {
+      const result = await db.select().from(gradeDiscounts)
+        .where(eq(gradeDiscounts.grade, grade))
+        .limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting grade discount by grade:', error);
+      return super.getGradeDiscountByGrade(grade);
+    }
+  }
+
+  async updateGradeDiscount(id: number, gradeDiscountData: Partial<GradeDiscount>): Promise<GradeDiscount | undefined> {
+    try {
+      const result = await db.update(gradeDiscounts)
+        .set({ ...gradeDiscountData, updatedAt: new Date() })
+        .where(eq(gradeDiscounts.id, id))
+        .returning();
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating grade discount:', error);
+      return super.updateGradeDiscount(id, gradeDiscountData);
+    }
+  }
+
+  async deleteGradeDiscount(id: number): Promise<boolean> {
+    try {
+      const result = await db.delete(gradeDiscounts).where(eq(gradeDiscounts.id, id)).returning();
+      return result.length > 0;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error deleting grade discount:', error);
+      return super.deleteGradeDiscount(id);
     }
   }
 }

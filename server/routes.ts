@@ -841,6 +841,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET brands and models
+  app.get('/api/devices/brands-models', async (req: Request, res: Response) => {
+    try {
+      const brandsModels = await storage.getBrandsModels();
+      res.json(brandsModels);
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // POST /api/admin/pricing/devices/upload - Upload device pricing from Excel
   app.post('/api/admin/pricing/devices/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
     try {

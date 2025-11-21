@@ -106,6 +106,7 @@ export interface IStorage {
   getDevicePricing(id: number): Promise<DevicePricing | undefined>;
   getDevicePricingByModel(brand: string, model: string): Promise<DevicePricing | undefined>;
   getAllDevicePricing(): Promise<DevicePricing[]>;
+  getBrandsModels(): Promise<Record<string, string[]>>;
   createDevicePricing(pricing: InsertDevicePricing): Promise<DevicePricing>;
   updateDevicePricing(id: number, pricingData: Partial<DevicePricing>): Promise<DevicePricing | undefined>;
   deleteDevicePricing(id: number): Promise<boolean>;
@@ -1109,6 +1110,19 @@ export class MemStorage implements IStorage {
 
   async getAllDevicePricing(): Promise<DevicePricing[]> {
     return [...this.devicePricings];
+  }
+
+  async getBrandsModels(): Promise<Record<string, string[]>> {
+    const groupedByBrand: Record<string, string[]> = {};
+    for (const pricing of this.devicePricings) {
+      if (!groupedByBrand[pricing.brand]) {
+        groupedByBrand[pricing.brand] = [];
+      }
+      if (!groupedByBrand[pricing.brand].includes(pricing.model)) {
+        groupedByBrand[pricing.brand].push(pricing.model);
+      }
+    }
+    return groupedByBrand;
   }
 
   // RepairCosts operations

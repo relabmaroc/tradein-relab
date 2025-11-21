@@ -108,6 +108,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       // Fermer la modale de connexion si elle est ouverte
       setIsLoginModalOpen(false);
+      
+      // Rediriger en fonction du rôle
+      setTimeout(() => {
+        if (user.role === "global_admin") {
+          window.location.href = "/global-admin";
+        } else if (user.role === "admin" || user.role === "mid_admin") {
+          window.location.href = "/admin";
+        }
+        // Les utilisateurs normaux restent sur leur page actuelle
+      }, 500);
     },
     onError: (error: Error) => {
       toast({

@@ -811,6 +811,123 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST /api/admin/pricing/devices/upload - Upload device pricing from Excel
+  app.post('/api/admin/pricing/devices/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const buffer = req.file.buffer;
+      const workbook = XLSX.read(buffer, { type: 'buffer' });
+      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(worksheet);
+
+      const savedPrices = [];
+      for (const row: any of rows) {
+        if (!row.brand || !row.model || row.basePrice === undefined) {
+          continue; // Skip invalid rows
+        }
+
+        const pricing = await storage.createDevicePricing({
+          deviceType: row.deviceType || 'phone',
+          brand: row.brand,
+          model: row.model,
+          basePrice: parseFloat(row.basePrice),
+          storageUpcharges: row.storageUpcharges ? JSON.parse(row.storageUpcharges) : {},
+          colorUpcharges: row.colorUpcharges ? JSON.parse(row.colorUpcharges) : {}
+        });
+        savedPrices.push(pricing);
+      }
+
+      res.status(200).json({
+        ok: true,
+        message: `Successfully imported ${savedPrices.length} device prices`,
+        data: savedPrices
+      });
+    } catch (error) {
+      console.error('Device pricing upload error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // POST /api/admin/pricing/repairs/upload - Upload repair costs from Excel
+  app.post('/api/admin/pricing/repairs/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const buffer = req.file.buffer;
+      const workbook = XLSX.read(buffer, { type: 'buffer' });
+      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(worksheet);
+
+      const savedRepairs = [];
+      for (const row: any of rows) {
+        if (!row.brand || !row.model || !row.repairs) {
+          continue; // Skip invalid rows
+        }
+
+        const repairs = typeof row.repairs === 'string' ? JSON.parse(row.repairs) : row.repairs;
+        
+        const repairCost = await storage.createRepairCost({
+          deviceType: row.deviceType || 'phone',
+          brand: row.brand,
+          model: row.model,
+          repairs: repairs
+        });
+        savedRepairs.push(repairCost);
+      }
+
+      res.status(200).json({
+        ok: true,
+        message: `Successfully imported ${savedRepairs.length} repair costs`,
+        data: savedRepairs
+      });
+    } catch (error) {
+      console.error('Repair costs upload error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // POST /api/admin/pricing/grades/upload - Upload grade discounts from Excel
+  app.post('/api/admin/pricing/grades/upload', authenticate, authorize(['admin', 'mid_admin']), uploadExcel.single('file'), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+
+      const buffer = req.file.buffer;
+      const workbook = XLSX.read(buffer, { type: 'buffer' });
+      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(worksheet);
+
+      const savedGrades = [];
+      for (const row: any of rows) {
+        if (!row.grade || row.discount === undefined) {
+          continue; // Skip invalid rows
+        }
+
+        const gradeDiscount = await storage.createGradeDiscount({
+          grade: row.grade,
+          discount: parseFloat(row.discount),
+          description: row.description || ''
+        });
+        savedGrades.push(gradeDiscount);
+      }
+
+      res.status(200).json({
+        ok: true,
+        message: `Successfully imported ${savedGrades.length} grade discounts`,
+        data: savedGrades
+      });
+    } catch (error) {
+      console.error('Grade discount upload error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   app.get('/api/admin/repairs/trade-ins', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
       // Force cache invalidation

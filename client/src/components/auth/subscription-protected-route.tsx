@@ -39,6 +39,12 @@ export function SubscriptionProtectedRoute({
       return;
     }
 
+    // If user is admin or global_admin, don't redirect to plan selection
+    // They have special access
+    if (user?.role === "global_admin" || user?.role === "admin" || user?.role === "mid_admin") {
+      return;
+    }
+
     // If user is authenticated but has no access (no subscription AND no credits), redirect to plan selection
     // Exception: allow access to subscription-related pages
     const allowedPaths = ["/select-plan", "/subscription/success", "/subscription/cancel"];
@@ -46,7 +52,7 @@ export function SubscriptionProtectedRoute({
     if (!allowedPaths.includes(location) && subscriptionData && !subscriptionData.hasAccess) {
       setLocation("/select-plan");
     }
-  }, [isAuthenticated, authLoading, subLoading, subscriptionData, setLocation, location]);
+  }, [isAuthenticated, authLoading, subLoading, subscriptionData, setLocation, location, user?.role]);
 
   return (
     <Route path={path}>

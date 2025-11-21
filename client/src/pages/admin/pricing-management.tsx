@@ -626,7 +626,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${device.basePrice.toFixed(2)} €`
+                                      `${device.basePrice.toFixed(2)} DHS`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -638,7 +638,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['64GB'] || 0).toFixed(2)} €`
+                                      `${(storageUpcharges['64GB'] || 0).toFixed(2)} DHS`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -650,7 +650,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['128GB'] || 0).toFixed(2)} €`
+                                      `${(storageUpcharges['128GB'] || 0).toFixed(2)} DHS`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -662,7 +662,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['256GB'] || 0).toFixed(2)} €`
+                                      `${(storageUpcharges['256GB'] || 0).toFixed(2)} DHS`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -674,7 +674,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['512GB'] || 0).toFixed(2)} €`
+                                      `${(storageUpcharges['512GB'] || 0).toFixed(2)} DHS`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -686,7 +686,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['1TB'] || 0).toFixed(2)} €`
+                                      `${(storageUpcharges['1TB'] || 0).toFixed(2)} DHS`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -1004,7 +1004,7 @@ export default function PricingManagement() {
                                             onFocus={(e) => e.target.select()}
                                           />
                                         ) : (
-                                          `${(group.repairs[repairKey] || 0).toFixed(0)} €`
+                                          `${(group.repairs[repairKey] || 0).toFixed(0)} DHS`
                                         )}
                                       </TableCell>
                                     ))}

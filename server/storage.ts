@@ -1114,14 +1114,27 @@ export class MemStorage implements IStorage {
 
   async getBrandsModels(): Promise<Record<string, string[]>> {
     const groupedByBrand: Record<string, string[]> = {};
+    const seenModels = new Set<string>();
     for (const pricing of this.devicePricings) {
-      if (!groupedByBrand[pricing.brand]) {
-        groupedByBrand[pricing.brand] = [];
+      const brand = pricing.brand.toLowerCase();
+      const model = pricing.model.toLowerCase();
+      const key = `${brand}|${model}`;
+      
+      if (!groupedByBrand[brand]) {
+        groupedByBrand[brand] = [];
       }
-      if (!groupedByBrand[pricing.brand].includes(pricing.model)) {
-        groupedByBrand[pricing.brand].push(pricing.model);
+      
+      if (!seenModels.has(key)) {
+        groupedByBrand[brand].push(model);
+        seenModels.add(key);
       }
     }
+    
+    // Sort models within each brand
+    Object.keys(groupedByBrand).forEach(brand => {
+      groupedByBrand[brand].sort();
+    });
+    
     return groupedByBrand;
   }
 

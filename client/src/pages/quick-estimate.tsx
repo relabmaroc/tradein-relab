@@ -211,7 +211,7 @@ export default function QuickEstimate() {
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold text-green-700">
-                        {estimate.gradeAPlus}€
+                        {estimate.gradeAPlus} DHS
                       </div>
                     </CardContent>
                   </Card>
@@ -223,7 +223,7 @@ export default function QuickEstimate() {
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold text-blue-700">
-                        {estimate.gradeA}€
+                        {estimate.gradeA} DHS
                       </div>
                     </CardContent>
                   </Card>
@@ -235,7 +235,7 @@ export default function QuickEstimate() {
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold text-orange-700">
-                        {estimate.gradeB}€
+                        {estimate.gradeB} DHS
                       </div>
                     </CardContent>
                   </Card>
@@ -247,7 +247,7 @@ export default function QuickEstimate() {
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold text-red-700">
-                        {estimate.gradeC}€
+                        {estimate.gradeC} DHS
                       </div>
                     </CardContent>
                   </Card>

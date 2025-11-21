@@ -994,35 +994,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rows = XLSX.utils.sheet_to_json(worksheet);
 
       console.log('[Grade Upload] Total rows in Excel:', rows.length);
-      console.log('[Grade Upload] First row sample:', rows[0]);
+      if (rows.length > 0) console.log('[Grade Upload] First row sample:', rows[0]);
 
       const savedGrades = [];
       let skippedCount = 0;
+      const knownColumns = ['type', 'Type', 'grade', 'Grade', 'discountPercentage', 'Discount Percentage', 'discount_percentage', 'discount', 'description', 'Description'];
 
       for (const row: any of rows) {
-        // Normalize column names (handle case-insensitive matching)
-        const normalizedRow = {
-          type: row.type || row['Type'] || row['type'] || 'general',
-          grade: row.grade || row['Grade'] || row['grade'] || '',
-          discountPercentage: row.discountPercentage || row['Discount Percentage'] || row['discount_percentage'] || row['discount'] || undefined,
-          description: row.description || row['Description'] || row['description'] || ''
-        };
-
-        if (!normalizedRow.grade || normalizedRow.discountPercentage === undefined) {
-          console.log('[Grade Upload] Skipping invalid row:', { grade: normalizedRow.grade, discount: normalizedRow.discountPercentage });
-          skippedCount++;
-          continue; // Skip invalid rows
-        }
-
         try {
-          const gradeDiscount = await storage.createGradeDiscount({
-            type: normalizedRow.type,
-            grade: String(normalizedRow.grade).trim(),
-            discountPercentage: parseFloat(String(normalizedRow.discountPercentage)),
-            description: normalizedRow.description ? String(normalizedRow.description).trim() : ''
-          });
-          savedGrades.push(gradeDiscount);
-          console.log('[Grade Upload] Saved:', { grade: normalizedRow.grade, discount: normalizedRow.discountPercentage });
+          // Extract known metadata columns
+          const type = row.type || row['Type'] || row['type'] || 'general';
+          const grade = row.grade || row['Grade'] || row['grade'] || '';
+
+          if (!grade) {
+            console.log('[Grade Upload] Skipping row - missing grade:', { grade });
+            skippedCount++;
+            continue;
+          }
+
+          // Build discounts object from all other columns (dynamic grade discount percentages by type)
+          const discounts: any = {};
+          for (const [key, value] of Object.entries(row)) {
+            // Skip known metadata columns
+            if (!knownColumns.includes(key) && value !== null && value !== undefined && value !== '') {
+              // Convert value to number if it's numeric
+              discounts[key] = typeof value === 'number' ? value : parseFloat(String(value)) || value;
+            }
+          }
+
+          // If we have dynamic discount columns, save them individually by type
+          if (Object.keys(discounts).length > 0) {
+            for (const [gradeType, discountValue] of Object.entries(discounts)) {
+              try {
+                const gradeDiscount = await storage.createGradeDiscount({
+                  type: gradeType,
+                  grade: String(grade).trim(),
+                  discountPercentage: typeof discountValue === 'number' ? discountValue : parseFloat(String(discountValue)),
+                  description: row.description || row['Description'] || ''
+                });
+                savedGrades.push(gradeDiscount);
+                console.log('[Grade Upload] Saved:', { type: gradeType, grade, discount: discountValue });
+              } catch (discountError) {
+                console.error('[Grade Upload] Error saving discount:', discountError);
+              }
+            }
+          } else {
+            // Fallback to single value format if no dynamic columns
+            const discountPercentage = row.discountPercentage || row['Discount Percentage'] || row['discount_percentage'] || row['discount'];
+            if (discountPercentage === undefined) {
+              console.log('[Grade Upload] Skipping row - no discount value found:', { grade });
+              skippedCount++;
+              continue;
+            }
+
+            const gradeDiscount = await storage.createGradeDiscount({
+              type: type,
+              grade: String(grade).trim(),
+              discountPercentage: parseFloat(String(discountPercentage)),
+              description: row.description || row['Description'] || ''
+            });
+            savedGrades.push(gradeDiscount);
+            console.log('[Grade Upload] Saved (legacy format):', { type, grade, discount: discountPercentage });
+          }
         } catch (rowError) {
           console.error('[Grade Upload] Error saving row:', rowError);
           skippedCount++;

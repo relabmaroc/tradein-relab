@@ -22,26 +22,24 @@ export default function GlobalAdminDashboard() {
   const [creditsDialogOpen, setCreditsDialogOpen] = useState(false);
   const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
 
-  // Récupérer toutes les boutiques
-  const { data: shops, isLoading: shopsLoading } = useQuery({
-    queryKey: ["/api/shops"],
-    select: (data: any) => data?.shops || [],
-  });
-
-  // Récupérer tous les abonnements
-  const { data: allSubscriptions } = useQuery({
-    queryKey: ["/api/subscriptions/all"],
-    select: (data: any) => data?.subscriptions || [],
-  });
-
-  // Récupérer tous les utilisateurs groupés par boutique
-  const { data: usersData, isLoading: usersLoading } = useQuery({
-    queryKey: ["/api/global-admin/users"],
+  // Load all dashboard data in one optimized request
+  const { data: dashboardData, isLoading: dataLoading } = useQuery({
+    queryKey: ["/api/global-admin/dashboard"],
     select: (data: any) => ({
-      shopsWithUsers: data?.shopsWithUsers || [],
-      totalUsers: data?.totalUsers || 0,
+      shops: data?.shops || [],
+      allSubscriptions: data?.subscriptions || [],
+      usersData: {
+        shopsWithUsers: data?.shopsWithUsers || [],
+        totalUsers: data?.totalUsers || 0,
+      },
     }),
   });
+
+  const shops = dashboardData?.shops || [];
+  const allSubscriptions = dashboardData?.allSubscriptions || [];
+  const usersData = dashboardData?.usersData || { shopsWithUsers: [], totalUsers: 0 };
+  const shopsLoading = dataLoading;
+  const usersLoading = dataLoading;
 
   // Créer une boutique
   const createShopMutation = useMutation({

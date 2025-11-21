@@ -1305,6 +1305,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== MULTI-TENANT: SHOP MANAGEMENT ROUTES =====
 
+  // GET /api/global-admin/dashboard - Get all dashboard data in one request (optimized loading)
+  app.get('/api/global-admin/dashboard', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const [shops, subscriptions, usersWithShops] = await Promise.all([
+        storage.getAllShops({ limit: 1000 }).then(r => r.items),
+        storage.getAllSubscriptions(),
+        storage.getAllUsersWithShops(),
+      ]);
+
+      res.status(200).json({
+        ok: true,
+        shops,
+        subscriptions,
+        shopsWithUsers: usersWithShops,
+        totalUsers: usersWithShops.reduce((sum, item) => sum + item.users.length, 0),
+      });
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // GET /api/global-admin/users - Get all users grouped by shop (global admin only)
   app.get('/api/global-admin/users', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
     try {

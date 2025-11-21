@@ -2396,6 +2396,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== CONDITIONAL PRICE ROUTE (with broken screen logic) =====
+  app.post('/api/conditional-price', async (req: Request, res: Response) => {
+    try {
+      const { brand, model, caseGrade, screenGrade, screenCracked } = req.body;
+      
+      if (!brand || !model) {
+        return res.status(400).json({ ok: false, error: 'Brand and model required' });
+      }
+
+      const { EnhancedPriceCalculationService } = await import('./price-calculation-service-v2');
+      const result = await EnhancedPriceCalculationService.calculateConditionalPrice(
+        brand,
+        model,
+        caseGrade || 'A',
+        screenGrade || 'A',
+        screenCracked || false
+      );
+
+      res.json({ ok: true, result });
+    } catch (error) {
+      console.error('[ConditionalPrice] Error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // ===== SCREEN-ONLY PRICE ROUTE =====
+  app.post('/api/screen-only-price', async (req: Request, res: Response) => {
+    try {
+      const { brand, model, screenGrade } = req.body;
+      
+      if (!brand || !model || !screenGrade) {
+        return res.status(400).json({ ok: false, error: 'Brand, model, and screenGrade required' });
+      }
+
+      const { EnhancedPriceCalculationService } = await import('./price-calculation-service-v2');
+      const result = await EnhancedPriceCalculationService.calculateScreenOnlyPrice(
+        brand,
+        model,
+        screenGrade
+      );
+
+      res.json({ ok: true, result });
+    } catch (error) {
+      console.error('[ScreenOnlyPrice] Error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // ===== QUICK ESTIMATE ROUTE =====
   app.post('/api/quick-estimate', async (req: Request, res: Response) => {
     try {

@@ -105,6 +105,9 @@ export const tradeIns = pgTable("trade_ins", {
   evaluationValue: real("evaluation_value"),
   evaluationNotes: text("evaluation_notes"), // Notes from evaluation process
   currency: text("currency").notNull().default("MAD"), // Currency of the evaluation (MAD, EUR, etc.)
+  screenCracked: boolean("screen_cracked").notNull().default(false), // If true, ignore screen grade in price calculation
+  screenGrade: text("screen_grade"), // A+, A, B, C (ignored if screenCracked=true)
+  caseGrade: text("case_grade"), // A+, A, B, C
   documentUrl: text("document_url"),
   contractUrl: text("contract_url"), // URL to the signed contract
   signature: text("signature"),

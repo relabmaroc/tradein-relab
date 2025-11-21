@@ -794,6 +794,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin pricing endpoints - GET device pricing
+  app.get('/api/admin/pricing/devices', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      const devicePricings = await storage.getAllDevicePricing();
+      res.status(200).json(devicePricings);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  // GET grade discounts
+  app.get('/api/admin/pricing/grades', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      const gradeDiscounts = await storage.getAllGradeDiscounts();
+      res.status(200).json(gradeDiscounts);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
   // Admin repair management endpoints
   app.get('/api/admin/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

@@ -853,26 +853,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const worksheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(worksheet);
 
+      console.log('[Device Upload] Total rows in Excel:', rows.length);
+      console.log('[Device Upload] First row sample:', rows[0]);
+
       const savedPrices = [];
+      let skippedCount = 0;
+      
       for (const row: any of rows) {
-        if (!row.brand || !row.model || row.basePrice === undefined) {
+        // Normalize column names (handle case-insensitive matching)
+        const normalizedRow = {
+          deviceType: row.deviceType || row['Device Type'] || row['device_type'] || 'phone',
+          brand: row.brand || row['Brand'] || row['brand'] || '',
+          model: row.model || row['Model'] || row['model'] || '',
+          basePrice: row.basePrice || row['Base Price'] || row['base_price'] || row['Price'] || undefined,
+          storageUpcharges: row.storageUpcharges || row['Storage Upcharges'] || row['storage_upcharges'],
+          colorUpcharges: row.colorUpcharges || row['Color Upcharges'] || row['color_upcharges']
+        };
+
+        if (!normalizedRow.brand || !normalizedRow.model || normalizedRow.basePrice === undefined) {
+          console.log('[Device Upload] Skipping invalid row:', { brand: normalizedRow.brand, model: normalizedRow.model, basePrice: normalizedRow.basePrice });
+          skippedCount++;
           continue; // Skip invalid rows
         }
 
-        const pricing = await storage.createDevicePricing({
-          deviceType: row.deviceType || 'phone',
-          brand: row.brand,
-          model: row.model,
-          basePrice: parseFloat(row.basePrice),
-          storageUpcharges: row.storageUpcharges ? JSON.parse(row.storageUpcharges) : {},
-          colorUpcharges: row.colorUpcharges ? JSON.parse(row.colorUpcharges) : {}
-        });
-        savedPrices.push(pricing);
+        try {
+          const pricing = await storage.createDevicePricing({
+            deviceType: normalizedRow.deviceType,
+            brand: String(normalizedRow.brand).trim(),
+            model: String(normalizedRow.model).trim(),
+            basePrice: parseFloat(String(normalizedRow.basePrice)),
+            storageUpcharges: normalizedRow.storageUpcharges ? (typeof normalizedRow.storageUpcharges === 'string' ? JSON.parse(normalizedRow.storageUpcharges) : normalizedRow.storageUpcharges) : {},
+            colorUpcharges: normalizedRow.colorUpcharges ? (typeof normalizedRow.colorUpcharges === 'string' ? JSON.parse(normalizedRow.colorUpcharges) : normalizedRow.colorUpcharges) : {}
+          });
+          savedPrices.push(pricing);
+          console.log('[Device Upload] Saved:', { brand: normalizedRow.brand, model: normalizedRow.model, basePrice: normalizedRow.basePrice });
+        } catch (rowError) {
+          console.error('[Device Upload] Error saving row:', rowError);
+        }
       }
+
+      console.log('[Device Upload] Summary - Saved:', savedPrices.length, 'Skipped:', skippedCount);
 
       res.status(200).json({
         ok: true,
-        message: `Successfully imported ${savedPrices.length} device prices`,
+        message: `Successfully imported ${savedPrices.length} device prices (${skippedCount} skipped)`,
         data: savedPrices
       });
     } catch (error) {

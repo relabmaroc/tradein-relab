@@ -2422,12 +2422,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const priceByGrade: Record<string, number> = {};
       
       for (const grade of grades) {
-        // Normalize grade (remove +/-)
-        const normalizedGrade = grade.replace(/[+-]/g, '');
+        // Try to get discount with type 'general' and grade as-is (keeps A+ and A separate)
+        const gradeData = await storage.getGradeDiscountByTypeAndGrade('general', grade);
+        let discountPercentage = gradeData?.discountPercentage || 0;
         
-        // Get discount percentage from configured data
-        const gradeData = await storage.getGradeDiscountByGrade(normalizedGrade);
-        const discountPercentage = gradeData?.discountPercentage || 0;
+        // Fallback: try without type if not found
+        if (!gradeData) {
+          const fallbackData = await storage.getGradeDiscountByGrade(grade);
+          discountPercentage = fallbackData?.discountPercentage || 0;
+        }
         
         // Calculate deduction and final price
         const deduction = Math.round(basePrice * (discountPercentage / 100));

@@ -917,26 +917,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const worksheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(worksheet);
 
+      console.log('[Repair Upload] Total rows in Excel:', rows.length);
+      console.log('[Repair Upload] First row sample:', rows[0]);
+
       const savedRepairs = [];
+      let skippedCount = 0;
+
       for (const row: any of rows) {
-        if (!row.brand || !row.model || !row.repairs) {
+        // Normalize column names (handle case-insensitive matching)
+        const normalizedRow = {
+          deviceType: row.deviceType || row['Device Type'] || row['device_type'] || 'phone',
+          brand: row.brand || row['Brand'] || row['brand'] || '',
+          model: row.model || row['Model'] || row['model'] || '',
+          repairs: row.repairs || row['Repairs'] || row['repairs'] || ''
+        };
+
+        if (!normalizedRow.brand || !normalizedRow.model || !normalizedRow.repairs) {
+          console.log('[Repair Upload] Skipping invalid row:', { brand: normalizedRow.brand, model: normalizedRow.model, repairs: normalizedRow.repairs ? 'present' : 'missing' });
+          skippedCount++;
           continue; // Skip invalid rows
         }
 
-        const repairs = typeof row.repairs === 'string' ? JSON.parse(row.repairs) : row.repairs;
-        
-        const repairCost = await storage.createRepairCost({
-          deviceType: row.deviceType || 'phone',
-          brand: row.brand,
-          model: row.model,
-          repairs: repairs
-        });
-        savedRepairs.push(repairCost);
+        try {
+          let repairs = normalizedRow.repairs;
+          // Handle both JSON string and object formats
+          if (typeof repairs === 'string') {
+            try {
+              repairs = JSON.parse(repairs);
+            } catch (e) {
+              console.log('[Repair Upload] Could not parse repairs as JSON, skipping row');
+              skippedCount++;
+              continue;
+            }
+          }
+
+          const repairCost = await storage.createRepairCost({
+            deviceType: normalizedRow.deviceType,
+            brand: String(normalizedRow.brand).trim(),
+            model: String(normalizedRow.model).trim(),
+            repairs: repairs
+          });
+          savedRepairs.push(repairCost);
+          console.log('[Repair Upload] Saved:', { brand: normalizedRow.brand, model: normalizedRow.model });
+        } catch (rowError) {
+          console.error('[Repair Upload] Error saving row:', rowError);
+          skippedCount++;
+        }
       }
+
+      console.log('[Repair Upload] Summary - Saved:', savedRepairs.length, 'Skipped:', skippedCount);
 
       res.status(200).json({
         ok: true,
-        message: `Successfully imported ${savedRepairs.length} repair costs`,
+        message: `Successfully imported ${savedRepairs.length} repair costs (${skippedCount} skipped)`,
         data: savedRepairs
       });
     } catch (error) {
@@ -957,23 +990,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const worksheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(worksheet);
 
+      console.log('[Grade Upload] Total rows in Excel:', rows.length);
+      console.log('[Grade Upload] First row sample:', rows[0]);
+
       const savedGrades = [];
+      let skippedCount = 0;
+
       for (const row: any of rows) {
-        if (!row.grade || row.discount === undefined) {
+        // Normalize column names (handle case-insensitive matching)
+        const normalizedRow = {
+          type: row.type || row['Type'] || row['type'] || 'general',
+          grade: row.grade || row['Grade'] || row['grade'] || '',
+          discountPercentage: row.discountPercentage || row['Discount Percentage'] || row['discount_percentage'] || row['discount'] || undefined,
+          description: row.description || row['Description'] || row['description'] || ''
+        };
+
+        if (!normalizedRow.grade || normalizedRow.discountPercentage === undefined) {
+          console.log('[Grade Upload] Skipping invalid row:', { grade: normalizedRow.grade, discount: normalizedRow.discountPercentage });
+          skippedCount++;
           continue; // Skip invalid rows
         }
 
-        const gradeDiscount = await storage.createGradeDiscount({
-          grade: row.grade,
-          discount: parseFloat(row.discount),
-          description: row.description || ''
-        });
-        savedGrades.push(gradeDiscount);
+        try {
+          const gradeDiscount = await storage.createGradeDiscount({
+            type: normalizedRow.type,
+            grade: String(normalizedRow.grade).trim(),
+            discountPercentage: parseFloat(String(normalizedRow.discountPercentage)),
+            description: normalizedRow.description ? String(normalizedRow.description).trim() : ''
+          });
+          savedGrades.push(gradeDiscount);
+          console.log('[Grade Upload] Saved:', { grade: normalizedRow.grade, discount: normalizedRow.discountPercentage });
+        } catch (rowError) {
+          console.error('[Grade Upload] Error saving row:', rowError);
+          skippedCount++;
+        }
       }
+
+      console.log('[Grade Upload] Summary - Saved:', savedGrades.length, 'Skipped:', skippedCount);
 
       res.status(200).json({
         ok: true,
-        message: `Successfully imported ${savedGrades.length} grade discounts`,
+        message: `Successfully imported ${savedGrades.length} grade discounts (${skippedCount} skipped)`,
         data: savedGrades
       });
     } catch (error) {

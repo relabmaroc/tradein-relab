@@ -145,6 +145,9 @@ interface TradeInData {
   evaluationValue?: number;
   evaluationStatus?: string; // pending, validated, revision
   tradeInId?: number;
+  screenCracked?: boolean;
+  screenGrade?: string;
+  caseGrade?: string;
   // Résultats de test et d'analyses
   testResults?: TestResult[];
   structuredTestResults?: Record<string, TestResult[]>;
@@ -216,6 +219,11 @@ export default function Evaluation() {
   const [isOcrProcessing, setIsOcrProcessing] = useState(false);
   const [ocrResult, setOcrResult] = useState<IdentityExtractionResult | null>(null);
   const [idDocumentPhoto, setIdDocumentPhoto] = useState<File | null>(null);
+  
+  // State pour écran incassable
+  const [screenCracked, setScreenCracked] = useState(false);
+  const [screenGrade, setScreenGrade] = useState('A');
+  const [caseGrade, setCaseGrade] = useState('A');
 
   // Fonctions utilitaires pour le checkbox "tout sélectionner"
   const getAllTestsCount = () => {
@@ -1392,7 +1400,10 @@ export default function Evaluation() {
       },
       featureChecklist: checklist,
       evaluationValue: evaluationValue,
-      status: 'pending'
+      status: 'pending',
+      screenCracked: screenCracked,
+      screenGrade: screenGrade,
+      caseGrade: caseGrade
     });
   };
 
@@ -2145,25 +2156,94 @@ export default function Evaluation() {
           
           {/* Étape 5: Affichage des résultats d'évaluation et acceptation de l'offre */}
           {currentStep === 4 && (
-            <EvaluationResults
-              deviceInfo={tradeInData.deviceInfo!}
-              evaluationValue={tradeInData.evaluationValue || 0}
-              evaluationStatus={tradeInData.evaluationStatus || 'pending'}
-              valuationFactors={tradeInData.pricingFactors}
-              onBack={() => setCurrentStep(3)}
-              onAccept={handleAcceptOffer}
-              onDecline={() => {
-                toast({
-                  title: "Offre déclinée",
-                  description: "Vous avez décliné l'offre d'évaluation."
-                });
-                setLocation('/');
-              }}
-              tradeInId={tradeInData.tradeInId}
-              testResults={tradeInData.testResults}
-              structuredTestResults={tradeInData.structuredTestResults}
-              iCloudDisableRequired={(tradeInData as any).contractRequirements?.iCloudDisableRequired}
-            />
+            <div className="space-y-6">
+              {/* Formulaire pour écran incassable */}
+              <Card className="bg-blue-50 border border-blue-200">
+                <CardContent className="p-6">
+                  <h3 className="text-lg font-semibold text-blue-900 mb-4">🔧 Options de prix</h3>
+                  
+                  <div className="space-y-4">
+                    {/* Checkbox écran incassable */}
+                    <div className="flex items-start space-x-3">
+                      <input
+                        type="checkbox"
+                        id="screenCracked"
+                        checked={screenCracked}
+                        onChange={(e) => setScreenCracked(e.target.checked)}
+                        className="mt-1 w-4 h-4 rounded border-gray-300"
+                        data-testid="checkbox-screen-broken"
+                      />
+                      <label htmlFor="screenCracked" className="flex-1 cursor-pointer">
+                        <div className="font-medium text-blue-900">Écran incassable</div>
+                        <div className="text-sm text-blue-700 mt-1">
+                          Si coché, le prix affichera la valeur SANS déduction écran. Vous pourrez ajouter le prix réparation écran après inspection.
+                        </div>
+                      </label>
+                    </div>
+                    
+                    {/* Grade écran */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Grade écran (A+, A, B, C)
+                      </label>
+                      <select
+                        value={screenGrade}
+                        onChange={(e) => setScreenGrade(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        data-testid="select-screen-grade"
+                        disabled={screenCracked}
+                      >
+                        <option value="A+">A+ (Parfait)</option>
+                        <option value="A">A (Très bon)</option>
+                        <option value="B">B (Bon)</option>
+                        <option value="C">C (Acceptable)</option>
+                      </select>
+                      {screenCracked && (
+                        <p className="text-xs text-gray-500 mt-1">Grade ignoré car écran incassable</p>
+                      )}
+                    </div>
+                    
+                    {/* Grade coque */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Grade coque (A+, A, B, C)
+                      </label>
+                      <select
+                        value={caseGrade}
+                        onChange={(e) => setCaseGrade(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        data-testid="select-case-grade"
+                      >
+                        <option value="A+">A+ (Parfait)</option>
+                        <option value="A">A (Très bon)</option>
+                        <option value="B">B (Bon)</option>
+                        <option value="C">C (Acceptable)</option>
+                      </select>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <EvaluationResults
+                deviceInfo={tradeInData.deviceInfo!}
+                evaluationValue={tradeInData.evaluationValue || 0}
+                evaluationStatus={tradeInData.evaluationStatus || 'pending'}
+                valuationFactors={tradeInData.pricingFactors}
+                onBack={() => setCurrentStep(3)}
+                onAccept={handleAcceptOffer}
+                onDecline={() => {
+                  toast({
+                    title: "Offre déclinée",
+                    description: "Vous avez décliné l'offre d'évaluation."
+                  });
+                  setLocation('/');
+                }}
+                tradeInId={tradeInData.tradeInId}
+                testResults={tradeInData.testResults}
+                structuredTestResults={tradeInData.structuredTestResults}
+                iCloudDisableRequired={(tradeInData as any).contractRequirements?.iCloudDisableRequired}
+              />
+            </div>
           )}
           
           {/* Étape 6: Collecte des informations client */}

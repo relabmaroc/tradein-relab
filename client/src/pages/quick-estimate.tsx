@@ -191,8 +191,13 @@ export default function QuickEstimate() {
 
             {estimate && (
               <div className="mt-6 space-y-4">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <p className="text-sm font-semibold text-blue-900">
+                    Résumé: {brand} {model} • {capacity} • Batterie: {batteryHealth}%
+                  </p>
+                </div>
                 <h3 className="text-lg font-semibold">Estimation des prix par grade</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto">
                   <Card className="border-green-200 bg-green-50">
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm text-green-700">Grade A+</CardTitle>

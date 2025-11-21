@@ -109,15 +109,20 @@ export default function QuickEstimate() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            {isLoadingBrands ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">Chargement des marques...</p>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="brand">Marque</Label>
-                <Select value={brand} onValueChange={setBrand} disabled={isLoadingBrands}>
+                <Select value={brand} onValueChange={setBrand}>
                   <SelectTrigger>
-                    <SelectValue placeholder={isLoadingBrands ? "Chargement..." : "Sélectionner une marque"} />
+                    <SelectValue placeholder="Sélectionner une marque" />
                   </SelectTrigger>
                   <SelectContent>
-                    {brandsModels && Object.keys(brandsModels).sort().map((brandName) => (
+                    {brandsModels && typeof brandsModels === 'object' && Object.keys(brandsModels).sort().map((brandName) => (
                       <SelectItem key={brandName} value={brandName}>
                         {brandName}
                       </SelectItem>
@@ -128,12 +133,12 @@ export default function QuickEstimate() {
 
               <div className="space-y-2">
                 <Label htmlFor="model">Modèle</Label>
-                <Select value={model} onValueChange={setModel} disabled={!brand}>
+                <Select value={model} onValueChange={setModel} disabled={!brand || !brandsModels}>
                   <SelectTrigger>
                     <SelectValue placeholder={!brand ? "Sélectionnez d'abord une marque" : "Sélectionner un modèle"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {brand && brandsModels && brandsModels[brand]?.map((modelName: string) => (
+                    {brand && brandsModels && Array.isArray(brandsModels[brand]) && brandsModels[brand].map((modelName: string) => (
                       <SelectItem key={modelName} value={modelName}>
                         {modelName}
                       </SelectItem>
@@ -171,6 +176,7 @@ export default function QuickEstimate() {
                 />
               </div>
             </div>
+            )}
 
             <div className="flex gap-2">
               <Button 

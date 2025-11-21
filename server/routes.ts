@@ -918,47 +918,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rows = XLSX.utils.sheet_to_json(worksheet);
 
       console.log('[Repair Upload] Total rows in Excel:', rows.length);
-      console.log('[Repair Upload] First row sample:', rows[0]);
+      if (rows.length > 0) console.log('[Repair Upload] First row sample:', rows[0]);
 
       const savedRepairs = [];
       let skippedCount = 0;
+      const knownColumns = ['deviceType', 'Device Type', 'device_type', 'brand', 'Brand', 'model', 'Model', 'repairs', 'Repairs'];
 
       for (const row: any of rows) {
-        // Normalize column names (handle case-insensitive matching)
-        const normalizedRow = {
-          deviceType: row.deviceType || row['Device Type'] || row['device_type'] || 'phone',
-          brand: row.brand || row['Brand'] || row['brand'] || '',
-          model: row.model || row['Model'] || row['model'] || '',
-          repairs: row.repairs || row['Repairs'] || row['repairs'] || ''
-        };
-
-        if (!normalizedRow.brand || !normalizedRow.model || !normalizedRow.repairs) {
-          console.log('[Repair Upload] Skipping invalid row:', { brand: normalizedRow.brand, model: normalizedRow.model, repairs: normalizedRow.repairs ? 'present' : 'missing' });
-          skippedCount++;
-          continue; // Skip invalid rows
-        }
-
         try {
-          let repairs = normalizedRow.repairs;
-          // Handle both JSON string and object formats
-          if (typeof repairs === 'string') {
-            try {
-              repairs = JSON.parse(repairs);
-            } catch (e) {
-              console.log('[Repair Upload] Could not parse repairs as JSON, skipping row');
-              skippedCount++;
-              continue;
+          // Extract known columns
+          const deviceType = row.deviceType || row['Device Type'] || row['device_type'] || 'phone';
+          const brand = row.brand || row['Brand'] || row['brand'] || '';
+          const model = row.model || row['Model'] || row['model'] || '';
+
+          if (!brand || !model) {
+            console.log('[Repair Upload] Skipping row - missing brand or model:', { brand, model });
+            skippedCount++;
+            continue;
+          }
+
+          // Build repairs object from all other columns (dynamic repair costs)
+          const repairs: any = {};
+          for (const [key, value] of Object.entries(row)) {
+            // Skip known metadata columns
+            if (!knownColumns.includes(key) && value !== null && value !== undefined && value !== '') {
+              // Convert value to number if it's numeric
+              repairs[key] = typeof value === 'number' ? value : parseFloat(String(value)) || value;
             }
           }
 
+          // If no repairs found in dynamic columns, skip
+          if (Object.keys(repairs).length === 0) {
+            console.log('[Repair Upload] Skipping row - no repair columns found:', { brand, model });
+            skippedCount++;
+            continue;
+          }
+
           const repairCost = await storage.createRepairCost({
-            deviceType: normalizedRow.deviceType,
-            brand: String(normalizedRow.brand).trim(),
-            model: String(normalizedRow.model).trim(),
+            deviceType: deviceType,
+            brand: String(brand).trim(),
+            model: String(model).trim(),
             repairs: repairs
           });
           savedRepairs.push(repairCost);
-          console.log('[Repair Upload] Saved:', { brand: normalizedRow.brand, model: normalizedRow.model });
+          console.log('[Repair Upload] Saved:', { brand, model, repairCount: Object.keys(repairs).length });
         } catch (rowError) {
           console.error('[Repair Upload] Error saving row:', rowError);
           skippedCount++;

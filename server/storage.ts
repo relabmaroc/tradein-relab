@@ -34,7 +34,7 @@ import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig } from "@shared/schema";
+import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricings, repairCosts, gradeDiscounts } from "@shared/schema";
 import { eq, desc, like, and, or, gte, count, sql } from "drizzle-orm";
 
 // Créer un store de session en mémoire

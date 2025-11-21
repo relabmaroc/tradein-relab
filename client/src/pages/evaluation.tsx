@@ -2160,7 +2160,25 @@ export default function Evaluation() {
               {/* Formulaire pour écran incassable */}
               <Card className="bg-blue-50 border border-blue-200">
                 <CardContent className="p-6">
-                  <h3 className="text-lg font-semibold text-blue-900 mb-4">🔧 Options de prix</h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-blue-900">🔧 Options de prix</h3>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setScreenCracked(false);
+                        setScreenGrade('A+');
+                        setCaseGrade('A+');
+                        toast({
+                          title: "État parfait présumé",
+                          description: "Les grades ont été réinitialisés à A+ (parfait).",
+                        });
+                      }}
+                      data-testid="button-skip-screen-options"
+                    >
+                      Ignorer cette étape
+                    </Button>
+                  </div>
                   
                   <div className="space-y-4">
                     {/* Checkbox écran incassable */}

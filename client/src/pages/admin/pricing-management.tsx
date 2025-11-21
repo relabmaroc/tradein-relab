@@ -309,13 +309,15 @@ export default function PricingManagement() {
       fileName = 'repairs_template.xlsx';
     } else if (type === 'grades') {
       const gradeData = [
-        ['grade', 'discountPercentage'],
-        ['A+', 0],
-        ['A', 5],
-        ['B+', 10],
-        ['B', 15],
-        ['C', 25],
-        ['D', 40]
+        ['type', 'grade', 'discountPercentage'],
+        ['ecran', 'A+', 0],
+        ['ecran', 'A', 5],
+        ['ecran', 'B+', 10],
+        ['ecran', 'B', 15],
+        ['coque', 'A+', 0],
+        ['coque', 'A', 5],
+        ['coque', 'B+', 10],
+        ['coque', 'B', 15]
       ];
       workbook = XLSX.utils.book_new();
       const worksheet = XLSX.utils.aoa_to_sheet(gradeData);

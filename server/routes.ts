@@ -1039,9 +1039,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       for (const row: any of rows) {
         try {
-          // Extract known metadata columns
-          const type = row.type || row['Type'] || row['type'] || 'general';
+          // Extract metadata columns from explicit columns first
+          let type = row.type || row['Type'] || '';
           const grade = row.grade || row['Grade'] || row['grade'] || '';
+          const discountPercentage = row.discountPercentage || row['Discount Percentage'] || row['discount_percentage'] || row['discount'];
 
           if (!grade) {
             console.log('[Grade Upload] Skipping row - missing grade:', { grade });
@@ -1049,7 +1050,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             continue;
           }
 
-          // Build discounts object from all other columns (dynamic grade discount percentages by type)
+          if (discountPercentage === undefined) {
+            console.log('[Grade Upload] Skipping row - missing discount percentage:', { grade, type });
+            skippedCount++;
+            continue;
+          }
+
+          // Build discounts object from all OTHER columns (dynamic, non-metadata columns)
           const discounts: any = {};
           for (const [key, value] of Object.entries(row)) {
             // Skip known metadata columns
@@ -1059,8 +1066,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           }
 
-          // If we have dynamic discount columns, save them individually by type
-          if (Object.keys(discounts).length > 0) {
+          // If explicit type is provided, use it. Otherwise check for dynamic discount columns
+          if (type) {
+            // Use explicit type from column
+            const gradeTrim = String(grade).trim();
+            const discountNum = parseFloat(String(discountPercentage));
+            
+            // Check if grade discount already exists
+            const existingGrade = await storage.getGradeDiscountByTypeAndGrade(type, gradeTrim);
+            
+            let gradeDiscount;
+            if (existingGrade) {
+              gradeDiscount = await storage.updateGradeDiscount(existingGrade.id, {
+                discountPercentage: discountNum,
+                description: row.description || row['Description'] || ''
+              });
+              console.log('[Grade Upload] Updated:', { type, grade: gradeTrim, discount: discountNum });
+            } else {
+              gradeDiscount = await storage.createGradeDiscount({
+                type: type,
+                grade: gradeTrim,
+                discountPercentage: discountNum,
+                description: row.description || row['Description'] || ''
+              });
+              console.log('[Grade Upload] Created:', { type, grade: gradeTrim, discount: discountNum });
+            }
+            savedGrades.push(gradeDiscount);
+          } else if (Object.keys(discounts).length > 0) {
             for (const [gradeType, discountValue] of Object.entries(discounts)) {
               try {
                 const gradeTrim = String(grade).trim();

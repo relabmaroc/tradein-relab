@@ -32,6 +32,10 @@ export function RoleProtectedRoute({ path, component: Component, roles }: RolePr
 
         // Vérifier si l'utilisateur a l'un des rôles autorisés
         if (!roles.includes(user?.role || "")) {
+          // Si c'est un global_admin qui essaie d'accéder à /admin, le rediriger vers /global-admin
+          if (user?.role === "global_admin" && path === "/admin") {
+            return <Redirect to="/global-admin" />;
+          }
           return <Redirect to="/dashboard" />;
         }
 

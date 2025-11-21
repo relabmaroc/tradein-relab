@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,21 +21,48 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginModal() {
-  const { isAuthenticated, login, openRegisterModal, closeLoginModal } = useAuth();
+  const { isAuthenticated, loginMutation, openRegisterModal, closeLoginModal } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  
+  // Charger les credentials sauvegardés au montage du composant
+  const getSavedCredentials = () => {
+    const saved = localStorage.getItem("tradeInRememberedCredentials");
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return { username: "", password: "", rememberMe: false };
+      }
+    }
+    return { username: "", password: "", rememberMe: false };
+  };
+
+  const savedCreds = getSavedCredentials();
   
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
-      password: "",
-      rememberMe: false,
+      username: savedCreds.username || "",
+      password: savedCreds.password || "",
+      rememberMe: savedCreds.rememberMe || false,
     },
   });
 
   const onSubmit = async (values: LoginFormValues) => {
     try {
-      await login({
+      // Sauvegarder les credentials si "Remember me" est coché
+      if (values.rememberMe) {
+        localStorage.setItem("tradeInRememberedCredentials", JSON.stringify({
+          username: values.username,
+          password: values.password,
+          rememberMe: true,
+        }));
+      } else {
+        // Supprimer les credentials sauvegardés si la case n'est pas cochée
+        localStorage.removeItem("tradeInRememberedCredentials");
+      }
+
+      await loginMutation.mutateAsync({
         username: values.username,
         password: values.password,
       });

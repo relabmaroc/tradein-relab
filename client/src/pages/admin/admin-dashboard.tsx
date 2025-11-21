@@ -29,8 +29,28 @@ import TradeInTable from "@/components/dashboard/trade-in-table";
 import TradeInDetailModal from "@/components/admin/trade-in-detail-modal";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
+import { Loader2 } from "lucide-react";
 
 export default function AdminDashboard() {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  // Redirection immédiate pour global_admin
+  useEffect(() => {
+    if (user?.role === "global_admin") {
+      setLocation("/global-admin");
+    }
+  }, [user?.role, setLocation]);
+
+  // Ne pas rendre si global_admin
+  if (user?.role === "global_admin") {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   // Default tab
   const [activeTab, setActiveTab] = useState("overview");
   
@@ -43,9 +63,6 @@ export default function AdminDashboard() {
   
   // For status filtering
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  
-  // Get current user
-  const { user } = useAuth();
   
   // DEMO MODE: Use mock data instead of API calls
   // Define mock trade-ins data

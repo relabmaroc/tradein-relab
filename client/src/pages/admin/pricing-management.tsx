@@ -934,6 +934,7 @@ export default function PricingManagement() {
                           <TableHeader>
                             <TableRow>
                               <TableHead>Appareil</TableHead>
+                              <TableHead>Marque</TableHead>
                               <TableHead>Modèle</TableHead>
                               {Object.entries(STANDARD_REPAIR_TYPES).map(([key, label]) => (
                                 <TableHead key={key} className="text-xs">
@@ -983,7 +984,8 @@ export default function PricingManagement() {
                                 return (
                                   <TableRow key={index}>
                                     <TableCell>{group.deviceType}</TableCell>
-                                    <TableCell>{`${group.brand} ${group.model}`.trim() || '-'}</TableCell>
+                                    <TableCell><span className="font-semibold">{group.brand}</span></TableCell>
+                                    <TableCell>{group.model || '-'}</TableCell>
                                     {Object.keys(STANDARD_REPAIR_TYPES).map((repairKey: string) => (
                                       <TableCell key={repairKey}>
                                         {editingRepair === index ? (

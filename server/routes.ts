@@ -2395,11 +2395,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ ok: false, error: 'Model is required' });
       }
 
-      // Get base price from configured pricing data
-      const basePrice = await storage.getBasePrice(model);
-      if (!basePrice) {
+      // Get device pricing from configured data - try multiple brands
+      let devicePricing = await storage.getDevicePricingByModel('Apple', model);
+      if (!devicePricing) {
         return res.status(404).json({ ok: false, error: `Prix de base non trouvé pour le modèle: ${model}` });
       }
+
+      const basePrice = devicePricing.basePrice;
 
       // Calculate prices for each grade using configured grade discounts
       const grades = ['A+', 'A', 'B', 'C'];

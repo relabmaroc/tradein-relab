@@ -34,7 +34,7 @@ import { hashPassword } from "./auth";
 import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricings, repairCosts, gradeDiscounts } from "@shared/schema";
+import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricing, repairCosts, gradeDiscounts } from "@shared/schema";
 import { eq, desc, like, and, or, gte, count, sql } from "drizzle-orm";
 
 // Créer un store de session en mémoire
@@ -4153,6 +4153,79 @@ class DrizzleStorage extends MemStorage {
 
   async getTradeInById(id: number): Promise<TradeIn | undefined> {
     return this.getTradeIn(id);
+  }
+
+  // Pricing Data Persistence to Database
+  async createDevicePricing(pricingData: InsertDevicePricing): Promise<DevicePricing> {
+    try {
+      const result = await db.insert(devicePricing).values(pricingData).returning();
+      console.log('[DrizzleStorage] Device pricing saved to database:', pricingData.brand, pricingData.model);
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error saving device pricing to database:', error);
+      // Fallback to memory storage
+      return super.createDevicePricing(pricingData);
+    }
+  }
+
+  async getAllDevicePricing(): Promise<DevicePricing[]> {
+    try {
+      const result = await db.select().from(devicePricing);
+      console.log('[DrizzleStorage] Retrieved', result.length, 'device prices from database');
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting device pricing from database:', error);
+      // Fallback to memory storage
+      return super.getAllDevicePricing();
+    }
+  }
+
+  async createRepairCost(repairCostData: InsertRepairCost): Promise<RepairCost> {
+    try {
+      const result = await db.insert(repairCosts).values(repairCostData).returning();
+      console.log('[DrizzleStorage] Repair cost saved to database:', repairCostData.brand, repairCostData.model);
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error saving repair cost to database:', error);
+      // Fallback to memory storage
+      return super.createRepairCost(repairCostData);
+    }
+  }
+
+  async getAllRepairCosts(): Promise<RepairCost[]> {
+    try {
+      const result = await db.select().from(repairCosts);
+      console.log('[DrizzleStorage] Retrieved', result.length, 'repair costs from database');
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting repair costs from database:', error);
+      // Fallback to memory storage
+      return super.getAllRepairCosts();
+    }
+  }
+
+  async createGradeDiscount(gradeDiscountData: InsertGradeDiscount): Promise<GradeDiscount> {
+    try {
+      const result = await db.insert(gradeDiscounts).values(gradeDiscountData).returning();
+      console.log('[DrizzleStorage] Grade discount saved to database:', gradeDiscountData.grade);
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error saving grade discount to database:', error);
+      // Fallback to memory storage
+      return super.createGradeDiscount(gradeDiscountData);
+    }
+  }
+
+  async getAllGradeDiscounts(): Promise<GradeDiscount[]> {
+    try {
+      const result = await db.select().from(gradeDiscounts);
+      console.log('[DrizzleStorage] Retrieved', result.length, 'grade discounts from database');
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting grade discounts from database:', error);
+      // Fallback to memory storage
+      return super.getAllGradeDiscounts();
+    }
   }
 }
 

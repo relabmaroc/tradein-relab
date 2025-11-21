@@ -4183,7 +4183,10 @@ class DrizzleStorage extends MemStorage {
   async getDevicePricingByModel(brand: string, model: string): Promise<DevicePricing | undefined> {
     try {
       const result = await db.select().from(devicePricing)
-        .where(and(eq(devicePricing.brand, brand), eq(devicePricing.model, model)))
+        .where(and(
+          sql`LOWER(${devicePricing.brand}) = LOWER(${brand})`,
+          sql`LOWER(${devicePricing.model}) = LOWER(${model})`
+        ))
         .limit(1);
       return result[0] || undefined;
     } catch (error) {
@@ -4294,12 +4297,27 @@ class DrizzleStorage extends MemStorage {
   async getGradeDiscountByGrade(grade: string): Promise<GradeDiscount | undefined> {
     try {
       const result = await db.select().from(gradeDiscounts)
-        .where(eq(gradeDiscounts.grade, grade))
+        .where(sql`LOWER(${gradeDiscounts.grade}) = LOWER(${grade})`)
         .limit(1);
       return result[0] || undefined;
     } catch (error) {
       console.error('[DrizzleStorage] Error getting grade discount by grade:', error);
       return super.getGradeDiscountByGrade(grade);
+    }
+  }
+
+  async getGradeDiscountByTypeAndGrade(type: string, grade: string): Promise<GradeDiscount | undefined> {
+    try {
+      const result = await db.select().from(gradeDiscounts)
+        .where(and(
+          sql`LOWER(${gradeDiscounts.type}) = LOWER(${type})`,
+          sql`LOWER(${gradeDiscounts.grade}) = LOWER(${grade})`
+        ))
+        .limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting grade discount by type and grade:', error);
+      return undefined;
     }
   }
 

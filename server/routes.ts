@@ -877,18 +877,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         try {
-          const pricing = await storage.createDevicePricing({
-            deviceType: normalizedRow.deviceType,
-            brand: String(normalizedRow.brand).trim(),
-            model: String(normalizedRow.model).trim(),
-            basePrice: parseFloat(String(normalizedRow.basePrice)),
-            storageUpcharges: normalizedRow.storageUpcharges ? (typeof normalizedRow.storageUpcharges === 'string' ? JSON.parse(normalizedRow.storageUpcharges) : normalizedRow.storageUpcharges) : {},
-            colorUpcharges: normalizedRow.colorUpcharges ? (typeof normalizedRow.colorUpcharges === 'string' ? JSON.parse(normalizedRow.colorUpcharges) : normalizedRow.colorUpcharges) : {}
-          });
+          const brandTrim = String(normalizedRow.brand).trim();
+          const modelTrim = String(normalizedRow.model).trim();
+          const basePriceValue = parseFloat(String(normalizedRow.basePrice));
+          const storageUp = normalizedRow.storageUpcharges ? (typeof normalizedRow.storageUpcharges === 'string' ? JSON.parse(normalizedRow.storageUpcharges) : normalizedRow.storageUpcharges) : {};
+          const colorUp = normalizedRow.colorUpcharges ? (typeof normalizedRow.colorUpcharges === 'string' ? JSON.parse(normalizedRow.colorUpcharges) : normalizedRow.colorUpcharges) : {};
+
+          // Check if device pricing already exists
+          const existingDevice = await storage.getDevicePricingByModel(brandTrim, modelTrim);
+          
+          let pricing;
+          if (existingDevice) {
+            // Update existing device pricing
+            pricing = await storage.updateDevicePricing(existingDevice.id, {
+              deviceType: normalizedRow.deviceType,
+              basePrice: basePriceValue,
+              storageUpcharges: storageUp,
+              colorUpcharges: colorUp
+            });
+            console.log('[Device Upload] Updated:', { brand: brandTrim, model: modelTrim, basePrice: basePriceValue });
+          } else {
+            // Create new device pricing
+            pricing = await storage.createDevicePricing({
+              deviceType: normalizedRow.deviceType,
+              brand: brandTrim,
+              model: modelTrim,
+              basePrice: basePriceValue,
+              storageUpcharges: storageUp,
+              colorUpcharges: colorUp
+            });
+            console.log('[Device Upload] Created:', { brand: brandTrim, model: modelTrim, basePrice: basePriceValue });
+          }
           savedPrices.push(pricing);
-          console.log('[Device Upload] Saved:', { brand: normalizedRow.brand, model: normalizedRow.model, basePrice: normalizedRow.basePrice });
         } catch (rowError) {
           console.error('[Device Upload] Error saving row:', rowError);
+          skippedCount++;
         }
       }
 
@@ -1040,14 +1063,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (Object.keys(discounts).length > 0) {
             for (const [gradeType, discountValue] of Object.entries(discounts)) {
               try {
-                const gradeDiscount = await storage.createGradeDiscount({
-                  type: gradeType,
-                  grade: String(grade).trim(),
-                  discountPercentage: typeof discountValue === 'number' ? discountValue : parseFloat(String(discountValue)),
-                  description: row.description || row['Description'] || ''
-                });
+                const gradeTrim = String(grade).trim();
+                const discountNum = typeof discountValue === 'number' ? discountValue : parseFloat(String(discountValue));
+                
+                // Check if grade discount already exists for this type + grade combo
+                const existingGrade = await storage.getGradeDiscountByTypeAndGrade(gradeType, gradeTrim);
+                
+                let gradeDiscount;
+                if (existingGrade) {
+                  // Update existing grade discount
+                  gradeDiscount = await storage.updateGradeDiscount(existingGrade.id, {
+                    discountPercentage: discountNum,
+                    description: row.description || row['Description'] || ''
+                  });
+                  console.log('[Grade Upload] Updated:', { type: gradeType, grade: gradeTrim, discount: discountNum });
+                } else {
+                  // Create new grade discount
+                  gradeDiscount = await storage.createGradeDiscount({
+                    type: gradeType,
+                    grade: gradeTrim,
+                    discountPercentage: discountNum,
+                    description: row.description || row['Description'] || ''
+                  });
+                  console.log('[Grade Upload] Created:', { type: gradeType, grade: gradeTrim, discount: discountNum });
+                }
                 savedGrades.push(gradeDiscount);
-                console.log('[Grade Upload] Saved:', { type: gradeType, grade, discount: discountValue });
               } catch (discountError) {
                 console.error('[Grade Upload] Error saving discount:', discountError);
               }
@@ -1061,14 +1101,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
               continue;
             }
 
-            const gradeDiscount = await storage.createGradeDiscount({
-              type: type,
-              grade: String(grade).trim(),
-              discountPercentage: parseFloat(String(discountPercentage)),
-              description: row.description || row['Description'] || ''
-            });
+            const gradeTrim = String(grade).trim();
+            const discountNum = parseFloat(String(discountPercentage));
+            
+            // Check if grade discount already exists
+            const existingGrade = await storage.getGradeDiscountByTypeAndGrade(type, gradeTrim);
+            
+            let gradeDiscount;
+            if (existingGrade) {
+              // Update existing grade discount
+              gradeDiscount = await storage.updateGradeDiscount(existingGrade.id, {
+                discountPercentage: discountNum,
+                description: row.description || row['Description'] || ''
+              });
+              console.log('[Grade Upload] Updated (legacy format):', { type, grade: gradeTrim, discount: discountNum });
+            } else {
+              // Create new grade discount
+              gradeDiscount = await storage.createGradeDiscount({
+                type: type,
+                grade: gradeTrim,
+                discountPercentage: discountNum,
+                description: row.description || row['Description'] || ''
+              });
+              console.log('[Grade Upload] Created (legacy format):', { type, grade: gradeTrim, discount: discountNum });
+            }
             savedGrades.push(gradeDiscount);
-            console.log('[Grade Upload] Saved (legacy format):', { type, grade, discount: discountPercentage });
           }
         } catch (rowError) {
           console.error('[Grade Upload] Error saving row:', rowError);

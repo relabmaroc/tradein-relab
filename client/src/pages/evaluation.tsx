@@ -321,7 +321,23 @@ export default function Evaluation() {
         }));
       }
     }
-  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.reportData, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice, pricingRules]);
+  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice]);
+  
+  // Recalculer SPÉCIFIQUEMENT quand batteryCapacity change (depuis Step 1)
+  useEffect(() => {
+    if (tradeInData.reportData?.batteryCapacity !== undefined && tradeInData.deviceInfo && pricingRules && !isPricingRulesLoading) {
+      console.log('🔄 [useEffect-Battery] DÉCLENCHÉ sur batteryCapacity:', tradeInData.reportData.batteryCapacity);
+      const valuationFactors = calculateValuationFactors();
+      if (valuationFactors) {
+        console.log('💾 [useEffect-Battery] Mise à jour pricingFactors avec batterie');
+        setTradeInData(prev => ({
+          ...prev,
+          pricingFactors: valuationFactors,
+          evaluationValue: valuationFactors.finalPrice
+        }));
+      }
+    }
+  }, [tradeInData.reportData?.batteryCapacity, tradeInData.deviceInfo?.deviceModel, pricingRules, isPricingRulesLoading]);
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();

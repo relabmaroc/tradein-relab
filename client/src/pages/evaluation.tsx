@@ -1215,7 +1215,8 @@ export default function Evaluation() {
    * Cette fonction réutilise la logique de calculateEvaluationValue
    * mais retourne l'objet complet au lieu de juste le prix final
    */
-  const calculatePricingFactors = () => {
+  const calculatePricingFactors = (rulesParam?: typeof pricingRules) => {
+    const rules = rulesParam || pricingRules;
     console.log('💰 [calculatePricingFactors] Calcul des facteurs de pricing...');
     
     if (!tradeInData.deviceInfo) {
@@ -1329,9 +1330,9 @@ export default function Evaluation() {
     const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
     if (cosmeticCategory?.parts) {
       cosmeticCategory.parts.forEach(part => {
-        const screenThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Écran') : 60;
+        const screenThreshold = rules ? PricingRulesUtil.getRepairThreshold(rules, 'Écran') : 60;
         if (part.partType === 'screen' && part.score < screenThreshold) {
-          const screenRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'screen') : getRepairCostSync('screen', deviceInfo?.deviceType, deviceInfo?.deviceModel);
+          const screenRepairCost = rules ? PricingRulesUtil.getRepairCost(rules, 'screen') : getRepairCostSync('screen', deviceInfo?.deviceType, deviceInfo?.deviceModel);
           
           repairCosts.push({
             part: 'Écran',
@@ -1351,9 +1352,9 @@ export default function Evaluation() {
           componentsWithRepairCost.add('screen');
         }
         
-        const backThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Dos') : 70;
+        const backThreshold = rules ? PricingRulesUtil.getRepairThreshold(rules, 'Dos') : 70;
         if (part.partType === 'back' && part.score < backThreshold) {
-          const backRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'back_glass') : getRepairCostSync('back', deviceInfo?.deviceType, deviceInfo?.deviceModel);
+          const backRepairCost = rules ? PricingRulesUtil.getRepairCost(rules, 'back_glass') : getRepairCostSync('back', deviceInfo?.deviceType, deviceInfo?.deviceModel);
           
           repairCosts.push({
             part: 'Coque arrière',

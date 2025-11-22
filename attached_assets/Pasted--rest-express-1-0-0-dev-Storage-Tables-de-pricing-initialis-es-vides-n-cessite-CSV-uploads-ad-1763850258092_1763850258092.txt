@@ -1,0 +1,104 @@
+
+> rest-express@1.0.0 dev
+[Storage] Tables de pricing initialisées (vides - nécessite CSV uploads admin)
+[Storage] Configuration KPI par défaut initialisée
+[Storage] Initialisation des données de marché de test
+[Storage] 5 entrées de données de marché de test ajoutées
+[Storage] Configuration des prompts initialisée
+[Storage] Configuration des étapes du workflow initialisée
+[Storage] 17 composants de réparation ajoutés à l'inventaire
+Gemini API initialisée avec le modèle: gemini-2.5-flash
+Historique d'analyse chargé: 12 entrées
+[DrizzleStorage] Initializing essential configurations...
+[DrizzleStorage] Credit packages already exist, skipping
+[DrizzleStorage] KPI config already exists, skipping
+[DrizzleStorage] Essential configurations initialized successfully
+Routes d'analyse Gemini initialisées
+Routes de tests fonctionnels séquentiels initialisées
+Routes du module réparations V1 initialisées
+Routes de compatibilité réparations initialisées
+Routes d'analyse de rapports enregistrées
+Routes d'analyse de rapports initialisées
+10:21:20 PM [express] serving on port 5000
+Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+10:21:33 PM [express] GET /api/auth/me 401 in 3ms :: {"message":"Authentication required"}
+[Auth] Login attempt for username: admin_paris
+[Auth] Login successful for user: admin_paris
+10:23:11 PM [express] POST /api/auth/login 200 in 2735ms :: {"id":71,"username":"admin_paris","email"…
+10:23:11 PM [express] GET /api/user/credits 304 in 135ms :: {"balance":100,"shopId":14,"shopName":"Te…
+[/api/user/subscription] User admin_paris - shopId: 14, shopCredits: 100, hasActiveSubscription: true, hasAccess: true
+10:23:13 PM [express] GET /api/user/subscription 304 in 2370ms :: {"subscription":{"id":8,"shopId":14…
+[DrizzleStorage] Database returned 0 trade-ins
+[DrizzleStorage] Memory has 0 trade-ins (includes repair data)
+10:23:14 PM [express] GET /api/trade-ins 304 in 131ms :: []
+10:23:15 PM [express] GET /api/admin/pricing-rules 200 in 73ms
+10:23:15 PM [express] GET /api/admin/test-configuration 200 in 80ms
+[Pricing] GET /api/pricing/devices called
+[DrizzleStorage] Retrieved 32 device prices from database
+[Pricing] Raw devices from storage: Array of 32 32
+[Pricing] /api/pricing/devices returning 32 devices
+10:23:15 PM [express] GET /api/pricing/devices 304 in 374ms :: [{"id":37,"deviceType":"iPhone","brand…
+10:23:17 PM [express] GET /api/admin/pricing-rules 200 in 71ms
+10:23:17 PM [express] GET /api/admin/test-configuration 200 in 70ms
+[DrizzleStorage] Retrieved 11 grade discounts from database
+10:23:17 PM [express] GET /api/pricing/grades 304 in 2367ms :: [{"id":46,"type":"general","grade":"A"…
+[DrizzleStorage] Retrieved 32 repair costs from database
+10:23:17 PM [express] GET /api/pricing/repairs 304 in 2372ms :: [{"id":71,"deviceType":"iPhone","bran…
+10:23:20 PM [express] GET /api/admin/pricing-rules 200 in 84ms
+[ReportAnalysis] Nouvelle demande d'analyse de rapport reçue
+[ReportAnalysis] Fichier uploadé: Rapport Test.jpeg (185132 octets)
+[ReportAnalysis] Fichier enregistré: /home/runner/workspace/uploads/report-analysis/report-1763850201094-95498061.jpeg
+[ReportAnalysis] Analyse de l'image: /home/runner/workspace/uploads/report-analysis/report-1763850201094-95498061.jpeg
+DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé avec prompt de 2890 caractères et partType=""
+Analyse de la partie "" avec température=0, prompt standard
+10:23:27 PM [express] GET /api/admin/pricing-rules 200 in 65ms
+DIAGNOSTIC GEMINI - Analyse terminée en 11469ms
+DIAGNOSTIC GEMINI - Réponse brute reçue (longueur: 907 caractères)
+[ReportAnalysis] Résultat brut de Gemini: {
+  "model": "iPhone 15",
+  "color": "Front Black, Rear Green",
+  "capacity": "128GB",
+  "salesModel": "MTP53",
+  "salesArea": "ZD/A",
+  "modelNumber": "A3090",
+  "serial": "FG6******WX6R",
+  "imei": null,
+  "ios": "26.1 (23B85)",
+  "activationDate": null,
+  "batteryHealth": "Unknown",
+  "batteryCapacity": 89,
+  "batteryCycles": 409,
+  "batteryStatus": "Unknown",
+  "storageTotal": 128,
+  "storageAvailable": null,
+  "storageUsed": null,
+  "storagePercentage": null,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Enabled",
+    "carrierLock": "Locked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 11469,
+  "partType": ""
+}
+[ReportAnalysis] Résultat enregistré: /home/runner/workspace/temp/analysis/report-analysis-report-1763850201094-95498061.jpeg-1763850212570.json
+[ReportAnalysis] Récupération des informations Apple pour le numéro de série: FG6******WX6R
+[AppleSerial] Vérification du numéro de série: FG6******WX6R
+[ReportAnalysis] Impossible de récupérer les informations Apple: Impossible de décoder le numéro de série
+10:23:32 PM [express] POST /api/report/analyze 200 in 13597ms :: {"success":true,"message":"Analyse d…
+10:23:42 PM [express] GET /api/user/credits 304 in 300ms :: {"balance":100,"shopId":14,"shopName":"Te…
+10:23:45 PM [express] GET /api/config/require-validation 304 in 64ms :: {"ok":true,"requireAdminValid…
+10:24:12 PM [express] GET /api/user/credits 304 in 303ms :: {"balance":100,"shopId":14,"shopName":"Te…

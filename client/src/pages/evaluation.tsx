@@ -1552,17 +1552,17 @@ export default function Evaluation() {
                 ...prev,
                 deviceInfo: {
                   deviceType: 'Apple',
-                  deviceModel: 'iPhone 13 Pro',
-                  serialNumber: 'DEMO12345XYZ',
+                  deviceModel: '', // Laisser l'utilisateur choisir
+                  serialNumber: '',
                   specifications: {
-                    RAM: '16GB',
-                    Storage: '256GB',
-                    Processor: 'A15 Bionic'
+                    RAM: '',
+                    Storage: '',
+                    Processor: ''
                   },
                   condition: 'Good'
                 },
-                valueRange: { min: 450, max: 650 },
-                description: "Apple iPhone 13 Pro en très bon état général. Quelques micro-rayures sur l'écran visibles uniquement sous certains angles.",
+                valueRange: { min: 0, max: 0 },
+                description: "",
                 photoUrl: '/demo-assets/iphone-demo.svg'
               }));
             }

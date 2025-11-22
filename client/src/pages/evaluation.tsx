@@ -680,21 +680,9 @@ export default function Evaluation() {
   const calculateEvaluationValue = () => {
     if (!tradeInData.deviceInfo) return 0;
     
-    // Vérifier d'abord l'éligibilité - iCloud lié = INÉLIGIBLE
+    // Obtenir les données d'analyse organisées
     const categoryAnalyses = organizeAnalysisData();
     const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');
-    const securityPart = technicalCategory?.parts.find(part => part.partType === 'Sécurité iCloud');
-    
-    if (securityPart && securityPart.score < 50) {
-      // iCloud est lié à l'appareil = inéligible pour la reprise
-      setTradeInData(prev => ({
-        ...prev,
-        evaluationValue: 0,
-        isEligible: false,
-        ineligibilityReason: 'iCloud lié à l\'appareil - appareil inéligible pour reprise'
-      }));
-      return 0;
-    }
     
     // Obtenir le prix de base maximal pour l'appareil en utilisant le hook
     const deviceInfo = tradeInData.deviceInfo;
@@ -869,19 +857,39 @@ export default function Evaluation() {
     }
     
     // 3. Appliquer les décotes techniques
-    // technicalCategory déjà trouvé au début pour iCloud
     if (technicalCategory) {
-      // iCloud non lié = appareil éligible (vérification déjà faite au début)
-      // Marquer si appareil est éligible pour iCloud
-      if (securityPart && securityPart.score >= 50) {
-        // iCloud n'est pas lié - appareil éligible
-        adjustments.push({
-          factor: 'iCloud non lié',
-          impact: 0,
-          isPercentage: false,
-          description: 'iCloud n\'est pas lié à l\'appareil - appareil éligible pour reprise',
-          category: 'contract_requirement'
-        });
+      // Vérifier iCloud - info pour le contrat (pas d'impact sur le prix)
+      const securityPart = technicalCategory.parts.find(part => part.partType === 'Sécurité iCloud');
+      if (securityPart) {
+        if (securityPart.score < 50) {
+          // iCloud est lié - information pour le contrat
+          adjustments.push({
+            factor: 'iCloud lié - Désactivation requise',
+            impact: 0,
+            isPercentage: false,
+            description: 'iCloud est actuellement lié à l\'appareil. Une preuve de désactivation sera requise pour finaliser le contrat.',
+            category: 'contract_requirement'
+          });
+          
+          // Marquer pour le contrat
+          setTradeInData(prev => ({
+            ...prev,
+            contractRequirements: {
+              iCloudDisableRequired: true,
+              iCloudCurrentStatus: 'ACTIVE',
+              requiredForContractSigning: true
+            }
+          }));
+        } else {
+          // iCloud n'est pas lié
+          adjustments.push({
+            factor: 'iCloud non lié',
+            impact: 0,
+            isPercentage: false,
+            description: 'iCloud n\'est pas lié à l\'appareil',
+            category: 'contract_requirement'
+          });
+        }
       }
       
       // Batterie - Si non-originale, ajouter coût de réparation (une seule fois)

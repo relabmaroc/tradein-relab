@@ -727,20 +727,10 @@ export default function Evaluation() {
     // Obtenir le prix de base maximal pour l'appareil en utilisant le hook
     const deviceInfo = tradeInData.deviceInfo;
     
-    // Déterminer la brand à partir du modèle de l'appareil
-    let brand = 'Apple'; // Default to Apple
-    if (deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
-        deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
-      brand = 'Samsung';
-    } else if (deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
-               deviceInfo.deviceModel?.toLowerCase().includes('google')) {
-      brand = 'Google';
-    }
-    
-    // Calculer le prix de base en utilisant le hook
+    // Calculer le prix de base en utilisant le hook (brand déjà déterminé plus haut)
     const basePrice = calculateTotalPrice(
       deviceInfo.deviceType,
-      brand, // Utiliser la brand détectée
+      brand,
       deviceInfo.deviceModel,
       deviceInfo.specifications
     );

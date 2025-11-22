@@ -1455,8 +1455,8 @@ export default function Evaluation() {
     
     // 4. Arrondir le prix final
     finalPrice = Math.max(0, finalPrice);
-    if (pricingRules?.roundingInterval) {
-      finalPrice = Math.round(finalPrice / pricingRules.roundingInterval) * pricingRules.roundingInterval;
+    if (rules?.roundingInterval) {
+      finalPrice = Math.round(finalPrice / rules.roundingInterval) * rules.roundingInterval;
     } else {
       finalPrice = Math.round(finalPrice / 10) * 10;
     }

@@ -1,0 +1,38 @@
+{
+  "model": null,
+  "color": null,
+  "capacity": null,
+  "salesModel": null,
+  "salesArea": null,
+  "modelNumber": null,
+  "serial": null,
+  "imei": "35 248585 174013 1",
+  "ios": null,
+  "activationDate": null,
+  "batteryHealth": "Unknown",
+  "batteryCapacity": 0,
+  "batteryCycles": 0,
+  "batteryStatus": "Charging",
+  "storageTotal": 0,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Unknown",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Unlocked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Unknown",
+    "cellular": "Unknown",
+    "wifi": "Unknown",
+    "serialNumber": "Unknown",
+    "carteMere": "Unknown",
+    "batterie": "Unknown",
+    "cameraArriere": "Unknown",
+    "cameraAvant": "Unknown",
+    "ecran": "Unknown"
+  },
+  "executionTime": 10404,
+  "partType": ""
+}

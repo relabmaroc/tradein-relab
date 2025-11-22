@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus et atténués. Une texture brossée est nettement visible, caractérisée par de très fines lignes parallèles, particulièrement sur la partie inférieure et autour du bouton. La teinte est un gris naturel, et des traces de doigts temporaires sont présentes, ce qui est caractéristique du titane brossé.",
+  "overall_grade": "A+",
+  "grade_justification": "Le côté droit du téléphone est en parfait état esthétique. Aucune rayure permanente, fissure, décoloration ou dommage structurel n'est visible. La finition du titane brossé est intacte, et les éléments comme le bouton power et les lignes d'antenne sont impeccables. Les légères marques ou reflets gras sont considérés comme des traces temporaires inhérentes au titane et ne déclassent pas le produit.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les variations de teinte sont dues à la lumière ou aux traces temporaires)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée du titane est parfaitement intacte, sans altération ni abrasion visible.",
+  "button_condition": "Le bouton power est en excellent état, sans usure, rayure ou décoloration. Il est bien aligné avec la tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et affleurent parfaitement la surface de la tranche, sans aucun signe d'usure ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme titane brossé est confirmée par la texture visible et les reflets diffus. Conformément aux directives, les traces de doigts et les reflets huileux observés sont considérés comme temporaires et normaux pour ce matériau, et n'affectent pas la note cosmétique. Le téléphone présente un aspect neuf sur cette tranche.",
+  "executionTime": 8566,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763819720915-771486349.jpeg"
+}

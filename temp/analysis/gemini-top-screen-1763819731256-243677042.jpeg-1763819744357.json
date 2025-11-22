@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente une finition mate avec des reflets diffus, non miroitants. Une texture très fine, en lignes parallèles subtiles (brossage), est visible sous un examen attentif, notamment sur les zones planes. La teinte est un gris clair caractéristique du titane, distinct de l'aluminium anodisé plus 'vif' ou de l'acier inoxydable 'froid' et poli.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche présente deux petits impacts/éclats localisés mais visibles : un à droite du port USB-C et un autre sur le bord arrondi gauche. En dehors de ces défauts, la finition générale est en très bon état, sans rayures majeures, décoloration ou usure prononcée.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Deux petits impacts/éclats (dings) : un à droite du port USB-C et un autre sur le bord arrondi gauche."
+  },
+  "paint_condition": "La finition brossée est globalement intacte et uniforme, à l'exception des deux petits impacts mentionnés où le matériau pourrait être légèrement altéré. Aucune abrasion généralisée n'est visible.",
+  "mic_condition": "Les ouvertures des microphones et haut-parleurs sont propres et dégagées, sans obstruction visible.",
+  "sensors_condition": "Aucun capteur IR ou de proximité n'est visible sur cette tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et bien définies, sans signe d'usure, de décoloration ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau en titane brossé est bien conservé malgré les deux petits impacts. La nature du matériau (titane) a été prise en compte pour ne pas surévaluer les micro-rayures potentielles ou les reflets diffus qui sont inhérents à cette finition. Les vis sont intactes et non abîmées.",
+  "executionTime": 12830,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763819731256-243677042.jpeg"
+}

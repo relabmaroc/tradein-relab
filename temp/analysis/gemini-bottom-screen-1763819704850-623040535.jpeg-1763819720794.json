@@ -1,0 +1,23 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La tranche présente une surface mate avec des reflets diffus, sans l'effet miroir de l'acier inoxydable poli ni la brillance uniforme de l'aluminium anodisé. Une texture très fine, légèrement brossée, est perceptible sur les surfaces planes, ce qui est caractéristique du titane brossé. La teinte est un gris clair qui correspond également à ce matériau.",
+  "overall_grade": "C",
+  "grade_justification": "La note est C en raison de la présence de plusieurs impacts/petits coups sur les bords et, de manière critique, d'une usure visible et d'une décoloration de la finition autour du port de charge et des vis, ce qui altère l'aspect original du matériau.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et éraflures sont visibles sur la tranche inférieure, notamment sur le côté gauche et autour du port de charge.",
+    "impacts": "Un petit enfoncement/coup est présent sur le bord arrondi de la tranche, côté gauche. Un autre petit impact/éclat est visible sur le bord plat à droite de la vis de droite.",
+    "cracks": "Aucun",
+    "discoloration": "Une décoloration et une usure de la finition sont clairement visibles autour du port USB-C et des deux vis, se manifestant par des zones légèrement plus sombres et ternies où la texture brossée semble altérée. Ceci n'est pas un reflet.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition en titane brossé présente une usure et une décoloration notables autour du port de charge et des vis, indiquant une altération de la surface d'origine. Le reste de la tranche conserve mieux sa finition mais présente des micro-rayures.",
+  "port_condition": "Le port USB-C est visuellement propre et intact à l'intérieur, mais le matériau environnant montre une usure et une décoloration significatives.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs et du microphone sont propres et ne semblent pas obstruées ou endommagées.",
+  "microphone_condition": "Visuellement net et intact.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme titane brossé est basée sur la combinaison d'une surface mate, de reflets diffus et d'une texture fine. Les impacts multiples et l'usure/décoloration de la finition autour du port de charge sont les facteurs déterminants pour le grade C, conformément aux règles d'inspection strictes.",
+  "executionTime": 15112,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763819704850-623040535.jpeg"
+}

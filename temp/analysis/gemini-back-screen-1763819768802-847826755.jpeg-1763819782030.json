@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière est identifiée comme étant en verre. Cette identification est basée sur plusieurs caractéristiques visuelles : la surface est extrêmement lisse et parfaitement plane, elle produit des reflets très nets et brillants comme un miroir, et elle ne présente aucune texture perceptible. Ces observations sont en parfaite adéquation avec la description du 'Verre' dans le guide de référence. Le cadre du téléphone, visible sur les bords, est en aluminium anodisé, identifié par sa finition satinée, sa couleur vive (violet), l'absence de texture brossée et le modèle de téléphone (iPhone 14 standard, qui utilise l'aluminium pour son cadre).",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général, avec seulement quelques micro-rayures très superficielles et peu visibles, n'affectant pas significativement l'esthétique globale.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très fines et superficielles sont visibles sur la surface du verre, principalement au centre et dans la partie inférieure de la coque arrière. Elles sont à peine perceptibles sous certains angles de lumière et ne sont pas profondes. Aucune rayure significative ou profonde n'est observée. Le cadre en aluminium ne présente pas de rayures visibles.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun dommage structurel, bosse ou déformation n'est visible. Quelques traces de poussière ou de doigts sont présentes mais ne sont pas considérées comme des défauts permanents."
+  },
+  "camera_lens_condition": "Les lentilles de la caméra arrière sont propres et sans dommage. Aucun signe de rayure, fissure ou poussière n'est visible sur les lentilles ou les anneaux métalliques qui les entourent.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau de la coque arrière comme étant du verre a permis de distinguer clairement les reflets de lumière des véritables micro-rayures. Les imperfections observées sont minimes et n'altèrent pas l'intégrité ou l'apparence générale du téléphone. Le cadre en aluminium anodisé est également en excellent état, sans marques ou rayures visibles, et sa finition est conforme aux attentes pour ce matériau. La note 'A' reflète un état quasi-parfait avec des signes d'usure très légers et superficiels.",
+  "executionTime": 12583,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763819768802-847826755.jpeg"
+}

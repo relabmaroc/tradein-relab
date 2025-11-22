@@ -297,7 +297,7 @@ export default function Evaluation() {
       });
       
       // Calculer les facteurs de valorisation pour afficher les détails
-      const valuationFactors = calculateValuationFactors();
+      const valuationFactors = calculateValuationFactors(pricingRules);
       
       console.log('💰 [useEffect] Facteurs de valorisation calculés:', valuationFactors);
       
@@ -331,7 +331,7 @@ export default function Evaluation() {
       pricingRules
     ) {
       console.log('🔄 [useEffect-Battery] CALCUL batterie:', tradeInData.reportData.batteryCapacity + '%');
-      const valuationFactors = calculateValuationFactors();
+      const valuationFactors = calculateValuationFactors(pricingRules);
       
       if (valuationFactors) {
         console.log('✅ [useEffect-Battery] Prix calculé avec batterie:', valuationFactors.finalPrice, 'DHS');
@@ -888,10 +888,10 @@ export default function Evaluation() {
     if (cosmeticCategory?.parts) {
       cosmeticCategory.parts.forEach(part => {
         // Utiliser le seuil configurable pour l'écran
-        const screenThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Écran') : 60;
+        const screenThreshold = rules ? PricingRulesUtil.getRepairThreshold(rules, 'Écran') : 60;
         if (part.partType === 'screen' && part.score < screenThreshold) {
           // L'écran est gravement endommagé et nécessite un remplacement
-          const screenRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'screen') : getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          const screenRepairCost = rules ? PricingRulesUtil.getRepairCost(rules, 'screen') : getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
           
           repairCosts.push({
             part: 'Écran',
@@ -912,10 +912,10 @@ export default function Evaluation() {
         }
         
         // Utiliser le seuil configurable pour le dos
-        const backThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Dos') : 70;
+        const backThreshold = rules ? PricingRulesUtil.getRepairThreshold(rules, 'Dos') : 70;
         if (part.partType === 'back' && part.score < backThreshold) {
           // Le dos de l'appareil est endommagé
-          const backRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'back_glass') : getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          const backRepairCost = rules ? PricingRulesUtil.getRepairCost(rules, 'back_glass') : getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
           
           repairCosts.push({
             part: 'Coque arrière',

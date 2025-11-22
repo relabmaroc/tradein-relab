@@ -473,7 +473,37 @@ export class MemStorage implements IStorage {
     // - Coûts de réparation (repairCosts)  
     // - Décotes par grade (gradeDiscounts)
     
+    // CRITICAL: Initialiser les règles de pricing avec batteryDiscountRate
+    this.simplePricingRules = {
+      cosmetic: [
+        { grade: 'A', screenDiscount: 0, caseDiscount: 0, description: 'Excellent condition' },
+        { grade: 'B', screenDiscount: 5, caseDiscount: 3, description: 'Good condition' },
+        { grade: 'C', screenDiscount: 10, caseDiscount: 8, description: 'Fair condition' },
+        { grade: 'D', screenDiscount: 15, caseDiscount: 12, description: 'Poor condition' }
+      ],
+      functional: [
+        { grade: 'A', discount: 0, description: 'Fully functional' },
+        { grade: 'B', discount: 5, description: 'Minor issues' },
+        { grade: 'C', discount: 10, description: 'Moderate issues' },
+        { grade: 'D', discount: 15, description: 'Major issues' }
+      ],
+      thresholds: [
+        { component: 'Écran', threshold: 60, description: 'Screen damage threshold' },
+        { component: 'Dos', threshold: 70, description: 'Back case damage threshold' }
+      ],
+      repairs: [
+        { component: 'screen', cost: 500, description: 'Screen repair' },
+        { component: 'battery', cost: 300, description: 'Battery replacement' },
+        { component: 'back_glass', cost: 400, description: 'Back glass replacement' },
+        { component: 'camera', cost: 350, description: 'Camera replacement' },
+        { component: 'buttons', cost: 200, description: 'Button repair' }
+      ],
+      roundingInterval: 10,
+      batteryDiscountRate: 0.7  // 0.7% de décote par % manquant de batterie
+    };
+    
     console.log('[Storage] Tables de pricing initialisées (vides - nécessite CSV uploads admin)');
+    console.log('[Storage] Règles de pricing simples initialisées avec batteryDiscountRate:', this.simplePricingRules.batteryDiscountRate);
   }
 
   // Initialisation des configurations KPI par défaut

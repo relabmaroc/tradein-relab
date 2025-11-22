@@ -1967,6 +1967,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       if (error instanceof ZodError) {
+        console.error('Zod validation error:', JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ ok: false, error: error.errors });
       }
       console.error('Error creating subscription:', error);

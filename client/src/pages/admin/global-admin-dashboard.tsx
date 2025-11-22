@@ -133,7 +133,7 @@ export default function GlobalAdminDashboard() {
       shopId: selectedShop.id,
       plan: formData.get("plan") as string,
       status: formData.get("status") as string,
-      renewalDate: oneYearLater.toISOString(),
+      renewalDate: oneYearLater,
     });
   };
 

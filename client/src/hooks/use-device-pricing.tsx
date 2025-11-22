@@ -30,7 +30,7 @@ export function useDevicePricing() {
    * Obtenir le prix de base pour un modèle d'appareil spécifique
    */
   const getBasePrice = (deviceType?: string, brand?: string, model?: string): number => {
-    if (!devicePricing || devicePricing.length === 0 || !deviceType || !model) {
+    if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0 || !deviceType || !model) {
       return getDefaultBasePrice(deviceType, model);
     }
 
@@ -60,7 +60,7 @@ export function useDevicePricing() {
    * Obtenir le supplément de prix pour une capacité de stockage spécifique
    */
   const getStorageUpcharge = (deviceType?: string, model?: string, storageCapacity?: string): number => {
-    if (!devicePricing || devicePricing.length === 0 || !deviceType || !model || !storageCapacity) {
+    if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0 || !deviceType || !model || !storageCapacity) {
       return getDefaultStorageUpcharge(storageCapacity);
     }
 
@@ -97,7 +97,7 @@ export function useDevicePricing() {
     const normalizedModel = model.toLowerCase().trim();
 
     // Vérifier UNIQUEMENT dans les données uploadées par l'admin
-    if (devicePricing && devicePricing.length > 0) {
+    if (Array.isArray(devicePricing) && devicePricing && devicePricing.length > 0) {
       const found = devicePricing.find(device => {
         const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
         const brandMatch = !normalizedBrand || device.brand.toLowerCase().trim() === normalizedBrand;
@@ -118,7 +118,7 @@ export function useDevicePricing() {
    */
   const getDefaultBasePrice = (deviceType?: string, model?: string): number => {
     // Si pas de données uploadées, retourner 0 (appareil non disponible)
-    if (!devicePricing || devicePricing.length === 0) return 0;
+    if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0) return 0;
     
     if (!deviceType || !model) return 0;
 
@@ -146,7 +146,7 @@ export function useDevicePricing() {
     if (!storageCapacity) return 0;
     
     // Si pas de données uploadées, retourner 0
-    if (!devicePricing || devicePricing.length === 0) return 0;
+    if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0) return 0;
     
     // Retourner 0 - les suppléments de stockage doivent être dans les données uploadées
     // ou configurés via l'admin panel, pas en dur dans le code

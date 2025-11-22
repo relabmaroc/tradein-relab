@@ -21,9 +21,25 @@ export function useDevicePricing() {
   const { data: devicePricing, isLoading, error } = useQuery({
     queryKey: ['/api/pricing/devices'],
     queryFn: async () => {
-      const res = await apiRequest('GET', '/api/pricing/devices');
-      return await res.json() as DevicePricing[];
+      try {
+        const response = await fetch('/api/pricing/devices', {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          credentials: 'include'
+        });
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
+        }
+        const data = await response.json() as DevicePricing[];
+        console.log('✅ [useDevicePricing] Appareils chargés depuis API:', data.length);
+        return data;
+      } catch (error) {
+        console.error('❌ [useDevicePricing] Erreur lors du fetch:', error);
+        throw error;
+      }
     },
+    staleTime: 1000 * 60 * 60, // 1 hour
+    gcTime: 1000 * 60 * 60 * 2, // 2 hours
   });
 
   /**

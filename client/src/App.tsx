@@ -37,7 +37,6 @@ import ValidationConfig from "@/pages/admin/validation-config";
 
 import SelectUserRole from "@/pages/select-user-role";
 import DemoImages from "@/pages/demo-images";
-import { QRDecoderTest } from "@/pages/qr-decoder-test";
 import CameraGrading from "@/pages/camera-grading";
 import CameraGradingSimple from "@/pages/camera-grading-simple";
 import CameraPreview from "@/pages/camera-preview";
@@ -84,7 +83,6 @@ function Router() {
       <Route path="/custom-analyzer" component={CustomAnalyzer} />
       <Route path="/test-pricing" component={TestPricing} />
       <Route path="/pricing-test" component={PricingTest} />
-      <Route path="/qr-decoder" component={QRDecoderTest} />
 
       {/* Routes d'abonnement */}
       <ProtectedRoute path="/select-plan" component={SelectPlan} />

@@ -127,6 +127,16 @@ export default function EvaluationResults({
     return Math.round(basePrice * scoreMultiplier);
   };
 
+  // Safety check for undefined deviceInfo
+  if (!deviceInfo) {
+    return (
+      <div className="p-6 bg-yellow-50 border border-yellow-200 rounded-lg">
+        <p className="text-yellow-800 font-medium">⚠️ Informations d'appareil non disponibles</p>
+        <p className="text-sm text-yellow-600 mt-2">Veuillez retourner aux étapes précédentes et compléter l'analyse de votre appareil.</p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <h3 className="text-lg leading-6 font-medium text-gray-900">Trade-In Evaluation Results</h3>
@@ -146,10 +156,10 @@ export default function EvaluationResults({
                 </div>
               )}
               
-              <h4 className="text-xl font-bold text-gray-900">{deviceInfo.deviceModel || 'Unknown Device'}</h4>
+              <h4 className="text-xl font-bold text-gray-900">{deviceInfo?.deviceModel || 'Unknown Device'}</h4>
               <p className="text-sm text-gray-500">
-                {Object.entries(deviceInfo.specifications || {}).length > 0
-                  ? Object.entries(deviceInfo.specifications)
+                {Object.entries(deviceInfo?.specifications || {}).length > 0
+                  ? Object.entries(deviceInfo?.specifications || {})
                       .map(([key, value]) => `${key}: ${value}`)
                       .join(', ')
                   : 'No specifications available'}
@@ -158,7 +168,7 @@ export default function EvaluationResults({
             <div className="mt-4 sm:mt-0">
               <div className="inline-flex items-center px-4 py-2 bg-green-100 text-green-800 rounded-full text-sm font-medium">
                 <Check className="h-4 w-4 mr-1" />
-                {deviceInfo.condition || 'Unknown'} Condition
+                {deviceInfo?.condition || 'Unknown'} Condition
               </div>
             </div>
           </div>

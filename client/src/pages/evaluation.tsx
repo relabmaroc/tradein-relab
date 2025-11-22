@@ -2275,9 +2275,9 @@ export default function Evaluation() {
           )}
           
           {/* Étape 5: Affichage des résultats d'évaluation et acceptation de l'offre */}
-          {currentStep === 4 && (
+          {currentStep === 4 && tradeInData.deviceInfo && (
             <EvaluationResults
-              deviceInfo={tradeInData.deviceInfo!}
+              deviceInfo={tradeInData.deviceInfo}
               evaluationValue={tradeInData.evaluationValue || 0}
               evaluationStatus={tradeInData.evaluationStatus || 'pending'}
               valuationFactors={tradeInData.pricingFactors}
@@ -2296,6 +2296,21 @@ export default function Evaluation() {
               iCloudDisableRequired={(tradeInData as any).contractRequirements?.iCloudDisableRequired}
               stepsCompleted={tradeInData.evaluationValue ? true : false}
             />
+          )}
+          
+          {/* Étape 5: Message d'erreur si deviceInfo n'existe pas */}
+          {currentStep === 4 && !tradeInData.deviceInfo && (
+            <div className="p-6 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-red-800 font-medium">⚠️ Erreur: Informations d'appareil manquantes</p>
+              <p className="text-sm text-red-600 mt-2">Veuillez retourner à l'étape 1 et réanalyser votre appareil.</p>
+              <Button 
+                variant="outline" 
+                onClick={() => setCurrentStep(0)}
+                className="mt-4"
+              >
+                Retour à l'étape 1
+              </Button>
+            </div>
           )}
           
           {/* Étape 6: Collecte des informations client */}

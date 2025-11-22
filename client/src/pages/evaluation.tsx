@@ -262,7 +262,7 @@ export default function Evaluation() {
   // Utilisation des hooks pour les prix, décotes et coûts de réparation
   const { getDefaultRepairCost } = useRepairCosts();
   const { getDiscountForGrade, getDefaultDiscountForGrade } = useGradeDiscounts();
-  const { calculateTotalPrice, getBasePrice } = useDevicePricing();
+  const { calculateTotalPrice, getBasePrice, isDeviceAvailable } = useDevicePricing();
   
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();

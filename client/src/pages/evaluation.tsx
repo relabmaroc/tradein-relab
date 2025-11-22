@@ -680,6 +680,22 @@ export default function Evaluation() {
   const calculateEvaluationValue = () => {
     if (!tradeInData.deviceInfo) return 0;
     
+    // Vérifier d'abord l'éligibilité - iCloud lié = INÉLIGIBLE
+    const categoryAnalyses = organizeAnalysisData();
+    const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');
+    const securityPart = technicalCategory?.parts.find(part => part.partType === 'Sécurité iCloud');
+    
+    if (securityPart && securityPart.score < 50) {
+      // iCloud est lié à l'appareil = inéligible pour la reprise
+      setTradeInData(prev => ({
+        ...prev,
+        evaluationValue: 0,
+        isEligible: false,
+        ineligibilityReason: 'iCloud lié à l\'appareil - appareil inéligible pour reprise'
+      }));
+      return 0;
+    }
+    
     // Obtenir le prix de base maximal pour l'appareil en utilisant le hook
     const deviceInfo = tradeInData.deviceInfo;
     
@@ -712,11 +728,9 @@ export default function Evaluation() {
     // Tracker les composants qui ont déjà un coût de réparation (pour éviter double décote)
     const componentsWithRepairCost = new Set<string>();
     
-    // Obtenir les données d'analyse organisées
-    const categoryAnalyses = organizeAnalysisData();
-    
     // 1. Vérifier s'il y a des défauts spécifiques qui nécessitent des coûts de réparation cosmétique
     // Si coût de réparation requis = pas de décote cosmétique (un seul impact)
+    // categoryAnalyses déjà déclaré au début pour vérifier iCloud
     const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
     if (cosmeticCategory?.parts) {
       cosmeticCategory.parts.forEach(part => {
@@ -855,29 +869,19 @@ export default function Evaluation() {
     }
     
     // 3. Appliquer les décotes techniques
-    const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');
+    // technicalCategory déjà trouvé au début pour iCloud
     if (technicalCategory) {
-      // Vérifier les verrous de sécurité - iCloud
-      const securityPart = technicalCategory.parts.find(part => part.partType === 'Sécurité iCloud');
-      if (securityPart && securityPart.score < 50) {
-        // L'appareil demande une connexion iCloud après réinitialisation - information requise pour la signature
+      // iCloud non lié = appareil éligible (vérification déjà faite au début)
+      // Marquer si appareil est éligible pour iCloud
+      if (securityPart && securityPart.score >= 50) {
+        // iCloud n'est pas lié - appareil éligible
         adjustments.push({
-          factor: 'iCloud - Désactivation requise',
+          factor: 'iCloud non lié',
           impact: 0,
           isPercentage: false,
-          description: 'L\'appareil demande une connexion iCloud après réinitialisation - devra être désactivé avant signature',
+          description: 'iCloud n\'est pas lié à l\'appareil - appareil éligible pour reprise',
           category: 'contract_requirement'
         });
-        
-        // Marquer cette évaluation comme ayant besoin de désactivation iCloud pour la signature
-        setTradeInData(prev => ({
-          ...prev,
-          contractRequirements: {
-            iCloudDisableRequired: true,
-            iCloudCurrentStatus: 'ACTIVE',
-            requiredForContractSigning: true
-          }
-        }));
       }
       
       // Batterie - Si non-originale, ajouter coût de réparation (une seule fois)

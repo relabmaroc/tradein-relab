@@ -2374,27 +2374,6 @@ export default function Evaluation() {
                       });
                       setAppModeResults(results);
                       
-                      // IMPORTANT: Hydrater deviceInfo avec les données du rapport QR
-                      console.log('📱 [QR Scanner] Hydratation de deviceInfo depuis le rapport:', data.device);
-                      setTradeInData(prev => ({
-                        ...prev,
-                        deviceInfo: {
-                          deviceType: 'Apple', // Les QR codes sont générés par app iOS
-                          deviceModel: data.device || prev.deviceInfo?.deviceModel || '',
-                          serialNumber: prev.deviceInfo?.serialNumber || '',
-                          specifications: prev.deviceInfo?.specifications || {},
-                          condition: prev.deviceInfo?.condition || 'Good'
-                        },
-                        reportData: {
-                          ...data,
-                          model: data.device,
-                          batteryCapacity: undefined, // Le QR code compact n'inclut pas ces données
-                          color: undefined,
-                          capacity: undefined,
-                          ios: data.os
-                        }
-                      }));
-                      
                       toast({
                         title: "✅ Diagnostic importé",
                         description: `${data.summary.passed}/${data.summary.total} tests réussis (${data.summary.rate}%)`,

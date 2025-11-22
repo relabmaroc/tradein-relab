@@ -321,7 +321,7 @@ export default function Evaluation() {
         }));
       }
     }
-  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.reportData, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice, pricingRules];
+  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.reportData, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice, pricingRules]);
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();

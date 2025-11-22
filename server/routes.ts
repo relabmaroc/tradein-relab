@@ -2686,8 +2686,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/pricing/devices', authenticate, (req: Request, res: Response) => {
     try {
       const devices = storage.getAllDevicePricing();
+      // Convert to array if it's an object
+      const devicesArray = Array.isArray(devices) ? devices : Object.values(devices || {});
       res.set('Cache-Control', 'public, max-age=3600');
-      res.json(devices);
+      res.json(devicesArray);
     } catch (error) {
       console.error('[Pricing] Error fetching devices:', error);
       res.status(500).json({ error: (error as Error).message });
@@ -2697,8 +2699,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/pricing/repairs', authenticate, (req: Request, res: Response) => {
     try {
       const repairs = storage.getAllRepairCosts();
+      // Convert to array if it's an object
+      const repairsArray = Array.isArray(repairs) ? repairs : Object.values(repairs || {});
       res.set('Cache-Control', 'public, max-age=3600');
-      res.json(repairs);
+      res.json(repairsArray);
     } catch (error) {
       console.error('[Pricing] Error fetching repairs:', error);
       res.status(500).json({ error: (error as Error).message });
@@ -2708,8 +2712,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/pricing/grades', authenticate, (req: Request, res: Response) => {
     try {
       const grades = storage.getAllGradeDiscounts();
+      // Convert to array if it's an object
+      const gradesArray = Array.isArray(grades) ? grades : Object.values(grades || {});
       res.set('Cache-Control', 'public, max-age=3600');
-      res.json(grades);
+      res.json(gradesArray);
     } catch (error) {
       console.error('[Pricing] Error fetching grades:', error);
       res.status(500).json({ error: (error as Error).message });

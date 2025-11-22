@@ -1091,14 +1091,29 @@ export default function Evaluation() {
    * mais retourne l'objet complet au lieu de juste le prix final
    */
   const calculatePricingFactors = () => {
+    console.log('💰 [calculatePricingFactors] Calcul des facteurs de pricing...');
+    
     if (!tradeInData.deviceInfo) {
+      console.log('❌ [calculatePricingFactors] Pas d\'informations sur l\'appareil');
       return {
         basePrice: 0,
-        adjustments: [],
+        adjustments: [{
+          factor: 'Erreur de calcul',
+          impact: 0,
+          isPercentage: false,
+          description: 'Informations sur l\'appareil manquantes',
+          category: 'error'
+        }],
         repairCosts: [],
         finalPrice: 0
       };
     }
+    
+    console.log('📱 [calculatePricingFactors] Appareil:', {
+      deviceType: tradeInData.deviceInfo.deviceType,
+      deviceModel: tradeInData.deviceInfo.deviceModel,
+      specifications: tradeInData.deviceInfo.specifications
+    });
     
     // Vérifier la disponibilité de l'appareil
     const deviceAvailable = isDeviceAvailable(
@@ -1107,10 +1122,19 @@ export default function Evaluation() {
       tradeInData.deviceInfo.deviceModel
     );
     
+    console.log('🔍 [calculatePricingFactors] Appareil disponible?', deviceAvailable);
+    
     if (!deviceAvailable) {
+      console.log('❌ [calculatePricingFactors] Appareil NON disponible dans la base de données');
       return {
         basePrice: 0,
-        adjustments: [],
+        adjustments: [{
+          factor: 'Appareil non disponible',
+          impact: 0,
+          isPercentage: false,
+          description: `L'appareil ${tradeInData.deviceInfo.deviceModel || 'inconnu'} n'est pas dans notre catalogue de prix. Veuillez contacter l'administrateur pour ajouter ce modèle via CSV.`,
+          category: 'error'
+        }],
         repairCosts: [],
         finalPrice: 0
       };
@@ -1136,6 +1160,25 @@ export default function Evaluation() {
       deviceInfo.deviceModel,
       deviceInfo.specifications
     );
+    
+    console.log('💵 [calculatePricingFactors] Prix de base calculé:', basePrice, 'DHS');
+    
+    // Si le prix de base est 0, ajouter une explication dans les ajustements
+    if (basePrice === 0) {
+      console.log('⚠️ [calculatePricingFactors] PRIX DE BASE = 0! Retour avec message d\'erreur');
+      return {
+        basePrice: 0,
+        adjustments: [{
+          factor: 'Prix de base introuvable',
+          impact: 0,
+          isPercentage: false,
+          description: `Aucun prix trouvé pour ${brand} ${deviceInfo.deviceModel}. Vérifiez que ce modèle existe dans le catalogue de prix uploadé par l'admin.`,
+          category: 'error'
+        }],
+        repairCosts: [],
+        finalPrice: 0
+      };
+    }
     
     let finalPrice = basePrice;
     const adjustments: Array<{

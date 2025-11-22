@@ -30,7 +30,11 @@ export function useDevicePricing() {
    * Obtenir le prix de base pour un modèle d'appareil spécifique
    */
   const getBasePrice = (deviceType?: string, brand?: string, model?: string): number => {
+    console.log('🔍 [getBasePrice] Recherche de prix pour:', { deviceType, brand, model });
+    console.log('🔍 [getBasePrice] Données disponibles:', devicePricing?.length || 0, 'appareils');
+    
     if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0 || !deviceType || !model) {
+      console.log('❌ [getBasePrice] Pas de données ou paramètres manquants');
       return getDefaultBasePrice(deviceType, model);
     }
 
@@ -38,6 +42,12 @@ export function useDevicePricing() {
     const normalizedDeviceType = deviceType.toLowerCase().trim();
     const normalizedBrand = brand?.toLowerCase().trim();
     const normalizedModel = model.toLowerCase().trim();
+    
+    console.log('🔍 [getBasePrice] Recherche normalisée:', { 
+      normalizedDeviceType, 
+      normalizedBrand, 
+      normalizedModel 
+    });
 
     // Rechercher l'appareil correspondant au type et au modèle
     const matchingDevice = devicePricing.find(device => {
@@ -46,13 +56,25 @@ export function useDevicePricing() {
       const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
                          normalizedModel.includes(device.model.toLowerCase().trim());
       
-      return deviceTypeMatch && brandMatch && modelMatch;
+      const isMatch = deviceTypeMatch && brandMatch && modelMatch;
+      
+      if (isMatch) {
+        console.log('✅ [getBasePrice] MATCH TROUVÉ:', device);
+      }
+      
+      return isMatch;
     });
 
     if (matchingDevice) {
+      console.log('✅ [getBasePrice] Prix de base trouvé:', matchingDevice.basePrice, 'DHS');
       return matchingDevice.basePrice;
     }
 
+    console.log('❌ [getBasePrice] Aucun appareil trouvé, retour à getDefaultBasePrice');
+    console.log('📋 [getBasePrice] Appareils disponibles dans la DB:', 
+      devicePricing.map(d => `${d.deviceType} - ${d.brand} - ${d.model}`).slice(0, 5)
+    );
+    
     return getDefaultBasePrice(deviceType, model);
   };
 

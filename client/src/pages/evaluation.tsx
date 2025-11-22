@@ -270,8 +270,11 @@ export default function Evaluation() {
   // Recalculer le prix ET les valuationFactors quand les données changent
   useEffect(() => {
     // Attendre que les données de pricing soient chargées ET qu'on ait un deviceInfo
-    if (!isPricingDataLoading && tradeInData.deviceInfo) {
+    if (!isPricingDataLoading && tradeInData.deviceInfo && pricingRules) {
       const deviceInfo = tradeInData.deviceInfo;
+      
+      console.log('🔄 [useEffect] DÉCLENCHEUR: deviceInfo OK, pricingRules chargées, isPricingDataLoading=', isPricingDataLoading);
+      console.log('🔄 [useEffect] reportData présent?:', !!tradeInData.reportData);
       
       // Déterminer la brand
       let brand = 'Apple';
@@ -318,7 +321,7 @@ export default function Evaluation() {
         }));
       }
     }
-  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice]);
+  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.reportData, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice, pricingRules];
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();

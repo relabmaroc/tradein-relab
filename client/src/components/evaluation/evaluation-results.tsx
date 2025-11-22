@@ -221,51 +221,12 @@ export default function EvaluationResults({
             )}
             
             {!shouldHidePrice && valuationFactors && (
-              <div className="mt-4 bg-white p-4 rounded border border-gray-200">
-                <h5 className="text-sm font-medium text-gray-900">Value Determination Factors:</h5>
-                <ul className="mt-2 text-sm text-gray-600 space-y-1">
-                  <li className="flex items-start">
-                    <span className="text-green-500 font-bold mr-1">+</span>
-                    <span>Prix de base de l'appareil: ${valuationFactors.basePrice.toFixed(2)}</span>
-                  </li>
-                  
-                  {/* Affichage des ajustements (décotes) */}
-                  {valuationFactors.adjustments.map((adjustment, index) => (
-                    <li key={index} className="flex items-start">
-                      <span className="text-red-500 font-bold mr-1">-</span>
-                      <span>
-                        {adjustment.factor}: {adjustment.isPercentage 
-                          ? `${adjustment.impact}%` 
-                          : `${adjustment.impact.toFixed(2)}€`} 
-                        <span className="text-gray-400 text-xs ml-1">({adjustment.description})</span>
-                      </span>
-                    </li>
-                  ))}
-                  
-                  {/* Affichage des coûts de réparation si présents */}
-                  {valuationFactors.repairCosts && valuationFactors.repairCosts.length > 0 && (
-                    <li className="pt-2 border-t border-gray-100 mt-2">
-                      <span className="font-medium">Coûts de réparation:</span>
-                      <ul className="ml-4 mt-1 space-y-1">
-                        {valuationFactors.repairCosts.map((repair, idx) => (
-                          <li key={idx} className="flex items-start">
-                            <span className="text-red-500 font-bold mr-1">-</span>
-                            <span>
-                              {repair.part}: ${repair.cost.toFixed(2)}
-                              {repair.needsReplacement && <span className="text-xs ml-1">(Remplacement nécessaire)</span>}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </li>
-                  )}
-                  
-                  {/* Prix final après toutes les décotes */}
-                  <li className="pt-2 border-t border-gray-100 mt-2 font-medium">
-                    Prix final après ajustements: ${valuationFactors.finalPrice.toFixed(2)}
-                  </li>
-                </ul>
-              </div>
+              <PriceCalculationDetails
+                basePrice={valuationFactors.basePrice}
+                adjustments={valuationFactors.adjustments}
+                repairCosts={valuationFactors.repairCosts || []}
+                finalPrice={valuationFactors.finalPrice}
+              />
             )}
           </div>
           
@@ -326,6 +287,24 @@ export default function EvaluationResults({
           {/* Section résultats des tests : toujours visible */}
           <div className="mt-6">
             <div className="flex flex-col space-y-4">
+              {/* Avertissement si les étapes ont été ignorées */}
+              {!stepsCompleted && (
+                <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                  <div className="flex items-start">
+                    <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5 mr-3 flex-shrink-0" />
+                    <div>
+                      <h4 className="font-semibold text-orange-800 text-sm mb-1">⚠️ Étapes ignorées détectées</h4>
+                      <p className="text-sm text-orange-700 mb-2">
+                        Certaines étapes du diagnostic n'ont pas été complétées. Pour valider cette offre, vous devez refaire tous les tests et le diagnostic complet.
+                      </p>
+                      <p className="text-xs text-orange-600">
+                        Veuillez revenir aux étapes précédentes et compléter tous les tests requis avant de pouvoir finaliser la reprise.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
               {/* Résumé des résultats des tests */}
               <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4">
                 <div className="flex items-center justify-between mb-3">

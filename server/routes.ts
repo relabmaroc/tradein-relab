@@ -2682,6 +2682,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
+  // ===== QR CODE IMAGE DECODE ROUTE =====
+  app.post('/api/qr-decode-image', authenticate, async (req: Request, res: Response) => {
+    try {
+      const { imagePath } = req.body;
+      if (!imagePath) {
+        return res.status(400).json({ ok: false, error: 'imagePath required' });
+      }
+
+      const { decodeQRFromImage } = await import('./qr-decoder');
+      const report = await decodeQRFromImage(imagePath);
+      
+      res.status(200).json({ ok: true, report });
+    } catch (error) {
+      console.error('[QR Decode] Error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // Create HTTP server with the configured Express app
   const httpServer = createServer(app);
   return httpServer;

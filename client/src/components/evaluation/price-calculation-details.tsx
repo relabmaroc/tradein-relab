@@ -118,6 +118,11 @@ export function PriceCalculationDetails({
                         = {((basePrice * adj.impact) / 100).toFixed(0)} DHS
                       </p>
                     )}
+                    {adj.factor === 'Décote batterie' && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        (configurée dans les paramètres des décotes)
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

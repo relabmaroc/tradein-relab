@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Check, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { PriceCalculationDetails } from './price-calculation-details';
 // Commentons la ligne qui provoque l'erreur car ce composant n'existe pas
 // import { ProcessingModeSelector } from '@/components/trade-in/processing-mode-selector';
 

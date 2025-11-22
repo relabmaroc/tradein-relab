@@ -541,9 +541,9 @@ export default function Evaluation() {
     }
     
     // ========== AJOUT DÉCOTE BATTERIE DEPUIS RAPPORT STEP 1 ==========
-    if (tradeInData.reportData?.batteryCapacity !== undefined && pricingRules) {
+    if (tradeInData.reportData?.batteryCapacity !== undefined && rules) {
       const batteryCapacity = tradeInData.reportData.batteryCapacity;
-      const batteryDiscountRate = PricingRulesUtil.getBatteryDiscountRate(pricingRules);
+      const batteryDiscountRate = PricingRulesUtil.getBatteryDiscountRate(rules);
       const missingBattery = 100 - batteryCapacity;
       
       console.log('🔋 [Calcul Batterie] Capacité:', batteryCapacity + '%');
@@ -1141,8 +1141,8 @@ export default function Evaluation() {
     finalPrice = Math.max(0, finalPrice);
     
     // Arrondi configurable ou par défaut à 10€
-    if (pricingRules && pricingRules.roundingInterval) {
-      finalPrice = Math.round(finalPrice / pricingRules.roundingInterval) * pricingRules.roundingInterval;
+    if (rules && rules.roundingInterval) {
+      finalPrice = Math.round(finalPrice / rules.roundingInterval) * rules.roundingInterval;
     } else {
       // Arrondi par défaut à la dizaine
       finalPrice = Math.round(finalPrice / 10) * 10;

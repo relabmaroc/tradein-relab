@@ -85,10 +85,49 @@ export function useDevicePricing() {
   };
 
   /**
+   * Vérifier si un appareil est disponible dans les configurations
+   */
+  const isDeviceAvailable = (deviceType?: string, brand?: string, model?: string): boolean => {
+    if (!deviceType || !model) return false;
+
+    // Normaliser les inputs
+    const normalizedDeviceType = deviceType.toLowerCase().trim();
+    const normalizedBrand = brand?.toLowerCase().trim();
+    const normalizedModel = model.toLowerCase().trim();
+
+    // Vérifier dans les données API en premier
+    if (devicePricing && devicePricing.length > 0) {
+      const found = devicePricing.find(device => {
+        const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
+        const brandMatch = !normalizedBrand || device.brand.toLowerCase().trim() === normalizedBrand;
+        const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
+                           normalizedModel.includes(device.model.toLowerCase().trim());
+        return deviceTypeMatch && brandMatch && modelMatch;
+      });
+      return !!found;
+    }
+
+    // Vérifier les modèles connus
+    if (normalizedDeviceType === 'apple' || normalizedDeviceType === 'iphone') {
+      return ['16 pro max', '16 pro', '16 plus', '16', 
+              '15 pro max', '15 pro', '15 plus', '15',
+              '14 pro max', '14 pro', '14 plus', '14',
+              '13 pro max', '13 pro', '13 mini', '13',
+              '12 pro max', '12 pro', '12 mini', '12'].some(v => normalizedModel.includes(v));
+    }
+
+    if (normalizedDeviceType === 'samsung') {
+      return ['s23', 's22', 's21', 's20', 'note'].some(v => normalizedModel.includes(v));
+    }
+
+    return false;
+  };
+
+  /**
    * Obtenir un prix de base par défaut en fonction du type et du modèle d'appareil
    */
   const getDefaultBasePrice = (deviceType?: string, model?: string): number => {
-    if (!deviceType) return 500;
+    if (!deviceType) return 0;
     
     // Prix par défaut pour les appareils Apple
     if (deviceType.toLowerCase() === 'apple' || deviceType.toLowerCase() === 'iphone') {
@@ -117,7 +156,7 @@ export function useDevicePricing() {
       if (model?.toLowerCase().includes('12 pro')) return 2500;
       if (model?.toLowerCase().includes('12 mini')) return 1500;
       if (model?.toLowerCase().includes('12')) return 1800;
-      return 2000; // Prix par défaut pour les iPhones
+      return 0; // Appareil non reconnu
     }
     
     // Prix par défaut pour les appareils Samsung
@@ -127,11 +166,11 @@ export function useDevicePricing() {
       if (model?.includes('S21')) return 500;
       if (model?.includes('S20')) return 400;
       if (model?.includes('Note')) return 650;
-      return 350; // Prix par défaut pour les Samsung
+      return 0; // Appareil Samsung non reconnu
     }
     
-    // Prix par défaut pour les autres marques
-    return 300;
+    // Appareil non disponible
+    return 0;
   };
 
   /**
@@ -203,6 +242,7 @@ export function useDevicePricing() {
     error,
     getBasePrice,
     getStorageUpcharge,
-    calculateTotalPrice
+    calculateTotalPrice,
+    isDeviceAvailable
   };
 }

@@ -692,6 +692,24 @@ export default function Evaluation() {
   const calculateEvaluationValue = () => {
     if (!tradeInData.deviceInfo) return 0;
     
+    // Vérifier la disponibilité de l'appareil
+    const deviceAvailable = isDeviceAvailable(
+      tradeInData.deviceInfo.deviceType,
+      tradeInData.deviceInfo.deviceType,
+      tradeInData.deviceInfo.deviceModel
+    );
+    
+    if (!deviceAvailable) {
+      // Appareil non disponible pour la reprise
+      setTradeInData(prev => ({
+        ...prev,
+        evaluationValue: 0,
+        isEligible: false,
+        ineligibilityReason: 'Cet appareil n\'est pas disponible pour la reprise. Veuillez consulter notre catalogue des modèles acceptés.'
+      }));
+      return 0;
+    }
+    
     // Obtenir les données d'analyse organisées
     const categoryAnalyses = organizeAnalysisData();
     const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');

@@ -39,6 +39,7 @@ export interface SimplePricingRules {
   thresholds: RepairThreshold[];
   repairs: RepairCostRule[];
   roundingInterval: number;
+  batteryDiscountRate: number;
 }
 
 export class SimplePricingRulesService {
@@ -71,7 +72,8 @@ export class SimplePricingRulesService {
         { component: "camera", cost: 120, description: "Réparation caméra" },
         { component: "speaker", cost: 60, description: "Réparation haut-parleur" }
       ],
-      roundingInterval: 10
+      roundingInterval: 10,
+      batteryDiscountRate: 0.7
     };
   }
 
@@ -107,6 +109,7 @@ export class SimplePricingRulesService {
       console.log('- Règles fonctionnelles:', rules.functional);
       console.log('- Seuils de réparation:', rules.thresholds);
       console.log('- Coûts de réparation:', rules.repairs);
+      console.log('- Taux de décote batterie:', rules.batteryDiscountRate);
 
       // Validation des données
       this.validateRules(rules);
@@ -164,6 +167,11 @@ export class SimplePricingRulesService {
     // Validation arrondi
     if (rules.roundingInterval <= 0) {
       throw new Error('Intervalle d\'arrondi doit être positif');
+    }
+
+    // Validation taux de décote batterie
+    if (typeof rules.batteryDiscountRate !== 'number' || rules.batteryDiscountRate < 0 || rules.batteryDiscountRate > 10) {
+      throw new Error('Taux de décote batterie doit être entre 0 et 10');
     }
   }
 

@@ -373,8 +373,11 @@ export default function Evaluation() {
   });
 
   // Calcule les facteurs d'évaluation basés sur les données de l'appareil et son état
-  const calculateValuationFactors = () => {
+  const calculateValuationFactors = (rulesParam?: typeof pricingRules) => {
     if (!tradeInData.deviceInfo) return undefined;
+    
+    // Utiliser le paramètre rulesParam ou la valeur globale pricingRules
+    const rules = rulesParam || pricingRules;
     
     const deviceInfo = tradeInData.deviceInfo;
     

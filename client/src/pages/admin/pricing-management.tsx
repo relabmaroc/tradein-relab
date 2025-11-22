@@ -1420,12 +1420,26 @@ export default function PricingManagement() {
                               </div>
                               <div className="flex gap-2">
                                 <Button
-                                  onClick={() => {
-                                    toast({
-                                      title: "Configuration mise à jour",
-                                      description: `Taux de décote batterie: ${batteryDiscountRate}%`
-                                    });
-                                    setEditingBatteryDiscount(false);
+                                  onClick={async () => {
+                                    try {
+                                      const updatedRules = {
+                                        ...pricingRules,
+                                        batteryDiscountRate
+                                      };
+                                      await apiRequest("PUT", "/api/admin/pricing-rules", updatedRules);
+                                      queryClient.invalidateQueries({ queryKey: ['/api/admin/pricing-rules'] });
+                                      toast({
+                                        title: "Taux de décote batterie mis à jour",
+                                        description: `Nouveau taux: ${batteryDiscountRate}%`
+                                      });
+                                      setEditingBatteryDiscount(false);
+                                    } catch (error) {
+                                      toast({
+                                        title: "Erreur",
+                                        description: "Impossible de sauvegarder le taux de décote.",
+                                        variant: "destructive",
+                                      });
+                                    }
                                   }}
                                   data-testid="button-save-battery-discount"
                                 >

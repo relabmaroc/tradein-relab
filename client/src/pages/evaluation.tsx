@@ -754,11 +754,22 @@ export default function Evaluation() {
         // Utiliser le seuil configurable pour l'écran
         const screenThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Écran') : 60;
         if (part.partType === 'screen' && part.score < screenThreshold) {
+          // Vérifier si l'écran est original
+          const screenOriginalPart = cosmeticCategory.parts.find(p => p.partType === 'Écran original');
+          const screenIsOriginal = screenOriginalPart && screenOriginalPart.score >= 50;
+          
           // L'écran est gravement endommagé et nécessite un remplacement
-          const screenRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'screen') : getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          let screenRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'screen') : getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          
+          // Si l'écran n'est pas original, réduire le coût de réparation de 30%
+          const repairCostDisplay = screenRepairCost;
+          if (!screenIsOriginal) {
+            screenRepairCost = screenRepairCost * 0.7; // 70% du coût (30% de réduction)
+          }
+          
           repairCosts.push({
             part: 'Écran',
-            cost: screenRepairCost,
+            cost: repairCostDisplay,
             needsReplacement: true
           });
           
@@ -766,7 +777,7 @@ export default function Evaluation() {
             factor: 'Écran endommagé',
             impact: screenRepairCost,
             isPercentage: false,
-            description: 'Coût de remplacement de l\'écran',
+            description: screenIsOriginal ? 'Coût de remplacement de l\'écran original' : 'Coût de remplacement de l\'écran (non-original, -30%)',
             category: 'repair'
           });
           
@@ -776,11 +787,22 @@ export default function Evaluation() {
         // Utiliser le seuil configurable pour le dos
         const backThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Dos') : 70;
         if (part.partType === 'back' && part.score < backThreshold) {
+          // Vérifier si le dos est original (composant arrière)
+          const backOriginalPart = cosmeticCategory.parts.find(p => p.partType === 'Coque originale');
+          const backIsOriginal = backOriginalPart && backOriginalPart.score >= 50;
+          
           // Le dos de l'appareil est endommagé
-          const backRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'back_glass') : getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          let backRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'back_glass') : getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          
+          // Si le dos n'est pas original, réduire le coût de réparation de 30%
+          const repairCostDisplay = backRepairCost;
+          if (!backIsOriginal) {
+            backRepairCost = backRepairCost * 0.7; // 70% du coût (30% de réduction)
+          }
+          
           repairCosts.push({
             part: 'Coque arrière',
-            cost: backRepairCost,
+            cost: repairCostDisplay,
             needsReplacement: true
           });
           
@@ -788,7 +810,7 @@ export default function Evaluation() {
             factor: 'Coque arrière endommagée',
             impact: backRepairCost,
             isPercentage: false,
-            description: 'Coût de remplacement de la coque arrière',
+            description: backIsOriginal ? 'Coût de remplacement de la coque arrière originale' : 'Coût de remplacement de la coque arrière (non-originale, -30%)',
             category: 'repair'
           });
           
@@ -805,36 +827,51 @@ export default function Evaluation() {
         if (part.score < 50) {
           let componentType = '';
           let componentName = '';
+          let originalPartType = '';
           
           // Déterminer le type de composant
           if (part.partType.includes('Caméra')) {
             componentType = 'camera';
             componentName = part.partType;
+            originalPartType = 'Caméra originale';
           } else if (part.partType.includes('Batterie')) {
             componentType = 'battery';
             componentName = 'Batterie';
+            originalPartType = 'Batterie originale';
           } else if (part.partType.includes('Bouton') || part.partType.includes('Port')) {
             componentType = 'button';
             componentName = part.partType;
           }
           
           if (componentType) {
-            const repairCost = getRepairCostSync(componentType, tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+            let repairCost = getRepairCostSync(componentType, tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+            
+            // Vérifier si le composant est original (chercher dans la catégorie technique)
+            const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');
+            const originalPart = technicalCategory?.parts.find(p => p.partType === originalPartType);
+            const isOriginal = originalPart && originalPart.score >= 50;
+            
+            // Si le composant n'est pas original, réduire le coût de réparation de 30%
+            const repairCostDisplay = repairCost;
+            if (!isOriginal && originalPartType) {
+              repairCost = repairCost * 0.7; // 70% du coût (30% de réduction)
+            }
+            
             if (repairCost > 0) {
               repairCosts.push({
                 part: componentName,
-                cost: repairCost,
+                cost: repairCostDisplay,
                 needsReplacement: true
               });
               
-              // Appliquer directement le coût de réparation
+              // Appliquer directement le coût de réparation (réduit si non-original)
               finalPrice -= repairCost;
               
               adjustments.push({
                 factor: `${componentName} défectueux`,
                 impact: repairCost,
                 isPercentage: false,
-                description: `Coût de réparation de ${componentName}`,
+                description: isOriginal ? `Coût de réparation de ${componentName} original` : `Coût de réparation de ${componentName} (non-original, -30%)`,
                 category: 'repair'
               });
             }

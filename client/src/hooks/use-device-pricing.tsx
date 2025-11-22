@@ -22,28 +22,31 @@ export function useDevicePricing() {
     queryKey: ['/api/pricing/devices'],
     queryFn: async () => {
       try {
+        console.log('🔄 [useDevicePricing] Récupération des appareils depuis API...');
         const response = await fetch('/api/pricing/devices', {
           method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          credentials: 'include'
+          headers: { 'Accept': 'application/json' }
         });
         if (!response.ok) {
+          console.error('❌ [useDevicePricing] Erreur HTTP:', response.status);
           throw new Error(`API error: ${response.status}`);
         }
         const data = await response.json();
-        console.log('✅ [useDevicePricing] Réponse reçue:', data);
-        console.log('✅ [useDevicePricing] Type:', typeof data, 'IsArray:', Array.isArray(data));
+        console.log('✅ [useDevicePricing] Réponse reçue, type:', typeof data, 'IsArray:', Array.isArray(data));
         const devicesArray = Array.isArray(data) ? data : [];
-        console.log('✅ [useDevicePricing] Appareils chargés depuis API:', devicesArray.length);
+        console.log('✅ [useDevicePricing] Appareils chargés depuis API:', devicesArray.length, 'appareils');
+        if (devicesArray.length > 0) {
+          console.log('📋 [useDevicePricing] Premier appareil:', devicesArray[0]);
+        }
         return devicesArray;
       } catch (error) {
         console.error('❌ [useDevicePricing] Erreur lors du fetch:', error);
         throw error;
       }
     },
-    staleTime: 0,
-    gcTime: 0,
-    retry: 3,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    gcTime: 1000 * 60 * 10, // 10 minutes
+    retry: 2,
   });
 
   /**

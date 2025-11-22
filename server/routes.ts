@@ -2683,7 +2683,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
   // ===== PRICING ENDPOINTS (Authenticated Users) =====
-  app.get('/api/pricing/devices', authenticate, async (req: Request, res: Response) => {
+  // Public endpoint for device pricing (no authentication required for read access)
+  app.get('/api/pricing/devices', async (req: Request, res: Response) => {
     try {
       console.log('[Pricing] GET /api/pricing/devices called');
       const devices = await storage.getAllDevicePricing();
@@ -2697,7 +2698,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.warn('[Pricing] ⚠️ WARNING: No devices returned! DB might be empty');
       }
       
-      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Cache-Control', 'public, max-age=3600');
       res.json(devicesArray);
     } catch (error) {
       console.error('[Pricing] Error fetching devices:', error);
@@ -2705,7 +2706,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/pricing/repairs', authenticate, async (req: Request, res: Response) => {
+  app.get('/api/pricing/repairs', async (req: Request, res: Response) => {
     try {
       const repairs = await storage.getAllRepairCosts();
       // Convert to array if it's an object
@@ -2718,7 +2719,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/pricing/grades', authenticate, async (req: Request, res: Response) => {
+  app.get('/api/pricing/grades', async (req: Request, res: Response) => {
     try {
       const grades = await storage.getAllGradeDiscounts();
       // Convert to array if it's an object

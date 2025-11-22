@@ -262,10 +262,56 @@ export default function Evaluation() {
   // Utilisation des hooks pour les prix, décotes et coûts de réparation
   const { getDefaultRepairCost } = useRepairCosts();
   const { getDiscountForGrade, getDefaultDiscountForGrade } = useGradeDiscounts();
-  const { calculateTotalPrice, getBasePrice, isDeviceAvailable } = useDevicePricing();
+  const { calculateTotalPrice, getBasePrice, isDeviceAvailable, isLoading: isPricingDataLoading } = useDevicePricing();
   
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
+  
+  // Recalculer le prix quand les données de pricing sont chargées
+  useEffect(() => {
+    // Attendre que les données de pricing soient chargées ET qu'on ait un deviceInfo
+    if (!isPricingDataLoading && tradeInData.deviceInfo) {
+      const deviceInfo = tradeInData.deviceInfo;
+      
+      // Déterminer la brand
+      let brand = 'Apple';
+      if (deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
+          deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
+        brand = 'Samsung';
+      } else if (deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
+                 deviceInfo.deviceModel?.toLowerCase().includes('google')) {
+        brand = 'Google';
+      }
+      
+      // Recalculer le prix de base avec les données fraîches
+      const freshBasePrice = getBasePrice(deviceInfo.deviceType, brand, deviceInfo.deviceModel);
+      
+      console.log('🔄 [useEffect] Recalcul du prix après chargement des données:', {
+        deviceType: deviceInfo.deviceType,
+        brand,
+        model: deviceInfo.deviceModel,
+        freshBasePrice
+      });
+      
+      // Mettre à jour valueRange si le prix a changé
+      if (freshBasePrice > 0 && tradeInData.valueRange) {
+        const currentMin = tradeInData.valueRange.min;
+        const currentMax = tradeInData.valueRange.max;
+        
+        // Si le prix actuel est 0 ou très bas, recalculer
+        if (currentMax < 100) {
+          console.log('🔄 [useEffect] Mise à jour du valueRange avec le nouveau prix de base');
+          setTradeInData(prev => ({
+            ...prev,
+            valueRange: {
+              min: Math.floor(freshBasePrice * 0.8),
+              max: Math.ceil(freshBasePrice * 1.2)
+            }
+          }));
+        }
+      }
+    }
+  }, [isPricingDataLoading, tradeInData.deviceInfo, getBasePrice]);
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();

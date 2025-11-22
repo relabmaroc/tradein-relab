@@ -48,56 +48,70 @@ export function useDevicePricing() {
   });
 
   /**
+   * Normaliser une marque pour gérer les synonymes
+   * Apple ↔ iPhone, Samsung ↔ Galaxy, etc.
+   */
+  const normalizeBrand = (input?: string): string => {
+    if (!input) return '';
+    const normalized = input.toLowerCase().trim();
+    // Gérer les synonymes
+    if (normalized === 'apple' || normalized === 'iphone') return 'apple';
+    if (normalized === 'samsung' || normalized === 'galaxy') return 'samsung';
+    if (normalized === 'google' || normalized === 'pixel') return 'google';
+    return normalized;
+  };
+
+  /**
    * Obtenir le prix de base pour un modèle d'appareil spécifique
+   * Matching basé sur brand + model (pas de vérification stricte deviceType)
    */
   const getBasePrice = (deviceType?: string, brand?: string, model?: string): number => {
     const devices = Array.isArray(devicePricing) ? devicePricing : [];
-    console.log('🔍 [getBasePrice] Recherche de prix pour:', { deviceType, brand, model });
-    console.log('🔍 [getBasePrice] Données disponibles:', devices.length, 'appareils');
+    console.log('🔍 [getBasePrice] Recherche pour:', { deviceType, brand, model });
+    console.log('🔍 [getBasePrice] Appareils disponibles:', devices.length);
     
-    if (!devices || devices.length === 0 || !deviceType || !model) {
-      console.log('❌ [getBasePrice] Pas de données ou paramètres manquants');
-      return getDefaultBasePrice(deviceType, model);
+    if (!devices || devices.length === 0 || !model) {
+      console.log('❌ [getBasePrice] Pas de données ou modèle manquant');
+      return 0;
     }
 
     // Normaliser les inputs
-    const normalizedDeviceType = deviceType.toLowerCase().trim();
-    const normalizedBrand = brand?.toLowerCase().trim();
+    const normalizedBrand = normalizeBrand(brand || deviceType);
     const normalizedModel = model.toLowerCase().trim();
     
     console.log('🔍 [getBasePrice] Recherche normalisée:', { 
-      normalizedDeviceType, 
       normalizedBrand, 
       normalizedModel 
     });
 
-    // Rechercher l'appareil correspondant au type et au modèle
+    // Rechercher par brand + model (tolérant aux synonymes)
     const matchingDevice = devices.find(device => {
-      const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
-      const brandMatch = !normalizedBrand || device.brand.toLowerCase().trim() === normalizedBrand;
-      const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
-                         normalizedModel.includes(device.model.toLowerCase().trim());
+      const deviceBrand = normalizeBrand(device.brand || device.deviceType);
+      const deviceModel = device.model.toLowerCase().trim();
       
-      const isMatch = deviceTypeMatch && brandMatch && modelMatch;
+      const brandMatch = deviceBrand === normalizedBrand;
+      const modelMatch = deviceModel.includes(normalizedModel) || 
+                         normalizedModel.includes(deviceModel);
+      
+      const isMatch = brandMatch && modelMatch;
       
       if (isMatch) {
-        console.log('✅ [getBasePrice] MATCH TROUVÉ:', device);
+        console.log('✅ [getBasePrice] MATCH:', device);
       }
       
       return isMatch;
     });
 
     if (matchingDevice) {
-      console.log('✅ [getBasePrice] Prix de base trouvé:', matchingDevice.basePrice, 'DHS');
+      console.log('✅ [getBasePrice] Prix trouvé:', matchingDevice.basePrice, 'DHS');
       return matchingDevice.basePrice;
     }
 
-    console.log('❌ [getBasePrice] Aucun appareil trouvé');
-    console.log('📋 [getBasePrice] Appareils disponibles:', 
-      devices.map(d => `${d.brand} ${d.model}`).slice(0, 5)
+    console.log('❌ [getBasePrice] Aucun match. Premiers appareils:', 
+      devices.slice(0, 3).map(d => `${d.brand} ${d.model}`)
     );
     
-    return getDefaultBasePrice(deviceType, model);
+    return 0;
   };
 
   /**
@@ -131,58 +145,36 @@ export function useDevicePricing() {
 
   /**
    * Vérifier si un appareil est disponible dans la configuration uploadée
-   * Retourne TRUE seulement si l'appareil existe dans la base de données
+   * Matching basé sur brand + model normalisés
    */
   const isDeviceAvailable = (deviceType?: string, brand?: string, model?: string): boolean => {
     const devices = Array.isArray(devicePricing) ? devicePricing : [];
-    if (!deviceType || !model) return false;
+    if (!model) return false;
 
-    // Normaliser les inputs
-    const normalizedDeviceType = deviceType.toLowerCase().trim();
-    const normalizedBrand = brand?.toLowerCase().trim();
+    const normalizedBrand = normalizeBrand(brand || deviceType);
     const normalizedModel = model.toLowerCase().trim();
 
-    // Vérifier UNIQUEMENT dans les données uploadées par l'admin
     if (devices && devices.length > 0) {
       const found = devices.find(device => {
-        const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
-        const brandMatch = !normalizedBrand || device.brand.toLowerCase().trim() === normalizedBrand;
-        const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
-                           normalizedModel.includes(device.model.toLowerCase().trim());
-        return deviceTypeMatch && brandMatch && modelMatch;
+        const deviceBrand = normalizeBrand(device.brand || device.deviceType);
+        const deviceModel = device.model.toLowerCase().trim();
+        
+        const brandMatch = deviceBrand === normalizedBrand;
+        const modelMatch = deviceModel.includes(normalizedModel) || 
+                           normalizedModel.includes(deviceModel);
+        return brandMatch && modelMatch;
       });
       return !!found;
     }
 
-    // Pas de données uploadées = appareil non disponible
     return false;
   };
 
   /**
-   * Obtenir le prix de base - UNIQUEMENT depuis la base de données
-   * Retourne 0 si l'appareil n'existe pas (sera utilisé pour détecter l'indisponibilité)
+   * Obtenir le prix de base - Alias pour getBasePrice avec brand normalisé
    */
   const getDefaultBasePrice = (deviceType?: string, model?: string): number => {
-    const devices = Array.isArray(devicePricing) ? devicePricing : [];
-    // Si pas de données uploadées, retourner 0 (appareil non disponible)
-    if (!devices || devices.length === 0) return 0;
-    
-    if (!deviceType || !model) return 0;
-
-    // Normaliser les inputs
-    const normalizedDeviceType = deviceType.toLowerCase().trim();
-    const normalizedModel = model.toLowerCase().trim();
-
-    // Chercher l'appareil dans la base uploadée
-    const found = devices.find(device => {
-      const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
-      const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
-                         normalizedModel.includes(device.model.toLowerCase().trim());
-      return deviceTypeMatch && modelMatch;
-    });
-
-    // Retourner le prix de la base ou 0 si pas trouvé
-    return found ? found.basePrice : 0;
+    return getBasePrice(deviceType, deviceType, model);
   };
 
   /**

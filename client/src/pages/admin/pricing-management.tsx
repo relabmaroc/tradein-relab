@@ -47,6 +47,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { usePricingRules, PricingRulesUtil } from "@/hooks/use-pricing-rules";
 import * as XLSX from "xlsx";
 // Composants d'inventaire supprimés pour reset complet
 
@@ -72,12 +73,17 @@ const STANDARD_REPAIR_TYPES = {
 
 export default function PricingManagement() {
   const { toast } = useToast();
+  const { data: pricingRules } = usePricingRules();
   
   // États pour les fichiers
   const [fileDevice, setFileDevice] = useState<File | null>(null);
   const [fileRepair, setFileRepair] = useState<File | null>(null);
   const [fileGrade, setFileGrade] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  
+  // États pour la décote batterie
+  const [editingBatteryDiscount, setEditingBatteryDiscount] = useState(false);
+  const [batteryDiscountRate, setBatteryDiscountRate] = useState<number>(0.7);
   
   // États pour l'édition
   const [editingDevice, setEditingDevice] = useState<number | null>(null);
@@ -407,6 +413,7 @@ export default function PricingManagement() {
             <TabsTrigger value="devices">Prix des appareils</TabsTrigger>
             <TabsTrigger value="repairs">Coûts de réparation</TabsTrigger>
             <TabsTrigger value="grades">Grades</TabsTrigger>
+            <TabsTrigger value="battery">🔋 Décote Batterie</TabsTrigger>
             <TabsTrigger value="inventory">Inventaire & Recommandations</TabsTrigger>
           </TabsList>
 

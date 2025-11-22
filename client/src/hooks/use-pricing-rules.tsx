@@ -43,24 +43,18 @@ export function usePricingRules() {
   return useQuery<SimplePricingRules>({
     queryKey: ['/api/admin/pricing-rules'],
     queryFn: async () => {
+      console.log('[usePricingRules] Fetching pricing rules...');
       const response = await fetch('/api/admin/pricing-rules');
       if (!response.ok) {
-        throw new Error('Erreur lors de la récupération des règles');
+        console.error('[usePricingRules] HTTP error:', response.status);
+        throw new Error(`HTTP ${response.status}: Erreur lors de la récupération des règles`);
       }
-      const result = await response.json();
-      if (!result.success) {
-        throw new Error(result.error || 'Erreur lors de la récupération des règles');
-      }
-      return result.data;
+      const data = await response.json();
+      console.log('[usePricingRules] Rules loaded successfully:', data);
+      return data as SimplePricingRules;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
-    retry: (failureCount, error: any) => {
-      // Ne pas retry si c'est une erreur d'autorisation
-      if (error?.status === 403 || error?.status === 401) {
-        return false;
-      }
-      return failureCount < 3;
-    }
+    retry: 3
   });
 }
 

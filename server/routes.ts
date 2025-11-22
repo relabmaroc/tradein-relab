@@ -841,8 +841,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GET simple pricing rules (for battery discount, grades, etc.)
-  app.get('/api/admin/pricing-rules', authenticate, async (req: Request, res: Response) => {
+  // GET simple pricing rules (for battery discount, grades, etc.) - PUBLIC endpoint
+  app.get('/api/admin/pricing-rules', async (req: Request, res: Response) => {
     try {
       res.set({
         'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -850,8 +850,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'Expires': '0'
       });
       const rules = await storage.getSimplePricingRules();
+      console.log('[API] GET /api/admin/pricing-rules - Returning rules:', rules);
       res.status(200).json(rules);
     } catch (error) {
+      console.error('[API] GET /api/admin/pricing-rules - Error:', error);
       res.status(500).json({ message: (error as Error).message });
     }
   });

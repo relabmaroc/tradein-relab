@@ -155,6 +155,8 @@ export function useDevicePricing() {
 
   /**
    * Calculer le prix total d'un appareil avec ses spécifications
+   * UNIQUEMENT basé sur les données de la base de données (CSV uploads admin)
+   * Aucune valeur hardcodée - respect du principe "zero hardcoded values"
    */
   const calculateTotalPrice = (
     deviceType?: string, 
@@ -162,40 +164,28 @@ export function useDevicePricing() {
     model?: string, 
     specifications?: Record<string, string>
   ): number => {
-    // Prix de base pour le modèle
+    // Prix de base pour le modèle (0 si appareil non disponible)
     const basePrice = getBasePrice(deviceType, brand, model);
+    
+    // Si appareil non disponible (basePrice === 0), retourner 0
+    // Cela déclenchera l'affichage du message "appareil non disponible pour la reprise"
+    if (basePrice === 0) return 0;
     
     // Pas de spécifications, retourner juste le prix de base
     if (!specifications) return basePrice;
     
     let totalPrice = basePrice;
     
-    // Ajouter le supplément pour le stockage
+    // Ajouter UNIQUEMENT le supplément pour le stockage depuis la DB
+    // Tous les autres ajustements doivent être configurés via CSV uploads admin
     if (specifications.Storage || specifications.Stockage) {
       const storageCapacity = specifications.Storage || specifications.Stockage;
       totalPrice += getStorageUpcharge(deviceType, model, storageCapacity);
     }
     
-    // Ajouter des bonus pour d'autres spécifications
-    if (specifications.RAM) {
-      if (specifications.RAM.includes('16')) {
-        totalPrice += 75;
-      } else if (specifications.RAM.includes('12')) {
-        totalPrice += 50;
-      } else if (specifications.RAM.includes('8')) {
-        totalPrice += 25;
-      }
-    }
-    
-    // Bonus pour les versions spéciales
-    if (model) {
-      if (model.includes('Max') || model.includes('Plus')) {
-        totalPrice += 100;
-      }
-      if (model.includes('Ultra')) {
-        totalPrice += 150;
-      }
-    }
+    // SUPPRIMÉ: Bonus hardcodés RAM (+25/50/75 DHS) - Violation du principe "zero hardcoded values"
+    // SUPPRIMÉ: Bonus hardcodés Max/Plus/Ultra (+100/150 DHS) - Violation du principe "zero hardcoded values"
+    // Ces ajustements doivent être gérés via la configuration admin dans la base de données
     
     return totalPrice;
   };

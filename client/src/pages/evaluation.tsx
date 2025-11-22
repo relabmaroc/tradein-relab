@@ -378,15 +378,10 @@ export default function Evaluation() {
       }
       
       // Condition tactile
-      if (tradeInData.checklist['touchscreen-working'] === false) {
-        adjustments.push({
-          factor: 'Problèmes tactiles',
-          impact: 15,
-          isPercentage: true,
-          description: 'Décote pour problèmes de tactile',
-          category: 'functional'
-        });
-      }
+      // SUPPRIMÉ: Décote hardcodée de 15% - doit venir de la DB via CSV upload
+      // if (tradeInData.checklist['touchscreen-working'] === false) {
+      //   Les décotes fonctionnelles doivent être configurées dans la base de données
+      // }
       
       // Condition des boutons physiques
       if (tradeInData.checklist['buttons-working'] === false) {
@@ -412,15 +407,10 @@ export default function Evaluation() {
       }
       
       // Condition de démarrage
-      if (tradeInData.checklist['powers-on'] === false) {
-        adjustments.push({
-          factor: 'Problèmes de démarrage',
-          impact: 25,
-          isPercentage: true,
-          description: 'Décote pour problèmes de démarrage',
-          category: 'functional'
-        });
-      }
+      // SUPPRIMÉ: Décote hardcodée de 25% - doit venir de la DB via CSV upload
+      // if (tradeInData.checklist['powers-on'] === false) {
+      //   Les décotes fonctionnelles doivent être configurées dans la base de données
+      // }
       
       // Gestion des tests configurables de l'étape 4 (mode manuel et app)
       // Parcourir tous les éléments du checklist pour détecter les tests supplémentaires
@@ -1054,6 +1044,7 @@ export default function Evaluation() {
   /**
    * Récupère le coût de réparation pour un composant spécifique 
    * depuis l'API des coûts de réparation
+   * Retourne 0 si pas trouvé - aucune valeur hardcodée
    */
   const getRepairCost = async (componentType: string, deviceType?: string, deviceModel?: string): Promise<number> => {
     try {
@@ -1074,32 +1065,14 @@ export default function Evaluation() {
         return matchingRepair.cost;
       }
       
-      // Valeurs par défaut si aucun coût n'est trouvé dans l'API
-      const defaultCosts: Record<string, number> = {
-        screen: 150,
-        back: 80,
-        camera: 100,
-        battery: 70,
-        button: 40,
-        speaker: 50
-      };
-      
-      return defaultCosts[componentType] || 0;
+      // AUCUNE valeur hardcodée - retourner 0 si pas dans la DB
+      // L'admin DOIT uploader les CSV pour avoir des coûts de réparation
+      return 0;
       
     } catch (error) {
       console.error('Erreur lors de la récupération des coûts de réparation:', error);
-      
-      // Valeurs par défaut en cas d'erreur
-      const fallbackCosts: Record<string, number> = {
-        screen: 150,
-        back: 80,
-        camera: 100,
-        battery: 70,
-        button: 40,
-        speaker: 50
-      };
-      
-      return fallbackCosts[componentType] || 0;
+      // En cas d'erreur, retourner 0 au lieu de fallback hardcodé
+      return 0;
     }
   };
   

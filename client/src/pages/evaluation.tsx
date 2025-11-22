@@ -428,23 +428,15 @@ export default function Evaluation() {
     
     // Ajouter des ajustements basés sur le checklist (étapes 3 et 4)
     if (tradeInData.checklist) {
-      // Condition de la coque
-      if (tradeInData.checklist['case-good'] === false) {
-        adjustments.push({
-          factor: 'Usure de la coque',
-          impact: 5,
-          isPercentage: true,
-          description: 'Décote pour usure visible de la coque',
-          category: 'cosmetic'
-        });
-      }
+      // Condition de la coque - pas d'ajustement (cosmétique seulement, déjà couvert par Step 1)
+      // case-good est pour validation, pas pour déduction prix
       
       // Condition de l'écran
       if (tradeInData.checklist['screen-working'] === false) {
         // Récupérer le coût de réparation de l'écran
         const screenRepairCost = getDefaultRepairCost('screen');
         adjustments.push({
-          factor: 'Problèmes d\'écran',
+          factor: 'Écran défectueux',
           impact: screenRepairCost,
           isPercentage: false,
           description: 'Coût de réparation de l\'écran',
@@ -457,7 +449,7 @@ export default function Evaluation() {
         // Récupérer le coût de remplacement de la batterie
         const batteryRepairCost = getDefaultRepairCost('battery');
         adjustments.push({
-          factor: 'Problèmes de batterie',
+          factor: 'Batterie défectueuse',
           impact: batteryRepairCost,
           isPercentage: false,
           description: 'Coût de remplacement de la batterie',
@@ -465,20 +457,15 @@ export default function Evaluation() {
         });
       }
       
-      // Condition tactile
-      // SUPPRIMÉ: Décote hardcodée de 15% - doit venir de la DB via CSV upload
-      // if (tradeInData.checklist['touchscreen-working'] === false) {
-      //   Les décotes fonctionnelles doivent être configurées dans la base de données
-      // }
-      
       // Condition des boutons physiques
       if (tradeInData.checklist['buttons-working'] === false) {
+        const buttonsRepairCost = getDefaultRepairCost('buttons');
         adjustments.push({
           factor: 'Boutons défectueux',
-          impact: 8,
-          isPercentage: true,
-          description: 'Décote pour boutons non fonctionnels',
-          category: 'functional'
+          impact: buttonsRepairCost,
+          isPercentage: false,
+          description: 'Coût de réparation des boutons',
+          category: 'repair'
         });
       }
       
@@ -486,7 +473,7 @@ export default function Evaluation() {
       if (tradeInData.checklist['camera-working'] === false) {
         const cameraRepairCost = getDefaultRepairCost('camera');
         adjustments.push({
-          factor: 'Problèmes de caméra',
+          factor: 'Caméra défectueuse',
           impact: cameraRepairCost,
           isPercentage: false,
           description: 'Coût de réparation de la caméra',
@@ -494,26 +481,23 @@ export default function Evaluation() {
         });
       }
       
-      // Condition de démarrage
-      // SUPPRIMÉ: Décote hardcodée de 25% - doit venir de la DB via CSV upload
-      // if (tradeInData.checklist['powers-on'] === false) {
-      //   Les décotes fonctionnelles doivent être configurées dans la base de données
-      // }
-      
       // Gestion des tests configurables de l'étape 4 (mode manuel et app)
       // Parcourir tous les éléments du checklist pour détecter les tests supplémentaires
       Object.entries(tradeInData.checklist).forEach(([testKey, passed]) => {
         // Ignorer les tests déjà traités ci-dessus
         const knownTests = ['case-good', 'screen-working', 'holds-charge', 'touchscreen-working', 'buttons-working', 'camera-working', 'powers-on'];
         if (!knownTests.includes(testKey) && passed === false) {
-          // Appliquer une décote générique pour les tests échoués de l'étape 4
-          adjustments.push({
-            factor: `Test ${testKey} échoué`,
-            impact: 3,
-            isPercentage: true,
-            description: `Décote pour échec du test ${testKey}`,
-            category: 'functional'
-          });
+          // Appliquer le coût de réparation pour les tests échoués de l'étape 4
+          const repairCost = getDefaultRepairCost(testKey);
+          if (repairCost > 0) {
+            adjustments.push({
+              factor: `${testKey} défectueux`,
+              impact: repairCost,
+              isPercentage: false,
+              description: `Coût de réparation de ${testKey}`,
+              category: 'repair'
+            });
+          }
         }
       });
     }

@@ -692,10 +692,20 @@ export default function Evaluation() {
   const calculateEvaluationValue = () => {
     if (!tradeInData.deviceInfo) return 0;
     
+    // Déterminer la marque
+    let brand = 'Apple';
+    if (tradeInData.deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
+        tradeInData.deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
+      brand = 'Samsung';
+    } else if (tradeInData.deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
+               tradeInData.deviceInfo.deviceModel?.toLowerCase().includes('google')) {
+      brand = 'Google';
+    }
+    
     // Vérifier la disponibilité de l'appareil
     const deviceAvailable = isDeviceAvailable(
       tradeInData.deviceInfo.deviceType,
-      tradeInData.deviceInfo.deviceType,
+      brand,
       tradeInData.deviceInfo.deviceModel
     );
     
@@ -1109,8 +1119,19 @@ export default function Evaluation() {
       };
     }
     
+    // Déterminer la marque
+    let brand = 'Apple';
+    if (tradeInData.deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
+        tradeInData.deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
+      brand = 'Samsung';
+    } else if (tradeInData.deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
+               tradeInData.deviceInfo.deviceModel?.toLowerCase().includes('google')) {
+      brand = 'Google';
+    }
+    
     console.log('📱 [calculatePricingFactors] Appareil:', {
       deviceType: tradeInData.deviceInfo.deviceType,
+      brand: brand,
       deviceModel: tradeInData.deviceInfo.deviceModel,
       specifications: tradeInData.deviceInfo.specifications
     });
@@ -1118,7 +1139,7 @@ export default function Evaluation() {
     // Vérifier la disponibilité de l'appareil
     const deviceAvailable = isDeviceAvailable(
       tradeInData.deviceInfo.deviceType,
-      tradeInData.deviceInfo.deviceType,
+      brand,
       tradeInData.deviceInfo.deviceModel
     );
     

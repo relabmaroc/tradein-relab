@@ -523,9 +523,9 @@ export default function Evaluation() {
     }
     
     // ========== AJOUT DÉCOTE BATTERIE DEPUIS RAPPORT STEP 1 ==========
-    if (tradeInData.reportData?.batteryCapacity !== undefined && rules) {
+    if (tradeInData.reportData?.batteryCapacity !== undefined) {
       const batteryCapacity = tradeInData.reportData.batteryCapacity;
-      const batteryDiscountRate = PricingRulesUtil.getBatteryDiscountRate(rules);
+      const batteryDiscountRate = rules ? PricingRulesUtil.getBatteryDiscountRate(rules) : 0.7;
       const missingBattery = 100 - batteryCapacity;
       
       console.log('🔋 [Calcul Batterie] Capacité:', batteryCapacity + '%');

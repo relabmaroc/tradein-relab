@@ -424,6 +424,28 @@ export default function Evaluation() {
       }
     }
     
+    // Ajouter des décotes cosmétiques basées sur les grades d'analyse cosmétique (Step 1)
+    if (tradeInData.partAnalysis && tradeInData.partAnalysis.length > 0) {
+      tradeInData.partAnalysis.forEach(part => {
+        if (part.grade && rules) {
+          const partType = part.partType === 'Écran' ? 'screen' : 'case';
+          const cosmeticRule = rules.cosmetic.find(r => r.grade === part.grade);
+          if (cosmeticRule) {
+            const discount = partType === 'screen' ? cosmeticRule.screenDiscount : cosmeticRule.caseDiscount;
+            if (discount > 0) {
+              adjustments.push({
+                factor: `Grade cosmétique ${part.partType} (${part.grade})`,
+                impact: discount,
+                isPercentage: true,
+                description: `Décote pour grade ${part.grade} sur ${part.partType}`,
+                category: 'cosmetic'
+              });
+            }
+          }
+        }
+      });
+    }
+    
     // Ajouter des ajustements basés sur le checklist (étapes 3 et 4)
     if (tradeInData.checklist) {
       // Condition de la coque - pas d'ajustement (cosmétique seulement, déjà couvert par Step 1)

@@ -118,11 +118,14 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
     try {
       console.log('[QR Scanner] ✅ QR Code détecté! Taille du contenu:', decodedText.length, 'caractères');
 
+      // Stop scanner safely
       if (scannerRef.current) {
         try {
           await scannerRef.current.stop();
+          scannerRef.current = null;
         } catch (e) {
-          console.log('[QR Scanner] Erreur arrêt scanner:', e);
+          console.log('[QR Scanner] Note: Scanner already stopped -', (e as any)?.message);
+          scannerRef.current = null;
         }
       }
 
@@ -154,7 +157,9 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
       console.log('[QR Scanner] ✅ QR code valide! Tests:', diagnosticData.summary.total);
       setDiagnosticData(diagnosticData);
       setIsScanning(false);
+      isProcessingRef.current = false;
       
+      // Call parent callback after state updates are queued
       if (onScanComplete) {
         console.log('[QR Scanner] Callback onScanComplete appelé...');
         onScanComplete(diagnosticData);
@@ -164,10 +169,6 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
       setScanError(`Erreur QR: ${error.message || 'Format non reconnu'}`);
       setIsScanning(false);
       isProcessingRef.current = false;
-    } finally {
-      if (isProcessingRef.current) {
-        isProcessingRef.current = false;
-      }
     }
   }, [onScanComplete]);
 

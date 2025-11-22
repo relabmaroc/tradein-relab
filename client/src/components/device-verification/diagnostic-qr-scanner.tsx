@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -187,7 +187,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
     setIsScanning(false);
   };
 
-  const handleQRCodeScanned = async (decodedText: string) => {
+  const handleQRCodeScanned = useCallback(async (decodedText: string) => {
     // Prevent multiple simultaneous scans
     if (isProcessingRef.current) return;
     isProcessingRef.current = true;
@@ -227,7 +227,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
     } finally {
       isProcessingRef.current = false;
     }
-  };
+  }, [onScanComplete]);
 
   const toggleGroup = (status: string) => {
     setExpandedGroups(prev => ({

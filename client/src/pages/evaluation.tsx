@@ -715,43 +715,9 @@ export default function Evaluation() {
     // Obtenir les données d'analyse organisées
     const categoryAnalyses = organizeAnalysisData();
     
-    // 1. Appliquer les décotes par grade cosmétique (écran et coque séparément)
+    // 1. Vérifier s'il y a des défauts spécifiques qui nécessitent des coûts de réparation cosmétique
+    // Si coût de réparation requis = pas de décote cosmétique (un seul impact)
     const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
-    if (cosmeticCategory && cosmeticCategory.parts) {
-      // Traiter l'écran et la coque séparément
-      cosmeticCategory.parts.forEach(part => {
-        let partType: 'screen' | 'back' | undefined;
-        let partName = '';
-        
-        if (part.partType.toLowerCase().includes('screen') || part.partType.toLowerCase().includes('écran')) {
-          partType = 'screen';
-          partName = 'Écran';
-        } else if (part.partType.toLowerCase().includes('back') || part.partType.toLowerCase().includes('coque') || part.partType.toLowerCase().includes('dos')) {
-          partType = 'back';
-          partName = 'Coque';
-        }
-        
-        if (partType) {
-          // Obtenir la décote spécifique depuis la base de données
-          const decote = getDiscountForGrade(part.grade, partType);
-          
-          if (decote > 0) {
-            const decoteValue = (basePrice * decote) / 100;
-            finalPrice -= decoteValue;
-            
-            adjustments.push({
-              factor: `Grade ${partName} ${part.grade}`,
-              impact: decote,
-              isPercentage: true,
-              description: `Décote de ${decote}% pour l'état cosmétique du ${partName.toLowerCase()}`,
-              category: 'cosmetic'
-            });
-          }
-        }
-      });
-    }
-    
-    // Vérifier s'il y a des défauts spécifiques qui nécessitent des coûts de réparation
     if (cosmeticCategory?.parts) {
       cosmeticCategory.parts.forEach(part => {
         // Utiliser le seuil configurable pour l'écran
@@ -800,6 +766,40 @@ export default function Evaluation() {
           
           finalPrice -= backRepairCost;
           componentsWithRepairCost.add('back');
+        }
+      });
+    }
+    
+    // 1b. Appliquer décotes cosmétiques uniquement si PAS de réparation requise
+    if (cosmeticCategory && cosmeticCategory.parts) {
+      cosmeticCategory.parts.forEach(part => {
+        let partType: 'screen' | 'back' | undefined;
+        let partName = '';
+        
+        if (part.partType.toLowerCase().includes('screen') || part.partType.toLowerCase().includes('écran')) {
+          partType = 'screen';
+          partName = 'Écran';
+        } else if (part.partType.toLowerCase().includes('back') || part.partType.toLowerCase().includes('coque') || part.partType.toLowerCase().includes('dos')) {
+          partType = 'back';
+          partName = 'Coque';
+        }
+        
+        // Ne pas appliquer décote cosmétique si réparation déjà appliquée
+        if (partType && !componentsWithRepairCost.has(partType)) {
+          const decote = getDiscountForGrade(part.grade, partType);
+          
+          if (decote > 0) {
+            const decoteValue = (basePrice * decote) / 100;
+            finalPrice -= decoteValue;
+            
+            adjustments.push({
+              factor: `Grade ${partName} ${part.grade}`,
+              impact: decote,
+              isPercentage: true,
+              description: `Décote de ${decote}% pour l'état cosmétique du ${partName.toLowerCase()}`,
+              category: 'cosmetic'
+            });
+          }
         }
       });
     }
@@ -860,13 +860,17 @@ export default function Evaluation() {
       // Vérifier les verrous de sécurité - condition d'éligibilité
       const securityPart = technicalCategory.parts.find(part => part.partType === 'Sécurité iCloud');
       if (securityPart && securityPart.score < 50) {
-        // L'appareil a iCloud activé - information pour la signature finale
+        // L'appareil a iCloud activé - réduction de prix de 10%
+        const iCloudDecote = 10;
+        const iCloudDecoteValue = (basePrice * iCloudDecote) / 100;
+        finalPrice -= iCloudDecoteValue;
+        
         adjustments.push({
-          factor: 'iCloud activé - Désactivation requise pour signature',
-          impact: 0,
-          isPercentage: false,
-          description: 'iCloud devra être désactivé avant la signature du contrat final',
-          category: 'contract_requirement'
+          factor: 'iCloud activé',
+          impact: iCloudDecote,
+          isPercentage: true,
+          description: 'iCloud activé - décote de 10% (devra être désactivé avant signature)',
+          category: 'technical'
         });
         
         // Marquer cette évaluation comme ayant besoin de désactivation iCloud pour la signature
@@ -880,11 +884,11 @@ export default function Evaluation() {
         }));
       }
       
-      // Batterie - Si non-originale, ajouter coût de réparation
+      // Batterie - Si non-originale, ajouter coût de réparation (une seule fois)
       const batteryOriginalPart = technicalCategory.parts.find(part => part.partType === 'Batterie originale');
       const batteryIsOriginal = batteryOriginalPart && batteryOriginalPart.score >= 50; // score >= 50 = batterie originale selon test
       
-      if (!batteryIsOriginal && batteryOriginalPart) {
+      if (!batteryIsOriginal && batteryOriginalPart && !componentsWithRepairCost.has('battery')) {
         // Batterie non-originale = considérer qu'elle doit être remplacée
         const batteryRepairCost = getRepairCostSync('battery', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
         
@@ -896,6 +900,7 @@ export default function Evaluation() {
           });
           
           finalPrice -= batteryRepairCost;
+          componentsWithRepairCost.add('battery');
           
           adjustments.push({
             factor: 'Batterie non-originale',

@@ -97,7 +97,10 @@ Extrayez toutes les informations visibles dans l'image concernant l'appareil, no
    - Caméra avant
    - Écran
    
-   IMPORTANT: Si vous ne pouvez pas déterminer avec certitude si un composant est original ou changé, utilisez "Décision utilisateur requise" au lieu de deviner.
+   IMPORTANT: 
+   - Si le rapport affiche explicitement "User Decision Needed" ou "Décision utilisateur requise" ou "Decision Needed", retournez EXACTEMENT "Décision utilisateur requise"
+   - Si vous ne pouvez pas déterminer avec certitude si un composant est original ou changé (aucune indication claire), utilisez "Décision utilisateur requise"
+   - Sinon, retournez "Original" ou "Changé" selon ce que le rapport indique clairement
 
 Ne faites aucune supposition sur des informations non visibles dans l'image.
 Si une information n'est pas présente, mettez "Unknown" ou null selon le format demandé.

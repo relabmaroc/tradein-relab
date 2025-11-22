@@ -570,41 +570,53 @@ export default function Evaluation() {
       if (reportData.componentAuthenticity) {
         const auth = reportData.componentAuthenticity;
         
-        // Écran
-        technicalParts.push({
-          partType: 'Écran original',
-          grade: auth.display === 'Original' ? 'A' : 'E',
-          score: auth.display === 'Original' ? 100 : 0,
-          defects: auth.display !== 'Original' ? ['Composant non original'] : [],
-          details: `État: ${auth.display}`
-        });
+        // Écran (chercher "ecran" en français ou "display" en anglais)
+        const screenAuth = auth.ecran || auth.display;
+        if (screenAuth) {
+          technicalParts.push({
+            partType: 'Écran original',
+            grade: screenAuth === 'Original' ? 'A' : 'E',
+            score: screenAuth === 'Original' ? 100 : 0,
+            defects: screenAuth !== 'Original' ? ['Composant non original'] : [],
+            details: `État: ${screenAuth}`
+          });
+        }
         
-        // Caméra frontale
-        technicalParts.push({
-          partType: 'Caméra frontale',
-          grade: auth.frontCamera === 'Original' ? 'A' : 'E',
-          score: auth.frontCamera === 'Original' ? 100 : 0,
-          defects: auth.frontCamera !== 'Original' ? ['Composant non original'] : [],
-          details: `État: ${auth.frontCamera}`
-        });
+        // Caméra frontale (chercher "cameraAvant" en français ou "frontCamera" en anglais)
+        const frontCameraAuth = auth.cameraAvant || auth.frontCamera;
+        if (frontCameraAuth) {
+          technicalParts.push({
+            partType: 'Caméra frontale',
+            grade: frontCameraAuth === 'Original' ? 'A' : 'E',
+            score: frontCameraAuth === 'Original' ? 100 : 0,
+            defects: frontCameraAuth !== 'Original' ? ['Composant non original'] : [],
+            details: `État: ${frontCameraAuth}`
+          });
+        }
         
-        // Caméra arrière
-        technicalParts.push({
-          partType: 'Caméra arrière',
-          grade: auth.rearCamera === 'Original' ? 'A' : 'E',
-          score: auth.rearCamera === 'Original' ? 100 : 0,
-          defects: auth.rearCamera !== 'Original' ? ['Composant non original'] : [],
-          details: `État: ${auth.rearCamera}`
-        });
+        // Caméra arrière (chercher "cameraArriere" en français ou "rearCamera" en anglais)
+        const rearCameraAuth = auth.cameraArriere || auth.rearCamera;
+        if (rearCameraAuth) {
+          technicalParts.push({
+            partType: 'Caméra arrière',
+            grade: rearCameraAuth === 'Original' ? 'A' : 'E',
+            score: rearCameraAuth === 'Original' ? 100 : 0,
+            defects: rearCameraAuth !== 'Original' ? ['Composant non original'] : [],
+            details: `État: ${rearCameraAuth}`
+          });
+        }
         
-        // Batterie (origine)
-        technicalParts.push({
-          partType: 'Batterie originale',
-          grade: auth.battery === 'Original' ? 'A' : 'E',
-          score: auth.battery === 'Original' ? 100 : 0,
-          defects: auth.battery !== 'Original' ? ['Composant non original'] : [],
-          details: `État: ${auth.battery}`
-        });
+        // Batterie (chercher "batterie" en français ou "battery" en anglais)
+        const batteryAuth = auth.batterie || auth.battery;
+        if (batteryAuth) {
+          technicalParts.push({
+            partType: 'Batterie originale',
+            grade: batteryAuth === 'Original' ? 'A' : 'E',
+            score: batteryAuth === 'Original' ? 100 : 0,
+            defects: batteryAuth !== 'Original' ? ['Composant non original'] : [],
+            details: `État: ${batteryAuth}`
+          });
+        }
       }
       
       // Sécurité

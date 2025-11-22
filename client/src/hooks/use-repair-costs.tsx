@@ -18,9 +18,9 @@ export interface RepairCost {
  */
 export function useRepairCosts() {
   const { data: repairCosts, isLoading, error } = useQuery({
-    queryKey: ['/api/admin/pricing/repairs'],
+    queryKey: ['/api/pricing/repairs'],
     queryFn: async () => {
-      const res = await apiRequest('GET', '/api/admin/pricing/repairs');
+      const res = await apiRequest('GET', '/api/pricing/repairs');
       return await res.json() as RepairCost[];
     },
   });

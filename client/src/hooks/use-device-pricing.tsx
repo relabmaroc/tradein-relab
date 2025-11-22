@@ -19,9 +19,9 @@ export interface DevicePricing {
  */
 export function useDevicePricing() {
   const { data: devicePricing, isLoading, error } = useQuery({
-    queryKey: ['/api/admin/pricing/devices'],
+    queryKey: ['/api/pricing/devices'],
     queryFn: async () => {
-      const res = await apiRequest('GET', '/api/admin/pricing/devices');
+      const res = await apiRequest('GET', '/api/pricing/devices');
       return await res.json() as DevicePricing[];
     },
   });

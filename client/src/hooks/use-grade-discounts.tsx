@@ -17,9 +17,9 @@ export interface GradeDiscount {
  */
 export function useGradeDiscounts() {
   const { data: gradeDiscounts, isLoading, error } = useQuery({
-    queryKey: ['/api/admin/pricing/grades'],
+    queryKey: ['/api/pricing/grades'],
     queryFn: async () => {
-      const res = await apiRequest('GET', '/api/admin/pricing/grades');
+      const res = await apiRequest('GET', '/api/pricing/grades');
       return await res.json() as GradeDiscount[];
     },
   });

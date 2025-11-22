@@ -465,44 +465,101 @@ export class MemStorage implements IStorage {
   }
 
   // Initialisation des données de pricing
+  // NOTE: Ces données sont temporaires pour les tests de développement
+  // En production, TOUTES les données de pricing doivent être chargées via CSV uploads admin
   private seedPricingData() {
-    // Prix de base des appareils
+    // Prix de base des appareils (TEMPORAIRE - À remplacer par CSV uploads)
     const devicePricing = [
       {
         deviceType: 'phone',
         brand: 'Apple',
-        model: 'iPhone 13 Pro',
-        basePrice: 650, // Prix de base en euros
+        model: 'iPhone 15',
+        basePrice: 4800, // Prix de base en DHS
         storageUpcharges: {
           '128GB': 0,
-          '256GB': 100,
-          '512GB': 200,
-          '1TB': 350
+          '256GB': 500,
+          '512GB': 1000,
+          '1TB': 1500
+        },
+        colorUpcharges: {
+          'Black': 0,
+          'Blue': 0,
+          'Pink': 0,
+          'Yellow': 0,
+          'Green': 0
+        }
+      },
+      {
+        deviceType: 'phone',
+        brand: 'Apple',
+        model: 'iPhone 15 Pro',
+        basePrice: 6500, // Prix de base en DHS
+        storageUpcharges: {
+          '128GB': 0,
+          '256GB': 600,
+          '512GB': 1200,
+          '1TB': 2000
+        },
+        colorUpcharges: {
+          'Natural Titanium': 0,
+          'Blue Titanium': 0,
+          'White Titanium': 0,
+          'Black Titanium': 0
+        }
+      },
+      {
+        deviceType: 'phone',
+        brand: 'Apple',
+        model: 'iPhone 14',
+        basePrice: 4000,
+        storageUpcharges: {
+          '128GB': 0,
+          '256GB': 400,
+          '512GB': 800
+        },
+        colorUpcharges: {
+          'Purple': 0,
+          'Blue': 0,
+          'Midnight': 0,
+          'Starlight': 0,
+          'Red': 0
+        }
+      },
+      {
+        deviceType: 'phone',
+        brand: 'Apple',
+        model: 'iPhone 13 Pro',
+        basePrice: 3500,
+        storageUpcharges: {
+          '128GB': 0,
+          '256GB': 300,
+          '512GB': 600,
+          '1TB': 1000
         },
         colorUpcharges: {
           'Graphite': 0,
           'Gold': 0,
           'Silver': 0,
           'Sierra Blue': 0,
-          'Alpine Green': 20
+          'Alpine Green': 0
         }
       },
       {
         deviceType: 'phone',
         brand: 'Apple',
         model: 'iPhone 13',
-        basePrice: 500,
+        basePrice: 3000,
         storageUpcharges: {
           '128GB': 0,
-          '256GB': 80,
-          '512GB': 180
+          '256GB': 250,
+          '512GB': 500
         },
         colorUpcharges: {
           'Pink': 0,
           'Blue': 0,
           'Midnight': 0,
           'Starlight': 0,
-          'Red': 10
+          'Red': 0
         }
       }
     ];

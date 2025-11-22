@@ -270,7 +270,7 @@ export default function Evaluation() {
   // Recalculer le prix ET les valuationFactors quand les données changent
   useEffect(() => {
     // Attendre que les données de pricing soient chargées ET qu'on ait un deviceInfo
-    if (!isPricingDataLoading && tradeInData.deviceInfo && pricingRules) {
+    if (!isPricingDataLoading && !isPricingRulesLoading && tradeInData.deviceInfo && pricingRules) {
       const deviceInfo = tradeInData.deviceInfo;
       
       console.log('🔄 [useEffect] DÉCLENCHEUR: deviceInfo OK, pricingRules chargées, isPricingDataLoading=', isPricingDataLoading);
@@ -321,11 +321,12 @@ export default function Evaluation() {
         }));
       }
     }
-  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice]);
+  }, [isPricingDataLoading, isPricingRulesLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice]);
   
   // Recalculer avec batterie dès que reportData + deviceInfo + pricingRules sont disponibles
   useEffect(() => {
     if (
+      !isPricingRulesLoading &&
       tradeInData.reportData?.batteryCapacity !== undefined &&
       tradeInData.deviceInfo?.deviceModel &&
       pricingRules
@@ -347,6 +348,7 @@ export default function Evaluation() {
       }
     }
   }, [
+    isPricingRulesLoading,
     tradeInData.reportData?.batteryCapacity,
     tradeInData.deviceInfo?.deviceModel,
     pricingRules

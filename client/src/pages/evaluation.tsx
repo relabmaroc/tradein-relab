@@ -2019,7 +2019,9 @@ export default function Evaluation() {
               </div>
               <ReportAnalysis
                 onAnalysisComplete={(reportData) => {
-                  console.log("Rapport analysé:", reportData);
+                  console.log("📋 [Step 1] Rapport analysé:", reportData);
+                  console.log("🔍 [Step 1] Model extrait:", reportData.model);
+                  console.log("📱 [Step 1] Type de model:", typeof reportData.model, "Longueur:", reportData.model?.length);
                   
                   // Helper pour mapper l'authenticité aux status
                   const getAuthStatus = (auth: string | undefined): 'success' | 'failure' | 'pending' => {
@@ -2104,18 +2106,25 @@ export default function Evaluation() {
                     ? basePriceFromDB 
                     : Math.round(testResults.filter(test => test.status === 'success').length / testResults.length * 500) + 200;
                   
-                  setTradeInData(prev => ({
-                    ...prev,
-                    deviceInfo: deviceInfoData,
-                    valueRange: { 
-                      min: Math.floor(evaluationValue * 0.8), 
-                      max: Math.ceil(evaluationValue * 1.2) 
-                    },
-                    reportData: reportData,
-                    testResults: testResults,
-                    structuredTestResults: structuredTestResults,
-                    evaluationValue: evaluationValue
-                  }));
+                  setTradeInData(prev => {
+                    const updatedData = {
+                      ...prev,
+                      deviceInfo: deviceInfoData,
+                      valueRange: { 
+                        min: Math.floor(evaluationValue * 0.8), 
+                        max: Math.ceil(evaluationValue * 1.2) 
+                      },
+                      reportData: reportData,
+                      testResults: testResults,
+                      structuredTestResults: structuredTestResults,
+                      evaluationValue: evaluationValue
+                    };
+                    
+                    console.log("💾 [Step 1] tradeInData MIS À JOUR avec deviceModel:", updatedData.deviceInfo.deviceModel);
+                    console.log("💾 [Step 1] Full deviceInfo:", updatedData.deviceInfo);
+                    
+                    return updatedData;
+                  });
                 }}
                 onContinue={() => {
                   // Passer à l'étape de photographie même si l'analyse est en cours (background)

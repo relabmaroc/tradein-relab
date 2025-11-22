@@ -54,8 +54,13 @@ export function SubscriptionProtectedRoute({
     // Exception: allow access to subscription-related pages
     const allowedPaths = ["/select-plan", "/subscription/success", "/subscription/cancel"];
     
-    if (!allowedPaths.includes(location) && subscriptionData && !subscriptionData.hasAccess) {
-      setLocation("/select-plan");
+    if (subscriptionData) {
+      console.log(`[SubscriptionProtectedRoute] User access check - role: ${user?.role}, hasAccess: ${subscriptionData.hasAccess}, shopCredits: ${subscriptionData.shopCredits}, hasActiveSubscription: ${subscriptionData.hasActiveSubscription}, location: ${location}`);
+      
+      if (!allowedPaths.includes(location) && !subscriptionData.hasAccess) {
+        console.log(`[SubscriptionProtectedRoute] Redirecting to /select-plan - no access`);
+        setLocation("/select-plan");
+      }
     }
   }, [isAuthenticated, authLoading, subLoading, subscriptionData, setLocation, location, user?.role]);
 

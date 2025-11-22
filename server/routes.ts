@@ -2514,7 +2514,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const shop = await storage.getShop(req.user!.shopId);
       const subscription = await storage.getSubscriptionByShopId(req.user!.shopId);
       
-      const shopCredits = shop?.credits || 0;
+      // Ensure shopCredits is always a non-negative number
+      const shopCredits = Math.max(0, shop?.credits ?? 0);
       
       // Check if shop has access via subscription OR credits
       let hasActiveSubscription = false;
@@ -2527,6 +2528,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Shop has access if they have an active subscription OR credits
       const hasAccess = hasActiveSubscription || shopCredits > 0;
+      
+      console.log(`[/api/user/subscription] User ${req.user!.username} - shopId: ${req.user!.shopId}, shopCredits: ${shopCredits}, hasActiveSubscription: ${hasActiveSubscription}, hasAccess: ${hasAccess}`);
       
       res.status(200).json({ 
         subscription, 

@@ -426,21 +426,36 @@ export default function Evaluation() {
     
     // Ajouter des décotes cosmétiques basées sur les grades d'analyse cosmétique (Step 1)
     if (tradeInData.partAnalysis && tradeInData.partAnalysis.length > 0) {
+      // Fallback values si rules n'est pas chargé
+      const defaultCosmeticDiscounts: Record<string, { screen: number; case: number }> = {
+        'A': { screen: 0, case: 0 },
+        'B': { screen: 5, case: 3 },
+        'C': { screen: 10, case: 8 },
+        'D': { screen: 15, case: 12 }
+      };
+      
       tradeInData.partAnalysis.forEach(part => {
-        if (part.grade && rules) {
+        if (part.grade) {
           const partType = part.partType === 'Écran' ? 'screen' : 'case';
-          const cosmeticRule = rules.cosmetic.find(r => r.grade === part.grade);
-          if (cosmeticRule) {
-            const discount = partType === 'screen' ? cosmeticRule.screenDiscount : cosmeticRule.caseDiscount;
-            if (discount > 0) {
-              adjustments.push({
-                factor: `Grade cosmétique ${part.partType} (${part.grade})`,
-                impact: discount,
-                isPercentage: true,
-                description: `Décote pour grade ${part.grade} sur ${part.partType}`,
-                category: 'cosmetic'
-              });
-            }
+          let discount = 0;
+          
+          // Si rules est disponible, utiliser la règle, sinon utiliser la valeur par défaut
+          if (rules && rules.cosmetic) {
+            const cosmeticRule = rules.cosmetic.find(r => r.grade === part.grade);
+            discount = cosmeticRule ? (partType === 'screen' ? cosmeticRule.screenDiscount : cosmeticRule.caseDiscount) : 0;
+          } else {
+            // Fallback aux valeurs par défaut
+            discount = defaultCosmeticDiscounts[part.grade]?.[partType] || 0;
+          }
+          
+          if (discount > 0) {
+            adjustments.push({
+              factor: `Grade cosmétique ${part.partType} (${part.grade})`,
+              impact: discount,
+              isPercentage: true,
+              description: `Décote pour grade ${part.grade} sur ${part.partType}`,
+              category: 'cosmetic'
+            });
           }
         }
       });

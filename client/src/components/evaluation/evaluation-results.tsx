@@ -206,16 +206,16 @@ export default function EvaluationResults({
               /* Nouvelle évaluation - validation non requise - afficher le prix */
               <>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-gray-500">Trade-In Value:</span>
-                  <span className="text-3xl font-bold text-primary-600">${evaluationValue.toFixed(2)}</span>
+                  <span className="text-sm font-medium text-gray-500">Valeur Trade-In :</span>
+                  <span className="text-3xl font-bold text-primary-600">{evaluationValue.toFixed(0)} DHS</span>
                 </div>
               </>
             ) : (
               /* Trade-in validé - afficher le prix final */
               <>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-gray-500">Trade-In Value:</span>
-                  <span className="text-3xl font-bold text-primary-600">${evaluationValue.toFixed(2)}</span>
+                  <span className="text-sm font-medium text-gray-500">Valeur Trade-In :</span>
+                  <span className="text-3xl font-bold text-primary-600">{evaluationValue.toFixed(0)} DHS</span>
                 </div>
               </>
             )}

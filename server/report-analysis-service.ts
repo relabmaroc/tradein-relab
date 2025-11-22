@@ -86,7 +86,7 @@ Extrayez toutes les informations visibles dans l'image concernant l'appareil, no
    - État de Localiser mon iPhone ("Enabled", "Disabled")
    - État du verrouillage opérateur ("Unlocked" ou "Locked")
 
-5. Authenticité des composants - Analysez si chaque composant est "Original" ou "Changé" :
+5. Authenticité des composants - Analysez si chaque composant est "Original", "Changé" ou "Décision utilisateur requise" :
    - Bluetooth
    - Cellular
    - WiFi
@@ -96,6 +96,8 @@ Extrayez toutes les informations visibles dans l'image concernant l'appareil, no
    - Caméra arrière
    - Caméra avant
    - Écran
+   
+   IMPORTANT: Si vous ne pouvez pas déterminer avec certitude si un composant est original ou changé, utilisez "Décision utilisateur requise" au lieu de deviner.
 
 Ne faites aucune supposition sur des informations non visibles dans l'image.
 Si une information n'est pas présente, mettez "Unknown" ou null selon le format demandé.

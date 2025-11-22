@@ -709,6 +709,9 @@ export default function Evaluation() {
       needsReplacement: boolean;
     }> = [];
     
+    // Tracker les composants qui ont déjà un coût de réparation (pour éviter double décote)
+    const componentsWithRepairCost = new Set<string>();
+    
     // Obtenir les données d'analyse organisées
     const categoryAnalyses = organizeAnalysisData();
     
@@ -772,6 +775,7 @@ export default function Evaluation() {
           });
           
           finalPrice -= screenRepairCost;
+          componentsWithRepairCost.add('screen');
         }
         
         // Utiliser le seuil configurable pour le dos
@@ -795,6 +799,7 @@ export default function Evaluation() {
           });
           
           finalPrice -= backRepairCost;
+          componentsWithRepairCost.add('back');
         }
       });
     }
@@ -926,7 +931,8 @@ export default function Evaluation() {
             repairType = 'back';
           }
           
-          if (repairType) {
+          // Ne pas ajouter de coût si ce composant a déjà un coût de réparation (éviter double décote)
+          if (repairType && !componentsWithRepairCost.has(repairType)) {
             const repairCost = getRepairCostSync(repairType, tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
             
             if (repairCost > 0) {
@@ -945,6 +951,8 @@ export default function Evaluation() {
                 description: `Composant non-original → coût de remplacement`,
                 category: 'technical'
               });
+              
+              componentsWithRepairCost.add(repairType);
             }
           }
         }

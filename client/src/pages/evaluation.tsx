@@ -875,28 +875,28 @@ export default function Evaluation() {
         }));
       }
       
-      // Batterie - Décote configurable SEULEMENT si elle n'est pas originale
+      // Batterie - Si non-originale, ajouter coût de réparation
       const batteryOriginalPart = technicalCategory.parts.find(part => part.partType === 'Batterie originale');
       const batteryIsOriginal = batteryOriginalPart && batteryOriginalPart.score >= 50; // score >= 50 = batterie originale selon test
       
-      const batteryPart = technicalCategory.parts.find(part => part.partType === 'Batterie');
-      if (batteryPart && pricingRules && !batteryIsOriginal) {
-        // N'appliquer la décote que si batterie n'est PAS originale
-        const batteryCapacity = batteryPart.score;
-        // Récupérer le taux de décote batterie depuis les règles de pricing
-        const batteryDiscountRate = PricingRulesUtil.getBatteryDiscountRate(pricingRules);
-        const percentageMissing = Math.max(0, 100 - batteryCapacity);
-        const batteryDecote = (percentageMissing * batteryDiscountRate);
+      if (!batteryIsOriginal && batteryOriginalPart) {
+        // Batterie non-originale = considérer qu'elle doit être remplacée
+        const batteryRepairCost = getRepairCostSync('battery', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
         
-        if (batteryDecote > 0) {
-          const decoteValue = (basePrice * batteryDecote) / 100;
-          finalPrice -= decoteValue;
+        if (batteryRepairCost > 0) {
+          repairCosts.push({
+            part: 'Batterie',
+            cost: batteryRepairCost,
+            needsReplacement: true
+          });
+          
+          finalPrice -= batteryRepairCost;
           
           adjustments.push({
-            factor: 'Décote batterie (non-originale)',
-            impact: batteryDecote,
-            isPercentage: true,
-            description: `Batterie non-originale à ${batteryCapacity}% → décote de ${batteryDecote.toFixed(2)}% (${batteryDiscountRate}% par % manquant)`,
+            factor: 'Batterie non-originale',
+            impact: batteryRepairCost,
+            isPercentage: false,
+            description: 'Batterie non-originale → coût de remplacement',
             category: 'technical'
           });
         }
@@ -905,38 +905,47 @@ export default function Evaluation() {
           factor: 'Batterie originale',
           impact: 0,
           isPercentage: true,
-          description: `Batterie originale confirmée - aucune décote appliquée`,
+          description: `Batterie originale confirmée - aucun coût supplémentaire`,
           category: 'technical'
         });
       }
       
-      // Composants non originaux (écran, caméra, etc.) - SAUF batterie qui est déjà traitée
+      // Composants non originaux (écran, caméra, etc.) - Si non-original = ajouter coût réparation
       technicalCategory.parts.forEach(part => {
         if (part.partType.includes('original') && part.partType !== 'Batterie originale' && part.score < 50) {
-          // Composant non original (mais pas batterie), appliquer une décote précise
+          // Composant non original = considérer qu'il doit être remplacé
           const componentName = part.partType.replace(' original', '');
-          let decote = 5; // 5% par défaut
+          let repairType = '';
           
-          // Tarification précise par composant
+          // Mapper le nom du composant au type de réparation
           if (componentName.toLowerCase().includes('écran')) {
-            decote = 8; // 8% pour écran non original
+            repairType = 'screen';
           } else if (componentName.toLowerCase().includes('caméra')) {
-            decote = 6; // 6% pour caméra non originale
-          } else if (componentName.toLowerCase().includes('batterie')) {
-            decote = 0; // Batterie traitée séparément
+            repairType = 'camera';
+          } else if (componentName.toLowerCase().includes('coque')) {
+            repairType = 'back';
           }
           
-          if (decote > 0) {
-            const decoteValue = (basePrice * decote) / 100;
-            finalPrice -= decoteValue;
+          if (repairType) {
+            const repairCost = getRepairCostSync(repairType, tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
             
-            adjustments.push({
-              factor: `${componentName} non original`,
-              impact: decote,
-              isPercentage: true,
-              description: `Composant de remplacement non authentique (décote ${decote}%)`,
-              category: 'technical'
-            });
+            if (repairCost > 0) {
+              repairCosts.push({
+                part: componentName,
+                cost: repairCost,
+                needsReplacement: true
+              });
+              
+              finalPrice -= repairCost;
+              
+              adjustments.push({
+                factor: `${componentName} non-original`,
+                impact: repairCost,
+                isPercentage: false,
+                description: `Composant non-original → coût de remplacement`,
+                category: 'technical'
+              });
+            }
           }
         }
       });

@@ -857,20 +857,16 @@ export default function Evaluation() {
     // 3. Appliquer les décotes techniques
     const technicalCategory = categoryAnalyses.find(cat => cat.category === 'Technique');
     if (technicalCategory) {
-      // Vérifier les verrous de sécurité - condition d'éligibilité
+      // Vérifier les verrous de sécurité - iCloud
       const securityPart = technicalCategory.parts.find(part => part.partType === 'Sécurité iCloud');
       if (securityPart && securityPart.score < 50) {
-        // L'appareil a iCloud activé - réduction de prix de 10%
-        const iCloudDecote = 10;
-        const iCloudDecoteValue = (basePrice * iCloudDecote) / 100;
-        finalPrice -= iCloudDecoteValue;
-        
+        // L'appareil demande une connexion iCloud après réinitialisation - information requise pour la signature
         adjustments.push({
-          factor: 'iCloud activé',
-          impact: iCloudDecote,
-          isPercentage: true,
-          description: 'iCloud activé - décote de 10% (devra être désactivé avant signature)',
-          category: 'technical'
+          factor: 'iCloud - Désactivation requise',
+          impact: 0,
+          isPercentage: false,
+          description: 'L\'appareil demande une connexion iCloud après réinitialisation - devra être désactivé avant signature',
+          category: 'contract_requirement'
         });
         
         // Marquer cette évaluation comme ayant besoin de désactivation iCloud pour la signature

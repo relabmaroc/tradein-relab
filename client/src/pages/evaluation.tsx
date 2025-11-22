@@ -505,21 +505,58 @@ export default function Evaluation() {
       }
     }
     
-    // Calculer le prix final après ajustements
-    let finalPrice = basePrice;
-    for (const adjustment of adjustments) {
-      if (adjustment.isPercentage) {
-        finalPrice -= (basePrice * adjustment.impact) / 100;
-      } else {
-        finalPrice -= adjustment.impact;
+    // ========== AJOUT DÉCOTE BATTERIE DEPUIS RAPPORT STEP 1 ==========
+    if (tradeInData.reportData?.batteryCapacity !== undefined && pricingRules) {
+      const batteryCapacity = tradeInData.reportData.batteryCapacity;
+      const batteryDiscountRate = PricingRulesUtil.getBatteryDiscountRate(pricingRules);
+      const missingBattery = 100 - batteryCapacity;
+      
+      console.log('🔋 [Calcul Batterie] Capacité:', batteryCapacity + '%');
+      console.log('🔋 [Calcul Batterie] Taux de décote (par % manquant):', batteryDiscountRate + '%');
+      console.log('🔋 [Calcul Batterie] Manquant:', missingBattery + '%');
+      
+      if (missingBattery > 0) {
+        const discountPercentage = missingBattery * batteryDiscountRate;
+        console.log('🔋 [Calcul Batterie] Décote totale:', discountPercentage.toFixed(2) + '%');
+        
+        adjustments.push({
+          factor: 'Décote batterie',
+          impact: discountPercentage,
+          isPercentage: true,
+          description: `Batterie à ${batteryCapacity}% (${missingBattery}% manquant × ${batteryDiscountRate}% = ${discountPercentage.toFixed(2)}%)`,
+          category: 'technical'
+        });
       }
     }
+    // ====================================================================
+    
+    // Calculer le prix final après ajustements
+    console.log('💰 [Calcul Prix] Prix de base:', basePrice, 'DHS');
+    console.log('📊 [Calcul Prix] Nombre d\'ajustements:', adjustments.length);
+    
+    let finalPrice = basePrice;
+    adjustments.forEach((adjustment, idx) => {
+      let deduction = 0;
+      if (adjustment.isPercentage) {
+        deduction = (basePrice * adjustment.impact) / 100;
+        console.log(`  ${idx + 1}. ${adjustment.factor}: -${adjustment.impact.toFixed(2)}% = -${deduction.toFixed(0)} DHS`);
+      } else {
+        deduction = adjustment.impact;
+        console.log(`  ${idx + 1}. ${adjustment.factor}: -${deduction.toFixed(0)} DHS`);
+      }
+      finalPrice -= deduction;
+    });
+    
+    console.log('💰 [Calcul Prix] Prix AVANT arrondi:', finalPrice.toFixed(0), 'DHS');
     
     // S'assurer que le prix ne descend pas en dessous de 0
     finalPrice = Math.max(0, finalPrice);
     
     // Arrondir le prix final à la dizaine la plus proche
     finalPrice = Math.round(finalPrice / 10) * 10;
+    
+    console.log('💰 [Calcul Prix] PRIX FINAL (après arrondi):', finalPrice, 'DHS');
+    console.log('========================================');
     
     return {
       basePrice,

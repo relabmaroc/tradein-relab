@@ -1433,9 +1433,14 @@ export default function Evaluation() {
     
     // Recalculer l'évaluation avec les nouvelles données
     const evaluationValue = calculateEvaluationValue();
+    
+    // Calculer les facteurs de prix pour le détail
+    const pricingFactors = calculatePricingFactors();
+    
     setTradeInData(prev => ({
       ...prev,
-      evaluationValue
+      evaluationValue,
+      pricingFactors
     }));
     
     // Naviguer vers les résultats d'évaluation (étape 5)

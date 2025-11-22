@@ -869,9 +869,13 @@ export default function Evaluation() {
         }));
       }
       
-      // Batterie - Décote configurable: obtenue depuis les règles de pricing
+      // Batterie - Décote configurable SEULEMENT si elle n'est pas originale
+      const batteryOriginalPart = technicalCategory.parts.find(part => part.partType === 'Batterie originale');
+      const batteryIsOriginal = batteryOriginalPart && batteryOriginalPart.score >= 50; // score >= 50 = batterie originale selon test
+      
       const batteryPart = technicalCategory.parts.find(part => part.partType === 'Batterie');
-      if (batteryPart && pricingRules) {
+      if (batteryPart && pricingRules && !batteryIsOriginal) {
+        // N'appliquer la décote que si batterie n'est PAS originale
         const batteryCapacity = batteryPart.score;
         // Récupérer le taux de décote batterie depuis les règles de pricing
         const batteryDiscountRate = PricingRulesUtil.getBatteryDiscountRate(pricingRules);
@@ -883,32 +887,51 @@ export default function Evaluation() {
           finalPrice -= decoteValue;
           
           adjustments.push({
-            factor: 'Décote batterie',
+            factor: 'Décote batterie (non-originale)',
             impact: batteryDecote,
             isPercentage: true,
-            description: `Batterie à ${batteryCapacity}% → décote de ${batteryDecote.toFixed(2)}% (0.7% par % manquant)`,
+            description: `Batterie non-originale à ${batteryCapacity}% → décote de ${batteryDecote.toFixed(2)}% (${batteryDiscountRate}% par % manquant)`,
             category: 'technical'
           });
         }
+      } else if (batteryIsOriginal) {
+        adjustments.push({
+          factor: 'Batterie originale',
+          impact: 0,
+          isPercentage: true,
+          description: `Batterie originale confirmée - aucune décote appliquée`,
+          category: 'technical'
+        });
       }
       
-      // Composants non originaux
+      // Composants non originaux (écran, caméra, etc.) - SAUF batterie qui est déjà traitée
       technicalCategory.parts.forEach(part => {
-        if (part.partType.includes('original') && part.score < 50) {
-          // Composant non original, appliquer une décote
+        if (part.partType.includes('original') && part.partType !== 'Batterie originale' && part.score < 50) {
+          // Composant non original (mais pas batterie), appliquer une décote précise
           const componentName = part.partType.replace(' original', '');
-          const decote = 5; // 5% de décote par composant non original
+          let decote = 5; // 5% par défaut
           
-          const decoteValue = (basePrice * decote) / 100;
-          finalPrice -= decoteValue;
+          // Tarification précise par composant
+          if (componentName.toLowerCase().includes('écran')) {
+            decote = 8; // 8% pour écran non original
+          } else if (componentName.toLowerCase().includes('caméra')) {
+            decote = 6; // 6% pour caméra non originale
+          } else if (componentName.toLowerCase().includes('batterie')) {
+            decote = 0; // Batterie traitée séparément
+          }
           
-          adjustments.push({
-            factor: `${componentName} non original`,
-            impact: decote,
-            isPercentage: true,
-            description: `Composant de remplacement non authentique`,
-            category: 'technical'
-          });
+          if (decote > 0) {
+            const decoteValue = (basePrice * decote) / 100;
+            finalPrice -= decoteValue;
+            
+            adjustments.push({
+              factor: `${componentName} non original`,
+              impact: decote,
+              isPercentage: true,
+              description: `Composant de remplacement non authentique (décote ${decote}%)`,
+              category: 'technical'
+            });
+          }
         }
       });
     }

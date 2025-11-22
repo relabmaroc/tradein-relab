@@ -127,15 +127,13 @@ export default function GlobalAdminDashboard() {
     const formData = new FormData(e.currentTarget);
     if (!selectedShop) return;
 
-    const now = new Date();
-    const oneYearLater = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+    const oneYearLater = new Date(new Date().getTime() + 365 * 24 * 60 * 60 * 1000);
 
     createSubscriptionMutation.mutate({
       shopId: selectedShop.id,
       plan: formData.get("plan") as string,
       status: formData.get("status") as string,
-      startDate: now,
-      renewalDate: oneYearLater,
+      renewalDate: oneYearLater.toISOString(),
     });
   };
 
@@ -161,7 +159,7 @@ export default function GlobalAdminDashboard() {
   };
 
   const getSubscriptionForShop = (shopId: number) => {
-    return allSubscriptions?.find(sub => sub.shopId === shopId);
+    return allSubscriptions?.find((sub: Subscription) => sub.shopId === shopId);
   };
 
   const getStatusBadge = (status: string) => {
@@ -230,7 +228,7 @@ export default function GlobalAdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {shops?.filter(s => s.status === "active").length || 0}
+              {shops?.filter((s: Shop) => s.status === "active").length || 0}
             </div>
           </CardContent>
         </Card>
@@ -242,7 +240,7 @@ export default function GlobalAdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {allSubscriptions?.filter(s => s.status === "active").length || 0}
+              {allSubscriptions?.filter((s: Subscription) => s.status === "active").length || 0}
             </div>
           </CardContent>
         </Card>
@@ -254,7 +252,7 @@ export default function GlobalAdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {allSubscriptions?.filter(s => s.status === "trial").length || 0}
+              {allSubscriptions?.filter((s: Subscription) => s.status === "trial").length || 0}
             </div>
           </CardContent>
         </Card>
@@ -360,7 +358,7 @@ export default function GlobalAdminDashboard() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {shops?.map((shop) => {
+                  {shops?.map((shop: Shop) => {
                     const subscription = getSubscriptionForShop(shop.id);
                     return (
                       <TableRow key={shop.id} data-testid={`row-shop-${shop.id}`}>

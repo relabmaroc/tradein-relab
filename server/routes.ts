@@ -2682,6 +2682,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
+  // ===== PRICING ENDPOINTS (Authenticated Users) =====
+  app.get('/api/pricing/devices', authenticate, (req: Request, res: Response) => {
+    try {
+      const devices = storage.getAllDevicePricing();
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.json(devices);
+    } catch (error) {
+      console.error('[Pricing] Error fetching devices:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  app.get('/api/pricing/repairs', authenticate, (req: Request, res: Response) => {
+    try {
+      const repairs = storage.getAllRepairCosts();
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.json(repairs);
+    } catch (error) {
+      console.error('[Pricing] Error fetching repairs:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  app.get('/api/pricing/grades', authenticate, (req: Request, res: Response) => {
+    try {
+      const grades = storage.getAllGradeDiscounts();
+      res.set('Cache-Control', 'public, max-age=3600');
+      res.json(grades);
+    } catch (error) {
+      console.error('[Pricing] Error fetching grades:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // ===== QR CODE IMAGE DECODE ROUTE =====
   app.post('/api/qr-decode-image', authenticate, async (req: Request, res: Response) => {
     try {

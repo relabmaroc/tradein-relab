@@ -2625,6 +2625,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== DIAGNOSTIC QR CODE PROCESSING =====
+  
+  app.post('/api/process-diagnostic-qr', authenticate, async (req: Request, res: Response) => {
+    try {
+      const diagnosticData = req.body;
+      
+      // Validate diagnostic data structure
+      if (!diagnosticData.device || !diagnosticData.summary || !diagnosticData.tests) {
+        return res.status(400).json({ ok: false, error: 'Invalid diagnostic data structure' });
+      }
+
+      console.log(`[Diagnostic QR] Processing diagnostic data for device: ${diagnosticData.device}`);
+
+      // Extract key diagnostic information for pricing
+      const failureRate = diagnosticData.summary.failed > 0 
+        ? (diagnosticData.summary.failed / diagnosticData.summary.total) * 100 
+        : 0;
+
+      const diagnosticImpact = {
+        device: diagnosticData.device,
+        os: diagnosticData.os,
+        testsPassed: diagnosticData.summary.passed,
+        testsFailed: diagnosticData.summary.failed,
+        testsSkipped: diagnosticData.summary.skipped,
+        totalTests: diagnosticData.summary.total,
+        successRate: diagnosticData.summary.rate,
+        failureRate: Math.round(failureRate),
+        failedTestDetails: diagnosticData.tests
+          .filter((t: any) => t.status === 'fail')
+          .map((t: any) => ({ name: t.name, details: t.details }))
+      };
+
+      // Calculate price adjustment based on diagnostic results
+      // Failure rate impacts price: -2% per failed test (max -20%)
+      const priceAdjustmentPercent = Math.max(-20, -2 * diagnosticData.summary.failed);
+
+      console.log(`[Diagnostic QR] Impact: ${diagnosticImpact.failureRate}% failure rate, ${priceAdjustmentPercent}% price adjustment`);
+
+      res.status(200).json({
+        ok: true,
+        diagnosticData: diagnosticImpact,
+        priceAdjustment: {
+          percentChange: priceAdjustmentPercent,
+          impact: priceAdjustmentPercent < 0 ? 'NEGATIVE' : 'NEUTRAL',
+          reason: diagnosticData.summary.failed > 0 
+            ? `${diagnosticData.summary.failed} test(s) failed - device reliability may be affected`
+            : 'All diagnostic tests passed - no price impact'
+        }
+      });
+    } catch (error) {
+      console.error('[Diagnostic QR] Error processing diagnostic data:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
   // Create HTTP server with the configured Express app

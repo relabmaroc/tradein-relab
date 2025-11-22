@@ -60,6 +60,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const scannerDivRef = useRef<HTMLDivElement>(null);
   const isInitializingRef = useRef(false);
+  const isProcessingRef = useRef(false);
 
   // Cleanup au démontage du composant
   useEffect(() => {
@@ -187,9 +188,21 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
   };
 
   const handleQRCodeScanned = async (decodedText: string) => {
+    // Prevent multiple simultaneous scans
+    if (isProcessingRef.current) return;
+    isProcessingRef.current = true;
+
     try {
       console.log('[QR Scanner] Processing scanned data...');
-      await stopScanning();
+
+      // Stop scanner directly without state update
+      if (scannerRef.current) {
+        try {
+          await scannerRef.current.stop();
+        } catch (e) {
+          console.log('[QR Scanner] Error stopping scanner:', e);
+        }
+      }
 
       console.log('[QR Scanner] Parsing JSON...');
       const parsedData: DiagnosticData = JSON.parse(decodedText);
@@ -201,6 +214,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
 
       console.log('[QR Scanner] ✅ QR code valid! Setting diagnostic data...');
       setDiagnosticData(parsedData);
+      setIsScanning(false);
       
       if (onScanComplete) {
         console.log('[QR Scanner] Calling onScanComplete callback...');
@@ -210,6 +224,8 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
       console.error('[QR Scanner] ❌ Error parsing QR code:', error);
       setScanError(`QR code invalide: ${error.message || 'Format non reconnu'}`);
       setIsScanning(false);
+    } finally {
+      isProcessingRef.current = false;
     }
   };
 

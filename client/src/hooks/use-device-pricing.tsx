@@ -84,23 +84,42 @@ export function useDevicePricing() {
       normalizedModel 
     });
 
-    // Rechercher par brand + model (tolérant aux synonymes)
-    const matchingDevice = devices.find(device => {
+    // Rechercher par brand + model avec matching exact prioritaire
+    // Étape 1: Chercher un match exact
+    let matchingDevice = devices.find(device => {
       const deviceBrand = normalizeBrand(device.brand || device.deviceType);
       const deviceModel = device.model.toLowerCase().trim();
       
       const brandMatch = deviceBrand === normalizedBrand;
-      const modelMatch = deviceModel.includes(normalizedModel) || 
-                         normalizedModel.includes(deviceModel);
+      const exactModelMatch = deviceModel === normalizedModel;
       
-      const isMatch = brandMatch && modelMatch;
-      
-      if (isMatch) {
-        console.log('✅ [getBasePrice] MATCH:', device);
-      }
-      
-      return isMatch;
+      return brandMatch && exactModelMatch;
     });
+    
+    // Étape 2: Si pas de match exact, chercher le plus long match partiel
+    if (!matchingDevice) {
+      const partialMatches = devices.filter(device => {
+        const deviceBrand = normalizeBrand(device.brand || device.deviceType);
+        const deviceModel = device.model.toLowerCase().trim();
+        
+        const brandMatch = deviceBrand === normalizedBrand;
+        const modelMatch = deviceModel.includes(normalizedModel) || 
+                           normalizedModel.includes(deviceModel);
+        
+        return brandMatch && modelMatch;
+      });
+      
+      // Trier par longueur de modèle (le plus court = le plus spécifique)
+      if (partialMatches.length > 0) {
+        partialMatches.sort((a, b) => a.model.length - b.model.length);
+        matchingDevice = partialMatches[0];
+        console.log('🔍 [getBasePrice] Match partiel trouvé (plus court):', matchingDevice);
+      }
+    }
+    
+    if (matchingDevice) {
+      console.log('✅ [getBasePrice] MATCH FINAL:', matchingDevice);
+    }
 
     if (matchingDevice) {
       console.log('✅ [getBasePrice] Prix trouvé:', matchingDevice.basePrice, 'DHS');

@@ -267,7 +267,7 @@ export default function Evaluation() {
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
   
-  // Recalculer le prix quand les données de pricing sont chargées
+  // Recalculer le prix ET les valuationFactors quand les données changent
   useEffect(() => {
     // Attendre que les données de pricing soient chargées ET qu'on ait un deviceInfo
     if (!isPricingDataLoading && tradeInData.deviceInfo) {
@@ -293,25 +293,32 @@ export default function Evaluation() {
         freshBasePrice
       });
       
-      // Mettre à jour valueRange si le prix a changé
-      if (freshBasePrice > 0 && tradeInData.valueRange) {
-        const currentMin = tradeInData.valueRange.min;
-        const currentMax = tradeInData.valueRange.max;
-        
-        // Si le prix actuel est 0 ou très bas, recalculer
-        if (currentMax < 100) {
-          console.log('🔄 [useEffect] Mise à jour du valueRange avec le nouveau prix de base');
-          setTradeInData(prev => ({
-            ...prev,
-            valueRange: {
-              min: Math.floor(freshBasePrice * 0.8),
-              max: Math.ceil(freshBasePrice * 1.2)
-            }
-          }));
-        }
+      // Calculer les facteurs de valorisation pour afficher les détails
+      const valuationFactors = calculateValuationFactors();
+      
+      console.log('💰 [useEffect] Facteurs de valorisation calculés:', valuationFactors);
+      
+      // Toujours mettre à jour si les valuationFactors ont changé
+      const factorsChanged = 
+        !tradeInData.pricingFactors ||
+        tradeInData.pricingFactors.finalPrice !== valuationFactors?.finalPrice ||
+        tradeInData.pricingFactors.basePrice !== valuationFactors?.basePrice ||
+        tradeInData.pricingFactors.adjustments.length !== valuationFactors?.adjustments.length;
+      
+      if (factorsChanged && valuationFactors) {
+        console.log('🔄 [useEffect] Mise à jour du valueRange et pricingFactors');
+        setTradeInData(prev => ({
+          ...prev,
+          valueRange: valuationFactors.finalPrice > 0 ? {
+            min: Math.floor(valuationFactors.finalPrice * 0.8),
+            max: Math.ceil(valuationFactors.finalPrice * 1.2)
+          } : prev.valueRange,
+          pricingFactors: valuationFactors,
+          evaluationValue: valuationFactors.finalPrice
+        }));
       }
     }
-  }, [isPricingDataLoading, tradeInData.deviceInfo, getBasePrice]);
+  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice]);
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();
@@ -2367,6 +2374,27 @@ export default function Evaluation() {
                       });
                       setAppModeResults(results);
                       
+                      // IMPORTANT: Hydrater deviceInfo avec les données du rapport QR
+                      console.log('📱 [QR Scanner] Hydratation de deviceInfo depuis le rapport:', data.device);
+                      setTradeInData(prev => ({
+                        ...prev,
+                        deviceInfo: {
+                          deviceType: 'Apple', // Les QR codes sont générés par app iOS
+                          deviceModel: data.device || prev.deviceInfo?.deviceModel || '',
+                          serialNumber: prev.deviceInfo?.serialNumber || '',
+                          specifications: prev.deviceInfo?.specifications || {},
+                          condition: prev.deviceInfo?.condition || 'Good'
+                        },
+                        reportData: {
+                          ...data,
+                          model: data.device,
+                          batteryCapacity: undefined, // Le QR code compact n'inclut pas ces données
+                          color: undefined,
+                          capacity: undefined,
+                          ios: data.os
+                        }
+                      }));
+                      
                       toast({
                         title: "✅ Diagnostic importé",
                         description: `${data.summary.passed}/${data.summary.total} tests réussis (${data.summary.rate}%)`,
@@ -2563,6 +2591,9 @@ export default function Evaluation() {
               evaluationValue={tradeInData.evaluationValue || 0}
               evaluationStatus={tradeInData.evaluationStatus || 'pending'}
               valuationFactors={tradeInData.pricingFactors}
+              reportData={tradeInData.reportData}
+              multiplePhotos={tradeInData.multiplePhotos}
+              testResults={tradeInData.testResults}
               onBack={() => setCurrentStep(3)}
               onAccept={handleAcceptOffer}
               onDecline={() => {
@@ -2573,12 +2604,9 @@ export default function Evaluation() {
                 setLocation('/');
               }}
               tradeInId={tradeInData.tradeInId}
-              testResults={tradeInData.testResults}
               structuredTestResults={tradeInData.structuredTestResults}
               iCloudDisableRequired={(tradeInData as any).contractRequirements?.iCloudDisableRequired}
               stepsCompleted={tradeInData.evaluationValue ? true : false}
-              reportData={tradeInData.reportData}
-              multiplePhotos={tradeInData.multiplePhotos}
             />
           )}
           

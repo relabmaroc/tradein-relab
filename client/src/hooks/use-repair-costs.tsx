@@ -30,10 +30,11 @@ export function useRepairCosts() {
    */
   const getRepairCost = (componentType: string, deviceType?: string, deviceModel?: string): number => {
     if (!repairCosts || repairCosts.length === 0) {
-      return getDefaultRepairCost(componentType);
+      // Pas de données uploadées = coût indisponible
+      return 0;
     }
 
-    // Rechercher le coût de réparation correspondant
+    // Rechercher le coût de réparation correspondant UNIQUEMENT dans la base uploadée
     const matchingRepair = repairCosts.find(repair => {
       const deviceTypeMatch = !deviceType || repair.deviceType === deviceType || repair.deviceType === 'All';
       const deviceModelMatch = !deviceModel || repair.deviceModel === deviceModel || repair.deviceModel === 'All';
@@ -42,28 +43,18 @@ export function useRepairCosts() {
       return deviceTypeMatch && deviceModelMatch && repairTypeMatch;
     });
 
-    if (matchingRepair) {
-      return matchingRepair.cost;
-    }
-
-    // Retourner un coût par défaut si aucune correspondance n'est trouvée
-    return getDefaultRepairCost(componentType);
+    // Retourner le coût trouvé ou 0 si pas trouvé (jamais de prix par défaut du code)
+    return matchingRepair ? matchingRepair.cost : 0;
   };
 
   /**
    * Fonction pour obtenir un coût de réparation par défaut
+   * UNIQUEMENT depuis la base de données uploadée - JAMAIS de prix hardcodés
    */
   const getDefaultRepairCost = (componentType: string): number => {
-    const defaultCosts: Record<string, number> = {
-      screen: 150,
-      back: 80,
-      camera: 100,
-      battery: 70,
-      button: 40,
-      speaker: 50
-    };
-
-    return defaultCosts[componentType] || 0;
+    // Retourner 0 si le composant n'existe pas dans la base
+    // Les coûts de réparation DOIVENT être uploadés via l'admin panel
+    return 0;
   };
 
   return {

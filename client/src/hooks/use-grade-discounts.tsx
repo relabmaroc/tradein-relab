@@ -31,54 +31,30 @@ export function useGradeDiscounts() {
    */
   const getDiscountForGrade = (grade: string, partType: 'screen' | 'back' = 'screen'): number => {
     if (!gradeDiscounts || gradeDiscounts.length === 0) {
-      return getDefaultDiscountForGrade(grade, partType);
+      // Pas de données uploadées = pas de décote
+      return 0;
     }
 
-    // Rechercher la décote correspondant au grade et au type de composant
+    // Rechercher la décote correspondant au grade et au type de composant UNIQUEMENT dans la base uploadée
     const matchingDiscount = gradeDiscounts.find(discount => 
       discount.gradeName.toLowerCase() === grade.toLowerCase() && 
       (!discount.partType || discount.partType === partType)
     );
 
-    // Si on trouve une décote spécifique à ce composant
-    if (matchingDiscount) {
-      return matchingDiscount.discountPercentage;
-    }
-
-    // Retourner une décote par défaut si aucune correspondance n'est trouvée
-    return getDefaultDiscountForGrade(grade, partType);
+    // Retourner la décote trouvée ou 0 si pas trouvée (jamais de décote par défaut du code)
+    return matchingDiscount ? matchingDiscount.discountPercentage : 0;
   };
 
   /**
    * Fonction pour obtenir une décote par défaut pour un grade
+   * UNIQUEMENT depuis la base de données uploadée - JAMAIS de valeurs hardcodées
    * @param grade Le grade (A+, A, B, etc.)
    * @param partType Type de composant ('screen', 'back', 'general')
    */
   const getDefaultDiscountForGrade = (grade: string, partType: 'screen' | 'back' = 'screen'): number => {
-    // Table des décotes par défaut pour l'écran (plus élevées car l'écran est crucial)
-    const screenDiscounts: Record<string, number> = {
-      'A+': 0,
-      'A': 10,
-      'B': 25,
-      'C': 45,
-      'D': 70
-    };
-    
-    // Table des décotes par défaut pour la coque arrière (moins élevées car moins impactantes)
-    const backDiscounts: Record<string, number> = {
-      'A+': 0,
-      'A': 3,
-      'B': 10,
-      'C': 25,
-      'D': 40
-    };
-    
-    // Sélectionner la bonne table en fonction du type de composant
-    if (partType === 'screen') {
-      return screenDiscounts[grade] || 40; // 40% par défaut pour l'écran
-    } else {
-      return backDiscounts[grade] || 25; // 25% par défaut pour la coque
-    }
+    // Retourner 0 si le grade n'existe pas dans la base
+    // Les décotes DOIVENT être uploadées via l'admin panel
+    return 0;
   };
 
   /**

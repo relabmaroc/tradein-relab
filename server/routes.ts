@@ -2688,6 +2688,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const devices = await storage.getAllDevicePricing();
       // Convert to array if it's an object
       const devicesArray = Array.isArray(devices) ? devices : Object.values(devices || {});
+      console.log('[Pricing] /api/pricing/devices returning', devicesArray.length, 'devices');
       res.set('Cache-Control', 'public, max-age=3600');
       res.json(devicesArray);
     } catch (error) {

@@ -4199,6 +4199,11 @@ class DrizzleStorage extends MemStorage {
     try {
       const result = await db.select().from(devicePricing);
       console.log('[DrizzleStorage] Retrieved', result.length, 'device prices from database');
+      // If database is empty, fallback to memory storage
+      if (result.length === 0) {
+        console.log('[DrizzleStorage] Database is empty, falling back to memory storage');
+        return super.getAllDevicePricing();
+      }
       return result;
     } catch (error) {
       console.error('[DrizzleStorage] Error getting device pricing from database:', error);

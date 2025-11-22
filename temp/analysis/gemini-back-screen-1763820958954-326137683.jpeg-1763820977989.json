@@ -1,0 +1,19 @@
+{
+  "material": "aluminium",
+  "material_justification": "Le cadre visible du smartphone présente une surface lisse et satinée, avec une couleur uniforme et claire (argenté/blanc/pastel). Les reflets sur le cadre sont nets et définis, mais ne sont ni diffus/mats avec une texture visible (excluant le titane brossé), ni extrêmement brillants avec un effet miroir prononcé (excluant l'acier inoxydable poli). L'absence de motif de fines lignes directionnelles parallèles et d'aspect granuleux confirme l'exclusion du titane brossé. Ces caractéristiques sont cohérentes avec l'aluminium anodisé, typique des modèles d'iPhone standard à bords plats (par exemple, iPhone 12/13/14).",
+  "overall_grade": "N/A",
+  "grade_justification": "L'image fournie montre l'avant du smartphone (l'écran) et une partie du cadre latéral, mais pas la coque arrière. Il est donc impossible d'attribuer une note globale à la coque arrière.",
+  "damages": {
+    "scratches": "Impossible d'évaluer la coque arrière car elle n'est pas visible sur l'image.",
+    "cracks": "Impossible d'évaluer la coque arrière car elle n'est pas visible sur l'image.",
+    "discoloration": "Impossible d'évaluer la coque arrière car elle n'est pas visible sur l'image.",
+    "oxidation": "Impossible d'évaluer la coque arrière car elle n'est pas visible sur l'image.",
+    "other_damages": "Impossible d'évaluer la coque arrière car elle n'est pas visible sur l'image."
+  },
+  "camera_lens_condition": "Impossible d'évaluer les lentilles de la caméra arrière car elles ne sont pas visibles sur l'image.",
+  "protective_film": "Présence d'un film/skin incertaine (pour la coque arrière non visible).",
+  "assessment_notes": "L'évaluation est limitée par le fait que l'image fournie ne montre pas la coque arrière du smartphone, mais son écran et une partie de son cadre. L'identification du matériau a été effectuée sur le cadre visible, qui est en aluminium anodisé. Aucune évaluation des dommages de la coque arrière n'a pu être réalisée conformément aux instructions, car cette partie de l'appareil n'est pas visible.",
+  "executionTime": 18382,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763820958954-326137683.jpeg"
+}

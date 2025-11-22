@@ -264,7 +264,6 @@ export default function GlobalAdminDashboard() {
       <Tabs defaultValue="shops" className="space-y-4">
         <TabsList>
           <TabsTrigger value="shops">Boutiques</TabsTrigger>
-          <TabsTrigger value="subscriptions">Abonnements</TabsTrigger>
           <TabsTrigger value="users">Utilisateurs</TabsTrigger>
         </TabsList>
 
@@ -426,51 +425,6 @@ export default function GlobalAdminDashboard() {
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Onglet Abonnements */}
-        <TabsContent value="subscriptions" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Tous les Abonnements</CardTitle>
-              <CardDescription>Vue d'ensemble de tous les abonnements actifs</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Boutique</TableHead>
-                    <TableHead>Plan</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead>Début</TableHead>
-                    <TableHead>Renouvellement</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {allSubscriptions?.map((sub) => {
-                    const shop = shops?.find(s => s.id === sub.shopId);
-                    return (
-                      <TableRow key={sub.id} data-testid={`row-subscription-${sub.id}`}>
-                        <TableCell>{sub.id}</TableCell>
-                        <TableCell className="font-medium">{shop?.name || "N/A"}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{sub.plan}</Badge>
-                        </TableCell>
-                        <TableCell>{getStatusBadge(sub.status)}</TableCell>
-                        <TableCell>
-                          {sub.startDate ? new Date(sub.startDate).toLocaleDateString() : "-"}
-                        </TableCell>
-                        <TableCell>
-                          {sub.renewalDate ? new Date(sub.renewalDate).toLocaleDateString() : "-"}
                         </TableCell>
                       </TableRow>
                     );

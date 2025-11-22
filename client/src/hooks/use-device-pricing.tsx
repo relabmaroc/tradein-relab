@@ -30,16 +30,20 @@ export function useDevicePricing() {
         if (!response.ok) {
           throw new Error(`API error: ${response.status}`);
         }
-        const data = await response.json() as DevicePricing[];
-        console.log('✅ [useDevicePricing] Appareils chargés depuis API:', data.length);
-        return data;
+        const data = await response.json();
+        console.log('✅ [useDevicePricing] Réponse reçue:', data);
+        console.log('✅ [useDevicePricing] Type:', typeof data, 'IsArray:', Array.isArray(data));
+        const devicesArray = Array.isArray(data) ? data : [];
+        console.log('✅ [useDevicePricing] Appareils chargés depuis API:', devicesArray.length);
+        return devicesArray;
       } catch (error) {
         console.error('❌ [useDevicePricing] Erreur lors du fetch:', error);
         throw error;
       }
     },
-    staleTime: 1000 * 60 * 60, // 1 hour
-    gcTime: 1000 * 60 * 60 * 2, // 2 hours
+    staleTime: 0,
+    gcTime: 0,
+    retry: 3,
   });
 
   /**

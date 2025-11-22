@@ -2685,11 +2685,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== PRICING ENDPOINTS (Authenticated Users) =====
   app.get('/api/pricing/devices', authenticate, async (req: Request, res: Response) => {
     try {
+      console.log('[Pricing] GET /api/pricing/devices called');
       const devices = await storage.getAllDevicePricing();
+      console.log('[Pricing] Raw devices from storage:', Array.isArray(devices) ? `Array of ${devices.length}` : typeof devices, devices?.length);
+      
       // Convert to array if it's an object
-      const devicesArray = Array.isArray(devices) ? devices : Object.values(devices || {});
+      const devicesArray = Array.isArray(devices) ? devices : (devices ? Object.values(devices) : []);
       console.log('[Pricing] /api/pricing/devices returning', devicesArray.length, 'devices');
-      res.set('Cache-Control', 'public, max-age=3600');
+      
+      if (devicesArray.length === 0) {
+        console.warn('[Pricing] ⚠️ WARNING: No devices returned! DB might be empty');
+      }
+      
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.json(devicesArray);
     } catch (error) {
       console.error('[Pricing] Error fetching devices:', error);

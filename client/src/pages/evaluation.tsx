@@ -869,30 +869,23 @@ export default function Evaluation() {
         }));
       }
       
-      // Batterie
+      // Batterie - Décote configurable: 0.7% par % manquant
       const batteryPart = technicalCategory.parts.find(part => part.partType === 'Batterie');
-      if (batteryPart && batteryPart.score < 80) {
-        // Déterminer la décote en fonction de la capacité de la batterie
+      if (batteryPart) {
         const batteryCapacity = batteryPart.score;
-        let batteryDecote = 0;
-        
-        if (batteryCapacity < 50) {
-          batteryDecote = 20; // 20% de décote pour une batterie très dégradée
-        } else if (batteryCapacity < 65) {
-          batteryDecote = 15; // 15% de décote
-        } else if (batteryCapacity < 80) {
-          batteryDecote = 10; // 10% de décote
-        }
+        const BATTERY_DISCOUNT_RATE = 0.7; // 0.7% de décote par % manquant
+        const percentageMissing = Math.max(0, 100 - batteryCapacity);
+        const batteryDecote = (percentageMissing * BATTERY_DISCOUNT_RATE);
         
         if (batteryDecote > 0) {
           const decoteValue = (basePrice * batteryDecote) / 100;
           finalPrice -= decoteValue;
           
           adjustments.push({
-            factor: 'Batterie dégradée',
+            factor: 'Décote batterie',
             impact: batteryDecote,
             isPercentage: true,
-            description: `Batterie à ${batteryCapacity}% de capacité, décote de ${batteryDecote}%`,
+            description: `Batterie à ${batteryCapacity}% → décote de ${batteryDecote.toFixed(2)}% (0.7% par % manquant)`,
             category: 'technical'
           });
         }

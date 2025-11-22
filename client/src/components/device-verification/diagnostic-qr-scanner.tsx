@@ -564,7 +564,8 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
               <div
                 id="qr-reader"
                 ref={scannerDivRef}
-                className="rounded-lg overflow-hidden border-2 border-primary"
+                className="rounded-lg overflow-hidden border-2 border-primary w-full"
+                style={{ height: '400px' }}
               />
               <Button
                 onClick={stopScanning}

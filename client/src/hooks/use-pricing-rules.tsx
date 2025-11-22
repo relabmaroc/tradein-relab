@@ -33,6 +33,7 @@ export interface SimplePricingRules {
   thresholds: RepairThreshold[];
   repairs: RepairCostRule[];
   roundingInterval: number;
+  batteryDiscountRate: number; // % de décote par % manquant de batterie
 }
 
 /**
@@ -180,5 +181,12 @@ export class PricingRulesUtil {
   static needsRepair(rules: SimplePricingRules, component: string, score: number): boolean {
     const threshold = this.getRepairThreshold(rules, component);
     return score < threshold;
+  }
+
+  /**
+   * Récupère le taux de décote batterie configurable
+   */
+  static getBatteryDiscountRate(rules: SimplePricingRules): number {
+    return rules.batteryDiscountRate || 0.7; // Défaut à 0.7% si non configuré
   }
 }

@@ -869,12 +869,12 @@ export default function Evaluation() {
         }));
       }
       
-      // Batterie - Décote configurable: obtenue depuis la base de données
+      // Batterie - Décote configurable: obtenue depuis les règles de pricing
       const batteryPart = technicalCategory.parts.find(part => part.partType === 'Batterie');
-      if (batteryPart) {
+      if (batteryPart && pricingRules) {
         const batteryCapacity = batteryPart.score;
         // Récupérer le taux de décote batterie depuis les règles de pricing
-        const batteryDiscountRate = pricingRules?.batteryDiscountRate || 0.7; // Valeur par défaut 0.7% si non configurée
+        const batteryDiscountRate = PricingRulesUtil.getBatteryDiscountRate(pricingRules);
         const percentageMissing = Math.max(0, 100 - batteryCapacity);
         const batteryDecote = (percentageMissing * batteryDiscountRate);
         

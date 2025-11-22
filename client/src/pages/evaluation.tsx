@@ -872,10 +872,10 @@ export default function Evaluation() {
     if (cosmeticCategory?.parts) {
       cosmeticCategory.parts.forEach(part => {
         // Utiliser le seuil configurable pour l'écran
-        const screenThreshold = rules ? PricingRulesUtil.getRepairThreshold(rules, 'Écran') : 60;
+        const screenThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Écran') : 60;
         if (part.partType === 'screen' && part.score < screenThreshold) {
           // L'écran est gravement endommagé et nécessite un remplacement
-          const screenRepairCost = rules ? PricingRulesUtil.getRepairCost(rules, 'screen') : getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          const screenRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'screen') : getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
           
           repairCosts.push({
             part: 'Écran',
@@ -896,10 +896,10 @@ export default function Evaluation() {
         }
         
         // Utiliser le seuil configurable pour le dos
-        const backThreshold = rules ? PricingRulesUtil.getRepairThreshold(rules, 'Dos') : 70;
+        const backThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Dos') : 70;
         if (part.partType === 'back' && part.score < backThreshold) {
           // Le dos de l'appareil est endommagé
-          const backRepairCost = rules ? PricingRulesUtil.getRepairCost(rules, 'back_glass') : getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+          const backRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'back_glass') : getRepairCostSync('back', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
           
           repairCosts.push({
             part: 'Coque arrière',
@@ -1125,8 +1125,8 @@ export default function Evaluation() {
     finalPrice = Math.max(0, finalPrice);
     
     // Arrondi configurable ou par défaut à 10€
-    if (rules && rules.roundingInterval) {
-      finalPrice = Math.round(finalPrice / rules.roundingInterval) * rules.roundingInterval;
+    if (pricingRules && pricingRules.roundingInterval) {
+      finalPrice = Math.round(finalPrice / pricingRules.roundingInterval) * pricingRules.roundingInterval;
     } else {
       // Arrondi par défaut à la dizaine
       finalPrice = Math.round(finalPrice / 10) * 10;

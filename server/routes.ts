@@ -841,6 +841,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET simple pricing rules (for battery discount, grades, etc.)
+  app.get('/api/admin/pricing-rules', authenticate, async (req: Request, res: Response) => {
+    try {
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      const rules = await storage.getSimplePricingRules();
+      res.status(200).json(rules);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
   // GET brands and models
   app.get('/api/devices/brands-models', async (req: Request, res: Response) => {
     try {

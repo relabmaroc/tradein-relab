@@ -91,18 +91,33 @@ export function useDevicePricing() {
     if (!deviceType) return 500;
     
     // Prix par défaut pour les appareils Apple
-    if (deviceType.toLowerCase() === 'apple') {
-      if (model?.includes('15 Pro')) return 1100;
-      if (model?.includes('15')) return 900;
-      if (model?.includes('14 Pro')) return 850;
-      if (model?.includes('14')) return 750;
-      if (model?.includes('13 Pro')) return 650;
-      if (model?.includes('13')) return 600;
-      if (model?.includes('12')) return 550;
-      if (model?.includes('11')) return 450;
-      if (model?.includes('XS')) return 350;
-      if (model?.includes('X')) return 300;
-      return 400; // Prix par défaut pour les iPhones
+    if (deviceType.toLowerCase() === 'apple' || deviceType.toLowerCase() === 'iphone') {
+      // iPhone 16
+      if (model?.toLowerCase().includes('16 pro max')) return 9200;
+      if (model?.toLowerCase().includes('16 pro')) return 8200;
+      if (model?.toLowerCase().includes('16 plus')) return 6000;
+      if (model?.toLowerCase().includes('16')) return 5800;
+      // iPhone 15
+      if (model?.toLowerCase().includes('15 pro max')) return 7300;
+      if (model?.toLowerCase().includes('15 pro')) return 6300;
+      if (model?.toLowerCase().includes('15 plus')) return 5000;
+      if (model?.toLowerCase().includes('15')) return 4800;
+      // iPhone 14
+      if (model?.toLowerCase().includes('14 pro max')) return 6000;
+      if (model?.toLowerCase().includes('14 pro')) return 4800;
+      if (model?.toLowerCase().includes('14 plus')) return 4000;
+      if (model?.toLowerCase().includes('14')) return 4000;
+      // iPhone 13
+      if (model?.toLowerCase().includes('13 pro max')) return 4300;
+      if (model?.toLowerCase().includes('13 pro')) return 3800;
+      if (model?.toLowerCase().includes('13 mini')) return 2500;
+      if (model?.toLowerCase().includes('13')) return 3000;
+      // iPhone 12
+      if (model?.toLowerCase().includes('12 pro max')) return 3000;
+      if (model?.toLowerCase().includes('12 pro')) return 2500;
+      if (model?.toLowerCase().includes('12 mini')) return 1500;
+      if (model?.toLowerCase().includes('12')) return 1800;
+      return 2000; // Prix par défaut pour les iPhones
     }
     
     // Prix par défaut pour les appareils Samsung

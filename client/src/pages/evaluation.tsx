@@ -1112,6 +1112,218 @@ export default function Evaluation() {
     return getDefaultRepairCost(componentType);
   };
 
+  /**
+   * Calcule et retourne les facteurs de pricing détaillés
+   * Cette fonction réutilise la logique de calculateEvaluationValue
+   * mais retourne l'objet complet au lieu de juste le prix final
+   */
+  const calculatePricingFactors = () => {
+    if (!tradeInData.deviceInfo) {
+      return {
+        basePrice: 0,
+        adjustments: [],
+        repairCosts: [],
+        finalPrice: 0
+      };
+    }
+    
+    // Vérifier la disponibilité de l'appareil
+    const deviceAvailable = isDeviceAvailable(
+      tradeInData.deviceInfo.deviceType,
+      tradeInData.deviceInfo.deviceType,
+      tradeInData.deviceInfo.deviceModel
+    );
+    
+    if (!deviceAvailable) {
+      return {
+        basePrice: 0,
+        adjustments: [],
+        repairCosts: [],
+        finalPrice: 0
+      };
+    }
+    
+    // Obtenir les données d'analyse organisées
+    const categoryAnalyses = organizeAnalysisData();
+    
+    // Obtenir le prix de base
+    const deviceInfo = tradeInData.deviceInfo;
+    let brand = 'Apple';
+    if (deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
+        deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
+      brand = 'Samsung';
+    } else if (deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
+               deviceInfo.deviceModel?.toLowerCase().includes('google')) {
+      brand = 'Google';
+    }
+    
+    const basePrice = calculateTotalPrice(
+      deviceInfo.deviceType,
+      brand,
+      deviceInfo.deviceModel,
+      deviceInfo.specifications
+    );
+    
+    let finalPrice = basePrice;
+    const adjustments: Array<{
+      factor: string;
+      impact: number;
+      isPercentage: boolean;
+      description: string;
+      category: string;
+    }> = [];
+    
+    const repairCosts: Array<{
+      part: string;
+      cost: number;
+      needsReplacement: boolean;
+    }> = [];
+    
+    const componentsWithRepairCost = new Set<string>();
+    
+    // 1. Vérifier les défauts cosmétiques qui nécessitent réparation
+    const cosmeticCategory = categoryAnalyses.find(cat => cat.category === 'Cosmétique');
+    if (cosmeticCategory?.parts) {
+      cosmeticCategory.parts.forEach(part => {
+        const screenThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Écran') : 60;
+        if (part.partType === 'screen' && part.score < screenThreshold) {
+          const screenRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'screen') : getRepairCostSync('screen', deviceInfo?.deviceType, deviceInfo?.deviceModel);
+          
+          repairCosts.push({
+            part: 'Écran',
+            cost: screenRepairCost,
+            needsReplacement: true
+          });
+          
+          adjustments.push({
+            factor: 'Écran endommagé',
+            impact: screenRepairCost,
+            isPercentage: false,
+            description: 'Coût de remplacement de l\'écran',
+            category: 'repair'
+          });
+          
+          finalPrice -= screenRepairCost;
+          componentsWithRepairCost.add('screen');
+        }
+        
+        const backThreshold = pricingRules ? PricingRulesUtil.getRepairThreshold(pricingRules, 'Dos') : 70;
+        if (part.partType === 'back' && part.score < backThreshold) {
+          const backRepairCost = pricingRules ? PricingRulesUtil.getRepairCost(pricingRules, 'back_glass') : getRepairCostSync('back', deviceInfo?.deviceType, deviceInfo?.deviceModel);
+          
+          repairCosts.push({
+            part: 'Coque arrière',
+            cost: backRepairCost,
+            needsReplacement: true
+          });
+          
+          adjustments.push({
+            factor: 'Coque arrière endommagée',
+            impact: backRepairCost,
+            isPercentage: false,
+            description: 'Coût de remplacement de la coque arrière',
+            category: 'repair'
+          });
+          
+          finalPrice -= backRepairCost;
+          componentsWithRepairCost.add('back');
+        }
+      });
+    }
+    
+    // 2. Appliquer décotes cosmétiques si pas de réparation
+    if (cosmeticCategory?.parts) {
+      cosmeticCategory.parts.forEach(part => {
+        let partType: 'screen' | 'back' | undefined;
+        let partName = '';
+        
+        if (part.partType.toLowerCase().includes('screen') || part.partType.toLowerCase().includes('écran')) {
+          partType = 'screen';
+          partName = 'Écran';
+        } else if (part.partType.toLowerCase().includes('back') || part.partType.toLowerCase().includes('coque') || part.partType.toLowerCase().includes('dos')) {
+          partType = 'back';
+          partName = 'Coque';
+        }
+        
+        if (partType && !componentsWithRepairCost.has(partType)) {
+          const decote = getDiscountForGrade(part.grade, partType);
+          
+          if (decote > 0) {
+            const decoteValue = (basePrice * decote) / 100;
+            finalPrice -= decoteValue;
+            
+            adjustments.push({
+              factor: `Grade ${partName} ${part.grade}`,
+              impact: decote,
+              isPercentage: true,
+              description: `Décote de ${decote}% pour l'état cosmétique du ${partName.toLowerCase()}`,
+              category: 'cosmetic'
+            });
+          }
+        }
+      });
+    }
+    
+    // 3. Coûts de réparation fonctionnels
+    const functionalCategory = categoryAnalyses.find(cat => cat.category === 'Fonctionnel');
+    if (functionalCategory?.parts) {
+      functionalCategory.parts.forEach(part => {
+        if (part.score < 50) {
+          let componentType = '';
+          let componentName = '';
+          
+          if (part.partType.includes('Caméra')) {
+            componentType = 'camera';
+            componentName = part.partType;
+          } else if (part.partType.includes('Batterie')) {
+            componentType = 'battery';
+            componentName = 'Batterie';
+          } else if (part.partType.includes('Bouton') || part.partType.includes('Port')) {
+            componentType = 'button';
+            componentName = part.partType;
+          }
+          
+          if (componentType) {
+            const repairCost = getRepairCostSync(componentType, deviceInfo?.deviceType, deviceInfo?.deviceModel);
+            
+            if (repairCost > 0) {
+              repairCosts.push({
+                part: componentName,
+                cost: repairCost,
+                needsReplacement: true
+              });
+              
+              finalPrice -= repairCost;
+              
+              adjustments.push({
+                factor: `${componentName} défectueux`,
+                impact: repairCost,
+                isPercentage: false,
+                description: `Coût de réparation de ${componentName}`,
+                category: 'repair'
+              });
+            }
+          }
+        }
+      });
+    }
+    
+    // 4. Arrondir le prix final
+    finalPrice = Math.max(0, finalPrice);
+    if (pricingRules?.roundingInterval) {
+      finalPrice = Math.round(finalPrice / pricingRules.roundingInterval) * pricingRules.roundingInterval;
+    } else {
+      finalPrice = Math.round(finalPrice / 10) * 10;
+    }
+    
+    return {
+      basePrice,
+      adjustments,
+      repairCosts,
+      finalPrice
+    };
+  };
+
   // Upload photo mutation
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {

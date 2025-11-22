@@ -112,16 +112,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
           { facingMode: 'environment' },
           {
             fps: 30,
-            qrbox: function(viewfinderWidth, viewfinderHeight) {
-              // Utiliser 95% de la largeur/hauteur pour une zone de scan maximale
-              const minEdgePercentage = 0.95;
-              const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
-              const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
-              return {
-                width: qrboxSize,
-                height: qrboxSize
-              };
-            },
+            qrbox: { width: 350, height: 350 },
             aspectRatio: 1.0
           },
           (decodedText) => {
@@ -597,8 +588,8 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
               <div
                 id="qr-reader"
                 ref={scannerDivRef}
-                className="rounded-lg overflow-hidden border-2 border-primary w-full"
-                style={{ height: '400px' }}
+                className="rounded-lg overflow-hidden border-2 border-primary mx-auto"
+                style={{ width: '400px', height: '400px' }}
               />
               <Button
                 onClick={stopScanning}

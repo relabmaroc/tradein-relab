@@ -47,6 +47,7 @@ interface DiagnosticQRScannerProps {
 }
 
 export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps) {
+  // ============ ALL HOOKS AT THE TOP ============
   const [isScanning, setIsScanning] = useState(false);
   const [isInitializing, setIsInitializing] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -62,131 +63,14 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
   const isInitializingRef = useRef(false);
   const isProcessingRef = useRef(false);
 
-  // Cleanup au démontage du composant
-  useEffect(() => {
-    return () => {
-      if (scannerRef.current) {
-        scannerRef.current.stop().catch(console.error);
-      }
-    };
-  }, []);
-
-  // Initialiser le scanner quand isScanning devient true
-  useEffect(() => {
-    if (!isScanning) return;
-    if (isInitializingRef.current) {
-      console.log('[QR Scanner] Already initializing, skipping...');
-      return;
-    }
-
-    const initScanner = async () => {
-      try {
-        isInitializingRef.current = true;
-        setIsInitializing(true);
-        setScanError(null);
-
-        // Attendre que le DOM soit bien rendu
-        await new Promise(resolve => setTimeout(resolve, 100));
-
-        if (!scannerDivRef.current) {
-          throw new Error('Scanner element not found');
-        }
-
-        // Si un scanner existe déjà, l'arrêter d'abord
-        if (scannerRef.current) {
-          console.log('[QR Scanner] Stopping existing scanner...');
-          try {
-            await scannerRef.current.stop();
-          } catch (e) {
-            console.log('[QR Scanner] Error stopping existing scanner:', e);
-          }
-          scannerRef.current = null;
-        }
-
-        const html5QrCode = new Html5Qrcode('qr-reader');
-        scannerRef.current = html5QrCode;
-
-        console.log('[QR Scanner] Starting camera...');
-        
-        await html5QrCode.start(
-          { facingMode: 'environment' },
-          {
-            fps: 30,
-            qrbox: { width: 350, height: 350 },
-            aspectRatio: 1.0
-          },
-          (decodedText) => {
-            console.log('[QR Scanner] QR Code detected:', decodedText.substring(0, 100) + '...');
-            handleQRCodeScanned(decodedText);
-          },
-          (errorMessage) => {
-            // Ignore scanning errors (normal when no QR in view)
-            // console.log('[QR Scanner] Scanning...', errorMessage);
-          }
-        );
-        
-        console.log('[QR Scanner] Camera started successfully');
-
-        setIsInitializing(false);
-        isInitializingRef.current = false;
-      } catch (error: any) {
-        console.error('Error starting scanner:', error);
-        let errorMessage = 'Impossible de démarrer la caméra.';
-        
-        if (error?.name === 'NotAllowedError') {
-          errorMessage = 'Accès à la caméra refusé. Veuillez autoriser l\'accès dans les paramètres de votre navigateur.';
-        } else if (error?.name === 'NotFoundError') {
-          errorMessage = 'Aucune caméra détectée sur cet appareil.';
-        } else if (error?.name === 'NotReadableError') {
-          errorMessage = 'La caméra est déjà utilisée par une autre application.';
-        } else if (error?.message) {
-          errorMessage = `Erreur: ${error.message}`;
-        }
-        
-        setScanError(errorMessage);
-        setIsScanning(false);
-        setIsInitializing(false);
-        isInitializingRef.current = false;
-      }
-    };
-
-    initScanner();
-
-    return () => {
-      if (scannerRef.current) {
-        scannerRef.current.stop().catch(console.error);
-        scannerRef.current = null;
-      }
-      isInitializingRef.current = false;
-    };
-  }, [isScanning]);
-
-  const startScanning = () => {
-    setScanError(null);
-    setIsScanning(true);
-  };
-
-  const stopScanning = async () => {
-    if (scannerRef.current) {
-      try {
-        await scannerRef.current.stop();
-        scannerRef.current = null;
-      } catch (error) {
-        console.error('Error stopping scanner:', error);
-      }
-    }
-    setIsScanning(false);
-  };
-
+  // ============ HANDLER DEFINED EARLY ============
   const handleQRCodeScanned = useCallback(async (decodedText: string) => {
-    // Prevent multiple simultaneous scans
     if (isProcessingRef.current) return;
     isProcessingRef.current = true;
 
     try {
       console.log('[QR Scanner] ✅ QR Code détecté! Taille du contenu:', decodedText.length, 'caractères');
 
-      // Stop scanner directly without state update
       if (scannerRef.current) {
         try {
           await scannerRef.current.stop();
@@ -237,6 +121,120 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
     }
   }, [onScanComplete]);
 
+  // ============ CLEANUP ============
+  useEffect(() => {
+    return () => {
+      if (scannerRef.current) {
+        scannerRef.current.stop().catch(console.error);
+      }
+    };
+  }, []);
+
+  // ============ SCANNER INITIALIZATION ============
+  useEffect(() => {
+    if (!isScanning) return;
+    if (isInitializingRef.current) {
+      console.log('[QR Scanner] Already initializing, skipping...');
+      return;
+    }
+
+    const initScanner = async () => {
+      try {
+        isInitializingRef.current = true;
+        setIsInitializing(true);
+        setScanError(null);
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+
+        if (!scannerDivRef.current) {
+          throw new Error('Scanner element not found');
+        }
+
+        if (scannerRef.current) {
+          console.log('[QR Scanner] Stopping existing scanner...');
+          try {
+            await scannerRef.current.stop();
+          } catch (e) {
+            console.log('[QR Scanner] Error stopping existing scanner:', e);
+          }
+          scannerRef.current = null;
+        }
+
+        const html5QrCode = new Html5Qrcode('qr-reader');
+        scannerRef.current = html5QrCode;
+
+        console.log('[QR Scanner] Starting camera...');
+        
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          {
+            fps: 30,
+            qrbox: { width: 350, height: 350 },
+            aspectRatio: 1.0
+          },
+          (decodedText) => {
+            console.log('[QR Scanner] QR Code detected:', decodedText.substring(0, 100) + '...');
+            handleQRCodeScanned(decodedText);
+          },
+          (errorMessage) => {
+            // Ignore scanning errors (normal when no QR in view)
+          }
+        );
+        
+        console.log('[QR Scanner] Camera started successfully');
+
+        setIsInitializing(false);
+        isInitializingRef.current = false;
+      } catch (error: any) {
+        console.error('Error starting scanner:', error);
+        let errorMessage = 'Impossible de démarrer la caméra.';
+        
+        if (error?.name === 'NotAllowedError') {
+          errorMessage = 'Accès à la caméra refusé. Veuillez autoriser l\'accès dans les paramètres de votre navigateur.';
+        } else if (error?.name === 'NotFoundError') {
+          errorMessage = 'Aucune caméra détectée sur cet appareil.';
+        } else if (error?.name === 'NotReadableError') {
+          errorMessage = 'La caméra est déjà utilisée par une autre application.';
+        } else if (error?.message) {
+          errorMessage = `Erreur: ${error.message}`;
+        }
+        
+        setScanError(errorMessage);
+        setIsScanning(false);
+        setIsInitializing(false);
+        isInitializingRef.current = false;
+      }
+    };
+
+    initScanner();
+
+    return () => {
+      if (scannerRef.current) {
+        scannerRef.current.stop().catch(console.error);
+        scannerRef.current = null;
+      }
+      isInitializingRef.current = false;
+    };
+  }, [isScanning, handleQRCodeScanned]);
+
+  // ============ HELPER FUNCTIONS ============
+  const startScanning = () => {
+    setScanError(null);
+    setIsScanning(true);
+  };
+
+  const stopScanning = async () => {
+    if (scannerRef.current) {
+      try {
+        await scannerRef.current.stop();
+        scannerRef.current = null;
+      } catch (error) {
+        console.error('Error stopping scanner:', error);
+      }
+    }
+    setIsScanning(false);
+  };
+
   const toggleGroup = (status: string) => {
     setExpandedGroups(prev => ({
       ...prev,
@@ -270,6 +268,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
     }
   };
 
+  // ============ CONDITIONAL RENDER AFTER ALL HOOKS ============
   if (diagnosticData) {
     const passedTests = getTestsByStatus('pass');
     const failedTests = getTestsByStatus('fail');

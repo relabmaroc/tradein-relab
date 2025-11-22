@@ -325,11 +325,20 @@ export default function Evaluation() {
   
   // Recalculer SPÉCIFIQUEMENT quand batteryCapacity change (depuis Step 1)
   useEffect(() => {
-    if (tradeInData.reportData?.batteryCapacity !== undefined && tradeInData.deviceInfo && pricingRules && !isPricingRulesLoading) {
-      console.log('🔄 [useEffect-Battery] DÉCLENCHÉ sur batteryCapacity:', tradeInData.reportData.batteryCapacity);
+    const batteryCapacity = tradeInData.reportData?.batteryCapacity;
+    const hasDeviceInfo = !!tradeInData.deviceInfo;
+    const hasPricingRules = !!pricingRules;
+    
+    if (batteryCapacity !== undefined && hasDeviceInfo && hasPricingRules) {
+      console.log('🔄 [useEffect-Battery] DÉCLENCHÉ - batterie:', batteryCapacity + '%');
+      console.log('🔄 [useEffect-Battery] Conditions OK: deviceInfo=', hasDeviceInfo, 'pricingRules=', hasPricingRules);
+      
       const valuationFactors = calculateValuationFactors();
-      if (valuationFactors) {
-        console.log('💾 [useEffect-Battery] Mise à jour pricingFactors avec batterie');
+      
+      console.log('🔄 [useEffect-Battery] valuationFactors retourné:', valuationFactors);
+      
+      if (valuationFactors && valuationFactors.finalPrice !== tradeInData.evaluationValue) {
+        console.log('💾 [useEffect-Battery] Mise à jour evaluationValue:', tradeInData.evaluationValue, '→', valuationFactors.finalPrice, 'DHS');
         setTradeInData(prev => ({
           ...prev,
           pricingFactors: valuationFactors,
@@ -337,7 +346,7 @@ export default function Evaluation() {
         }));
       }
     }
-  }, [tradeInData.reportData?.batteryCapacity, tradeInData.deviceInfo?.deviceModel, pricingRules, isPricingRulesLoading]);
+  }, [tradeInData.reportData?.batteryCapacity, pricingRules]);
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();

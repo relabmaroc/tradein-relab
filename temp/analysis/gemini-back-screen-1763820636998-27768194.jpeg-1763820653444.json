@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "Le matériau de la coque arrière est identifié comme du verre. Cette identification est basée sur plusieurs caractéristiques visuelles : \n1.  **Apparence et Texture :** La surface de la coque arrière est extrêmement lisse et parfaitement plane, sans aucune texture perceptible, ce qui est une caractéristique distinctive du verre. \n2.  **Reflets :** La surface produit des reflets très nets et clairs, comme un miroir, particulièrement visibles au centre et autour du module caméra, ce qui est typique du verre. \n3.  **Couleur :** La couleur violette vive et uniforme est appliquée sur le verre, ce qui est courant pour les modèles d'iPhone standard. \n4.  **Modèle Spécifique :** L'appareil est un iPhone 14 standard (non-Pro), reconnaissable à son système de double caméra disposé en diagonale et à ses bords plats. Les iPhone 12, 13 et 14 standard utilisent une coque arrière en verre et un cadre en aluminium anodisé. \n5.  **Exclusion des autres matériaux :** Le matériau n'est pas de l'aluminium anodisé (qui a une surface satinée/mate et des reflets moins brillants), ni du titane brossé (qui présente une texture visible et des reflets diffus, et n'est présent que sur les modèles Pro de l'iPhone 15 et ultérieurs), ni de l'acier inoxydable poli (qui a un effet miroir encore plus prononcé et est utilisé pour les cadres des modèles Pro antérieurs, mais pas pour la coque arrière principale).",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général, présentant des signes d'usure minimes et très superficiels, sans dommages majeurs visibles.",
+  "damages": {
+    "scratches": "Quelques micro-rayures extrêmement fines et superficielles sont potentiellement présentes sur la surface du verre, visibles uniquement sous certains angles de lumière (par exemple, une très légère marque sous le logo Apple et une autre près du bord inférieur droit). Ces marques sont très discrètes et n'affectent pas l'intégrité de la surface. Aucune rayure profonde ou importante n'est observée.",
+    "cracks": "Aucun.",
+    "discoloration": "Aucune décoloration n'est visible ; la couleur violette de la coque arrière est uniforme et vibrante.",
+    "oxidation": "Aucun.",
+    "other_damages": "Aucun autre dommage tel que des bosses, des déformations ou des résidus n'est visible sur la coque arrière."
+  },
+  "camera_lens_condition": "Les lentilles de caméra sont propres et sans dommage visible (pas de rayures, fissures ou poussière incrustée). Les anneaux métalliques autour des lentilles sont également en excellent état.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme étant du verre pour la coque arrière (modèle iPhone 14 standard) a été essentielle pour l'évaluation. Cela a permis de distinguer clairement les reflets de lumière (non considérés comme des défauts) des éventuelles micro-rayures. La surface est très propre, et les quelques marques observées sont extrêmement superficielles, ce qui justifie une note 'A'. L'absence de film protecteur confirme que l'évaluation porte directement sur le verre de la coque arrière.",
+  "executionTime": 15764,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763820636998-27768194.jpeg"
+}

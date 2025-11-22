@@ -293,10 +293,20 @@ export default function Evaluation() {
     
     const deviceInfo = tradeInData.deviceInfo;
     
+    // Déterminer la brand à partir du modèle de l'appareil
+    let brand = 'Apple'; // Default to Apple
+    if (deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
+        deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
+      brand = 'Samsung';
+    } else if (deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
+               deviceInfo.deviceModel?.toLowerCase().includes('google')) {
+      brand = 'Google';
+    }
+    
     // Calculer le prix de base en utilisant notre hook
     const basePrice = calculateTotalPrice(
       deviceInfo.deviceType,
-      deviceInfo.deviceType, // Utiliser deviceType comme brand si non spécifié
+      brand, // Utiliser la brand détectée
       deviceInfo.deviceModel,
       deviceInfo.specifications
     );
@@ -717,10 +727,20 @@ export default function Evaluation() {
     // Obtenir le prix de base maximal pour l'appareil en utilisant le hook
     const deviceInfo = tradeInData.deviceInfo;
     
+    // Déterminer la brand à partir du modèle de l'appareil
+    let brand = 'Apple'; // Default to Apple
+    if (deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
+        deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
+      brand = 'Samsung';
+    } else if (deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
+               deviceInfo.deviceModel?.toLowerCase().includes('google')) {
+      brand = 'Google';
+    }
+    
     // Calculer le prix de base en utilisant le hook
     const basePrice = calculateTotalPrice(
       deviceInfo.deviceType,
-      deviceInfo.deviceType, // Utiliser deviceType comme brand si non spécifié
+      brand, // Utiliser la brand détectée
       deviceInfo.deviceModel,
       deviceInfo.specifications
     );
@@ -1766,33 +1786,42 @@ export default function Evaluation() {
                     ].filter((test): test is TestResult => test !== undefined)
                   };
                   
-                  // Calcul du score global basé sur les résultats des tests
-                  const successCount = testResults.filter(test => test.status === 'success').length;
-                  const evaluationValue = Math.round(successCount / testResults.length * 500) + 200;
+                  // Set device info first so we can calculate price
+                  const deviceInfoData = {
+                    deviceType: 'Apple',
+                    deviceModel: reportData.model || '',
+                    serialNumber: reportData.serial || '',
+                    specifications: {
+                      'Modèle': reportData.model || '',
+                      'Couleur': reportData.color || '',
+                      'Capacité': reportData.capacity || '',
+                      'Sales Model': reportData.salesModel || '',
+                      'Sales Area': reportData.salesArea || '',
+                      'Model Number': reportData.modelNumber || '',
+                      'iOS Version': reportData.ios || '',
+                      'Batterie': reportData.batteryHealth || '',
+                      'Niveau batterie': `${reportData.batteryCapacity}%`,
+                      'Stockage': `${reportData.storageTotal}GB (${reportData.storagePercentage}% utilisé)`,
+                      'IMEI': reportData.imei || ''
+                    },
+                    condition: 'Good'
+                  };
+                  
+                  // Calculate base price from database using device model
+                  const basePriceFromDB = getBasePrice('Apple', 'Apple', reportData.model);
+                  
+                  // Use database price, or calculate from test results if not found
+                  const evaluationValue = basePriceFromDB > 0 
+                    ? basePriceFromDB 
+                    : Math.round(testResults.filter(test => test.status === 'success').length / testResults.length * 500) + 200;
                   
                   setTradeInData(prev => ({
                     ...prev,
-                    deviceInfo: {
-                      deviceType: 'Apple',
-                      deviceModel: reportData.model || '',
-                      serialNumber: reportData.serial || '',
-                      specifications: {
-                        ...prev.deviceInfo?.specifications,
-                        'Modèle': reportData.model || '',
-                        'Couleur': reportData.color || '',
-                        'Capacité': reportData.capacity || '',
-                        'Sales Model': reportData.salesModel || '',
-                        'Sales Area': reportData.salesArea || '',
-                        'Model Number': reportData.modelNumber || '',
-                        'iOS Version': reportData.ios || '',
-                        'Batterie': reportData.batteryHealth || '',
-                        'Niveau batterie': `${reportData.batteryCapacity}%`,
-                        'Stockage': `${reportData.storageTotal}GB (${reportData.storagePercentage}% utilisé)`,
-                        'IMEI': reportData.imei || ''
-                      },
-                      condition: 'Good'
+                    deviceInfo: deviceInfoData,
+                    valueRange: { 
+                      min: Math.floor(evaluationValue * 0.8), 
+                      max: Math.ceil(evaluationValue * 1.2) 
                     },
-                    valueRange: { min: 350, max: 650 },
                     reportData: reportData,
                     testResults: testResults,
                     structuredTestResults: structuredTestResults,

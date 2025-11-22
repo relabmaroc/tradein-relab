@@ -34,11 +34,17 @@ export function useDevicePricing() {
       return getDefaultBasePrice(deviceType, model);
     }
 
+    // Normaliser les inputs
+    const normalizedDeviceType = deviceType.toLowerCase().trim();
+    const normalizedBrand = brand?.toLowerCase().trim();
+    const normalizedModel = model.toLowerCase().trim();
+
     // Rechercher l'appareil correspondant au type et au modèle
     const matchingDevice = devicePricing.find(device => {
-      const deviceTypeMatch = device.deviceType.toLowerCase() === deviceType.toLowerCase();
-      const brandMatch = !brand || device.brand.toLowerCase() === brand.toLowerCase();
-      const modelMatch = device.model.toLowerCase().includes(model.toLowerCase());
+      const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
+      const brandMatch = !normalizedBrand || device.brand.toLowerCase().trim() === normalizedBrand;
+      const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
+                         normalizedModel.includes(device.model.toLowerCase().trim());
       
       return deviceTypeMatch && brandMatch && modelMatch;
     });

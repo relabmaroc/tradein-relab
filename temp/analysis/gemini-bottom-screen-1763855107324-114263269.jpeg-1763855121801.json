@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée de couleur argentée claire, sans texture brossée visible ni effet miroir. Les reflets sont nets et réguliers, caractéristiques de l'aluminium anodisé.",
+  "overall_grade": "B",
+  "grade_justification": "La présence de plusieurs petits impacts/éclats (chips) sur le cadre en aluminium de la tranche inférieure, notamment près du port de charge et des grilles de haut-parleur, limite la note à B.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles très légères sont présentes sur la surface, mais les impacts sont plus prédominants.",
+    "impacts": "Plusieurs petits impacts/éclats sont visibles : un éclat sombre à droite du port de charge près de la vis inférieure, un autre au-dessus de la vis supérieure, et de très petits points sombres autour des trous des grilles de haut-parleur qui pourraient être de minuscules éclats ou de la saleté incrustée.",
+    "cracks": "Aucun",
+    "discoloration": "Aucune décoloration de la peinture/finition n'est visible sur la tranche.",
+    "oxidation": "Aucun signe d'oxydation.",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est globalement uniforme et intacte, sans usure générale ni ternissement. Les petits impacts sont localisés et n'affectent pas l'intégrité globale de la finition.",
+  "port_condition": "Le port de charge est propre et sans dommage visible à l'intérieur. Les bords extérieurs du port présentent de très légers signes d'usure superficielle, mais les impacts majeurs sont sur le cadre adjacent.",
+  "speaker_grills_condition": "Les grilles sont légèrement encrassées par de la poussière/saleté à l'intérieur des trous, mais les grilles elles-mêmes ne sont pas déformées ou abîmées structurellement.",
+  "microphone_condition": "Le microphone (situé dans l'une des grilles) semble propre et non obstrué visuellement.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les petits points sombres autour des grilles de haut-parleur sont difficiles à distinguer avec certitude entre de la saleté incrustée et de minuscules éclats de l'anodisation. Cependant, les marques près du port de charge sont clairement des impacts. Un nettoyage des grilles est recommandé.",
+  "executionTime": 14476,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763855107324-114263269.jpeg"
+}

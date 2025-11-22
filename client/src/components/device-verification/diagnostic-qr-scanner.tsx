@@ -113,8 +113,8 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
           {
             fps: 30,
             qrbox: function(viewfinderWidth, viewfinderHeight) {
-              // Utiliser 70% de la largeur/hauteur pour une zone de scan plus grande
-              const minEdgePercentage = 0.7;
+              // Utiliser 95% de la largeur/hauteur pour une zone de scan maximale
+              const minEdgePercentage = 0.95;
               const minEdgeSize = Math.min(viewfinderWidth, viewfinderHeight);
               const qrboxSize = Math.floor(minEdgeSize * minEdgePercentage);
               return {
@@ -193,39 +193,56 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
     isProcessingRef.current = true;
 
     try {
-      console.log('[QR Scanner] Processing scanned data...');
+      console.log('[QR Scanner] ✅ QR Code détecté! Taille du contenu:', decodedText.length, 'caractères');
 
       // Stop scanner directly without state update
       if (scannerRef.current) {
         try {
           await scannerRef.current.stop();
         } catch (e) {
-          console.log('[QR Scanner] Error stopping scanner:', e);
+          console.log('[QR Scanner] Erreur arrêt scanner:', e);
         }
       }
 
       console.log('[QR Scanner] Parsing JSON...');
-      const parsedData: DiagnosticData = JSON.parse(decodedText);
+      let parsedData: DiagnosticData;
+      
+      try {
+        parsedData = JSON.parse(decodedText);
+      } catch (parseError) {
+        console.error('[QR Scanner] ❌ JSON invalide:', parseError);
+        throw new Error(`JSON invalide: ${(parseError as Error).message}`);
+      }
+
+      console.log('[QR Scanner] Données parsées:', JSON.stringify(parsedData, null, 2));
 
       console.log('[QR Scanner] Validating data structure...');
       if (!parsedData.app || !parsedData.device || !parsedData.summary || !parsedData.tests) {
-        throw new Error('Format de QR code invalide - champs manquants');
+        const missing = [];
+        if (!parsedData.app) missing.push('app');
+        if (!parsedData.device) missing.push('device');
+        if (!parsedData.summary) missing.push('summary');
+        if (!parsedData.tests) missing.push('tests');
+        throw new Error(`Champs manquants: ${missing.join(', ')}`);
       }
 
-      console.log('[QR Scanner] ✅ QR code valid! Setting diagnostic data...');
+      console.log('[QR Scanner] ✅ QR code valide! Tests:', parsedData.summary.total);
       setDiagnosticData(parsedData);
       setIsScanning(false);
       
       if (onScanComplete) {
-        console.log('[QR Scanner] Calling onScanComplete callback...');
+        console.log('[QR Scanner] Callback onScanComplete appelé...');
         onScanComplete(parsedData);
       }
     } catch (error: any) {
-      console.error('[QR Scanner] ❌ Error parsing QR code:', error);
-      setScanError(`QR code invalide: ${error.message || 'Format non reconnu'}`);
+      console.error('[QR Scanner] ❌ Erreur:', error.message);
+      setScanError(`Erreur QR: ${error.message || 'Format non reconnu'}`);
       setIsScanning(false);
-    } finally {
       isProcessingRef.current = false;
+    } finally {
+      if (isProcessingRef.current) {
+        isProcessingRef.current = false;
+      }
     }
   }, [onScanComplete]);
 

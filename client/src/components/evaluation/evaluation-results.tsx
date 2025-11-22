@@ -240,6 +240,12 @@ export default function EvaluationResults({
                 adjustments={valuationFactors.adjustments}
                 repairCosts={valuationFactors.repairCosts || []}
                 finalPrice={valuationFactors.finalPrice}
+                reportData={deviceInfo?.specifications ? Object.entries(deviceInfo.specifications).reduce((acc: any, [key, val]) => {
+                  acc[key.toLowerCase().replace(/\s+/g, '')] = val;
+                  return acc;
+                }, {}) : undefined}
+                multiplePhotos={[]}
+                testResults={testResults}
               />
             )}
           </div>

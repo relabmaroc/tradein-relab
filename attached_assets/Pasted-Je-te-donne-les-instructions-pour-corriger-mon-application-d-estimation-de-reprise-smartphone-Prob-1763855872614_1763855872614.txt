@@ -1,0 +1,69 @@
+Je te donne les instructions pour corriger mon application d’estimation de reprise smartphone.
+
+Problème actuel :
+- Chaque analyse d’image renvoie un JSON cosmétique au format :
+{
+  "material": "...",
+  "overall_grade": "A",
+  "damages": {...}
+}
+- Ces résultats ne sont pas transformés en partAnalysis
+- Mon moteur de pricing ne déclenche aucune décote cosmétique car partAnalysis reste vide
+
+Ce que tu dois faire :
+1. Ajouter une fonction de conversion des résultats Gemini en partAnalysis :
+   - Lire overall_grade
+   - Convertir A+, A-, B+, B-, etc. en A/B/C/D
+   - Associer le grade au bon partType selon l’image analysée
+
+Voici la correspondance exacte des parties selon mon interface :
+
+Écran Éteint  ---> partType = "Écran"
+Coque Arrière ---> partType = "Dos"
+Côté Haut     ---> partType = "Châssis"
+Côté Bas      ---> partType = "Châssis"
+Côté Gauche   ---> partType = "Châssis"
+Côté Droit    ---> partType = "Châssis"
+
+2. Modifier le workflow d’analyse existant pour que :
+   - après chaque analyse d’image, la conversion soit appliquée
+   - le résultat soit ajouté dans tradeInData.partAnalysis (push, pas overwrite)
+   - partAnalysis soit disponible avant le calcul du prix
+
+3. Garantir ensuite que :
+   - adjustments contient bien des décotes cosmétiques
+   - la moyenne de la coque (partType = "Châssis") soit calculée
+   - finalPrice < basePrice lorsque grades B/C/D sont présents
+
+IMPORTANT :
+- Ne pas modifier le calcul batterie
+- Ne pas modifier le basePrice
+- Ne pas modifier le calcul cumulatif existant
+- Ne pas changer les règles de pricing
+- Ne pas changer l’UI
+
+Livrable attendu :
+✅ le code complet à ajouter
+✅ avec l’emplacement exact
+✅ aucune partie manquante
+✅ sans TODO, sans placeholder
+✅ compatible avec le système actuel
+✅ garantit que des décotes cosmétiques s’appliquent bien
+
+Objectif final :
+tradeInData.partAnalysis doit ressembler à :
+
+[
+  { "partType": "Écran", "grade": "B" },
+  { "partType": "Dos", "grade": "C" },
+  { "partType": "Châssis", "grade": "B" },
+  { "partType": "Châssis", "grade": "C" },
+  { "partType": "Châssis", "grade": "B" },
+  { "partType": "Châssis", "grade": "C" }
+]
+
+Et mon moteur doit alors appliquer automatiquement :
+- décote écran
+- décote dos
+- moyenne décote châssis
+- cumul

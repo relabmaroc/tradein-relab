@@ -547,7 +547,7 @@ export default function ReportAnalysis({
           <Button
             onClick={onContinue}
             className="inline-flex items-center"
-            disabled={isUploading && !reportData && !photoUrl} // Désactiver seulement pendant l'upload initial
+            disabled={!uploadedImage && !reportData && !photoUrl} // Activer dès qu'une image est uploadée
           >
             Continuer
             <ArrowRight className="ml-2 h-4 w-4" />

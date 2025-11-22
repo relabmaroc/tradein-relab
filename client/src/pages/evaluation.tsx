@@ -1154,16 +1154,8 @@ export default function Evaluation() {
     // Obtenir les données d'analyse organisées
     const categoryAnalyses = organizeAnalysisData();
     
-    // Obtenir le prix de base
+    // Obtenir le prix de base (brand déjà déterminé plus haut)
     const deviceInfo = tradeInData.deviceInfo;
-    let brand = 'Apple';
-    if (deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
-        deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
-      brand = 'Samsung';
-    } else if (deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
-               deviceInfo.deviceModel?.toLowerCase().includes('google')) {
-      brand = 'Google';
-    }
     
     const basePrice = calculateTotalPrice(
       deviceInfo.deviceType,

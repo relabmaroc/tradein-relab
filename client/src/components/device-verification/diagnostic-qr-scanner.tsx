@@ -42,6 +42,18 @@ interface DiagnosticData {
   tests: DiagnosticTest[];
 }
 
+// Compact format from iOS app
+interface CompactDiagnosticData {
+  d: string; // device
+  t: number; // total tests
+  p: number; // passed
+  f: number; // failed
+  s: number; // skipped
+  r: number; // success rate
+  ts: number; // timestamp
+  l: string[]; // test list format: "TestName:status"
+}
+
 interface DiagnosticQRScannerProps {
   onScanComplete?: (data: DiagnosticData) => void;
 }
@@ -63,6 +75,41 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
   const isInitializingRef = useRef(false);
   const isProcessingRef = useRef(false);
 
+  // ============ CONVERSION FUNCTION ============
+  const convertCompactFormat = (compact: CompactDiagnosticData): DiagnosticData => {
+    // Parse test list: "TestName:status" format (p=pass, f=fail, s=skip)
+    const statusMap: Record<string, 'pass' | 'fail' | 'skip'> = {
+      'p': 'pass',
+      'f': 'fail',
+      's': 'skip'
+    };
+
+    const tests = compact.l.map((testStr) => {
+      const [name, statusChar] = testStr.split(':');
+      const status = statusMap[statusChar] || 'skip';
+      return {
+        name: name || 'Unknown Test',
+        status,
+        details: undefined
+      };
+    });
+
+    return {
+      app: 'iOS Device Diagnostics',
+      device: compact.d,
+      os: 'iOS',
+      date: new Date(compact.ts * 1000).toLocaleString('fr-FR'),
+      summary: {
+        total: compact.t,
+        passed: compact.p,
+        failed: compact.f,
+        skipped: compact.s,
+        rate: compact.r
+      },
+      tests
+    };
+  };
+
   // ============ HANDLER DEFINED EARLY ============
   const handleQRCodeScanned = useCallback(async (decodedText: string) => {
     if (isProcessingRef.current) return;
@@ -80,7 +127,7 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
       }
 
       console.log('[QR Scanner] Parsing JSON...');
-      let parsedData: DiagnosticData;
+      let parsedData: any;
       
       try {
         parsedData = JSON.parse(decodedText);
@@ -89,25 +136,28 @@ export function DiagnosticQRScanner({ onScanComplete }: DiagnosticQRScannerProps
         throw new Error(`JSON invalide: ${(parseError as Error).message}`);
       }
 
-      console.log('[QR Scanner] Données parsées:', JSON.stringify(parsedData, null, 2));
+      console.log('[QR Scanner] Données brutes:', JSON.stringify(parsedData, null, 2));
 
-      console.log('[QR Scanner] Validating data structure...');
-      if (!parsedData.app || !parsedData.device || !parsedData.summary || !parsedData.tests) {
-        const missing = [];
-        if (!parsedData.app) missing.push('app');
-        if (!parsedData.device) missing.push('device');
-        if (!parsedData.summary) missing.push('summary');
-        if (!parsedData.tests) missing.push('tests');
-        throw new Error(`Champs manquants: ${missing.join(', ')}`);
+      // Check if it's compact format (from iOS app) or full format
+      let diagnosticData: DiagnosticData;
+      
+      if (parsedData.d && parsedData.t !== undefined && parsedData.l) {
+        console.log('[QR Scanner] Format compact détecté (iOS app)');
+        diagnosticData = convertCompactFormat(parsedData as CompactDiagnosticData);
+      } else if (parsedData.app && parsedData.device && parsedData.summary && parsedData.tests) {
+        console.log('[QR Scanner] Format complet détecté');
+        diagnosticData = parsedData as DiagnosticData;
+      } else {
+        throw new Error('Format QR non reconnu - doit contenir soit (d, t, l...) soit (app, device, summary, tests)');
       }
 
-      console.log('[QR Scanner] ✅ QR code valide! Tests:', parsedData.summary.total);
-      setDiagnosticData(parsedData);
+      console.log('[QR Scanner] ✅ QR code valide! Tests:', diagnosticData.summary.total);
+      setDiagnosticData(diagnosticData);
       setIsScanning(false);
       
       if (onScanComplete) {
         console.log('[QR Scanner] Callback onScanComplete appelé...');
-        onScanComplete(parsedData);
+        onScanComplete(diagnosticData);
       }
     } catch (error: any) {
       console.error('[QR Scanner] ❌ Erreur:', error.message);

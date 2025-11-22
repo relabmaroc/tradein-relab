@@ -1629,18 +1629,26 @@ export default function Evaluation() {
                 onAnalysisComplete={(reportData) => {
                   console.log("Rapport analysé:", reportData);
                   
+                  // Helper pour mapper l'authenticité aux status
+                  const getAuthStatus = (auth: string | undefined): 'success' | 'failure' | 'pending' => {
+                    if (auth === 'Original') return 'success';
+                    if (auth === 'Changé') return 'failure';
+                    if (auth === 'Décision utilisateur requise') return 'pending';
+                    return 'failure';
+                  };
+                  
                   // Création des données de test pour l'évaluation finale avec nouvelles informations
                   const testResults: TestResult[] = [
                     { name: 'Niveau batterie', status: reportData.batteryCapacity > 80 ? 'success' : 'failure', details: `${reportData.batteryCapacity}% (Battery Life)` },
-                    { name: 'Écran original', status: reportData.componentAuthenticity?.ecran === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.ecran || 'Non vérifié' },
-                    { name: 'Caméra arrière', status: reportData.componentAuthenticity?.cameraArriere === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.cameraArriere || 'Non vérifié' },
-                    { name: 'Caméra avant', status: reportData.componentAuthenticity?.cameraAvant === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.cameraAvant || 'Non vérifié' },
-                    { name: 'Batterie originale', status: reportData.componentAuthenticity?.batterie === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.batterie || 'Non vérifié' },
-                    { name: 'Bluetooth', status: reportData.componentAuthenticity?.bluetooth === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.bluetooth || 'Non vérifié' },
-                    { name: 'WiFi', status: reportData.componentAuthenticity?.wifi === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.wifi || 'Non vérifié' },
-                    { name: 'Cellular', status: reportData.componentAuthenticity?.cellular === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.cellular || 'Non vérifié' },
-                    { name: 'Carte mère', status: reportData.componentAuthenticity?.carteMere === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.carteMere || 'Non vérifié' },
-                    { name: 'Serial Number', status: reportData.componentAuthenticity?.serialNumber === 'Original' ? 'success' : 'failure', details: reportData.componentAuthenticity?.serialNumber || 'Non vérifié' },
+                    { name: 'Écran original', status: getAuthStatus(reportData.componentAuthenticity?.ecran), details: reportData.componentAuthenticity?.ecran || 'Non vérifié' },
+                    { name: 'Caméra arrière', status: getAuthStatus(reportData.componentAuthenticity?.cameraArriere), details: reportData.componentAuthenticity?.cameraArriere || 'Non vérifié' },
+                    { name: 'Caméra avant', status: getAuthStatus(reportData.componentAuthenticity?.cameraAvant), details: reportData.componentAuthenticity?.cameraAvant || 'Non vérifié' },
+                    { name: 'Batterie originale', status: getAuthStatus(reportData.componentAuthenticity?.batterie), details: reportData.componentAuthenticity?.batterie || 'Non vérifié' },
+                    { name: 'Bluetooth', status: getAuthStatus(reportData.componentAuthenticity?.bluetooth), details: reportData.componentAuthenticity?.bluetooth || 'Non vérifié' },
+                    { name: 'WiFi', status: getAuthStatus(reportData.componentAuthenticity?.wifi), details: reportData.componentAuthenticity?.wifi || 'Non vérifié' },
+                    { name: 'Cellular', status: getAuthStatus(reportData.componentAuthenticity?.cellular), details: reportData.componentAuthenticity?.cellular || 'Non vérifié' },
+                    { name: 'Carte mère', status: getAuthStatus(reportData.componentAuthenticity?.carteMere), details: reportData.componentAuthenticity?.carteMere || 'Non vérifié' },
+                    { name: 'Serial Number', status: getAuthStatus(reportData.componentAuthenticity?.serialNumber), details: reportData.componentAuthenticity?.serialNumber || 'Non vérifié' },
                     { name: 'Stockage disponible', status: reportData.storagePercentage < 90 ? 'success' : 'failure', details: `${reportData.storageAvailable}GB libre` },
                     { name: 'Verrou iCloud', status: reportData.securityStatus?.iCloudLock === 'Unlocked' ? 'success' : 'failure', details: reportData.securityStatus?.iCloudLock || 'Non vérifié' }
                   ];
@@ -1709,12 +1717,12 @@ export default function Evaluation() {
                   }));
                 }}
                 onContinue={() => {
-                  // Passer à l'étape de photographie de l'appareil (tests cosmétiques)
+                  // Passer à l'étape de photographie même si l'analyse est en cours (background)
                   setCurrentStep(1);
                   
                   toast({
-                    title: "Prochaine étape",
-                    description: "Veuillez prendre des photos de l'appareil pour l'évaluation cosmétique",
+                    title: "Analyse en cours",
+                    description: "L'analyse continue en arrière-plan. Passons à la prochaine étape.",
                   });
                 }}
                 onSkip={() => setCurrentStep(1)}

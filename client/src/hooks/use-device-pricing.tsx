@@ -48,15 +48,22 @@ export function useDevicePricing() {
     gcTime: 1000 * 60 * 10, // 10 minutes
     retry: 2,
   });
+  
+  // Assurer que devicePricing est toujours un array
+  const devicePricingArray = Array.isArray(devicePricing) 
+    ? devicePricing 
+    : (devicePricing && typeof devicePricing === 'object' 
+        ? Object.values(devicePricing) 
+        : []);
 
   /**
    * Obtenir le prix de base pour un modèle d'appareil spécifique
    */
   const getBasePrice = (deviceType?: string, brand?: string, model?: string): number => {
     console.log('🔍 [getBasePrice] Recherche de prix pour:', { deviceType, brand, model });
-    console.log('🔍 [getBasePrice] Données disponibles:', devicePricing?.length || 0, 'appareils');
+    console.log('🔍 [getBasePrice] Données disponibles:', devicePricingArray.length, 'appareils');
     
-    if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0 || !deviceType || !model) {
+    if (!devicePricingArray || devicePricingArray.length === 0 || !deviceType || !model) {
       console.log('❌ [getBasePrice] Pas de données ou paramètres manquants');
       return getDefaultBasePrice(deviceType, model);
     }
@@ -73,7 +80,7 @@ export function useDevicePricing() {
     });
 
     // Rechercher l'appareil correspondant au type et au modèle
-    const matchingDevice = devicePricing.find(device => {
+    const matchingDevice = devicePricingArray.find(device => {
       const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
       const brandMatch = !normalizedBrand || device.brand.toLowerCase().trim() === normalizedBrand;
       const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
@@ -95,7 +102,7 @@ export function useDevicePricing() {
 
     console.log('❌ [getBasePrice] Aucun appareil trouvé, retour à getDefaultBasePrice');
     console.log('📋 [getBasePrice] Appareils disponibles dans la DB:', 
-      devicePricing.map(d => `${d.deviceType} - ${d.brand} - ${d.model}`).slice(0, 5)
+      devicePricingArray.map(d => `${d.deviceType} - ${d.brand} - ${d.model}`).slice(0, 5)
     );
     
     return getDefaultBasePrice(deviceType, model);
@@ -105,12 +112,12 @@ export function useDevicePricing() {
    * Obtenir le supplément de prix pour une capacité de stockage spécifique
    */
   const getStorageUpcharge = (deviceType?: string, model?: string, storageCapacity?: string): number => {
-    if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0 || !deviceType || !model || !storageCapacity) {
+    if (!devicePricingArray || devicePricingArray.length === 0 || !deviceType || !model || !storageCapacity) {
       return getDefaultStorageUpcharge(storageCapacity);
     }
 
     // Rechercher l'appareil correspondant
-    const matchingDevice = devicePricing.find(device => {
+    const matchingDevice = devicePricingArray.find(device => {
       const deviceTypeMatch = device.deviceType.toLowerCase() === deviceType.toLowerCase();
       const modelMatch = device.model.toLowerCase().includes(model.toLowerCase());
       
@@ -142,8 +149,8 @@ export function useDevicePricing() {
     const normalizedModel = model.toLowerCase().trim();
 
     // Vérifier UNIQUEMENT dans les données uploadées par l'admin
-    if (Array.isArray(devicePricing) && devicePricing && devicePricing.length > 0) {
-      const found = devicePricing.find(device => {
+    if (devicePricingArray && devicePricingArray.length > 0) {
+      const found = devicePricingArray.find(device => {
         const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
         const brandMatch = !normalizedBrand || device.brand.toLowerCase().trim() === normalizedBrand;
         const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
@@ -163,7 +170,7 @@ export function useDevicePricing() {
    */
   const getDefaultBasePrice = (deviceType?: string, model?: string): number => {
     // Si pas de données uploadées, retourner 0 (appareil non disponible)
-    if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0) return 0;
+    if (!devicePricingArray || devicePricingArray.length === 0) return 0;
     
     if (!deviceType || !model) return 0;
 
@@ -172,7 +179,7 @@ export function useDevicePricing() {
     const normalizedModel = model.toLowerCase().trim();
 
     // Chercher l'appareil dans la base uploadée
-    const found = devicePricing.find(device => {
+    const found = devicePricingArray.find(device => {
       const deviceTypeMatch = device.deviceType.toLowerCase().trim() === normalizedDeviceType;
       const modelMatch = device.model.toLowerCase().trim().includes(normalizedModel) || 
                          normalizedModel.includes(device.model.toLowerCase().trim());
@@ -191,7 +198,7 @@ export function useDevicePricing() {
     if (!storageCapacity) return 0;
     
     // Si pas de données uploadées, retourner 0
-    if (!Array.isArray(devicePricing) || !devicePricing || devicePricing.length === 0) return 0;
+    if (!devicePricingArray || devicePricingArray.length === 0) return 0;
     
     // Retourner 0 - les suppléments de stockage doivent être dans les données uploadées
     // ou configurés via l'admin panel, pas en dur dans le code

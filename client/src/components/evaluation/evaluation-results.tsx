@@ -41,6 +41,8 @@ interface EvaluationResultsProps {
   stepsCompleted?: boolean; // Indique si toutes les étapes ont été complétées
   isEligible?: boolean; // Indique si l'appareil est éligible pour la reprise
   ineligibilityReason?: string; // Raison de l'inéligibilité si applicable
+  reportData?: any; // Données du rapport diagnostic
+  multiplePhotos?: any[]; // Photos collectées
 }
 
 // Interface pour les résultats des tests de fonctionnalités
@@ -64,7 +66,9 @@ export default function EvaluationResults({
   iCloudDisableRequired = false,
   stepsCompleted = true,
   isEligible = true,
-  ineligibilityReason
+  ineligibilityReason,
+  reportData,
+  multiplePhotos
 }: EvaluationResultsProps) {
   // Charger la configuration de validation admin
   const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({
@@ -240,11 +244,8 @@ export default function EvaluationResults({
                 adjustments={valuationFactors.adjustments}
                 repairCosts={valuationFactors.repairCosts || []}
                 finalPrice={valuationFactors.finalPrice}
-                reportData={deviceInfo?.specifications ? Object.entries(deviceInfo.specifications).reduce((acc: any, [key, val]) => {
-                  acc[key.toLowerCase().replace(/\s+/g, '')] = val;
-                  return acc;
-                }, {}) : undefined}
-                multiplePhotos={[]}
+                reportData={reportData}
+                multiplePhotos={multiplePhotos}
                 testResults={testResults}
               />
             )}

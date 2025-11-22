@@ -2295,6 +2295,8 @@ export default function Evaluation() {
               structuredTestResults={tradeInData.structuredTestResults}
               iCloudDisableRequired={(tradeInData as any).contractRequirements?.iCloudDisableRequired}
               stepsCompleted={tradeInData.evaluationValue ? true : false}
+              reportData={tradeInData.reportData}
+              multiplePhotos={tradeInData.multiplePhotos}
             />
           )}
           

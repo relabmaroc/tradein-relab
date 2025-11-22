@@ -38,6 +38,7 @@ interface EvaluationResultsProps {
   testResults?: any; // Résultats des tests de l'appareil
   structuredTestResults?: Record<string, any[]>; // Résultats de tests structurés par catégorie
   iCloudDisableRequired?: boolean; // Indique si la désactivation iCloud est requise
+  stepsCompleted?: boolean; // Indique si toutes les étapes ont été complétées
 }
 
 // Interface pour les résultats des tests de fonctionnalités
@@ -58,7 +59,8 @@ export default function EvaluationResults({
   tradeInId,
   testResults,
   structuredTestResults,
-  iCloudDisableRequired = false
+  iCloudDisableRequired = false,
+  stepsCompleted = true
 }: EvaluationResultsProps) {
   // Charger la configuration de validation admin
   const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({

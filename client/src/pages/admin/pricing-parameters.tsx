@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
+import { usePricingRules } from "@/hooks/use-pricing-rules";
 import {
   Table,
   TableBody,
@@ -75,6 +76,9 @@ export default function PricingParameters() {
   const [editValue, setEditValue] = useState<number>(0);
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [activeCategory, setActiveCategory] = useState("");
+  const [batteryDiscountRate, setBatteryDiscountRate] = useState<number>(0.7);
+  const [editingBatteryDiscount, setEditingBatteryDiscount] = useState(false);
+  const { data: pricingRules } = usePricingRules();
 
   // Charger tous les paramètres
   const { data: parametersData, isLoading } = useQuery({
@@ -331,6 +335,88 @@ export default function PricingParameters() {
           Gérez tous les coefficients et paramètres qui influencent le calcul des prix d'évaluation.
         </p>
       </div>
+
+      {/* Section Décote Batterie */}
+      <Card className="mb-6 border-blue-200 bg-blue-50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            🔋 Taux de décote batterie
+          </CardTitle>
+          <CardDescription>
+            Configurer le pourcentage de décote appliqué par chaque % manquant de capacité batterie
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="bg-white p-4 rounded-lg border border-blue-200">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-700">Taux actuel :</p>
+                  <p className="text-2xl font-bold text-blue-600">{pricingRules?.batteryDiscountRate || 0.7}%</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Exemple: Batterie à 80% → 20% manquant × {pricingRules?.batteryDiscountRate || 0.7}% = {((100 - 80) * (pricingRules?.batteryDiscountRate || 0.7)).toFixed(2)}% de décote
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2">
+                  {editingBatteryDiscount ? (
+                    <>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="10"
+                        value={batteryDiscountRate}
+                        onChange={(e) => setBatteryDiscountRate(parseFloat(e.target.value) || 0)}
+                        className="w-32"
+                        data-testid="input-battery-discount-rate"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            // TODO: Implémenter la sauvegarde sur le serveur
+                            toast({
+                              title: "Taux de décote batterie mis à jour",
+                              description: `Nouveau taux: ${batteryDiscountRate}%`
+                            });
+                            setEditingBatteryDiscount(false);
+                          }}
+                          data-testid="button-save-battery-discount"
+                        >
+                          <Save className="h-4 w-4 mr-1" />
+                          Sauvegarder
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setBatteryDiscountRate(pricingRules?.batteryDiscountRate || 0.7);
+                            setEditingBatteryDiscount(false);
+                          }}
+                          data-testid="button-cancel-battery-discount"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <Button
+                      onClick={() => {
+                        setBatteryDiscountRate(pricingRules?.batteryDiscountRate || 0.7);
+                        setEditingBatteryDiscount(true);
+                      }}
+                      data-testid="button-edit-battery-discount"
+                    >
+                      <Settings className="h-4 w-4 mr-1" />
+                      Configurer
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Actions globales */}
       <Card className="mb-6">

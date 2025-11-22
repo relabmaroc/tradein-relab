@@ -2683,9 +2683,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Configuration terminée - toutes les routes supportent le stripEstimatedDays
   
   // ===== PRICING ENDPOINTS (Authenticated Users) =====
-  app.get('/api/pricing/devices', authenticate, (req: Request, res: Response) => {
+  app.get('/api/pricing/devices', authenticate, async (req: Request, res: Response) => {
     try {
-      const devices = storage.getAllDevicePricing();
+      const devices = await storage.getAllDevicePricing();
       // Convert to array if it's an object
       const devicesArray = Array.isArray(devices) ? devices : Object.values(devices || {});
       res.set('Cache-Control', 'public, max-age=3600');
@@ -2696,9 +2696,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/pricing/repairs', authenticate, (req: Request, res: Response) => {
+  app.get('/api/pricing/repairs', authenticate, async (req: Request, res: Response) => {
     try {
-      const repairs = storage.getAllRepairCosts();
+      const repairs = await storage.getAllRepairCosts();
       // Convert to array if it's an object
       const repairsArray = Array.isArray(repairs) ? repairs : Object.values(repairs || {});
       res.set('Cache-Control', 'public, max-age=3600');
@@ -2709,9 +2709,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/pricing/grades', authenticate, (req: Request, res: Response) => {
+  app.get('/api/pricing/grades', authenticate, async (req: Request, res: Response) => {
     try {
-      const grades = storage.getAllGradeDiscounts();
+      const grades = await storage.getAllGradeDiscounts();
       // Convert to array if it's an object
       const gradesArray = Array.isArray(grades) ? grades : Object.values(grades || {});
       res.set('Cache-Control', 'public, max-age=3600');

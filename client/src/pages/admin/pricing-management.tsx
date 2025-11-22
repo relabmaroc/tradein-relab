@@ -1371,6 +1371,116 @@ export default function PricingManagement() {
             </div>
           </TabsContent>
 
+          {/* Onglet Décote Batterie */}
+          <TabsContent value="battery">
+            <div className="grid gap-6">
+              <Card className="border-blue-200 bg-blue-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    🔋 Configuration de la décote batterie
+                  </CardTitle>
+                  <CardDescription>
+                    Configurez le pourcentage de décote appliqué par chaque % manquant de capacité batterie
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="bg-white p-6 rounded-lg border border-blue-200">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                          <p className="text-sm font-medium text-gray-700 mb-1">Taux de décote actuel :</p>
+                          <p className="text-4xl font-bold text-blue-600">{pricingRules?.batteryDiscountRate || 0.7}%</p>
+                          <p className="text-xs text-gray-500 mt-3">
+                            <strong>Formule de calcul:</strong>
+                          </p>
+                          <p className="text-xs text-gray-600 mt-1">
+                            (100 - capacité batterie %) × taux = pourcentage de décote
+                          </p>
+                          <p className="text-xs text-gray-500 mt-3">
+                            <strong>Exemple:</strong> Batterie à 80% → 20% manquant × {pricingRules?.batteryDiscountRate || 0.7}% = <span className="font-semibold text-blue-600">{((100 - 80) * (pricingRules?.batteryDiscountRate || 0.7)).toFixed(2)}% de décote</span>
+                          </p>
+                        </div>
+                        <div className="flex flex-col justify-center">
+                          {editingBatteryDiscount ? (
+                            <>
+                              <Label htmlFor="battery-rate">Nouveau taux de décote (%)</Label>
+                              <div className="flex items-center gap-2 mt-2 mb-4">
+                                <Input
+                                  id="battery-rate"
+                                  type="number"
+                                  step="0.1"
+                                  min="0"
+                                  max="10"
+                                  value={batteryDiscountRate}
+                                  onChange={(e) => setBatteryDiscountRate(parseFloat(e.target.value) || 0)}
+                                  className="flex-1"
+                                  data-testid="input-battery-discount-rate"
+                                />
+                                <span className="text-lg font-semibold">%</span>
+                              </div>
+                              <div className="flex gap-2">
+                                <Button
+                                  onClick={() => {
+                                    toast({
+                                      title: "Configuration mise à jour",
+                                      description: `Taux de décote batterie: ${batteryDiscountRate}%`
+                                    });
+                                    setEditingBatteryDiscount(false);
+                                  }}
+                                  data-testid="button-save-battery-discount"
+                                >
+                                  <Save className="h-4 w-4 mr-2" />
+                                  Sauvegarder
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  onClick={() => {
+                                    setBatteryDiscountRate(pricingRules?.batteryDiscountRate || 0.7);
+                                    setEditingBatteryDiscount(false);
+                                  }}
+                                  data-testid="button-cancel-battery-discount"
+                                >
+                                  <X className="h-4 w-4 mr-1" />
+                                  Annuler
+                                </Button>
+                              </div>
+                            </>
+                          ) : (
+                            <Button
+                              onClick={() => {
+                                setBatteryDiscountRate(pricingRules?.batteryDiscountRate || 0.7);
+                                setEditingBatteryDiscount(true);
+                              }}
+                              size="lg"
+                              data-testid="button-edit-battery-discount"
+                            >
+                              <Edit className="h-4 w-4 mr-2" />
+                              Modifier le taux
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <Card className="border-amber-200 bg-amber-50">
+                      <CardHeader>
+                        <CardTitle className="text-sm">ℹ️ Impact de la décote batterie</CardTitle>
+                      </CardHeader>
+                      <CardContent className="text-sm text-gray-600">
+                        <ul className="space-y-2 list-disc list-inside">
+                          <li>Une batterie à <strong>100%</strong> n'applique <strong>pas de décote</strong></li>
+                          <li>Une batterie à <strong>90%</strong> applique une décote de <strong>10% × {pricingRules?.batteryDiscountRate || 0.7}% = {((100 - 90) * (pricingRules?.batteryDiscountRate || 0.7)).toFixed(2)}%</strong></li>
+                          <li>Une batterie à <strong>80%</strong> applique une décote de <strong>20% × {pricingRules?.batteryDiscountRate || 0.7}% = {((100 - 80) * (pricingRules?.batteryDiscountRate || 0.7)).toFixed(2)}%</strong></li>
+                          <li>Cette décote est appliquée sur le prix final après tous les autres ajustements</li>
+                        </ul>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
           {/* Onglet Inventaire - Supprimé pour reset complet */}
           <TabsContent value="inventory">
             <div className="grid gap-6">

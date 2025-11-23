@@ -339,9 +339,7 @@ export default function Dashboard() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm text-blue-900 dark:text-blue-100">Notifications</p>
-                        <p className="text-xs text-blue-600 dark:text-blue-400">3 non lues</p>
                       </div>
-                      <StatusBadge status="pending" size="sm" />
                     </div>
                   </Link>
 
@@ -352,9 +350,7 @@ export default function Dashboard() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm text-blue-900 dark:text-blue-100">Tickets Support</p>
-                        <p className="text-xs text-blue-600 dark:text-blue-400">2 en attente</p>
                       </div>
-                      <StatusBadge status="needs_review" size="sm" />
                     </div>
                   </Link>
 
@@ -372,9 +368,7 @@ export default function Dashboard() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-sm text-blue-900 dark:text-blue-100">Chat en Direct</p>
-                      <p className="text-xs text-blue-600 dark:text-blue-400">Disponible maintenant</p>
                     </div>
-                    <StatusBadge status="approved" size="sm" />
                   </div>
                 </CardContent>
               </Card>

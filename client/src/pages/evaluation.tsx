@@ -2546,17 +2546,38 @@ export default function Evaluation() {
                       <ChevronLeft className="w-4 h-4 mr-2" />
                       Retour
                     </Button>
-                    <Button
-                      onClick={() => {
-                        // Calculer les résultats finaux et passer à l'étape 4
-                        handleStep4Complete();
-                        setCurrentStep(4);
-                      }}
-                      data-testid="button-complete-manual-tests"
-                    >
-                      Terminer les tests
-                      <ChevronRight className="w-4 h-4 ml-2" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          // Mark all tests as passing
+                          const allTestsChecked: Record<string, boolean> = {};
+                          diagnosticConfig?.selectedTests?.forEach(testId => {
+                            allTestsChecked[testId] = true;
+                          });
+                          setStep4Checklist(allTestsChecked);
+                          
+                          // Then proceed
+                          handleStep4Complete();
+                          setCurrentStep(4);
+                        }}
+                        className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                        data-testid="button-skip-manual-tests"
+                      >
+                        Ignorer (tout fonctionnel)
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          // Calculer les résultats finaux et passer à l'étape 4
+                          handleStep4Complete();
+                          setCurrentStep(4);
+                        }}
+                        data-testid="button-complete-manual-tests"
+                      >
+                        Terminer les tests
+                        <ChevronRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -2594,18 +2615,38 @@ export default function Evaluation() {
                       <ChevronLeft className="w-4 h-4 mr-2" />
                       Retour
                     </Button>
-                    <Button
-                      onClick={() => {
-                        // Calculer les résultats finaux et passer à l'étape 4
-                        handleStep4Complete();
-                        setCurrentStep(4);
-                      }}
-                      data-testid="button-complete-app-tests"
-                      disabled={Object.keys(appModeResults).length === 0}
-                    >
-                      Terminer les tests
-                      <ChevronRight className="w-4 h-4 ml-2" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          // Mark all tests from QR as passing
+                          const allTestsPassed: Record<string, boolean> = {};
+                          diagnosticConfig?.selectedTests?.forEach(testId => {
+                            allTestsPassed[testId] = true;
+                          });
+                          setAppModeResults(allTestsPassed);
+                          
+                          // Then proceed
+                          handleStep4Complete();
+                          setCurrentStep(4);
+                        }}
+                        className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                        data-testid="button-skip-app-tests"
+                      >
+                        Ignorer (tout fonctionnel)
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          // Calculer les résultats finaux et passer à l'étape 4
+                          handleStep4Complete();
+                          setCurrentStep(4);
+                        }}
+                        data-testid="button-complete-app-tests"
+                        disabled={Object.keys(appModeResults).length === 0}
+                      >
+                        Terminer les tests
+                        <ChevronRight className="w-4 h-4 ml-2" />
+                      </Button>
                   </div>
                   
                   {/* Afficher le résumé si les données QR sont disponibles */}
@@ -2649,6 +2690,7 @@ export default function Evaluation() {
                   )}
                 </div>
               )}
+            </div>
               
               {/* Afficher le bouton de diagnostic si on a un trade-in ID */}
               {tradeInData.tradeInId && !tradeInData.diagnosticData && (

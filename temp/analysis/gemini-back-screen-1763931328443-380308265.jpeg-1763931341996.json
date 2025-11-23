@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse avec une finition mate et des reflets nets mais diffus, caractéristique du verre dépoli ou mat. La couleur violette est uniforme et sans texture visible autre que celle du verre lui-même. Ceci est cohérent avec les modèles d'iPhone standard (comme l'iPhone 14 que ce téléphone semble être, d'après la couleur et la disposition des caméras) qui utilisent un dos en verre mat. Le cadre visible sur les bords est plat et mat, suggérant de l'aluminium anodisé, mais le matériau principal de la grande surface arrière est le verre.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est dans un état impeccable. Il n'y a aucune rayure visible, fissure, éclat, décoloration, oxydation ou autre dommage. La surface est parfaitement propre et l'aspect général est comme neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage. Les deux lentilles et le module flash sont clairs, sans rayures, fissures ou poussière visible. Les anneaux métalliques autour des lentilles sont également impeccables.",
+  "protective_film": "Non",
+  "assessment_notes": "Le téléphone semble être un iPhone 14 standard en couleur violette. L'identification du matériau comme du verre mat est basée sur l'aspect visuel de la surface arrière. L'absence totale de défauts visibles sur cette surface, qui est généralement sensible aux rayures, justifie pleinement la note A+. Le cadre latéral, bien qu'en aluminium anodisé, est également en parfait état.",
+  "executionTime": 12491,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763931328443-380308265.jpeg"
+}

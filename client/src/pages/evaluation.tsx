@@ -2355,7 +2355,12 @@ export default function Evaluation() {
                 console.log('📸 [Évaluation] Nouvelle entrée cosmétique reçue:', newPart);
                 setTradeInData(prev => {
                   const updated = [...(prev.partAnalysis || []), newPart as any];
-                  console.log('📊 [Évaluation] Accumulé partAnalysis:', updated);
+                  const partTypes = updated.map((p: any) => p.partType);
+                  console.log(`========================================`);
+                  console.log(`📊 [PARENT] Total entries: ${updated.length}`);
+                  console.log(`📊 [PARENT] Parts received: [${partTypes.join(',')}]`);
+                  console.log(`📊 [PARENT] Full partAnalysis array:`, updated);
+                  console.log(`========================================`);
                   return {
                     ...prev,
                     partAnalysis: updated

@@ -1866,7 +1866,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             if (onPartAnalysisUpdate && typeof onPartAnalysisUpdate === 'function') {
               console.log(`📊 [Emitted] Appel du callback pour ${step.label}...`);
               onPartAnalysisUpdate(partAnalysis);
-              console.log(`📊 [Emitted] Callback exécuté avec succès pour ${step.label}`);
+              console.log(`✅ STEP TRANSMITTED: ${step.id}`);
             } else {
               console.error(`❌ [ERROR] Callback non disponible ou invalide pour ${step.label}!`);
             }

@@ -554,28 +554,28 @@ export default function Evaluation() {
       // Appliquer les déductions pour les tests fonctionnels échoués (step 4)
       // Les IDs des tests viennent de availableTests
       console.log('🔍 [Calcul Tests] Checklist complet:', JSON.stringify(tradeInData.checklist));
-      console.log('🔍 [Calcul Tests] testToRepairMapping keys:', Object.keys(testToRepairMapping));
+      console.log('🔍 [Calcul Tests] testToComponentMapping keys:', Object.keys(testToComponentMapping));
       
       Object.entries(tradeInData.checklist).forEach(([testId, passed]) => {
         console.log(`🔍 [Calcul Tests] Test: ${testId} = ${passed}`);
         if (passed === false) {
-          // Chercher le coût de réparation pour ce test
-          const repairInfo = testToRepairMapping[testId];
-          console.log(`🔍 [Calcul Tests] repairInfo pour ${testId}:`, repairInfo);
+          // Chercher le coût de réparation pour ce test (dynamiquement)
+          const repairCost = getTestRepairCost(testId);
+          console.log(`🔍 [Calcul Tests] repairCost pour ${testId}:`, repairCost);
           
-          if (repairInfo) {
+          if (repairCost > 0) {
             const testDef = availableTests.find(t => t.id === testId);
             const testName = testDef?.name || testId;
             
             adjustments.push({
               factor: `Réparation - ${testName}`,
-              impact: repairInfo.cost,
+              impact: repairCost,
               isPercentage: false,
               description: `Test fonctionnel échoué: ${testName}`,
               category: 'functional'
             });
             
-            console.log(`✅ [Tests Fonctionnels] Test échoué: ${testName}, Coût: ${repairInfo.cost} DHS`);
+            console.log(`✅ [Tests Fonctionnels] Test échoué: ${testName}, Coût: ${repairCost} DHS`);
           } else {
             console.log(`❌ [Tests Fonctionnels] Pas de coût trouvé pour: ${testId}`);
           }
@@ -1845,31 +1845,38 @@ export default function Evaluation() {
     }
   };
 
-  // Mapper les tests aux coûts de réparation - TOUS les tests disponibles
-  const testToRepairMapping: Record<string, { component: string; cost: number }> = {
+  // Mapper les tests aux composants de réparation (sans coûts hardcodés)
+  const testToComponentMapping: Record<string, string> = {
     // Tests matériel/électronique
-    battery: { component: 'battery', cost: 300 },
-    touchscreen: { component: 'screen', cost: 500 },
-    display: { component: 'screen', cost: 500 },
-    cameras: { component: 'camera', cost: 350 },
-    flash: { component: 'camera', cost: 350 },
-    vibration: { component: 'button', cost: 200 },
+    battery: 'battery',
+    touchscreen: 'screen',
+    display: 'screen',
+    cameras: 'camera',
+    flash: 'camera',
+    vibration: 'button',
     // Tests connectivité
-    usb: { component: 'button', cost: 200 },
-    network: { component: 'button', cost: 200 },
-    wifi: { component: 'button', cost: 200 },
+    usb: 'button',
+    network: 'button',
+    wifi: 'button',
     // Tests multimédia
-    microphone: { component: 'button', cost: 200 },
-    speaker: { component: 'button', cost: 200 },
+    microphone: 'button',
+    speaker: 'button',
     // Tests capteurs
-    rotation: { component: 'button', cost: 150 },
-    gps: { component: 'button', cost: 150 },
-    proximity: { component: 'button', cost: 150 },
+    rotation: 'button',
+    gps: 'button',
+    proximity: 'button',
     // Tests visuels/inspections
-    'glass-check': { component: 'screen', cost: 400 },
-    'speaker-holes': { component: 'button', cost: 150 },
-    'camera-dust': { component: 'camera', cost: 200 },
-    'screws-check': { component: 'button', cost: 100 },
+    'glass-check': 'screen',
+    'speaker-holes': 'button',
+    'camera-dust': 'camera',
+    'screws-check': 'button',
+  };
+
+  // Fonction pour obtenir le coût de réparation dynamiquement pour un test
+  const getTestRepairCost = (testId: string): number => {
+    const componentType = testToComponentMapping[testId];
+    if (!componentType) return 0;
+    return getDefaultRepairCost(componentType);
   };
 
   // Handle step 4 completion - finalize evaluation
@@ -1892,11 +1899,11 @@ export default function Evaluation() {
     
     Object.entries(mergedChecklist).forEach(([testId, isPassed]) => {
       if (!isPassed) {
-        const repairInfo = testToRepairMapping[testId];
-        if (repairInfo) {
+        const repairCost = getTestRepairCost(testId);
+        if (repairCost > 0) {
           const testName = availableTests.find(t => t.id === testId)?.name || testId;
-          failedTests.push({ name: testName, cost: repairInfo.cost });
-          totalRepairCost += repairInfo.cost;
+          failedTests.push({ name: testName, cost: repairCost });
+          totalRepairCost += repairCost;
         }
       }
     });

@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface de la tranche est satinée et uniforme, sans texture brossée nettement visible ni effet miroir. Les reflets sont nets et réguliers, et la couleur rose/dorée claire est caractéristique de l'aluminium anodisé, correspondant aux critères visuels de l'aluminium.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche droite du téléphone est en parfait état esthétique. Aucun défaut, rayure, décoloration, enfoncement ou signe d'usure n'est visible. La finition est entièrement intacte et uniforme.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est intacte et uniforme sur toute la surface visible, sans aucune altération, abrasion ou écaillage.",
+  "button_condition": "Le bouton power est en parfait état, affleurant à la tranche, sans signe d'usure, de jeu ou de dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, bien définies et intégrées au design, sans aucune altération ou dommage visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'inspection visuelle de la tranche droite révèle un état cosmétique impeccable. Aucune trace temporaire (telle que des empreintes digitales ou des marques d'huile) n'a été prise en compte dans l'évaluation, conformément aux directives. L'aspect général est celui d'un produit neuf ou quasi neuf.",
+  "executionTime": 9392,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763936736577-331833006.jpeg"
+}

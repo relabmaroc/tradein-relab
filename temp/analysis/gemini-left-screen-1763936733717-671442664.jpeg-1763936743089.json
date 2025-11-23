@@ -1,0 +1,22 @@
+{
+  "material": "aluminium anodisé",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. L'absence du bouton Action (ovale) confirme qu'il ne s'agit pas de titane brossé. La surface n'est pas ultra-brillante et ne présente pas d'effet miroir déformant, excluant l'acier inoxydable poli.",
+  "overall_grade": "A",
+  "grade_justification": "Le téléphone est en excellent état général. Une très légère abrasion/micro-rayure est visible sous le tiroir SIM, mais elle est minime et n'affecte pas l'esthétique globale. Les boutons et le tiroir SIM sont intacts. L'état de la peinture est très bon, sans décoloration majeure.",
+  "damages": {
+    "scratches": "Une très légère abrasion/micro-rayure est présente sur la tranche, juste en dessous du tiroir SIM. Elle est superficielle et peu visible.",
+    "cracks": "Aucun",
+    "discoloration": "Une très légère altération de la finition (abrasion) est visible sous le tiroir SIM, pouvant être perçue comme une micro-décoloration localisée.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en très bon état général, avec une couleur uniforme. Seule une très légère abrasion est notée sous le tiroir SIM.",
+  "button_condition": "Les boutons de volume et le commutateur silencieux sont en excellent état, sans rayures ni signes d'usure visibles.",
+  "sim_tray_condition": "Le tiroir SIM est en bon état, affleurant correctement la tranche du téléphone, sans déformation ni dommage visible.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres et intactes, faisant partie intégrante du design.",
+  "protective_film": "Absent",
+  "assessment_notes": "La légère abrasion sous le tiroir SIM est le seul défaut esthétique notable sur cette tranche. Elle est suffisamment mineure pour maintenir le grade 'A'. Aucune trace de doigts ou marque temporaire n'a été prise en compte pour le grading.",
+  "executionTime": 9370,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763936733717-671442664.jpeg"
+}

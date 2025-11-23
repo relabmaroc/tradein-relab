@@ -1859,12 +1859,16 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             // CONVERSION COSMÉTIQUE: Convertir le résultat Gemini en partAnalysis
             const partAnalysis = convertGeminiToPartAnalysis(step.id, photoResult);
             console.log(`✅ [Conversion] ${step.label} → partAnalysis:`, partAnalysis);
+            console.log(`🔍 [Debug] onPartAnalysisUpdate is:`, typeof onPartAnalysisUpdate, onPartAnalysisUpdate ? 'DEFINED' : 'UNDEFINED');
             
             // Émettre SEULEMENT le nouvel entry au parent via callback
             // Parent gérera l'accumulation pour éviter race conditions
-            if (onPartAnalysisUpdate) {
+            if (onPartAnalysisUpdate && typeof onPartAnalysisUpdate === 'function') {
+              console.log(`📊 [Emitted] Appel du callback pour ${step.label}...`);
               onPartAnalysisUpdate(partAnalysis);
-              console.log(`📊 [Emitted] Nouvelle entrée partAnalysis envoyée au parent`);
+              console.log(`📊 [Emitted] Callback exécuté avec succès pour ${step.label}`);
+            } else {
+              console.error(`❌ [ERROR] Callback non disponible ou invalide pour ${step.label}!`);
             }
             
             // Vérification critique - Log de la photo après mise à jour

@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse, mate (dépolie) avec des reflets nets et clairs, ce qui est caractéristique du verre dépoli (frosted glass) utilisé sur les modèles d'iPhone standards. Le modèle est identifiable comme un iPhone 13 ou 14 standard grâce à ses bords plats et son module caméra diagonal, dont la coque arrière est en verre. Ce n'est pas de l'aluminium car la texture et la profondeur des reflets sont celles du verre, et ce n'est pas du titane ou de l'acier inoxydable en raison de l'absence de texture brossée ou d'effet miroir.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général. Elle présente une surface très propre et homogène. Seules quelques très légères rayures superficielles et de micro-abrasions sont visibles sous un examen attentif, mais aucun dommage majeur tel que des fissures, éclats, décolorations ou bosses n'est présent.",
+  "damages": {
+    "scratches": "Quelques très légères rayures superficielles et micro-abrasions sont visibles, notamment près du coin inférieur droit et légèrement au-dessus du logo Apple. Un petit point sombre (potentiellement une micro-imperfection ou une poussière incrustée) est visible près du coin inférieur gauche.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage. Le flash et le module caméra sont également en excellent état, sans rayures ni fissures visibles.",
+  "protective_film": "Oui",
+  "assessment_notes": "L'identification du matériau comme du verre dépoli est cohérente avec le modèle probable (iPhone 13/14 standard). La présence d'un film protecteur transparent sur la coque arrière est fortement suggérée par une légère démarcation visible autour du module caméra et le long des bords de la coque, ce qui contribue à l'excellent état général de la surface visible. Les rayures mentionnées sont probablement sur ce film protecteur ou sont extrêmement superficielles sur le verre lui-même.",
+  "executionTime": 13203,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763935200186-625700680.jpeg"
+}

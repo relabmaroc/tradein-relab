@@ -609,11 +609,12 @@ export default function Evaluation() {
     if (tradeInData.reportData?.batteryCapacity !== undefined) {
       const batteryCapacity = tradeInData.reportData.batteryCapacity;
       const batteryDiscountRate = rules ? PricingRulesUtil.getBatteryDiscountRate(rules) : 0.7;
-      const missingBattery = 100 - batteryCapacity;
+      // Plafond à 80% : si batterie >= 80%, pas de décote; si batterie < 80%, décote basée sur manquant par rapport à 80%
+      const missingBattery = Math.max(0, 80 - batteryCapacity);
       
       console.log('🔋 [Calcul Batterie] Capacité:', batteryCapacity + '%');
       console.log('🔋 [Calcul Batterie] Taux de décote (par % manquant):', batteryDiscountRate + '%');
-      console.log('🔋 [Calcul Batterie] Manquant:', missingBattery + '%');
+      console.log('🔋 [Calcul Batterie] Manquant par rapport à 80%:', missingBattery + '%');
       
       if (missingBattery > 0) {
         const discountPercentage = missingBattery * batteryDiscountRate;
@@ -623,7 +624,7 @@ export default function Evaluation() {
           factor: 'Décote batterie',
           impact: discountPercentage,
           isPercentage: true,
-          description: `Batterie à ${batteryCapacity}% (${missingBattery}% manquant × ${batteryDiscountRate}% = ${discountPercentage.toFixed(2)}%)`,
+          description: `Batterie à ${batteryCapacity}% (${missingBattery}% manquant par rapport à 80% × ${batteryDiscountRate}% = ${discountPercentage.toFixed(2)}%)`,
           category: 'technical'
         });
       }

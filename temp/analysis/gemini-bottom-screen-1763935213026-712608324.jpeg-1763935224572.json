@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné avec des reflets nets et réguliers, sans texture brossée visible ni l'effet miroir de l'acier poli. La teinte argentée claire est caractéristique de l'aluminium anodisé.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche inférieure est en excellent état général. Elle présente deux micro-rayures superficielles très légères, visibles sous lumière rasante, mais aucun impact, déformation, décoloration ou usure de la finition n'est constaté. Les ports et grilles sont propres et intacts.",
+  "damages": {
+    "scratches": "Deux micro-rayures superficielles très légères : une à gauche des grilles de haut-parleur gauche et une à droite des grilles de haut-parleur droit. Elles sont à peine perceptibles et ne sont pas des rayures marquées.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucune",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est intacte et uniforme, sans signe d'usure, de ternissement, de décoloration ou d'écaillage de la peinture.",
+  "port_condition": "Le port de charge est propre à l'intérieur. Les bords de l'ouverture du port présentent de très légères marques d'insertion de câble, mais aucune rayure profonde, déformation ou oxydation n'est visible.",
+  "speaker_grills_condition": "Les grilles de haut-parleur (gauche et droite) sont propres et dégagées, sans obstruction ni dommage visible aux trous.",
+  "microphone_condition": "Le microphone est visuellement net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les micro-rayures identifiées sont extrêmement fines et ne dégradent pas significativement l'esthétique globale. L'appareil est très bien conservé pour un grade A.",
+  "executionTime": 11544,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763935213026-712608324.jpeg"
+}

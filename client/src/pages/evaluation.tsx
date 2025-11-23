@@ -2690,7 +2690,6 @@ export default function Evaluation() {
                   )}
                 </div>
               )}
-            </div>
               
               {/* Afficher le bouton de diagnostic si on a un trade-in ID */}
               {tradeInData.tradeInId && !tradeInData.diagnosticData && (

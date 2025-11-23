@@ -337,7 +337,20 @@ export default function Evaluation() {
 
   // Calcule les facteurs d'évaluation basés sur les données de l'appareil et son état
   const calculateValuationFactors = (rulesParam?: typeof pricingRules) => {
-    if (!tradeInData.deviceInfo) return undefined;
+    console.log('📊 [calculateValuationFactors] DÉBUT - Données disponibles:', {
+      hasDeviceInfo: !!tradeInData.deviceInfo,
+      hasPartAnalysis: !!tradeInData.partAnalysis,
+      partAnalysisLength: tradeInData.partAnalysis?.length,
+      hasBatteryData: !!tradeInData.reportData?.batteryCapacity,
+      hasChecklist: !!tradeInData.checklist,
+      checklistKeys: Object.keys(tradeInData.checklist || {}).length,
+      hasRules: !!rulesParam || !!pricingRules
+    });
+    
+    if (!tradeInData.deviceInfo) {
+      console.log('❌ [calculateValuationFactors] Pas de deviceInfo');
+      return undefined;
+    }
     
     // Utiliser le paramètre rulesParam ou la valeur globale pricingRules
     const rules = rulesParam || pricingRules;

@@ -28,8 +28,8 @@ export default function ProgressTracker({
           <div 
             key={index}
             className={`
-              w-6 h-6 rounded-full flex items-center justify-center text-white
-              ${index <= currentStep ? 'bg-primary-600' : 'bg-gray-300'}
+              w-6 h-6 rounded-full flex items-center justify-center font-semibold text-sm
+              ${index <= currentStep ? 'bg-primary-600 text-white' : 'bg-gray-300 text-gray-700'}
               ${onStepClick || true ? 'cursor-pointer' : ''}
             `}
             onClick={() => (onStepClick && onStepClick(index)) || (index !== currentStep && console.log(`Step ${index} clicked`))}

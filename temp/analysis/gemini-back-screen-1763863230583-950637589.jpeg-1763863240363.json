@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse avec un fini mat (frosted glass), diffusant les reflets de lumière de manière homogène. L'absence de texture brossée élimine le titane et l'aluminium anodisé. L'aspect non miroir élimine l'acier inoxydable poli. Ce type de finition est caractéristique du verre utilisé sur les modèles d'iPhone standard (comme l'iPhone 13 ou 14, suggéré par les bords plats et le module caméra diagonal) qui ont un dos en verre mat.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général. Elle présente une surface propre et homogène avec seulement quelques micro-rayures très légères et superficielles qui n'affectent pas significativement l'esthétique globale. Aucun dommage majeur (fissures, éclats, bosses, rayures profondes) n'est visible.",
+  "damages": {
+    "scratches": "Quelques très légères rayures superficielles (micro-rayures) sont visibles, notamment vers le coin inférieur droit et au centre de la coque, mais elles sont peu profondes et discrètes.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage. Le flash est également propre.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme du verre mat est cohérente avec l'aspect visuel et les modèles d'iPhone correspondants. La note 'A' reflète l'état presque parfait de la coque arrière, avec des défauts minimes et non structurels.",
+  "executionTime": 9616,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763863230583-950637589.jpeg"
+}

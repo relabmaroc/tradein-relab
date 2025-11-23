@@ -179,10 +179,10 @@ export default function Header() {
       );
       
       links.push(
-        <NavigationMenuItem key="admin-repairs">
+        <NavigationMenuItem key="admin-test-config">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/repairs">
-              Réparations
+            <Link href="/admin/mid">
+              Configuration des Tests
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -391,10 +391,10 @@ export default function Header() {
                     
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start" asChild>
-                        <Link href="/admin/repairs">
+                        <Link href="/admin/mid">
                           <div className="flex items-center">
-                            <Wrench className="mr-2 h-4 w-4" />
-                            Réparations
+                            <Settings className="mr-2 h-4 w-4" />
+                            Configuration des Tests
                           </div>
                         </Link>
                       </Button>

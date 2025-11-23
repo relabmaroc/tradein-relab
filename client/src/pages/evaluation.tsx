@@ -2562,9 +2562,16 @@ export default function Evaluation() {
                       setQrDiagnosticData(data);
                       
                       // Convertir les données du QR en format appModeResults
+                      // IMPORTANT: Utiliser les IDs des tests, pas leurs noms
                       const results: Record<string, any> = {};
                       data.tests.forEach(test => {
-                        results[test.name] = test.status === 'pass';
+                        // Chercher le test dans availableTests pour obtenir l'ID réel
+                        const testDef = availableTests.find(t => 
+                          t.name.toLowerCase() === test.name.toLowerCase()
+                        );
+                        const testId = testDef?.id || test.name.toLowerCase().replace(/\s+/g, '-');
+                        results[testId] = test.status === 'pass';
+                        console.log(`🔍 [QR Scan] Test: "${test.name}" → ID: "${testId}" → Résultat: ${test.status}`);
                       });
                       setAppModeResults(results);
                       

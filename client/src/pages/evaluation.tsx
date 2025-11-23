@@ -321,7 +321,7 @@ export default function Evaluation() {
         }));
       }
     }
-  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice]);
+  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, tradeInData.partAnalysis, getBasePrice]);
   
   // Recalculer avec batterie dès que reportData + deviceInfo sont disponibles
   useEffect(() => {

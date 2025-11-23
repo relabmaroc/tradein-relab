@@ -2778,7 +2778,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         diagnosticMode: diagnosticMode || 'manual'
       };
 
-      await storage.saveSystemConfig('test-configuration', config);
+      await storage.setSystemConfig('test-configuration', JSON.stringify(config));
       res.status(200).json({ ok: true, message: 'Configuration sauvegardée' });
     } catch (error) {
       console.error('[Test Config] Error saving configuration:', error);

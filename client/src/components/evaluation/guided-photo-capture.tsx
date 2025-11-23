@@ -73,6 +73,7 @@ interface GuidedPhotoCaptureProps {
   onBack: () => void;
   deviceType?: string;
   deviceModel?: string;
+  onPartAnalysisUpdate?: (partAnalysis: Array<{ partType: string; grade: string; score: number; defects: string[]; details: string }>) => void;
 }
 
 // Types pour la détection des éléments
@@ -1689,6 +1690,34 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     return results;
   };
 
+  // Fonction pour convertir les résultats Gemini en partAnalysis
+  const convertGeminiToPartAnalysis = (stepId: string, geminiResult: AnalysisResult) => {
+    // Normaliser le grade: A+/A-/B+ → A, B-/B+ → B, C+/C- → C, etc.
+    const normalizeGrade = (grade: string): string => {
+      if (!grade) return 'C';
+      const baseGrade = grade.replace(/[+\-]/g, '');
+      const gradeMap: Record<string, string> = { 'A': 'A', 'B': 'B', 'C': 'C', 'D': 'D', 'E': 'C' };
+      return gradeMap[baseGrade] || 'C';
+    };
+
+    // Mapper l'ID de l'étape au partType
+    const getPartType = (id: string): string => {
+      if (id === 'screen-off') return 'Écran';
+      if (id === 'back') return 'Dos';
+      return 'Châssis'; // top, bottom, left, right
+    };
+
+    const normalizedGrade = normalizeGrade(geminiResult.overall_grade || geminiResult.grade || 'C');
+    
+    return {
+      partType: getPartType(stepId),
+      grade: normalizedGrade,
+      score: (normalizedGrade === 'A' ? 90 : normalizedGrade === 'B' ? 75 : normalizedGrade === 'C' ? 60 : 45),
+      defects: geminiResult.defects || [],
+      details: geminiResult.grade_justification || geminiResult.details || ''
+    };
+  };
+
   // Fonction pour soumettre une photo à l'API d'analyse appropriée
   const submitPhotoForAnalysis = async (photo: PhotoData, index: number, runInBackground = false) => {
     try {
@@ -1826,6 +1855,28 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
               ...updatedPhotos[photoIndex],
               analysisResult: photoResult
             };
+            
+            // CONVERSION COSMÉTIQUE: Convertir le résultat Gemini en partAnalysis
+            const partAnalysis = convertGeminiToPartAnalysis(step.id, photoResult);
+            console.log(`✅ [Conversion] ${step.label} → partAnalysis:`, partAnalysis);
+            
+            // Émettre l'update partAnalysis au parent via callback
+            if (onPartAnalysisUpdate) {
+              const existingPartAnalysis: Array<{ partType: string; grade: string; score: number; defects: string[]; details: string }> = [];
+              photos.forEach((p, idx) => {
+                if (p.analysisResult) {
+                  const converted = convertGeminiToPartAnalysis(
+                    (captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS)[idx]?.id || '',
+                    p.analysisResult
+                  );
+                  existingPartAnalysis.push(converted);
+                }
+              });
+              // Ajouter le nouveau partAnalysis à la liste cumulée
+              const updatedPartAnalysis = [...existingPartAnalysis, partAnalysis];
+              console.log(`📊 [Cumulative] partAnalysis total:`, updatedPartAnalysis);
+              onPartAnalysisUpdate(updatedPartAnalysis);
+            }
             
             // Vérification critique - Log de la photo après mise à jour
             console.log(`DIAGNOSTIC MAJEUR - Photo à l'index ${photoIndex} APRÈS mise à jour:`, {

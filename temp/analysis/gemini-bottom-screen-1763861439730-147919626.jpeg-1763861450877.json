@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers. La couleur est un argenté clair et uniforme, sans texture brossée visible ni effet miroir prononcé, ce qui correspond aux caractéristiques de l'aluminium anodisé.",
+  "overall_grade": "B",
+  "grade_justification": "Le grade B est attribué en raison de la présence d'un petit impact/enfoncement clairement visible sur la tranche inférieure, à droite du port de charge. Bien que le reste de la surface soit en bon état, tout impact ou coup entraîne automatiquement une note maximale de B.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles très légères, difficiles à distinguer de la poussière, sont présentes sur la tranche, mais aucune rayure marquée ou profonde n'est visible.",
+    "impacts": "Un petit impact/enfoncement est visible sur la tranche inférieure, juste à droite du port de charge, causant une légère déformation du métal.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun signe de décoloration permanente de la peinture ou de la finition. Les petites taches sombres autour des grilles sont considérées comme de la saleté/poussière.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est globalement bien conservée, sans usure majeure, écaillage ou altération significative de la couleur. De très légères marques d'abrasion sont présentes autour de l'ouverture du port de charge.",
+  "port_condition": "Le port de charge est propre à l'intérieur. Les bords de l'ouverture du port présentent de très légères marques d'usure superficielles, typiques d'une utilisation normale (insertion de câbles).",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et non obstruées. Cependant, de petites accumulations de poussière/saleté sont visibles autour des trous des grilles et des vis, mais elles ne sont pas intégrées au matériau et semblent nettoyables.",
+  "microphone_condition": "Le microphone (situé dans l'une des grilles) semble propre et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'impact sur la tranche est le facteur déterminant pour le grade B. Les accumulations de saleté autour des grilles et vis sont superficielles et ne sont pas considérées comme des défauts permanents du matériau ou de la finition.",
+  "executionTime": 10982,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763861439730-147919626.jpeg"
+}

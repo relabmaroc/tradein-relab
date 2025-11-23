@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. La couleur vert menthe est vive et uniforme, sans texture brossée visible ni effet miroir prononcé.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche supérieure est en parfait état esthétique. Aucune rayure, micro-rayure, décoloration ou autre dommage n'est visible, même sous un éclairage direct. La finition est impeccable.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Parfait état, la finition anodisée est intacte, uniforme et sans aucune altération ou abrasion visible.",
+  "mic_condition": "Non visibles sur cette vue de la tranche supérieure.",
+  "sensors_condition": "Non visibles sur cette vue de la tranche supérieure.",
+  "antenna_lines_condition": "La ligne d'antenne visible est parfaitement propre, intacte et affleurante avec la surface de la tranche.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'état général de la tranche supérieure est exceptionnel, correspondant à un appareil neuf ou très peu utilisé. L'éclairage met bien en valeur la surface sans révéler le moindre défaut.",
+  "executionTime": 8792,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763861529923-983077986.jpeg"
+}

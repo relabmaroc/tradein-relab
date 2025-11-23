@@ -1,0 +1,22 @@
+{
+  "material": "aluminium anodisé",
+  "material_justification": "Le téléphone présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. L'absence du bouton Action (ovale) et la présence d'un interrupteur silencieux traditionnel confirment qu'il ne s'agit pas d'un modèle Pro récent en titane. Il n'y a pas non plus de texture brossée visible ni l'effet miroir de l'acier inoxydable.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche gauche est en excellent état général. On observe quelques micro-rayures extrêmement légères, visibles uniquement sous lumière rasante et à très faible angle, mais aucune rayure profonde, décoloration ou dommage structurel. L'aspect général est très propre et bien conservé.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très fines et superficielles, principalement sur la partie centrale de la tranche, non perceptibles à première vue.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en très bon état, sans altération notable, abrasion ou perte de peinture. La couleur est uniforme sur toute la tranche visible.",
+  "button_condition": "Les boutons de volume et l'interrupteur silencieux sont en excellent état, sans usure visible, enfoncements ou marques. Ils sont bien alignés avec le cadre.",
+  "sim_tray_condition": "Le tiroir SIM est parfaitement aligné avec la tranche et ne présente aucun dommage, rayure ou déformation visible.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, propres et bien définies, sans aucune altération ou saleté accumulée.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le téléphone est dans un état esthétique remarquable pour un produit reconditionné haut de gamme. Les traces de doigts visibles sur l'image sont temporaires et ne sont pas prises en compte dans l'évaluation. Les très légères imperfections sont minimes et n'affectent pas l'apparence générale du produit.",
+  "executionTime": 9961,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763860370308-712988594.jpeg"
+}

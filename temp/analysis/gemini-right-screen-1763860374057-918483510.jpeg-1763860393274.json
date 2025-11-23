@@ -1,0 +1,21 @@
+{
+  "material": "aluminium anodisé",
+  "material_justification": "La tranche visible présente une surface satinée avec des reflets nets et réguliers, sans texture brossée distincte. La couleur est un vert clair et uniforme, typique des finitions anodisées. L'absence d'un effet miroir exclut l'acier inoxydable poli, et l'absence de lignes de brossage visibles ou de traces de doigts systématiques exclut le titane brossé.",
+  "overall_grade": "A",
+  "grade_justification": "L'état général de la tranche est excellent, avec une finition majoritairement intacte. Une seule micro-imperfection très légère est détectée près du bas de la tranche, ce qui empêche une note A+ mais correspond aux critères d'une note A.",
+  "damages": {
+    "scratches": "Une micro-rayure ou abrasion très légère et courte est visible près du bas de la tranche, juste en dessous du logo CE. Elle est à peine perceptible et n'affecte pas l'intégrité structurelle ou l'esthétique générale de manière significative.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est uniforme et intacte sur l'ensemble de la tranche, sans altération visible ni abrasion significative, à l'exception de la micro-imperfection mentionnée au bas.",
+  "button_condition": "Le bouton power est propre, affleure parfaitement la tranche et ne présente aucun défaut cosmétique, signe d'usure ou de dysfonctionnement apparent.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, bien définies et ne montrent aucun signe d'usure, de décoloration ou de dommage. Elles sont intégrées au design.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'inspection révèle un état quasi-parfait de la tranche. La micro-imperfection au bas est extrêmement subtile et ne se distingue que sous un examen attentif. Aucune trace de doigts, marque d'huile ou autre élément temporaire n'est présente sur la surface en aluminium.",
+  "executionTime": 19208,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763860374057-918483510.jpeg"
+}

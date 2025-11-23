@@ -406,7 +406,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   }
 ];
 
-export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel }: GuidedPhotoCaptureProps) {
+export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, onPartAnalysisUpdate }: GuidedPhotoCaptureProps) {
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
   

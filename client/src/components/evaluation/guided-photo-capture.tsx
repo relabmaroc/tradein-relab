@@ -73,7 +73,7 @@ interface GuidedPhotoCaptureProps {
   onBack: () => void;
   deviceType?: string;
   deviceModel?: string;
-  onPartAnalysisUpdate?: (partAnalysis: Array<{ partType: string; grade: string; score: number; defects: string[]; details: string }>) => void;
+  onPartAnalysisUpdate?: (partAnalysis: { partType: string; grade: string; score: number; defects: string[]; details: string }) => void;
 }
 
 // Types pour la détection des éléments

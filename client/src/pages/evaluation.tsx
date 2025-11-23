@@ -2296,12 +2296,16 @@ export default function Evaluation() {
               }}
               deviceType={tradeInData.deviceInfo?.deviceType}
               deviceModel={tradeInData.deviceInfo?.deviceModel}
-              onPartAnalysisUpdate={(newPartAnalysis) => {
-                console.log('📸 [Évaluation] Nouvelle entrée partAnalysis reçue:', newPartAnalysis);
-                setTradeInData(prev => ({
-                  ...prev,
-                  partAnalysis: [...(prev.partAnalysis || []), newPartAnalysis]
-                }));
+              onPartAnalysisUpdate={(newPart) => {
+                console.log('📸 [Évaluation] Nouvelle entrée cosmétique reçue:', newPart);
+                setTradeInData(prev => {
+                  const updated = [...(prev.partAnalysis || []), newPart as any];
+                  console.log('📊 [Évaluation] Accumulé partAnalysis:', updated);
+                  return {
+                    ...prev,
+                    partAnalysis: updated
+                  };
+                });
               }}
               />
             </div>

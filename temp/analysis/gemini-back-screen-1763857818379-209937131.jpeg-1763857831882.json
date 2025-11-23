@@ -1,0 +1,19 @@
+{
+  "material": "Verre",
+  "material_justification": "La coque arrière principale du smartphone est une surface lisse et plane, de couleur vert clair uniforme, qui produit des reflets nets et définis, caractéristiques du verre. Elle ne présente aucune texture visible ou grain. Le cadre latéral du téléphone, visible sur les bords, est en aluminium anodisé, reconnaissable à sa finition satinée et sa couleur uniforme, sans l'effet miroir prononcé de l'acier inoxydable poli ni la texture brossée et les reflets diffus du titane. Le modèle du téléphone, avec ses bords plats et son agencement de double caméra diagonale, est cohérent avec un iPhone 13 ou 14 standard, qui utilisent une coque arrière en verre et un cadre en aluminium. Ce n'est pas un iPhone 15 Pro/Pro Max, ce qui exclut le titane brossé.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est en parfait état, sans aucun dommage cosmétique visible tel que rayures, cassures, décoloration ou autres marques d'usure.",
+  "damages": {
+    "scratches": "Aucun. La surface du verre arrière est parfaitement lisse et exempte de rayures visibles. Le cadre en aluminium ne présente pas non plus de rayures apparentes.",
+    "cracks": "Aucun. Le verre arrière est intact, sans aucune fissure ni éclat.",
+    "discoloration": "Aucune. La couleur vert clair est uniforme sur toute la surface du verre arrière et du cadre en aluminium.",
+    "oxidation": "Aucun. Aucune trace d'oxydation n'est visible sur le cadre métallique ou d'autres composants.",
+    "other_damages": "Aucun. Il n'y a pas de bosses, de déformations, de traces d'usure importantes ou de résidus d'adhésif. Quelques très légères traces de doigts peuvent être présentes mais ne sont pas considérées comme des défauts permanents."
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage. Les deux lentilles et le flash sont clairs, sans rayures, fissures, poussière ou autres obstructions.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme étant du verre pour la coque arrière et de l'aluminium anodisé pour le cadre a permis d'évaluer l'absence de texture brossée (qui aurait pu être confondue avec des rayures sur du titane) et de se concentrer sur l'intégrité de la surface lisse. L'absence de reflets miroir intenses sur le cadre a confirmé l'aluminium plutôt que l'acier inoxydable. L'état général est exceptionnel, sans aucun défaut cosmétique permanent visible. Les légères traces de doigts sont superficielles et nettoyables.",
+  "executionTime": 13501,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763857818379-209937131.jpeg"
+}

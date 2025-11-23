@@ -1,0 +1,21 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "La présence d'un éclat (chip) visible dans le coin inférieur droit de l'écran entraîne automatiquement la note 'D' selon la règle n°1 de l'échelle de notation.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Un éclat (chip) visible est présent dans le coin inférieur droit de l'écran.",
+  "screen_scratch_count": 2,
+  "prominent_scratches": [
+    {
+      "location": "Haut-droit",
+      "description": "Une rayure diagonale distincte, d'environ 1.5-2 cm de long, est visible dans la partie supérieure droite de l'écran."
+    },
+    {
+      "location": "Haut-gauche",
+      "description": "Une rayure diagonale distincte, d'environ 1 cm de long, est visible à gauche de la caméra frontale."
+    }
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. En plus de l'éclat et des rayures distinctes, de nombreuses micro-rayures sont également présentes sur l'ensemble de la surface de l'écran, particulièrement visibles dans la partie supérieure.",
+  "executionTime": 7692,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763856810559-47709096.jpeg"
+}

@@ -37,7 +37,7 @@ export function useGradeDiscounts() {
 
     // Rechercher la décote correspondant au grade et au type de composant UNIQUEMENT dans la base uploadée
     const matchingDiscount = gradeDiscounts.find(discount => 
-      discount.gradeName.toLowerCase() === grade.toLowerCase() && 
+      discount && discount.gradeName && discount.gradeName.toLowerCase() === grade.toLowerCase() && 
       (!discount.partType || discount.partType === partType)
     );
 
@@ -66,7 +66,7 @@ export function useGradeDiscounts() {
     }
 
     const matchingDiscount = gradeDiscounts.find(discount => 
-      discount.gradeName.toLowerCase() === grade.toLowerCase()
+      discount && discount.gradeName && discount.gradeName.toLowerCase() === grade.toLowerCase()
     );
 
     if (matchingDiscount && matchingDiscount.description) {

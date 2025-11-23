@@ -1222,14 +1222,49 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
           <ArrowLeft className="h-4 w-4" />
           Retour
         </Button>
-        <Button
-          onClick={handleContinue}
-          className="flex items-center gap-2"
-          disabled={isAnalyzing}
-        >
-          Continuer
-          <ArrowRight className="h-4 w-4" />
-        </Button>
+        
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            onClick={() => {
+              // Assume all tests are functional
+              const checklist: Record<string, boolean> = {
+                'battery-working': true,
+                'touchscreen-working': true,
+                'camera-rear-working': true,
+                'camera-front-working': true,
+                'speakers-working': true,
+                'microphone-working': true,
+                'wifi-working': true,
+                'bluetooth-working': true,
+                'screen-working': true,
+                'button-volume-up': true,
+                'button-volume-down': true,
+                'button-power': true,
+                'button-home': true,
+                'gps-working': true,
+                'proximity-sensor': true,
+                'light-sensor': true,
+                'accelerometer': true,
+                'gyroscope': true
+              };
+              onContinue(checklist);
+            }}
+            className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+            disabled={isAnalyzing}
+          >
+            Ignorer (tout fonctionnel)
+          </Button>
+          
+          <Button
+            onClick={handleContinue}
+            className="flex items-center gap-2"
+            disabled={isAnalyzing}
+          >
+            Continuer
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
   );

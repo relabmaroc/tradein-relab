@@ -572,21 +572,25 @@ export default function Evaluation() {
       }
       
       // Gestion des tests configurables de l'étape 4 (mode manuel et app)
-      // Parcourir tous les éléments du checklist pour détecter les tests supplémentaires
-      Object.entries(tradeInData.checklist).forEach(([testKey, passed]) => {
-        // Ignorer les tests déjà traités ci-dessus
-        const knownTests = ['case-good', 'screen-working', 'holds-charge', 'touchscreen-working', 'buttons-working', 'camera-working', 'powers-on'];
-        if (!knownTests.includes(testKey) && passed === false) {
-          // Appliquer le coût de réparation pour les tests échoués de l'étape 4
-          const repairCost = getDefaultRepairCost(testKey);
-          if (repairCost > 0) {
+      // Appliquer les déductions pour les tests fonctionnels échoués (step 4)
+      // Les IDs des tests viennent de availableTests
+      Object.entries(tradeInData.checklist).forEach(([testId, passed]) => {
+        if (passed === false) {
+          // Chercher le coût de réparation pour ce test
+          const repairInfo = testToRepairMapping[testId];
+          if (repairInfo) {
+            const testDef = availableTests.find(t => t.id === testId);
+            const testName = testDef?.name || testId;
+            
             adjustments.push({
-              factor: `${testKey} défectueux`,
-              impact: repairCost,
+              factor: `Réparation - ${testName}`,
+              impact: repairInfo.cost,
               isPercentage: false,
-              description: `Coût de réparation de ${testKey}`,
-              category: 'repair'
+              description: `Test fonctionnel échoué: ${testName}`,
+              category: 'functional'
             });
+            
+            console.log(`🔧 [Tests Fonctionnels] Test échoué: ${testName}, Coût: ${repairInfo.cost} DHS`);
           }
         }
       });
@@ -1873,68 +1877,34 @@ export default function Evaluation() {
     const mergedChecklist = { ...step4Checklist, ...appModeResults };
     
     // Persister les données de l'étape 4 vers tradeInData.checklist
+    // IMPORTANT: Cela déclenche le recalcul des prix dans calculatePricingFactors
     setTradeInData(prev => ({
       ...prev,
       checklist: { ...prev.checklist, ...mergedChecklist }
     }));
     
-    // Recalculer l'évaluation avec les nouvelles données
-    const evaluationValue = calculateEvaluationValue();
+    // Naviguer vers les résultats d'évaluation (étape 5)
+    setCurrentStep(4);
     
-    // Calculer les facteurs de prix pour le détail
-    let pricingFactors = calculatePricingFactors();
-    
-    // NOUVEAU: Ajouter les déductions pour les tests fonctionnels échoués
+    // Afficher les tests échoués
     const failedTests: { name: string; cost: number }[] = [];
     let totalRepairCost = 0;
     
     Object.entries(mergedChecklist).forEach(([testId, isPassed]) => {
-      // Si le test n'est pas passé (false ou undefined)
       if (!isPassed) {
         const repairInfo = testToRepairMapping[testId];
         if (repairInfo) {
-          failedTests.push({
-            name: availableTests.find(t => t.id === testId)?.name || testId,
-            cost: repairInfo.cost
-          });
+          const testName = availableTests.find(t => t.id === testId)?.name || testId;
+          failedTests.push({ name: testName, cost: repairInfo.cost });
           totalRepairCost += repairInfo.cost;
         }
       }
     });
     
-    // Ajouter les coûts de réparation aux adjustments
-    if (failedTests.length > 0 && pricingFactors) {
-      failedTests.forEach(test => {
-        pricingFactors.adjustments.push({
-          factor: `Réparation - ${test.name}`,
-          impact: -test.cost,
-          isPercentage: false,
-          description: `Test fonctionnel échoué: ${test.name}`,
-          category: 'functional'
-        });
-      });
-      
-      // Recalculer le prix final avec les nouvelles déductions
-      const totalAdjustment = pricingFactors.adjustments.reduce((sum, adj) => {
-        return sum + (adj.isPercentage ? (pricingFactors.basePrice * adj.impact / 100) : adj.impact);
-      }, 0);
-      
-      pricingFactors.finalPrice = Math.max(0, pricingFactors.basePrice + totalAdjustment);
-    }
-    
-    setTradeInData(prev => ({
-      ...prev,
-      evaluationValue: pricingFactors?.finalPrice || evaluationValue,
-      pricingFactors
-    }));
-    
-    // Naviguer vers les résultats d'évaluation (étape 5)
-    setCurrentStep(4);
-    
     toast({
       title: "Évaluation terminée !",
       description: failedTests.length > 0 
-        ? `${failedTests.length} test(s) fonctionnel(s) échoué(s) - Déduction de ${totalRepairCost} DHS appliquée`
+        ? `${failedTests.length} test(s) échoué(s) - Prix ajusté de -${totalRepairCost} DHS`
         : "Toutes les étapes d'évaluation ont été complétées avec succès."
     });
   };

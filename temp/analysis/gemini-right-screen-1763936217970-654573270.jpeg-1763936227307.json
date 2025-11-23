@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné sans texture visible de brossage. Les reflets sont nets et réguliers, et la couleur est une teinte claire (rose/doré clair) typique de l'aluminium anodisé. Il n'y a pas l'effet miroir de l'acier inoxydable ni la texture brossée et la teinte gris naturel du titane.",
+  "overall_grade": "A",
+  "grade_justification": "Le côté droit du téléphone est en excellent état général. La finition est uniforme et intacte. Une très légère marque horizontale, potentiellement une micro-rayure, est visible juste en dessous du bouton d'alimentation sous un certain angle de lumière, mais elle est extrêmement discrète et ne dégrade pas significativement l'esthétique. Aucun autre défaut majeur (rayures profondes, décoloration, enfoncements) n'est présent.",
+  "damages": {
+    "scratches": "Une micro-rayure très légère et courte est possible juste en dessous du bouton d'alimentation, visible sous lumière rasante. Elle est à peine perceptible.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en excellent état, sans altération, abrasion ou perte de couleur visible sur la tranche.",
+  "button_condition": "Le bouton d'alimentation est propre, intact et affleure parfaitement la tranche, sans signe d'usure ou de dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, bien définies et ne présentent aucun signe d'usure ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "La très légère marque sous le bouton d'alimentation est le seul élément qui empêche une note A+. Elle est si minime qu'elle pourrait être ignorée par certains, mais pour une inspection rigoureuse, elle est notée comme une potentielle micro-rayure. L'aspect général est quasi-parfait.",
+  "executionTime": 9029,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763936217970-654573270.jpeg"
+}

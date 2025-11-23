@@ -1,0 +1,23 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus. Une texture très fine en lignes parallèles (brossage) est visible sur la tranche, notamment à droite du port de charge et près des lignes d'antenne. L'aspect n'est pas miroir comme l'acier inoxydable, ni parfaitement lisse et satiné avec des reflets nets comme l'aluminium anodisé typique.",
+  "overall_grade": "C",
+  "grade_justification": "La tranche présente plusieurs impacts et coups sur les bords du cadre, ainsi qu'une usure visible et une légère décoloration de la finition autour de l'ouverture du port de charge. Ces défauts, en particulier l'altération de la finition, imposent un grade C maximum.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et petites marques sont visibles sur la surface plane de la tranche, notamment entre les vis et les grilles des haut-parleurs.",
+    "impacts": "Un impact/enfoncement est clairement visible sur le bord supérieur gauche de la tranche (près de la première vis). Un petit coup/éclat est également présent sur le bord inférieur droit de la tranche (près de la deuxième vis).",
+    "cracks": "Aucun",
+    "discoloration": "Une usure et une légère décoloration de la finition sont présentes autour des bords intérieurs de l'ouverture du port de charge, indiquant une abrasion du revêtement due à l'utilisation.",
+    "oxidation": "Aucun signe d'oxydation visible.",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition générale est altérée par des impacts et une usure localisée. La zone autour du port de charge est ternie et légèrement décolorée, montrant une abrasion du revêtement. Le reste de la tranche semble avoir une finition uniforme, malgré les micro-rayures.",
+  "port_condition": "Le port de charge présente des signes d'usure et de décoloration/abrasion sur ses bords intérieurs. De la poussière et des débris sont visibles à l'intérieur de l'ouverture du port.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs et du microphone sont visuellement intactes mais contiennent de la poussière et des débris dans les orifices, nécessitant un nettoyage.",
+  "microphone_condition": "Les orifices du microphone sont obstrués par de la poussière et des débris.",
+  "protective_film": "Absent",
+  "assessment_notes": "La texture brossée du titane est très fine et peut être subtile à distinguer d'un aluminium satiné très fin. Cependant, les reflets diffus et la présence de cette texture confirment le titane. Les traces de doigts ou marques grasses, qui sont courantes sur le titane brossé, ont été ignorées conformément aux règles de grading pour ce matériau.",
+  "executionTime": 15195,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763931876445-579865400.jpeg"
+}

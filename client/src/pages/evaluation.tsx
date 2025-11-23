@@ -267,7 +267,7 @@ export default function Evaluation() {
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
   
-  // Recalculer le prix quand les données principales et règles changent
+  // Recalculer le prix quand deviceInfo, checklist ou diagnostic changent
   useEffect(() => {
     if (!isPricingDataLoading && tradeInData.deviceInfo) {
       const valuationFactors = calculateValuationFactors(pricingRules);
@@ -292,7 +292,7 @@ export default function Evaluation() {
         }
       }
     }
-  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, pricingRules, getBasePrice]);
+  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice]);
   
   // Recalculer avec batterie et rapport dès qu'ils sont disponibles
   useEffect(() => {
@@ -314,7 +314,7 @@ export default function Evaluation() {
         }));
       }
     }
-  }, [tradeInData.reportData?.batteryCapacity, tradeInData.deviceInfo?.deviceModel, pricingRules]);
+  }, [tradeInData.reportData?.batteryCapacity, tradeInData.deviceInfo?.deviceModel, isPricingRulesLoading]);
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();

@@ -539,10 +539,16 @@ export default function Evaluation() {
       // Gestion des tests configurables de l'étape 4 (mode manuel et app)
       // Appliquer les déductions pour les tests fonctionnels échoués (step 4)
       // Les IDs des tests viennent de availableTests
+      console.log('🔍 [Calcul Tests] Checklist complet:', JSON.stringify(tradeInData.checklist));
+      console.log('🔍 [Calcul Tests] testToRepairMapping keys:', Object.keys(testToRepairMapping));
+      
       Object.entries(tradeInData.checklist).forEach(([testId, passed]) => {
+        console.log(`🔍 [Calcul Tests] Test: ${testId} = ${passed}`);
         if (passed === false) {
           // Chercher le coût de réparation pour ce test
           const repairInfo = testToRepairMapping[testId];
+          console.log(`🔍 [Calcul Tests] repairInfo pour ${testId}:`, repairInfo);
+          
           if (repairInfo) {
             const testDef = availableTests.find(t => t.id === testId);
             const testName = testDef?.name || testId;
@@ -555,7 +561,9 @@ export default function Evaluation() {
               category: 'functional'
             });
             
-            console.log(`🔧 [Tests Fonctionnels] Test échoué: ${testName}, Coût: ${repairInfo.cost} DHS`);
+            console.log(`✅ [Tests Fonctionnels] Test échoué: ${testName}, Coût: ${repairInfo.cost} DHS`);
+          } else {
+            console.log(`❌ [Tests Fonctionnels] Pas de coût trouvé pour: ${testId}`);
           }
         }
       });

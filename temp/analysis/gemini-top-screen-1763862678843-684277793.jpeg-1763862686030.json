@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. La couleur vert menthe est uniforme et vive, sans texture brossée visible ni effet miroir. L'aspect général est léger et non 'massif'.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche supérieure du téléphone est en parfait état esthétique. Aucune rayure, décoloration, enfoncement ou autre dommage n'est visible. La finition est intacte et uniforme.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est impeccable, sans aucune altération, abrasion ou perte de couleur visible. La teinte vert menthe est uniforme sur toute la surface.",
+  "mic_condition": "Les ouvertures pour microphones (si présentes sur cette tranche, non clairement détaillées mais implicites) semblent intactes et propres, sans obstruction ni dommage visible.",
+  "sensors_condition": "Aucun capteur IR ou de proximité n'est clairement visible sur cette tranche spécifique. Les zones où ils pourraient se trouver sont intactes.",
+  "antenna_lines_condition": "La ligne d'antenne est parfaitement intégrée, nette et sans aucune altération ou salissure visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'inspection visuelle de la tranche supérieure ne révèle aucun défaut. Le téléphone semble avoir été très bien entretenu ou est neuf. La lumière rasante ne fait apparaître aucune micro-rayure significative.",
+  "executionTime": 6861,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763862678843-684277793.jpeg"
+}

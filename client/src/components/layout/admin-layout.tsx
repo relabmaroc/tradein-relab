@@ -84,10 +84,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   </SidebarLink>
                 )}
                 
-                {/* Repairs - Admin et Manager */}
+                {/* Test Configuration - Admin et Manager */}
                 {isAdminOrManager && (
-                  <SidebarLink href="/admin/repairs" icon={Wrench}>
-                    Réparations
+                  <SidebarLink href="/admin/mid" icon={Settings}>
+                    Configuration des Tests
                   </SidebarLink>
                 )}
                 

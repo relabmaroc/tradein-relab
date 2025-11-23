@@ -434,31 +434,86 @@ export default function Evaluation() {
         'D': { screen: 15, case: 12 }
       };
       
-      tradeInData.partAnalysis.forEach(part => {
-        if (part.grade) {
-          const partType = part.partType === 'Écran' ? 'screen' : 'case';
-          let discount = 0;
-          
-          // Si rules est disponible, utiliser la règle, sinon utiliser la valeur par défaut
-          if (rules && rules.cosmetic) {
-            const cosmeticRule = rules.cosmetic.find(r => r.grade === part.grade);
-            discount = cosmeticRule ? (partType === 'screen' ? cosmeticRule.screenDiscount : cosmeticRule.caseDiscount) : 0;
-          } else {
-            // Fallback aux valeurs par défaut
-            discount = defaultCosmeticDiscounts[part.grade]?.[partType] || 0;
-          }
-          
-          if (discount > 0) {
-            adjustments.push({
-              factor: `Grade cosmétique ${part.partType} (${part.grade})`,
-              impact: discount,
-              isPercentage: true,
-              description: `Décote pour grade ${part.grade} sur ${part.partType}`,
-              category: 'cosmetic'
-            });
-          }
+      // Fonction pour obtenir le discount
+      const getDiscount = (grade: string, type: 'screen' | 'case'): number => {
+        if (rules && rules.cosmetic) {
+          const cosmeticRule = rules.cosmetic.find(r => r.grade === grade);
+          return cosmeticRule ? (type === 'screen' ? cosmeticRule.screenDiscount : cosmeticRule.caseDiscount) : 0;
         }
-      });
+        return defaultCosmeticDiscounts[grade]?.[type] || 0;
+      };
+      
+      // Fonction pour convertir grade à score numérique
+      const gradeToScore = (grade: string): number => {
+        switch (grade) {
+          case 'A': return 4;
+          case 'B': return 3;
+          case 'C': return 2;
+          case 'D': return 1;
+          default: return 2;
+        }
+      };
+      
+      // Fonction pour convertir score numérique à grade
+      const scoreToGrade = (score: number): string => {
+        const rounded = Math.round(score);
+        if (rounded >= 4) return 'A';
+        if (rounded >= 3) return 'B';
+        if (rounded >= 2) return 'C';
+        return 'D';
+      };
+      
+      // Séparer les parts par type
+      const screenParts = tradeInData.partAnalysis.filter(p => p.partType === 'Écran');
+      const backParts = tradeInData.partAnalysis.filter(p => p.partType === 'Dos');
+      const frameParts = tradeInData.partAnalysis.filter(p => p.partType === 'Châssis');
+      
+      // Traiter Écran
+      if (screenParts.length > 0) {
+        const screenGrade = screenParts[0].grade;
+        const screenDiscount = getDiscount(screenGrade, 'screen');
+        if (screenDiscount > 0) {
+          adjustments.push({
+            factor: `Grade cosmétique Écran (${screenGrade})`,
+            impact: screenDiscount,
+            isPercentage: true,
+            description: `Décote pour grade ${screenGrade} sur Écran`,
+            category: 'cosmetic'
+          });
+        }
+      }
+      
+      // Traiter Dos
+      if (backParts.length > 0) {
+        const backGrade = backParts[0].grade;
+        const backDiscount = getDiscount(backGrade, 'case');
+        if (backDiscount > 0) {
+          adjustments.push({
+            factor: `Grade cosmétique Dos (${backGrade})`,
+            impact: backDiscount,
+            isPercentage: true,
+            description: `Décote pour grade ${backGrade} sur Dos`,
+            category: 'cosmetic'
+          });
+        }
+      }
+      
+      // Traiter Châssis - moyenne
+      if (frameParts.length > 0) {
+        const frameScores = frameParts.map(p => gradeToScore(p.grade));
+        const averageScore = frameScores.reduce((a, b) => a + b, 0) / frameScores.length;
+        const frameAverageGrade = scoreToGrade(averageScore);
+        const frameDiscount = getDiscount(frameAverageGrade, 'case');
+        if (frameDiscount > 0) {
+          adjustments.push({
+            factor: `Grade cosmétique Châssis (${frameAverageGrade})`,
+            impact: frameDiscount,
+            isPercentage: true,
+            description: `Décote pour grade moyen ${frameAverageGrade} sur Châssis`,
+            category: 'cosmetic'
+          });
+        }
+      }
     }
     
     // Ajouter des ajustements basés sur le checklist (étapes 3 et 4)

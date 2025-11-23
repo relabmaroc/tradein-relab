@@ -1,0 +1,38 @@
+{
+  "model": null,
+  "color": null,
+  "capacity": null,
+  "salesModel": null,
+  "salesArea": null,
+  "modelNumber": null,
+  "serial": null,
+  "imei": null,
+  "ios": null,
+  "activationDate": null,
+  "batteryHealth": null,
+  "batteryCapacity": 0,
+  "batteryCycles": 0,
+  "batteryStatus": null,
+  "storageTotal": 0,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Unknown",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Unknown"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Décision utilisateur requise",
+    "cellular": "Décision utilisateur requise",
+    "wifi": "Décision utilisateur requise",
+    "serialNumber": "Décision utilisateur requise",
+    "carteMere": "Décision utilisateur requise",
+    "batterie": "Décision utilisateur requise",
+    "cameraArriere": "Décision utilisateur requise",
+    "cameraAvant": "Décision utilisateur requise",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 10807,
+  "partType": ""
+}

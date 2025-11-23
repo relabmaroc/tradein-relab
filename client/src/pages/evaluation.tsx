@@ -267,87 +267,52 @@ export default function Evaluation() {
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
   
-  // Recalculer le prix ET les valuationFactors quand les données changent
+  // UNIFIED: Recalculer le prix ET les valuationFactors quand TOUTES les données changent
+  // Cet useEffect couvre: deviceInfo, battery, checklist, pricingRules, diagnostic, report
   useEffect(() => {
-    // Attendre que les données de pricing soient chargées ET qu'on ait un deviceInfo
     if (!isPricingDataLoading && tradeInData.deviceInfo) {
-      const deviceInfo = tradeInData.deviceInfo;
-      
-      console.log('🔄 [useEffect] DÉCLENCHEUR: deviceInfo OK, pricingRules chargées, isPricingDataLoading=', isPricingDataLoading);
-      console.log('🔄 [useEffect] reportData présent?:', !!tradeInData.reportData);
-      
-      // Déterminer la brand
-      let brand = 'Apple';
-      if (deviceInfo.deviceModel?.toLowerCase().includes('samsung') || 
-          deviceInfo.deviceModel?.toLowerCase().includes('galaxy')) {
-        brand = 'Samsung';
-      } else if (deviceInfo.deviceModel?.toLowerCase().includes('pixel') ||
-                 deviceInfo.deviceModel?.toLowerCase().includes('google')) {
-        brand = 'Google';
-      }
-      
-      // Recalculer le prix de base avec les données fraîches
-      const freshBasePrice = getBasePrice(deviceInfo.deviceType, brand, deviceInfo.deviceModel);
-      
-      console.log('🔄 [useEffect] Recalcul du prix après chargement des données:', {
-        deviceType: deviceInfo.deviceType,
-        brand,
-        model: deviceInfo.deviceModel,
-        freshBasePrice
+      console.log('🔄 [useEffect-UNIFIED] Recalcul du prix - Déclencheurs:', {
+        hasDeviceInfo: !!tradeInData.deviceInfo,
+        hasBatteryData: !!tradeInData.reportData?.batteryCapacity,
+        hasChecklist: Object.keys(tradeInData.checklist || {}).length > 0,
+        pricingRulesLoaded: !!pricingRules
       });
       
       // Calculer les facteurs de valorisation pour afficher les détails
       const valuationFactors = calculateValuationFactors(pricingRules);
       
-      console.log('💰 [useEffect] Facteurs de valorisation calculés:', valuationFactors);
-      
-      // Toujours mettre à jour si les valuationFactors ont changé
-      const factorsChanged = 
-        !tradeInData.pricingFactors ||
-        tradeInData.pricingFactors.finalPrice !== valuationFactors?.finalPrice ||
-        tradeInData.pricingFactors.basePrice !== valuationFactors?.basePrice ||
-        tradeInData.pricingFactors.adjustments.length !== valuationFactors?.adjustments.length;
-      
-      if (factorsChanged && valuationFactors) {
-        console.log('🔄 [useEffect] Mise à jour du valueRange et pricingFactors');
-        setTradeInData(prev => ({
-          ...prev,
-          valueRange: valuationFactors.finalPrice > 0 ? {
-            min: Math.floor(valuationFactors.finalPrice * 0.8),
-            max: Math.ceil(valuationFactors.finalPrice * 1.2)
-          } : prev.valueRange,
-          pricingFactors: valuationFactors,
-          evaluationValue: valuationFactors.finalPrice
-        }));
-      }
-    }
-  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, getBasePrice]);
-  
-  // Recalculer avec batterie dès que reportData + deviceInfo sont disponibles
-  useEffect(() => {
-    if (
-      tradeInData.reportData?.batteryCapacity !== undefined &&
-      tradeInData.deviceInfo?.deviceModel
-    ) {
-      console.log('🔄 [useEffect-Battery] CALCUL batterie:', tradeInData.reportData.batteryCapacity + '%');
-      const valuationFactors = calculateValuationFactors(pricingRules);
-      
       if (valuationFactors) {
-        console.log('✅ [useEffect-Battery] Prix calculé avec batterie:', valuationFactors.finalPrice, 'DHS');
-        setTradeInData(prev => ({
-          ...prev,
-          pricingFactors: valuationFactors,
-          evaluationValue: valuationFactors.finalPrice,
-          valueRange: {
-            min: Math.floor(valuationFactors.finalPrice * 0.8),
-            max: Math.ceil(valuationFactors.finalPrice * 1.2)
-          }
-        }));
+        console.log('💰 [useEffect-UNIFIED] Prix final calculé:', valuationFactors.finalPrice, 'DHS');
+        
+        // Toujours mettre à jour si les valuationFactors ont changé
+        const factorsChanged = 
+          !tradeInData.pricingFactors ||
+          tradeInData.pricingFactors.finalPrice !== valuationFactors.finalPrice ||
+          tradeInData.pricingFactors.basePrice !== valuationFactors.basePrice ||
+          tradeInData.pricingFactors.adjustments.length !== valuationFactors.adjustments.length;
+        
+        if (factorsChanged) {
+          console.log('✅ [useEffect-UNIFIED] Mise à jour du pricing');
+          setTradeInData(prev => ({
+            ...prev,
+            valueRange: valuationFactors.finalPrice > 0 ? {
+              min: Math.floor(valuationFactors.finalPrice * 0.8),
+              max: Math.ceil(valuationFactors.finalPrice * 1.2)
+            } : prev.valueRange,
+            pricingFactors: valuationFactors,
+            evaluationValue: valuationFactors.finalPrice
+          }));
+        }
       }
     }
   }, [
+    isPricingDataLoading,
+    tradeInData.deviceInfo,
+    tradeInData.checklist,
+    tradeInData.diagnosticData,
     tradeInData.reportData?.batteryCapacity,
-    tradeInData.deviceInfo?.deviceModel
+    pricingRules,
+    getBasePrice
   ]);
   
   // Hook pour récupérer la configuration de diagnostic de l'admin

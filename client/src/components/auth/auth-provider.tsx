@@ -20,7 +20,6 @@ import { User } from "@shared/schema";
 export const loginSchema = z.object({
   username: z.string().min(3, "L'identifiant doit contenir au moins 3 caractères"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
-  rememberMe: z.boolean().optional(),
 });
 
 export const registerSchema = z.object({

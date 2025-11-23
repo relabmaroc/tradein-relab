@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse et très réfléchissante, avec des reflets nets et clairs, typiques du verre. La couleur est uniforme (rose pâle/doré) et la texture est absente. Le cadre du téléphone est plat et semble mat, ce qui, combiné aux deux objectifs de caméra disposés en diagonale, indique un modèle d'iPhone standard (12, 13 ou 14), dont la coque arrière est en verre.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général. Elle présente une surface propre et homogène. Seules quelques très légères rayures superficielles, à peine visibles sous certains angles de lumière, sont présentes, mais elles ne sont pas profondes et ne nuisent pas significativement à l'esthétique globale. Aucun dommage majeur tel que fissure, éclat ou décoloration n'est visible.",
+  "damages": {
+    "scratches": "Quelques très légères rayures superficielles, principalement visibles sous certains angles de lumière, notamment vers le coin inférieur droit et le long des bords. Elles sont minimes et peu profondes.",
+    "cracks": "Aucun",
+    "discoloration": "Aucune",
+    "oxidation": "Aucune",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme étant du verre est cohérente avec l'aspect brillant et la couleur unie de la coque arrière. Malgré la nature du verre qui peut être sensible aux micro-rayures, l'état général est excellent, avec des défauts très mineurs qui justifient la note 'A'. Le cadre mat visible sur les bords confirme qu'il s'agit d'un modèle d'iPhone standard (non Pro), qui utilise un dos en verre et un cadre en aluminium.",
+  "executionTime": 9710,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763936015755-242367961.jpeg"
+}

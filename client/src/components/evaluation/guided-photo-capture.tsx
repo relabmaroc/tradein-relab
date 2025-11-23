@@ -2355,19 +2355,42 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                             <ScreenAnalysisResult result={photo.analysisResult} />
                           </div>
                         ) : (
-                          <div>
-                            <div className="flex justify-between items-center mb-2">
+                          <div className="space-y-2">
+                            <div className="flex justify-between items-center">
                               <span className="text-sm font-medium">Résultat d'analyse</span>
                               <GradeDisplay 
                                 grade={photo.analysisResult.grade || photo.analysisResult.overall_grade || '?'} 
                                 size="small" 
                               />
                             </div>
-                            {(photo.analysisResult.defects && photo.analysisResult.defects.length > 0) && (
-                              <p className="text-xs text-gray-500">
-                                {photo.analysisResult.defects.length} problème(s) détecté(s)
-                              </p>
-                            )}
+                            
+                            {/* Résumé textuel de l'analyse */}
+                            <div className="bg-blue-50 rounded p-2 border border-blue-100">
+                              {photo.analysisResult.grade_justification && (
+                                <p className="text-xs text-gray-700 mb-2">
+                                  {photo.analysisResult.grade_justification}
+                                </p>
+                              )}
+                              
+                              {photo.analysisResult.defects && photo.analysisResult.defects.length > 0 ? (
+                                <div className="text-xs text-gray-600">
+                                  <p className="font-medium text-gray-700 mb-1">Défauts détectés :</p>
+                                  <ul className="list-disc list-inside space-y-0.5">
+                                    {photo.analysisResult.defects.map((defect, idx) => (
+                                      <li key={idx} className="text-gray-600">{defect}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              ) : (
+                                <p className="text-xs text-green-700 font-medium">✓ Aucun défaut détecté</p>
+                              )}
+                              
+                              {photo.analysisResult.details && (
+                                <p className="text-xs text-gray-600 mt-2 pt-2 border-t border-blue-200">
+                                  {photo.analysisResult.details}
+                                </p>
+                              )}
+                            </div>
                           </div>
                         )}
                       </div>

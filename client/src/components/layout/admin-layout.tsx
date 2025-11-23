@@ -56,10 +56,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   </SidebarLink>
                 )}
                 
-                {/* Dashboard Manager - mid_admin */}
-                {isManager && (
+                {/* Configuration du système - Admin et Manager */}
+                {isAdminOrManager && (
                   <SidebarLink href="/admin/mid" icon={LayoutDashboard}>
-                    Dashboard Manager
+                    Configuration du système
                   </SidebarLink>
                 )}
                 

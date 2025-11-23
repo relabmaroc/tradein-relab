@@ -267,24 +267,12 @@ export default function Evaluation() {
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
   
-  // UNIFIED: Recalculer le prix ET les valuationFactors quand TOUTES les données changent
-  // Cet useEffect couvre: deviceInfo, battery, checklist, pricingRules, diagnostic, report
+  // Recalculer le prix quand les données principales et règles changent
   useEffect(() => {
     if (!isPricingDataLoading && tradeInData.deviceInfo) {
-      console.log('🔄 [useEffect-UNIFIED] Recalcul du prix - Déclencheurs:', {
-        hasDeviceInfo: !!tradeInData.deviceInfo,
-        hasBatteryData: !!tradeInData.reportData?.batteryCapacity,
-        hasChecklist: Object.keys(tradeInData.checklist || {}).length > 0,
-        pricingRulesLoaded: !!pricingRules
-      });
-      
-      // Calculer les facteurs de valorisation pour afficher les détails
       const valuationFactors = calculateValuationFactors(pricingRules);
       
       if (valuationFactors) {
-        console.log('💰 [useEffect-UNIFIED] Prix final calculé:', valuationFactors.finalPrice, 'DHS');
-        
-        // Toujours mettre à jour si les valuationFactors ont changé
         const factorsChanged = 
           !tradeInData.pricingFactors ||
           tradeInData.pricingFactors.finalPrice !== valuationFactors.finalPrice ||
@@ -292,7 +280,6 @@ export default function Evaluation() {
           tradeInData.pricingFactors.adjustments.length !== valuationFactors.adjustments.length;
         
         if (factorsChanged) {
-          console.log('✅ [useEffect-UNIFIED] Mise à jour du pricing');
           setTradeInData(prev => ({
             ...prev,
             valueRange: valuationFactors.finalPrice > 0 ? {
@@ -305,15 +292,29 @@ export default function Evaluation() {
         }
       }
     }
-  }, [
-    isPricingDataLoading,
-    tradeInData.deviceInfo,
-    tradeInData.checklist,
-    tradeInData.diagnosticData,
-    tradeInData.reportData?.batteryCapacity,
-    pricingRules,
-    getBasePrice
-  ]);
+  }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, pricingRules, getBasePrice]);
+  
+  // Recalculer avec batterie et rapport dès qu'ils sont disponibles
+  useEffect(() => {
+    if (
+      tradeInData.reportData?.batteryCapacity !== undefined &&
+      tradeInData.deviceInfo?.deviceModel
+    ) {
+      const valuationFactors = calculateValuationFactors(pricingRules);
+      
+      if (valuationFactors) {
+        setTradeInData(prev => ({
+          ...prev,
+          pricingFactors: valuationFactors,
+          evaluationValue: valuationFactors.finalPrice,
+          valueRange: {
+            min: Math.floor(valuationFactors.finalPrice * 0.8),
+            max: Math.ceil(valuationFactors.finalPrice * 1.2)
+          }
+        }));
+      }
+    }
+  }, [tradeInData.reportData?.batteryCapacity, tradeInData.deviceInfo?.deviceModel, pricingRules]);
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();

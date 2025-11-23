@@ -21,7 +21,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export default function LoginModal() {
-  const { isAuthenticated, loginMutation, openRegisterModal, closeLoginModal } = useAuth();
+  const { isAuthenticated, loginMutation, closeLoginModal } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   
   // Charger les credentials sauvegardés au montage du composant
@@ -199,7 +199,6 @@ export default function LoginModal() {
               className="p-0 h-auto" 
               onClick={() => {
                 closeLoginModal();
-                openRegisterModal();
               }}
             >
               Sign up

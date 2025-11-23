@@ -394,9 +394,6 @@ export default function ReportAnalysis({
                         <div className="text-sm text-gray-500">Battery Health</div>
                         <div className="text-sm text-right">{reportData.batteryHealth}</div>
                         
-                        <div className="text-sm text-gray-500">Battery Level</div>
-                        <div className="text-sm text-right">{reportData.batteryCapacity}%</div>
-                        
                         {reportData.color && (
                           <>
                             <div className="text-sm text-gray-500">Couleur</div>

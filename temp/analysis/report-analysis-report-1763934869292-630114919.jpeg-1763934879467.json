@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 12 Pro",
+  "color": "Front Black, Rear Pacific Blue",
+  "capacity": "128GB",
+  "salesModel": "5GLR3",
+  "salesArea": "LL/A",
+  "modelNumber": "A2341",
+  "serial": "DNP******0D83",
+  "imei": null,
+  "ios": "17.1.2 (21B101)",
+  "activationDate": null,
+  "batteryHealth": "81%",
+  "batteryCapacity": 81,
+  "batteryCycles": 1328,
+  "batteryStatus": "Unknown",
+  "storageTotal": 128,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Locked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 10174,
+  "partType": ""
+}

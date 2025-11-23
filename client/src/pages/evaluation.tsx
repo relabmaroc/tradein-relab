@@ -2752,7 +2752,7 @@ export default function Evaluation() {
             </div>
           )}
           
-          {/* Étape intermédiaire 3.5 supprimée - navigation directe vers les résultats */}
+          {/* Étape intermédiaire 3.5 supprimée - navigation directe vers les résultats - Note: Step 4 finalisation section removed - using EvaluationResults component instead */}
           {/* {currentStep === 3.5 && tradeInData.tradeInId && (
             <DeviceScanAnalysis
               tradeInId={tradeInData.tradeInId}

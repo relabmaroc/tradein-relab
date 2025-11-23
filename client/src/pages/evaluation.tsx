@@ -2558,10 +2558,18 @@ export default function Evaluation() {
                           });
                           setStep4Checklist(allTestsChecklist);
                           
+                          // Create functional test results marked as successful
+                          const successfulTestResults = availableTests.map(test => ({
+                            name: test.name,
+                            status: 'success',
+                            details: 'Test réussi - tous les composants fonctionnels'
+                          }));
+                          
                           // Set trade-in data to reflect all tests passing
                           setTradeInData(prev => ({
                             ...prev,
-                            step4Checklist: allTestsChecklist
+                            step4Checklist: allTestsChecklist,
+                            testResults: successfulTestResults
                           }));
                           
                           // Complete and move to next step
@@ -2635,10 +2643,18 @@ export default function Evaluation() {
                           });
                           setAppModeResults(allTestsResults);
                           
+                          // Create functional test results marked as successful
+                          const successfulTestResults = availableTests.map(test => ({
+                            name: test.name,
+                            status: 'success',
+                            details: 'Test réussi - tous les composants fonctionnels'
+                          }));
+                          
                           // Set trade-in data to reflect all tests passing
                           setTradeInData(prev => ({
                             ...prev,
-                            appModeResults: allTestsResults
+                            appModeResults: allTestsResults,
+                            testResults: successfulTestResults
                           }));
                           
                           toast({

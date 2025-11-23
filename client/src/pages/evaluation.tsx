@@ -2436,69 +2436,77 @@ export default function Evaluation() {
                   <h3 className="text-lg font-semibold text-blue-800 mb-4">📋 Tests de diagnostic manuels</h3>
                   <p className="text-blue-600 mb-4">Veuillez effectuer les tests suivants et cocher ceux qui sont réussis :</p>
                   
-                  {/* Checkbox "Tout sélectionner" */}
-                  {diagnosticConfig?.selectedTests && diagnosticConfig.selectedTests.length > 0 && (
-                    <div className="mb-4 p-3 bg-white border border-blue-200 rounded-lg">
-                      <label className="flex items-center space-x-3 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                          checked={getSelectAllState() === 'all'}
-                          ref={(checkbox) => {
-                            if (checkbox) {
-                              checkbox.indeterminate = getSelectAllState() === 'partial';
-                            }
-                          }}
-                          onChange={handleSelectAllToggle}
-                          data-testid="checkbox-select-all-tests"
-                        />
-                        <div className="flex-1">
-                          <span className="text-sm font-medium text-gray-900">
-                            {getSelectAllState() === 'all' ? 'Tout désélectionner' : 'Tout sélectionner'}
-                          </span>
-                          <div className="text-xs text-gray-500 mt-1">
-                            {getCheckedTestsCount()} sur {getAllTestsCount()} tests sélectionnés
-                          </div>
-                        </div>
-                      </label>
+                  {/* Afficher un message si aucun test n'est sélectionné */}
+                  {!diagnosticConfig?.selectedTests || diagnosticConfig.selectedTests.length === 0 ? (
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+                      <p className="text-amber-800">⚠️ Aucun test sélectionné dans la configuration</p>
+                      <p className="text-amber-600 text-sm mt-1">Veuillez configurer les tests depuis la page "Configuration du système"</p>
                     </div>
-                  )}
-                  
-                  <div className="grid grid-cols-1 gap-4">
-                    {diagnosticConfig.selectedTests.map((testId) => {
-                      // Find the full test definition
-                      const testDef = availableTests.find(t => t.id === testId);
-                      const testName = testDef?.name || testId;
-                      const testDescription = testDef?.description || '';
-                      const testIcon = testDef?.iconName ? getIcon(testDef.iconName) : null;
-                      
-                      return (
-                        <label key={testId} className="flex items-start space-x-3 p-4 bg-white rounded-lg border hover:bg-blue-50 cursor-pointer">
+                  ) : (
+                    <>
+                      {/* Checkbox "Tout sélectionner" */}
+                      <div className="mb-4 p-3 bg-white border border-blue-200 rounded-lg">
+                        <label className="flex items-center space-x-3 cursor-pointer">
                           <input
                             type="checkbox"
-                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-1"
-                            checked={step4Checklist[testId] || false}
-                            onChange={(e) => {
-                              setStep4Checklist(prev => ({
-                                ...prev,
-                                [testId]: e.target.checked
-                              }));
+                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                            checked={getSelectAllState() === 'all'}
+                            ref={(checkbox) => {
+                              if (checkbox) {
+                                checkbox.indeterminate = getSelectAllState() === 'partial';
+                              }
                             }}
-                            data-testid={`manual-test-${testId}`}
+                            onChange={handleSelectAllToggle}
+                            data-testid="checkbox-select-all-tests"
                           />
-                          <div className="flex items-start space-x-2 flex-1">
-                            {testIcon && <div className="text-blue-600 mt-0.5">{testIcon}</div>}
-                            <div className="flex-1">
-                              <div className="text-sm text-gray-900 font-medium">{testName}</div>
-                              {testDescription && (
-                                <div className="text-xs text-gray-500 mt-1">{testDescription}</div>
-                              )}
+                          <div className="flex-1">
+                            <span className="text-sm font-medium text-gray-900">
+                              {getSelectAllState() === 'all' ? 'Tout désélectionner' : 'Tout sélectionner'}
+                            </span>
+                            <div className="text-xs text-gray-500 mt-1">
+                              {getCheckedTestsCount()} sur {getAllTestsCount()} tests sélectionnés
                             </div>
                           </div>
                         </label>
-                      );
-                    })}
-                  </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 gap-4">
+                        {diagnosticConfig.selectedTests.map((testId) => {
+                          // Find the full test definition
+                          const testDef = availableTests.find(t => t.id === testId);
+                          const testName = testDef?.name || testId;
+                          const testDescription = testDef?.description || '';
+                          const testIcon = testDef?.iconName ? getIcon(testDef.iconName) : null;
+                          
+                          return (
+                            <label key={testId} className="flex items-start space-x-3 p-4 bg-white rounded-lg border hover:bg-blue-50 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-1"
+                                checked={step4Checklist[testId] || false}
+                                onChange={(e) => {
+                                  setStep4Checklist(prev => ({
+                                    ...prev,
+                                    [testId]: e.target.checked
+                                  }));
+                                }}
+                                data-testid={`manual-test-${testId}`}
+                              />
+                              <div className="flex items-start space-x-2 flex-1">
+                                {testIcon && <div className="text-blue-600 mt-0.5">{testIcon}</div>}
+                                <div className="flex-1">
+                                  <div className="text-sm text-gray-900 font-medium">{testName}</div>
+                                  {testDescription && (
+                                    <div className="text-xs text-gray-500 mt-1">{testDescription}</div>
+                                  )}
+                                </div>
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
                   
                   <div className="mt-6 flex justify-between">
                     <Button variant="outline" onClick={() => setCurrentStep(2)} data-testid="button-back-step3">

@@ -2749,6 +2749,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== TEST CONFIGURATION ROUTES =====
+  app.get('/api/admin/test-configuration', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const config = await storage.getSystemConfig('test-configuration');
+      if (config && config.value) {
+        const parsed = typeof config.value === 'string' ? JSON.parse(config.value) : config.value;
+        res.status(200).json(parsed);
+      } else {
+        res.status(200).json({ selectedTests: [], diagnosticMode: 'manual' });
+      }
+    } catch (error) {
+      console.error('[Test Config] Error fetching configuration:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  app.post('/api/admin/test-configuration', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const { testIds, diagnosticMode } = req.body;
+      
+      if (!testIds || !Array.isArray(testIds)) {
+        return res.status(400).json({ error: 'testIds array is required' });
+      }
+
+      const config = {
+        selectedTests: testIds,
+        diagnosticMode: diagnosticMode || 'manual'
+      };
+
+      await storage.saveSystemConfig('test-configuration', config);
+      res.status(200).json({ ok: true, message: 'Configuration sauvegardée' });
+    } catch (error) {
+      console.error('[Test Config] Error saving configuration:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // ===== QR CODE IMAGE DECODE ROUTE =====
   app.post('/api/qr-decode-image', authenticate, async (req: Request, res: Response) => {
     try {

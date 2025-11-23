@@ -1845,18 +1845,31 @@ export default function Evaluation() {
     }
   };
 
-  // Mapper les tests aux coûts de réparation
+  // Mapper les tests aux coûts de réparation - TOUS les tests disponibles
   const testToRepairMapping: Record<string, { component: string; cost: number }> = {
+    // Tests matériel/électronique
     battery: { component: 'battery', cost: 300 },
-    usb: { component: 'button', cost: 200 },
-    network: { component: 'button', cost: 200 },
-    wifi: { component: 'button', cost: 200 },
-    microphone: { component: 'button', cost: 200 },
-    speaker: { component: 'button', cost: 200 },
     touchscreen: { component: 'screen', cost: 500 },
     display: { component: 'screen', cost: 500 },
     cameras: { component: 'camera', cost: 350 },
     flash: { component: 'camera', cost: 350 },
+    vibration: { component: 'button', cost: 200 },
+    // Tests connectivité
+    usb: { component: 'button', cost: 200 },
+    network: { component: 'button', cost: 200 },
+    wifi: { component: 'button', cost: 200 },
+    // Tests multimédia
+    microphone: { component: 'button', cost: 200 },
+    speaker: { component: 'button', cost: 200 },
+    // Tests capteurs
+    rotation: { component: 'button', cost: 150 },
+    gps: { component: 'button', cost: 150 },
+    proximity: { component: 'button', cost: 150 },
+    // Tests visuels/inspections
+    'glass-check': { component: 'screen', cost: 400 },
+    'speaker-holes': { component: 'button', cost: 150 },
+    'camera-dust': { component: 'camera', cost: 200 },
+    'screws-check': { component: 'button', cost: 100 },
   };
 
   // Handle step 4 completion - finalize evaluation

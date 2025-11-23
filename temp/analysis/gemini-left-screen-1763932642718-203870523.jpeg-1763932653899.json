@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La présence du bouton Action (ovale) sur la tranche gauche est un indicateur exclusif et certain du titane brossé pour les modèles d'iPhone récents (15 Pro/Pro Max ou 16 Pro/Pro Max). De plus, la surface présente une texture mate avec des reflets diffus et une légère texture brossée visible, sans l'effet miroir de l'acier inoxydable ni la brillance uniforme de l'aluminium anodisé.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche gauche du téléphone est en parfait état esthétique. Aucune rayure permanente, encoche, déformation ou décoloration n'est visible. Les boutons et le tiroir SIM sont impeccables. Les traces de doigts ou reflets temporaires, inhérents au titane brossé, ont été ignorés conformément aux directives d'inspection.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition du titane est d'origine et intacte, sans aucune altération, abrasion ou perte de couleur visible.",
+  "button_condition": "Les boutons de volume et le bouton Action sont en parfait état, sans rayures, usure ou jeu. Ils sont affleurants et semblent entièrement fonctionnels.",
+  "sim_tray_condition": "Le tiroir SIM est en excellent état, parfaitement aligné avec la tranche et sans aucun signe de dommage ou d'usure.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, intactes et sans aucune décoloration ou dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "Conformément aux instructions, les légères marques ou reflets qui pourraient être interprétés comme des traces de doigts ou des résidus huileux sur la surface du titane brossé n'ont pas été considérés comme des défauts, car ils sont temporaires et caractéristiques de ce matériau. L'aspect général est celui d'un produit neuf ou très peu utilisé.",
+  "executionTime": 10214,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763932642718-203870523.jpeg"
+}

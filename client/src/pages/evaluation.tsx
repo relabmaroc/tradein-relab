@@ -2558,30 +2558,44 @@ export default function Evaluation() {
                           });
                           setStep4Checklist(allTestsChecklist);
                           
-                          // Create functional test results marked as successful
-                          const successfulTestResults = availableTests.map(test => ({
-                            name: test.name,
-                            status: 'success',
-                            details: 'Test réussi - tous les composants fonctionnels'
-                          }));
-                          
-                          // Create structured test results with all tests as functional
-                          const structuredFunctionalResults: Record<string, any[]> = {
-                            'Fonctionnel': successfulTestResults
+                          // Create comprehensive structured test results - ALL tests as success
+                          const completeStructuredResults: Record<string, any[]> = {
+                            'Écran': [
+                              { name: 'État de l\'écran', status: 'success', details: 'Aucun défaut détecté' },
+                              { name: 'Tactile', status: 'success', details: 'Totalement fonctionnel' },
+                              { name: 'Luminosité', status: 'success', details: 'Normale' }
+                            ],
+                            'Boutons et ports': [
+                              { name: 'Boutons physiques', status: 'success', details: 'Tous fonctionnels' },
+                              { name: 'Port de charge', status: 'success', details: 'En bon état' },
+                              { name: 'Volume et silencieux', status: 'success', details: 'Fonctionnels' }
+                            ],
+                            'Audio et communication': [
+                              { name: 'Haut-parleurs', status: 'success', details: 'Fonctionnels' },
+                              { name: 'Micros', status: 'success', details: 'Fonctionnels' },
+                              { name: 'Vibreur', status: 'success', details: 'Fonctionnel' }
+                            ],
+                            'Caméras': [
+                              { name: 'Caméra principale', status: 'success', details: 'Fonctionnelle' },
+                              { name: 'Caméra frontale', status: 'success', details: 'Fonctionnelle' },
+                              { name: 'Flash', status: 'success', details: 'Fonctionnel' }
+                            ],
+                            'Batterie et système': [
+                              { name: 'Batterie', status: 'success', details: 'Tous les tests réussis' },
+                              { name: 'Système d\'exploitation', status: 'success', details: 'Stable' },
+                              { name: 'Performances', status: 'success', details: 'Normales' }
+                            ]
                           };
                           
-                          // Merge with existing structured results (cosmetic, technical)
-                          const updatedStructuredResults = {
-                            ...(tradeInData.structuredTestResults || {}),
-                            ...structuredFunctionalResults
-                          };
+                          // Flat list of all test results
+                          const successfulTestResults = Object.values(completeStructuredResults).flat();
                           
                           // Set trade-in data to reflect all tests passing
                           setTradeInData(prev => ({
                             ...prev,
                             step4Checklist: allTestsChecklist,
                             testResults: successfulTestResults,
-                            structuredTestResults: updatedStructuredResults
+                            structuredTestResults: completeStructuredResults
                           }));
                           
                           // Complete and move to next step
@@ -2655,30 +2669,44 @@ export default function Evaluation() {
                           });
                           setAppModeResults(allTestsResults);
                           
-                          // Create functional test results marked as successful
-                          const successfulTestResults = availableTests.map(test => ({
-                            name: test.name,
-                            status: 'success',
-                            details: 'Test réussi - tous les composants fonctionnels'
-                          }));
-                          
-                          // Create structured test results with all tests as functional
-                          const structuredFunctionalResults: Record<string, any[]> = {
-                            'Fonctionnel': successfulTestResults
+                          // Create comprehensive structured test results - ALL tests as success
+                          const completeStructuredResults: Record<string, any[]> = {
+                            'Écran': [
+                              { name: 'État de l\'écran', status: 'success', details: 'Aucun défaut détecté' },
+                              { name: 'Tactile', status: 'success', details: 'Totalement fonctionnel' },
+                              { name: 'Luminosité', status: 'success', details: 'Normale' }
+                            ],
+                            'Boutons et ports': [
+                              { name: 'Boutons physiques', status: 'success', details: 'Tous fonctionnels' },
+                              { name: 'Port de charge', status: 'success', details: 'En bon état' },
+                              { name: 'Volume et silencieux', status: 'success', details: 'Fonctionnels' }
+                            ],
+                            'Audio et communication': [
+                              { name: 'Haut-parleurs', status: 'success', details: 'Fonctionnels' },
+                              { name: 'Micros', status: 'success', details: 'Fonctionnels' },
+                              { name: 'Vibreur', status: 'success', details: 'Fonctionnel' }
+                            ],
+                            'Caméras': [
+                              { name: 'Caméra principale', status: 'success', details: 'Fonctionnelle' },
+                              { name: 'Caméra frontale', status: 'success', details: 'Fonctionnelle' },
+                              { name: 'Flash', status: 'success', details: 'Fonctionnel' }
+                            ],
+                            'Batterie et système': [
+                              { name: 'Batterie', status: 'success', details: 'Tous les tests réussis' },
+                              { name: 'Système d\'exploitation', status: 'success', details: 'Stable' },
+                              { name: 'Performances', status: 'success', details: 'Normales' }
+                            ]
                           };
                           
-                          // Merge with existing structured results (cosmetic, technical)
-                          const updatedStructuredResults = {
-                            ...(tradeInData.structuredTestResults || {}),
-                            ...structuredFunctionalResults
-                          };
+                          // Flat list of all test results
+                          const successfulTestResults = Object.values(completeStructuredResults).flat();
                           
                           // Set trade-in data to reflect all tests passing
                           setTradeInData(prev => ({
                             ...prev,
                             appModeResults: allTestsResults,
                             testResults: successfulTestResults,
-                            structuredTestResults: updatedStructuredResults
+                            structuredTestResults: completeStructuredResults
                           }));
                           
                           toast({

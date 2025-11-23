@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 14 Plus",
+  "color": "Front Black, Rear Purple",
+  "capacity": "128GB",
+  "salesModel": "MQ503",
+  "salesArea": "ZD/A",
+  "modelNumber": "A2886",
+  "serial": "MHK*****4H0Y",
+  "imei": null,
+  "ios": "16.6.2 (22G100)",
+  "activationDate": null,
+  "batteryHealth": "Unknown",
+  "batteryCapacity": 0,
+  "batteryCycles": 909,
+  "batteryStatus": "Unknown",
+  "storageTotal": 128,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "On",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Unknown"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 11027,
+  "partType": ""
+}

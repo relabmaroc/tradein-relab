@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "Le téléphone présente un interrupteur silencieux traditionnel (mute switch) et non le bouton Action ovale, ce qui exclut les modèles iPhone 15 Pro/Pro Max en titane. La surface n'est pas brillante ou effet miroir, ce qui exclut l'acier inoxydable poli. La finition est mate/satinée avec des reflets réguliers et une couleur argentée claire, caractéristiques de l'aluminium anodisé utilisé sur les modèles d'iPhone non-Pro.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche gauche du téléphone est en parfait état. Aucune rayure, décoloration, enfoncement ou signe d'usure n'est visible. La finition est uniforme et intacte sur toute la surface, y compris les boutons et le tiroir SIM.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Excellent. La finition anodisée est uniforme, sans aucune altération, abrasion ou écaillage visible.",
+  "button_condition": "Excellent. L'interrupteur silencieux et les boutons de volume sont propres, affleurants et ne présentent aucun signe d'usure ou de dommage. Leurs contours sont nets et intacts.",
+  "sim_tray_condition": "Excellent. Le tiroir SIM est parfaitement aligné avec le cadre et ne montre aucun signe de dommage ou d'usure. Le trou d'éjection est net.",
+  "antenna_lines_condition": "Excellent. Les lignes d'antenne sont clairement visibles, de couleur uniforme et ne présentent aucun signe de dommage, de décoloration ou de soulèvement.",
+  "protective_film": "Absent",
+  "assessment_notes": "La tranche gauche du téléphone est dans un état cosmétique impeccable, suggérant un appareil neuf ou très peu utilisé. L'identification du matériau comme étant de l'aluminium est confirmée par la présence du mute switch et l'absence des caractéristiques visuelles de l'acier inoxydable ou du titane brossé (hors modèles Pro 15/16).",
+  "executionTime": 15104,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763932663129-134063010.jpeg"
+}

@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface de la tranche présente un aspect mat avec des reflets diffus et atténués. Une texture NETTEMENT visible de lignes parallèles très fines (brossage) est discernable sur toute la tranche, notamment autour du bouton power et près des marquages réglementaires. L'absence d'effet miroir exclut l'acier inoxydable, et la texture brossée distincte le différencie de l'aluminium anodisé typique.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche droite du téléphone est en parfait état cosmétique. Aucun défaut tel que rayures, fissures, décoloration, oxydation ou autres dommages structurels n'est visible. La finition brossée du titane est uniforme et intacte sur toute la surface inspectée. Le bouton power et les lignes d'antenne sont également impeccables.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée est parfaitement intacte et uniforme, sans aucune altération, abrasion ou signe d'usure visible.",
+  "button_condition": "Le bouton power est propre, sans rayures, enfoncements ou signes d'usure. Il est bien intégré à la tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, propres et sans aucun défaut, décoloration ou dommage visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "Conformément aux directives pour le titane brossé, les éventuelles traces de doigts ou reflets huileux temporaires, qui peuvent être présents sur ce matériau, n'ont pas été considérés comme des défauts. L'appareil présente un aspect neuf sur la tranche inspectée, sans aucune imperfection permanente.",
+  "executionTime": 11780,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763932687840-130158430.jpeg"
+}

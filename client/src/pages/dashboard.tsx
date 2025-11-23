@@ -60,7 +60,7 @@ export default function Dashboard() {
       pending: 0, 
       value: 0, 
       completed: 0,
-      sparklineData: [],
+      sparklineData: { total: [], pending: [], value: [], completed: [] },
       trends: { total: 0, pending: 0, value: 0, completed: 0 }
     };
 
@@ -70,33 +70,18 @@ export default function Dashboard() {
     const completedItems = tradeIns.filter(item => item.status === 'completed' || item.status === 'signed');
     const totalValue = completedItems.reduce((sum, item) => sum + (item.evaluationValue || 0), 0);
 
-    // Generate mock sparkline data (in real app, this would come from historical data)
-    const generateSparkline = (base: number, variance: number = 0.3) => {
-      return Array.from({ length: 7 }, (_, i) => 
-        Math.max(0, base + (Math.random() - 0.5) * variance * base)
-      );
-    };
-
-    // Mock trend calculations (in real app, compare with previous period)
-    const trends = {
-      total: Math.floor(Math.random() * 20) - 10, // -10% to +10%
-      pending: Math.floor(Math.random() * 30) - 15,
-      value: Math.floor(Math.random() * 25) - 5,
-      completed: Math.floor(Math.random() * 15) + 5
-    };
-
     return { 
       total, 
       pending, 
       value: totalValue, 
       completed,
       sparklineData: {
-        total: generateSparkline(total, 0.2),
-        pending: generateSparkline(pending, 0.4),
-        value: generateSparkline(totalValue, 0.3),
-        completed: generateSparkline(completed, 0.25)
+        total: [],
+        pending: [],
+        value: [],
+        completed: []
       },
-      trends
+      trends: { total: 0, pending: 0, value: 0, completed: 0 }
     };
   };
 

@@ -1,0 +1,17 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'écran présente une rayure profonde et distincte clairement visible, mais pas de fissures ni de nombreuses rayures distinctes. Cela correspond à la définition du grade B (présence de micro-rayures ET d'un petit nombre, environ 1-4, de rayures profondes et distinctes).",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 1,
+  "prominent_scratches": [
+    {
+      "location": "Milieu-droit, légèrement vers le haut",
+      "description": "Une rayure diagonale, profonde et distincte, d'une longueur estimée à plus de 15 mm, clairement visible sous les reflets de lumière."
+    }
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de la surface vitrée de l'écran. Aucune autre rayure distincte répondant aux critères de profondeur et de longueur n'a été identifiée. La présence de micro-rayures n'a pas pu être confirmée ou infirmée de manière définitive, mais la rayure distincte est le facteur déterminant pour le grade B.",
+  "executionTime": 9785,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763927723720-305298958.jpeg"
+}

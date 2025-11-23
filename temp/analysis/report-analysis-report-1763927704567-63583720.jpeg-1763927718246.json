@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 14 Plus",
+  "color": null,
+  "capacity": "128GB",
+  "salesModel": "MQ503ZD/A",
+  "salesArea": null,
+  "modelNumber": "MQ503ZD/A",
+  "serial": "MHKCW24H0Y",
+  "imei": null,
+  "ios": "18.6.2",
+  "activationDate": null,
+  "batteryHealth": null,
+  "batteryCapacity": 0,
+  "batteryCycles": 0,
+  "batteryStatus": "Charging",
+  "storageTotal": 128,
+  "storageAvailable": 83.31,
+  "storageUsed": 44.69,
+  "storagePercentage": 34.91,
+  "securityStatus": {
+    "iCloudLock": null,
+    "findMyiPhone": null,
+    "carrierLock": null
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Décision utilisateur requise",
+    "cellular": "Décision utilisateur requise",
+    "wifi": "Décision utilisateur requise",
+    "serialNumber": "Décision utilisateur requise",
+    "carteMere": "Décision utilisateur requise",
+    "batterie": "Décision utilisateur requise",
+    "cameraArriere": "Décision utilisateur requise",
+    "cameraAvant": "Décision utilisateur requise",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 13675,
+  "partType": ""
+}

@@ -2555,17 +2555,6 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                     </Button>
                   </div>
                   
-                  <div className="mt-3 pt-3 border-t border-gray-200">
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={handleSkipStep}
-                      className="w-full flex items-center justify-center text-amber-600 hover:text-amber-700 hover:bg-amber-50"
-                    >
-                      <ChevronRight className="h-4 w-4 mr-2" />
-                      Ignorer cette étape (état parfait présumé)
-                    </Button>
-                  </div>
                   
                   <input
                     type="file"
@@ -2848,7 +2837,15 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           Retour
         </Button>
         
-        <div>
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="ghost" 
+            onClick={handleSkipStep}
+            className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+          >
+            Ignorer (état parfait)
+          </Button>
+          
           {currentStep > 0 && (
             <Button 
               variant="outline" 

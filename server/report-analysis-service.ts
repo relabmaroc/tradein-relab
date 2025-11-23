@@ -70,9 +70,9 @@ Extrayez toutes les informations visibles dans l'image concernant l'appareil, no
    - Date d'activation (si visible)
 
 2. État de la batterie :
-   - Niveau de batterie actuel (Battery Life en pourcentage)
-   - État de santé (si visible)
-   - Nombre de cycles
+   - Niveau de batterie actuel : Cherchez le texte "Battery Life" (souvent en bas à gauche) suivi du pourcentage. C'est la CAPACITÉ actuelle de la batterie en pourcentage (ex: 87%, 92%, etc.)
+   - État de santé "Battery Health" (si visible)
+   - Nombre de cycles (si visible)
    - Statut de charge (ex: "Charging", "Not Charging")
 
 3. Informations de stockage :

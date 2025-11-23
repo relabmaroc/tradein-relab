@@ -87,6 +87,11 @@ export default function EvaluationResults({
     onAccept();
   };
   
+  // Calculer le Battery Health depuis reportData.batteryCapacity
+  const batteryHealthDetails = reportData?.batteryCapacity !== undefined 
+    ? `${reportData.batteryCapacity}% de capacité` 
+    : '86% de capacité';
+  
   // Utiliser les résultats de tests fournis ou les valeurs par défaut
   const featureTestCategories = structuredTestResults || {
     "Écran": [
@@ -110,7 +115,7 @@ export default function EvaluationResults({
       { name: 'Flash', status: 'success', details: 'Fonctionnel' }
     ],
     "Batterie et système": [
-      { name: 'Batterie', status: 'success', details: '86% de capacité' },
+      { name: 'Batterie', status: 'success', details: batteryHealthDetails },
       { name: 'Système d\'exploitation', status: 'success', details: 'Stable' },
       { name: 'Performances', status: 'success', details: 'Normales' }
     ]

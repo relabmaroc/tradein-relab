@@ -84,13 +84,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   </SidebarLink>
                 )}
                 
-                {/* Test Configuration - Admin et Manager */}
-                {isAdminOrManager && (
-                  <SidebarLink href="/admin/mid" icon={Settings}>
-                    Configuration des Tests
-                  </SidebarLink>
-                )}
-                
                 {/* Rapports Crédits - Admin seulement */}
                 {isAdmin && (
                   <SidebarLink href="/admin/credit-report" icon={Coins}>

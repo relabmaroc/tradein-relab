@@ -2296,11 +2296,11 @@ export default function Evaluation() {
               }}
               deviceType={tradeInData.deviceInfo?.deviceType}
               deviceModel={tradeInData.deviceInfo?.deviceModel}
-              onPartAnalysisUpdate={(partAnalysis) => {
-                console.log('📸 [Évaluation] Mise à jour partAnalysis reçue:', partAnalysis);
+              onPartAnalysisUpdate={(newPartAnalysis) => {
+                console.log('📸 [Évaluation] Nouvelle entrée partAnalysis reçue:', newPartAnalysis);
                 setTradeInData(prev => ({
                   ...prev,
-                  partAnalysis: partAnalysis
+                  partAnalysis: [...(prev.partAnalysis || []), newPartAnalysis]
                 }));
               }}
               />

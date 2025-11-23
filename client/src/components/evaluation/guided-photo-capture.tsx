@@ -1860,22 +1860,11 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             const partAnalysis = convertGeminiToPartAnalysis(step.id, photoResult);
             console.log(`✅ [Conversion] ${step.label} → partAnalysis:`, partAnalysis);
             
-            // Émettre l'update partAnalysis au parent via callback
+            // Émettre SEULEMENT le nouvel entry au parent via callback
+            // Parent gérera l'accumulation pour éviter race conditions
             if (onPartAnalysisUpdate) {
-              const existingPartAnalysis: Array<{ partType: string; grade: string; score: number; defects: string[]; details: string }> = [];
-              photos.forEach((p, idx) => {
-                if (p.analysisResult) {
-                  const converted = convertGeminiToPartAnalysis(
-                    (captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS)[idx]?.id || '',
-                    p.analysisResult
-                  );
-                  existingPartAnalysis.push(converted);
-                }
-              });
-              // Ajouter le nouveau partAnalysis à la liste cumulée
-              const updatedPartAnalysis = [...existingPartAnalysis, partAnalysis];
-              console.log(`📊 [Cumulative] partAnalysis total:`, updatedPartAnalysis);
-              onPartAnalysisUpdate(updatedPartAnalysis);
+              onPartAnalysisUpdate(partAnalysis);
+              console.log(`📊 [Emitted] Nouvelle entrée partAnalysis envoyée au parent`);
             }
             
             // Vérification critique - Log de la photo après mise à jour

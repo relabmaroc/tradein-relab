@@ -323,33 +323,6 @@ export default function Evaluation() {
     }
   }, [isPricingDataLoading, tradeInData.deviceInfo, tradeInData.checklist, tradeInData.diagnosticData, tradeInData.partAnalysis, tradeInData.reportData, getBasePrice]);
   
-  // Recalculer avec batterie dès que reportData + deviceInfo sont disponibles
-  useEffect(() => {
-    if (
-      tradeInData.reportData?.batteryCapacity !== undefined &&
-      tradeInData.deviceInfo?.deviceModel
-    ) {
-      console.log('🔄 [useEffect-Battery] CALCUL batterie:', tradeInData.reportData.batteryCapacity + '%');
-      const valuationFactors = calculateValuationFactors(pricingRules);
-      
-      if (valuationFactors) {
-        console.log('✅ [useEffect-Battery] Prix calculé avec batterie:', valuationFactors.finalPrice, 'DHS');
-        setTradeInData(prev => ({
-          ...prev,
-          pricingFactors: valuationFactors,
-          evaluationValue: valuationFactors.finalPrice,
-          valueRange: {
-            min: Math.floor(valuationFactors.finalPrice * 0.8),
-            max: Math.ceil(valuationFactors.finalPrice * 1.2)
-          }
-        }));
-      }
-    }
-  }, [
-    tradeInData.reportData?.batteryCapacity,
-    tradeInData.deviceInfo?.deviceModel
-  ]);
-  
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();
   

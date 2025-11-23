@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse avec un fini mat et des reflets nets mais diffus, typiques du verre dépoli. La couleur vert clair est uniforme. L'absence de motif de brossage exclut le titane, et l'absence d'effet miroir exclut l'acier inoxydable poli. Les bords plats et le cadre de couleur mate visible sur les côtés sont cohérents avec un iPhone 12, 13 ou 14 standard, qui utilisent tous une coque arrière en verre et un cadre en aluminium anodisé.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général. Aucune rayure visible, fissure, éclat, décoloration ou autre dommage majeur n'est apparent sur la surface. L'aspect est propre et uniforme.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage. Les anneaux métalliques autour des lentilles sont également propres.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme étant du verre, en accord avec les modèles iPhone 12/13/14 standard, renforce l'évaluation de l'état excellent. La finition mate du verre contribue à un aspect très propre et sans défauts visibles.",
+  "executionTime": 7268,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763861960708-174995066.jpeg"
+}

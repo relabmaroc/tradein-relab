@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. L'absence du bouton Action (ovale) exclut le titane brossé. La surface n'est pas ultra-brillante et miroir comme l'acier inoxydable poli, et ne présente pas de texture brossée distincte.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche gauche du téléphone est en parfait état cosmétique. Aucune rayure, décoloration, enfoncement ou autre dommage permanent n'est visible. Les boutons et le tiroir SIM sont impeccables.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est intacte, sans aucune altération, abrasion ou perte de peinture visible.",
+  "button_condition": "Les boutons de volume et le commutateur silencieux sont en excellent état, sans rayures, usure ou jeu. Ils sont bien alignés avec la tranche.",
+  "sim_tray_condition": "Le tiroir SIM est parfaitement aligné avec la tranche, sans aucun signe de dommage, rayure ou déformation. Le trou d'éjection est propre.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, propres et sans aucune altération de couleur ou dommage visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "Quelques très légères traces de doigts sont visibles par endroits, mais elles sont temporaires et ne sont pas considérées comme des défauts selon les directives. La surface est globalement immaculée.",
+  "executionTime": 9721,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1763932900427-963722356.jpeg"
+}

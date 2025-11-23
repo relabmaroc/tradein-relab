@@ -2565,11 +2565,23 @@ export default function Evaluation() {
                             details: 'Test réussi - tous les composants fonctionnels'
                           }));
                           
+                          // Create structured test results with all tests as functional
+                          const structuredFunctionalResults: Record<string, any[]> = {
+                            'Fonctionnel': successfulTestResults
+                          };
+                          
+                          // Merge with existing structured results (cosmetic, technical)
+                          const updatedStructuredResults = {
+                            ...(tradeInData.structuredTestResults || {}),
+                            ...structuredFunctionalResults
+                          };
+                          
                           // Set trade-in data to reflect all tests passing
                           setTradeInData(prev => ({
                             ...prev,
                             step4Checklist: allTestsChecklist,
-                            testResults: successfulTestResults
+                            testResults: successfulTestResults,
+                            structuredTestResults: updatedStructuredResults
                           }));
                           
                           // Complete and move to next step
@@ -2650,11 +2662,23 @@ export default function Evaluation() {
                             details: 'Test réussi - tous les composants fonctionnels'
                           }));
                           
+                          // Create structured test results with all tests as functional
+                          const structuredFunctionalResults: Record<string, any[]> = {
+                            'Fonctionnel': successfulTestResults
+                          };
+                          
+                          // Merge with existing structured results (cosmetic, technical)
+                          const updatedStructuredResults = {
+                            ...(tradeInData.structuredTestResults || {}),
+                            ...structuredFunctionalResults
+                          };
+                          
                           // Set trade-in data to reflect all tests passing
                           setTradeInData(prev => ({
                             ...prev,
                             appModeResults: allTestsResults,
-                            testResults: successfulTestResults
+                            testResults: successfulTestResults,
+                            structuredTestResults: updatedStructuredResults
                           }));
                           
                           toast({

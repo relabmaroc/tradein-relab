@@ -72,7 +72,7 @@ export default function LoginModal() {
   };
 
   // Connect to the global modal state
-  useState(() => {
+  useEffect(() => {
     const handleOpen = () => setIsOpen(true);
     const handleClose = () => setIsOpen(false);
 
@@ -83,10 +83,10 @@ export default function LoginModal() {
       window.removeEventListener("openLoginModal", handleOpen);
       window.removeEventListener("closeLoginModal", handleClose);
     };
-  });
+  }, []);
 
   // Also update the modal when the isAuthenticated state changes
-  useState(() => {
+  useEffect(() => {
     if (isAuthenticated) {
       setIsOpen(false);
     }

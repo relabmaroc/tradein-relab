@@ -22,6 +22,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Smartphone, User, Mail, LockKeyhole, Phone } from "lucide-react";
 
@@ -29,6 +31,21 @@ export default function AuthPage() {
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [location, navigate] = useLocation();
   const { isAuthenticated, loginMutation, registerMutation } = useAuth();
+
+  // Charger les credentials sauvegardés au montage du composant
+  const getSavedCredentials = () => {
+    const saved = localStorage.getItem("tradeInRememberedCredentials");
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return { username: "", password: "", rememberMe: false };
+      }
+    }
+    return { username: "", password: "", rememberMe: false };
+  };
+
+  const savedCreds = getSavedCredentials();
 
   // Détecter le paramètre ?tab=register dans l'URL
   useEffect(() => {
@@ -50,8 +67,9 @@ export default function AuthPage() {
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
-      password: "",
+      username: savedCreds.username || "",
+      password: savedCreds.password || "",
+      rememberMe: savedCreds.rememberMe || false,
     },
   });
 
@@ -70,6 +88,18 @@ export default function AuthPage() {
 
   // Fonction de connexion
   function onLoginSubmit(data: z.infer<typeof loginSchema>) {
+    // Sauvegarder les credentials si "Remember me" est coché
+    if (data.rememberMe) {
+      localStorage.setItem("tradeInRememberedCredentials", JSON.stringify({
+        username: data.username,
+        password: data.password,
+        rememberMe: true,
+      }));
+    } else {
+      // Supprimer les credentials sauvegardés si la case n'est pas cochée
+      localStorage.removeItem("tradeInRememberedCredentials");
+    }
+    
     loginMutation.mutate(data);
   }
 
@@ -179,6 +209,20 @@ export default function AuthPage() {
                             </FormControl>
                             <FormMessage />
                           </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={loginForm.control}
+                        name="rememberMe"
+                        render={({ field }) => (
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id="rememberMe"
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                            <Label htmlFor="rememberMe" className="text-sm cursor-pointer">Se souvenir de moi</Label>
+                          </div>
                         )}
                       />
                       <Button 

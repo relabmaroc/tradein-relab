@@ -609,22 +609,24 @@ export default function Evaluation() {
     if (tradeInData.reportData?.batteryCapacity !== undefined) {
       const batteryCapacity = tradeInData.reportData.batteryCapacity;
       const batteryDiscountRate = rules ? PricingRulesUtil.getBatteryDiscountRate(rules) : 0.7;
-      // Plafond à 80% : si batterie >= 80%, pas de décote; si batterie < 80%, décote basée sur manquant par rapport à 80%
-      const missingBattery = Math.max(0, 80 - batteryCapacity);
+      // Décote de 100% jusqu'à 80% (0.7% par % manquant), plafonné à 80%
+      const missingBattery = 100 - batteryCapacity;
+      const cappedMissingBattery = Math.min(20, missingBattery); // Plafonner à 20% manquant (= 80% de batterie)
       
       console.log('🔋 [Calcul Batterie] Capacité:', batteryCapacity + '%');
       console.log('🔋 [Calcul Batterie] Taux de décote (par % manquant):', batteryDiscountRate + '%');
-      console.log('🔋 [Calcul Batterie] Manquant par rapport à 80%:', missingBattery + '%');
+      console.log('🔋 [Calcul Batterie] Manquant (avant plafond):', missingBattery + '%');
+      console.log('🔋 [Calcul Batterie] Manquant (après plafond à 80%):', cappedMissingBattery + '%');
       
-      if (missingBattery > 0) {
-        const discountPercentage = missingBattery * batteryDiscountRate;
+      if (cappedMissingBattery > 0) {
+        const discountPercentage = cappedMissingBattery * batteryDiscountRate;
         console.log('🔋 [Calcul Batterie] Décote totale:', discountPercentage.toFixed(2) + '%');
         
         adjustments.push({
           factor: 'Décote batterie',
           impact: discountPercentage,
           isPercentage: true,
-          description: `Batterie à ${batteryCapacity}% (${missingBattery}% manquant par rapport à 80% × ${batteryDiscountRate}% = ${discountPercentage.toFixed(2)}%)`,
+          description: `Batterie à ${batteryCapacity}% (${cappedMissingBattery}% manquant × ${batteryDiscountRate}% = ${discountPercentage.toFixed(2)}%)`,
           category: 'technical'
         });
       }

@@ -129,9 +129,8 @@ export default function Header() {
       links.push(
         <NavigationMenuItem key="evaluation">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/evaluation" className="flex items-center gap-2">
+            <Link href="/evaluation">
               Nouvelle évaluation
-              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">1 crédit</span>
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -293,10 +292,9 @@ export default function Header() {
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
                         <Link href="/evaluation">
-                          <div className="flex items-center gap-2">
-                            <Smartphone className="h-4 w-4" />
+                          <div className="flex items-center">
+                            <Smartphone className="mr-2 h-4 w-4" />
                             Nouvelle évaluation
-                            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">1 crédit</span>
                           </div>
                         </Link>
                       </Button>

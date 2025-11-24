@@ -74,6 +74,7 @@ interface GuidedPhotoCaptureProps {
   deviceType?: string;
   deviceModel?: string;
   onPartAnalysisUpdate?: (partAnalysis: { partType: string; grade: string; score: number; defects: string[]; details: string }) => void;
+  initialPhotos?: PhotoData[];
 }
 
 // Types pour la détection des éléments
@@ -406,12 +407,12 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   }
 ];
 
-export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, onPartAnalysisUpdate }: GuidedPhotoCaptureProps) {
+export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, onPartAnalysisUpdate, initialPhotos = [] }: GuidedPhotoCaptureProps) {
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
   
   const [currentStep, setCurrentStep] = useState(0);
-  const [photos, setPhotos] = useState<PhotoData[]>([]);
+  const [photos, setPhotos] = useState<PhotoData[]>(initialPhotos);
   const [skippedSteps, setSkippedSteps] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);

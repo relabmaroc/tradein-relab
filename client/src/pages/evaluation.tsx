@@ -2377,6 +2377,7 @@ export default function Evaluation() {
                 <p className="text-green-600">Évaluation de l'état physique et esthétique de l'appareil via photos</p>
               </div>
               <GuidedPhotoCapture
+              initialPhotos={tradeInData.multiplePhotos}
               onBack={() => setCurrentStep(0)}
               onContinue={(photos) => {
                 setTradeInData(prev => ({

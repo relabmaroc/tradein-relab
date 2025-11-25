@@ -645,6 +645,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST /api/trade-ins/:id/contract - Generate PDF contract
+  app.post('/api/trade-ins/:id/contract', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const userId = req.session.user.id;
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+      
+      // Get the trade-in
+      const tradeIn = await storage.getTradeInById(tradeInId);
+      
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+      
+      // Check authorization
+      if (tradeIn.userId !== userId) {
+        return res.status(403).json({ message: 'Forbidden: You can only generate contracts for your own trade-ins' });
+      }
+      
+      // Get the user with buyer profile
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      // Generate the contract PDF
+      const pdfBuffer = await generateContractDocument(
+        tradeIn,
+        user.buyerProfile || {},
+        tradeIn.customerInfo || {},
+        { currency: tradeIn.currency || 'MAD' }
+      );
+      
+      // Send the PDF as a download
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="contract-TI-${String(tradeInId).padStart(6, '0')}.pdf"`);
+      res.setHeader('Content-Length', pdfBuffer.length);
+      res.status(200).send(pdfBuffer);
+      
+    } catch (error) {
+      console.error('[Contract Generation] Error:', error);
+      res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to generate contract' });
+    }
+  });
+
   app.get('/api/users/:id', authenticate, async (req: Request, res: Response) => {
     try {
       const requestedUserId = parseInt(req.params.id);

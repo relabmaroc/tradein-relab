@@ -1634,7 +1634,7 @@ export default function Evaluation() {
       queryClient.invalidateQueries({ queryKey: ['trade-ins', tradeInData.tradeInId] });
       
       // Passer à l'étape 7 (contrat et signature)
-      setCurrentStep(7);
+      setCurrentStep(6);
     },
     onError: (error: Error) => {
       console.error('Error updating customer info:', error);
@@ -1894,7 +1894,7 @@ export default function Evaluation() {
     }));
     
     // Naviguer vers les résultats d'évaluation (étape 5)
-    setCurrentStep(5);
+    setCurrentStep(4);
     
     // Afficher les tests échoués
     const failedTests: { name: string; cost: number }[] = [];
@@ -2907,7 +2907,7 @@ export default function Evaluation() {
           )}
           
           {/* Étape 5: Affichage des résultats d'évaluation et acceptation de l'offre */}
-          {currentStep === 5 && tradeInData.deviceInfo && (
+          {currentStep === 4 && tradeInData.deviceInfo && (
             <EvaluationResults
               deviceInfo={tradeInData.deviceInfo}
               evaluationValue={tradeInData.evaluationValue || 0}
@@ -2933,7 +2933,7 @@ export default function Evaluation() {
           )}
           
           {/* Étape 5: Message d'erreur si deviceInfo n'existe pas */}
-          {currentStep === 5 && !tradeInData.deviceInfo && (
+          {currentStep === 4 && !tradeInData.deviceInfo && (
             <div className="p-6 bg-red-50 border border-red-200 rounded-lg">
               <p className="text-red-800 font-medium">⚠️ Erreur: Informations d'appareil manquantes</p>
               <p className="text-sm text-red-600 mt-2">Veuillez retourner à l'étape 1 et réanalyser votre appareil.</p>
@@ -2948,7 +2948,7 @@ export default function Evaluation() {
           )}
           
           {/* Étape 6: Collecte des informations client */}
-          {currentStep === 6 && (
+          {currentStep === 5 && (
             <div className="bg-white p-6 rounded-lg border border-gray-200">
               <div className="mb-6">
                 <h2 className="text-2xl font-bold text-blue-800 mb-2">

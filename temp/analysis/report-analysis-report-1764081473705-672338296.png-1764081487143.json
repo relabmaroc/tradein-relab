@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 14 Pro Max",
+  "color": "Front Black, Rear Space Black",
+  "capacity": "256GB",
+  "salesModel": "MQ9A3",
+  "salesArea": "AH/A",
+  "modelNumber": "A2893",
+  "serial": "K0J******2624",
+  "imei": null,
+  "ios": "18.5 (22F5053j)",
+  "activationDate": null,
+  "batteryHealth": null,
+  "batteryCapacity": 86,
+  "batteryCycles": 695,
+  "batteryStatus": "Unknown",
+  "storageTotal": 256,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Enabled",
+    "carrierLock": null
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 13437,
+  "partType": ""
+}

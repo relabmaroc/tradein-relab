@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus et atténués. Une texture NETTEMENT visible de lignes parallèles très fines (brossage) est clairement discernable sur toute la tranche. Des traces d'aspect gras/huileux sont présentes, ce qui est caractéristique du titane brossé qui retient temporairement les huiles naturelles. La teinte est un gris foncé, cohérent avec le titane.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche droite est en excellent état. Conformément aux directives pour le titane brossé, les traces de doigts et les reflets huileux temporaires ont été ignorés. Aucune rayure permanente, fissure, décoloration, oxydation ou autre dommage structurel n'est visible. La finition est parfaitement intacte et uniforme.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les variations de brillance sont des traces temporaires de doigts/huile, non permanentes)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition est intacte et uniforme sur toute la tranche, sans signe d'altération, d'abrasion ou d'usure permanente.",
+  "button_condition": "Le bouton power est en excellent état, affleurant la tranche et présentant la même finition que le cadre, sans signe d'usure ou de dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, bien définies et s'intègrent parfaitement à la finition de la tranche, sans aucun signe de dommage ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les marques plus claires et légèrement huileuses visibles sur la surface sont considérées comme des traces de doigts ou des résidus gras temporaires, inhérents au titane brossé, et ne sont donc pas comptabilisées comme des défauts permanents ou une décoloration. La texture brossée est uniforme et sans altération.",
+  "executionTime": 12192,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764081544356-366773218.jpeg"
+}

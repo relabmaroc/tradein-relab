@@ -57,14 +57,37 @@ const StatusBadge = ({ status }: { status: string }) => {
         return "bg-red-100 text-red-800";
       case 'approved':
         return "bg-blue-100 text-blue-800";
+      case 'validated':
+        return "bg-green-100 text-green-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
   };
 
+  const getStatusLabel = () => {
+    switch (status) {
+      case 'completed':
+        return 'Complétée';
+      case 'signed':
+        return 'Signée';
+      case 'pending':
+        return 'En attente';
+      case 'pending_review':
+        return 'En attente de révision';
+      case 'rejected':
+        return 'Rejetée';
+      case 'approved':
+        return 'Approuvée';
+      case 'validated':
+        return 'Validée';
+      default:
+        return status.charAt(0).toUpperCase() + status.slice(1);
+    }
+  };
+
   return (
     <Badge className={`${getStatusColor()} font-medium`} variant="outline">
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+      {getStatusLabel()}
     </Badge>
   );
 };

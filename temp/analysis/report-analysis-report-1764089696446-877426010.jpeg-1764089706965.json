@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 15 Pro",
+  "color": "Front Black, Rear Black Titanium",
+  "capacity": "128GB",
+  "salesModel": "MTU73",
+  "salesArea": "VC/A",
+  "modelNumber": "A3101",
+  "serial": "MFW******YVQY",
+  "imei": null,
+  "ios": "26.0.1",
+  "activationDate": null,
+  "batteryHealth": "82%",
+  "batteryCapacity": "82",
+  "batteryCycles": 1172,
+  "batteryStatus": null,
+  "storageTotal": 128,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Unknown",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Unknown"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 10516,
+  "partType": ""
+}

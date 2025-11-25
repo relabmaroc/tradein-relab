@@ -32,6 +32,7 @@ import RepairsPage from "@/pages/RepairsPage";
 import EstimationList from "@/pages/admin/estimation-list";
 import EstimationValidation from "@/pages/admin/estimation-validation";
 import ValidationConfig from "@/pages/admin/validation-config";
+import CommercialEstimations from "@/pages/commercial-estimations";
 
 
 
@@ -243,7 +244,12 @@ function Router() {
         roles={["admin", "mid_admin"]} 
       />
       
-      {/* Routes partenaires supprimées pour reset complet */}
+      {/* Routes commerciaux */}
+      <RoleProtectedRoute 
+        path="/commercial/estimations" 
+        component={CommercialEstimations} 
+        roles={["commercial"]} 
+      />
       
       {/* Route par défaut */}
       <Route component={NotFound} />

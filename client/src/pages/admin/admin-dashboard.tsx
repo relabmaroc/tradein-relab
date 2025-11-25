@@ -346,7 +346,12 @@ export default function AdminDashboard() {
                   isAdmin={true}
                 />
                 
-                <div className="mt-4 flex justify-end">
+                <div className="mt-4 flex justify-end gap-2">
+                  <Link href="/admin/estimations">
+                    <Button variant="outline">
+                      Voir toutes les estimations en attente
+                    </Button>
+                  </Link>
                   <Button 
                     variant="outline" 
                     onClick={() => setActiveTab("validation")}

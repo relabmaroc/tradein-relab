@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La tranche visible (droite) présente une surface mate avec des reflets diffus et atténués, caractéristique du titane brossé. Une texture très fine avec des lignes parallèles est subtilement perceptible. La présence de légères traces de doigts ou de marques huileuses est également cohérente avec ce matériau, et ces éléments sont considérés comme temporaires et non comme des défauts sur le titane. L'aspect général correspond aux finitions des iPhone 15 Pro/Pro Max.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche visible est en parfait état. Aucune rayure, encoche, décoloration permanente ou dommage structurel n'est visible. La finition mate est uniforme et intacte sur toute la surface analysée. Les traces de doigts ou marques temporaires sont ignorées conformément aux directives pour le titane brossé.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Excellent, la finition mate est uniforme et intacte, sans aucune altération ni abrasion visible.",
+  "button_condition": "Le bouton d'alimentation (visible sur la tranche droite) est en parfait état, affleurant et sans aucun signe d'usure ou de dommage.",
+  "sim_tray_condition": "Non visible sur la tranche analysée (droite).",
+  "antenna_lines_condition": "Les lignes d'antenne sont parfaitement intégrées à la tranche et ne présentent aucun défaut, fissure ou décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image fournie ne montre pas la tranche gauche du téléphone comme spécifié dans les instructions, mais la tranche droite. L'analyse du matériau et de l'état cosmétique a été effectuée sur la tranche droite visible, en appliquant les critères spécifiques au titane brossé. Le bouton Action n'est donc pas visible sur cette tranche.",
+  "executionTime": 15445,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764087328676-638213753.jpeg"
+}

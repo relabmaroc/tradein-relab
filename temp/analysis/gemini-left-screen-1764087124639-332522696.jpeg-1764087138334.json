@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La présence du bouton Action (ovale) sur la tranche gauche est un indicateur exclusif et définitif du titane brossé pour les modèles d'iPhone récents. De plus, la surface présente un aspect mat avec des reflets diffus et une texture brossée très fine visible, ce qui correspond aux caractéristiques du titane brossé.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche gauche du téléphone est en parfait état esthétique. Aucune rayure permanente, déformation, décoloration ou dommage structurel n'est visible. Les boutons et le tiroir SIM sont intacts et affleurent parfaitement la surface. Les traces de doigts et reflets temporaires, inhérents au titane brossé, ont été ignorés conformément aux directives de grading.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition mate est uniforme et intacte sur toute la tranche, sans aucune abrasion, altération ou signe d'usure visible.",
+  "button_condition": "Les boutons de volume et le bouton Action sont en parfait état, affleurants à la tranche et sans aucun signe d'usure, de jeu ou de dommage.",
+  "sim_tray_condition": "Le tiroir SIM est en parfait état, parfaitement aligné avec la tranche et sans aucun signe de dommage ou de déformation.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes, bien intégrées et sans signe d'usure ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "Conformément aux instructions pour le titane brossé, les légères traces de doigts ou marques huileuses visibles sur la surface n'ont pas été prises en compte dans l'évaluation cosmétique, car elles sont temporaires et caractéristiques de ce matériau. L'état général est impeccable.",
+  "executionTime": 13302,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764087124639-332522696.jpeg"
+}

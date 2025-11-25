@@ -1,0 +1,23 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface de la tranche est mate et présente des reflets diffus. Une texture visible en lignes parallèles très fines (brossage) est clairement perceptible sur toute la longueur de la tranche, notamment à droite du port de charge. La teinte générale est un gris foncé, et l'aspect correspond précisément aux caractéristiques du titane brossé.",
+  "overall_grade": "C",
+  "grade_justification": "La tranche inférieure présente une légère abrasion et usure de la finition sombre le long du bord gauche, se manifestant par une zone plus claire et altérée sur environ 5-7mm. Cette usure visible de la peinture/finition ou décoloration partielle, même légère, impose un grade C maximum selon les règles d'évaluation.",
+  "damages": {
+    "scratches": "Aucun (hors l'usure de la finition décrite)",
+    "impacts": "Aucun impact ou enfoncement distinct sur le corps principal. Le bord gauche présente une légère abrasion superficielle plutôt qu'un impact profond.",
+    "cracks": "Aucun",
+    "discoloration": "Légère décoloration/usure de la finition sombre le long du bord gauche, rendant la zone plus claire et altérée sur une petite section.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition sombre est globalement bien conservée, mais présente une légère abrasion et usure le long du bord gauche, entraînant une altération de la couleur et de la texture sur cette zone spécifique.",
+  "port_condition": "Le port de charge USB-C est propre, sans rayures visibles, déformations ou signes d'oxydation à l'intérieur ou sur son contour métallique.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs (trous) sont propres et dégagées, sans obstruction, poussière accumulée ou dommage visible.",
+  "microphone_condition": "Les trous du microphone sont nets et non obstrués.",
+  "protective_film": "Absent",
+  "assessment_notes": "La légère altération du bord gauche est interprétée comme une usure de la finition/peinture plutôt qu'un simple impact, justifiant le grade C. Les éventuelles traces de doigts ou marques grasses sur le titane brossé ont été ignorées conformément aux règles spécifiques à ce matériau.",
+  "executionTime": 15423,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764087323360-487657390.jpeg"
+}

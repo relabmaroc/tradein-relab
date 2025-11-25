@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A+",
+  "grade_justification": "L'écran ne présente aucune fissure, éclat, rayure distincte ou micro-rayure clairement visible. Son état cosmétique est impeccable selon les preuves fournies, correspondant à la description 'État parfait. Aucune micro-rayure, rayure ou défaut visible.'",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. Après un examen minutieux de l'image principale et des recadrages, aucune rayure (qu'elle soit distincte ou micro-rayure) n'a pu être identifiée de manière claire et non ambiguë comme étant sur la surface du verre de l'écran, distincte des reflets de lumière, des ombres ou des éventuelles salissures superficielles. Les critères de profondeur et de longueur pour les rayures distinctes n'ont été remplis par aucune marque visible.",
+  "executionTime": 9513,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764087109535-855313325.jpeg"
+}

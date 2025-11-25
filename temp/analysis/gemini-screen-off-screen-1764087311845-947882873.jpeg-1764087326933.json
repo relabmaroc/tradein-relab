@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "L'écran ne présente aucune fissure, éclat ou rayure profonde et distincte. Cependant, une très légère zone de voile ou de micro-rayures superficielles est visible dans le coin supérieur droit, ce qui empêche l'attribution d'une note A+ (état parfait sans aucun défaut visible).",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de la surface vitrée de l'écran. Aucune rayure distincte (profonde et d'au moins 5-7 mm de long) n'a été identifiée. La légère zone de voile dans le coin supérieur droit est considérée comme des micro-rayures très fines ou une usure superficielle, conforme à la description du grade 'A'.",
+  "executionTime": 15037,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764087311845-947882873.jpeg"
+}

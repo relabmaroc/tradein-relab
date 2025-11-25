@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface de la tranche est mate avec des reflets diffus et atténués, non brillants. Une texture NETTEMENT visible de lignes parallèles très fines (brossage) est présente sur toute la surface. La teinte générale est un gris foncé qui, combinée à la texture brossée, est caractéristique du titane. De plus, de subtiles variations de brillance, potentiellement des traces de doigts temporaires, sont visibles, ce qui est inhérent au titane brossé.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche droite du téléphone est en parfait état. Aucun défaut permanent tel que rayures, fissures, décoloration ou dommages structurels n'est visible. La finition brossée du titane est intacte, et le bouton d'alimentation ainsi que les lignes d'antenne sont impeccables. Conformément aux directives, les traces de doigts ou reflets huileux temporaires, inhérents au titane brossé, n'ont pas été considérés comme des défauts.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée est intacte, sans aucune altération, abrasion ou perte de couleur visible. L'aspect mat est uniforme.",
+  "button_condition": "Le bouton power est en parfait état, sans rayures, usure ou décoloration. Il est bien aligné avec la tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, propres et sans aucun signe d'usure, de décoloration ou d'accumulation de saleté.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation a été réalisée en tenant compte des spécificités du titane brossé, notamment l'exclusion des traces de doigts et des reflets huileux temporaires qui sont des caractéristiques normales de ce matériau. La tranche présente une esthétique irréprochable.",
+  "executionTime": 10080,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764087331454-345290009.jpeg"
+}

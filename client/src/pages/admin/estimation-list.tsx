@@ -1,20 +1,51 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 import { 
   AlertTriangle, 
   CheckCircle, 
   XCircle,
   Eye,
-  Clock
+  Clock,
+  Check,
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 
 export default function EstimationList() {
+  const { toast } = useToast();
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  
   const { data: pendingEstimations, isLoading, error } = useQuery({
     queryKey: ['/api/estimations/pending'],
+  });
+
+  const validateMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return apiRequest('PATCH', `/api/estimations/${id}/validate`, {});
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Estimation validée',
+        description: 'Le client peut maintenant voir le prix final',
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/estimations/pending'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
+      setSelectedId(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Erreur',
+        description: error.message || 'Une erreur est survenue',
+        variant: 'destructive',
+      });
+    },
   });
 
   const getStatusBadge = (status: string) => {
@@ -124,11 +155,29 @@ export default function EstimationList() {
                     </div>
                   </div>
                   
-                  <div className="ml-4">
+                  <div className="ml-4 flex gap-2">
+                    <Button
+                      data-testid={`button-validate-estimation-${estimation.id}`}
+                      className="bg-green-600 hover:bg-green-700"
+                      disabled={validateMutation.isPending && selectedId === estimation.id}
+                      onClick={() => {
+                        if (window.confirm('Êtes-vous sûr de vouloir valider cette estimation ?')) {
+                          setSelectedId(estimation.id);
+                          validateMutation.mutate(estimation.id);
+                        }
+                      }}
+                    >
+                      {validateMutation.isPending && selectedId === estimation.id ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Check className="h-4 w-4 mr-2" />
+                      )}
+                      Valider
+                    </Button>
                     <Link href={`/admin/estimations/${estimation.id}`}>
-                      <Button data-testid={`button-view-estimation-${estimation.id}`}>
+                      <Button variant="outline" data-testid={`button-view-estimation-${estimation.id}`}>
                         <Eye className="h-4 w-4 mr-2" />
-                        Examiner
+                        Détails
                       </Button>
                     </Link>
                   </div>

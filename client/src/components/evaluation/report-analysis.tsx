@@ -50,7 +50,7 @@ interface DeviceReport {
   
   // État de la batterie
   batteryHealth: string;
-  batteryCapacity: number; // niveau de batterie actuel (battery life)
+  batteryCapacity: string; // niveau de batterie actuel (battery life) - format "87%"
   batteryCycles: number;
   batteryStatus: string;
   

@@ -19,7 +19,7 @@ interface DeviceReport {
   
   // État de la batterie
   batteryHealth: string;
-  batteryCapacity: number; // niveau de batterie actuel (battery life)
+  batteryCapacity: string; // niveau de batterie actuel (battery life) - format "87%"
   batteryCycles: number;
   batteryStatus: string;
   
@@ -119,7 +119,7 @@ Répondez UNIQUEMENT en format JSON avec la structure suivante, sans aucun texte
   "ios": string,
   "activationDate": string ou null,
   "batteryHealth": string,
-  "batteryCapacity": number,
+  "batteryCapacity": string,
   "batteryCycles": number,
   "batteryStatus": string,
   "storageTotal": number,
@@ -193,11 +193,10 @@ export const reportAnalysisService = {
         };
       }
 
-      // S'assurer que les propriétés numériques sont bien des nombres avec extraction robuste
+      // S'assurer que les propriétés numériques sont bien des nombres
       const extractNumber = (value: any): number => {
         if (typeof value === 'number' && !isNaN(value)) return value;
         if (typeof value === 'string') {
-          // Extraire le nombre du string (ex: "87%", "87", "Battery Life: 87%")
           const match = value.match(/(\d+)/);
           const num = match ? parseInt(match[1], 10) : NaN;
           return !isNaN(num) ? num : 0;
@@ -207,7 +206,7 @@ export const reportAnalysisService = {
 
       const processedResult: DeviceReport = {
         ...analysisResult,
-        batteryCapacity: extractNumber(analysisResult.batteryCapacity),
+        batteryCapacity: String(analysisResult.batteryCapacity || 'Unknown'),
         batteryCycles: extractNumber(analysisResult.batteryCycles),
         storageTotal: extractNumber(analysisResult.storageTotal),
         storageAvailable: extractNumber(analysisResult.storageAvailable),

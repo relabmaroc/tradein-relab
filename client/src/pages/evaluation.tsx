@@ -1594,15 +1594,15 @@ export default function Evaluation() {
       }));
       
       toast({
-        title: "✅ Estimation soumise !",
-        description: "Redirection vers votre tableau de bord...",
+        title: "✅ Offre acceptée !",
+        description: "Passage aux informations client...",
       });
       
       // Invalider le cache pour rafraîchir la liste des trade-ins
       queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
       
-      // Rediriger immédiatement vers le tableau de bord
-      setLocation('/trade-ins');
+      // Passer à l'étape 5 (informations client)
+      setCurrentStep(5);
     },
     onError: (error: Error) => {
       toast({

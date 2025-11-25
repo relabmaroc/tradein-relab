@@ -70,10 +70,10 @@ Extrayez toutes les informations visibles dans l'image concernant l'appareil, no
    - Date d'activation (si visible)
 
 2. État de la batterie :
-   - Niveau de batterie actuel : Cherchez le texte "Battery Life" (souvent en bas à gauche) suivi du pourcentage. C'est la CAPACITÉ actuelle de la batterie en pourcentage (ex: 87%, 92%, etc.)
-   - État de santé "Battery Health" (si visible)
-   - Nombre de cycles (si visible)
-   - Statut de charge (ex: "Charging", "Not Charging")
+   - Niveau de batterie actuel : TRÈS IMPORTANT - Cherchez le texte "Battery Life" dans le rapport (souvent en bas à gauche). Extrayez LE NOMBRE ENTIER après "Battery Life" (ex: si vous voyez "Battery Life 87%" retournez 87, si vous voyez "Battery Life: 92%" retournez 92). Ceci est batteryCapacity et DOIT être un nombre entier entre 0 et 100. Si vous ne trouvez pas "Battery Life", cherchez "Battery" suivi d'un pourcentage.
+   - État de santé "Battery Health" (si visible, ex: "92%", "Good", "Normal", etc.)
+   - Nombre de cycles (si visible, ex: 156, 234, etc. - doit être un nombre entier)
+   - Statut de charge (ex: "Charging", "Not Charging", "Charging Disabled")
 
 3. Informations de stockage :
    - Espace total (en GB)
@@ -193,15 +193,26 @@ export const reportAnalysisService = {
         };
       }
 
-      // S'assurer que les propriétés numériques sont bien des nombres
+      // S'assurer que les propriétés numériques sont bien des nombres avec extraction robuste
+      const extractNumber = (value: any): number => {
+        if (typeof value === 'number' && !isNaN(value)) return value;
+        if (typeof value === 'string') {
+          // Extraire le nombre du string (ex: "87%", "87", "Battery Life: 87%")
+          const match = value.match(/(\d+)/);
+          const num = match ? parseInt(match[1], 10) : NaN;
+          return !isNaN(num) ? num : 0;
+        }
+        return 0;
+      };
+
       const processedResult: DeviceReport = {
         ...analysisResult,
-        batteryCapacity: Number(analysisResult.batteryCapacity) || 0,
-        batteryCycles: Number(analysisResult.batteryCycles) || 0,
-        storageTotal: Number(analysisResult.storageTotal) || 0,
-        storageAvailable: Number(analysisResult.storageAvailable) || 0,
-        storageUsed: Number(analysisResult.storageUsed) || 0,
-        storagePercentage: Number(analysisResult.storagePercentage) || 0,
+        batteryCapacity: extractNumber(analysisResult.batteryCapacity),
+        batteryCycles: extractNumber(analysisResult.batteryCycles),
+        storageTotal: extractNumber(analysisResult.storageTotal),
+        storageAvailable: extractNumber(analysisResult.storageAvailable),
+        storageUsed: extractNumber(analysisResult.storageUsed),
+        storagePercentage: extractNumber(analysisResult.storagePercentage),
       };
 
       // Enregistrer le résultat dans un fichier temporaire

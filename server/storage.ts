@@ -83,6 +83,7 @@ export interface IStorage {
   getTradeIn(id: number): Promise<TradeIn | undefined>;
   getTradeInsByUserId(userId: number): Promise<TradeIn[]>;
   getTradeInsByStatus(status: string): Promise<TradeIn[]>;
+  getTradeInsByShopId(shopId: number): Promise<TradeIn[]>;
   getAllTradeIns(): Promise<TradeIn[]>; // Ajouter cette fonction
   createTradeIn(tradeIn: InsertTradeIn): Promise<TradeIn>;
   updateTradeIn(id: number, tradeInData: Partial<TradeIn>): Promise<TradeIn | undefined>;
@@ -788,6 +789,14 @@ export class MemStorage implements IStorage {
   
   async getTradeInsByStatus(status: string): Promise<TradeIn[]> {
     return this.tradeIns.filter(tradeIn => tradeIn.status === status);
+  }
+
+  async getTradeInsByShopId(shopId: number): Promise<TradeIn[]> {
+    // Get all users from this shop
+    const shopUsers = this.users.filter(u => u.shopId === shopId);
+    const shopUserIds = shopUsers.map(u => u.id);
+    // Return trade-ins created by users from this shop
+    return this.tradeIns.filter(tradeIn => shopUserIds.includes(tradeIn.userId));
   }
   
   async getAllTradeIns(): Promise<TradeIn[]> {
@@ -3797,6 +3806,33 @@ class DrizzleStorage extends MemStorage {
       console.error('[DrizzleStorage] Error getting trade-ins by status:', error);
       // Fallback sur MemStorage en cas d'erreur
       return super.getTradeInsByStatus(status);
+    }
+  }
+
+  async getTradeInsByShopId(shopId: number): Promise<TradeIn[]> {
+    try {
+      // Import users table at the top if not already done
+      const { users: usersTable } = await import('@shared/schema');
+      const { eq: eqOp, inArray } = await import('drizzle-orm');
+      
+      // Get all user IDs from this shop
+      const shopUsers = await db.select({ id: usersTable.id }).from(usersTable)
+        .where(eqOp(usersTable.shopId, shopId));
+      const userIds = shopUsers.map(u => u.id);
+      
+      if (userIds.length === 0) {
+        return [];
+      }
+      
+      // Get trade-ins for these users
+      const result = await db.select().from(tradeIns)
+        .where(inArray(tradeIns.userId, userIds))
+        .orderBy(desc(tradeIns.createdAt));
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting trade-ins by shop ID:', error);
+      // Fallback sur MemStorage en cas d'erreur
+      return super.getTradeInsByShopId(shopId);
     }
   }
 

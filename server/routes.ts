@@ -560,12 +560,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.session.user.id;
       const role = req.session.user.role;
+      const shopId = req.session.user.shopId;
       
-      // Admin and mid_admin can see all trade-ins, regular users only see their own
+      // Admin and mid_admin see all trade-ins from their shop, commercials see their own
       let tradeIns;
       if (role === 'admin' || role === 'mid_admin') {
-        tradeIns = await storage.getAllTradeIns();
+        // Shop-scoped admins see all trade-ins from their shop
+        if (shopId) {
+          tradeIns = await storage.getTradeInsByShopId(shopId);
+        } else {
+          // Global admin (shouldn't happen) sees all
+          tradeIns = await storage.getAllTradeIns();
+        }
       } else {
+        // Regular users and commercials see only their own trade-ins
         tradeIns = await storage.getTradeInsByUserId(userId);
       }
       

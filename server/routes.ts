@@ -833,12 +833,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Invalid trade-in ID' });
       }
       
-      const { customerName, customerEmail, customerPhone } = req.body;
+      // Valider le customerInfo avec le schema Zod
+      const validatedCustomerInfo = customerInfoInsertSchema.parse(req.body);
       
-      const updateData: any = {};
-      if (customerName) updateData.customerName = customerName;
-      if (customerEmail) updateData.customerEmail = customerEmail;  
-      if (customerPhone) updateData.customerPhone = customerPhone;
+      const updateData = {
+        customerInfo: validatedCustomerInfo
+      };
       
       const updatedTradeIn = await storage.updateTradeIn(tradeInId, updateData);
       

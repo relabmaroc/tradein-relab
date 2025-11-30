@@ -362,7 +362,7 @@ export class MemStorage implements IStorage {
         tableName: 'sessions',
         createTableIfMissing: true
       });
-      console.log('[Storage] PostgreSQL session store initialized');
+      console.log('[Storage] PostgreSQL session store initialized successfully');
     } catch (error) {
       console.error('[Storage] Failed to initialize PostgreSQL session store:', error);
       throw error;

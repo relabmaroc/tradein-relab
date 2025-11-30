@@ -299,16 +299,16 @@ export async function generateContractDocument(
       doc.fontSize(9)
          .font('Helvetica')
          .fillColor(colors.text)
-         .text(`${customerInfo.firstName} ${customerInfo.lastName}`, leftCol, currentY + 15, { width: colWidth })
-         .text(`CIN: ${customerInfo.idNumber}`, leftCol, currentY + 28, { width: colWidth })
-         .text(`${customerInfo.address.line1}`, leftCol, currentY + 41, { width: colWidth });
+         .text(`${customerInfo?.firstName || 'N/A'} ${customerInfo?.lastName || ''}`, leftCol, currentY + 15, { width: colWidth })
+         .text(`CIN: ${customerInfo?.idNumber || 'N/A'}`, leftCol, currentY + 28, { width: colWidth })
+         .text(`${customerInfo?.address?.line1 || 'N/A'}`, leftCol, currentY + 41, { width: colWidth });
       
       let yOffset = 54;
-      if (customerInfo.address.line2) {
+      if (customerInfo?.address?.line2) {
         doc.text(`${customerInfo.address.line2}`, leftCol, currentY + yOffset, { width: colWidth });
         yOffset += 13;
       }
-      doc.text(`${customerInfo.address.postalCode} ${customerInfo.address.city}`, leftCol, currentY + yOffset, { width: colWidth });
+      doc.text(`${customerInfo?.address?.postalCode || ''} ${customerInfo?.address?.city || ''}`, leftCol, currentY + yOffset, { width: colWidth });
       
       // Buyer box
       drawColoredBox(rightCol - 5, currentY - 5, colWidth + 10, boxHeight, colors.secondary);

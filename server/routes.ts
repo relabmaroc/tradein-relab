@@ -267,9 +267,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     saveUninitialized: true, // Force cookie to be sent even for new sessions
     proxy: true, // Replit utilise un proxy, donc on active cette option
     cookie: { 
-      secure: process.env.NODE_ENV === 'production', // Only secure in production
+      secure: true, // Required when sameSite is 'none' for iframe compatibility
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: 'none', // Allow cookies in iframes (cross-origin context)
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     },
     store: storage.sessionStore // Use singleton storage's sessionStore

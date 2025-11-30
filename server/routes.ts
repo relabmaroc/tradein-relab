@@ -410,7 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         console.log('[Auth] Session saved successfully');
         console.log('[Auth] Set-Cookie header:', res.getHeader('Set-Cookie'));
-        console.log('[Auth] Cookie config:', { secure: process.env.NODE_ENV === 'production', sameSite: 'lax' });
+        console.log('[Auth] Headers sent:', res.getHeaders());
         res.status(200).json(userWithoutPassword);
       });
     } catch (error) {

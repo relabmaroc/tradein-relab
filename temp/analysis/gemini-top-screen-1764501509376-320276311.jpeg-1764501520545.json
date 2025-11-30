@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné avec des reflets réguliers mais non miroitants. La texture est très fine et uniforme, sans les lignes de brossage distinctes du titane ni l'effet miroir de l'acier inoxydable poli. La couleur est un argenté clair, typique de l'aluminium anodisé.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche supérieure présente une petite abrasion ou un micro-éclat localisé sur le coin supérieur droit. Le reste de la surface visible est en bon état général, sans rayures majeures ou décolorations.",
+  "damages": {
+    "scratches": "Aucun (pas de rayures linéaires distinctes)",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Petite abrasion/micro-éclat sur le coin supérieur droit de la tranche."
+  },
+  "paint_condition": "La finition anodisée est globalement intacte et uniforme, à l'exception de la petite abrasion mentionnée sur le coin supérieur droit.",
+  "mic_condition": "Non visibles comme ouvertures distinctes sur cette vue de la tranche supérieure.",
+  "sensors_condition": "Non visibles comme éléments distincts sur cette vue de la tranche supérieure.",
+  "antenna_lines_condition": "Non visibles comme lignes distinctes sur cette vue de la tranche supérieure.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le défaut principal est un petit impact sur le coin supérieur droit, qui est une altération de la surface anodisée. La lumière rasante ne révèle pas de micro-rayures significatives au-delà de ce défaut unique. La texture très fine observée est cohérente avec une finition d'aluminium anodisé et ne doit pas être confondue avec un brossage.",
+  "executionTime": 11012,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764501509376-320276311.jpeg"
+}

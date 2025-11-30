@@ -261,15 +261,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Setup session middleware using singleton storage's sessionStore
   // IMPORTANT: Configurer la session AVANT les routes qui utilisent authenticate
+  const isDev = process.env.NODE_ENV !== 'production';
   app.use(session({
     secret: process.env.SESSION_SECRET || 'tradein-evaluation-secret',
     resave: true, // Force session save even if not modified
     saveUninitialized: true, // Force cookie to be sent even for new sessions
-    proxy: true, // Replit utilise un proxy, donc on active cette option
+    proxy: true, // Replit utilise un proxy, donc on activate cette option
     cookie: { 
-      secure: true, // Required when sameSite is 'none' for iframe compatibility
+      secure: !isDev, // Only require HTTPS in production, allow HTTP in development
       httpOnly: true,
-      sameSite: 'none', // Allow cookies in iframes (cross-origin context)
+      sameSite: isDev ? 'lax' : 'none', // 'lax' for dev (HTTP), 'none' for prod (HTTPS)
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     },
     store: storage.sessionStore // Use singleton storage's sessionStore

@@ -321,16 +321,16 @@ export async function generateContractDocument(
       doc.fontSize(9)
          .font('Helvetica')
          .fillColor(colors.text)
-         .text(`${buyerProfile.companyName}`, rightCol, currentY + 15, { width: colWidth })
-         .text(`ICE: ${buyerProfile.ice}`, rightCol, currentY + 28, { width: colWidth })
-         .text(`${buyerProfile.address.line1}`, rightCol, currentY + 41, { width: colWidth });
+         .text(`${buyerProfile?.companyName || 'N/A'}`, rightCol, currentY + 15, { width: colWidth })
+         .text(`ICE: ${buyerProfile?.ice || 'N/A'}`, rightCol, currentY + 28, { width: colWidth })
+         .text(`${buyerProfile?.address?.line1 || 'N/A'}`, rightCol, currentY + 41, { width: colWidth });
       
       yOffset = 54;
-      if (buyerProfile.address.line2) {
+      if (buyerProfile?.address?.line2) {
         doc.text(`${buyerProfile.address.line2}`, rightCol, currentY + yOffset, { width: colWidth });
         yOffset += 13;
       }
-      doc.text(`${buyerProfile.address.postalCode} ${buyerProfile.address.city}`, rightCol, currentY + yOffset, { width: colWidth });
+      doc.text(`${buyerProfile?.address?.postalCode || ''} ${buyerProfile?.address?.city || ''}`, rightCol, currentY + yOffset, { width: colWidth });
       
       doc.y = currentY + boxHeight + 15;
       

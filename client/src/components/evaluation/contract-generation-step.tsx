@@ -201,7 +201,7 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   }, [buyerProfile, isBuyerProfileLoading, contractUrl, signature, selectedTradeIn]);
 
 
-  const handleGenerateContract = () => {
+  const handleGenerateContract = async () => {
     if (!buyerProfile) {
       toast({
         title: "Profil manquant",
@@ -237,8 +237,29 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       
       createTradeInMutation.mutate(tradeInPayload);
     } else {
-      // Le trade-in existe déjà, générer directement le contrat
-      generateContractMutation.mutate();
+      // Le trade-in existe - recharger les VRAIES données de la base d'abord
+      try {
+        const response = await fetch(`/api/trade-ins/${selectedTradeIn.id}`);
+        if (response.ok) {
+          const freshData = await response.json();
+          // Mettre à jour selectedTradeIn avec les vraies données de la base
+          Object.assign(selectedTradeIn, freshData);
+          // Maintenant générer le contrat avec les vraies données
+          generateContractMutation.mutate();
+        } else {
+          toast({
+            title: "Erreur",
+            description: "Impossible de charger les données du trade-in",
+            variant: "destructive"
+          });
+        }
+      } catch (error) {
+        toast({
+          title: "Erreur",
+          description: error.message || "Erreur lors du chargement des données",
+          variant: "destructive"
+        });
+      }
     }
   };
 

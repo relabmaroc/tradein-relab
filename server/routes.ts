@@ -263,13 +263,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // IMPORTANT: Configurer la session AVANT les routes qui utilisent authenticate
   app.use(session({
     secret: process.env.SESSION_SECRET || 'tradein-evaluation-secret',
-    resave: false,
-    saveUninitialized: false,
+    resave: true, // Force session save even if not modified
+    saveUninitialized: true, // Force cookie to be sent even for new sessions
     proxy: true, // Replit utilise un proxy, donc on active cette option
     cookie: { 
-      secure: true, // HTTPS sur Replit
+      secure: process.env.NODE_ENV === 'production', // Only secure in production
       httpOnly: true,
-      sameSite: 'lax', // Changed from 'none' - 'lax' allows same-site cookies even on HTTPS
+      sameSite: 'lax',
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     },
     store: storage.sessionStore // Use singleton storage's sessionStore
@@ -399,6 +399,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('[Auth] Session ID:', req.sessionID);
       console.log('[Auth] Session userId:', req.session.userId);
       
+      // Force session to be marked as modified for cookie to be sent
+      req.session.touch();
+      
       // Save session explicitly
       req.session.save((err) => {
         if (err) {
@@ -407,6 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         console.log('[Auth] Session saved successfully');
         console.log('[Auth] Set-Cookie header:', res.getHeader('Set-Cookie'));
+        console.log('[Auth] Cookie config:', { secure: process.env.NODE_ENV === 'production', sameSite: 'lax' });
         res.status(200).json(userWithoutPassword);
       });
     } catch (error) {

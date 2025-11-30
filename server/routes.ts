@@ -403,14 +403,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.session.touch();
       
       // Save session explicitly
+      console.log('[Auth] Session content before save:', JSON.stringify(req.session));
       req.session.save((err) => {
         if (err) {
           console.error('[Auth] Error saving session:', err);
           return res.status(500).json({ message: 'Failed to save session' });
         }
         console.log('[Auth] Session saved successfully');
+        console.log('[Auth] Session content after save:', JSON.stringify(req.session));
         console.log('[Auth] Set-Cookie header:', res.getHeader('Set-Cookie'));
-        console.log('[Auth] Headers sent:', res.getHeaders());
         res.status(200).json(userWithoutPassword);
       });
     } catch (error) {

@@ -269,7 +269,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     cookie: { 
       secure: true, // HTTPS sur Replit
       httpOnly: true,
-      sameSite: 'none', // Requis pour secure: true
+      sameSite: 'lax', // Changed from 'none' - 'lax' allows same-site cookies even on HTTPS
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     },
     store: storage.sessionStore // Use singleton storage's sessionStore

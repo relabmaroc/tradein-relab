@@ -57,10 +57,11 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
 
   // Recharger les vraies données du trade-in si un ID est disponible
   const tradeInId = tradeInData.tradeInId;
-  const { data: reloadedTradeInData, isLoading: isTradeInLoading } = useQuery({
+  const { data: reloadedTradeInData, isLoading: isTradeInLoading, refetch } = useQuery({
     queryKey: ['/api/trade-ins', tradeInId],
     enabled: !!tradeInId && tradeInId !== 99999,
-    retry: 1
+    retry: 1,
+    staleTime: 0  // Toujours considérer comme stale pour forcer recharge
   });
 
   // Construire l'objet selectedTradeIn en utilisant les vraies données chargées ou les données du parent
@@ -237,29 +238,17 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       
       createTradeInMutation.mutate(tradeInPayload);
     } else {
-      // Le trade-in existe - recharger les VRAIES données de la base d'abord
-      try {
-        const response = await fetch(`/api/trade-ins/${selectedTradeIn.id}`);
-        if (response.ok) {
-          const freshData = await response.json();
-          // Mettre à jour selectedTradeIn avec les vraies données de la base
-          Object.assign(selectedTradeIn, freshData);
-          // Maintenant générer le contrat avec les vraies données
-          generateContractMutation.mutate();
-        } else {
-          toast({
-            title: "Erreur",
-            description: "Impossible de charger les données du trade-in",
-            variant: "destructive"
-          });
-        }
-      } catch (error) {
+      // Le trade-in existe - recharger les vraies données de la base avant de générer
+      refetch().then(() => {
+        // Une fois les données recharges, générer le contrat
+        generateContractMutation.mutate();
+      }).catch(error => {
         toast({
           title: "Erreur",
-          description: error.message || "Erreur lors du chargement des données",
+          description: "Impossible de charger les données du trade-in",
           variant: "destructive"
         });
-      }
+      });
     }
   };
 

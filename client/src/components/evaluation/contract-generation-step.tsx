@@ -55,14 +55,22 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     retry: 1
   });
 
-  // Recharger les vraies données du trade-in si un ID est disponible
+  // Recharger les vraies données du trade-in si un ID est disponible (TOUJOURS recharger, même pour les mocks)
   const tradeInId = tradeInData.tradeInId;
   const { data: reloadedTradeInData, isLoading: isTradeInLoading, refetch } = useQuery({
     queryKey: ['/api/trade-ins', tradeInId],
-    enabled: !!tradeInId && tradeInId !== 99999,
+    enabled: !!tradeInId, // TOUJOURS activer, même si tradeInId === 99999 car nous utilisons les données du parent dans ce cas
     retry: 1,
     staleTime: 0  // Toujours considérer comme stale pour forcer recharge
   });
+
+  // Forcer le refetch des données du trade-in au montage du composant
+  useEffect(() => {
+    if (tradeInId) {
+      console.log(`[ContractGeneration] Forcing refetch for trade-in ${tradeInId}`);
+      refetch();
+    }
+  }, [tradeInId, refetch]);
 
   // Construire l'objet selectedTradeIn en utilisant les vraies données chargées ou les données du parent
   const selectedTradeIn: TradeInForContract = {
@@ -88,13 +96,6 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   };
 
   const buyerProfile = buyerProfileData?.buyerProfile;
-
-  // Force refetch des données du trade-in au montage du composant
-  useEffect(() => {
-    if (tradeInId && tradeInId !== 99999 && !isTradeInLoading && !reloadedTradeInData) {
-      refetch();
-    }
-  }, [tradeInId]);
 
   // Mutation pour créer le trade-in s'il n'existe pas
   const createTradeInMutation = useMutation({
@@ -271,8 +272,11 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
 
   // Rendu du résumé contractuel
   const renderContractSummary = () => {
-    // Utiliser les vraies données chargées de la base, pas les mocks
-    const displayedCustomerInfo = reloadedTradeInData?.customerInfo || tradeInData.customerInfo;
+    // Préférer TOUJOURS les vraies données rechargées de la base, ne jamais utiliser les mocks
+    const displayedCustomerInfo = reloadedTradeInData?.customerInfo;
+    
+    console.log(`[ContractSummary] reloadedTradeInData:`, reloadedTradeInData);
+    console.log(`[ContractSummary] displayedCustomerInfo:`, displayedCustomerInfo);
     
     return (
     <Card className="mb-6" data-testid="contract-summary">
@@ -296,12 +300,16 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
             <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-gray-600 dark:text-gray-400">
               Chargement des données...
             </div>
-          ) : (
+          ) : displayedCustomerInfo ? (
             <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
-              <p><span className="font-medium">Nom :</span> {displayedCustomerInfo?.firstName} {displayedCustomerInfo?.lastName}</p>
-              <p><span className="font-medium">Adresse :</span> {displayedCustomerInfo?.address?.line1}</p>
-              <p><span className="font-medium">Ville :</span> {displayedCustomerInfo?.address?.postalCode} {displayedCustomerInfo?.address?.city}</p>
-              <p><span className="font-medium">Pièce d'identité :</span> {displayedCustomerInfo?.idNumber}</p>
+              <p><span className="font-medium">Nom :</span> {displayedCustomerInfo.firstName} {displayedCustomerInfo.lastName}</p>
+              <p><span className="font-medium">Adresse :</span> {displayedCustomerInfo.address?.line1}</p>
+              <p><span className="font-medium">Ville :</span> {displayedCustomerInfo.address?.postalCode} {displayedCustomerInfo.address?.city}</p>
+              <p><span className="font-medium">Pièce d'identité :</span> {displayedCustomerInfo.idNumber}</p>
+            </div>
+          ) : (
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
+              <p className="text-yellow-800 dark:text-yellow-200">Données du vendeur non disponibles</p>
             </div>
           )}
         </div>

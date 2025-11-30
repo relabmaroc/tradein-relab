@@ -396,6 +396,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.session.user = userWithoutPassword;
       
       console.log('[Auth] Login successful for user:', user.username);
+      console.log('[Auth] Session ID:', req.sessionID);
+      console.log('[Auth] Session userId:', req.session.userId);
       
       // Save session explicitly
       req.session.save((err) => {
@@ -403,6 +405,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error('[Auth] Error saving session:', err);
           return res.status(500).json({ message: 'Failed to save session' });
         }
+        console.log('[Auth] Session saved successfully');
+        console.log('[Auth] Set-Cookie header:', res.getHeader('Set-Cookie'));
         res.status(200).json(userWithoutPassword);
       });
     } catch (error) {

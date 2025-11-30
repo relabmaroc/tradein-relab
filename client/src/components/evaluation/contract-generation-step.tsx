@@ -264,7 +264,11 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   };
 
   // Rendu du résumé contractuel
-  const renderContractSummary = () => (
+  const renderContractSummary = () => {
+    // Utiliser les vraies données chargées de la base, pas les mocks
+    const displayedCustomerInfo = reloadedTradeInData?.customerInfo || tradeInData.customerInfo;
+    
+    return (
     <Card className="mb-6" data-testid="contract-summary">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
@@ -282,12 +286,18 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
             <User className="h-4 w-4" />
             Vendeur
           </h4>
-          <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
-            <p><span className="font-medium">Nom :</span> {selectedTradeIn.customerInfo?.firstName} {selectedTradeIn.customerInfo?.lastName}</p>
-            <p><span className="font-medium">Adresse :</span> {selectedTradeIn.customerInfo?.address?.line1}</p>
-            <p><span className="font-medium">Ville :</span> {selectedTradeIn.customerInfo?.address?.postalCode} {selectedTradeIn.customerInfo?.address?.city}</p>
-            <p><span className="font-medium">Pièce d'identité :</span> {selectedTradeIn.customerInfo?.idNumber}</p>
-          </div>
+          {isTradeInLoading ? (
+            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-gray-600 dark:text-gray-400">
+              Chargement des données...
+            </div>
+          ) : (
+            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
+              <p><span className="font-medium">Nom :</span> {displayedCustomerInfo?.firstName} {displayedCustomerInfo?.lastName}</p>
+              <p><span className="font-medium">Adresse :</span> {displayedCustomerInfo?.address?.line1}</p>
+              <p><span className="font-medium">Ville :</span> {displayedCustomerInfo?.address?.postalCode} {displayedCustomerInfo?.address?.city}</p>
+              <p><span className="font-medium">Pièce d'identité :</span> {displayedCustomerInfo?.idNumber}</p>
+            </div>
+          )}
         </div>
 
         {/* Informations acheteur */}
@@ -343,6 +353,7 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       </CardContent>
     </Card>
   );
+  };
 
   // Rendu du message de profil manquant
   const renderMissingProfile = () => (

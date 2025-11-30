@@ -89,6 +89,12 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
 
   const buyerProfile = buyerProfileData?.buyerProfile;
 
+  // Force refetch des données du trade-in au montage du composant
+  useEffect(() => {
+    if (tradeInId && tradeInId !== 99999 && !isTradeInLoading && !reloadedTradeInData) {
+      refetch();
+    }
+  }, [tradeInId]);
 
   // Mutation pour créer le trade-in s'il n'existe pas
   const createTradeInMutation = useMutation({

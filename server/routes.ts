@@ -396,7 +396,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.session.user = userWithoutPassword;
       
       console.log('[Auth] Login successful for user:', user.username);
-      res.status(200).json(userWithoutPassword);
+      
+      // Save session explicitly
+      req.session.save((err) => {
+        if (err) {
+          console.error('[Auth] Error saving session:', err);
+          return res.status(500).json({ message: 'Failed to save session' });
+        }
+        res.status(200).json(userWithoutPassword);
+      });
     } catch (error) {
       if (error instanceof ZodError) {
         console.log('[Auth] Invalid login request format:', error.issues);

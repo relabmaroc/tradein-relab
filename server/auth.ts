@@ -68,7 +68,17 @@ export async function loginUser(credentials: LoginUserInput) {
  * Middleware d'authentification
  */
 export function authenticate(req: Request, res: Response, next: NextFunction) {
+  // Debug: Check session state
+  console.log('[Auth Debug] Session check:', {
+    sessionId: req.session.id,
+    userId: req.session.userId,
+    userExists: !!req.session.user,
+    path: req.path,
+    method: req.method
+  });
+  
   if (!req.session.userId) {
+    console.log('[Auth] Authentication failed - no userId in session');
     return res.status(401).json({ message: "Authentication required" });
   }
   

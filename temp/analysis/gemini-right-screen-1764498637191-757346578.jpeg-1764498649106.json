@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface est satinée, sans texture brossée visible et sans l'effet miroir caractéristique de l'acier inoxydable poli. Les reflets sont nets et réguliers, et la teinte est claire (rose gold/argenté), ce qui correspond aux propriétés de l'aluminium anodisé.",
+  "overall_grade": "A",
+  "grade_justification": "Le côté droit est en excellent état général. On observe quelques micro-rayures extrêmement légères, visibles uniquement sous lumière rasante, principalement sur la partie supérieure de la tranche. L'usure est minime et superficielle sur les bords du bouton power et du tiroir SIM, n'affectant pas l'intégrité de la finition principale.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères, visibles sous lumière rasante sur la partie supérieure de la tranche.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les légères marques visibles sont temporaires et nettoyables)",
+    "oxidation": "Aucun",
+    "other_damages": "Usure superficielle minime sur les bords du bouton power et du tiroir SIM."
+  },
+  "paint_condition": "La finition anodisée est en très bon état, avec une couleur uniforme et sans altération majeure. Quelques abrasions très légères sont présentes sur les bords des éléments fonctionnels (bouton, tiroir SIM).",
+  "button_condition": "Le bouton power est en bon état général, avec une usure superficielle minime sur ses bords. Il est bien aligné et fonctionnel.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes et propres, sans signe d'usure ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les légères marques visibles autour du bouton power et du tiroir SIM sont des traces de saleté ou d'huile temporaires et ne constituent pas une décoloration permanente. L'évaluation a pris en compte la lumière rasante qui peut accentuer les micro-défauts, mais ceux-ci restent dans la limite d'un grade A.",
+  "executionTime": 11756,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764498637191-757346578.jpeg"
+}

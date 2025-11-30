@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, sans texture brossée visible. La couleur est un rose clair uniforme. L'absence du bouton Action (ovale) et la présence de boutons de volume séparés et d'un interrupteur silencieux confirment qu'il ne s'agit pas de titane brossé. L'aspect n'est pas miroir et très brillant comme l'acier inoxydable.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche gauche est en excellent état général. On observe quelques micro-rayures très légères et superficielles, visibles uniquement sous lumière rasante et à des angles spécifiques, principalement au centre et vers le bas de la tranche. Ces marques sont minimes et n'altèrent pas l'esthétique globale du téléphone. Aucun dommage majeur, décoloration ou enfoncement n'est présent.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères et superficielles, visibles sous lumière rasante.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en très bon état, avec une couleur uniforme et sans altération significative. Les micro-rayures mentionnées sont des abrasions de surface mineures, non une perte de peinture.",
+  "button_condition": "Les boutons de volume et l'interrupteur silencieux sont en excellent état, sans rayures, usure ou décoloration visibles. Ils sont bien alignés avec la tranche.",
+  "sim_tray_condition": "Le tiroir SIM est visible et parfaitement aligné avec la tranche, sans aucun signe de dommage, de rayure ou de déformation.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes, propres et sans aucun signe d'usure ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'appareil présente une esthétique quasi parfaite sur cette tranche. Les très légères marques de surface sont typiques d'une utilisation minimale et ne déclassent pas significativement le produit. La couleur rose est vive et uniforme.",
+  "executionTime": 12967,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764498622231-982698866.jpeg"
+}

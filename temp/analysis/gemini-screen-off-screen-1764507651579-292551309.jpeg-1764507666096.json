@@ -1,0 +1,12 @@
+{
+  "overall_grade": "N/A",
+  "grade_justification": "L'image fournie ne montre pas l'écran d'un smartphone. Elle représente l'écran d'un ordinateur portable affichant un rapport logiciel (3uTools) concernant un iPhone. Par conséquent, il est impossible d'évaluer l'état cosmétique de l'écran d'un smartphone sur la base de cette image, conformément aux règles strictes de l'évaluation.",
+  "screen_cracks_present": null,
+  "screen_cracks_description": "Impossible d'évaluer car l'écran du smartphone n'est pas visible dans l'image.",
+  "screen_scratch_count": null,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et doit se concentrer exclusivement sur la surface vitrée de l'écran du smartphone. L'image ne contient pas de représentation visuelle directe de l'écran d'un smartphone, mais plutôt un écran d'ordinateur affichant des informations textuelles et des icônes relatives à un appareil mobile. Il est donc impossible d'attribuer une note cosmétique à l'écran d'un smartphone selon les critères définis. Les informations du rapport 3uTools ne fournissent pas de détails sur l'état cosmétique de l'écran.",
+  "executionTime": 14007,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1764507651579-292551309.jpeg"
+}

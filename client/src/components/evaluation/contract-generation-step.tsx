@@ -49,14 +49,28 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   const [contractUrl, setContractUrl] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
 
-  // Mock trade-in pour la démo - remplacer par les vraies données
+  // Récupérer le profil acheteur
+  const { data: buyerProfileData, isLoading: isBuyerProfileLoading, error: buyerProfileError } = useQuery<{buyerProfile: BuyerProfile | null}>({
+    queryKey: ['/api/user/profile/buyer'],
+    retry: 1
+  });
+
+  // Recharger les vraies données du trade-in si un ID est disponible
+  const tradeInId = tradeInData.tradeInId;
+  const { data: reloadedTradeInData, isLoading: isTradeInLoading } = useQuery({
+    queryKey: ['/api/trade-ins', tradeInId],
+    enabled: !!tradeInId && tradeInId !== 99999,
+    retry: 1
+  });
+
+  // Construire l'objet selectedTradeIn en utilisant les vraies données chargées ou les données du parent
   const selectedTradeIn: TradeInForContract = {
-    id: tradeInData.tradeInId || 99999,
-    deviceType: tradeInData.deviceInfo?.deviceType || 'Apple',
-    deviceModel: tradeInData.deviceInfo?.deviceModel || 'iPhone 13 Pro',
-    serialNumber: tradeInData.deviceInfo?.serialNumber || 'DEMO12345XYZ',
-    evaluationValue: tradeInData.evaluationValue || 545,
-    customerInfo: tradeInData.customerInfo || {
+    id: tradeInId || 99999,
+    deviceType: reloadedTradeInData?.deviceType || tradeInData.deviceInfo?.deviceType || 'Apple',
+    deviceModel: reloadedTradeInData?.deviceModel || tradeInData.deviceInfo?.deviceModel || 'iPhone 13 Pro',
+    serialNumber: reloadedTradeInData?.serialNumber || tradeInData.deviceInfo?.serialNumber || 'DEMO12345XYZ',
+    evaluationValue: reloadedTradeInData?.evaluationValue || tradeInData.evaluationValue || 545,
+    customerInfo: reloadedTradeInData?.customerInfo || tradeInData.customerInfo || {
       firstName: 'Jean',
       lastName: 'Dupont',
       address: {
@@ -67,16 +81,10 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       },
       idNumber: 'AB123456'
     },
-    status: 'pending',
-    signature: tradeInData.signature,
-    documentUrl: tradeInData.documentUrl
+    status: reloadedTradeInData?.status || 'pending',
+    signature: reloadedTradeInData?.signature || tradeInData.signature,
+    documentUrl: reloadedTradeInData?.documentUrl || tradeInData.documentUrl
   };
-
-  // Récupérer le profil acheteur
-  const { data: buyerProfileData, isLoading: isBuyerProfileLoading, error: buyerProfileError } = useQuery<{buyerProfile: BuyerProfile | null}>({
-    queryKey: ['/api/user/profile/buyer'],
-    retry: 1
-  });
 
   const buyerProfile = buyerProfileData?.buyerProfile;
 

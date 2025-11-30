@@ -476,7 +476,8 @@ export const customerInfoSchema = z.object({
     country: z.string().min(1, "Le pays est requis").max(100)
   }),
   idNumber: z.string()
-    .regex(/^[A-Z0-9-]{6,20}$/i, "Le numéro de pièce d'identité doit contenir 6 à 20 caractères alphanumériques avec tirets possibles")
+    .min(3, "Le numéro de pièce d'identité doit contenir au moins 3 caractères")
+    .max(20, "Le numéro de pièce d'identité ne peut pas dépasser 20 caractères")
     .transform(val => val.toUpperCase()),
   idDocPhotoUrl: z.string().url().optional(),
   ocr: z.object({

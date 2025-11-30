@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 13",
+  "color": "Front Black, Rear Pink",
+  "capacity": "128GB",
+  "salesModel": "MLNE3",
+  "salesArea": "J/A",
+  "modelNumber": "A2631",
+  "serial": "WP7******Q0T4",
+  "imei": null,
+  "ios": "18.5 (22F76)",
+  "activationDate": null,
+  "batteryHealth": "Replacement is advised",
+  "batteryCapacity": "76",
+  "batteryCycles": 1095,
+  "batteryStatus": "Unknown",
+  "storageTotal": 128,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Unlocked",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Locked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 13195,
+  "partType": ""
+}

@@ -255,11 +255,8 @@ function validatePostalCode(code: string): boolean {
  */
 function validateIdNumber(idNumber: string): boolean {
   const trimmed = idNumber.trim();
-  // French CNI: alphanumeric patterns
-  // Passport: 8-9 characters
-  return /^[A-Z]{2}\d{7}$/.test(trimmed) || 
-         /^\d{12}$/.test(trimmed) || 
-         /^[A-Z0-9]{8,9}$/.test(trimmed);
+  // Accept any format 3-20 characters (alphanumeric, hyphens, spaces)
+  return /^[A-Z0-9\s\-]{3,20}$/i.test(trimmed);
 }
 
 /**

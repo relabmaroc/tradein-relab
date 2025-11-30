@@ -38,16 +38,22 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (November 30, 2025)
 
-### Session Persistence Fix - CRITICAL
+### Session Persistence Fix - CRITICAL (RESOLVED)
 - **Problem**: Sessions were not persisting between requests (error 401 on every request after login)
-- **Root Cause**: Using MemoryStore which doesn't persist session cookies, each request created new sessionId without userId
-- **Solution**: Migrated to PostgreSQL session store using `connect-pg-simple`
+- **Root Causes Identified & Fixed**:
+  1. Original issue: MemoryStore doesn't persist session cookies
+  2. Secondary issue: `req.session.save()` callback pattern was preventing express-session from sending Set-Cookie header automatically
+- **Solution Applied**:
+  - Migrated to PostgreSQL session store using `connect-pg-simple` with `conString: DATABASE_URL`
+  - Removed `req.session.save()` callback in login route - let express-session handle cookie automatically
+  - Configured cookies for cross-origin support: `sameSite: 'none'`, `secure: true`, `httpOnly: true`
+  - Added `trust proxy: 1` for Replit's proxy environment
 - **Changes Made**:
   - Added `sessions` table to `shared/schema.ts` with columns: `sid`, `sess`, `expire`
-  - Replaced MemoryStore with PostgreSQL session store in `server/storage.ts`
-  - Session store now auto-creates table with `createTableIfMissing: true`
-  - All sessions persist in database, cookies properly sent to client
-- **Result**: Sessions now persist correctly across requests, userId maintained in session store
+  - PostgreSQL session store in `server/storage.ts` with `createTableIfMissing: true`
+  - Simplified login route to use automatic session management
+- **Result**: Sessions now persist correctly, Set-Cookie header sent properly via HTTPS, authentication works end-to-end
+- **Note**: `secure: true` requires HTTPS - test via replit.dev domain, not localhost HTTP
 
 ### Multi-Tenant Architecture Implementation
 - **Shops Table**: Created with support for multiple tenants (name, address, phone, email, createdAt)

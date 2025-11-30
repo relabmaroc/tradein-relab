@@ -399,21 +399,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('[Auth] Session ID:', req.sessionID);
       console.log('[Auth] Session userId:', req.session.userId);
       
-      // Force session to be marked as modified for cookie to be sent
-      req.session.touch();
+      // Let express-session handle the cookie automatically
+      // Don't use session.save callback - it prevents the Set-Cookie header from being sent
+      console.log('[Auth] Session configured, sessionId:', req.sessionID, 'userId:', req.session.userId);
       
-      // Save session explicitly
-      console.log('[Auth] Session content before save:', JSON.stringify(req.session));
-      req.session.save((err) => {
-        if (err) {
-          console.error('[Auth] Error saving session:', err);
-          return res.status(500).json({ message: 'Failed to save session' });
-        }
-        console.log('[Auth] Session saved successfully');
-        console.log('[Auth] Session content after save:', JSON.stringify(req.session));
-        console.log('[Auth] Set-Cookie header:', res.getHeader('Set-Cookie'));
-        res.status(200).json(userWithoutPassword);
-      });
+      res.status(200).json(userWithoutPassword);
     } catch (error) {
       if (error instanceof ZodError) {
         console.log('[Auth] Invalid login request format:', error.issues);

@@ -1033,6 +1033,13 @@ export const repairUpdates = pgTable("repair_updates", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Session table for express-session PostgreSQL store
+export const sessions = pgTable("sessions", {
+  sid: text("sid").primaryKey(),
+  sess: jsonb("sess").notNull(),
+  expire: timestamp("expire").notNull(),
+});
+
 // Schemas Zod pour validation
 
 export const warehouseInsertSchema = createInsertSchema(warehouses).omit({ id: true, createdAt: true });

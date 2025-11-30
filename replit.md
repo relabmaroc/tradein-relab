@@ -19,7 +19,7 @@ Preferred communication style: Simple, everyday language.
 - **Runtime**: Node.js with Express.js
 - **Language**: TypeScript with ESM modules
 - **Database**: PostgreSQL with Drizzle ORM
-- **Authentication**: Session-based with secure cookies
+- **Authentication**: Session-based with PostgreSQL session store (connect-pg-simple)
 - **File Handling**: Multer for image uploads with temporary storage
 
 ### AI Services Integration
@@ -36,7 +36,18 @@ Preferred communication style: Simple, everyday language.
 - **Market KPI System**: Facilitates Excel upload for market data, automatic KPI calculations (Stock Pressure Ratio, Aging Penalty), and AI-driven price recommendations with approval/rejection workflow.
 - **Estimation Validation Workflow**: Manual admin approval system where admins review and validate estimations before clients see final prices. Supports three states: pending (awaiting validation), validated (approved), and revision (requires client to resubmit). Includes Slack notifications with admin links and in-app status messages for clients.
 
-## Recent Changes (November 2025)
+## Recent Changes (November 30, 2025)
+
+### Session Persistence Fix - CRITICAL
+- **Problem**: Sessions were not persisting between requests (error 401 on every request after login)
+- **Root Cause**: Using MemoryStore which doesn't persist session cookies, each request created new sessionId without userId
+- **Solution**: Migrated to PostgreSQL session store using `connect-pg-simple`
+- **Changes Made**:
+  - Added `sessions` table to `shared/schema.ts` with columns: `sid`, `sess`, `expire`
+  - Replaced MemoryStore with PostgreSQL session store in `server/storage.ts`
+  - Session store now auto-creates table with `createTableIfMissing: true`
+  - All sessions persist in database, cookies properly sent to client
+- **Result**: Sessions now persist correctly across requests, userId maintained in session store
 
 ### Multi-Tenant Architecture Implementation
 - **Shops Table**: Created with support for multiple tenants (name, address, phone, email, createdAt)
@@ -66,7 +77,7 @@ Preferred communication style: Simple, everyday language.
   - `/api/shops/:shopId/credits` - Manually modify shop credits (global admin)
 - **Seed Script**: Comprehensive demo data generator (`server/seeds/tenant-seed.ts`) creating 3 shops with hierarchical users
 
-### Credit System (November 2025)
+### Credit System
 - **Atomic Credit Deduction**: DrizzleStorage implements atomic SQL UPDATE with WHERE clause to prevent race conditions and negative balances
 - **Per-Estimation Deduction**: Each trade-in/estimation creation automatically deducts 1 credit from the shop
 - **Dual Access Control**: Shops can access the platform with either:
@@ -99,4 +110,4 @@ Preferred communication style: Simple, everyday language.
 - **Drizzle**: Database ORM and migrations.
 - **Sharp**: Image processing and optimization.
 - **Axios**: HTTP client for external APIs.
-```
+- **connect-pg-simple**: PostgreSQL session store for express-session.

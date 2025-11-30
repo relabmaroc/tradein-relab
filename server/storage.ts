@@ -31,14 +31,11 @@ import {
   ChatMessage, InsertChatMessage
 } from "../shared/support.schema";
 import { hashPassword } from "./auth";
-import createMemoryStore from "memorystore";
 import session from "express-session";
 import { db } from "./db";
-import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricing, repairCosts, gradeDiscounts } from "@shared/schema";
+import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricing, repairCosts, gradeDiscounts, sessions } from "@shared/schema";
 import { eq, desc, like, and, or, gte, count, sql } from "drizzle-orm";
-
-// Créer un store de session en mémoire
-const MemoryStore = createMemoryStore(session);
+import connectPgSimple from "connect-pg-simple";
 
 // Interface pour le stockage
 export interface IStorage {
@@ -356,9 +353,20 @@ export class MemStorage implements IStorage {
   };
   
   constructor() {
-    this.sessionStore = new MemoryStore({
-      checkPeriod: 86400000 // 24h en millisecondes
-    });
+    // Create PostgreSQL session store with connection string from DATABASE_URL
+    try {
+      const PostgresSessionStore = connectPgSimple(session);
+      
+      this.sessionStore = new PostgresSessionStore({
+        conString: process.env.DATABASE_URL,
+        tableName: 'sessions',
+        createTableIfMissing: true
+      });
+      console.log('[Storage] PostgreSQL session store initialized');
+    } catch (error) {
+      console.error('[Storage] Failed to initialize PostgreSQL session store:', error);
+      throw error;
+    }
     
     // Initialiser uniquement les configurations essentielles (pas de données de démo)
     this.seedCreditPackages();

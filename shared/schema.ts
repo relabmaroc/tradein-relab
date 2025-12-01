@@ -549,6 +549,7 @@ export const registerUserInputSchema = z.object({
   passwordConfirmation: z.string(),
   phone: z.string().optional(),
   role: z.string().optional().default("client"),
+  currency: z.enum(["EUR", "DHS", "USD", "GBP"]).default("EUR"),
 }).refine((data) => data.password === data.passwordConfirmation, {
   message: "Les mots de passe ne correspondent pas",
   path: ["passwordConfirmation"],

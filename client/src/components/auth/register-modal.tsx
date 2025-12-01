@@ -8,6 +8,7 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { X } from "lucide-react";
 import { useAuth } from "./auth-provider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const registerSchema = z.object({
   username: z.string().min(3, { message: "Username must be at least 3 characters" }),
@@ -15,6 +16,7 @@ const registerSchema = z.object({
   password: z.string().min(6, { message: "Password must be at least 6 characters" }),
   confirmPassword: z.string(),
   phone: z.string().optional(),
+  currency: z.enum(["EUR", "DHS", "USD", "GBP"]).default("EUR"),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -34,6 +36,7 @@ export default function RegisterModal() {
       password: "",
       confirmPassword: "",
       phone: "",
+      currency: "EUR",
     },
   });
 
@@ -44,6 +47,7 @@ export default function RegisterModal() {
         email: values.email,
         password: values.password,
         phone: values.phone,
+        currency: values.currency,
       });
     } catch (error) {
       console.error("Registration error:", error);
@@ -149,6 +153,30 @@ export default function RegisterModal() {
                   <FormLabel>Phone Number (Optional)</FormLabel>
                   <FormControl>
                     <Input placeholder="Your phone number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="currency"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Currency</FormLabel>
+                  <FormControl>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select currency" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="EUR">€ EUR (Euro)</SelectItem>
+                        <SelectItem value="DHS">د.م. DHS (Dirham)</SelectItem>
+                        <SelectItem value="USD">$ USD (Dollar)</SelectItem>
+                        <SelectItem value="GBP">£ GBP (Pound)</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

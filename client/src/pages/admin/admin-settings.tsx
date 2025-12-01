@@ -11,39 +11,7 @@ import { Settings, Globe } from "lucide-react";
 
 export default function AdminSettings() {
   const { toast } = useToast();
-  const { currency, refetch } = useUserCurrency();
-  const [selectedCurrency, setSelectedCurrency] = useState(currency);
-  
-  useEffect(() => {
-    setSelectedCurrency(currency);
-  }, [currency]);
-
-  const updateCurrencyMutation = useMutation({
-    mutationFn: async (newCurrency: string) => {
-      const response = await apiRequest("PATCH", "/api/user/currency", { currency: newCurrency });
-      return response.json();
-    },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user/currency"] });
-      refetch();
-      toast({
-        title: "Devise mise à jour",
-        description: `La devise est maintenant ${data.currency}`,
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Erreur",
-        description: "Impossible de mettre à jour la devise.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleCurrencyChange = (newCurrency: string) => {
-    setSelectedCurrency(newCurrency);
-    updateCurrencyMutation.mutate(newCurrency);
-  };
+  const { currency } = useUserCurrency();
 
   return (
     <div className="space-y-6">
@@ -59,30 +27,22 @@ export default function AdminSettings() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Globe className="h-5 w-5" />
-            Devise
+            Devise de la boutique
           </CardTitle>
           <CardDescription>
-            Sélectionnez la devise utilisée pour tous les prix et affichages
+            La devise est définie à la création du compte et ne peut pas être modifiée
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="currency-select">Devise de la boutique</Label>
-            <Select value={selectedCurrency} onValueChange={handleCurrencyChange}>
-              <SelectTrigger id="currency-select" className="w-[200px]" data-testid="select-currency">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="EUR" data-testid="option-eur">€ EUR (Euro)</SelectItem>
-                <SelectItem value="DHS" data-testid="option-dhs">د.م. DHS (Dirham marocain)</SelectItem>
-                <SelectItem value="USD" data-testid="option-usd">$ USD (Dollar américain)</SelectItem>
-                <SelectItem value="GBP" data-testid="option-gbp">£ GBP (Livre sterling)</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label>Devise actuelle</Label>
+            <div className="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-md border border-gray-300 dark:border-gray-600">
+              <p className="font-semibold text-lg">{currency}</p>
+            </div>
           </div>
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 p-4 rounded-lg">
-            <p className="text-sm text-blue-800 dark:text-blue-200">
-              Cette devise s'appliquera à l'ensemble de l'application : tableau de bord, pricing, contrats, et rapports.
+          <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-4 rounded-lg">
+            <p className="text-sm text-amber-800 dark:text-amber-200">
+              Cette devise s'applique à l'ensemble de l'application : tableau de bord, pricing, contrats, et rapports. Elle a été définie lors de la création de votre compte et ne peut pas être modifiée.
             </p>
           </div>
         </CardContent>

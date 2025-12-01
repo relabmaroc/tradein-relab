@@ -338,12 +338,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const newUser = await registerUser(validatedInput);
       
-      // Create a shop for the new user automatically
+      // Create a shop for the new user automatically with the currency they chose
       const newShop = await storage.createShop({
         name: `Boutique de ${newUser.username}`,
         address: null,
         phone: newUser.phone,
         email: newUser.email,
+        currency: validatedInput.currency || "EUR",
       });
       
       // Update user with shopId
@@ -3023,20 +3024,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.patch('/api/user/currency', authenticate, async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const { currency } = req.body;
-      
-      if (!currency || typeof currency !== 'string') {
-        return res.status(400).json({ error: 'Currency code is required' });
-      }
-
-      await storage.updateShop(user.shopId, { currency });
-      res.json({ currency, ok: true });
-    } catch (error) {
-      console.error('[Currency] Error updating currency:', error);
-      res.status(500).json({ error: (error as Error).message });
-    }
+    // Currency cannot be changed after account creation
+    res.status(403).json({ error: 'La devise est définie à la création du compte et ne peut pas être modifiée.' });
   });
 
   // Create HTTP server with the configured Express app

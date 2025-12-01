@@ -440,7 +440,7 @@ export async function generateContractDocument(
          });
       
       doc.moveDown(0.5);
-      doc.text('Refurb Tech décline toute responsabilité en cas de perte de données non sauvegardées.', {
+      doc.text(`${buyerProfile?.companyName || 'L\'Acquéreur'} décline toute responsabilité en cas de perte de données non sauvegardées.`, {
          align: 'justify',
          width: doc.page.width - 50
        });

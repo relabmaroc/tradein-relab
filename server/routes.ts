@@ -701,6 +701,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST /api/trade-ins/:id/contract/sign - Sign contract and save signature
+  app.post('/api/trade-ins/:id/contract/sign', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const userId = req.session.user.id;
+      const { signature } = req.body;
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+      
+      if (!signature || typeof signature !== 'string') {
+        return res.status(400).json({ message: 'Signature is required and must be a string' });
+      }
+      
+      // Get the trade-in
+      const tradeIn = await storage.getTradeInById(tradeInId);
+      
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+      
+      // Check authorization
+      if (tradeIn.userId !== userId) {
+        return res.status(403).json({ message: 'Forbidden: You can only sign contracts for your own trade-ins' });
+      }
+      
+      // Update trade-in with signature
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
+        signature: signature,
+        status: 'signed'
+      });
+      
+      if (!updatedTradeIn) {
+        return res.status(404).json({ message: 'Failed to save signature' });
+      }
+      
+      res.status(200).json(updatedTradeIn);
+      
+    } catch (error) {
+      console.error('[Contract Sign] Error:', error);
+      res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to sign contract' });
+    }
+  });
+
   app.get('/api/users/:id', authenticate, async (req: Request, res: Response) => {
     try {
       const requestedUserId = parseInt(req.params.id);

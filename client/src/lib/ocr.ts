@@ -266,7 +266,7 @@ function extractNames(text: string): { firstName: string; lastName: string; conf
   const lines = text.split('\n').map(line => line.trim()).filter(line => line.length > 0);
   
   // Look for name patterns in the first few lines (typical for ID documents)
-  for (let i = 0; i < Math.min(5, lines.length); i++) {
+  for (let i = 0; i < Math.min(8, lines.length); i++) {
     const line = lines[i];
     
     // Skip lines that look like document titles or other info
@@ -274,21 +274,45 @@ function extractNames(text: string): { firstName: string; lastName: string; conf
         line.toLowerCase().includes('française') ||
         line.toLowerCase().includes('carte') ||
         line.toLowerCase().includes('passeport') ||
-        line.length < 3) {
+        line.toLowerCase().includes('identité') ||
+        line.toLowerCase().includes('document') ||
+        line.length < 2) {
       continue;
     }
     
-    // Try to find two words that look like names
-    const words = line.split(/\s+/).filter(word => 
-      /^[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ][a-zàâäéèêëïîôöùûüÿç\-']{1,25}$/.test(word)
-    );
+    // Extract words that could be names (less strict pattern)
+    // Accept alphanumeric, hyphens, and apostrophes, starting with capital letter
+    const words = line.split(/[\s,;/]+/).filter(word => {
+      if (word.length < 2 || word.length > 30) return false;
+      // More lenient: just starts with uppercase letter
+      return /^[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ]/.test(word) && /[A-Za-zàâäéèêëïîôöùûüÿç\-']+$/.test(word);
+    });
     
+    // Need at least 2 words for first and last name
     if (words.length >= 2) {
-      return {
-        firstName: words[1] || words[0], // First name often comes after last name on French ID
-        lastName: words[0],
-        confidence: words.length >= 2 ? 0.8 : 0.5
-      };
+      // Clean up extracted words
+      const firstName = words[1].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '') || words[0];
+      const lastName = words[0].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '');
+      
+      if (firstName.length > 1 && lastName.length > 1) {
+        return {
+          firstName,
+          lastName,
+          confidence: 0.85
+        };
+      }
+    }
+    
+    // Try single word as last name
+    if (words.length === 1) {
+      const word = words[0].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '');
+      if (word.length > 2) {
+        return {
+          firstName: '',
+          lastName: word,
+          confidence: 0.5
+        };
+      }
     }
   }
   
@@ -331,13 +355,9 @@ function extractAddress(text: string): IdentityAddress {
   let postalCode = '';
   let city = '';
   
-  // Find lines that contain address keywords
-  for (const line of lines) {
-    if (FRENCH_ID_PATTERNS.addressKeywords.test(line)) {
-      addressLines.push(line);
-    }
-    
-    // Look for postal code + city pattern
+  // First pass: Look for lines with postal code (usually near the end)
+  for (let i = lines.length - 1; i >= Math.max(0, lines.length - 10); i--) {
+    const line = lines[i];
     const postalMatches = line.match(FRENCH_ID_PATTERNS.postalCode);
     if (postalMatches) {
       const extractedPostal = postalMatches[0];
@@ -345,20 +365,38 @@ function extractAddress(text: string): IdentityAddress {
         postalCode = extractedPostal;
         // Extract city from the same line (usually after postal code)
         const cityMatch = line.replace(extractedPostal, '').trim();
-        const cityMatches = cityMatch.match(FRENCH_ID_PATTERNS.city);
-        if (cityMatches && cityMatches.length > 0) {
-          city = cityMatches[0];
+        if (cityMatch.length > 0) {
+          city = cityMatch.split(/[\s,]+/)[0] || cityMatch;
         }
+        break;
       }
     }
   }
   
-  // If we didn't find address lines with keywords, try to find them by position
-  if (addressLines.length === 0) {
-    // Look for lines that contain street numbers and common patterns
-    for (const line of lines) {
-      if (/^\d+[\s,]/.test(line) && line.length > 5) {
+  // Second pass: Find lines that contain address keywords or start with numbers
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // Skip if this is the postal/city line
+    if (line.includes(postalCode) || line.includes(city)) continue;
+    
+    // Look for address keywords or street number patterns
+    if (FRENCH_ID_PATTERNS.addressKeywords.test(line) || 
+        (/^\d+[\s,.-]/.test(line) && line.length > 5)) {
+      addressLines.push(line);
+      
+      // Limit to 2 address lines
+      if (addressLines.length >= 2) break;
+    }
+  }
+  
+  // If still no address lines found, try to get lines between name and postal
+  if (addressLines.length === 0 && postalCode) {
+    for (let i = Math.min(8, lines.length); i < lines.length - 1; i++) {
+      const line = lines[i];
+      if (!line.includes(postalCode) && line.length > 5 && line.length < 100) {
         addressLines.push(line);
+        if (addressLines.length >= 2) break;
       }
     }
   }
@@ -366,13 +404,13 @@ function extractAddress(text: string): IdentityAddress {
   const result: IdentityAddress = {
     line1: { value: '', confidence: 0 },
     postalCode: { value: postalCode, confidence: postalCode ? 0.9 : 0 },
-    city: { value: city, confidence: city ? 0.8 : 0 }
+    city: { value: city, confidence: city ? 0.85 : 0 }
   };
   
   if (addressLines.length > 0) {
-    result.line1 = { value: addressLines[0], confidence: 0.7 };
+    result.line1 = { value: addressLines[0], confidence: 0.75 };
     if (addressLines.length > 1) {
-      result.line2 = { value: addressLines[1], confidence: 0.6 };
+      result.line2 = { value: addressLines[1], confidence: 0.65 };
     }
   }
   

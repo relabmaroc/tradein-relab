@@ -45,7 +45,7 @@ interface TradeInForContract {
 
 export default function ContractGenerationStep({ tradeInData, onComplete }: ContractGenerationStepProps) {
   const { toast } = useToast();
-  const [currentState, setCurrentState] = useState<'generation' | 'signature' | 'completed'>('generation');
+  const [currentState, setCurrentState] = useState<'signature' | 'generation' | 'completed'>('signature');
   const [contractUrl, setContractUrl] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
 
@@ -160,11 +160,21 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     onSuccess: (data: any) => {
       console.log('Contract generated successfully:', data.contractUrl);
       setContractUrl(data.contractUrl);
-      setCurrentState('signature');
-      toast({
-        title: "Contrat généré",
-        description: "Le contrat a été généré avec succès",
-      });
+      // Si une signature existe, on va à 'completed' (génération du contrat final)
+      // Sinon, on va à 'signature' (première génération du contrat pour signature)
+      if (signature) {
+        setCurrentState('completed');
+        toast({
+          title: "Contrat final généré",
+          description: "Votre contrat a été généré avec succès. Vous pouvez maintenant finaliser.",
+        });
+      } else {
+        setCurrentState('signature');
+        toast({
+          title: "Contrat généré",
+          description: "Le contrat a été généré avec succès. Veuillez le signer.",
+        });
+      }
     },
     onError: (error: any) => {
       console.error('Error generating contract:', error);
@@ -180,14 +190,11 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   const signContractMutation = useMutation({
     mutationFn: (signatureData: string) => apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract/sign`, { signature: signatureData }),
     onSuccess: () => {
-      setCurrentState('completed');
+      setCurrentState('generation');
       toast({
         title: "Contrat signé",
-        description: "Le contrat a été signé avec succès",
+        description: "Le contrat a été signé avec succès. Générez maintenant le contrat final.",
       });
-      setTimeout(() => {
-        onComplete();
-      }, 2000);
     },
     onError: (error: any) => {
       toast({
@@ -201,18 +208,27 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   // Déterminer l'état initial basé sur les données disponibles
   useEffect(() => {
     if (!isBuyerProfileLoading) {
-      if (!contractUrl && !selectedTradeIn.documentUrl) {
-        setCurrentState('generation');
-      } else if (!signature && !selectedTradeIn.signature) {
+      if (!signature && !selectedTradeIn.signature) {
         setCurrentState('signature');
-        setContractUrl(selectedTradeIn.documentUrl || contractUrl);
-      } else {
-        setCurrentState('completed');
+        // Générer le contrat automatiquement pour la signature (invisible pour l'utilisateur)
+        if (!contractUrl && !selectedTradeIn.documentUrl) {
+          if (tradeInData.tradeInId && tradeInData.tradeInId !== 99999) {
+            refetch().then(() => {
+              generateContractMutation.mutate();
+            }).catch(() => {
+              // Silently fail, user can try manually
+            });
+          }
+        } else {
+          setContractUrl(selectedTradeIn.documentUrl || contractUrl);
+        }
+      } else if (signature || selectedTradeIn.signature) {
+        setCurrentState('generation');
         setContractUrl(selectedTradeIn.documentUrl || contractUrl);
         setSignature(selectedTradeIn.signature || signature);
       }
     }
-  }, [buyerProfile, isBuyerProfileLoading, contractUrl, signature, selectedTradeIn]);
+  }, [buyerProfile, isBuyerProfileLoading]);
 
 
   const handleGenerateContract = async () => {
@@ -410,8 +426,8 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     </Card>
   );
 
-  // Rendu de la génération de contrat
-  const renderContractGeneration = () => {
+  // Rendu de la génération du contrat final
+  const renderFinalGeneration = () => {
     if (!buyerProfile) {
       return renderMissingProfile();
     }
@@ -421,10 +437,10 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
-            Génération du contrat
+            Génération du contrat final
           </CardTitle>
           <CardDescription>
-            Générez le contrat de rachat au format PDF
+            Générez le contrat de rachat signé au format PDF
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center space-y-4">
@@ -433,7 +449,7 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
               size="lg" 
               onClick={handleGenerateContract}
               disabled={generateContractMutation.isPending || createTradeInMutation.isPending || generateContractAfterCreation.isPending || !buyerProfile}
-              data-testid="button-generate-contract"
+              data-testid="button-generate-final-contract"
             >
               {(generateContractMutation.isPending || createTradeInMutation.isPending || generateContractAfterCreation.isPending) ? (
                 <>
@@ -443,16 +459,16 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
               ) : (
                 <>
                   <FileText className="mr-2 h-5 w-5" />
-                  Générer le contrat
+                  Générer le contrat final
                 </>
               )}
             </Button>
           </div>
           
           <div className="text-sm text-gray-600 dark:text-gray-400">
+            <p>✓ Contrat signé avec succès</p>
             <p>✓ Profil d'entreprise configuré ({buyerProfile.companyName})</p>
-            <p>✓ Informations client complètes</p>
-            <p>✓ Évaluation finalisée</p>
+            <p>✓ Prêt pour génération du PDF</p>
           </div>
         </CardContent>
       </Card>
@@ -463,31 +479,33 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   const renderSignature = () => (
     <div className="space-y-6" data-testid="signature-section">
       {/* Prévisualisation du contrat */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Eye className="h-5 w-5" />
-            Contrat généré
-          </CardTitle>
-          <CardDescription>
-            Consultez le contrat avant de le signer
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex justify-center space-x-4">
-            <Button variant="outline" onClick={handleDownloadContract} data-testid="button-download-contract">
-              <Download className="mr-2 h-4 w-4" />
-              Télécharger le contrat
-            </Button>
-            {contractUrl && (
-              <Button variant="outline" onClick={() => window.open(contractUrl, '_blank')} data-testid="button-preview-contract">
-                <Eye className="mr-2 h-4 w-4" />
-                Prévisualiser
+      {contractUrl && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Eye className="h-5 w-5" />
+              Contrat à signer
+            </CardTitle>
+            <CardDescription>
+              Consultez le contrat avant de le signer
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex justify-center space-x-4">
+              <Button variant="outline" onClick={handleDownloadContract} data-testid="button-download-contract">
+                <Download className="mr-2 h-4 w-4" />
+                Télécharger le contrat
               </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+              {contractUrl && (
+                <Button variant="outline" onClick={() => window.open(contractUrl, '_blank')} data-testid="button-preview-contract">
+                  <Eye className="mr-2 h-4 w-4" />
+                  Prévisualiser
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Signature électronique */}
       <Card>
@@ -497,7 +515,7 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
             Signature électronique
           </CardTitle>
           <CardDescription>
-            Signez électroniquement pour finaliser le contrat
+            Signez électroniquement le contrat
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -524,17 +542,17 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-green-600">
           <CheckCircle className="h-5 w-5" />
-          Contrat finalisé
+          Contrat généré avec succès
         </CardTitle>
         <CardDescription>
-          Votre contrat a été signé avec succès
+          Votre contrat a été généré et est prêt à être téléchargé
         </CardDescription>
       </CardHeader>
       <CardContent className="text-center space-y-4">
         <div className="text-green-600 dark:text-green-400">
           <CheckCircle className="h-16 w-16 mx-auto mb-4" />
-          <p className="text-lg font-medium">Transaction complétée !</p>
-          <p className="text-sm">Votre appareil sera traité selon les termes du contrat.</p>
+          <p className="text-lg font-medium">Contrat finalisé !</p>
+          <p className="text-sm">Votre contrat a été généré et signé avec succès.</p>
         </div>
         
         <div className="flex justify-center space-x-4">
@@ -544,8 +562,8 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
               Télécharger le contrat signé
             </Button>
           )}
-          <Button onClick={onComplete} data-testid="button-complete-process">
-            Terminer
+          <Button onClick={onComplete} data-testid="button-finalize-process" className="bg-green-600 hover:bg-green-700">
+            Finaliser et terminer
           </Button>
         </div>
       </CardContent>
@@ -588,11 +606,11 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       {/* États de progression */}
       <div className="flex justify-center mb-6">
         <div className="flex items-center space-x-4">
-          <Badge variant={currentState === 'generation' ? 'default' : currentState === 'signature' || currentState === 'completed' ? 'secondary' : 'outline'}>
-            1. Génération
+          <Badge variant={currentState === 'signature' ? 'default' : currentState === 'generation' || currentState === 'completed' ? 'secondary' : 'outline'}>
+            1. Signature
           </Badge>
-          <Badge variant={currentState === 'signature' ? 'default' : currentState === 'completed' ? 'secondary' : 'outline'}>
-            2. Signature
+          <Badge variant={currentState === 'generation' ? 'default' : currentState === 'completed' ? 'secondary' : 'outline'}>
+            2. Génération
           </Badge>
           <Badge variant={currentState === 'completed' ? 'default' : 'outline'}>
             3. Finalisé
@@ -601,8 +619,8 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
       </div>
 
       {/* Contenu selon l'état */}
-      {currentState === 'generation' && renderContractGeneration()}
       {currentState === 'signature' && renderSignature()}
+      {currentState === 'generation' && renderFinalGeneration()}
       {currentState === 'completed' && renderCompleted()}
     </div>
   );

@@ -35,54 +35,70 @@ Preferred communication style: Simple, everyday language.
 - **Pricing System**: Implements both coefficient-based and dynamic parameter-based pricing, with automatic price updates based on Market KPI recommendations and configurable dynamic discount rules. Includes advanced grade type system for screen and case evaluations.
 - **Market KPI System**: Facilitates Excel upload for market data, automatic KPI calculations (Stock Pressure Ratio, Aging Penalty), and AI-driven price recommendations with approval/rejection workflow.
 - **Estimation Validation Workflow**: Manual admin approval system where admins review and validate estimations before clients see final prices. Supports three states: pending (awaiting validation), validated (approved), and revision (requires client to resubmit). Includes Slack notifications with admin links and in-app status messages for clients.
-- **Contract Generation**: Dynamic PDF generation with customer and buyer information, device details, pricing, and signatures.
+- **Contract Generation & Signing**: Dynamic PDF generation with customer and buyer information, device details, pricing, and signatures. Supports complete signing workflow with manual finalization.
 
 ## Recent Changes (December 1, 2025)
 
-### Contract Generation & Customer Info Fixes - CRITICAL
-- **Problem**: Customer info not saving/displaying in contract summary, PDF generation errors ("unexpected token %"), hardcoded company name
-- **Root Causes & Solutions**:
-  
-#### 1. ID Number Validation Too Restrictive
-  - **File**: `client/src/lib/ocr.ts` (line 262)
-  - **Before**: Regex restricted to specific French formats (2 letters + 7 digits, or 12 digits, or 8-9 chars)
-  - **After**: Accepts any alphanumeric format 3-20 characters: `/^[A-Z0-9\s\-]{3,20}$/i`
-  - **Impact**: Users can now enter flexible ID formats instead of being blocked with "The string did not match the expected pattern"
+### Contract Workflow Reordered & Finalization Fixed - CRITICAL
+- **Problem**: Automatic completion after signature was causing bugs. User needed manual "Finalize" button. Step order needed: Signature THEN Contract Generation.
+- **Solutions Implemented**:
 
-#### 2. Customer Info Route Validation Missing
-  - **File**: `server/routes.ts` (line 840)
-  - **Before**: PATCH endpoint ignored customerInfo object, only looked for individual fields (customerName, customerEmail, customerPhone)
-  - **After**: Validates full customerInfo object with `customerInfoInsertSchema.parse(req.body)`
-  - **Impact**: Customer information now properly persisted to database and retrievable
+#### 1. Inverted Workflow Order
+  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 48-51)
+  - **Before**: currentState initial = 'generation' → 'signature' → 'completed' (auto)
+  - **After**: currentState initial = 'signature' → 'generation' → 'completed' (manual)
+  - **Impact**: Step 6 now shows signature first, Step 7 shows contract generation after signature
 
-#### 3. PDF Blob Parsing Error
-  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 127-180)
-  - **Before**: Frontend tried to parse PDF binary as JSON with `response.json()`
-  - **After**: Correctly handles binary blob: `response.blob()` → `URL.createObjectURL(blob)`
-  - **Impact**: PDF generation no longer throws "unexpected token %" errors
+#### 2. Auto-Completion Bug Fixed
+  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 183-199)
+  - **Before**: signContractMutation.onSuccess() did `setCurrentState('completed')` + `setTimeout(() => onComplete())`
+  - **After**: setCurrentState('generation') + toast asking user to generate final contract
+  - **Impact**: No more automatic progression. User must click "Generate Final Contract" button
 
-#### 4. Trade-in Data Not Reloading in Contract Summary
-  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 64-76)
-  - **Before**: Query was disabled for demo IDs (tradeInId === 99999), didn't force refetch on mount
-  - **After**: Added `refetchOnMount: true` and `useEffect` to force fresh data load
-  - **Impact**: Customer info now correctly displays in contract summary (not empty/mock data)
+#### 3. Smart State Transitions in Contract Generation
+  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 155-190)
+  - **Before**: generateContractMutation always went to 'signature' state
+  - **After**: Checks if signature exists - if yes → 'completed', if no → 'signature'
+  - **Impact**: Proper state flow for both initial contract generation and final contract generation after signing
 
-#### 5. Hardcoded Company Name in PDF
-  - **File**: `server/pdf-generator.ts` (line 446)
-  - **Before**: "Refurb Tech décline toute responsabilité..." was hardcoded
-  - **After**: Uses dynamic `buyerProfile?.companyName` instead of hardcoded text
-  - **Impact**: PDF now shows actual company name from user's buyer profile configuration
+#### 4. Manual "Finalize & Complete" Button
+  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 558-560)
+  - **Before**: Auto-completion with setTimeout
+  - **After**: Explicit button "Finaliser et terminer" with `data-testid="button-finalize-process"`
+  - **Impact**: Users have full control when to complete the process
+
+#### 5. Updated Progress Badges
+  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 602-610)
+  - **Before**: Showed "1. Generation, 2. Signature, 3. Finalized"
+  - **After**: Shows "1. Signature, 2. Generation, 3. Finalized"
+  - **Impact**: UI accurately reflects new workflow order
+
+### Hardcoded Company Name Removed
+- **File**: `server/pdf-generator.ts` (line 446)
+- **Before**: "Refurb Tech décline toute responsabilité..." (hardcoded)
+- **After**: Uses `${buyerProfile?.companyName || 'L\'Acquéreur'}` (dynamic)
+- **Impact**: PDFs now display actual company name from buyer profile
+
+### Customer Info Validation Fixed
+- **File**: `server/routes.ts` (line 840)
+- Route now properly validates full `customerInfo` object with Zod schema
+- **Impact**: Customer data correctly persisted and displayed in contracts
+
+### ID Number Validation Flexible
+- **File**: `client/src/lib/ocr.ts` (line 262)
+- Regex now accepts any format 3-20 alphanumeric characters
+- **Impact**: Removes restrictive French-only format validation
 
 ### Technical Details
-- **Zod Validation**: Both frontend and backend now use `customerInfoInsertSchema` for validation
-- **Data Persistence**: customerInfo properly stored in PostgreSQL JSONB column
-- **Query Optimization**: Added `refetchOnMount: true` to ensure fresh data on component mount
-- **Null Safety**: Added checks for missing customerInfo with user-friendly messages
+- **State Machine**: Properly enforces sequence: signature → generation → completed
+- **No Auto-Flow**: Each state transition requires explicit user action or mutation success
+- **Fallback Handling**: useEffect initializes correct state based on existing data on page reload
 
 ### Workflow Impact
-- **Step 5 (Customer Info)**: Now accepts flexible ID formats and saves all data correctly
-- **Step 7 (Contract Summary)**: Displays real customer data (not mocks) from database
-- **PDF Generation**: Works without errors, includes correct company name in terms section
+- **Step 6 (Signature)**: Shows contract for signing + signature pad, no auto-progression
+- **Step 7 (Contract Generation)**: Only appears after signature, generates final PDF with embedded signature
+- **Final Step**: "Finalize & Complete" button is the explicit trigger to move to next section
+- **Reload Safety**: Page reload preserves state correctly (signature exists → shows generation, both exist → shows completed)
 
 ## External Dependencies
 

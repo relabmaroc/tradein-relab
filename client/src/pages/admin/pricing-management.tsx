@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useUserCurrency } from "@/hooks/use-user-currency";
 import { 
   Card, 
   CardContent, 
@@ -73,6 +74,7 @@ const STANDARD_REPAIR_TYPES = {
 
 export default function PricingManagement() {
   const { toast } = useToast();
+  const { currency } = useUserCurrency();
   const { data: pricingRules } = usePricingRules();
   
   // États pour les fichiers
@@ -656,7 +658,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${device.basePrice.toFixed(2)} DHS`
+                                      `${device.basePrice.toFixed(2)} ${currency}`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -668,7 +670,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['64GB'] || 0).toFixed(2)} DHS`
+                                      `${(storageUpcharges['64GB'] || 0).toFixed(2)} ${currency}`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -680,7 +682,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['128GB'] || 0).toFixed(2)} DHS`
+                                      `${(storageUpcharges['128GB'] || 0).toFixed(2)} ${currency}`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -692,7 +694,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['256GB'] || 0).toFixed(2)} DHS`
+                                      `${(storageUpcharges['256GB'] || 0).toFixed(2)} ${currency}`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -704,7 +706,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['512GB'] || 0).toFixed(2)} DHS`
+                                      `${(storageUpcharges['512GB'] || 0).toFixed(2)} ${currency}`
                                     )}
                                   </TableCell>
                                   <TableCell>
@@ -1034,7 +1036,7 @@ export default function PricingManagement() {
                                             onFocus={(e) => e.target.select()}
                                           />
                                         ) : (
-                                          `${(group.repairs[repairKey] || 0).toFixed(0)} DHS`
+                                          `${(group.repairs[repairKey] || 0).toFixed(0)} ${currency}`
                                         )}
                                       </TableCell>
                                     ))}

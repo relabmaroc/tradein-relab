@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { useUserCurrency } from "@/hooks/use-user-currency";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +46,7 @@ interface TradeInForContract {
 
 export default function ContractGenerationStep({ tradeInData, onComplete }: ContractGenerationStepProps) {
   const { toast } = useToast();
+  const { currency } = useUserCurrency();
   const [currentState, setCurrentState] = useState<'signature' | 'generation' | 'completed'>('signature');
   const [contractUrl, setContractUrl] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
@@ -381,7 +383,7 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
           </h4>
           <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
             <p className="text-2xl font-bold text-green-800 dark:text-green-200">
-              {selectedTradeIn.evaluationValue?.toFixed(2)} €
+              {selectedTradeIn.evaluationValue?.toFixed(2)} {currency}
             </p>
             <p className="text-sm text-green-600 dark:text-green-300">Prix de rachat proposé</p>
           </div>

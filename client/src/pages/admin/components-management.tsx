@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useUserCurrency } from "@/hooks/use-user-currency";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +52,7 @@ interface ComponentInventory {
 }
 
 export default function ComponentsManagement() {
+  const { currency } = useUserCurrency();
   const [selectedComponentId, setSelectedComponentId] = useState<number | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -193,7 +195,7 @@ export default function ComponentsManagement() {
                 <TrendingUp className="h-4 w-4 text-purple-600" />
               </div>
               <div className="ml-4">
-                <p className="text-2xl font-bold">{totalValue.toFixed(0)}€</p>
+                <p className="text-2xl font-bold">{totalValue.toFixed(0)} {currency}</p>
                 <p className="text-xs text-gray-500">Valeur totale</p>
               </div>
             </div>

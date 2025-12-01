@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useUserCurrency } from "@/hooks/use-user-currency";
 import {
   Card,
   CardContent,
@@ -350,7 +351,7 @@ export default function PricingRules() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Composant</TableHead>
-                    <TableHead>Coût (€)</TableHead>
+                    <TableHead>Coût</TableHead>
                     <TableHead>Description</TableHead>
                   </TableRow>
                 </TableHeader>

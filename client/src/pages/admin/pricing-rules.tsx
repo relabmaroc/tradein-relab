@@ -89,6 +89,8 @@ export default function PricingRules() {
     { component: "speaker", cost: 60, description: "Réparation haut-parleur" }
   ]);
 
+  const [batteryDiscountRate, setBatteryDiscountRate] = useState<number>(0.7);
+
   // Mutation pour sauvegarder les règles
   const saveRulesMutation = useMutation({
     mutationFn: async (rules: {
@@ -96,6 +98,7 @@ export default function PricingRules() {
       functional: FunctionalGradeRule[];
       thresholds: RepairThreshold[];
       repairs: RepairCostRule[];
+      batteryDiscountRate: number;
     }) => {
       return await apiRequest('/api/admin/pricing-rules', {
         method: 'PUT',
@@ -123,7 +126,8 @@ export default function PricingRules() {
       cosmetic: cosmeticRules,
       functional: functionalRules,
       thresholds: repairThresholds,
-      repairs: repairCosts
+      repairs: repairCosts,
+      batteryDiscountRate: batteryDiscountRate
     });
   };
 

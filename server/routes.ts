@@ -1009,7 +1009,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // PATCH simple pricing rules - Update battery discount rate
+  // PUT simple pricing rules - Save all rules including battery discount
+  app.put('/api/admin/pricing-rules', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const rules = req.body;
+      
+      if (!rules || !rules.cosmetic || !rules.functional) {
+        return res.status(400).json({ message: 'Invalid rules format' });
+      }
+      
+      // Save rules to storage
+      await storage.saveSimplePricingRules(rules);
+      
+      // Also save batteryDiscountRate to SystemConfig for fast access
+      if (rules.batteryDiscountRate !== undefined) {
+        await storage.setSystemConfig('batteryDiscountRate', rules.batteryDiscountRate.toString(), 'Battery discount rate (% per % missing)');
+      }
+      
+      console.log('[API] PUT /api/admin/pricing-rules - Updated all rules');
+      res.status(200).json({ success: true, rules });
+    } catch (error) {
+      console.error('[API] PUT /api/admin/pricing-rules - Error:', error);
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  // PATCH simple pricing rules - Update battery discount rate only
   app.patch('/api/admin/pricing-rules/battery-discount', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
       const { batteryDiscountRate } = req.body;
@@ -1023,7 +1048,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'batteryDiscountRate must be a valid positive number' });
       }
       
-      // Save to SystemConfig
+      // Get current rules and update batteryDiscountRate
+      const currentRules = await storage.getSimplePricingRules();
+      const updatedRules = { ...currentRules, batteryDiscountRate: rate };
+      await storage.saveSimplePricingRules(updatedRules);
+      
+      // Also save to SystemConfig
       await storage.setSystemConfig('batteryDiscountRate', rate.toString(), 'Battery discount rate (% per % missing)');
       
       console.log('[API] PATCH /api/admin/pricing-rules/battery-discount - Updated:', rate);

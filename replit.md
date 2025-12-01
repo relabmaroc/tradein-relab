@@ -40,7 +40,43 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (December 1, 2025)
 
-### Complete Test Configuration Persistence System - NEW
+### Multi-Currency Uniformization System - NEW
+- **Problem**: Inconsistent currencies across app (€ in dashboard vs DHS in contracts)
+- **Solution**: Centralized currency configuration per shop
+- **Implementation**:
+
+#### 1. Schema Extensions
+  - **File**: `shared/schema.ts`
+  - Added `currency` field to `shops` table (default: "EUR")
+  - Added `currency` field to `buyerProfile` schema
+  
+#### 2. Backend API Routes  
+  - **File**: `server/routes.ts` (lines 3016-3043)
+  - `GET /api/user/currency`: Fetch shop's configured currency
+  - `PATCH /api/user/currency`: Update shop's currency
+  
+#### 3. Frontend Hook
+  - **File**: `client/src/hooks/use-user-currency.ts`
+  - `useUserCurrency()` hook for accessing currency throughout app
+  - Defaults to "EUR", loads from shop configuration
+  
+#### 4. Currency Replacement
+  - **pricing-management.tsx**: All DHS hardcoded → `{currency}`
+  - **components-management.tsx**: € hardcoded → `{currency}`
+  - **pricing-rules.tsx**: € header → generic "Coût"
+  - **contract-generation-step.tsx**: € display → `{currency}`
+  
+#### 5. Admin Settings Page
+  - **File**: `client/src/pages/admin/admin-settings.tsx`
+  - Dropdown to select: EUR, DHS, USD, GBP
+  - Changes apply globally across dashboard, pricing, contracts
+  - Route: `/admin/settings` (admin/mid_admin roles)
+  
+#### 6. Integration
+  - **File**: `client/src/App.tsx`
+  - New route: `/admin/settings` → AdminSettings component
+
+### Complete Test Configuration Persistence System
 - **Problem**: Test configurations were lost after page reload - users had to re-do all tests
 - **Solution Implemented**:
 

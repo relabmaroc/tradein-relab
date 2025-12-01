@@ -55,22 +55,22 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     retry: 1
   });
 
-  // Recharger les vraies données du trade-in si un ID est disponible (TOUJOURS recharger, même pour les mocks)
+  // Recharger les vraies données du trade-in si un ID est disponible
   const tradeInId = tradeInData.tradeInId;
   const { data: reloadedTradeInData, isLoading: isTradeInLoading, refetch } = useQuery({
     queryKey: ['/api/trade-ins', tradeInId],
-    enabled: !!tradeInId, // TOUJOURS activer, même si tradeInId === 99999 car nous utilisons les données du parent dans ce cas
+    enabled: !!tradeInId && tradeInId !== 99999,
     retry: 1,
-    staleTime: 0  // Toujours considérer comme stale pour forcer recharge
+    staleTime: 0,
+    refetchOnMount: true
   });
 
-  // Forcer le refetch des données du trade-in au montage du composant
+  // Forcer le refetch au montage pour s'assurer que les données clientInfo sont chargées
   useEffect(() => {
-    if (tradeInId) {
-      console.log(`[ContractGeneration] Forcing refetch for trade-in ${tradeInId}`);
+    if (tradeInId && tradeInId !== 99999) {
       refetch();
     }
-  }, [tradeInId, refetch]);
+  }, []);
 
   // Construire l'objet selectedTradeIn en utilisant les vraies données chargées ou les données du parent
   const selectedTradeIn: TradeInForContract = {

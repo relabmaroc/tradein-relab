@@ -83,7 +83,7 @@ export default function PricingManagement() {
   
   // États pour la décote batterie
   const [editingBatteryDiscount, setEditingBatteryDiscount] = useState(false);
-  const [batteryDiscountRate, setBatteryDiscountRate] = useState<number>(0.7);
+  const [batteryDiscountRate, setBatteryDiscountRate] = useState<number>(pricingRules?.batteryDiscountRate || 0.7);
   
   // États pour l'édition
   const [editingDevice, setEditingDevice] = useState<number | null>(null);
@@ -102,6 +102,29 @@ export default function PricingManagement() {
   const [repairSearchTerm, setRepairSearchTerm] = useState("");
   const [repairFilterBrand, setRepairFilterBrand] = useState("");
   const [repairFilterDeviceType, setRepairFilterDeviceType] = useState("");
+
+  // Mutation pour sauvegarder la décote batterie
+  const updateBatteryDiscountMutation = useMutation({
+    mutationFn: async (rate: number) => {
+      const response = await apiRequest("PATCH", `/api/admin/pricing-rules/battery-discount`, { batteryDiscountRate: rate });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/pricing-rules"] });
+      setEditingBatteryDiscount(false);
+      toast({
+        title: "Taux de batterie mis à jour",
+        description: `La décote batterie est maintenant ${data.batteryDiscountRate}% par % manquant.`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Impossible de mettre à jour la décote batterie.",
+        variant: "destructive",
+      });
+    }
+  });
 
   // Mutations pour les mises à jour
   const updateDeviceMutation = useMutation({

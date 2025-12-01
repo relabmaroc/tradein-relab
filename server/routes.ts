@@ -1009,6 +1009,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PATCH simple pricing rules - Update battery discount rate
+  app.patch('/api/admin/pricing-rules/battery-discount', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const { batteryDiscountRate } = req.body;
+      
+      if (batteryDiscountRate === undefined || batteryDiscountRate === null) {
+        return res.status(400).json({ message: 'batteryDiscountRate is required' });
+      }
+      
+      const rate = parseFloat(batteryDiscountRate.toString());
+      if (isNaN(rate) || rate < 0) {
+        return res.status(400).json({ message: 'batteryDiscountRate must be a valid positive number' });
+      }
+      
+      // Save to SystemConfig
+      await storage.setSystemConfig('batteryDiscountRate', rate.toString(), 'Battery discount rate (% per % missing)');
+      
+      console.log('[API] PATCH /api/admin/pricing-rules/battery-discount - Updated:', rate);
+      res.status(200).json({ success: true, batteryDiscountRate: rate });
+    } catch (error) {
+      console.error('[API] PATCH /api/admin/pricing-rules/battery-discount - Error:', error);
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
   // GET brands and models
   app.get('/api/devices/brands-models', async (req: Request, res: Response) => {
     try {

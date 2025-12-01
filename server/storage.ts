@@ -3051,7 +3051,14 @@ Formatez votre réponse en JSON avec la structure suivante :
 
   // Simple Pricing Rules operations
   async getSimplePricingRules(): Promise<any> {
-    return this.simplePricingRules;
+    // Load batteryDiscountRate from SystemConfig if it exists
+    const batteryConfig = await this.getSystemConfig('batteryDiscountRate');
+    const batteryDiscountRate = batteryConfig ? parseFloat(batteryConfig.value) : undefined;
+    
+    return {
+      ...this.simplePricingRules,
+      batteryDiscountRate: batteryDiscountRate ?? this.simplePricingRules?.batteryDiscountRate
+    };
   }
 
   async saveSimplePricingRules(rules: any): Promise<void> {

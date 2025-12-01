@@ -124,10 +124,13 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   const generateContractAfterCreation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract`);
-      return response.json();
+      // La réponse est un fichier PDF binaire, créer une blob URL
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      return { contractUrl: blobUrl };
     },
     onSuccess: (data: any) => {
-      console.log('Contract generated successfully:', data);
+      console.log('Contract generated successfully:', data.contractUrl);
       setContractUrl(data.contractUrl);
       setCurrentState('signature');
       toast({
@@ -149,10 +152,13 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   const generateContractMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract`);
-      return response.json();
+      // La réponse est un fichier PDF binaire, créer une blob URL
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      return { contractUrl: blobUrl };
     },
     onSuccess: (data: any) => {
-      console.log('Contract generated successfully:', data);
+      console.log('Contract generated successfully:', data.contractUrl);
       setContractUrl(data.contractUrl);
       setCurrentState('signature');
       toast({

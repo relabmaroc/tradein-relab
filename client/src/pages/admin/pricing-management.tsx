@@ -718,7 +718,7 @@ export default function PricingManagement() {
                                         className="min-w-[80px]"
                                       />
                                     ) : (
-                                      `${(storageUpcharges['1TB'] || 0).toFixed(2)} DHS`
+                                      `${(storageUpcharges['1TB'] || 0).toFixed(2)} ${currency}`
                                     )}
                                   </TableCell>
                                   <TableCell>

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import {
   Card,
   CardContent,
@@ -89,21 +89,6 @@ export default function PricingRules() {
     { component: "speaker", cost: 60, description: "Réparation haut-parleur" }
   ]);
 
-  const [batteryDiscountRate, setBatteryDiscountRate] = useState<number>(0.7);
-
-  // Query pour charger les règles
-  const { data: pricingRules } = useQuery({
-    queryKey: ["/api/admin/pricing-rules"],
-    staleTime: Infinity,
-  });
-
-  // Charger les valeurs depuis l'API au montage
-  useEffect(() => {
-    if (pricingRules?.batteryDiscountRate) {
-      setBatteryDiscountRate(pricingRules.batteryDiscountRate);
-    }
-  }, [pricingRules?.batteryDiscountRate]);
-
   // Mutation pour sauvegarder les règles
   const saveRulesMutation = useMutation({
     mutationFn: async (rules: {
@@ -111,7 +96,6 @@ export default function PricingRules() {
       functional: FunctionalGradeRule[];
       thresholds: RepairThreshold[];
       repairs: RepairCostRule[];
-      batteryDiscountRate: number;
     }) => {
       return await apiRequest('/api/admin/pricing-rules', {
         method: 'PUT',
@@ -139,8 +123,7 @@ export default function PricingRules() {
       cosmetic: cosmeticRules,
       functional: functionalRules,
       thresholds: repairThresholds,
-      repairs: repairCosts,
-      batteryDiscountRate: batteryDiscountRate
+      repairs: repairCosts
     });
   };
 
@@ -197,37 +180,6 @@ export default function PricingRules() {
       </Alert>
 
       <div className="grid gap-6">
-        {/* Configuration de la décote batterie */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              🔋 Décote Batterie
-            </CardTitle>
-            <CardDescription>
-              Pourcentage de décote par % manquant de batterie (ex: 0.7% par % manquant)
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="battery-discount" className="text-base">Taux de décote (%)</Label>
-              <Input
-                id="battery-discount"
-                type="number"
-                value={batteryDiscountRate}
-                onChange={(e) => setBatteryDiscountRate(parseFloat(e.target.value) || 0)}
-                min="0"
-                max="10"
-                step="0.1"
-                data-testid="input-battery-discount-rate"
-                className="w-32"
-              />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Exemple: Batterie à 80% → 20% manquant × {batteryDiscountRate}% = <strong>{(20 * batteryDiscountRate).toFixed(2)}%</strong> de décote
-            </p>
-          </CardContent>
-        </Card>
-
         {/* Règles de décotes cosmétiques */}
         <Card>
           <CardHeader>

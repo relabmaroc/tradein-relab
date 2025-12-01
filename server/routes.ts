@@ -3010,6 +3010,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== USER CURRENCY ROUTES =====
+  app.get('/api/user/currency', authenticate, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const shop = await storage.getShop(user.shopId);
+      res.json({ currency: shop?.currency ?? "EUR" });
+    } catch (error) {
+      console.error('[Currency] Error fetching currency:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  app.patch('/api/user/currency', authenticate, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      const { currency } = req.body;
+      
+      if (!currency || typeof currency !== 'string') {
+        return res.status(400).json({ error: 'Currency code is required' });
+      }
+
+      await storage.updateShop(user.shopId, { currency });
+      res.json({ currency, ok: true });
+    } catch (error) {
+      console.error('[Currency] Error updating currency:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // Create HTTP server with the configured Express app
   const httpServer = createServer(app);
   return httpServer;

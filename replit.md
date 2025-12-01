@@ -40,7 +40,18 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (December 1, 2025)
 
-### Multi-Currency Uniformization System - NEW
+### Multi-Step Registration with Currency Selection - NEW
+- **Problem**: Users needed to select currency at account creation, and it should be immutable
+- **Solution**: 
+  - Created 2-step registration wizard in `client/src/components/auth/register-modal.tsx`
+  - Step 1: Username, Email, Password
+  - Step 2: Phone, Currency (with warning that it's immutable)
+  - Currency field added to `registerUserInputSchema` in `shared/schema.ts`
+  - Backend route `/api/auth/register` now accepts currency parameter
+  - Shop created with selected currency during registration
+  - PATCH `/api/user/currency` route now returns 403 (currency cannot be changed)
+
+### Multi-Currency Uniformization System
 - **Problem**: Inconsistent currencies across app (€ in dashboard vs DHS in contracts)
 - **Solution**: Centralized currency configuration per shop
 - **Implementation**:

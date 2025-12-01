@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,12 @@ import { Settings, Globe } from "lucide-react";
 
 export default function AdminSettings() {
   const { toast } = useToast();
-  const { currency } = useUserCurrency();
+  const { currency, refetch } = useUserCurrency();
   const [selectedCurrency, setSelectedCurrency] = useState(currency);
+  
+  useEffect(() => {
+    setSelectedCurrency(currency);
+  }, [currency]);
 
   const updateCurrencyMutation = useMutation({
     mutationFn: async (newCurrency: string) => {
@@ -21,6 +25,7 @@ export default function AdminSettings() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/user/currency"] });
+      refetch();
       toast({
         title: "Devise mise à jour",
         description: `La devise est maintenant ${data.currency}`,

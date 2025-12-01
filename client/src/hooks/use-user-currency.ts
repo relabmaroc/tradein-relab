@@ -5,14 +5,15 @@ interface UserCurrencyResponse {
 }
 
 export function useUserCurrency() {
-  const { data, isLoading, error } = useQuery<UserCurrencyResponse>({
+  const { data, isLoading, error, refetch } = useQuery<UserCurrencyResponse>({
     queryKey: ["/api/user/currency"],
-    staleTime: Infinity,
+    staleTime: 0,
   });
 
   return {
     currency: data?.currency ?? "EUR",
     isLoading,
     error,
+    refetch,
   };
 }

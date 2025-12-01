@@ -200,6 +200,16 @@ export default function Header() {
           </NavigationMenuLink>
         </NavigationMenuItem>
       );
+      
+      links.push(
+        <NavigationMenuItem key="admin-settings">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/admin/settings">
+              Paramètres
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
     }
     
     return links;

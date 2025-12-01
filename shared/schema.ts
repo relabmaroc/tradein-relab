@@ -11,6 +11,7 @@ export const shops = pgTable("shops", {
   email: text("email"),
   status: text("status").notNull().default("active"), // active, suspended, closed
   credits: integer("credits").notNull().default(0), // Shop-level credits (migrated from user-level)
+  currency: text("currency").notNull().default("EUR"), // Currency code (EUR, DHS, etc.)
   stripeCustomerId: text("stripe_customer_id"), // Stripe customer ID for billing
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -514,7 +515,8 @@ export const buyerProfileSchema = z.object({
     .regex(/^\d{15}$/, "L'ICE doit contenir exactement 15 chiffres"),
   signerName: z.string().min(2, "Le nom du signataire doit contenir au moins 2 caractères").max(100).optional(),
   signerTitle: z.string().min(2, "Le titre du signataire doit contenir au moins 2 caractères").max(100).optional(),
-  logoUrl: z.string().url("L'URL du logo doit être valide").optional()
+  logoUrl: z.string().url("L'URL du logo doit être valide").optional(),
+  currency: z.string().default("EUR") // Currency code (EUR, DHS, etc.)
 });
 
 export const buyerProfileInsertSchema = buyerProfileSchema.partial({

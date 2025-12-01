@@ -265,9 +265,14 @@ function validateIdNumber(idNumber: string): boolean {
 function extractNames(text: string): { firstName: string; lastName: string; confidence: number } {
   const lines = text.split('\n').map(line => line.trim()).filter(line => line.length > 0);
   
+  console.log('[OCR Debug] Total lines:', lines.length);
+  console.log('[OCR Debug] First 10 lines:', lines.slice(0, 10));
+  
   // Look for name patterns in the first few lines (typical for ID documents)
-  for (let i = 0; i < Math.min(8, lines.length); i++) {
+  for (let i = 0; i < Math.min(10, lines.length); i++) {
     const line = lines[i];
+    
+    console.log(`[OCR Debug] Checking line ${i}: "${line}"`);
     
     // Skip lines that look like document titles or other info
     if (line.toLowerCase().includes('république') || 
@@ -277,45 +282,50 @@ function extractNames(text: string): { firstName: string; lastName: string; conf
         line.toLowerCase().includes('identité') ||
         line.toLowerCase().includes('document') ||
         line.length < 2) {
+      console.log('[OCR Debug] Skipping document title line');
       continue;
     }
     
-    // Extract words that could be names (less strict pattern)
-    // Accept alphanumeric, hyphens, and apostrophes, starting with capital letter
-    const words = line.split(/[\s,;/]+/).filter(word => {
-      if (word.length < 2 || word.length > 30) return false;
-      // More lenient: just starts with uppercase letter
-      return /^[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ]/.test(word) && /[A-Za-zàâäéèêëïîôöùûüÿç\-']+$/.test(word);
+    // Extract words that could be names - VERY lenient
+    const words = line.split(/[\s,;/\-]+/).filter(word => {
+      if (word.length < 1 || word.length > 35) return false;
+      // Accept anything that looks like a name (letters, French accents)
+      return /[A-Za-zàâäéèêëïîôöùûüÿç]/.test(word);
     });
+    
+    console.log(`[OCR Debug] Extracted words from line ${i}:`, words);
     
     // Need at least 2 words for first and last name
     if (words.length >= 2) {
-      // Clean up extracted words
-      const firstName = words[1].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '') || words[0];
-      const lastName = words[0].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '');
+      // Clean up extracted words - keep only letters and accents
+      const lastName = words[0].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '').trim();
+      const firstName = words[1].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '').trim();
       
       if (firstName.length > 1 && lastName.length > 1) {
+        console.log('[OCR Debug] Extracted names:', { firstName, lastName });
         return {
           firstName,
           lastName,
-          confidence: 0.85
+          confidence: 0.9
         };
       }
     }
     
     // Try single word as last name
     if (words.length === 1) {
-      const word = words[0].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '');
+      const word = words[0].replace(/[^A-Za-zàâäéèêëïîôöùûüÿç\-']/g, '').trim();
       if (word.length > 2) {
+        console.log('[OCR Debug] Extracted single name:', word);
         return {
           firstName: '',
           lastName: word,
-          confidence: 0.5
+          confidence: 0.6
         };
       }
     }
   }
   
+  console.log('[OCR Debug] No names extracted');
   return { firstName: '', lastName: '', confidence: 0 };
 }
 
@@ -323,14 +333,20 @@ function extractNames(text: string): { firstName: string; lastName: string; conf
  * Extract ID number from OCR text
  */
 function extractIdNumber(text: string): { value: string; confidence: number } {
+  console.log('[OCR Debug] Looking for ID number in text...');
+  
   const cniMatches = text.match(FRENCH_ID_PATTERNS.cniNumber);
   const passportMatches = text.match(FRENCH_ID_PATTERNS.passportNumber);
+  
+  console.log('[OCR Debug] CNI matches:', cniMatches);
+  console.log('[OCR Debug] Passport matches:', passportMatches);
   
   // Prefer CNI format first
   if (cniMatches && cniMatches.length > 0) {
     const idNumber = cniMatches[0].trim();
     if (validateIdNumber(idNumber)) {
-      return { value: idNumber, confidence: 0.9 };
+      console.log('[OCR Debug] Found CNI number:', idNumber);
+      return { value: idNumber, confidence: 0.95 };
     }
   }
   
@@ -338,10 +354,23 @@ function extractIdNumber(text: string): { value: string; confidence: number } {
   if (passportMatches && passportMatches.length > 0) {
     const idNumber = passportMatches[0].trim();
     if (validateIdNumber(idNumber)) {
-      return { value: idNumber, confidence: 0.8 };
+      console.log('[OCR Debug] Found passport number:', idNumber);
+      return { value: idNumber, confidence: 0.85 };
     }
   }
   
+  // Fallback: look for any sequence that looks like an ID
+  const anyIdMatches = text.match(/\b[A-Z0-9]{3,20}\b/g);
+  if (anyIdMatches && anyIdMatches.length > 0) {
+    for (const candidate of anyIdMatches) {
+      if (/[A-Z]{2,}/.test(candidate) && /\d{2,}/.test(candidate)) {
+        console.log('[OCR Debug] Found potential ID number (fallback):', candidate);
+        return { value: candidate, confidence: 0.6 };
+      }
+    }
+  }
+  
+  console.log('[OCR Debug] No ID number found');
   return { value: '', confidence: 0 };
 }
 
@@ -351,22 +380,34 @@ function extractIdNumber(text: string): { value: string; confidence: number } {
 function extractAddress(text: string): IdentityAddress {
   const lines = text.split('\n').map(line => line.trim()).filter(line => line.length > 0);
   
+  console.log('[OCR Debug] Extracting address from', lines.length, 'lines');
+  
   let addressLines: string[] = [];
   let postalCode = '';
   let city = '';
   
   // First pass: Look for lines with postal code (usually near the end)
-  for (let i = lines.length - 1; i >= Math.max(0, lines.length - 10); i--) {
+  for (let i = lines.length - 1; i >= Math.max(0, lines.length - 15); i--) {
     const line = lines[i];
     const postalMatches = line.match(FRENCH_ID_PATTERNS.postalCode);
     if (postalMatches) {
       const extractedPostal = postalMatches[0];
       if (validatePostalCode(extractedPostal)) {
         postalCode = extractedPostal;
+        console.log('[OCR Debug] Found postal code:', postalCode);
+        
         // Extract city from the same line (usually after postal code)
-        const cityMatch = line.replace(extractedPostal, '').trim();
-        if (cityMatch.length > 0) {
-          city = cityMatch.split(/[\s,]+/)[0] || cityMatch;
+        const parts = line.split(extractedPostal);
+        if (parts.length > 1) {
+          const cityPart = parts[1].trim();
+          if (cityPart.length > 0) {
+            // Get first capitalized word
+            const cityMatch = cityPart.match(/[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ][a-zàâäéèêëïîôöùûüÿç\-']*/);
+            if (cityMatch) {
+              city = cityMatch[0];
+              console.log('[OCR Debug] Found city:', city);
+            }
+          }
         }
         break;
       }
@@ -378,24 +419,30 @@ function extractAddress(text: string): IdentityAddress {
     const line = lines[i];
     
     // Skip if this is the postal/city line
-    if (line.includes(postalCode) || line.includes(city)) continue;
+    if (line.includes(postalCode) || (city && line.includes(city))) continue;
+    
+    // Skip header/title lines
+    if (line.toLowerCase().includes('adresse') || line.length < 5) continue;
     
     // Look for address keywords or street number patterns
     if (FRENCH_ID_PATTERNS.addressKeywords.test(line) || 
         (/^\d+[\s,.-]/.test(line) && line.length > 5)) {
       addressLines.push(line);
+      console.log('[OCR Debug] Found address line:', line);
       
       // Limit to 2 address lines
       if (addressLines.length >= 2) break;
     }
   }
   
-  // If still no address lines found, try to get lines between name and postal
+  // If still no address lines found, try to get lines between name and postal (skip empty/title lines)
   if (addressLines.length === 0 && postalCode) {
-    for (let i = Math.min(8, lines.length); i < lines.length - 1; i++) {
+    for (let i = Math.min(10, lines.length); i < lines.length - 1; i++) {
       const line = lines[i];
-      if (!line.includes(postalCode) && line.length > 5 && line.length < 100) {
+      if (!line.includes(postalCode) && line.length > 5 && line.length < 100 && 
+          !line.toLowerCase().includes('adresse') && !line.toLowerCase().includes('née')) {
         addressLines.push(line);
+        console.log('[OCR Debug] Found address line (fallback):', line);
         if (addressLines.length >= 2) break;
       }
     }
@@ -403,17 +450,18 @@ function extractAddress(text: string): IdentityAddress {
   
   const result: IdentityAddress = {
     line1: { value: '', confidence: 0 },
-    postalCode: { value: postalCode, confidence: postalCode ? 0.9 : 0 },
-    city: { value: city, confidence: city ? 0.85 : 0 }
+    postalCode: { value: postalCode, confidence: postalCode ? 0.95 : 0 },
+    city: { value: city, confidence: city ? 0.9 : 0 }
   };
   
   if (addressLines.length > 0) {
-    result.line1 = { value: addressLines[0], confidence: 0.75 };
+    result.line1 = { value: addressLines[0], confidence: 0.8 };
     if (addressLines.length > 1) {
-      result.line2 = { value: addressLines[1], confidence: 0.65 };
+      result.line2 = { value: addressLines[1], confidence: 0.7 };
     }
   }
   
+  console.log('[OCR Debug] Address extraction result:', result);
   return result;
 }
 

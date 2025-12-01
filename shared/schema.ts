@@ -84,6 +84,7 @@ export const users = pgTable("users", {
   isActive: boolean("is_active").notNull().default(true), // Allow blocking users
   stripeCustomerId: text("stripe_customer_id"),
   buyerProfile: jsonb("buyer_profile"), // Buyer company information for contracts
+  testConfigs: jsonb("test_configs"), // Test configurations and preferences for device evaluation
   createdAt: timestamp("created_at").defaultNow(),
 });
 

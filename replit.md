@@ -36,69 +36,50 @@ Preferred communication style: Simple, everyday language.
 - **Market KPI System**: Facilitates Excel upload for market data, automatic KPI calculations (Stock Pressure Ratio, Aging Penalty), and AI-driven price recommendations with approval/rejection workflow.
 - **Estimation Validation Workflow**: Manual admin approval system where admins review and validate estimations before clients see final prices. Supports three states: pending (awaiting validation), validated (approved), and revision (requires client to resubmit). Includes Slack notifications with admin links and in-app status messages for clients.
 - **Contract Generation & Signing**: Dynamic PDF generation with customer and buyer information, device details, pricing, and signatures. Supports complete signing workflow with manual finalization.
+- **Test Configuration Persistence**: All device evaluation test configurations (completed tests, skipped tests, results) are automatically saved per user and restored on next session.
 
 ## Recent Changes (December 1, 2025)
 
-### Contract Workflow Reordered & Finalization Fixed - CRITICAL
-- **Problem**: Automatic completion after signature was causing bugs. User needed manual "Finalize" button. Step order needed: Signature THEN Contract Generation.
-- **Solutions Implemented**:
+### Complete Test Configuration Persistence System - NEW
+- **Problem**: Test configurations were lost after page reload - users had to re-do all tests
+- **Solution Implemented**:
 
-#### 1. Inverted Workflow Order
-  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 48-51)
-  - **Before**: currentState initial = 'generation' → 'signature' → 'completed' (auto)
-  - **After**: currentState initial = 'signature' → 'generation' → 'completed' (manual)
-  - **Impact**: Step 6 now shows signature first, Step 7 shows contract generation after signature
+#### 1. Added `testConfigs` Field to Users Schema
+  - **File**: `shared/schema.ts` (line 90)
+  - **Type**: JSONB column in users table
+  - **Impact**: Stores test state, results, and preferences per user
 
-#### 2. Auto-Completion Bug Fixed
-  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 183-199)
-  - **Before**: signContractMutation.onSuccess() did `setCurrentState('completed')` + `setTimeout(() => onComplete())`
-  - **After**: setCurrentState('generation') + toast asking user to generate final contract
-  - **Impact**: No more automatic progression. User must click "Generate Final Contract" button
+#### 2. Created Test Configuration API Routes
+  - **File**: `server/routes.ts` (lines 488-528)
+  - **GET `/api/user/test-configs`**: Load saved test configurations
+  - **PATCH `/api/user/test-configs`**: Save current test state
+  - **Impact**: Backend persists all test configs to database
 
-#### 3. Smart State Transitions in Contract Generation
-  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 155-190)
-  - **Before**: generateContractMutation always went to 'signature' state
-  - **After**: Checks if signature exists - if yes → 'completed', if no → 'signature'
-  - **Impact**: Proper state flow for both initial contract generation and final contract generation after signing
+#### 3. Implemented Auto-Persistence in Frontend Component
+  - **File**: `client/src/components/evaluation/sequential-feature-test.tsx` (lines 112-156)
+  - **Load on Mount**: useEffect fetches saved configs on component load
+  - **Auto-Save**: useEffect saves whenever tests/skippedTests/currentTestIndex change
+  - **Graceful Fallback**: Falls back to defaults if no saved config
+  - **Impact**: Tests automatically saved after each action, restored on reload
 
-#### 4. Manual "Finalize & Complete" Button
-  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 558-560)
-  - **Before**: Auto-completion with setTimeout
-  - **After**: Explicit button "Finaliser et terminer" with `data-testid="button-finalize-process"`
-  - **Impact**: Users have full control when to complete the process
+#### 4. Contract Workflow Fully Inverted & Finalized
+  - **File**: `client/src/components/evaluation/contract-generation-step.tsx`
+  - **Flow**: Signature (Step 6) → Generation (Step 7) → Finalize (Step 8)
+  - **Manual Finalization**: User must click "Finaliser et terminer" button
+  - **No Auto-Completion**: Removed automatic progression after any action
+  - **Impact**: Users have full control of contract generation timeline
 
-#### 5. Updated Progress Badges
-  - **File**: `client/src/components/evaluation/contract-generation-step.tsx` (lines 602-610)
-  - **Before**: Showed "1. Generation, 2. Signature, 3. Finalized"
-  - **After**: Shows "1. Signature, 2. Generation, 3. Finalized"
-  - **Impact**: UI accurately reflects new workflow order
+#### 5. Contract Signing Route Created
+  - **File**: `server/routes.ts` (lines 707-750)
+  - **POST `/api/trade-ins/:id/contract/sign`**: Save signature + update status to 'signed'
+  - **Impact**: Signature persistence in database
 
-### Hardcoded Company Name Removed
-- **File**: `server/pdf-generator.ts` (line 446)
-- **Before**: "Refurb Tech décline toute responsabilité..." (hardcoded)
-- **After**: Uses `${buyerProfile?.companyName || 'L\'Acquéreur'}` (dynamic)
-- **Impact**: PDFs now display actual company name from buyer profile
-
-### Customer Info Validation Fixed
-- **File**: `server/routes.ts` (line 840)
-- Route now properly validates full `customerInfo` object with Zod schema
-- **Impact**: Customer data correctly persisted and displayed in contracts
-
-### ID Number Validation Flexible
-- **File**: `client/src/lib/ocr.ts` (line 262)
-- Regex now accepts any format 3-20 alphanumeric characters
-- **Impact**: Removes restrictive French-only format validation
-
-### Technical Details
-- **State Machine**: Properly enforces sequence: signature → generation → completed
-- **No Auto-Flow**: Each state transition requires explicit user action or mutation success
-- **Fallback Handling**: useEffect initializes correct state based on existing data on page reload
-
-### Workflow Impact
-- **Step 6 (Signature)**: Shows contract for signing + signature pad, no auto-progression
-- **Step 7 (Contract Generation)**: Only appears after signature, generates final PDF with embedded signature
-- **Final Step**: "Finalize & Complete" button is the explicit trigger to move to next section
-- **Reload Safety**: Page reload preserves state correctly (signature exists → shows generation, both exist → shows completed)
+### Previous Fixes (Carried Forward)
+- Hardcoded company name removed - uses `buyerProfile.companyName` dynamically
+- Customer info validation fixed - proper Zod schema validation
+- ID number validation flexible - accepts 3-20 alphanumeric characters
+- PDF blob parsing corrected - no more "unexpected token %" errors
+- Contract summary data properly reloaded - shows real customer data
 
 ## External Dependencies
 

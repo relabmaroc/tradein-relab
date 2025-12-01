@@ -106,6 +106,52 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
   
   const currentTest = tests[currentTestIndex];
   
+  // Charger les configurations de tests sauvegardées
+  useEffect(() => {
+    const loadTestConfigs = async () => {
+      try {
+        const response = await fetch('/api/user/test-configs');
+        if (response.ok) {
+          const { testConfigs } = await response.json();
+          if (testConfigs && testConfigs.tests) {
+            setTests(testConfigs.tests);
+            if (testConfigs.skippedTests) {
+              setSkippedTests(new Set(testConfigs.skippedTests));
+            }
+            if (testConfigs.currentTestIndex !== undefined) {
+              setCurrentTestIndex(testConfigs.currentTestIndex);
+            }
+          }
+        }
+      } catch (error) {
+        console.log('[Test Configs] Could not load saved configs, using defaults');
+      }
+    };
+    loadTestConfigs();
+  }, []);
+  
+  // Sauvegarder les configurations de tests
+  const saveTestConfigs = async () => {
+    try {
+      await fetch('/api/user/test-configs', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tests: tests,
+          skippedTests: Array.from(skippedTests),
+          currentTestIndex: currentTestIndex
+        })
+      });
+    } catch (error) {
+      console.error('[Test Configs] Error saving configs:', error);
+    }
+  };
+  
+  // Sauvegarder configs quand tests changent
+  useEffect(() => {
+    saveTestConfigs();
+  }, [tests, skippedTests, currentTestIndex]);
+  
   // Calculer la progression
   useEffect(() => {
     const completedCount = tests.filter(t => t.status === 'completed').length;

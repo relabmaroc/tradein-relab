@@ -482,6 +482,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test Configuration Routes
+  app.get('/api/user/test-configs', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      res.status(200).json({ testConfigs: user.testConfigs || {} });
+    } catch (error) {
+      console.error('[Test Configs] Error fetching:', error instanceof Error ? error.message : 'Unknown error');
+      res.status(500).json({ message: 'Failed to fetch test configurations' });
+    }
+  });
+
+  app.patch('/api/user/test-configs', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const testConfigs = req.body;
+      
+      console.log('[Test Configs] Updating test configs for user:', userId);
+      
+      // Update user with new test configs
+      const updatedUser = await storage.updateUser(userId, { testConfigs });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      console.log('[Test Configs] Test configs updated successfully for user:', userId);
+      res.status(200).json({ 
+        success: true, 
+        testConfigs: updatedUser.testConfigs 
+      });
+    } catch (error) {
+      console.error('[Test Configs] Error updating:', error instanceof Error ? error.message : 'Unknown error');
+      res.status(500).json({ message: 'Failed to update test configurations' });
+    }
+  });
+
   // TradeIn Routes
   app.post('/api/trade-ins', authenticate, async (req: Request, res: Response) => {
     try {

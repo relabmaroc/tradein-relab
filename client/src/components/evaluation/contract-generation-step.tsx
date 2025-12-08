@@ -30,6 +30,10 @@ import {
 interface ContractGenerationStepProps {
   tradeInData: any;
   onComplete: () => void;
+  isPriceConditional?: boolean;
+  skippedCosmeticSteps?: string[];
+  skippedFunctionalTests?: string[];
+  onRedoSkippedSteps?: () => void;
 }
 
 interface TradeInForContract {
@@ -44,7 +48,14 @@ interface TradeInForContract {
   documentUrl?: string;
 }
 
-export default function ContractGenerationStep({ tradeInData, onComplete }: ContractGenerationStepProps) {
+export default function ContractGenerationStep({ 
+  tradeInData, 
+  onComplete,
+  isPriceConditional = false,
+  skippedCosmeticSteps = [],
+  skippedFunctionalTests = [],
+  onRedoSkippedSteps
+}: ContractGenerationStepProps) {
   const { toast } = useToast();
   const { currency } = useUserCurrency();
   const [currentState, setCurrentState] = useState<'signature' | 'generation' | 'completed'>('signature');
@@ -209,6 +220,11 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
 
   // Déterminer l'état initial basé sur les données disponibles
   useEffect(() => {
+    // Ne pas initialiser automatiquement si le prix est conditionnel
+    if (isPriceConditional) {
+      return;
+    }
+    
     if (!isBuyerProfileLoading) {
       if (!signature && !selectedTradeIn.signature) {
         setCurrentState('signature');
@@ -230,10 +246,21 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
         setSignature(selectedTradeIn.signature || signature);
       }
     }
-  }, [buyerProfile, isBuyerProfileLoading]);
+  }, [buyerProfile, isBuyerProfileLoading, isPriceConditional]);
 
 
   const handleGenerateContract = async () => {
+    // Bloquer si le prix est conditionnel - vérification directe sur les arrays pour éviter race conditions
+    const hasSkippedSteps = skippedCosmeticSteps.length > 0 || skippedFunctionalTests.length > 0;
+    if (hasSkippedSteps || isPriceConditional) {
+      toast({
+        title: "Action bloquée",
+        description: "Vous devez d'abord valider l'état réel pour obtenir le prix final",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     if (!buyerProfile) {
       toast({
         title: "Profil manquant",
@@ -284,6 +311,17 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
   };
 
   const handleSignature = (signatureData: string) => {
+    // Bloquer si le prix est conditionnel - vérification directe sur les arrays pour éviter race conditions
+    const hasSkippedSteps = skippedCosmeticSteps.length > 0 || skippedFunctionalTests.length > 0;
+    if (hasSkippedSteps || isPriceConditional) {
+      toast({
+        title: "Action bloquée",
+        description: "Vous devez d'abord valider l'état réel pour obtenir le prix final",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     setSignature(signatureData);
     signContractMutation.mutate(signatureData);
   };
@@ -600,30 +638,115 @@ export default function ContractGenerationStep({ tradeInData, onComplete }: Cont
     );
   }
 
+  // Préparation du blocage si le prix est conditionnel
+  const allSkippedSteps = [...skippedCosmeticSteps, ...skippedFunctionalTests];
+  const hasExistingContract = selectedTradeIn.documentUrl || contractUrl;
+  const hasExistingSignature = selectedTradeIn.signature || signature;
+
   return (
     <div className="max-w-4xl mx-auto space-y-6" data-testid="contract-generation-step">
       {/* Résumé contractuel toujours affiché */}
       {renderContractSummary()}
       
-      {/* États de progression */}
-      <div className="flex justify-center mb-6">
-        <div className="flex items-center space-x-4">
-          <Badge variant={currentState === 'signature' ? 'default' : currentState === 'generation' || currentState === 'completed' ? 'secondary' : 'outline'}>
-            1. Signature
-          </Badge>
-          <Badge variant={currentState === 'generation' ? 'default' : currentState === 'completed' ? 'secondary' : 'outline'}>
-            2. Génération
-          </Badge>
-          <Badge variant={currentState === 'completed' ? 'default' : 'outline'}>
-            3. Finalisé
-          </Badge>
-        </div>
-      </div>
+      {/* Avertissement de prix conditionnel - affiché au-dessus du workflow si étapes ignorées */}
+      {isPriceConditional && (
+        <Card className="border-amber-300 border-2">
+          <CardHeader className="bg-amber-50">
+            <CardTitle className="flex items-center text-amber-800">
+              <AlertCircle className="h-6 w-6 mr-2 text-amber-600" />
+              Actions bloquées - Prix conditionnel
+            </CardTitle>
+            <CardDescription className="text-amber-700">
+              Le prix affiché est sous condition d'état parfait. Vous devez valider l'état réel avant de pouvoir signer ou générer un nouveau contrat.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="py-4">
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+              <h4 className="font-semibold text-amber-800 mb-2 text-sm">⚠️ Étapes à valider :</h4>
+              <ul className="space-y-1">
+                {skippedCosmeticSteps.map((step, i) => (
+                  <li key={`cosmetic-${i}`} className="flex items-center text-amber-700 text-sm">
+                    <span className="w-2 h-2 bg-amber-500 rounded-full mr-2"></span>
+                    📸 {step} (cosmétique)
+                  </li>
+                ))}
+                {skippedFunctionalTests.map((test, i) => (
+                  <li key={`functional-${i}`} className="flex items-center text-amber-700 text-sm">
+                    <span className="w-2 h-2 bg-amber-500 rounded-full mr-2"></span>
+                    🔧 {test} (fonctionnel)
+                  </li>
+                ))}
+              </ul>
+            </div>
+            
+            {onRedoSkippedSteps && (
+              <Button 
+                onClick={onRedoSkippedSteps}
+                className="bg-amber-600 hover:bg-amber-700 text-white w-full"
+                data-testid="button-redo-skipped-for-contract"
+              >
+                🔄 Valider l'état réel - {allSkippedSteps.length} étape(s) à compléter
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+      
+      {/* États de progression - visible seulement si le prix n'est pas conditionnel */}
+      {!isPriceConditional && (
+        <>
+          <div className="flex justify-center mb-6">
+            <div className="flex items-center space-x-4">
+              <Badge variant={currentState === 'signature' ? 'default' : currentState === 'generation' || currentState === 'completed' ? 'secondary' : 'outline'}>
+                1. Signature
+              </Badge>
+              <Badge variant={currentState === 'generation' ? 'default' : currentState === 'completed' ? 'secondary' : 'outline'}>
+                2. Génération
+              </Badge>
+              <Badge variant={currentState === 'completed' ? 'default' : 'outline'}>
+                3. Finalisé
+              </Badge>
+            </div>
+          </div>
 
-      {/* Contenu selon l'état */}
-      {currentState === 'signature' && renderSignature()}
-      {currentState === 'generation' && renderFinalGeneration()}
-      {currentState === 'completed' && renderCompleted()}
+          {/* Contenu selon l'état */}
+          {currentState === 'signature' && renderSignature()}
+          {currentState === 'generation' && renderFinalGeneration()}
+          {currentState === 'completed' && renderCompleted()}
+        </>
+      )}
+      
+      {/* Affichage des artefacts existants même si le prix est conditionnel */}
+      {isPriceConditional && hasExistingContract && (
+        <Card className="border-gray-200">
+          <CardHeader>
+            <CardTitle className="text-gray-600 text-sm">Contrat existant (lecture seule)</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center text-gray-600">
+                <FileText className="h-5 w-5 mr-2" />
+                <span className="text-sm">Un contrat a été généré précédemment</span>
+              </div>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => window.open(contractUrl || selectedTradeIn.documentUrl, '_blank')}
+                data-testid="button-view-existing-contract"
+              >
+                <Eye className="h-4 w-4 mr-1" />
+                Consulter
+              </Button>
+            </div>
+            {hasExistingSignature && (
+              <div className="flex items-center text-green-600 mt-2 text-sm">
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Contrat signé
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

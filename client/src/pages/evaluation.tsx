@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -189,6 +189,10 @@ interface TradeInData {
   customerInfoMode?: 'manual' | 'scan';
   idDocumentPhoto?: File;
   ocrExtractionResult?: IdentityExtractionResult;
+  // Tracking des étapes ignorées pour prix conditionnel
+  skippedCosmeticSteps?: string[]; // ex: ['screen-off', 'back']
+  skippedFunctionalTests?: string[]; // ex: ['camera', 'microphone']
+  isPriceConditional?: boolean; // true si des étapes sont ignorées
 }
 
 export default function Evaluation() {
@@ -318,6 +322,13 @@ export default function Evaluation() {
   
   // Hook pour récupérer la configuration de diagnostic de l'admin
   const { data: diagnosticConfig, isLoading: isDiagnosticConfigLoading, error: diagnosticConfigError } = useDiagnosticConfig();
+  
+  // Calcul memoizé de isPriceConditional - évite les mutations d'état et les re-renders
+  const isPriceConditional = useMemo(() => {
+    const cosmeticSkipped = tradeInData.skippedCosmeticSteps?.length ?? 0;
+    const functionalSkipped = tradeInData.skippedFunctionalTests?.length ?? 0;
+    return cosmeticSkipped > 0 || functionalSkipped > 0;
+  }, [tradeInData.skippedCosmeticSteps, tradeInData.skippedFunctionalTests]);
   
   // Form pour les informations client avec validation
   const customerInfoForm = useForm<CustomerInfoInsert>({
@@ -1738,7 +1749,7 @@ export default function Evaluation() {
   };
 
   // Handle feature checklist submission
-  const handleFeatureSubmit = (checklist: Record<string, boolean>) => {
+  const handleFeatureSubmit = (checklist: Record<string, boolean>, skippedTests?: string[]) => {
     // Structurer les données de test pour l'affichage
     const testResults: TestResult[] = [
       { name: 'État de l\'écran', status: checklist['screen-working'] ? 'success' : 'failure', details: checklist['screen-working'] ? 'Fonctionnel' : 'Défectueux' },
@@ -1766,7 +1777,9 @@ export default function Evaluation() {
       ...prev,
       checklist,
       testResults: testResults,
-      structuredTestResults: structuredTestResults
+      structuredTestResults: structuredTestResults,
+      skippedFunctionalTests: skippedTests || [],
+      // isPriceConditional est maintenant calculé par un useEffect centralisé
     }));
     
     // Calculate evaluation value based on checklist and device info
@@ -2215,8 +2228,9 @@ export default function Evaluation() {
                   };
                   
                   // Création des données de test pour l'évaluation finale avec nouvelles informations
+                  const batteryCapacityNum = typeof reportData.batteryCapacity === 'string' ? parseInt(reportData.batteryCapacity, 10) : reportData.batteryCapacity;
                   const testResults: TestResult[] = [
-                    { name: 'Niveau batterie', status: reportData.batteryCapacity > 80 ? 'success' : 'failure', details: `${reportData.batteryCapacity}% (Battery Life)` },
+                    { name: 'Niveau batterie', status: batteryCapacityNum > 80 ? 'success' : 'failure', details: `${reportData.batteryCapacity}% (Battery Life)` },
                     { name: 'Écran original', status: getAuthStatus(reportData.componentAuthenticity?.ecran), details: reportData.componentAuthenticity?.ecran || 'Non vérifié' },
                     { name: 'Caméra arrière', status: getAuthStatus(reportData.componentAuthenticity?.cameraArriere), details: reportData.componentAuthenticity?.cameraArriere || 'Non vérifié' },
                     { name: 'Caméra avant', status: getAuthStatus(reportData.componentAuthenticity?.cameraAvant), details: reportData.componentAuthenticity?.cameraAvant || 'Non vérifié' },
@@ -2379,10 +2393,12 @@ export default function Evaluation() {
               <GuidedPhotoCapture
               initialPhotos={tradeInData.multiplePhotos}
               onBack={() => setCurrentStep(0)}
-              onContinue={(photos) => {
+              onContinue={(photos, skippedSteps) => {
                 setTradeInData(prev => ({
                   ...prev,
                   multiplePhotos: photos,
+                  skippedCosmeticSteps: skippedSteps || [],
+                  // isPriceConditional est maintenant calculé par un useEffect centralisé
                 }));
                 setCurrentStep(2);
               }}
@@ -2403,6 +2419,13 @@ export default function Evaluation() {
                     partAnalysis: updated
                   };
                 });
+              }}
+              onSkippedStepsChange={(skippedSteps) => {
+                setTradeInData(prev => ({
+                  ...prev,
+                  skippedCosmeticSteps: skippedSteps,
+                  // isPriceConditional est maintenant calculé par un useEffect centralisé
+                }));
               }}
               />
             </div>
@@ -2929,6 +2952,26 @@ export default function Evaluation() {
               structuredTestResults={tradeInData.structuredTestResults}
               iCloudDisableRequired={(tradeInData as any).contractRequirements?.iCloudDisableRequired}
               stepsCompleted={tradeInData.evaluationValue ? true : false}
+              isPriceConditional={isPriceConditional}
+              skippedCosmeticSteps={tradeInData.skippedCosmeticSteps || []}
+              skippedFunctionalTests={tradeInData.skippedFunctionalTests || []}
+              onRedoSkippedSteps={() => {
+                // Guider l'utilisateur vers la première étape ignorée
+                // step 1 = cosmétique (GuidedPhotoCapture), step 2 = fonctionnel (SequentialFeatureTest)
+                if ((tradeInData.skippedCosmeticSteps || []).length > 0) {
+                  toast({
+                    title: "Validation requise",
+                    description: `${tradeInData.skippedCosmeticSteps?.length} étape(s) cosmétique(s) à valider`,
+                  });
+                  setCurrentStep(1); // Étape 2: Analyse cosmétique (GuidedPhotoCapture)
+                } else if ((tradeInData.skippedFunctionalTests || []).length > 0) {
+                  toast({
+                    title: "Validation requise",
+                    description: `${tradeInData.skippedFunctionalTests?.length} test(s) fonctionnel(s) à valider`,
+                  });
+                  setCurrentStep(2); // Étape 3: Tests fonctionnels (SequentialFeatureTest)
+                }
+              }}
             />
           )}
           
@@ -3321,6 +3364,26 @@ export default function Evaluation() {
               
               <ContractGenerationStep
                 tradeInData={tradeInData}
+                isPriceConditional={isPriceConditional}
+                skippedCosmeticSteps={tradeInData.skippedCosmeticSteps || []}
+                skippedFunctionalTests={tradeInData.skippedFunctionalTests || []}
+                onRedoSkippedSteps={() => {
+                  // Guider l'utilisateur vers la première étape ignorée
+                  // step 1 = cosmétique (GuidedPhotoCapture), step 2 = fonctionnel (SequentialFeatureTest)
+                  if ((tradeInData.skippedCosmeticSteps || []).length > 0) {
+                    toast({
+                      title: "Validation requise",
+                      description: `${tradeInData.skippedCosmeticSteps?.length} étape(s) cosmétique(s) à valider`,
+                    });
+                    setCurrentStep(1); // Étape 2: Analyse cosmétique (GuidedPhotoCapture)
+                  } else if ((tradeInData.skippedFunctionalTests || []).length > 0) {
+                    toast({
+                      title: "Validation requise",
+                      description: `${tradeInData.skippedFunctionalTests?.length} test(s) fonctionnel(s) à valider`,
+                    });
+                    setCurrentStep(2); // Étape 3: Tests fonctionnels (SequentialFeatureTest)
+                  }
+                }}
                 onComplete={() => {
                   toast({
                     title: "Processus terminé !",

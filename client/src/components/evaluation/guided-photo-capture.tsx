@@ -69,12 +69,13 @@ interface PhotoData {
 }
 
 interface GuidedPhotoCaptureProps {
-  onContinue: (photos: PhotoData[]) => void;
+  onContinue: (photos: PhotoData[], skippedSteps?: string[]) => void;
   onBack: () => void;
   deviceType?: string;
   deviceModel?: string;
   onPartAnalysisUpdate?: (partAnalysis: { partType: string; grade: string; score: number; defects: string[]; details: string }) => void;
   initialPhotos?: PhotoData[];
+  onSkippedStepsChange?: (skippedSteps: string[]) => void;
 }
 
 // Types pour la détection des éléments
@@ -407,7 +408,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   }
 ];
 
-export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, onPartAnalysisUpdate, initialPhotos = [] }: GuidedPhotoCaptureProps) {
+export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange }: GuidedPhotoCaptureProps) {
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
   
@@ -602,7 +603,14 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     const dummyFile = new File([dummyBlob], `skipped_${step.id}.jpg`, { type: 'image/jpeg' });
     const dummyPreview = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiM5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj7DiXRhcGUgaWdub3LDqWU8L3RleHQ+PC9zdmc+';
     
-    setSkippedSteps(prev => new Set(prev).add(step.label));
+    setSkippedSteps(prev => {
+      const newSet = new Set(prev).add(step.label);
+      // Notifier le parent des étapes ignorées
+      if (onSkippedStepsChange) {
+        onSkippedStepsChange(Array.from(newSet));
+      }
+      return newSet;
+    });
     
     setPhotos(prev => {
       const existing = prev.findIndex(p => p.label === step.label);
@@ -2041,8 +2049,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         variant: 'default'
       });
       
-      // Appeler la fonction de complétion avec les photos enrichies
-      onContinue(photosWithResults);
+      // Appeler la fonction de complétion avec les photos enrichies et les étapes ignorées
+      onContinue(photosWithResults, Array.from(skippedSteps));
     } catch (error) {
       console.error('Erreur lors de l\'analyse des photos:', error);
       toast({
@@ -2062,7 +2070,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     } else {
       // Juste passer à l'étape suivante en mode photo
       console.log('DÉBOGAGE CRITIQUE - Complétion du processus en mode photo - pas d\'analyse globale');
-      onContinue(photos);
+      onContinue(photos, Array.from(skippedSteps));
     }
   };
 

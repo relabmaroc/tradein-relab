@@ -47,8 +47,9 @@ interface TestResult {
 
 interface SequentialFeatureTestProps {
   onBack: () => void;
-  onContinue: (checklist: Record<string, boolean>) => void;
+  onContinue: (checklist: Record<string, boolean>, skippedTests?: string[]) => void;
   deviceInfo?: any;
+  onSkippedTestsChange?: (skippedTests: string[]) => void;
 }
 
 // Liste de tests disponibles - flux séquentiel prédéfini
@@ -90,7 +91,7 @@ const SEQUENTIAL_TESTS: PhotoTest[] = [
   }
 ];
 
-export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }: SequentialFeatureTestProps) {
+export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, onSkippedTestsChange }: SequentialFeatureTestProps) {
   const { toast } = useToast();
   const [tests, setTests] = useState<PhotoTest[]>(SEQUENTIAL_TESTS);
   const [skippedTests, setSkippedTests] = useState<Set<string>>(new Set());
@@ -290,7 +291,14 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
     };
     
     // Marquer le test comme ignoré
-    setSkippedTests(prev => new Set(prev).add(currentTest.test_id));
+    setSkippedTests(prev => {
+      const newSet = new Set(prev).add(currentTest.test_id);
+      // Notifier le parent des tests ignorés
+      if (onSkippedTestsChange) {
+        onSkippedTestsChange(Array.from(newSet));
+      }
+      return newSet;
+    });
     
     // Mettre à jour l'état du test
     setTests(prev => 
@@ -384,7 +392,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
         return acc;
       }, {} as Record<string, boolean>);
       
-      onContinue(checklist);
+      onContinue(checklist, Array.from(skippedTests));
     }
   };
   
@@ -770,7 +778,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
                             tests.forEach(test => {
                               checklist[test.test_id] = test.result?.status === 'functional';
                             });
-                            onContinue(checklist);
+                            onContinue(checklist, Array.from(skippedTests));
                           }}
                         >
                           Terminer les tests
@@ -839,7 +847,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo }
                   tests.forEach(test => {
                     checklist[test.test_id] = test.result?.status === 'functional';
                   });
-                  onContinue(checklist);
+                  onContinue(checklist, Array.from(skippedTests));
                 }}
               >
                 Terminer l'évaluation

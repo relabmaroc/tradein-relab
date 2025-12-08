@@ -38,7 +38,51 @@ Preferred communication style: Simple, everyday language.
 - **Contract Generation & Signing**: Dynamic PDF generation with customer and buyer information, device details, pricing, and signatures. Supports complete signing workflow with manual finalization.
 - **Test Configuration Persistence**: All device evaluation test configurations (completed tests, skipped tests, results) are automatically saved per user and restored on next session.
 
-## Recent Changes (December 1, 2025)
+## Recent Changes (December 8, 2025)
+
+### Conditional Price System & Contract Blocking
+- **Problem**: When users skip cosmetic or functional test steps, the price assumes perfect condition (A+) which may be inaccurate
+- **Solution**: Implemented conditional price tracking with contract generation blocking
+- **Implementation**:
+
+#### 1. TradeInData Interface Extended
+  - **File**: `client/src/pages/evaluation.tsx`
+  - Added `skippedCosmeticSteps: string[]` to track skipped photo analysis steps
+  - Added `skippedFunctionalTests: string[]` to track skipped functional tests
+  - Added `isPriceConditional: boolean` flag computed from skipped steps
+
+#### 2. EvaluationResults Component Enhanced
+  - **File**: `client/src/components/evaluation/evaluation-results.tsx`
+  - New props: `isPriceConditional`, `skippedCosmeticSteps`, `skippedFunctionalTests`, `onRedoSkippedSteps`
+  - Displays amber warning with "Prix conditionnel - Validation requise" when steps are skipped
+  - Lists all skipped steps (cosmetic + functional) with icons
+  - Button "Valider l'état réel - Obtenir le prix final" redirects to skipped steps
+
+#### 3. ContractGenerationStep Blocking
+  - **File**: `client/src/components/evaluation/contract-generation-step.tsx`
+  - New props: `isPriceConditional`, `skippedCosmeticSteps`, `skippedFunctionalTests`, `onRedoSkippedSteps`
+  - Blocks contract generation if `isPriceConditional` is true
+  - Shows card with "Contrat non disponible - Prix conditionnel" and list of steps to validate
+  - Button redirects to first skipped step (cosmetic or functional)
+
+#### 4. Redirection Logic
+  - When "Valider l'état réel" button is clicked:
+    - If cosmetic steps skipped → redirects to Step 3 (Analyse cosmétique)
+    - If only functional tests skipped → redirects to Step 4 (Tests fonctionnels)
+
+#### 5. TypeScript Fix
+  - Fixed string/number comparison error at line 2227 (batteryCapacity)
+  - Added type conversion: `typeof reportData.batteryCapacity === 'string' ? parseInt(...) : ...`
+
+#### 6. Architecture Improvements (Race Condition Prevention)
+  - **Memoized Flag**: `isPriceConditional` calculated via `useMemo` instead of state mutation
+  - **Double-Guard in Handlers**: Both `handleGenerateContract` and `handleSignature` check arrays directly + prop
+  - **No Manual State Updates**: Removed all manual `isPriceConditional` state updates from callbacks
+  - **Step Indices Verified**: Step 1 = cosmetic (GuidedPhotoCapture), Step 2 = functional (SequentialFeatureTest)
+
+---
+
+## Previous Changes (December 1, 2025)
 
 ### Multi-Step Registration with Currency Selection - NEW
 - **Problem**: Users needed to select currency at account creation, and it should be immutable

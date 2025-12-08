@@ -43,6 +43,10 @@ interface EvaluationResultsProps {
   ineligibilityReason?: string; // Raison de l'inéligibilité si applicable
   reportData?: any; // Données du rapport diagnostic
   multiplePhotos?: any[]; // Photos collectées
+  isPriceConditional?: boolean; // Indique si le prix est conditionnel (étapes ignorées)
+  skippedCosmeticSteps?: string[]; // Étapes cosmétiques ignorées
+  skippedFunctionalTests?: string[]; // Tests fonctionnels ignorés
+  onRedoSkippedSteps?: () => void; // Callback pour refaire les étapes ignorées
 }
 
 // Interface pour les résultats des tests de fonctionnalités
@@ -68,7 +72,11 @@ export default function EvaluationResults({
   isEligible = true,
   ineligibilityReason,
   reportData,
-  multiplePhotos
+  multiplePhotos,
+  isPriceConditional = false,
+  skippedCosmeticSteps = [],
+  skippedFunctionalTests = [],
+  onRedoSkippedSteps
 }: EvaluationResultsProps) {
   // Charger la configuration de validation admin
   const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({
@@ -313,8 +321,53 @@ export default function EvaluationResults({
           {/* Section résultats des tests : toujours visible */}
           <div className="mt-6">
             <div className="flex flex-col space-y-4">
-              {/* Avertissement si les étapes ont été ignorées */}
-              {!stepsCompleted && (
+              {/* Avertissement si le prix est conditionnel (étapes ignorées) */}
+              {isPriceConditional && (
+                <div className="bg-amber-50 border-2 border-amber-300 rounded-lg p-5 mb-4">
+                  <div className="flex items-start">
+                    <AlertTriangle className="h-6 w-6 text-amber-600 mt-0.5 mr-3 flex-shrink-0" />
+                    <div className="flex-1">
+                      <h4 className="font-bold text-amber-800 text-base mb-2">💰 Prix conditionnel - Validation requise</h4>
+                      <p className="text-sm text-amber-700 mb-3">
+                        Le prix affiché est <strong>sous condition d'état parfait</strong> pour les étapes ignorées. 
+                        Pour obtenir le <strong>prix final définitif</strong>, vous devez valider l'état réel des parties non évaluées.
+                      </p>
+                      
+                      {/* Liste des étapes ignorées */}
+                      <div className="bg-white/60 rounded-md p-3 mb-3">
+                        <p className="text-xs font-semibold text-amber-800 mb-2">Étapes à valider :</p>
+                        <ul className="text-xs text-amber-700 space-y-1">
+                          {skippedCosmeticSteps.map((step, i) => (
+                            <li key={`cosmetic-${i}`} className="flex items-center">
+                              <span className="w-2 h-2 bg-amber-500 rounded-full mr-2"></span>
+                              📸 {step} (analyse cosmétique)
+                            </li>
+                          ))}
+                          {skippedFunctionalTests.map((test, i) => (
+                            <li key={`functional-${i}`} className="flex items-center">
+                              <span className="w-2 h-2 bg-amber-500 rounded-full mr-2"></span>
+                              🔧 {test} (test fonctionnel)
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      
+                      {onRedoSkippedSteps && (
+                        <Button 
+                          onClick={onRedoSkippedSteps}
+                          className="bg-amber-600 hover:bg-amber-700 text-white"
+                          data-testid="button-redo-skipped-steps"
+                        >
+                          🔄 Valider l'état réel - Obtenir le prix final
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              {/* Avertissement si les étapes ont été ignorées (legacy) */}
+              {!stepsCompleted && !isPriceConditional && (
                 <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
                   <div className="flex items-start">
                     <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5 mr-3 flex-shrink-0" />

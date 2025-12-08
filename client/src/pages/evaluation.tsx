@@ -170,8 +170,21 @@ interface TradeInData {
     }>;
     finalPrice: number;
   };
-  // Pour la saisie guidée des photos
-  multiplePhotos?: { label: string; file: File; preview: string }[];
+  // Pour la saisie guidée des photos (inclut les résultats d'analyse)
+  multiplePhotos?: { 
+    label: string; 
+    file: File; 
+    preview: string;
+    analysisResult?: {
+      partType?: string;
+      overall_grade?: string;
+      grade?: string;
+      grade_justification?: string;
+      details?: string;
+      defects?: string[];
+      [key: string]: any;
+    };
+  }[];
   useGuidedCapture?: boolean;
   captureMode?: 'photo' | 'sequential';
   // Pour le diagnostic vidéo
@@ -2423,18 +2436,33 @@ export default function Evaluation() {
               </div>
               <GuidedPhotoCapture
               initialPhotos={tradeInData.multiplePhotos}
-              onBack={() => setCurrentStep(0)}
+              onBack={() => {
+                // En mode revalidation, retourner aux résultats
+                if (cosmeticStepsToRetake.length > 0) {
+                  setCosmeticStepsToRetake([]);
+                  setCurrentStep(5);
+                } else {
+                  setCurrentStep(0);
+                }
+              }}
               onContinue={(photos, skippedSteps) => {
                 // En mode revalidation, on fusionne les résultats avec les photos existantes
                 // et on enlève les étapes refaites des skippedCosmeticSteps
                 if (cosmeticStepsToRetake.length > 0) {
                   // Fusionner les nouvelles photos avec les existantes
+                  // en préservant les analysisResult des photos qui n'ont pas été refaites
                   const existingPhotos = tradeInData.multiplePhotos || [];
                   const mergedPhotos = [...existingPhotos];
                   photos.forEach(newPhoto => {
                     const existingIndex = mergedPhotos.findIndex(p => p.label === newPhoto.label);
                     if (existingIndex >= 0) {
-                      mergedPhotos[existingIndex] = newPhoto;
+                      // Si la nouvelle photo a un résultat d'analyse, utiliser celui-ci
+                      // Sinon, préserver le résultat existant
+                      mergedPhotos[existingIndex] = {
+                        ...mergedPhotos[existingIndex],
+                        ...newPhoto,
+                        analysisResult: newPhoto.analysisResult || mergedPhotos[existingIndex].analysisResult,
+                      };
                     } else {
                       mergedPhotos.push(newPhoto);
                     }

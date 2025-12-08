@@ -80,6 +80,28 @@ Preferred communication style: Simple, everyday language.
   - **No Manual State Updates**: Removed all manual `isPriceConditional` state updates from callbacks
   - **Step Indices Verified**: Step 1 = cosmetic (GuidedPhotoCapture), Step 2 = functional (SequentialFeatureTest)
 
+#### 7. Canonical Photo Preservation System (Revalidation Fix)
+  - **Problem**: During revalidation (redo skipped steps), photos lost their `analysisResult` due to state resets
+  - **File**: `client/src/components/evaluation/guided-photo-capture.tsx`
+  - **Solution**: Implemented canonical useRef as source of truth for photo data
+  - **Implementation**:
+    - `canonicalPhotosRef`: useRef<Map<string, PhotoData>> that survives all state resets
+    - `initialPhotosRef`: Captures initial props at first render only (one-time seeding)
+    - `setPhotosWithCanonicalSync`: Centralized helper that updates BOTH state AND canonical ref
+    - All photo mutations now use this helper to keep canonical ref in sync
+    - Helper supports `clearCanonical: true` option for full resets (new evaluation cycle)
+    - Helper automatically removes entries from canonical ref when photos are removed
+    - Revalidation useEffect uses setTimeout(0) to restore from canonical after synchronous resets
+  - **Flow**:
+    1. Mount → initialPhotos seeded into canonicalPhotosRef (once)
+    2. AI analysis → state + canonicalRef updated via helper
+    3. Normal mode toggle → both cleared via helper with `clearCanonical: true`
+    4. Revalidation mode → state preserved, canonical intact
+    5. After state resets → setTimeout(0) restores from canonical
+    6. User re-analyses step → helper updates both
+    7. handleCompleteProcess fuses canonical + state before onContinue
+    8. Parent receives complete data → skippedCosmeticSteps cleared → contract enabled
+
 ---
 
 ## Previous Changes (December 1, 2025)

@@ -424,6 +424,93 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   const [currentStep, setCurrentStep] = useState(0);
   const [photos, setPhotos] = useState<PhotoData[]>(initialPhotos);
   const [skippedSteps, setSkippedSteps] = useState<Set<string>>(new Set());
+  
+  // CANONICAL SOURCE OF TRUTH: Ref pour stocker les photos avec leurs analysisResult
+  // Cette ref survit à tous les resets de state et garantit la préservation des données
+  const canonicalPhotosRef = useRef<Map<string, PhotoData>>(new Map());
+  
+  // Initialiser la ref canonique au PREMIER RENDU SEULEMENT avec les photos initiales
+  // Utiliser un pattern de référence initiale pour éviter les re-runs
+  const initialPhotosRef = useRef(initialPhotos);
+  useEffect(() => {
+    // Seulement au premier rendu, copier les photos initiales dans la ref canonique
+    if (initialPhotosRef.current.length > 0 && canonicalPhotosRef.current.size === 0) {
+      console.log('[GuidedPhotoCapture] Initialisation UNIQUE canonical ref au montage:', 
+        initialPhotosRef.current.map(p => ({ label: p.label, hasAnalysisResult: !!p.analysisResult, 
+          grade: p.analysisResult?.grade || p.analysisResult?.overall_grade || 'none' })));
+      initialPhotosRef.current.forEach(photo => {
+        canonicalPhotosRef.current.set(photo.label, {
+          ...photo,
+          analysisResult: photo.analysisResult ? { ...photo.analysisResult } : undefined
+        });
+      });
+    }
+  }, []); // Aucune dépendance - exécuté une seule fois au montage
+  
+  // En mode revalidation, restaurer depuis la ref canonique avec un délai pour s'assurer
+  // que cela s'exécute APRÈS tous les resets synchrones
+  useEffect(() => {
+    if (stepsToRetake && stepsToRetake.length > 0 && canonicalPhotosRef.current.size > 0) {
+      // Utiliser setTimeout pour s'assurer que cela s'exécute après les resets synchrones
+      const timerId = setTimeout(() => {
+        console.log('[GuidedPhotoCapture] Mode revalidation - restauration depuis canonical ref (après délai)');
+        const restoredPhotos = Array.from(canonicalPhotosRef.current.values());
+        console.log('[GuidedPhotoCapture] Photos restaurées:', restoredPhotos.map(p => ({
+          label: p.label, hasAnalysisResult: !!p.analysisResult,
+          grade: p.analysisResult?.grade || p.analysisResult?.overall_grade || 'none'
+        })));
+        setPhotos(restoredPhotos);
+      }, 0);
+      return () => clearTimeout(timerId);
+    }
+  }, [stepsToRetake]);
+  
+  // HELPER CENTRALISÉ: Toutes les mutations de photos passent par cette fonction
+  // Elle met à jour à la fois l'état ET la ref canonique
+  const setPhotosWithCanonicalSync = useCallback((
+    updater: PhotoData[] | ((prev: PhotoData[]) => PhotoData[]),
+    options?: { skipCanonicalUpdate?: boolean; clearCanonical?: boolean }
+  ) => {
+    const { skipCanonicalUpdate = false, clearCanonical = false } = options || {};
+    
+    setPhotos(prev => {
+      const newPhotos = typeof updater === 'function' ? updater(prev) : updater;
+      
+      // Si clearCanonical est true, vider la ref canonique (reset complet)
+      if (clearCanonical) {
+        console.log('[setPhotosWithCanonicalSync] Effacement de la ref canonique (reset complet)');
+        canonicalPhotosRef.current.clear();
+      }
+      
+      // Synchroniser avec la ref canonique sauf si explicitement ignoré
+      if (!skipCanonicalUpdate) {
+        // D'abord, supprimer les entrées qui ne sont plus dans newPhotos
+        const newLabels = new Set(newPhotos.map(p => p.label));
+        for (const key of canonicalPhotosRef.current.keys()) {
+          if (!newLabels.has(key)) {
+            console.log(`[setPhotosWithCanonicalSync] Suppression de ${key} de la ref canonique`);
+            canonicalPhotosRef.current.delete(key);
+          }
+        }
+        
+        // Ensuite, ajouter/mettre à jour les photos
+        newPhotos.forEach(photo => {
+          // Toujours mettre à jour si la photo a un analysisResult
+          // OU si elle n'existe pas encore dans la ref canonique
+          const existingCanonical = canonicalPhotosRef.current.get(photo.label);
+          if (photo.analysisResult || !existingCanonical) {
+            canonicalPhotosRef.current.set(photo.label, {
+              ...photo,
+              analysisResult: photo.analysisResult ? { ...photo.analysisResult } : undefined
+            });
+          }
+        });
+      }
+      
+      return newPhotos;
+    });
+  }, []);
+  
   const [isLoading, setIsLoading] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
@@ -483,7 +570,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             
             // Add the photo to our collection
             const step = currentSteps[currentStep];
-            setPhotos(prev => {
+            setPhotosWithCanonicalSync(prev => {
               // Replace if this step already has a photo
               const existing = prev.findIndex(p => p.label === step.label);
               if (existing >= 0) {
@@ -621,7 +708,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       return newSet;
     });
     
-    setPhotos(prev => {
+    setPhotosWithCanonicalSync(prev => {
       const existing = prev.findIndex(p => p.label === step.label);
       if (existing >= 0) {
         const newPhotos = [...prev];
@@ -1428,7 +1515,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       const preview = URL.createObjectURL(processedFileForPreview);
       
       // Ajouter la photo à notre collection
-      setPhotos(prev => {
+      setPhotosWithCanonicalSync(prev => {
         // Remplacer si cette étape a déjà une photo
         const existing = prev.findIndex(p => p.label === currentStepData.label);
         if (existing >= 0) {
@@ -1475,7 +1562,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             }`);
             
             // D'abord, ajouter ou mettre à jour la photo dans la liste
-            setPhotos(prev => {
+            setPhotosWithCanonicalSync(prev => {
               const newPhotos = [...prev];
               const existingIndex = newPhotos.findIndex(p => p.label === currentStepData.label);
               
@@ -1856,7 +1943,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         // Clone locale pour vérification ultérieure
         const analysisCopy = JSON.parse(JSON.stringify(photoResult));
         
-        setPhotos(currentPhotos => {
+        setPhotosWithCanonicalSync(currentPhotos => {
           const updatedPhotos = [...currentPhotos];
           const photoIndex = updatedPhotos.findIndex(p => p.label === step.label);
           
@@ -2019,10 +2106,10 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       
       // Créer une copie complète de l'état actuel des photos avec les résultats d'analyse
       const photosWithResults = photos.map((photo, index) => {
-        // Récupérer l'étape correspondante selon le mode actuel
-        const currentSteps = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
-        const step = currentSteps[index];
-        const result = analysisResults[step.id];
+        // Récupérer l'étape correspondante par label (pas par index) pour gérer le mode revalidation
+        const allSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+        const step = allSteps.find(s => s.label === photo.label);
+        const result = step ? analysisResults[step.id] : null;
         
         // Journaliser chaque association
         console.log(`DIAGNOSTIC CRITIQUE - Associant ${photo.label} avec résultat:`, 
@@ -2077,9 +2164,45 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     if (captureMode === 'sequential') {
       analyzeAllPhotos();
     } else {
-      // Juste passer à l'étape suivante en mode photo
-      console.log('DÉBOGAGE CRITIQUE - Complétion du processus en mode photo - pas d\'analyse globale');
-      onContinue(photos, Array.from(skippedSteps));
+      // Toujours fusionner avec la ref canonique pour préserver les analysisResult
+      // Cela garantit que même si le state photos a été reset, les données sont préservées
+      console.log('[handleCompleteProcess] Fusion avec canonical ref');
+      
+      // Créer une map des photos actuelles par label (photos du state)
+      const currentPhotosMap = new Map(photos.map(p => [p.label, p]));
+      
+      // Fusionner: utiliser d'abord la ref canonique, puis enrichir avec les photos actuelles
+      const mergedPhotos: PhotoData[] = [];
+      
+      // D'abord, ajouter toutes les photos de la ref canonique
+      canonicalPhotosRef.current.forEach((canonicalPhoto, label) => {
+        const currentPhoto = currentPhotosMap.get(label);
+        if (currentPhoto) {
+          // Si on a une photo dans le state pour ce label, utiliser celle-ci
+          // mais préserver l'analysisResult de la ref canonique si le state n'en a pas
+          mergedPhotos.push({
+            ...currentPhoto,
+            analysisResult: currentPhoto.analysisResult || canonicalPhoto.analysisResult
+          });
+          currentPhotosMap.delete(label); // Marquer comme traité
+        } else {
+          // Sinon, utiliser la photo canonique avec son analysisResult
+          mergedPhotos.push(canonicalPhoto);
+        }
+      });
+      
+      // Ajouter les photos du state qui ne sont pas dans la ref canonique
+      currentPhotosMap.forEach(photo => {
+        mergedPhotos.push(photo);
+      });
+      
+      console.log('[handleCompleteProcess] Photos fusionnées:', mergedPhotos.map(p => ({
+        label: p.label,
+        hasAnalysisResult: !!p.analysisResult,
+        grade: p.analysisResult?.grade || p.analysisResult?.overall_grade || 'none'
+      })));
+      
+      onContinue(mergedPhotos, Array.from(skippedSteps));
     }
   };
 
@@ -2122,13 +2245,14 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           if (result) {
             console.log(`DÉBOGAGE CRITIQUE - Résultat d'analyse obtenu pour ${photo.label}:`, result);
             
-            // Mettre à jour la photo avec le résultat d'analyse
-            setPhotos(prev => {
+            // Mettre à jour la photo avec le résultat d'analyse via le helper centralisé
+            setPhotosWithCanonicalSync(prev => {
               const newPhotos = [...prev];
               const photoIndex = newPhotos.findIndex(p => p.label === photo.label);
               if (photoIndex !== -1) {
-                newPhotos[photoIndex] = { ...newPhotos[photoIndex], analysisResult: result };
-                console.log(`DÉBOGAGE CRITIQUE - Photo mise à jour avec le résultat d'analyse:`, newPhotos[photoIndex]);
+                const updatedPhoto = { ...newPhotos[photoIndex], analysisResult: result };
+                newPhotos[photoIndex] = updatedPhoto;
+                console.log(`[analyzeCurrentPhotoImmediately] Photo + canonical ref mis à jour:`, photo.label);
               } else {
                 console.log(`DÉBOGAGE CRITIQUE - Photo non trouvée dans la liste pour mise à jour, label: ${photo.label}`);
               }
@@ -2176,12 +2300,14 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             if (result) {
               console.log(`DÉBOGAGE CRITIQUE - Analyse en arrière-plan terminée pour ${currentPhoto.label}, grade: ${result.overall_grade || result.grade}`);
               
-              // Mettre à jour la photo en silence
-              setPhotos(prev => {
+              // Mettre à jour la photo en silence via le helper centralisé
+              setPhotosWithCanonicalSync(prev => {
                 const updatedPhotos = [...prev];
                 const photoIndex = updatedPhotos.findIndex(p => p.label === currentPhoto.label);
                 if (photoIndex !== -1) {
-                  updatedPhotos[photoIndex] = { ...updatedPhotos[photoIndex], analysisResult: result };
+                  const updatedPhoto = { ...updatedPhotos[photoIndex], analysisResult: result };
+                  updatedPhotos[photoIndex] = updatedPhoto;
+                  console.log(`[handleNextStepWithAnalysis] Photo + canonical ref mis à jour:`, currentPhoto.label);
                 }
                 return updatedPhotos;
               });
@@ -2202,9 +2328,21 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       stopCamera();
     }
     
-    // Réinitialiser les états
+    // En mode revalidation, préserver les photos existantes avec leurs analysisResult
+    if (stepsToRetake && stepsToRetake.length > 0) {
+      console.log('[GuidedPhotoCapture] toggleCaptureMode en mode revalidation - préservation des photos');
+      setCurrentStep(0);
+      // Ne pas réinitialiser photos ni skippedSteps
+      setIsReviewMode(false);
+      setDetectionStatus('waiting');
+      setDetectionResults(null);
+      setCaptureMode(prevMode => prevMode === 'photo' ? 'sequential' : 'photo');
+      return;
+    }
+    
+    // Mode normal: réinitialiser les états ET la ref canonique (nouveau cycle)
     setCurrentStep(0);
-    setPhotos([]);
+    setPhotosWithCanonicalSync([], { clearCanonical: true });
     setSkippedSteps(new Set());
     setIsReviewMode(false);
     setDetectionStatus('waiting');

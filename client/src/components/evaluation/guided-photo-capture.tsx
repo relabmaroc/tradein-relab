@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -76,6 +76,7 @@ interface GuidedPhotoCaptureProps {
   onPartAnalysisUpdate?: (partAnalysis: { partType: string; grade: string; score: number; defects: string[]; details: string }) => void;
   initialPhotos?: PhotoData[];
   onSkippedStepsChange?: (skippedSteps: string[]) => void;
+  stepsToRetake?: string[]; // Si défini, ne montre que ces étapes (mode revalidation)
 }
 
 // Types pour la détection des éléments
@@ -408,9 +409,17 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   }
 ];
 
-export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange }: GuidedPhotoCaptureProps) {
+export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange, stepsToRetake }: GuidedPhotoCaptureProps) {
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
+  
+  // Filtrer les étapes si stepsToRetake est défini (mode revalidation)
+  const activeSteps = useMemo(() => {
+    if (stepsToRetake && stepsToRetake.length > 0) {
+      return PHOTO_STEPS.filter(step => stepsToRetake.includes(step.id));
+    }
+    return PHOTO_STEPS;
+  }, [stepsToRetake]);
   
   const [currentStep, setCurrentStep] = useState(0);
   const [photos, setPhotos] = useState<PhotoData[]>(initialPhotos);
@@ -1530,7 +1539,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             }
           
           // Passer à l'étape suivante automatiquement si ce n'est pas la dernière étape
-          if (currentStep < PHOTO_STEPS.length - 1) {
+          if (currentStep < activeSteps.length - 1) {
             setTimeout(() => {
               setCurrentStep(currentStep + 1);
             }, 500);
@@ -1541,7 +1550,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         } catch (error) {
           console.error("Erreur lors de l'analyse post-capture:", error);
           // Continuer vers l'étape suivante malgré l'erreur d'analyse
-          if (currentStep < PHOTO_STEPS.length - 1) {
+          if (currentStep < activeSteps.length - 1) {
             setTimeout(() => {
               setCurrentStep(currentStep + 1);
             }, 500);
@@ -1743,7 +1752,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       */
 
       // Récupérer l'étape correspondante selon le mode actuel
-      const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+      const currentSteps = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
       const step = currentSteps[index];
       if (!step) {
         throw new Error('Étape non trouvée pour cette photo');
@@ -1974,7 +1983,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       for (let i = 0; i < photos.length; i++) {
         const photo = photos[i];
         // Récupérer l'étape correspondante selon le mode actuel
-        const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+        const currentSteps = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
         const step = currentSteps[i];
         
         // Afficher un toast pour indiquer l'étape en cours
@@ -2011,7 +2020,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       // Créer une copie complète de l'état actuel des photos avec les résultats d'analyse
       const photosWithResults = photos.map((photo, index) => {
         // Récupérer l'étape correspondante selon le mode actuel
-        const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+        const currentSteps = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
         const step = currentSteps[index];
         const result = analysisResults[step.id];
         
@@ -2075,7 +2084,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   };
 
   // Récupérer les étapes selon le mode actuel
-  const currentSteps = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+  const currentSteps = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
   
   // Récupérer l'étape courante
   const currentStepData = currentSteps[currentStep];
@@ -2253,7 +2262,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   // Review mode - show all photos
   if (isReviewMode) {
     // Déterminer quelles étapes afficher en fonction du mode
-    const stepsToShow = captureMode === 'photo' ? PHOTO_STEPS : SEQUENTIAL_TEST_STEPS;
+    const stepsToShow = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
     
     return (
       <div className="space-y-6">

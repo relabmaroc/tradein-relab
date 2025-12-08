@@ -95,6 +95,19 @@ export default function EvaluationResults({
     onAccept();
   };
   
+  // Gestionnaire d'acceptation avec vérification du prix conditionnel
+  const handleAcceptWithGuard = () => {
+    // Bloquer si le prix est conditionnel
+    if (isPriceConditional || skippedCosmeticSteps.length > 0 || skippedFunctionalTests.length > 0) {
+      // Ne rien faire - l'utilisateur doit d'abord valider les étapes ignorées
+      return;
+    }
+    onAccept();
+  };
+  
+  // Le bouton d'acceptation est désactivé si le prix est conditionnel
+  const isAcceptDisabled = isPriceConditional || skippedCosmeticSteps.length > 0 || skippedFunctionalTests.length > 0;
+  
   // Calculer le Battery Health depuis reportData.batteryCapacity
   const batteryHealthDetails = reportData?.batteryCapacity !== undefined 
     ? `${reportData.batteryCapacity}% de capacité` 
@@ -275,7 +288,12 @@ export default function EvaluationResults({
                     <Button variant="outline" onClick={onDecline}>
                       Annuler
                     </Button>
-                    <Button onClick={onAccept} className="bg-blue-600 hover:bg-blue-700">
+                    <Button 
+                      onClick={handleAcceptWithGuard} 
+                      className="bg-blue-600 hover:bg-blue-700"
+                      disabled={isAcceptDisabled}
+                      title={isAcceptDisabled ? "Veuillez d'abord valider toutes les étapes ignorées" : undefined}
+                    >
                       Soumettre pour validation
                     </Button>
                   </div>
@@ -292,7 +310,11 @@ export default function EvaluationResults({
                     <Button variant="outline" onClick={onDecline}>
                       Décliner
                     </Button>
-                    <Button onClick={onAccept}>
+                    <Button 
+                      onClick={handleAcceptWithGuard}
+                      disabled={isAcceptDisabled}
+                      title={isAcceptDisabled ? "Veuillez d'abord valider toutes les étapes ignorées" : undefined}
+                    >
                       Accepter l'offre
                     </Button>
                   </div>
@@ -309,7 +331,11 @@ export default function EvaluationResults({
                     <Button variant="outline" onClick={onDecline}>
                       Décliner
                     </Button>
-                    <Button onClick={onAccept}>
+                    <Button 
+                      onClick={handleAcceptWithGuard}
+                      disabled={isAcceptDisabled}
+                      title={isAcceptDisabled ? "Veuillez d'abord valider toutes les étapes ignorées" : undefined}
+                    >
                       Accepter l'offre
                     </Button>
                   </div>

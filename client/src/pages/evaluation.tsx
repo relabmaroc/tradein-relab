@@ -228,6 +228,10 @@ export default function Evaluation() {
   const [screenCracked, setScreenCracked] = useState(false);
   const [screenGrade, setScreenGrade] = useState('A');
   const [caseGrade, setCaseGrade] = useState('A');
+  
+  // State pour les étapes à refaire (mode revalidation)
+  const [cosmeticStepsToRetake, setCosmeticStepsToRetake] = useState<string[]>([]);
+  const [functionalTestsToRetake, setFunctionalTestsToRetake] = useState<string[]>([]);
 
   // Fonctions utilitaires pour le checkbox "tout sélectionner"
   const getAllTestsCount = () => {
@@ -1773,13 +1777,40 @@ export default function Evaluation() {
       "État général": [testResults.find(t => t.name.includes('État général'))].filter((t): t is TestResult => t !== undefined)
     };
     
+    // En mode revalidation, fusionner les résultats et retourner à l'étape 5
+    if (functionalTestsToRetake.length > 0) {
+      // Fusionner les nouveaux résultats avec les existants
+      const existingChecklist = tradeInData.checklist || {};
+      const mergedChecklist = { ...existingChecklist, ...checklist };
+      
+      // Retirer les tests qui ont été refaits des skippedFunctionalTests
+      const remainingSkipped = (tradeInData.skippedFunctionalTests || []).filter(
+        test => !functionalTestsToRetake.includes(test)
+      );
+      
+      setTradeInData(prev => ({
+        ...prev,
+        checklist: mergedChecklist,
+        testResults: testResults,
+        structuredTestResults: structuredTestResults,
+        skippedFunctionalTests: remainingSkipped,
+      }));
+      
+      // Réinitialiser le mode revalidation
+      setFunctionalTestsToRetake([]);
+      
+      // Retourner aux résultats (étape 5)
+      setCurrentStep(5);
+      return;
+    }
+    
+    // Mode normal
     setTradeInData(prev => ({
       ...prev,
       checklist,
       testResults: testResults,
       structuredTestResults: structuredTestResults,
       skippedFunctionalTests: skippedTests || [],
-      // isPriceConditional est maintenant calculé par un useEffect centralisé
     }));
     
     // Calculate evaluation value based on checklist and device info
@@ -2394,13 +2425,46 @@ export default function Evaluation() {
               initialPhotos={tradeInData.multiplePhotos}
               onBack={() => setCurrentStep(0)}
               onContinue={(photos, skippedSteps) => {
-                setTradeInData(prev => ({
-                  ...prev,
-                  multiplePhotos: photos,
-                  skippedCosmeticSteps: skippedSteps || [],
-                  // isPriceConditional est maintenant calculé par un useEffect centralisé
-                }));
-                setCurrentStep(2);
+                // En mode revalidation, on fusionne les résultats avec les photos existantes
+                // et on enlève les étapes refaites des skippedCosmeticSteps
+                if (cosmeticStepsToRetake.length > 0) {
+                  // Fusionner les nouvelles photos avec les existantes
+                  const existingPhotos = tradeInData.multiplePhotos || [];
+                  const mergedPhotos = [...existingPhotos];
+                  photos.forEach(newPhoto => {
+                    const existingIndex = mergedPhotos.findIndex(p => p.label === newPhoto.label);
+                    if (existingIndex >= 0) {
+                      mergedPhotos[existingIndex] = newPhoto;
+                    } else {
+                      mergedPhotos.push(newPhoto);
+                    }
+                  });
+                  
+                  // Retirer les étapes qui ont été refaites des skippedCosmeticSteps
+                  const remainingSkipped = (tradeInData.skippedCosmeticSteps || []).filter(
+                    step => !cosmeticStepsToRetake.includes(step)
+                  );
+                  
+                  setTradeInData(prev => ({
+                    ...prev,
+                    multiplePhotos: mergedPhotos,
+                    skippedCosmeticSteps: remainingSkipped,
+                  }));
+                  
+                  // Réinitialiser le mode revalidation
+                  setCosmeticStepsToRetake([]);
+                  
+                  // Retourner aux résultats (étape 5)
+                  setCurrentStep(5);
+                } else {
+                  // Mode normal: on passe à l'étape suivante
+                  setTradeInData(prev => ({
+                    ...prev,
+                    multiplePhotos: photos,
+                    skippedCosmeticSteps: skippedSteps || [],
+                  }));
+                  setCurrentStep(2);
+                }
               }}
               deviceType={tradeInData.deviceInfo?.deviceType}
               deviceModel={tradeInData.deviceInfo?.deviceModel}
@@ -2424,9 +2488,9 @@ export default function Evaluation() {
                 setTradeInData(prev => ({
                   ...prev,
                   skippedCosmeticSteps: skippedSteps,
-                  // isPriceConditional est maintenant calculé par un useEffect centralisé
                 }));
               }}
+              stepsToRetake={cosmeticStepsToRetake.length > 0 ? cosmeticStepsToRetake : undefined}
               />
             </div>
           )}
@@ -2439,9 +2503,18 @@ export default function Evaluation() {
                 <p className="text-purple-600">Tests automatiques des fonctionnalités par intelligence artificielle</p>
               </div>
               <SequentialFeatureTest
-              onBack={() => setCurrentStep(1)}
+              onBack={() => {
+                // En mode revalidation, retourner aux résultats
+                if (functionalTestsToRetake.length > 0) {
+                  setFunctionalTestsToRetake([]);
+                  setCurrentStep(5);
+                } else {
+                  setCurrentStep(1);
+                }
+              }}
               onContinue={handleFeatureSubmit}
               deviceInfo={tradeInData.deviceInfo}
+              testsToRetake={functionalTestsToRetake.length > 0 ? functionalTestsToRetake : undefined}
               />
             </div>
           )}
@@ -2959,12 +3032,16 @@ export default function Evaluation() {
                 // Guider l'utilisateur vers la première étape ignorée
                 // step 1 = cosmétique (GuidedPhotoCapture), step 2 = fonctionnel (SequentialFeatureTest)
                 if ((tradeInData.skippedCosmeticSteps || []).length > 0) {
+                  // Définir les étapes cosmétiques à refaire
+                  setCosmeticStepsToRetake(tradeInData.skippedCosmeticSteps || []);
                   toast({
                     title: "Validation requise",
                     description: `${tradeInData.skippedCosmeticSteps?.length} étape(s) cosmétique(s) à valider`,
                   });
                   setCurrentStep(1); // Étape 2: Analyse cosmétique (GuidedPhotoCapture)
                 } else if ((tradeInData.skippedFunctionalTests || []).length > 0) {
+                  // Définir les tests fonctionnels à refaire
+                  setFunctionalTestsToRetake(tradeInData.skippedFunctionalTests || []);
                   toast({
                     title: "Validation requise",
                     description: `${tradeInData.skippedFunctionalTests?.length} test(s) fonctionnel(s) à valider`,
@@ -3371,12 +3448,16 @@ export default function Evaluation() {
                   // Guider l'utilisateur vers la première étape ignorée
                   // step 1 = cosmétique (GuidedPhotoCapture), step 2 = fonctionnel (SequentialFeatureTest)
                   if ((tradeInData.skippedCosmeticSteps || []).length > 0) {
+                    // Définir les étapes cosmétiques à refaire
+                    setCosmeticStepsToRetake(tradeInData.skippedCosmeticSteps || []);
                     toast({
                       title: "Validation requise",
                       description: `${tradeInData.skippedCosmeticSteps?.length} étape(s) cosmétique(s) à valider`,
                     });
                     setCurrentStep(1); // Étape 2: Analyse cosmétique (GuidedPhotoCapture)
                   } else if ((tradeInData.skippedFunctionalTests || []).length > 0) {
+                    // Définir les tests fonctionnels à refaire
+                    setFunctionalTestsToRetake(tradeInData.skippedFunctionalTests || []);
                     toast({
                       title: "Validation requise",
                       description: `${tradeInData.skippedFunctionalTests?.length} test(s) fonctionnel(s) à valider`,

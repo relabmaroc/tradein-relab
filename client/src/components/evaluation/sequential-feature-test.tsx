@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -50,6 +50,7 @@ interface SequentialFeatureTestProps {
   onContinue: (checklist: Record<string, boolean>, skippedTests?: string[]) => void;
   deviceInfo?: any;
   onSkippedTestsChange?: (skippedTests: string[]) => void;
+  testsToRetake?: string[]; // Si défini, ne montre que ces tests (mode revalidation)
 }
 
 // Liste de tests disponibles - flux séquentiel prédéfini
@@ -91,11 +92,19 @@ const SEQUENTIAL_TESTS: PhotoTest[] = [
   }
 ];
 
-export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, onSkippedTestsChange }: SequentialFeatureTestProps) {
+export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, onSkippedTestsChange, testsToRetake }: SequentialFeatureTestProps) {
   const { toast } = useToast();
   const [tests, setTests] = useState<PhotoTest[]>(SEQUENTIAL_TESTS);
   const [skippedTests, setSkippedTests] = useState<Set<string>>(new Set());
   const [currentTestIndex, setCurrentTestIndex] = useState(0);
+  
+  // Filtrer les tests si testsToRetake est défini (mode revalidation)
+  const activeTests = useMemo(() => {
+    if (testsToRetake && testsToRetake.length > 0) {
+      return tests.filter(test => testsToRetake.includes(test.test_id));
+    }
+    return tests;
+  }, [testsToRetake, tests]);
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -105,7 +114,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [captureMode, setCaptureMode] = useState<'camera' | 'upload'>('camera');
   
-  const currentTest = tests[currentTestIndex];
+  const currentTest = activeTests[currentTestIndex];
   
   // Charger les configurations de tests sauvegardées
   useEffect(() => {
@@ -381,13 +390,13 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   
   // Passer au test suivant
   const goToNextTest = () => {
-    if (currentTestIndex < tests.length - 1) {
+    if (currentTestIndex < activeTests.length - 1) {
       setCurrentTestIndex(currentTestIndex + 1);
       setIsCapturing(false);
       stopCamera();
     } else {
       // Tous les tests sont terminés, préparer les résultats
-      const checklist = tests.reduce((acc, test) => {
+      const checklist = activeTests.reduce((acc, test) => {
         acc[test.test_id] = test.status === 'completed' && test.result?.status === 'functional';
         return acc;
       }, {} as Record<string, boolean>);
@@ -631,7 +640,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                       <div className="w-32 h-32 bg-white rounded-full mx-auto flex items-center justify-center shadow-sm border mb-4">
                         <Smartphone className="h-16 w-16 text-muted-foreground" />
                       </div>
-                      <h3 className="font-medium">Test {currentTestIndex + 1} sur {tests.length}</h3>
+                      <h3 className="font-medium">Test {currentTestIndex + 1} sur {activeTests.length}</h3>
                       <p className="text-sm text-muted-foreground mt-2">Préparez votre appareil et suivez les instructions pour effectuer ce test.</p>
                     </div>
                   </div>
@@ -757,7 +766,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                     )}
                     
                     <div className="pt-4 mt-4 border-t flex justify-end">
-                      {currentTestIndex < tests.length - 1 ? (
+                      {currentTestIndex < activeTests.length - 1 ? (
                         <Button 
                           className="bg-blue-600 hover:bg-blue-700 flex items-center justify-center"
                           onClick={() => {
@@ -775,7 +784,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                           onClick={() => {
                             // Générer la liste de contrôle finale
                             const checklist: Record<string, boolean> = {};
-                            tests.forEach(test => {
+                            activeTests.forEach(test => {
                               checklist[test.test_id] = test.result?.status === 'functional';
                             });
                             onContinue(checklist, Array.from(skippedTests));
@@ -820,7 +829,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
             {/* Barre de progression en bas */}
             <div className="border-t p-4">
               <div className="flex justify-between items-center text-sm text-gray-600">
-                <div>Test {currentTestIndex + 1} sur {tests.length}</div>
+                <div>Test {currentTestIndex + 1} sur {activeTests.length}</div>
                 <div>{currentTest.test_name}</div>
               </div>
             </div>
@@ -838,13 +847,13 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
               Retour
             </Button>
             
-            {currentTest.status === 'completed' && currentTestIndex === tests.length - 1 && (
+            {currentTest.status === 'completed' && currentTestIndex === activeTests.length - 1 && (
               <Button 
                 className="bg-green-600 hover:bg-green-700"
                 onClick={() => {
                   // Générer la liste de contrôle finale
                   const checklist: Record<string, boolean> = {};
-                  tests.forEach(test => {
+                  activeTests.forEach(test => {
                     checklist[test.test_id] = test.result?.status === 'functional';
                   });
                   onContinue(checklist, Array.from(skippedTests));

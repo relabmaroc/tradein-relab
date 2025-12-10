@@ -466,6 +466,14 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       return () => clearTimeout(timerId);
     }
   }, [stepsToRetake]);
+
+  // Normaliser currentStep si activeSteps change et que currentStep dépasse les limites
+  useEffect(() => {
+    if (currentStep >= activeSteps.length) {
+      console.log(`[GuidedPhotoCapture] Normalisation de currentStep (${currentStep} -> 0) car activeSteps.length = ${activeSteps.length}`);
+      setCurrentStep(0);
+    }
+  }, [activeSteps.length]);
   
   // HELPER CENTRALISÉ: Toutes les mutations de photos passent par cette fonction
   // Elle met à jour à la fois l'état ET la ref canonique
@@ -1504,7 +1512,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       });
       
       // Créer un fichier à partir du blob
-      const file = new File([blob], `photo_${currentStepData.id}.jpg`, { type: 'image/jpeg' });
+      const file = new File([blob], `photo_${currentStepData!.id}.jpg`, { type: 'image/jpeg' });
       
       // IMPORTANT: On utilise le fichier original sans prétraitement pour l'analyse
       // pour préserver la qualité de l'image originale
@@ -1519,12 +1527,12 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       // Ajouter la photo à notre collection
       setPhotosWithCanonicalSync(prev => {
         // Remplacer si cette étape a déjà une photo
-        const existing = prev.findIndex(p => p.label === currentStepData.label);
+        const existing = prev.findIndex(p => p.label === currentStepData!.label);
         if (existing >= 0) {
           const newPhotos = [...prev];
           // Préserver le résultat d'analyse existant s'il existe
           newPhotos[existing] = { 
-            label: currentStepData.label, 
+            label: currentStepData!.label, 
             file: originalFile, // Utiliser le fichier original non prétraité pour l'analyse
             preview,
             analysisResult: newPhotos[existing].analysisResult
@@ -1532,7 +1540,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           return newPhotos;
         }
         // Sinon ajouter une nouvelle
-        return [...prev, { label: currentStepData.label, file: originalFile, preview }];
+        return [...prev, { label: currentStepData!.label, file: originalFile, preview }];
       });
       
       // NE PAS arrêter la caméra maintenant - on attend d'abord l'envoi de l'image
@@ -1542,31 +1550,31 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         try {
           // Ajouter des logs de débogage pour comprendre pourquoi l'analyse ne se déclenche pas
           console.log(`DÉBOGAGE CRITIQUE - processCapture appelé en mode "${captureMode}"`);
-          console.log(`DÉBOGAGE CRITIQUE - étape courante: ${currentStep}, label: ${currentStepData.label}`);
+          console.log(`DÉBOGAGE CRITIQUE - étape courante: ${currentStep}, label: ${currentStepData!.label}`);
           
           // Toujours lancer l'analyse immédiatement (indépendamment du mode)
           const currentStepIndex = currentStep;
           
           // Chercher si on a déjà une photo avec un résultat d'analyse pour cette étape
-          const existingPhoto = photos.find(p => p.label === currentStepData.label);
+          const existingPhoto = photos.find(p => p.label === currentStepData!.label);
           const analysisResult = existingPhoto?.analysisResult;
           
           // Créer l'objet photo en préservant les résultats d'analyse existants
           const currentPhoto = { 
-            label: currentStepData.label, 
+            label: currentStepData!.label, 
             file: originalFile, // Utiliser le fichier original non prétraité pour l'analyse
             preview,
             analysisResult: analysisResult
           };
             
-            console.log(`[processCapture] Démarrage analyse pour l'étape ${currentStepIndex}: ${currentStepData.label}${
+            console.log(`[processCapture] Démarrage analyse pour l'étape ${currentStepIndex}: ${currentStepData!.label}${
               analysisResult ? ' (avec analyse précédente préservée)' : ''
             }`);
             
             // D'abord, ajouter ou mettre à jour la photo dans la liste
             setPhotosWithCanonicalSync(prev => {
               const newPhotos = [...prev];
-              const existingIndex = newPhotos.findIndex(p => p.label === currentStepData.label);
+              const existingIndex = newPhotos.findIndex(p => p.label === currentStepData!.label);
               
               if (existingIndex >= 0) {
                 // Remplacer l'existante
@@ -1589,7 +1597,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             if (captureMode === 'sequential') {
               toast({
                 title: 'Lancement de l\'analyse',
-                description: `Analyse IA de ${currentStepData.label} en cours...`,
+                description: `Analyse IA de ${currentStepData!.label} en cours...`,
                 variant: 'default'
               });
               
@@ -2211,8 +2219,9 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   // Récupérer les étapes selon le mode actuel
   const currentSteps = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
   
-  // Récupérer l'étape courante (avec vérification de sécurité)
-  const currentStepData = currentStep < currentSteps.length ? currentSteps[currentStep] : undefined;
+  // Récupérer l'étape courante - normaliser toujours avec modulo pour éviter undefined
+  const normalizedStep = currentSteps.length > 0 ? currentStep % currentSteps.length : 0;
+  const currentStepData = currentSteps[normalizedStep] || currentSteps[0];
   
   // Calculer la progression
   const progress = (photos.length / currentSteps.length) * 100;
@@ -2649,7 +2658,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     );
   }
 
-  const currentPhoto = photos.find(p => p.label === currentStepData.label);
+  const currentPhoto = photos.find(p => p.label === currentStepData!.label);
 
   return (
     <div className="space-y-6">
@@ -2675,9 +2684,9 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           </div>
           <div className="flex-1">
             <h4 className="font-medium">
-              {currentStepData.label} ({currentStep + 1}/{currentSteps.length})
+              {currentStepData!.label} ({currentStep + 1}/{currentSteps.length})
             </h4>
-            <p className="text-sm text-gray-500">{currentStepData.description}</p>
+            <p className="text-sm text-gray-500">{currentStepData!.description}</p>
           </div>
           {/* Contrôle du son */}
           <div 
@@ -2705,11 +2714,11 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
             <div className="flex items-center mb-4">
               <div className="bg-blue-100 p-3 rounded-full text-blue-700 mr-3">
-                {currentStepData.icon}
+                {currentStepData!.icon}
               </div>
               <div>
                 <h4 className="font-medium text-lg text-gray-900">Instructions</h4>
-                <p className="text-gray-600">{currentStepData.instruction}</p>
+                <p className="text-gray-600">{currentStepData!.instruction}</p>
               </div>
             </div>
             
@@ -2839,7 +2848,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
               <div className="relative w-full h-full flex flex-col">
                 <img
                   src={currentPhoto.preview}
-                  alt={`Photo ${currentStepData.label}`}
+                  alt={`Photo ${currentStepData!.label}`}
                   className="max-w-full max-h-80 mx-auto object-contain"
                 />
                 <div className="absolute top-2 right-2 bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
@@ -2975,7 +2984,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                       </>
                     )}
                     {(!captureMode || captureMode === 'photo') && (
-                      <>Positionnez {currentStepData.label.toLowerCase()} au centre du cadre</>
+                      <>Positionnez {currentStepData!.label.toLowerCase()} au centre du cadre</>
                     )}
                   </div>
                 </div>

@@ -2957,8 +2957,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ===== TEST CONFIGURATION ROUTES =====
-  app.get('/api/admin/test-configuration', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+  app.get('/api/admin/test-configuration', authenticate, async (req: Request, res: Response) => {
     try {
+      // Allow admin, mid_admin, and shop admins (roles containing 'admin')
+      const userRole = (req.session as any)?.user?.role || '';
+      if (!userRole.includes('admin')) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+
       const config = await storage.getSystemConfig('test-configuration');
       if (config && config.value) {
         const parsed = typeof config.value === 'string' ? JSON.parse(config.value) : config.value;
@@ -2972,8 +2978,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/admin/test-configuration', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+  app.post('/api/admin/test-configuration', authenticate, async (req: Request, res: Response) => {
     try {
+      // Allow admin, mid_admin, and shop admins (roles containing 'admin')
+      const userRole = (req.session as any)?.user?.role || '';
+      if (!userRole.includes('admin')) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+
       const { testIds, diagnosticMode } = req.body;
       
       if (!testIds || !Array.isArray(testIds)) {

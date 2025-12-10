@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -486,7 +486,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       if (!skipCanonicalUpdate) {
         // D'abord, supprimer les entrées qui ne sont plus dans newPhotos
         const newLabels = new Set(newPhotos.map(p => p.label));
-        for (const key of canonicalPhotosRef.current.keys()) {
+        for (const key of Array.from(canonicalPhotosRef.current.keys())) {
           if (!newLabels.has(key)) {
             console.log(`[setPhotosWithCanonicalSync] Suppression de ${key} de la ref canonique`);
             canonicalPhotosRef.current.delete(key);

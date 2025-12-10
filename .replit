@@ -41,10 +41,6 @@ localPort = 33557
 externalPort = 4200
 
 [[ports]]
-localPort = 34107
-externalPort = 8080
-
-[[ports]]
 localPort = 34611
 externalPort = 5173
 
@@ -69,6 +65,10 @@ localPort = 40743
 externalPort = 8008
 
 [[ports]]
+localPort = 41639
+externalPort = 8080
+
+[[ports]]
 localPort = 42221
 externalPort = 3000
 
@@ -85,4 +85,4 @@ localPort = 46199
 externalPort = 8000
 
 [agent]
-integrations = ["javascript_sendgrid==1.0.0", "javascript_slack==1.0.0", "javascript_websocket==1.0.0", "javascript_anthropic==1.0.0", "javascript_stripe==1.0.0"]
+integrations = ["javascript_sendgrid:1.0.0", "javascript_slack:1.0.0", "javascript_websocket:1.0.0", "javascript_anthropic:1.0.0", "javascript_stripe:1.0.0"]

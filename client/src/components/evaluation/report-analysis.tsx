@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
@@ -105,6 +105,16 @@ export default function ReportAnalysis({
   const [uploadedImage, setUploadedImage] = useState<string | null>(initialImageUrl);
   const [reportData, setReportData] = useState<DeviceReport | null>(initialReportData);
   const { toast } = useToast();
+
+  // Synchroniser avec les props initiales si elles changent (ex: navigation retour)
+  useEffect(() => {
+    if (initialReportData) {
+      setReportData(initialReportData);
+    }
+    if (initialImageUrl) {
+      setUploadedImage(initialImageUrl);
+    }
+  }, [initialReportData, initialImageUrl]);
 
   // Gérer le téléchargement du rapport
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -250,9 +260,9 @@ export default function ReportAnalysis({
             variant: "default"
           });
           
-          // Appeler la fonction de rappel avec les données simulées
+          // Appeler la fonction de rappel avec les données simulées et l'image
           if (onAnalysisComplete) {
-            onAnalysisComplete(simulatedData);
+            onAnalysisComplete(simulatedData, uploadedImage || undefined);
           }
         } else {
           throw new Error(errorMessage);

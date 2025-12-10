@@ -1,0 +1,12 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "La note 'D' est attribuée en raison de la présence d'un éclat (chip) clairement visible sur le verre de l'écran, situé dans le coin inférieur droit. Conformément aux règles, toute fissure ou éclat entraîne automatiquement la note 'D'.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Un petit éclat distinct est visible sur la surface vitrée de l'écran, précisément dans le coin inférieur droit.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. Outre l'éclat, de nombreuses micro-rayures sont visibles sur la partie supérieure de l'écran, notamment autour de la découpe de la caméra et s'étendant vers les bords. Cependant, aucune de ces rayures ne répond aux critères stricts de 'rayure distincte' (profonde et d'au moins 5-7 mm de long) pour être comptabilisée comme telle. La présence de l'éclat est le facteur déterminant pour la note 'D'.",
+  "executionTime": 11417,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1765368608495-626938857.jpeg"
+}

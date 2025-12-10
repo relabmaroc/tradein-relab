@@ -118,6 +118,9 @@ export const convertLabelsToIds = (labels: string[]): string[] => {
   return labels.map(label => labelToIdMap[label] || label);
 };
 
+// Étapes cosmétiques qui PEUVENT être ignorées (seulement l'écran éteint)
+const SKIPPABLE_COSMETIC_STEPS = new Set(['screen-off']);
+
 // Étapes de la capture photo classique - Limité à 6 tests
 const PHOTO_STEPS: TestStep[] = [
   {
@@ -3059,13 +3062,15 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         </Button>
         
         <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            onClick={handleSkipStep}
-            className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
-          >
-            Ignorer (état parfait)
-          </Button>
+          {SKIPPABLE_COSMETIC_STEPS.has(currentSteps[currentStep]?.id) && (
+            <Button 
+              variant="ghost" 
+              onClick={handleSkipStep}
+              className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+            >
+              Ignorer (état parfait)
+            </Button>
+          )}
           
           {currentStep > 0 && (
             <Button 

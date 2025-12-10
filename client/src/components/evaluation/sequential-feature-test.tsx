@@ -548,16 +548,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                           Importer une image
                         </Button>
                         
-                        <div className="pt-3 border-t">
-                          <Button 
-                            variant="ghost"
-                            className="w-full text-amber-600 hover:text-amber-700 hover:bg-amber-50"
-                            onClick={handleSkipTest}
-                          >
-                            <ArrowRight className="h-4 w-4 mr-2" />
-                            Ignorer ce test (fonctionnel présumé)
-                          </Button>
-                        </div>
                       </div>
                     </div>
                   </>

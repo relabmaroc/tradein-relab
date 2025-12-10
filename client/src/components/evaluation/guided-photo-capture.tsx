@@ -2628,6 +2628,25 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   }
 
   // Photo capture mode
+  // Vérification de sécurité: si currentStepData est undefined, retourner une UI par défaut
+  if (!currentStepData) {
+    return (
+      <div className="space-y-6">
+        <Card>
+          <CardContent className="pt-6">
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Erreur de configuration</AlertTitle>
+              <AlertDescription>
+                Impossible de charger l'étape actuelle. Veuillez recharger la page.
+              </AlertDescription>
+            </Alert>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   const currentPhoto = photos.find(p => p.label === currentStepData.label);
 
   return (

@@ -117,10 +117,20 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   
   const currentTest = activeTests[currentTestIndex];
   
-  // Charger les configurations de tests sauvegardées
+  // Charger les configurations de tests sauvegardées SEULEMENT en mode revalidation
+  // En mode normal (nouvelle évaluation), on commence avec un état frais
   useEffect(() => {
     const loadTestConfigs = async () => {
+      // Si on n'est pas en mode revalidation, on commence frais
+      if (!testsToRetake || testsToRetake.length === 0) {
+        console.log('[Test Configs] Mode nouvelle évaluation - démarrage avec état frais');
+        isInitialLoadRef.current = false;
+        return;
+      }
+      
+      // En mode revalidation, charger les configs sauvegardées
       try {
+        console.log('[Test Configs] Mode revalidation - chargement des configs sauvegardées');
         const response = await fetch('/api/user/test-configs');
         if (response.ok) {
           const { testConfigs } = await response.json();
@@ -132,16 +142,16 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
             if (testConfigs.currentTestIndex !== undefined) {
               setCurrentTestIndex(testConfigs.currentTestIndex);
             }
-            isInitialLoadRef.current = false; // Marquer la première charge comme faite
+            isInitialLoadRef.current = false;
           }
         }
       } catch (error) {
         console.log('[Test Configs] Could not load saved configs, using defaults');
-        isInitialLoadRef.current = false; // Aussi marquer comme faite en cas d'erreur
+        isInitialLoadRef.current = false;
       }
     };
     loadTestConfigs();
-  }, []);
+  }, [testsToRetake]);
   
   // Sauvegarder les configurations de tests
   const saveTestConfigs = async () => {

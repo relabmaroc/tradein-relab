@@ -206,6 +206,8 @@ interface TradeInData {
   skippedCosmeticSteps?: string[]; // ex: ['screen-off', 'back']
   skippedFunctionalTests?: string[]; // ex: ['camera', 'microphone']
   isPriceConditional?: boolean; // true si des étapes sont ignorées
+  // Image du rapport uploadée pour restauration
+  lastUploadedReportImage?: string | null;
 }
 
 export default function Evaluation() {

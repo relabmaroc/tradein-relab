@@ -195,7 +195,7 @@ export default function ReportAnalysis({
         
         // Si une fonction de rappel est fournie, l'appeler avec les données analysées et l'image
         if (onAnalysisComplete) {
-          onAnalysisComplete(resultData, uploadedImage);
+          onAnalysisComplete(resultData, uploadedImage || undefined);
         }
       } else {
         // Gérer le cas où l'analyse a échoué
@@ -217,7 +217,7 @@ export default function ReportAnalysis({
             ios: "17.1.2",
             activationDate: "2023-10-15",
             batteryHealth: "92%",
-            batteryCapacity: 87,
+            batteryCapacity: "87",
             batteryCycles: 156,
             batteryStatus: "Normal",
             storageTotal: 256,

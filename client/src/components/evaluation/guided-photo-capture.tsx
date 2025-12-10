@@ -447,7 +447,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     }
   }, []); // Aucune dépendance - exécuté une seule fois au montage
   
-  // En mode revalidation, restaurer depuis la ref canonique avec un délai pour s'assurer
+  // En mode revalidation, restaurer depuis la ref canonique et positionner au début avec un délai pour s'assurer
   // que cela s'exécute APRÈS tous les resets synchrones
   useEffect(() => {
     if (stepsToRetake && stepsToRetake.length > 0 && canonicalPhotosRef.current.size > 0) {
@@ -460,6 +460,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           grade: p.analysisResult?.grade || p.analysisResult?.overall_grade || 'none'
         })));
         setPhotos(restoredPhotos);
+        // Retourner à la première étape (étape 0) qui correspond à la première étape à refaire
+        setCurrentStep(0);
       }, 0);
       return () => clearTimeout(timerId);
     }
@@ -1190,8 +1192,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       
       // Tous les sons sont désactivés, on ne garde que le feedback visuel
       // Vérifier si l'étape actuelle concerne un écran de smartphone
-      const isScreenRelatedStep = currentStepData.id.includes('screen') || 
-                                  ['connectivity', 'audio', 'battery-test', 'storage-test', 'touch-screen'].includes(currentStepData.id);
+      const isScreenRelatedStep = currentStepData!.id.includes('screen') || 
+                                  ['connectivity', 'audio', 'battery-test', 'storage-test', 'touch-screen'].includes(currentStepData!.id);
       
       // Vérifier les conditions de qualité de l'image
       const isBrightEnough = quality.brightness > 0.4; // Luminosité suffisante
@@ -2209,11 +2211,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   // Récupérer les étapes selon le mode actuel
   const currentSteps = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
   
-  // Normaliser currentStep si nécessaire (ex: après changement de mode)
-  const normalizedStep = currentStep >= currentSteps.length ? 0 : currentStep;
-  
-  // Récupérer l'étape courante
-  const currentStepData = currentSteps[normalizedStep];
+  // Récupérer l'étape courante (avec vérification de sécurité)
+  const currentStepData = currentStep < currentSteps.length ? currentSteps[currentStep] : undefined;
   
   // Calculer la progression
   const progress = (photos.length / currentSteps.length) * 100;

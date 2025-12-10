@@ -40,6 +40,47 @@ Preferred communication style: Simple, everyday language.
 - **Multi-Step Registration with Currency Selection**: Introduced a two-step registration process allowing users to select an immutable currency at account creation, which is then used across the application.
 - **Multi-Currency Uniformization**: Centralized currency configuration per shop, allowing for consistent currency display (e.g., EUR, DHS, USD, GBP) across the dashboard, pricing, and contracts, managed via an Admin settings page.
 
+## Recent Changes (December 10, 2025)
+
+### Critical Bug Fixes - Test Workflow Stability
+
+#### 1. Test Configuration Auto-Skip Bug (RESOLVED)
+- **Problem**: Tests in Step 3 (functional tests) were being auto-marked as "skipped" without user action on new evaluations
+- **Root Cause**: Component was loading saved test configs at mount time for all evaluations, restoring old skipped/completed states
+- **Solution**:
+  - Modified `SequentialFeatureTest` to only load saved test configs when in revalidation mode (`testsToRetake` has values)
+  - In normal mode (new evaluation), component starts with completely fresh state
+  - Added `isInitialLoadRef` flag to prevent race condition on initial mount
+  - **File**: `client/src/components/evaluation/sequential-feature-test.tsx`
+
+#### 2. Report Analysis Results Persistence (RESOLVED)
+- **Problem**: Report analysis results disappeared when navigating back to Step 1 (image and results not shown in "Résultats d'analyse")
+- **Root Cause**: Component initialized with props but didn't synchronize when props changed during navigation
+- **Solution**:
+  - Added `initialReportData` and `initialImageUrl` props to `ReportAnalysis` component
+  - Added `useEffect` hook to sync state with props when they change (handles navigation back scenario)
+  - Added `lastUploadedReportImage` to `TradeInData` interface for image URL persistence
+  - Fixed simulated data callback to pass `imageUrl` parameter (quota exceeded case)
+  - **Files**: `client/src/components/evaluation/report-analysis.tsx`, `client/src/pages/evaluation.tsx`
+  - **Key Implementation**: useEffect dependency on [initialReportData, initialImageUrl] restores data when returning to Step 1
+
+#### 3. GuidedPhotoCapture Navigation Error (RESOLVED)
+- **Problem**: "Erreur de configuration - Impossible de charger l'étape actuelle" error when activeSteps array changed
+- **Root Cause**: currentStep index exceeded bounds of activeSteps array during navigation
+- **Solution**:
+  - Added normalization via modulo to ensure currentStep always stays within bounds
+  - Added useEffect to reset currentStep to 0 when activeSteps.length changes
+  - **File**: `client/src/components/evaluation/guided-photo-capture.tsx`
+
+### Testing Status
+✅ All bugs verified as resolved:
+- New evaluations start with fresh test state (no auto-skip)
+- Report analysis results preserved when navigating back
+- Navigation errors eliminated
+- Application running smoothly on all workflow transitions
+
+---
+
 ## External Dependencies
 
 ### AI Services

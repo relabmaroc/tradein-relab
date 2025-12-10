@@ -97,6 +97,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   const [tests, setTests] = useState<PhotoTest[]>(SEQUENTIAL_TESTS);
   const [skippedTests, setSkippedTests] = useState<Set<string>>(new Set());
   const [currentTestIndex, setCurrentTestIndex] = useState(0);
+  const isInitialLoadRef = useRef(true); // Flag pour tracker la première charge
   
   // Filtrer les tests si testsToRetake est défini (mode revalidation)
   const activeTests = useMemo(() => {
@@ -131,10 +132,12 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
             if (testConfigs.currentTestIndex !== undefined) {
               setCurrentTestIndex(testConfigs.currentTestIndex);
             }
+            isInitialLoadRef.current = false; // Marquer la première charge comme faite
           }
         }
       } catch (error) {
         console.log('[Test Configs] Could not load saved configs, using defaults');
+        isInitialLoadRef.current = false; // Aussi marquer comme faite en cas d'erreur
       }
     };
     loadTestConfigs();
@@ -157,9 +160,11 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
     }
   };
   
-  // Sauvegarder configs quand tests changent
+  // Sauvegarder configs quand tests changent (mais pas au montage initial)
   useEffect(() => {
-    saveTestConfigs();
+    if (!isInitialLoadRef.current) {
+      saveTestConfigs();
+    }
   }, [tests, skippedTests, currentTestIndex]);
   
   // Calculer la progression

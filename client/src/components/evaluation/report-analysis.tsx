@@ -30,9 +30,11 @@ interface ReportAnalysisProps {
   description?: string;
   onBack?: () => void;
   onContinue?: () => void;
-  onAnalysisComplete?: (reportData: DeviceReport) => void;
+  onAnalysisComplete?: (reportData: DeviceReport, imageUrl?: string) => void;
   onSkip?: () => void;
   hideTitle?: boolean; // Option pour cacher le titre du composant
+  initialReportData?: DeviceReport | null; // Résultats déjà analysés à restaurer
+  initialImageUrl?: string | null; // Image déjà uploadée à restaurer
 }
 
 interface DeviceReport {
@@ -95,11 +97,13 @@ export default function ReportAnalysis({
   onContinue,
   onAnalysisComplete,
   onSkip,
-  hideTitle = false // Par défaut, le titre est affiché
+  hideTitle = false, // Par défaut, le titre est affiché
+  initialReportData = null,
+  initialImageUrl = null
 }: ReportAnalysisProps) {
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
-  const [reportData, setReportData] = useState<DeviceReport | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(initialImageUrl);
+  const [reportData, setReportData] = useState<DeviceReport | null>(initialReportData);
   const { toast } = useToast();
 
   // Gérer le téléchargement du rapport
@@ -189,9 +193,9 @@ export default function ReportAnalysis({
           });
         }
         
-        // Si une fonction de rappel est fournie, l'appeler avec les données analysées
+        // Si une fonction de rappel est fournie, l'appeler avec les données analysées et l'image
         if (onAnalysisComplete) {
-          onAnalysisComplete(resultData);
+          onAnalysisComplete(resultData, uploadedImage);
         }
       } else {
         // Gérer le cas où l'analyse a échoué

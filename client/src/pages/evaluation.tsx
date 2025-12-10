@@ -2258,7 +2258,9 @@ export default function Evaluation() {
                 <p className="text-blue-600">Analyse du rapport de sécurité et vérification de l'éligibilité de l'appareil</p>
               </div>
               <ReportAnalysis
-                onAnalysisComplete={(reportData) => {
+                initialReportData={tradeInData.reportData || null}
+                initialImageUrl={tradeInData.lastUploadedReportImage || null}
+                onAnalysisComplete={(reportData, imageUrl) => {
                   console.log("📋 [Step 1] Rapport analysé:", reportData);
                   console.log("🔍 [Step 1] Model extrait:", reportData.model);
                   console.log("📱 [Step 1] Type de model:", typeof reportData.model, "Longueur:", reportData.model?.length);
@@ -2344,6 +2346,7 @@ export default function Evaluation() {
                       ...prev,
                       deviceInfo: deviceInfoData,
                       reportData: reportData,
+                      lastUploadedReportImage: imageUrl || null,
                       testResults: testResults,
                       structuredTestResults: structuredTestResults
                       // NE PAS fixer evaluationValue ici - laisser le useEffect-Battery la calculer avec les ajustements!

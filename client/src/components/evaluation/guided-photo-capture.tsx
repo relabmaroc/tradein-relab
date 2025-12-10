@@ -103,6 +103,21 @@ interface TestStep {
   analysisPrompt?: string; // Prompt spécifique pour l'analyse Gemini
 }
 
+// Mapping des labels aux IDs pour convertir les labels stockés en IDs de step
+export const getLabelToIdMap = (): Record<string, string> => {
+  const map: Record<string, string> = {};
+  PHOTO_STEPS.forEach(step => {
+    map[step.label] = step.id;
+  });
+  return map;
+};
+
+// Convertir les labels en IDs (utiliser quand stepsToRetake est passé avec des labels)
+export const convertLabelsToIds = (labels: string[]): string[] => {
+  const labelToIdMap = getLabelToIdMap();
+  return labels.map(label => labelToIdMap[label] || label);
+};
+
 // Étapes de la capture photo classique - Limité à 6 tests
 const PHOTO_STEPS: TestStep[] = [
   {
@@ -416,7 +431,11 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   // Filtrer les étapes si stepsToRetake est défini (mode revalidation)
   const activeSteps = useMemo(() => {
     if (stepsToRetake && stepsToRetake.length > 0) {
-      return PHOTO_STEPS.filter(step => stepsToRetake.includes(step.id));
+      const filtered = PHOTO_STEPS.filter(step => stepsToRetake.includes(step.id));
+      console.log('[GuidedPhotoCapture] Mode revalidation - stepsToRetake:', stepsToRetake);
+      console.log('[GuidedPhotoCapture] Étapes filtrées (activeSteps):', filtered.map(s => s.id));
+      // Retourner les étapes filtrées, ou PHOTO_STEPS si aucun match (fallback de sécurité)
+      return filtered.length > 0 ? filtered : PHOTO_STEPS;
     }
     return PHOTO_STEPS;
   }, [stepsToRetake]);

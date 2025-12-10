@@ -78,6 +78,7 @@ import PhotoCapture from "@/components/evaluation/photo-capture";
 import GuidedPhotoCapture from "@/components/evaluation/guided-photo-capture";
 import PhotoReport from "@/components/evaluation/photo-report-generation";
 import ReportAnalysis from "@/components/evaluation/report-analysis";
+import { convertLabelsToIds } from "@/components/evaluation/guided-photo-capture";
 import FeatureTest from "@/components/evaluation/feature-test";
 import SequentialFeatureTest from "@/components/evaluation/sequential-feature-test";
 import EvaluationResults from "@/components/evaluation/evaluation-results";
@@ -3065,15 +3066,16 @@ export default function Evaluation() {
                 // Guider l'utilisateur vers la première étape ignorée
                 // step 1 = cosmétique (GuidedPhotoCapture), step 2 = fonctionnel (SequentialFeatureTest)
                 if ((tradeInData.skippedCosmeticSteps || []).length > 0) {
-                  // Définir les étapes cosmétiques à refaire
-                  setCosmeticStepsToRetake(tradeInData.skippedCosmeticSteps || []);
+                  // Convertir les labels en IDs pour GuidedPhotoCapture
+                  const stepIds = convertLabelsToIds(tradeInData.skippedCosmeticSteps || []);
+                  setCosmeticStepsToRetake(stepIds);
                   toast({
                     title: "Validation requise",
-                    description: `${tradeInData.skippedCosmeticSteps?.length} étape(s) cosmétique(s) à valider`,
+                    description: `${stepIds.length} étape(s) cosmétique(s) à valider`,
                   });
                   setCurrentStep(1); // Étape 2: Analyse cosmétique (GuidedPhotoCapture)
                 } else if ((tradeInData.skippedFunctionalTests || []).length > 0) {
-                  // Définir les tests fonctionnels à refaire
+                  // Définir les tests fonctionnels à refaire (les tests utilisent déjà les bons IDs)
                   setFunctionalTestsToRetake(tradeInData.skippedFunctionalTests || []);
                   toast({
                     title: "Validation requise",

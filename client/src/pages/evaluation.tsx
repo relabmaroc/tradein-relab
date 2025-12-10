@@ -1815,8 +1815,8 @@ export default function Evaluation() {
       // Réinitialiser le mode revalidation
       setFunctionalTestsToRetake([]);
       
-      // Retourner aux résultats (étape 5)
-      setCurrentStep(5);
+      // Retourner aux résultats (étape 5 = currentStep 4)
+      setCurrentStep(4);
       return;
     }
     
@@ -2446,7 +2446,7 @@ export default function Evaluation() {
                 // En mode revalidation, retourner aux résultats
                 if (cosmeticStepsToRetake.length > 0) {
                   setCosmeticStepsToRetake([]);
-                  setCurrentStep(5);
+                  setCurrentStep(4); // Étape 5: Résultats
                 } else {
                   setCurrentStep(0);
                 }
@@ -2488,8 +2488,8 @@ export default function Evaluation() {
                   // Réinitialiser le mode revalidation
                   setCosmeticStepsToRetake([]);
                   
-                  // Retourner aux résultats (étape 5)
-                  setCurrentStep(5);
+                  // Retourner aux résultats (étape 5 = currentStep 4)
+                  setCurrentStep(4);
                 } else {
                   // Mode normal: on passe à l'étape suivante
                   setTradeInData(prev => ({
@@ -2541,7 +2541,7 @@ export default function Evaluation() {
                 // En mode revalidation, retourner aux résultats
                 if (functionalTestsToRetake.length > 0) {
                   setFunctionalTestsToRetake([]);
-                  setCurrentStep(5);
+                  setCurrentStep(4); // Étape 5: Résultats
                 } else {
                   setCurrentStep(1);
                 }

@@ -53,6 +53,7 @@ import {
   insertSubscriptionSchema,
   insertUserSchema
 } from "@shared/schema";
+import { workflowStepConfig as workflowStepConfigTable } from "@shared/schema";
 import { notificationService } from "./notification-service";
 import { pricingService } from "./pricing-service";
 import { notifySlackMinimal } from "./notifySlack";
@@ -3001,6 +3002,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(200).json({ ok: true, message: 'Configuration sauvegardée' });
     } catch (error) {
       console.error('[Test Config] Error saving configuration:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // ===== WORKFLOW STEPS ROUTES =====
+  app.get('/api/admin/workflow-steps', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userRole = (req.session as any)?.user?.role || '';
+      if (!userRole.includes('admin')) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+
+      const steps = await db.query.workflowStepConfig.findMany();
+      res.status(200).json(steps);
+    } catch (error) {
+      console.error('[Workflow Steps] Error fetching steps:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  app.put('/api/admin/workflow-steps/:stepId', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userRole = (req.session as any)?.user?.role || '';
+      if (!userRole.includes('admin')) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+
+      const { stepId } = req.params;
+      const { isEnabled, isRequired } = req.body;
+
+      await db.update(workflowStepConfigTable)
+        .set({ isEnabled: isEnabled !== undefined ? isEnabled : undefined, isRequired: isRequired !== undefined ? isRequired : undefined })
+        .where(eq(workflowStepConfigTable.stepId, stepId));
+
+      res.status(200).json({ ok: true, message: 'Étape mise à jour' });
+    } catch (error) {
+      console.error('[Workflow Steps] Error updating step:', error);
       res.status(500).json({ error: (error as Error).message });
     }
   });

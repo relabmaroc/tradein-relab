@@ -2209,8 +2209,11 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   // Récupérer les étapes selon le mode actuel
   const currentSteps = captureMode === 'photo' ? activeSteps : SEQUENTIAL_TEST_STEPS;
   
+  // Normaliser currentStep si nécessaire (ex: après changement de mode)
+  const normalizedStep = currentStep >= currentSteps.length ? 0 : currentStep;
+  
   // Récupérer l'étape courante
-  const currentStepData = currentSteps[currentStep];
+  const currentStepData = currentSteps[normalizedStep];
   
   // Calculer la progression
   const progress = (photos.length / currentSteps.length) * 100;

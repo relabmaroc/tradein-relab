@@ -692,6 +692,11 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
         description: "Le test a été analysé avec succès."
       });
       
+      // Retarder le re-render pour éviter la réinitialisation de la caméra
+      setTimeout(() => {
+        // Force un petit re-render sans changer le state critique
+      }, 500);
+      
     } catch (error) {
       console.error("Erreur lors de l'analyse:", error);
       

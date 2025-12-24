@@ -61,9 +61,12 @@ export function GeminiAnalysisButton({
           description: `Analyse de ${partType} terminée en ${Math.round(data.result.executionTime / 100) / 10}s`,
         });
         
-        if (onAnalysisComplete) {
-          onAnalysisComplete(data.result);
-        }
+        // Retarder l'appel à onAnalysisComplete pour éviter la réinitialisation de la caméra
+        setTimeout(() => {
+          if (onAnalysisComplete) {
+            onAnalysisComplete(data.result);
+          }
+        }, 500);
       } else {
         setError(data.error || "Erreur lors de l'analyse");
         toast({

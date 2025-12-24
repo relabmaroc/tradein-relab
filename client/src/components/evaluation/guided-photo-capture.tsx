@@ -2177,8 +2177,10 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         variant: 'default'
       });
       
-      // Appeler la fonction de complétion avec les photos enrichies et les étapes ignorées
-      onContinue(photosWithResults, Array.from(skippedSteps));
+      // Retarder l'appel à onContinue pour éviter la réinitialisation de la caméra
+      setTimeout(() => {
+        onContinue(photosWithResults, Array.from(skippedSteps));
+      }, 500);
     } catch (error) {
       console.error('Erreur lors de l\'analyse des photos:', error);
       toast({

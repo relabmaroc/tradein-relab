@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse et mate, avec des reflets diffus mais nets, caractéristique du verre dépoli (frosted glass) utilisé sur les modèles iPhone Pro. Il n'y a pas de texture brossée visible comme pour le titane, ni d'effet miroir comme l'acier inoxydable poli. La couleur est uniforme et l'aspect général correspond à la description du verre mat.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est dans un état impeccable. Aucune rayure, fissure, éclat, décoloration, oxydation ou autre dommage n'est visible sur la surface. L'aspect est uniforme et neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme du verre dépoli (frosted glass) est basée sur l'aspect mat et lisse de la coque arrière, typique des iPhone Pro. L'absence totale de défauts visibles sur cette surface justifie la note A+. Le cadre semble être mat, ce qui, combiné à la coque arrière en verre dépoli et au module caméra, suggère un iPhone 15 Pro ou Pro Max.",
+  "executionTime": 8471,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766593473856-720979844.jpg"
+}

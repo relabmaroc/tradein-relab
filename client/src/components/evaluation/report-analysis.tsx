@@ -203,10 +203,13 @@ export default function ReportAnalysis({
           });
         }
         
-        // Si une fonction de rappel est fournie, l'appeler avec les données analysées et l'image
-        if (onAnalysisComplete) {
-          onAnalysisComplete(resultData, uploadedImage || undefined);
-        }
+        // Retarder l'appel à onAnalysisComplete pour éviter la réinitialisation de la caméra
+        // Le toast s'affiche d'abord, puis le callback est déclenché
+        setTimeout(() => {
+          if (onAnalysisComplete) {
+            onAnalysisComplete(resultData, uploadedImage || undefined);
+          }
+        }, 500);
       } else {
         // Gérer le cas où l'analyse a échoué
         const errorMessage = data.result?.errorMessage || data.error || 'Aucun résultat d\'analyse';
@@ -260,10 +263,12 @@ export default function ReportAnalysis({
             variant: "default"
           });
           
-          // Appeler la fonction de rappel avec les données simulées et l'image
-          if (onAnalysisComplete) {
-            onAnalysisComplete(simulatedData, uploadedImage || undefined);
-          }
+          // Retarder l'appel à onAnalysisComplete pour éviter la réinitialisation de la caméra
+          setTimeout(() => {
+            if (onAnalysisComplete) {
+              onAnalysisComplete(simulatedData, uploadedImage || undefined);
+            }
+          }, 500);
         } else {
           throw new Error(errorMessage);
         }

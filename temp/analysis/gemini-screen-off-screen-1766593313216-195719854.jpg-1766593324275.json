@@ -1,0 +1,29 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'écran présente plusieurs rayures profondes et distinctes (environ 4) clairement visibles, en plus de potentielles micro-rayures, ce qui correspond à la description de la note B (1-4 rayures profondes et distinctes).",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 4,
+  "prominent_scratches": [
+    {
+      "location": "Milieu gauche",
+      "description": "Une longue rayure horizontale, clairement visible, située juste en dessous de l'affichage de l'heure '17:21'."
+    },
+    {
+      "location": "Haut gauche",
+      "description": "Une rayure diagonale distincte partant du bord gauche de l'écran, sous le nom de l'opérateur 'Orange', et se dirigeant vers le centre."
+    },
+    {
+      "location": "Milieu gauche",
+      "description": "Une rayure horizontale plus courte mais distincte, située sous la première rayure horizontale, au-dessus du cercle '15'."
+    },
+    {
+      "location": "Bas milieu gauche",
+      "description": "Une rayure verticale/diagonale courte mais distincte, située à gauche du cercle '15'."
+    }
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de la surface vitrée de l'écran. Les reflets lumineux et les artefacts de l'image ont été distingués des rayures réelles sur l'écran. Aucune fissure ou éclat n'a été identifié.",
+  "executionTime": 10902,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766593313216-195719854.jpg"
+}

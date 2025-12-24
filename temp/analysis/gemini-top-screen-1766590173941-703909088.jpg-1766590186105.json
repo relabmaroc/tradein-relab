@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La tranche présente une surface très brillante avec un effet miroir prononcé. Les reflets sont nets mais légèrement déformants, caractéristiques de l'acier poli. La teinte est un gris foncé/graphite, et l'aspect général est 'massif', correspondant aux propriétés de l'acier inoxydable.",
+  "overall_grade": "A",
+  "grade_justification": "La surface est en excellent état général, très brillante et majoritairement exempte de défauts. Quelques micro-rayures superficielles et extrêmement légères (type 'swirls') sont visibles sous lumière rasante, mais n'altèrent pas l'aspect miroir global ni l'intégrité esthétique.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles et très légères, visibles sous lumière rasante.",
+    "cracks": "Aucun",
+    "discoloration": "Aucune",
+    "oxidation": "Aucune",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie est intacte et conserve son éclat miroir, avec seulement les micro-rayures superficielles mentionnées.",
+  "mic_condition": "Les ouvertures des microphones (éléments circulaires) sont intactes, propres et sans obstruction visible.",
+  "sensors_condition": "Les capteurs (éléments circulaires) sont intacts, propres et sans dommage visible.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, bien définies, sans signe d'usure, d'abrasion ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "La nature hautement polie de l'acier inoxydable rend les moindres marques de surface plus visibles. Les micro-rayures identifiées sont extrêmement légères et n'affectent pas l'intégrité esthétique globale du produit, qui reste de très haute qualité.",
+  "executionTime": 11847,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766590173941-703909088.jpg"
+}

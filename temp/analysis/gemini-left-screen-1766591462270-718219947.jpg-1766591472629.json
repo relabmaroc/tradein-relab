@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La présence du bouton Action (ovale) sur la tranche gauche est un indicateur exclusif et certain du titane brossé pour les modèles d'iPhone récents (15 Pro/Pro Max, 16 Pro/Pro Max). De plus, la surface présente un aspect mat avec des reflets diffus et des traces de doigts temporaires, caractéristiques du titane brossé.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche gauche du téléphone est en excellent état. Après avoir ignoré les traces de doigts et les reflets huileux (caractéristiques normales et temporaires du titane brossé), aucun défaut permanent tel que rayures, fissures, décoloration ou enfoncements n'est visible. Les finitions sont intactes.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition du titane brossé est intacte, sans altération ni abrasion visible. L'aspect mat est uniforme.",
+  "button_condition": "Les boutons de volume et le bouton Action sont en parfait état, bien alignés avec la tranche et sans signe d'usure ou de dommage.",
+  "sim_tray_condition": "Le tiroir SIM est visible et affleure parfaitement la tranche, sans dommage ni déformation.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes et intégrées au design, sans signe d'usure ou de dégradation.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les marques visibles sur la surface sont des traces de doigts et des reflets gras, qui sont inhérents au titane brossé et ne sont pas considérés comme des défauts permanents. Elles peuvent être facilement nettoyées. L'état général est impeccable pour cette section.",
+  "executionTime": 10215,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591462270-718219947.jpg"
+}

@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La surface est extrêmement brillante avec un effet miroir prononcé, reflétant l'environnement de manière déformée. La teinte est un gris froid/graphite typique de l'acier inoxydable, et l'aspect général est 'massif' et dense. Il n'y a aucune texture brossée visible ni la surface satinée de l'aluminium anodisé.",
+  "overall_grade": "C",
+  "grade_justification": "Le cadre en acier inoxydable poli présente plusieurs rayures visibles et distinctes, notamment une rayure en forme de 'X' près du centre-gauche et d'autres rayures fines mais claires sur la surface. Ces imperfections sont trop nombreuses et visibles pour un grade supérieur, mais il n'y a pas de dommages majeurs comme des enfoncements profonds ou de l'oxydation.",
+  "damages": {
+    "scratches": "Multiples rayures visibles sur la surface polie, incluant une rayure en forme de 'X' et plusieurs autres rayures fines mais distinctes.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie est présente et brillante, mais son intégrité esthétique est altérée par les rayures mentionnées.",
+  "mic_condition": "Non visible sur cette tranche.",
+  "sensors_condition": "Non visible sur cette tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne ne sont pas clairement discernables ou endommagées sur cette vue latérale très réfléchissante.",
+  "protective_film": "Absent",
+  "assessment_notes": "La nature hautement réfléchissante de l'acier inoxydable poli rend les rayures particulièrement apparentes. La rayure en 'X' est la plus notable et contribue significativement à la dégradation du grade.",
+  "executionTime": 9060,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591480776-289719879.jpg"
+}

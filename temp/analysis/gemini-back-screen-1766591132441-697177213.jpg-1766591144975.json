@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse avec un fini mat/satiné, typique du verre dépoli. Les reflets sont nets mais diffus, et il n'y a aucune texture de brossage visible. Le cadre du téléphone, bien que non le matériau principal de la coque arrière, est très brillant et réfléchissant, ce qui est cohérent avec de l'acier inoxydable poli, souvent associé à un dos en verre sur les modèles iPhone Pro.",
+  "overall_grade": "B",
+  "grade_justification": "La coque arrière en verre est en excellent état, sans rayures majeures ni fissures. Cependant, le cadre en acier inoxydable présente de légers éclats/éraflures visibles sur les coins (en bas à droite et en haut à droite du cadre sur l'image), ce qui dégrade légèrement la note globale.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très fines et superficielles sont visibles sur le cadre en acier inoxydable poli, mais la surface en verre arrière est largement exempte de rayures visibles.",
+    "cracks": "Aucun sur la coque arrière en verre. De petits éclats/éraflures sont présents sur le cadre en acier inoxydable, notamment sur le coin inférieur droit et supérieur droit (du cadre, tel qu'il apparaît sur l'image).",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage visible. Quelques reflets et traces de poussière superficielles peuvent être présentes mais ne constituent pas des dommages permanents.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme du verre pour la coque arrière et de l'acier inoxydable pour le cadre (modèle probable iPhone 12/13/14 Pro) a permis de cibler les défauts typiques de ces matériaux. La note 'B' est attribuée principalement en raison des petits éclats/éraflures sur le cadre en acier inoxydable, qui est plus sensible aux chocs que le verre dépoli de la coque arrière, lequel est en très bon état.",
+  "executionTime": 12217,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591132441-697177213.jpg"
+}

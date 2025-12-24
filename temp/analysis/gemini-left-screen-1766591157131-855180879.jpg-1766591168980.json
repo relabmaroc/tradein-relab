@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La présence du bouton Action de forme ovale, situé sous les boutons de volume, est un indicateur exclusif des modèles iPhone 15 Pro/Pro Max et 16 Pro/Pro Max, qui utilisent du titane brossé pour leur tranche. La surface présente également un aspect mat avec des reflets diffus et des traces de doigts temporaires, caractéristiques du titane brossé.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche en titane brossé présente plusieurs micro-rayures visibles et quelques rayures fines sur sa surface. Cependant, il n'y a pas de rayures profondes, de déformations, de fissures ou de décoloration permanente. Les traces de doigts et les reflets huileux, bien que visibles, ont été ignorés conformément aux directives spécifiques pour le titane brossé.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et quelques rayures fines sont visibles sur la surface de la tranche.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition de la tranche est globalement intacte, mais présente des signes d'usure sous forme de fines rayures superficielles.",
+  "button_condition": "Les boutons de volume et le bouton Action sont en excellent état, sans dommage visible, et semblent fonctionner correctement (visuellement affleurants).",
+  "sim_tray_condition": "Le tiroir SIM est visible et semble en bon état, affleurant à la tranche sans signe de dommage ou de déformation.",
+  "antenna_lines_condition": "Les lignes d'antenne sont visibles et semblent en état normal, sans écaillage ni décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les nombreuses traces de doigts et marques huileuses visibles sur la tranche sont des caractéristiques normales et temporaires du titane brossé. Elles n'ont pas été prises en compte comme des défauts pour l'évaluation esthétique, conformément aux instructions spécifiques pour ce matériau.",
+  "executionTime": 11705,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591157131-855180879.jpg"
+}

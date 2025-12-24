@@ -1,0 +1,21 @@
+{
+  "material": "aluminium anodisé",
+  "material_justification": "La surface présente une finition satinée foncée avec des reflets nets mais non miroir. Il n'y a pas de texture brossée distincte avec des lignes parallèles fines, caractéristique du titane. L'aspect général et la nature des abrasions (perte de couleur révélant un matériau plus clair) sont cohérents avec de l'aluminium anodisé.",
+  "overall_grade": "C",
+  "grade_justification": "Le côté droit du téléphone présente plusieurs rayures visibles, dont une proéminente à gauche du bouton d'alimentation. Plus important encore, il y a de multiples zones d'abrasion et d'usure permanente où la finition anodisée foncée a été retirée, révélant le matériau sous-jacent plus clair. Ces défauts constituent une décoloration et une usure réelles, visibles sous tous les angles.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et rayures fines sont visibles sur toute la tranche. Une rayure plus longue et plus profonde est présente juste à gauche du bouton d'alimentation.",
+    "cracks": "Aucun",
+    "discoloration": "Oui, décoloration permanente sous forme d'abrasions où la couche anodisée foncée est usée, exposant le métal plus clair en dessous à plusieurs endroits le long de la tranche.",
+    "oxidation": "Aucun",
+    "other_damages": "Plusieurs marques d'impacts/abrasions sur les bords supérieur et inférieur de la tranche, entraînant une perte de la finition."
+  },
+  "paint_condition": "La finition anodisée est altérée par des rayures et des abrasions, montrant une usure significative et une perte de couleur à plusieurs endroits.",
+  "button_condition": "Le bouton d'alimentation présente des rayures visibles et des signes d'usure, notamment sur son côté gauche où une rayure de la tranche s'étend sur sa surface.",
+  "antenna_lines_condition": "Les lignes d'antenne sont visibles et semblent intactes, faisant partie du design normal du téléphone.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les marques d'usure et les abrasions où la finition anodisée est compromise sont des défauts permanents et non des traces temporaires. Ces éléments sont les principaux contributeurs à la note 'C'.",
+  "executionTime": 13262,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591167026-604374052.jpg"
+}

@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "L'écran présente de nombreuses micro-rayures et une usure générale de surface, visible notamment par la distorsion des reflets et la présence de marques diffuses. Cependant, aucune rayure profonde et distincte (mesurant au moins 5-7 mm de long et clairement visible/profonde) n'est clairement identifiable sur l'image selon les critères stricts fournis. Aucune fissure ou éclat n'est visible.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. La forte réflectivité de l'écran et la présence de nombreuses empreintes digitales et smudges rendent difficile l'identification précise de toutes les micro-rayures, mais l'absence de rayures distinctes (telles que définies par les critères de profondeur et de longueur) est confirmée après un examen minutieux.",
+  "executionTime": 21894,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591121436-206708127.jpg"
+}

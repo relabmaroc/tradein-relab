@@ -2371,6 +2371,10 @@ export default function Evaluation() {
                   });
                 }}
                 onSkip={() => setCurrentStep(1)}
+                onBack={() => {
+                  // Rester à l'étape 0 ou retourner si c'est depuis une autre page
+                  console.log('Back button clicked from report analysis');
+                }}
               />
             </div>
           )}

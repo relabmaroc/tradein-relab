@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse avec une finition mate (frosted glass), caractéristique des modèles iPhone Pro récents. Les reflets sont nets mais diffus, sans l'aspect miroir de l'acier inoxydable poli, ni la texture brossée du titane. L'absence de texture visible et la nature des reflets confirment qu'il s'agit de verre.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général. Elle est exempte de rayures profondes, de fissures, d'éclats, de décolorations ou d'autres dommages cosmétiques majeurs. La surface est propre et uniforme, avec seulement des traces de doigts ou de légères poussières superficielles qui ne sont pas considérées comme des défauts.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Les lentilles de caméra arrière sont propres et sans dommage visible (rayures, fissures). Quelques reflets et très légères traces superficielles peuvent être présentes mais n'indiquent pas de dommage permanent.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme étant du verre (frosted glass) est cohérente avec l'aspect mat et lisse de la coque arrière. L'absence de défauts significatifs contribue à une note globale 'A' (excellent). Le cadre du téléphone, bien que non évalué pour le matériau, semble brillant, ce qui pourrait indiquer de l'acier inoxydable pour un modèle Pro antérieur à l'iPhone 15 Pro, mais cela n'affecte pas l'évaluation de la coque arrière en verre.",
+  "executionTime": 12787,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766590044935-544626131.jpg"
+}

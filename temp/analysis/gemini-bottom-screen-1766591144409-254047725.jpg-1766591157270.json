@@ -1,0 +1,23 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La surface est extrêmement brillante et présente un effet miroir prononcé. Les reflets de l'environnement (pull de la personne, arrière-plan) sont clairement visibles et légèrement déformés, ce qui est caractéristique de l'acier inoxydable poli. La teinte est un gris froid/graphite avec un aspect 'massif', distinct de l'aluminium anodisé qui serait moins miroir et du titane brossé qui serait mat avec une texture visible.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche inférieure présente de multiples micro-rayures superficielles et des marques d'usure légères sur la surface polie, visibles sous différents angles de lumière. Bien qu'il n'y ait pas d'impacts majeurs, de décoloration ou de dommages profonds, la présence de ces nombreuses imperfections sur une finition miroir empêche un grade A ou A+.",
+  "damages": {
+    "scratches": "Multiples micro-rayures superficielles et légères éraflures sont visibles sur la surface polie de l'acier inoxydable, altérant l'effet miroir par endroits.",
+    "impacts": "Aucun impact, coup, enfoncement ou bord écrasé n'est visible.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun signe de décoloration de la finition. Les variations de teinte sont des reflets de l'environnement.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie est altérée par des micro-rayures et des marques d'usure superficielles, mais il n'y a pas de perte de peinture, d'écaillage ou de ternissement généralisé de la couleur.",
+  "port_condition": "Le port de charge apparaît propre et intact, sans rayures profondes, déformation ou signes d'oxydation visible.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et dégagées, sans obstruction ni dommage visible aux perforations.",
+  "microphone_condition": "Le trou du microphone est propre et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation a été effectuée en tenant compte de la nature très réfléchissante de l'acier inoxydable poli, où les moindres imperfections sont plus visibles. Les reflets lumineux ont été soigneusement distingués des défauts permanents. La surface est globalement bien entretenue mais montre une usure cosmétique typique d'une utilisation régulière sur un matériau aussi délicat.",
+  "executionTime": 12541,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591144409-254047725.jpg"
+}

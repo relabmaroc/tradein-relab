@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La surface arrière est mate et lisse, avec des reflets diffus, ce qui est caractéristique du verre dépoli des modèles iPhone Pro (comme l'iPhone 12 Pro, 13 Pro, 14 Pro). L'absence de texture brossée visible exclut le titane. L'aspect mat exclut l'acier inoxydable poli (qui serait miroir) et l'aluminium anodisé (qui aurait un aspect différent). Le cadre brillant visible sur les bords est cohérent avec l'acier inoxydable des modèles Pro, mais la coque arrière principale est en verre.",
+  "overall_grade": "B",
+  "grade_justification": "La coque arrière principale (le panneau de verre dépoli) est en excellent état, sans rayures, éclats ou décolorations visibles. Cependant, une rayure notable est présente sur l'une des lentilles de la caméra arrière, ce qui constitue un défaut significatif et dégrade la note globale de 'parfait' ou 'excellent' à 'bon'.",
+  "damages": {
+    "scratches": "Aucun sur la coque arrière principale. Une rayure/éraflure visible est présente sur la lentille supérieure gauche de la caméra arrière.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "La lentille supérieure gauche présente une rayure/éraflure visible. La lentille inférieure semble avoir de légères marques ou de la poussière. Les autres lentilles et le flash sont propres et sans dommage visible.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme du verre dépoli d'un modèle iPhone Pro est basée sur l'aspect mat et les reflets diffus. La note 'B' est attribuée en raison de l'état impeccable de la coque arrière principale, mais la présence d'une rayure claire sur une lentille de caméra est un défaut qui ne permet pas une note supérieure. Les traces de doigts et reflets de lumière sur la coque arrière ont été ignorés conformément aux règles.",
+  "executionTime": 11536,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591428580-241742558.jpg"
+}

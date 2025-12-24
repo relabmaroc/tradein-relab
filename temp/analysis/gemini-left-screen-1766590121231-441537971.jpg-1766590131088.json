@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La présence du bouton Action (de forme ovale) sur la tranche gauche est un indicateur exclusif des modèles iPhone 15 Pro/Pro Max et 16 Pro/Pro Max, qui utilisent du titane brossé pour leur cadre. De plus, la surface présente une finition mate avec des reflets diffus et une texture subtilement brossée, cohérente avec le titane.",
+  "overall_grade": "A+",
+  "grade_justification": "Le cadre en titane est en parfait état. Aucune rayure, fissure, décoloration permanente ou oxydation n'est visible. Les boutons et le tiroir SIM sont intacts et fonctionnels. La surface est exempte de défauts permanents, respectant la norme A+ pour le titane, où les marques temporaires comme les traces de doigts sont ignorées.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée du titane est intacte, sans altération, abrasion ou écaillage visible.",
+  "button_condition": "Les boutons de volume et le bouton Action sont en parfait état, sans rayures, décoloration ou signes d'usure.",
+  "sim_tray_condition": "Le tiroir SIM est visible et semble en parfait état, bien aligné avec la tranche et sans dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, intactes et bien définies, sans aucune altération ou décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "La présence du bouton Action confirme qu'il s'agit d'un modèle iPhone 15 Pro/Pro Max ou 16 Pro/Pro Max. Les traces de doigts et reflets huileux visibles sur la surface sont des caractéristiques normales et temporaires du titane brossé et n'ont pas été considérées comme des défauts permanents pour le grading. L'état général est exceptionnel, justifiant la note A+.",
+  "executionTime": 9720,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766590121231-441537971.jpg"
+}

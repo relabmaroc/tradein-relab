@@ -1,0 +1,23 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La surface présente une brillance très élevée avec un effet miroir prononcé, reflétant clairement et de manière déformante l'environnement (pull de la personne, arrière-plan). La teinte est un gris froid/graphite, et l'aspect général est 'massif'. Il n'y a aucune texture brossée visible, ni de surface satinée.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche inférieure présente de multiples rayures visibles et, de manière cruciale, au moins deux impacts/enfoncements clairs sur les bords inférieurs gauche et droit du cadre. Ces impacts seuls imposent une note maximale de B.",
+  "damages": {
+    "scratches": "Multiples micro-rayures et quelques rayures plus marquées sont visibles sur toute la surface polie de la tranche inférieure, particulièrement autour du port de charge et sur les zones planes. Ces rayures altèrent l'aspect miroir d'origine.",
+    "impacts": "Un impact/enfoncement est clairement visible sur le coin inférieur gauche du cadre. Un autre impact/enfoncement est également visible sur le coin inférieur droit du cadre.",
+    "cracks": "Aucun",
+    "discoloration": "Aucune décoloration de la finition en acier inoxydable n'est visible. Les variations de couleur sont dues aux reflets et aux ombres.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition en acier inoxydable poli est altérée par les nombreuses rayures et les impacts, qui réduisent son uniformité et son éclat miroir d'origine.",
+  "port_condition": "Le port de charge semble propre et sans dommage structurel majeur, bien qu'il soit entouré de rayures sur le cadre métallique.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs (gauche et droite) semblent propres et dégagées, sans obstruction visible ni déformation.",
+  "microphone_condition": "Le microphone (situé dans l'une des grilles) semble net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les reflets intenses de l'acier inoxydable poli accentuent la visibilité des rayures et des impacts. Les impacts sur les coins sont des défauts structurels clairs et non des effets d'optique.",
+  "executionTime": 12817,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766590097866-56467988.jpg"
+}

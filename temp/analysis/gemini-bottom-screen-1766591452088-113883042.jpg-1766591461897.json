@@ -1,0 +1,23 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La surface présente un effet miroir très brillant avec des reflets déformants, typiques de l'acier inoxydable poli. La teinte est un gris froid/graphite foncé, et il n'y a aucune texture brossée visible ni surface satinée.",
+  "overall_grade": "C",
+  "grade_justification": "La tranche inférieure présente un impact/éclat notable sur le coin droit, où la finition foncée est altérée et le matériau sous-jacent est visible. De multiples rayures sont également présentes sur la surface polie, notamment autour du port de charge et sur le côté droit. Ces défauts, en particulier l'impact avec perte de finition, imposent un grade C maximum.",
+  "damages": {
+    "scratches": "Multiples rayures visibles sur la surface polie, notamment une marque plus prononcée à droite du port de charge et des micro-rayures autour du port.",
+    "impacts": "Un éclat/coup significatif est visible sur le coin inférieur droit, avec une perte de la finition foncée. Un impact mineur pourrait être présent sur le coin gauche, mais moins distinct.",
+    "cracks": "Aucun",
+    "discoloration": "Perte de la finition foncée (décoloration/usure) au niveau de l'impact sur le coin droit.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition foncée est altérée et usée au niveau de l'impact sur le coin droit, révélant le métal sous-jacent. Des signes d'usure générale sont visibles sur les bords.",
+  "port_condition": "Le port de charge présente des micro-rayures autour de son ouverture, mais aucune déformation ou oxydation majeure n'est visible.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont globalement propres, mais quelques petits débris ou poussières sont visibles dans les orifices de la grille droite. Aucune déformation ou dommage structurel n'est apparent.",
+  "microphone_condition": "Le trou du microphone (à gauche) semble propre et non obstrué ou déformé.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'impact sur le coin droit est le défaut le plus critique, car il implique une perte de la finition/peinture, ce qui justifie le grade C. Les rayures supplémentaires confirment ce grade. La nature très réfléchissante du matériau rend les rayures et les impacts particulièrement visibles.",
+  "executionTime": 9807,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591452088-113883042.jpg"
+}

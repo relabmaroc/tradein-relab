@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La tranche présente une surface mate avec des reflets diffus et atténués, non brillante comme l'acier inoxydable poli ni uniformément satinée comme l'aluminium anodisé. La teinte est un gris foncé, cohérente avec les finitions titane des modèles récents. Surtout, la présence de traces de doigts et de marques huileuses est très visible et systématique, ce qui est une caractéristique inhérente au titane brossé et non un défaut. Bien que la texture brossée fine ne soit pas 'nettement' visible en haute résolution sur l'image, l'ensemble des autres critères visuels (matité, couleur, et surtout les traces temporaires) pointe fortement vers le titane.",
+  "overall_grade": "A+",
+  "grade_justification": "Le côté droit du téléphone est en excellent état cosmétique. Après avoir exclu les traces de doigts et les marques huileuses temporaires (caractéristiques du titane brossé), aucune rayure permanente, fissure, décoloration, oxydation ou autre dommage structurel n'est visible. La finition est intacte et uniforme.",
+  "damages": {
+    "scratches": "Aucun (après exclusion des marques temporaires inhérentes au titane)",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (après exclusion des marques temporaires inhérentes au titane)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition gris foncé est uniforme et ne présente aucune altération, abrasion ou usure visible.",
+  "button_condition": "Le bouton power est intact, affleurant à la tranche, et ne présente aucun signe d'usure, de rayure ou de dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et ne montrent aucune décoloration ou dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme titane brossé est basée sur la combinaison de la surface mate, de la teinte foncée et de la présence de traces de doigts/huile temporaires, qui sont des caractéristiques distinctives de ce matériau sur les iPhones Pro récents. Ces marques temporaires ont été ignorées lors de l'évaluation cosmétique, conformément aux directives spécifiques au titane. Le téléphone est dans un état impeccable pour un reconditionnement haut de gamme.",
+  "executionTime": 17725,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766590162851-636129959.jpg"
+}

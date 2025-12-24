@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "Aucune fissure ou éclat n'est visible. Aucune rayure distincte (profonde et longue d'au moins 5-7 mm) n'est clairement identifiable sur la surface de l'écran. La présence de nombreuses réflexions, de poussière et de traces de doigts rend difficile l'identification de micro-rayures, mais aucune rayure ne justifie une note inférieure à 'A' selon les critères stricts de profondeur et de longueur.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. Les nombreuses réflexions de lumière (notamment le motif quadrillé du plafond), la poussière et les traces de doigts sur l'écran masquent potentiellement des micro-rayures et rendent l'identification précise des défauts difficile. La marque verticale blanchâtre visible au centre-droit de l'écran est interprétée comme un résidu ou de la poussière sur la surface de l'écran, et non comme une rayure profonde dans le verre. Aucun autre dommage cosmétique distinct n'est clairement identifiable sur la surface vitrée de l'écran.",
+  "executionTime": 13645,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766590021051-329177532.jpg"
+}

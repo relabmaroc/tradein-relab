@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La tranche présente une surface très brillante avec un effet miroir prononcé. Les reflets de l'environnement (pull de la personne, arrière-plan) sont visibles et légèrement déformés, ce qui est caractéristique de l'acier poli. La teinte est un gris froid et foncé, donnant un aspect 'massif' à la tranche.",
+  "overall_grade": "C",
+  "grade_justification": "La tranche présente plusieurs marques et rayures visibles. Notamment, une abrasion ou un ensemble de rayures en forme de 'X' est clairement visible sur la partie gauche de la tranche, brisant l'effet miroir. D'autres micro-rayures et altérations de la finition polie sont également présentes, indiquant une usure notable de la surface.",
+  "damages": {
+    "scratches": "Plusieurs rayures visibles, dont une abrasion significative en forme de 'X' sur la partie gauche de la tranche supérieure. D'autres fines rayures sont également présentes, altérant la finition miroir.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie est altérée par des rayures et une abrasion, notamment la marque en 'X', qui compromet l'aspect miroir de la surface.",
+  "mic_condition": "Non visible sur cette image (les ouvertures ne sont pas clairement discernables).",
+  "sensors_condition": "Non visible sur cette image (les capteurs ne sont pas clairement discernables).",
+  "antenna_lines_condition": "Non clairement distinguables ou évaluables sur cette image.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation est basée sur la tranche supérieure uniquement. La nature hautement réfléchissante de l'acier inoxydable poli rend les imperfections très visibles. La marque en 'X' est le défaut le plus significatif, indiquant une usure qui dépasse les micro-rayures superficielles.",
+  "executionTime": 12495,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766591190101-568517544.jpg"
+}

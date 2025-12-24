@@ -204,12 +204,12 @@ export default function ReportAnalysis({
         }
         
         // Retarder l'appel à onAnalysisComplete pour éviter la réinitialisation de la caméra
-        // Le toast s'affiche d'abord, puis le callback est déclenché
+        // Le délai doit être assez long pour que le toast disparaisse complètement
         setTimeout(() => {
           if (onAnalysisComplete) {
             onAnalysisComplete(resultData, uploadedImage || undefined);
           }
-        }, 500);
+        }, 1500);
       } else {
         // Gérer le cas où l'analyse a échoué
         const errorMessage = data.result?.errorMessage || data.error || 'Aucun résultat d\'analyse';
@@ -268,7 +268,7 @@ export default function ReportAnalysis({
             if (onAnalysisComplete) {
               onAnalysisComplete(simulatedData, uploadedImage || undefined);
             }
-          }, 500);
+          }, 1500);
         } else {
           throw new Error(errorMessage);
         }

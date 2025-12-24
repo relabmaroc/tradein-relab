@@ -66,7 +66,7 @@ export function GeminiAnalysisButton({
           if (onAnalysisComplete) {
             onAnalysisComplete(data.result);
           }
-        }, 500);
+        }, 1500);
       } else {
         setError(data.error || "Erreur lors de l'analyse");
         toast({

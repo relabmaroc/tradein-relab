@@ -2067,14 +2067,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       // Réinitialiser aussi isAnalyzing pour éviter tout blocage
       setIsAnalyzing(false);
       
-      // S'assurer que la caméra est bien arrêtée après l'analyse
-      if (isCameraActive) {
-        console.log("Arrêt automatique de la caméra après analyse d'une photo");
-        setIsCameraActive(false);
-        setTimeout(() => {
-          stopCamera();
-        }, 100);
-      }
+      // NE PAS arrêter la caméra ici - laisser l'utilisateur continuer à prendre des photos
+      // La caméra sera arrêtée seulement quand l'utilisateur navigue vers une autre étape
     }
   };
 
@@ -2178,9 +2172,11 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       });
       
       // Retarder l'appel à onContinue pour éviter la réinitialisation de la caméra
+      // Le délai doit être assez long pour que le toast s'affiche complètement
+      // et que le parent puisse mettre à jour l'état sans affecter la caméra
       setTimeout(() => {
         onContinue(photosWithResults, Array.from(skippedSteps));
-      }, 500);
+      }, 1500);
     } catch (error) {
       console.error('Erreur lors de l\'analyse des photos:', error);
       toast({

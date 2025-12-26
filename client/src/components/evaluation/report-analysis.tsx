@@ -191,6 +191,7 @@ export default function ReportAnalysis({
           } catch (imeiError) {
             console.error('Erreur de vérification IMEI:', imeiError);
           }
+        } // Missing closing brace for if (resultData.imei...)
 
         // Retarder l'appel à onAnalysisComplete pour éviter la réinitialisation de la caméra
         // Le délai doit être assez long pour que le toast disparaisse complètement

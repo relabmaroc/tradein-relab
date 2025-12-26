@@ -86,6 +86,7 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
   const [tests, setTests] = useState<PhotoTest[]>(PHOTO_TESTS);
   // Utiliser l'index actuel pour le test en cours (approche séquentielle)
   const [currentTestIndex, setCurrentTestIndex] = useState(0);
+  const [selectedTest, setSelectedTest] = useState<PhotoTest | null>(null);
   const [activeTab, setActiveTab] = useState('guide');
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -464,7 +465,7 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
         if (hasBurnIn) defects.push("Traces de brûlures d'image (burn-in OLED)");
         
         // Déterminer le statut global en fonction des défauts
-        let status = 'functional';
+        let status: 'functional' | 'minor_issue' | 'defect' | 'unknown' = 'functional';
         if (hasBurnIn) {
           status = 'defect';
         } else if (hasUniformityIssue || hasColorTint) {

@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière visible présente une surface parfaitement lisse et un fini mat de couleur sombre. Les reflets sont nets mais diffus, ce qui est caractéristique du verre dépoli (frosted glass) utilisé sur de nombreux smartphones premium. L'absence de texture brossée exclut le titane. L'absence d'effet miroir exclut l'acier inoxydable poli. L'aspect général est plus proche du verre mat que de l'aluminium anodisé, qui peut parfois avoir un aspect légèrement plus 'plat' ou moins profond, bien que la distinction soit subtile sans plus de contexte.",
+  "overall_grade": "B",
+  "grade_justification": "La coque arrière présente quelques très légères éraflures superficielles et de fines traces d'usure dans la zone visible. Ces défauts sont mineurs et n'affectent pas l'intégrité structurelle ou l'esthétique de manière significative. L'absence de rayures profondes, d'éclats ou de fissures justifie une note 'Bon'.",
+  "damages": {
+    "scratches": "Quelques très légères éraflures superficielles et de fines traces d'usure sont visibles sur la partie supérieure de la coque arrière exposée.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra non visibles sur l'image.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme du verre mat est basée sur l'aspect lisse, la finition mate et les reflets diffus mais clairs. La présence de légères éraflures superficielles empêche une note supérieure à 'B', mais l'absence de dommages majeurs maintient une bonne évaluation générale.",
+  "executionTime": 17091,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766751157678-557742533.jpg"
+}

@@ -190,34 +190,51 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
       stopCamera();
     };
   }, []);
+
+  // Attacher le stream à l'élément video quand il devient disponible
+  useEffect(() => {
+    if (cameraStream && videoRef.current && isCapturing) {
+      console.log('[Camera] Attaching stream to video element');
+      videoRef.current.srcObject = cameraStream;
+      videoRef.current.play().catch(err => {
+        console.error('[Camera] Error playing video:', err);
+      });
+    }
+  }, [cameraStream, isCapturing]);
   
   // Démarrer la caméra
   const startCamera = async () => {
+    console.log('[Camera] startCamera called');
     try {
       // Arrêter la caméra si elle est déjà active
       stopCamera();
       
-      // Définir les contraintes pour obtenir une bonne qualité d'image
-      const constraints = {
-        video: {
-          width: { ideal: 1920 },
-          height: { ideal: 1080 },
-          facingMode: 'environment'
-        }
-      };
+      console.log('[Camera] Requesting camera access...');
+      // Utiliser des contraintes simples pour une meilleure compatibilité
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: true 
+      });
+      console.log('[Camera] Camera access granted, stream obtained');
       
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      // Le useEffect s'occupera d'attacher le stream à l'élément video
+      // une fois que le composant sera re-rendu avec isCapturing=true
       setCameraStream(stream);
       
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        setIsCapturing(true);
-      }
+      toast({
+        title: "Caméra activée",
+        description: "Prenez une photo claire du test requis."
+      });
     } catch (error) {
-      console.error('Erreur d\'accès à la caméra:', error);
+      console.error('[Camera] Erreur d\'accès à la caméra:', error);
+      
+      let errorMsg = "Veuillez vérifier les permissions de la caméra et réessayer.";
+      if (error instanceof Error) {
+        errorMsg = `${error.name}: ${error.message}`;
+      }
+      
       toast({
         title: "Erreur d'accès à la caméra",
-        description: "Veuillez vérifier les permissions de la caméra et réessayer.",
+        description: errorMsg,
         variant: "destructive"
       });
     }

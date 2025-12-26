@@ -1,0 +1,7 @@
+{
+  "executionTime": 3406,
+  "partType": "right",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "Je m'excuse, mais je ne peux pas effectuer l'inspection esthétique demandée. L'image fournie est une photo d'une personne (un selfie) et ne montre pas le côté droit d'un smartphone (la tranche avec le bouton power) comme spécifié dans les instructions.\n\nPour pouvoir procéder à l'évaluation, j'ai besoin d'une image claire et détaillée du côté droit du téléphone uniquement.\n\nVeuillez fournir l'image correcte pour que je puisse procéder à l'inspection.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766751179355-604325270.jpg"
+}

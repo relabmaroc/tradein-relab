@@ -1,0 +1,22 @@
+{
+  "material": "Non visible",
+  "material_justification": "L'image fournie ne montre aucune partie du smartphone à inspecter. Seule une main et un arrière-plan sont visibles, rendant l'identification du matériau impossible.",
+  "overall_grade": "Non évaluable",
+  "grade_justification": "Impossible d'évaluer l'état cosmétique sans la présence du smartphone dans l'image. Aucun élément visuel du téléphone n'est présent.",
+  "damages": {
+    "scratches": "Non visible",
+    "cracks": "Non visible",
+    "discoloration": "Non visible",
+    "oxidation": "Non visible",
+    "other_damages": "Non visible"
+  },
+  "paint_condition": "Non visible",
+  "mic_condition": "Non visible",
+  "sensors_condition": "Non visible",
+  "antenna_lines_condition": "Non visible",
+  "protective_film": "Non visible",
+  "assessment_notes": "En tant qu'expert certifié en inspection esthétique, je dois signaler que l'image fournie ne contient aucune partie du smartphone à évaluer. L'instruction spécifiait que l'image montrerait 'UNIQUEMENT le haut du téléphone (tranche supérieure avec microphones, capteurs IR, etc.)', mais l'image actuelle représente une personne avec une main levée et un arrière-plan. Par conséquent, aucune évaluation esthétique n'a pu être réalisée. Veuillez fournir l'image correcte du smartphone pour procéder à l'inspection.",
+  "executionTime": 9788,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750037642-580989425.jpg"
+}

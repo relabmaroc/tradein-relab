@@ -1,0 +1,19 @@
+{
+  "material": "autre",
+  "material_justification": "La coque arrière du smartphone n'est pas visible sur l'image fournie, rendant l'identification du matériau impossible.",
+  "overall_grade": "D",
+  "grade_justification": "La coque arrière du smartphone n'est pas visible sur l'image, rendant toute évaluation cosmétique impossible. La note 'D' est attribuée pour respecter le format requis, mais ne reflète pas l'état réel du produit.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Aucune lentille de caméra arrière n'est visible sur l'image.",
+  "protective_film": "Non",
+  "assessment_notes": "L'image fournie ne montre aucune partie de la coque arrière du smartphone. Par conséquent, une évaluation cosmétique basée sur des indices visuels est impossible. Les champs ont été remplis pour adhérer au format JSON obligatoire, mais ne représentent pas une analyse réelle de l'état du téléphone.",
+  "executionTime": 11760,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750016039-301834758.jpg"
+}

@@ -1,0 +1,7 @@
+{
+  "executionTime": 2914,
+  "partType": "left",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "Je suis désolé, mais l'image fournie ne montre pas le côté gauche d'un smartphone. L'image représente une main couvrant un visage, avec un drapeau marocain en arrière-plan.\n\nSans la présence d'un téléphone dans l'image, il m'est impossible de procéder à l'identification du matériau ou à l'évaluation esthétique demandée. Veuillez fournir une image du téléphone pour que je puisse effectuer l'inspection.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750024264-350196412.jpg"
+}

@@ -149,9 +149,9 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
       
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: { 
-          facingMode: 'environment',
-          width: { ideal: 1920 },
-          height: { ideal: 1080 }
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
         } 
       });
       
@@ -1111,12 +1111,12 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
                               {Object.entries(selectedTest.result.components).map(([key, value]) => (
                                 <div key={key} className="flex items-center px-2 py-1.5 rounded-md hover:bg-muted/50">
                                   <div className="mr-3">
-                                    <ComponentStatusIcon status={value.status} />
+                                    <ComponentStatusIcon status={(value as any).status} />
                                   </div>
                                   <div className="flex-1">
                                     <div className="flex justify-between items-center">
                                       <p className="font-medium capitalize">{key}</p>
-                                      <ResultStatusBadge status={value.status} />
+                                      <ResultStatusBadge status={(value as any).status} />
                                     </div>
                                     {value.details && (
                                       <p className="text-xs text-muted-foreground mt-0.5">

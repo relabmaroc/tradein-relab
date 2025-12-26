@@ -1,0 +1,21 @@
+{
+  "material": "Impossible à évaluer",
+  "material_justification": "L'image fournie ne contient aucun smartphone ou partie de smartphone. Elle montre une main et un arrière-plan.",
+  "overall_grade": "Impossible à évaluer",
+  "grade_justification": "Aucun smartphone n'est visible dans l'image pour effectuer une inspection esthétique.",
+  "damages": {
+    "scratches": "Impossible à évaluer",
+    "cracks": "Impossible à évaluer",
+    "discoloration": "Impossible à évaluer",
+    "oxidation": "Impossible à évaluer",
+    "other_damages": "Impossible à évaluer"
+  },
+  "paint_condition": "Impossible à évaluer",
+  "button_condition": "Impossible à évaluer",
+  "antenna_lines_condition": "Impossible à évaluer",
+  "protective_film": "Impossible à évaluer",
+  "assessment_notes": "L'image fournie ne correspond pas aux critères attendus pour l'inspection. Il est impératif de fournir une image montrant le côté droit du téléphone pour que l'évaluation puisse être réalisée.",
+  "executionTime": 6641,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750031948-277938533.jpg"
+}

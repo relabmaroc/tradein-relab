@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A+",
+  "grade_justification": "L'image fournie ne permet pas d'identifier clairement la surface vitrée d'un écran de smartphone. En l'absence de preuves visuelles claires et non ambiguës de rayures, fissures ou autres défauts sur un écran identifiable, l'état est considéré comme parfait selon les critères d'évaluation basés sur l'absence de dommages visibles.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé. L'image ne montre pas de surface d'écran identifiable pour évaluer la présence de fissures ou d'éclats.",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie. Il est impossible de distinguer la surface vitrée de l'écran des éléments de l'arrière-plan ou des artefacts visuels (qui semblent être des plis de peau). Par conséquent, aucun dommage cosmétique (fissures, éclats, rayures distinctes ou micro-rayures) n'a pu être identifié de manière claire et non ambiguë sur un écran. L'évaluation est donc faite par défaut sur l'absence de preuves de défauts. Cette évaluation est limitée par la qualité et le contenu de l'image, qui ne représente pas clairement un écran de smartphone.",
+  "executionTime": 15684,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750301899-644376251.jpg"
+}

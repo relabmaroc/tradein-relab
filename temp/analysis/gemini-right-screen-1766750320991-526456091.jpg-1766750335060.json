@@ -1,0 +1,21 @@
+{
+  "material": "Impossible d'identifier",
+  "material_justification": "L'image fournie ne montre pas le côté droit d'un smartphone. Elle représente une personne dans un environnement extérieur. Par conséquent, il est impossible d'identifier le matériau de la tranche du téléphone selon les critères visuels définis.",
+  "overall_grade": "Impossible d'évaluer",
+  "grade_justification": "L'absence de l'objet à inspecter (le côté droit du smartphone) rend toute évaluation cosmétique impossible. Aucun des critères de jugement (rayures, décoloration, propreté, etc.) ne peut être appliqué sans le visuel du téléphone.",
+  "damages": {
+    "scratches": "Impossible d'évaluer",
+    "cracks": "Impossible d'évaluer",
+    "discoloration": "Impossible d'évaluer",
+    "oxidation": "Impossible d'évaluer",
+    "other_damages": "Impossible d'évaluer"
+  },
+  "paint_condition": "Impossible d'évaluer",
+  "button_condition": "Impossible d'évaluer",
+  "antenna_lines_condition": "Impossible d'évaluer",
+  "protective_film": "Impossible d'évaluer",
+  "assessment_notes": "L'image soumise ne correspond pas à la description attendue pour l'inspection esthétique d'un smartphone. Pour réaliser une évaluation précise et conforme aux standards, une image claire et focalisée sur le côté droit du téléphone est indispensable.",
+  "executionTime": 13332,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750320991-526456091.jpg"
+}

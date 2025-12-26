@@ -148,11 +148,7 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
       }
       
       const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { 
-          facingMode: { ideal: 'environment' },
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        } 
+        video: true
       });
       
       setCameraStream(stream);
@@ -171,9 +167,15 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
       });
     } catch (error) {
       console.error("Erreur d'accès à la caméra:", error);
+      
+      let errorMsg = "Impossible d'accéder à votre caméra. Vérifiez les permissions.";
+      if (error instanceof Error) {
+        errorMsg += ` Détails: ${error.name} - ${error.message}`;
+      }
+
       toast({
         title: "Erreur d'accès à la caméra",
-        description: "Impossible d'accéder à votre caméra. Vérifiez les permissions.",
+        description: errorMsg,
         variant: "destructive"
       });
     }

@@ -1,0 +1,23 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus, non brillants comme l'acier poli ou l'aluminium anodisé. Une texture très fine, caractéristique du brossage, est perceptible. La teinte est un gris foncé/graphite. Des traces de doigts sont visibles, ce qui est courant et superficiel sur le titane brossé, et ne constitue pas un défaut pour ce matériau.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche inférieure est en parfait état. Aucun impact, coup, enfoncement ou bord abîmé n'est visible. La finition est uniforme, sans aucune rayure, décoloration ou signe d'usure. Les éléments fonctionnels (port, grilles) sont impeccables.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les légères marques visibles sont des traces de doigts/huile, ignorées pour le titane brossé)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Finition d'origine intacte, sans altération, abrasion ou usure visible.",
+  "port_condition": "Le port de charge est propre, sans rayures, déformations ou signes d'oxydation. L'intérieur semble dégagé.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres, non obstruées et sans déformation ou dommage visible.",
+  "microphone_condition": "Le trou du microphone est net et dégagé.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation a été réalisée en ignorant les traces de doigts/huile, conformément aux directives pour le titane brossé. Le téléphone présente un état esthétique irréprochable sur cette tranche.",
+  "executionTime": 10947,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750312428-457621275.jpg"
+}

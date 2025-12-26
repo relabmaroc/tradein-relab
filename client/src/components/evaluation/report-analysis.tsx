@@ -192,17 +192,6 @@ export default function ReportAnalysis({
             console.error('Erreur de vérification IMEI:', imeiError);
           }
 
-          toast({
-            title: "Rapport analysé et IMEI vérifié",
-            description: `IMEI ${resultData.imeiVerification?.isValid ? 'valide' : 'invalide'}`,
-          });
-        } else {
-          toast({
-            title: "Rapport analysé",
-            description: `Analyse terminée en ${data.executionTime ? (data.executionTime/1000).toFixed(1) + 's' : 'quelques secondes'}.`,
-          });
-        }
-        
         // Retarder l'appel à onAnalysisComplete pour éviter la réinitialisation de la caméra
         // Le délai doit être assez long pour que le toast disparaisse complètement
         setTimeout(() => {
@@ -256,12 +245,6 @@ export default function ReportAnalysis({
           };
           
           setReportData(simulatedData);
-          
-          toast({
-            title: "Données de test utilisées",
-            description: "L'API a atteint son quota. Utilisation de données simulées pour la démonstration.",
-            variant: "default"
-          });
           
           // Retarder l'appel à onAnalysisComplete pour éviter la réinitialisation de la caméra
           setTimeout(() => {

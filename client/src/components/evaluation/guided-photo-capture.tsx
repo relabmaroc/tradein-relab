@@ -2164,13 +2164,6 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         resultGrade: p.analysisResult?.grade || 'non défini'
       })));
       
-      // Afficher un toast final
-      toast({
-        title: 'Analyse terminée',
-        description: `Toutes les photos ont été analysées avec succès`,
-        variant: 'default'
-      });
-      
       // Retarder l'appel à onContinue pour éviter la réinitialisation de la caméra
       // Le délai doit être assez long pour que le toast s'affiche complètement
       // et que le parent puisse mettre à jour l'état sans affecter la caméra

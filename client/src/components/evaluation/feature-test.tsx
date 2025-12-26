@@ -687,11 +687,6 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
         prev ? { ...prev, status: 'completed', result: simulatedResult } : null
       );
       
-      toast({
-        title: "Analyse terminée",
-        description: "Le test a été analysé avec succès."
-      });
-      
       // Retarder le re-render pour éviter la réinitialisation de la caméra
       setTimeout(() => {
         // Force un petit re-render sans changer le state critique

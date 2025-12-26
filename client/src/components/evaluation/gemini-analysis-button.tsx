@@ -56,11 +56,6 @@ export function GeminiAnalysisButton({
       if (data.success) {
         setResult(data.result);
         
-        toast({
-          title: "Analyse réussie",
-          description: `Analyse de ${partType} terminée en ${Math.round(data.result.executionTime / 100) / 10}s`,
-        });
-        
         // Retarder l'appel à onAnalysisComplete pour éviter la réinitialisation de la caméra
         setTimeout(() => {
           if (onAnalysisComplete) {

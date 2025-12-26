@@ -123,6 +123,17 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
     };
   }, [cameraStream]);
 
+  // Attacher le stream à l'élément video quand il devient disponible
+  useEffect(() => {
+    if (cameraStream && videoRef.current && activeTab === 'camera') {
+      console.log('[Camera] Attaching stream to video element');
+      videoRef.current.srcObject = cameraStream;
+      videoRef.current.play().catch(err => {
+        console.error('[Camera] Error playing video:', err);
+      });
+    }
+  }, [cameraStream, activeTab]);
+
   // Sélectionner un test
   const handleSelectTest = (test: PhotoTest) => {
     setSelectedTest(test);
@@ -141,32 +152,33 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
 
   // Démarrer la caméra
   const startCamera = async () => {
+    console.log('[Camera] startCamera called');
     try {
       if (cameraStream) {
         // Arrêter le flux existant
+        console.log('[Camera] Stopping existing stream');
         cameraStream.getTracks().forEach(track => track.stop());
       }
       
+      console.log('[Camera] Requesting camera access...');
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: true
       });
+      console.log('[Camera] Camera access granted, stream obtained');
       
-      setCameraStream(stream);
-      
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play();
-      }
-      
+      // D'abord changer d'onglet pour que l'élément video soit rendu
       setIsCapturing(true);
       setActiveTab('camera');
+      
+      // Ensuite définir le stream (le useEffect l'attachera à l'élément video)
+      setCameraStream(stream);
       
       toast({
         title: "Caméra activée",
         description: "Veuillez prendre une photo claire du test requis."
       });
     } catch (error) {
-      console.error("Erreur d'accès à la caméra:", error);
+      console.error("[Camera] Erreur d'accès à la caméra:", error);
       
       let errorMsg = "Impossible d'accéder à votre caméra. Vérifiez les permissions.";
       if (error instanceof Error) {

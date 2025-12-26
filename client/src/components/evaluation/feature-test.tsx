@@ -86,7 +86,15 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
   const [tests, setTests] = useState<PhotoTest[]>(PHOTO_TESTS);
   // Utiliser l'index actuel pour le test en cours (approche séquentielle)
   const [currentTestIndex, setCurrentTestIndex] = useState(0);
-  const [selectedTest, setSelectedTest] = useState<PhotoTest | null>(null);
+  // Pretéger contre le fait que setSelectedTest puisse être appelé sur un composant non monté
+  const [selectedTest, setSelectedTest] = useState<PhotoTest | null>(PHOTO_TESTS[0]);
+
+  // Initialiser selectedTest si ce n'est pas fait
+  useEffect(() => {
+    if (!selectedTest && tests.length > 0) {
+      setSelectedTest(tests[currentTestIndex]);
+    }
+  }, [tests, currentTestIndex]);
   const [activeTab, setActiveTab] = useState('guide');
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -118,6 +126,10 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
   // Sélectionner un test
   const handleSelectTest = (test: PhotoTest) => {
     setSelectedTest(test);
+    const index = tests.findIndex(t => t.test_id === test.test_id);
+    if (index !== -1) {
+      setCurrentTestIndex(index);
+    }
     setActiveTab('guide');
     
     // Arrêter le flux caméra si on change de test
@@ -952,10 +964,10 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
                         
                         <div className="grid grid-cols-2 gap-2 w-full">
                           <Button
-                            variant="outline"
+                            variant="primary"
                             onClick={startCamera}
                             disabled={isAnalyzing}
-                            className="flex items-center gap-2"
+                            className="flex items-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
                           >
                             <Camera className="h-4 w-4" />
                             Utiliser la caméra

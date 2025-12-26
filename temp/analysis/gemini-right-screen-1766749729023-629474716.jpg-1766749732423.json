@@ -1,0 +1,7 @@
+{
+  "executionTime": 3039,
+  "partType": "right",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "En tant qu'expert certifié en inspection esthétique de smartphones, je dois vous informer que l'image fournie ne contient pas le côté droit d'un téléphone (tranche avec bouton power) ni aucune autre partie d'un smartphone. L'image montre une personne dans un environnement extérieur.\n\nPar conséquent, il m'est impossible de procéder à l'évaluation esthétique demandée et de remplir le format de réponse JSON. Veuillez fournir une image pertinente du téléphone à inspecter.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766749729023-629474716.jpg"
+}

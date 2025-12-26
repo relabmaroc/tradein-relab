@@ -1,0 +1,7 @@
+{
+  "executionTime": 4557,
+  "partType": "left",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "En tant qu'expert certifié en inspection esthétique de smartphones, je dois vous informer que l'image fournie ne montre **pas** le côté gauche d'un téléphone. L'image présente une personne dans un environnement de café, et aucun smartphone n'est visible pour l'inspection.\n\nMes instructions stipulent clairement : \"L'image fournie montre UNIQUEMENT le côté gauche du téléphone (tranche avec boutons volume et tiroir SIM). Ignore toute autre partie.\" Étant donné que cette condition n'est pas remplie par l'image actuelle, je suis dans l'impossibilité de procéder à l'évaluation du matériau ou de l'état cosmétique d'un smartphone.\n\nVeuillez fournir une image conforme aux exigences pour que je puisse effectuer l'inspection.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750638341-249287232.jpg"
+}

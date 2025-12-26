@@ -1,0 +1,7 @@
+{
+  "executionTime": 3189,
+  "partType": "top",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "Je suis désolé, mais l'image fournie ne montre pas le haut d'un smartphone. L'image représente une personne assise dans un café, avec un auvent et un arrière-plan urbain. Il n'y a aucune partie de téléphone visible dans l'image, ce qui m'empêche d'effectuer l'inspection esthétique demandée.\n\nPour que je puisse procéder à l'évaluation, veuillez fournir une image claire et nette de la tranche supérieure du smartphone, comme spécifié dans les instructions.\n\nEn l'absence de l'objet à inspecter, je ne peux pas remplir le format de réponse attendu avec des informations pertinentes.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766750647017-89283768.jpg"
+}

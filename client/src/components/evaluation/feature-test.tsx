@@ -978,10 +978,11 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
                         
                         <div className="grid grid-cols-2 gap-2 w-full">
                           <Button
-                            variant="primary"
+                            variant="default"
                             onClick={startCamera}
                             disabled={isAnalyzing}
-                            className="flex items-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
+                            className="flex items-center gap-2"
+                            data-testid="button-start-camera"
                           >
                             <Camera className="h-4 w-4" />
                             Utiliser la caméra

@@ -133,6 +133,7 @@ export const tradeIns = pgTable("trade_ins", {
   partsAvailability: jsonb("parts_availability"), // Availability check for required parts
   cannibalizationOptions: jsonb("cannibalization_options"), // Available parts from recycling devices
   customerInfo: jsonb("customer_info"), // Customer information after offer acceptance
+  idDocumentUrl: text("id_document_url"), // URL to stored ID document photo
   // Advanced orchestration fields
   businessFlow: text("business_flow").default("internal"), // internal, external
   businessStep: text("business_step").default("pending"), // Fine-grained workflow steps (e.g., internal.check_parts, external.awaiting_validation_quote)

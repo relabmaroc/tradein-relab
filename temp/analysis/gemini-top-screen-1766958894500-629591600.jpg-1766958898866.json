@@ -1,0 +1,7 @@
+{
+  "executionTime": 4365,
+  "partType": "top",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "En tant qu'expert certifié en inspection esthétique de smartphones, je dois analyser la tranche supérieure du téléphone fournie dans l'image.\n\nCependant, après une analyse minutieuse de l'image fournie et des extraits, je constate que l'image ne contient **aucun smartphone ni aucune de ses parties**, y compris la tranche supérieure avec les microphones, capteurs IR, etc. L'image montre une personne et un arrière-plan, mais aucun appareil à inspecter.\n\nPar conséquent, il m'est impossible de procéder à l'identification du matériau, à l'évaluation cosmétique ou de remplir le format de réponse JSON demandé, car l'objet de l'inspection est absent de l'image.\n\nJe ne peux pas générer de données d'inspection sans la source visuelle nécessaire.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766958894500-629591600.jpg"
+}

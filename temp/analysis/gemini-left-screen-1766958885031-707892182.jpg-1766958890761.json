@@ -1,0 +1,22 @@
+{
+  "material": "Impossible d'évaluer",
+  "material_justification": "L'image fournie ne montre pas de smartphone, mais une personne. Il est impossible d'identifier le matériau de la tranche du téléphone.",
+  "overall_grade": "Impossible d'évaluer",
+  "grade_justification": "L'image ne contient pas le sujet de l'inspection (un smartphone).",
+  "damages": {
+    "scratches": "Impossible d'évaluer",
+    "cracks": "Impossible d'évaluer",
+    "discoloration": "Impossible d'évaluer",
+    "oxidation": "Impossible d'évaluer",
+    "other_damages": "Impossible d'évaluer"
+  },
+  "paint_condition": "Impossible d'évaluer",
+  "button_condition": "Impossible d'évaluer",
+  "sim_tray_condition": "Impossible d'évaluer",
+  "antenna_lines_condition": "Impossible d'évaluer",
+  "protective_film": "Impossible d'évaluer",
+  "assessment_notes": "L'image fournie ne correspond pas à la description attendue. Elle montre une personne et non le côté gauche d'un smartphone. Pour réaliser l'inspection, une image claire et nette de la tranche gauche du téléphone (avec les boutons de volume et le tiroir SIM) est nécessaire.",
+  "executionTime": 5578,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766958885031-707892182.jpg"
+}

@@ -1,0 +1,23 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat distinctif avec des reflets diffus, non brillants comme l'acier poli ni satinés comme l'aluminium anodisé. Une texture très fine de lignes parallèles (brossage) est perceptible sur toute la tranche, visible sous un éclairage rasant. La teinte générale est un gris-bleu profond, typique des finitions en titane. L'absence de reflets nets et la texture brossée confirment le titane.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche inférieure en titane brossé est en excellent état général. Elle présente une ou deux micro-rayures extrêmement superficielles, visibles uniquement sous lumière rasante et n'affectant pas la profondeur de la finition. Aucun impact, coup, enfoncement ou déformation n'est constaté sur les bords ou la surface. La finition est uniforme, sans signe d'usure, de décoloration ou d'altération. Les ports et grilles sont impeccables.",
+  "damages": {
+    "scratches": "Une ou deux micro-rayures très fines et superficielles, localisées sur le côté gauche du port de charge, visibles uniquement sous lumière rasante. Elles ne sont pas marquées et ne traversent pas la finition.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun signe de décoloration permanente de la finition. Les éventuelles traces plus sombres sont interprétées comme des traces de doigts ou résidus gras superficiels, ignorés pour le titane brossé.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition en titane brossé est intacte et uniforme. Il n'y a aucune altération, abrasion visible, ternissement ou écaillage de la surface. Les micro-rayures mentionnées sont superficielles et n'affectent pas la couleur ou l'intégrité de la finition.",
+  "port_condition": "Le port de charge est propre et dégagé. Aucune rayure visible sur les bords intérieurs ou extérieurs du port. Pas de signe d'oxydation ou de débris.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres, sans obstruction par de la poussière ou des débris. Les perforations sont nettes et régulières, sans déformation ni dommage visible sur le métal des grilles.",
+  "microphone_condition": "Le trou du microphone (si distinct des grilles) est clair et non obstrué, sans signe d'enfoncement ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation a été réalisée en considérant les caractéristiques spécifiques du titane brossé, notamment l'ignorance des traces de doigts ou marques grasses superficielles. La présence de micro-rayures très légères est le seul facteur empêchant un grade A+. La finition générale est d'une qualité supérieure, conforme aux attentes pour un reconditionnement haut de gamme.",
+  "executionTime": 13272,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766958405865-741793459.jpg"
+}

@@ -3196,13 +3196,12 @@ export default function Evaluation() {
                         <Button
                           variant="outline"
                           onClick={() => {
-                            setIdDocumentPhoto(null);
-                            setOcrResult(null);
-                            customerInfoForm.reset();
+                            const cameraInput = document.getElementById('id-document-camera');
+                            cameraInput?.click();
                           }}
                           data-testid="button-retake-photo"
                         >
-                          <Upload className="w-4 h-4 mr-2" />
+                          <Camera className="w-4 h-4 mr-2" />
                           Prendre une nouvelle photo
                         </Button>
                       </div>

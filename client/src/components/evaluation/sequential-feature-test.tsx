@@ -21,10 +21,14 @@ import {
   CircleX,
   Circle,
   CheckCircle,
-  Loader2 as Loader
+  Loader2 as Loader,
+  Sun,
+  Focus,
+  Check
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
+import { analyzeImageQuality } from '@/lib/image-analyzer';
 
 interface PhotoTest {
   test_id: string;
@@ -113,6 +117,14 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [captureMode, setCaptureMode] = useState<'camera' | 'upload'>('camera');
+  const analyzeIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [imageQuality, setImageQuality] = useState<{
+    isGoodQuality: boolean;
+    brightness: number;
+    blurriness: number;
+    brightnessFeedback: string;
+    blurrinessFeedback: string;
+  } | null>(null);
   
   const currentTest = activeTests[currentTestIndex];
   
@@ -198,8 +210,45 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
       videoRef.current.play().catch(err => {
         console.error('[Camera] Error playing video:', err);
       });
+      
+      // Démarrer l'analyse de qualité en temps réel
+      if (analyzeIntervalRef.current) {
+        clearInterval(analyzeIntervalRef.current);
+      }
+      analyzeIntervalRef.current = setInterval(() => {
+        analyzeCurrentFrame();
+      }, 500);
     }
+    
+    return () => {
+      if (analyzeIntervalRef.current) {
+        clearInterval(analyzeIntervalRef.current);
+        analyzeIntervalRef.current = null;
+      }
+    };
   }, [cameraStream, isCapturing]);
+  
+  // Analyser la qualité de l'image en temps réel
+  const analyzeCurrentFrame = () => {
+    if (!videoRef.current || !canvasRef.current) return;
+    
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    
+    if (!video.videoWidth || !video.videoHeight) return;
+    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+    
+    const quality = analyzeImageQuality(imageData);
+    setImageQuality(quality);
+  };
   
   // Démarrer la caméra
   const startCamera = async () => {
@@ -678,51 +727,104 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
               </div>
               
               {/* COLONNE DROITE - Caméra / Image / Résultats */}
-              <div className="bg-black min-h-[300px] relative">
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-2 min-h-[350px] flex flex-col">
                 <canvas ref={canvasRef} className="hidden" />
                 
                 {/* Affichage de la caméra */}
                 {isCapturing && (
-                  <video 
-                    ref={videoRef}
-                    className="w-full h-full object-cover absolute inset-0"
-                    autoPlay 
-                    playsInline
-                  />
-                )}
-                
-                {/* Affichage de l'image capturée */}
-                {!isCapturing && currentTest.imageUrl && (
-                  <img 
-                    src={currentTest.imageUrl} 
-                    alt="Photo du test" 
-                    className="w-full h-full object-contain"
-                  />
-                )}
-                
-                {/* Placeholder si pas de caméra ni d'image */}
-                {!isCapturing && !currentTest.imageUrl && (
-                  <div className="flex items-center justify-center h-full bg-gray-100">
-                    <div className="text-center">
-                      <div className="w-20 h-20 bg-muted rounded-full mx-auto flex items-center justify-center mb-4">
-                        <Camera className="h-10 w-10 text-muted-foreground/50" />
+                  <div className="relative flex-1 bg-black rounded overflow-hidden">
+                    <video 
+                      ref={videoRef}
+                      className="w-full h-full object-cover"
+                      autoPlay 
+                      playsInline
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                    
+                    {/* Indicateurs de qualité en overlay */}
+                    {imageQuality && (
+                      <div className="absolute top-2 right-2 left-2 flex flex-wrap gap-1">
+                        <Badge variant={imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'default' : 'destructive'} className="text-xs">
+                          <Sun className="h-3 w-3 mr-1" />
+                          {imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'Luminosité OK' : 'Ajuster luminosité'}
+                        </Badge>
+                        <Badge variant={imageQuality.blurriness < 0.6 ? 'default' : 'destructive'} className="text-xs">
+                          <Focus className="h-3 w-3 mr-1" />
+                          {imageQuality.blurriness < 0.6 ? 'Netteté OK' : 'Améliorer netteté'}
+                        </Badge>
                       </div>
-                      <p className="text-muted-foreground text-sm">Démarrez la caméra pour commencer</p>
+                    )}
+                    
+                    {/* Guide de cadrage */}
+                    <div className="absolute inset-0 border-2 border-dashed border-white opacity-50 m-6 pointer-events-none"></div>
+                    
+                    {/* Message instructif */}
+                    <div className="absolute bottom-2 left-2 right-2 bg-black bg-opacity-50 text-white p-2 rounded text-sm">
+                      <span>Positionnez l'appareil au centre du cadre</span>
                     </div>
                   </div>
                 )}
                 
-                {/* Indicateur d'analyse en arrière-plan (discret, dans le coin) */}
-                {currentTest.status === 'analyzing' && (
-                  <div className="absolute top-4 right-4 bg-blue-600 text-white px-3 py-2 rounded-lg shadow-lg flex items-center">
-                    <Loader className="h-4 w-4 mr-2 animate-spin" />
-                    <span className="text-sm">Analyse en cours...</span>
+                {/* Affichage de l'image capturée */}
+                {!isCapturing && currentTest.imageUrl && (
+                  <div className="relative flex-1">
+                    <img 
+                      src={currentTest.imageUrl} 
+                      alt="Photo du test" 
+                      className="max-w-full max-h-80 mx-auto object-contain"
+                    />
+                    {currentTest.status === 'analyzing' && (
+                      <div className="absolute top-2 right-2 bg-blue-600 text-white px-3 py-2 rounded-lg shadow-lg flex items-center">
+                        <Loader className="h-4 w-4 mr-2 animate-spin" />
+                        <span className="text-sm">Analyse en cours...</span>
+                      </div>
+                    )}
+                    {currentTest.status === 'completed' && (
+                      <div className="absolute top-2 right-2 bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+                        <Check className="h-3 w-3 inline mr-1" /> Photo analysée
+                      </div>
+                    )}
                   </div>
                 )}
+                
+                {/* Placeholder si pas de caméra ni d'image */}
+                {!isCapturing && !currentTest.imageUrl && (
+                  <div className="flex items-center justify-center flex-1 bg-gray-100 rounded">
+                    <div className="text-center px-8 py-12">
+                      <div className="bg-gray-200 w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Camera className="h-12 w-12 text-gray-400" />
+                      </div>
+                      <p className="text-gray-500">Démarrez la caméra pour commencer</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Alertes de qualité d'image */}
+                {isCapturing && imageQuality && !imageQuality.isGoodQuality && (
+                  <Alert variant="default" className="mt-2">
+                    <AlertTitle>Conseils pour la photo</AlertTitle>
+                    <AlertDescription className="text-xs">
+                      {imageQuality.brightness < 0.4 && "Vous pouvez améliorer l'éclairage pour une meilleure qualité. "}
+                      {imageQuality.brightness > 0.8 && "Évitez la lumière directe pour réduire les reflets. "}
+                      {imageQuality.blurriness >= 0.6 && "Tenez l'appareil stable pour améliorer la netteté. "}
+                    </AlertDescription>
+                  </Alert>
+                )}
+                
+                {isCapturing && imageQuality && imageQuality.isGoodQuality && (
+                  <Alert variant="default" className="mt-2 bg-green-50 border-green-200">
+                    <AlertTitle className="text-green-800 flex items-center">
+                      <Check className="h-4 w-4 mr-1" /> Qualité optimale
+                    </AlertTitle>
+                    <AlertDescription className="text-xs text-green-700">
+                      La photo est prête à être capturée. Cliquez sur "Capturer" quand vous êtes prêt.
+                    </AlertDescription>
+                  </Alert>
+                )}
 
-                {/* Si test complété: résultats */}
-                {currentTest.status === 'completed' && currentTest.result && (
-                  <div className="absolute inset-0 bg-white p-6 space-y-4 overflow-auto">
+                {/* Si test complété: résultats (affiché sous l'image) */}
+                {currentTest.status === 'completed' && currentTest.result && !isCapturing && (
+                  <div className="mt-4 border-t border-gray-200 pt-4 space-y-4">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="font-medium text-lg">Résultats</h3>
                       {skippedTests.has(currentTest.test_id) && (
@@ -830,8 +932,8 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                 )}
 
                 {/* En cas d'erreur de traitement */}
-                {currentTest.status === 'failed' && (
-                  <div className="absolute inset-0 bg-white flex items-center justify-center">
+                {currentTest.status === 'failed' && !isCapturing && (
+                  <div className="mt-4 flex items-center justify-center py-8">
                     <div className="text-center space-y-4">
                       <XCircle className="h-8 w-8 mx-auto text-red-600" />
                       <p>Une erreur est survenue lors de l'analyse</p>
@@ -848,9 +950,9 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                   </div>
                 )}
 
-                {/* En cas de traitement en cours */}
-                {currentTest.status === 'processing' && (
-                  <div className="absolute inset-0 bg-gray-100 flex items-center justify-center">
+                {/* En cas de traitement en cours (legacy) */}
+                {currentTest.status === 'processing' && !isCapturing && (
+                  <div className="mt-4 flex items-center justify-center py-8">
                     <div className="text-center">
                       <RefreshCw className="h-8 w-8 animate-spin mx-auto mb-4 text-blue-600" />
                       <p>Analyse en cours, veuillez patienter...</p>

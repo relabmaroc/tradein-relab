@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A",
+  "grade_justification": "L'écran ne présente aucune fissure ni éclat. Aucune rayure profonde et distincte (mesurant au moins 5-7 mm) n'est clairement visible sur la surface. La présence de très légères imperfections diffuses, interprétées comme de très fines micro-rayures à peine visibles, empêche une note A+ mais correspond à la définition d'un grade A.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. Malgré un examen minutieux, aucune rayure ne répond aux critères de profondeur et de longueur (au moins 5-7 mm) pour être classée comme 'distincte'. Les éventuelles imperfections de surface sont considérées comme des micro-rayures très fines et non distinctes.",
+  "executionTime": 13889,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961236618-462307325.jpg"
+}

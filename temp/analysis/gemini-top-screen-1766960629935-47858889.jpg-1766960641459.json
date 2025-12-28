@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'image de la tranche supérieure du téléphone est extrêmement floue, sombre et de très faible résolution. Il est impossible de distinguer une texture brossée (titane) ou un effet miroir (acier inoxydable). La surface apparaît uniforme et sans texture visible, avec une couleur sombre qui pourrait correspondre à de l'aluminium anodisé. En l'absence de critères visuels clairs pour le titane ou l'acier, le matériau est identifié par défaut comme de l'aluminium.",
+  "overall_grade": "A+",
+  "grade_justification": "Aucun défaut (rayures, fissures, décoloration, oxydation, enfoncements) n'est visible sur la tranche supérieure du téléphone. Cependant, cette évaluation est fortement conditionnée par la qualité d'image extrêmement faible de la zone pertinente, qui ne permet pas de détecter des défauts mineurs ou des détails fins.",
+  "damages": {
+    "scratches": "Aucun visible",
+    "cracks": "Aucun visible",
+    "discoloration": "Aucun visible",
+    "oxidation": "Aucun visible",
+    "other_damages": "Aucun visible"
+  },
+  "paint_condition": "Non évaluable. La résolution et la clarté de l'image sont insuffisantes pour juger de l'état de la finition ou de la peinture.",
+  "mic_condition": "Non visibles. Les ouvertures des microphones ne sont pas discernables en raison de la faible résolution de l'image.",
+  "sensors_condition": "Non visibles. Les capteurs IR ou de proximité ne sont pas discernables en raison de la faible résolution de l'image.",
+  "antenna_lines_condition": "Non visibles. Les lignes d'antenne ne sont pas discernables en raison de la faible résolution de l'image.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "L'image fournie est de qualité extrêmement médiocre pour la zone d'inspection (la tranche supérieure du téléphone). La zone est très sombre, floue et de très faible résolution, rendant toute analyse détaillée impossible. L'évaluation 'A+' est attribuée sur la base de l'absence de défauts *visibles* dans ces conditions d'image, mais ne peut en aucun cas être considérée comme une évaluation fiable de l'état cosmétique réel du téléphone. Une inspection physique ou des images de bien meilleure qualité seraient nécessaires pour une évaluation précise.",
+  "executionTime": 11346,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766960629935-47858889.jpg"
+}

@@ -1,0 +1,21 @@
+{
+  "material": "N/A - Aucun téléphone visible",
+  "material_justification": "L'image fournie ne contient pas de smartphone ou de partie de smartphone à inspecter. Elle montre une personne.",
+  "overall_grade": "N/A",
+  "grade_justification": "Impossible d'évaluer l'état cosmétique car aucun téléphone n'est visible dans l'image.",
+  "damages": {
+    "scratches": "N/A",
+    "cracks": "N/A",
+    "discoloration": "N/A",
+    "oxidation": "N/A",
+    "other_damages": "N/A"
+  },
+  "paint_condition": "N/A",
+  "button_condition": "N/A",
+  "antenna_lines_condition": "N/A",
+  "protective_film": "N/A",
+  "assessment_notes": "L'instruction stipule que l'image montre 'UNIQUEMENT le côté droit du téléphone (tranche avec bouton power)', mais l'image réelle est une photo d'une personne. Il n'y a aucun téléphone visible pour effectuer l'inspection.",
+  "executionTime": 5148,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961250227-610164717.jpg"
+}

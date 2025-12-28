@@ -1,0 +1,19 @@
+{
+  "material": "autre",
+  "material_justification": "La coque arrière du smartphone n'est pas visible sur l'image fournie. L'image est prise par le smartphone, montrant la personne qui l'utilise, et non le dos de l'appareil.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière n'étant pas visible sur l'image, il est impossible d'évaluer son état cosmétique. La note A+ est attribuée par défaut car aucun défaut n'est visible, faute de visibilité de la coque.",
+  "damages": {
+    "scratches": "Aucun (la coque arrière n'est pas visible)",
+    "cracks": "Aucun (la coque arrière n'est pas visible)",
+    "discoloration": "Aucun (la coque arrière n'est pas visible)",
+    "oxidation": "Aucun (la coque arrière n'est pas visible)",
+    "other_damages": "Aucun (la coque arrière n'est pas visible)"
+  },
+  "camera_lens_condition": "Les lentilles de caméra arrière ne sont pas visibles sur l'image.",
+  "protective_film": "Présence d'un film/skin incertaine",
+  "assessment_notes": "L'analyse de la coque arrière est impossible car elle n'est pas présente dans l'image. L'image montre la personne utilisant le téléphone, pas le téléphone lui-même. Toutes les évaluations sont basées sur l'absence de visibilité de la coque.",
+  "executionTime": 11309,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766960616808-490622100.jpg"
+}

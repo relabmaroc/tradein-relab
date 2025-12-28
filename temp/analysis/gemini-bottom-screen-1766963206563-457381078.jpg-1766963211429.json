@@ -1,0 +1,23 @@
+{
+  "material": "N/A",
+  "material_justification": "L'image fournie ne montre pas le bas d'un smartphone. Elle représente le visage d'une personne dans un environnement sombre, rendant impossible l'identification du matériau de la tranche inférieure d'un téléphone.",
+  "overall_grade": "N/A",
+  "grade_justification": "L'image ne contient pas de smartphone, il est donc impossible de procéder à une évaluation cosmétique selon les critères définis.",
+  "damages": {
+    "scratches": "N/A",
+    "impacts": "N/A",
+    "cracks": "N/A",
+    "discoloration": "N/A",
+    "oxidation": "N/A",
+    "other_damages": "N/A"
+  },
+  "paint_condition": "N/A",
+  "port_condition": "N/A",
+  "speaker_grills_condition": "N/A",
+  "microphone_condition": "N/A",
+  "protective_film": "N/A",
+  "assessment_notes": "L'image fournie est incorrecte et ne correspond pas à la description attendue (bas d'un smartphone). Veuillez fournir une image pertinente pour que l'inspection puisse être effectuée conformément aux instructions.",
+  "executionTime": 4865,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766963206563-457381078.jpg"
+}

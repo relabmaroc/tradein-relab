@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'image est extrêmement sombre et manque de détails pour identifier le matériau avec certitude. Aucun des critères visuels (texture, reflets spécifiques, couleur précise) pour le titane brossé ou l'acier inoxydable poli n'est clairement visible. Par conséquent, le matériau est considéré comme de l'aluminium par défaut, conformément aux instructions données en cas de doute ou de visibilité insuffisante.",
+  "overall_grade": "A+",
+  "grade_justification": "L'évaluation est impossible en raison de l'extrême obscurité et du manque de détails de l'image fournie. Aucun défaut cosmétique (rayures, fissures, décoloration, oxydation) n'est visible, mais cela est dû à la très faible luminosité et à la résolution insuffisante de la zone pertinente, et non à une confirmation de l'état parfait de la tranche. Le grade 'A+' est attribué par défaut en l'absence de défauts *visibles* sur l'image, mais cette évaluation est non fiable et ne reflète pas l'état réel sans une inspection visuelle adéquate.",
+  "damages": {
+    "scratches": "Aucun (non visible en raison de l'obscurité)",
+    "cracks": "Aucun (non visible en raison de l'obscurité)",
+    "discoloration": "Aucun (non visible en raison de l'obscurité)",
+    "oxidation": "Aucun (non visible en raison de l'obscurité)",
+    "other_damages": "Aucun (non visible en raison de l'obscurité)"
+  },
+  "paint_condition": "Impossible à évaluer en raison de l'obscurité de l'image. Aucune altération ou abrasion n'est visible.",
+  "mic_condition": "Impossible à évaluer, les ouvertures pour microphones ne sont pas visibles.",
+  "sensors_condition": "Impossible à évaluer, les capteurs IR ou de proximité ne sont pas visibles.",
+  "antenna_lines_condition": "Impossible à évaluer, les lignes d'antenne ne sont pas visibles.",
+  "protective_film": "Présence incertaine (non visible en raison de l'obscurité).",
+  "assessment_notes": "L'image est globalement trop sombre et manque de netteté dans la zone censée représenter la tranche supérieure du téléphone. Il est impossible de distinguer les caractéristiques du matériau, les éventuels défauts cosmétiques, ou l'état des composants (micros, capteurs, lignes d'antenne). L'évaluation esthétique est donc compromise et ne peut être considérée comme fiable. Une nouvelle image, bien éclairée et nette, est requise pour toute inspection valide et un grading précis.",
+  "executionTime": 11769,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766963222829-376505707.jpg"
+}

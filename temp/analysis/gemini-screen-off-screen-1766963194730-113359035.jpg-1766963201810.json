@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A+",
+  "grade_justification": "L'image fournie est très sombre et ne révèle aucune rayure, micro-rayure, fissure ou éclat clairement visible sur la surface de l'écran. Conformément aux règles exigeant des preuves claires et non ambiguës, et en l'absence de tout défaut visible, l'écran est classé en état parfait.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie. Les conditions d'éclairage extrêmement faibles de l'image rendent l'identification de tout défaut cosmétique (rayures, micro-rayures) sur l'écran très difficile, voire impossible. Par conséquent, l'absence de défauts visibles ne garantit pas leur absence réelle, mais reflète uniquement ce qui est observable dans les limites de l'image. Cette évaluation ne couvre que l'état cosmétique visible.",
+  "executionTime": 7075,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766963194730-113359035.jpg"
+}

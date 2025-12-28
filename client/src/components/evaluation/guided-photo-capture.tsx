@@ -2782,39 +2782,6 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {/* Indicateurs de qualité */}
-                  {imageQuality && (
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium flex items-center">
-                          <Sun className="h-4 w-4 mr-1" /> Luminosité
-                        </span>
-                        <Badge variant={imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'default' : 'destructive'}>
-                          {Math.round(imageQuality.brightness * 100)}%
-                        </Badge>
-                      </div>
-                      <Progress 
-                        value={imageQuality.brightness * 100} 
-                        className={`h-2 ${imageQuality.brightness > 0.4 && imageQuality.brightness < 0.8 ? 'bg-green-500' : 'bg-red-500'}`}
-                      />
-                      <p className="text-xs text-gray-500">{imageQuality.brightnessFeedback}</p>
-                      
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="text-sm font-medium flex items-center">
-                          <Focus className="h-4 w-4 mr-1" /> Netteté
-                        </span>
-                        <Badge variant={imageQuality.blurriness < 0.6 ? 'default' : 'destructive'}>
-                          {Math.round((1 - imageQuality.blurriness) * 100)}%
-                        </Badge>
-                      </div>
-                      <Progress 
-                        value={(1 - imageQuality.blurriness) * 100} 
-                        className={`h-2 ${imageQuality.blurriness < 0.6 ? 'bg-green-500' : 'bg-red-500'}`}
-                      />
-                      <p className="text-xs text-gray-500">{imageQuality.blurrinessFeedback}</p>
-                    </div>
-                  )}
-                  
                   <div className="flex space-x-2">
                     <Button 
                       variant="outline" 

@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'image fournie est extrêmement sombre et floue, rendant impossible l'identification visuelle du matériau. Aucune texture spécifique (brossage du titane), aucun reflet miroir (acier inoxydable) ni aucun bouton Action (exclusif au titane) n'est discernable. Conformément aux instructions, le matériau est considéré comme 'aluminium' par défaut en l'absence de preuves claires pour le titane ou l'acier.",
+  "overall_grade": "C",
+  "grade_justification": "L'évaluation cosmétique est impossible car aucun téléphone n'est visible de manière claire et détaillée sur l'image fournie. Le grade 'C' est attribué par défaut pour remplir le format requis, mais ne reflète aucune inspection réelle de l'état du produit. Il indique une incapacité à évaluer en raison de la qualité de l'image.",
+  "damages": {
+    "scratches": "Non applicable / Non visible",
+    "cracks": "Non applicable / Non visible",
+    "discoloration": "Non applicable / Non visible",
+    "oxidation": "Non applicable / Non visible",
+    "other_damages": "Non applicable / Non visible"
+  },
+  "paint_condition": "Non applicable / Non visible",
+  "button_condition": "Non applicable / Non visible (aucun bouton n'est visible)",
+  "sim_tray_condition": "Non applicable / Non visible (aucun tiroir SIM n'est visible)",
+  "antenna_lines_condition": "Non applicable / Non visible",
+  "protective_film": "Présence incertaine (aucun détail n'est visible)",
+  "assessment_notes": "L'image fournie est trop sombre et manque de détails pour permettre une inspection esthétique significative du côté gauche du téléphone. Aucun élément distinctif (boutons, tiroir SIM, texture de surface, reflets) n'est visible. Toute évaluation est donc basée sur l'absence d'information plutôt que sur une observation directe.",
+  "executionTime": 10938,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766963214031-831637783.jpg"
+}

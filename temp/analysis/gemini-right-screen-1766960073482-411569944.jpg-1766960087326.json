@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La tranche présente une surface mate avec des reflets diffus et atténués, sans l'effet miroir de l'acier inoxydable poli ni la brillance nette de l'aluminium anodisé. La teinte est un gris très foncé, presque noir, correspondant aux finitions de titane naturel ou noir. Bien que la texture brossée fine ne soit pas 'NETTEMENT visible' en raison de la résolution de l'image, l'aspect général mat et les reflets diffus sont des indicateurs forts du titane brossé.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche droite du téléphone, y compris le bouton power, apparaît en excellent état. Aucune rayure permanente, fissure, décoloration structurelle, oxydation ou dommage marqué n'est visible. Les éventuelles marques ou reflets irréguliers sont considérés comme des traces de doigts ou des marques huileuses temporaires, inhérentes au titane brossé et ne constituant pas des défauts selon les directives.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les variations de brillance sont considérées comme temporaires sur le titane)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition est intacte, sans altération ni abrasion visible. La couleur est uniforme sur toute la tranche.",
+  "button_condition": "Le bouton power est en parfait état, affleurant et sans signe d'usure, de rayure ou de dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont visibles et semblent intactes, sans altération ni dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme titane brossé est basée sur l'aspect mat, les reflets diffus et la couleur sombre. Les traces de doigts ou marques huileuses, si présentes, ont été ignorées conformément aux instructions spécifiques pour le titane, qui ne les considère pas comme des défauts permanents. L'absence de défauts structurels ou esthétiques permanents justifie la note A+.",
+  "executionTime": 13840,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766960073482-411569944.jpg"
+}

@@ -31,7 +31,7 @@ interface PhotoTest {
   test_name: string;
   description: string;
   ai_prompt: string;
-  status?: 'pending' | 'processing' | 'completed' | 'failed';
+  status?: 'pending' | 'processing' | 'completed' | 'failed' | 'analyzing';
   imageUrl?: string;
   result?: TestResult;
 }
@@ -108,7 +108,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   }, [testsToRetake, tests]);
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -280,18 +279,36 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
         
         const file = new File([blob], `test-${currentTest.test_id}.jpg`, { type: 'image/jpeg' });
         const imageUrl = URL.createObjectURL(blob);
+        const testIndex = currentTestIndex;
+        const testId = currentTest.test_id;
         
-        // Mettre à jour l'état du test
+        // Mettre à jour l'état du test avec l'image et statut "analyzing"
         setTests(prev => 
           prev.map((test, index) => 
-            index === currentTestIndex 
-              ? { ...test, status: 'processing', imageUrl } 
+            index === testIndex 
+              ? { ...test, status: 'analyzing', imageUrl } 
               : test
           )
         );
         
-        // Analyser l'image
-        await analyzeImage(file, currentTest.test_id);
+        // Arrêter la caméra
+        stopCamera();
+        
+        // Toast de confirmation
+        toast({
+          title: "Photo capturée",
+          description: "Analyse en arrière-plan...",
+        });
+        
+        // Lancer l'analyse en arrière-plan (sans bloquer)
+        setTimeout(() => {
+          analyzeImageInBackground(file, testId, testIndex);
+        }, 100);
+        
+        // Passer au test suivant immédiatement si pas le dernier
+        if (currentTestIndex < activeTests.length - 1) {
+          setCurrentTestIndex(prev => prev + 1);
+        }
       }, 'image/jpeg', 0.95);
     }
   };
@@ -313,18 +330,33 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
     
     // Créer une URL pour l'aperçu
     const imageUrl = URL.createObjectURL(file);
+    const testIndex = currentTestIndex;
+    const testId = currentTest.test_id;
     
     // Mettre à jour l'état
     setTests(prev => 
       prev.map((test, index) => 
-        index === currentTestIndex
-          ? { ...test, status: 'processing', imageUrl } 
+        index === testIndex
+          ? { ...test, status: 'analyzing' as any, imageUrl } 
           : test
       )
     );
     
-    // Analyser l'image
-    analyzeImage(file, currentTest.test_id);
+    // Toast de confirmation
+    toast({
+      title: "Photo uploadée",
+      description: "Analyse en arrière-plan...",
+    });
+    
+    // Lancer l'analyse en arrière-plan
+    setTimeout(() => {
+      analyzeImageInBackground(file, testId, testIndex);
+    }, 100);
+    
+    // Passer au test suivant immédiatement si pas le dernier
+    if (currentTestIndex < activeTests.length - 1) {
+      setCurrentTestIndex(prev => prev + 1);
+    }
   };
   
   // Ignorer le test actuel
@@ -366,9 +398,9 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
     });
   };
   
-  // Analyser l'image
-  const analyzeImage = async (file: File, testId: string) => {
-    setIsAnalyzing(true);
+  // Analyser l'image en arrière-plan (sans bloquer l'interface)
+  const analyzeImageInBackground = async (file: File, testId: string, testIndex: number) => {
+    console.log(`[Background Analysis] Démarrage analyse pour test ${testId} (index ${testIndex})`);
     
     try {
       // Convertir le fichier en FormData
@@ -383,7 +415,8 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
       // Envoyer à l'API (nouvelle route optimisée pour les tests fonctionnels)
       const response = await fetch('/api/analyze-feature-test', {
         method: 'POST',
-        body: formData
+        body: formData,
+        credentials: 'include'
       });
       
       if (!response.ok) {
@@ -392,22 +425,30 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
       
       const result = await response.json();
       
-      // Mettre à jour l'état
+      console.log(`[Background Analysis] Analyse terminée pour test ${testId}:`, result.status);
+      
+      // Mettre à jour l'état du test spécifique (par index)
       setTests(prev => 
         prev.map((test, index) => 
-          index === currentTestIndex
+          index === testIndex
             ? { ...test, status: 'completed', result } 
             : test
         )
       );
       
+      // Toast de succès
+      toast({
+        title: "Analyse terminée",
+        description: `${activeTests[testIndex]?.test_name || 'Test'}: ${result.status === 'functional' ? 'Fonctionnel' : result.status === 'defect' ? 'Défectueux' : 'Problème mineur'}`,
+      });
+      
     } catch (error) {
-      console.error('Erreur d\'analyse:', error);
+      console.error(`[Background Analysis] Erreur pour test ${testId}:`, error);
       
       // Mettre à jour l'état en cas d'erreur
       setTests(prev => 
         prev.map((test, index) => 
-          index === currentTestIndex
+          index === testIndex
             ? { ...test, status: 'failed' } 
             : test
         )
@@ -415,12 +456,9 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
       
       toast({
         title: "Erreur d'analyse",
-        description: "Une erreur est survenue lors de l'analyse de l'image. Veuillez réessayer.",
+        description: "Une erreur est survenue. Vous pouvez reprendre ce test.",
         variant: "destructive"
       });
-    } finally {
-      setIsAnalyzing(false);
-      stopCamera();
     }
   };
   
@@ -445,6 +483,8 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   const TestStatusBadge = ({ status }: { status?: string }) => {
     if (status === 'completed') {
       return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Complété</Badge>;
+    } else if (status === 'analyzing') {
+      return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 animate-pulse">Analyse...</Badge>;
     } else if (status === 'processing') {
       return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">En cours</Badge>;
     } else if (status === 'failed') {
@@ -613,7 +653,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                     <Button
                       className="flex-1 bg-blue-600 hover:bg-blue-700 flex items-center justify-center"
                       onClick={captureImage}
-                      disabled={isAnalyzing}
+                      disabled={currentTest.status === 'analyzing'}
                     >
                       <Camera className="h-4 w-4 mr-2" />
                       Capturer
@@ -672,13 +712,11 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                   </div>
                 )}
                 
-                {/* Indicateur d'analyse en cours */}
-                {isAnalyzing && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-70">
-                    <div className="text-center text-white px-4 py-2">
-                      <Loader className="h-8 w-8 mx-auto mb-2 animate-spin" />
-                      <p>Analyse en cours...</p>
-                    </div>
+                {/* Indicateur d'analyse en arrière-plan (discret, dans le coin) */}
+                {currentTest.status === 'analyzing' && (
+                  <div className="absolute top-4 right-4 bg-blue-600 text-white px-3 py-2 rounded-lg shadow-lg flex items-center">
+                    <Loader className="h-4 w-4 mr-2 animate-spin" />
+                    <span className="text-sm">Analyse en cours...</span>
                   </div>
                 )}
 

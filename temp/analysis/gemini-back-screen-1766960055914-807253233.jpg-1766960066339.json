@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière visible présente une surface lisse, sombre et légèrement réfléchissante. Il n'y a pas de texture de brossage visible (excluant le titane brossé), ni d'effet miroir intense (excluant l'acier inoxydable poli). La surface n'est pas mate ou satinée comme l'aluminium anodisé typique. L'aspect est cohérent avec une finition en verre brillant, courante sur de nombreux smartphones modernes, offrant une surface uniforme et des reflets nets mais modérés.",
+  "overall_grade": "A",
+  "grade_justification": "Aucun défaut majeur (rayures, fissures, éclats, décoloration, bosses) n'est visible sur la portion de la coque arrière. La surface semble uniforme et bien entretenue. Cependant, en raison de la faible résolution et de la visibilité limitée, une évaluation 'parfaite' (A+) ne peut être confirmée, d'où la note 'A' (excellent).",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra non visibles",
+  "protective_film": "Présence d'un film/skin incertaine",
+  "assessment_notes": "L'identification du matériau comme du verre est basée sur l'aspect lisse et légèrement réfléchissant de la surface. L'absence de défauts visibles, malgré la faible qualité de l'image et la visibilité partielle, conduit à une note 'A'. Il est impossible de confirmer la présence d'un film protecteur ou l'état des lentilles de caméra car elles ne sont pas visibles.",
+  "executionTime": 10265,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766960055914-807253233.jpg"
+}

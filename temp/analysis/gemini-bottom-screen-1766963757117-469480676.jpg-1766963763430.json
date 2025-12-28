@@ -1,0 +1,23 @@
+{
+  "material": "Impossible d'évaluer",
+  "material_justification": "Aucun élément de smartphone visible sur l'image fournie pour identifier le matériau.",
+  "overall_grade": "Impossible d'évaluer",
+  "grade_justification": "L'image ne contient pas le sujet de l'inspection (le bas d'un smartphone).",
+  "damages": {
+    "scratches": "Non visible",
+    "impacts": "Non visible",
+    "cracks": "Non visible",
+    "discoloration": "Non visible",
+    "oxidation": "Non visible",
+    "other_damages": "Non visible"
+  },
+  "paint_condition": "Non visible",
+  "port_condition": "Non visible",
+  "speaker_grills_condition": "Non visible",
+  "microphone_condition": "Non visible",
+  "protective_film": "Non visible",
+  "assessment_notes": "L'image fournie est trop sombre et ne présente aucun élément identifiable d'un smartphone (tranche inférieure, port de charge, grilles). Elle montre principalement le visage d'une personne. Il est donc impossible de réaliser l'inspection esthétique demandée selon les critères établis.",
+  "executionTime": 6312,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766963757117-469480676.jpg"
+}

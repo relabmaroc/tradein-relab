@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'image est extrêmement sombre et floue, rendant impossible l'identification des caractéristiques visuelles distinctives du titane brossé ou de l'acier inoxydable poli (surface mate/brossée, reflets diffus, texture en lignes fines, effet miroir, teinte spécifique). Par conséquent, le matériau par défaut 'aluminium' est choisi, faute de preuves visuelles contraires.",
+  "overall_grade": "D",
+  "grade_justification": "L'image fournie est gravement sous-exposée, floue et manque cruellement de détails, rendant toute évaluation esthétique fiable de la tranche supérieure du smartphone impossible. Aucun critère de jugement (rayures, décoloration, état des ouvertures, etc.) ne peut être appliqué. La note 'D' reflète l'incapacité totale à effectuer l'inspection requise en raison de la qualité de l'image, et non un jugement sur l'état réel du téléphone qui ne peut être déterminé.",
+  "damages": {
+    "scratches": "Non visible en raison de la faible qualité de l'image (sombre et floue).",
+    "cracks": "Non visible en raison de la faible qualité de l'image (sombre et floue).",
+    "discoloration": "Non visible en raison de la faible qualité de l'image (sombre et floue).",
+    "oxidation": "Non visible en raison de la faible qualité de l'image (sombre et floue).",
+    "other_damages": "Non visible en raison de la faible qualité de l'image (sombre et floue)."
+  },
+  "paint_condition": "Impossible à évaluer en raison de la faible luminosité et du flou de l'image. Aucune altération ou abrasion n'est discernable.",
+  "mic_condition": "Les ouvertures pour microphones ne sont pas visibles en raison de la faible qualité de l'image.",
+  "sensors_condition": "Les capteurs IR ou de proximité ne sont pas visibles en raison de la faible qualité de l'image.",
+  "antenna_lines_condition": "Les lignes d'antenne ne sont pas visibles en raison de la faible qualité de l'image.",
+  "protective_film": "Présence incertaine (non visible en raison de la faible qualité de l'image).",
+  "assessment_notes": "L'image est inexploitable pour une inspection esthétique. La tranche supérieure du téléphone est à peine discernable, noyée dans l'obscurité et le flou. Pour toute évaluation future, il est impératif de fournir une image avec un éclairage suffisant, une mise au point nette et une résolution adéquate, permettant de distinguer clairement les textures, les reflets, les ouvertures et les éventuels défauts cosmétiques.",
+  "executionTime": 9423,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766963768594-655878485.jpg"
+}

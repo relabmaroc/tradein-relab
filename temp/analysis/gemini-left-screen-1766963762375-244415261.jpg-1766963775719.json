@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'image est extrêmement sombre et ne permet pas de distinguer les caractéristiques visuelles spécifiques du titane brossé (texture, bouton Action, reflets diffus) ou de l'acier inoxydable poli (effet miroir prononcé). En l'absence de ces repères clairs et de toute visibilité des détails, le matériau par défaut 'aluminium' est choisi conformément aux instructions.",
+  "overall_grade": "A+",
+  "grade_justification": "L'image est trop sombre pour permettre une évaluation esthétique précise. Aucun défaut (rayures, décoloration, dommages) n'est visible sur la tranche du téléphone. Cependant, l'absence de visibilité rend impossible de confirmer l'état parfait ou la présence de micro-défauts. Le grade A+ est attribué par défaut en l'absence de tout défaut visible, mais cette évaluation est fortement conditionnée par la qualité de l'image.",
+  "damages": {
+    "scratches": "Aucun (non visible en raison de l'obscurité)",
+    "cracks": "Aucun (non visible en raison de l'obscurité)",
+    "discoloration": "Aucun (non visible en raison de l'obscurité)",
+    "oxidation": "Aucun (non visible en raison de l'obscurité)",
+    "other_damages": "Aucun (non visible en raison de l'obscurité)"
+  },
+  "paint_condition": "Impossible d'évaluer en raison de l'obscurité de l'image. Aucune altération ou abrasion n'est visible.",
+  "button_condition": "Impossible d'évaluer en raison de l'obscurité de l'image; les boutons (volume, silencieux, Action button) ne sont pas discernables.",
+  "sim_tray_condition": "Impossible d'évaluer en raison de l'obscurité de l'image; le tiroir SIM n'est pas discernable.",
+  "antenna_lines_condition": "Impossible d'évaluer en raison de l'obscurité de l'image; les lignes d'antenne ne sont pas discernables.",
+  "protective_film": "Présence incertaine (impossible à déterminer en raison de l'obscurité).",
+  "assessment_notes": "L'image fournie est extrêmement sombre, rendant toute inspection esthétique détaillée impossible. Aucune caractéristique spécifique du téléphone (boutons, tiroir SIM, texture du matériau, rayures, décoloration) n'est visible. Le grading est basé sur l'absence de défauts *visibles*, mais cela ne peut être considéré comme une évaluation fiable de l'état réel du produit en raison du manque total de visibilité. Une nouvelle image avec un éclairage adéquat est nécessaire pour une inspection conforme aux standards.",
+  "executionTime": 13343,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766963762375-244415261.jpg"
+}

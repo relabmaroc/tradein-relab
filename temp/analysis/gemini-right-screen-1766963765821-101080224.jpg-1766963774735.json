@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'image est extrêmement sombre et manque de détails suffisants pour identifier clairement le matériau. Aucune texture distincte (comme le brossage du titane), aucun motif de reflet spécifique (comme l'effet miroir de l'acier inoxydable) ni aucune teinte claire ne sont visibles. Conformément aux instructions, en cas de doute et d'absence de critères visuels clairs pour le titane ou l'acier, le matériau par défaut est considéré comme de l'aluminium. Cette identification est basée sur l'absence de preuves contraires plutôt que sur une identification positive.",
+  "overall_grade": "A+",
+  "grade_justification": "Aucun défaut cosmétique (rayures, fissures, décoloration, oxydation, dommages structurels) n'est discernable sur la tranche droite du téléphone en raison de l'extrême obscurité et du manque de netteté de l'image. L'évaluation 'A+' est attribuée par défaut car aucun défaut n'est visible, mais il est impératif de noter que cette absence de défauts est due à l'impossibilité d'une inspection visuelle détaillée.",
+  "damages": {
+    "scratches": "Aucun (non discernable)",
+    "cracks": "Aucun (non discernable)",
+    "discoloration": "Aucun (non discernable)",
+    "oxidation": "Aucun (non discernable)",
+    "other_damages": "Aucun (non discernable)"
+  },
+  "paint_condition": "Non évaluable en raison de l'obscurité de l'image.",
+  "button_condition": "Le bouton power n'est pas clairement visible ni discernable. Son état ne peut être évalué.",
+  "antenna_lines_condition": "Les lignes d'antenne ne sont pas visibles ni discernables.",
+  "protective_film": "Présence incertaine (non discernable)",
+  "assessment_notes": "L'image fournie est d'une qualité insuffisante pour effectuer une inspection esthétique fiable. La tranche du téléphone est à peine visible, noyée dans l'obscurité et le flou. Il est impossible de distinguer les caractéristiques du matériau, la présence de rayures, de décolorations, l'état des boutons ou des lignes d'antenne. Une nouvelle image, bien éclairée et nette, est indispensable pour une évaluation conforme aux standards de l'entreprise.",
+  "executionTime": 8912,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766963765821-101080224.jpg"
+}

@@ -3159,7 +3159,8 @@ export default function Evaluation() {
                         <p className="text-blue-600 mb-4">
                           Prenez une photo claire de votre CNI, passeport ou permis de conduire
                         </p>
-                        <div className="mt-4">
+                        <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
+                          {/* Bouton Caméra */}
                           <input
                             type="file"
                             accept="image/*"
@@ -3171,19 +3172,42 @@ export default function Evaluation() {
                               }
                             }}
                             className="hidden"
-                            id="id-document-capture"
-                            data-testid="input-id-capture"
+                            id="id-document-camera"
+                            data-testid="input-id-camera"
                           />
                           <label
-                            htmlFor="id-document-capture"
+                            htmlFor="id-document-camera"
                             className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md cursor-pointer transition-colors"
                             data-testid="button-capture-id"
                           >
                             <Camera className="w-4 h-4 mr-2" />
                             Prendre une photo
                           </label>
+                          
+                          {/* Bouton Upload */}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                handleIdDocumentCapture(file);
+                              }
+                            }}
+                            className="hidden"
+                            id="id-document-upload"
+                            data-testid="input-id-upload"
+                          />
+                          <label
+                            htmlFor="id-document-upload"
+                            className="inline-flex items-center px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-md cursor-pointer transition-colors"
+                            data-testid="button-upload-id"
+                          >
+                            <Upload className="w-4 h-4 mr-2" />
+                            Choisir une image
+                          </label>
                         </div>
-                        <p className="text-xs text-gray-500 mt-2">
+                        <p className="text-xs text-gray-500 mt-3">
                           Assurez-vous que le document est bien éclairé et lisible
                         </p>
                       </div>

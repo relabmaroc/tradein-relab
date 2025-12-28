@@ -1,0 +1,22 @@
+{
+  "material": "autre",
+  "material_justification": "Aucun smartphone n'est visible sur l'image fournie. L'image montre une personne, et non le côté gauche d'un téléphone avec ses boutons et son tiroir SIM.",
+  "overall_grade": "N/A",
+  "grade_justification": "Impossible d'évaluer l'état cosmétique car aucun téléphone n'est présent dans l'image.",
+  "damages": {
+    "scratches": "N/A",
+    "cracks": "N/A",
+    "discoloration": "N/A",
+    "oxidation": "N/A",
+    "other_damages": "N/A"
+  },
+  "paint_condition": "N/A",
+  "button_condition": "N/A",
+  "sim_tray_condition": "N/A",
+  "antenna_lines_condition": "N/A",
+  "protective_film": "N/A",
+  "assessment_notes": "L'image fournie ne correspond pas à la description attendue pour l'inspection. Elle ne contient pas de smartphone ou de partie de smartphone. Il est donc impossible de réaliser l'évaluation.",
+  "executionTime": 4349,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961443987-558859153.jpg"
+}

@@ -1,0 +1,23 @@
+{
+  "material": "N/A - Téléphone non visible",
+  "material_justification": "L'image fournie ne montre pas le bas d'un téléphone. Il est impossible d'identifier le matériau de la tranche.",
+  "overall_grade": "N/A - Téléphone non visible",
+  "grade_justification": "L'image fournie ne montre pas le bas d'un téléphone. Il est impossible d'effectuer une évaluation cosmétique.",
+  "damages": {
+    "scratches": "N/A - Téléphone non visible",
+    "impacts": "N/A - Téléphone non visible",
+    "cracks": "N/A - Téléphone non visible",
+    "discoloration": "N/A - Téléphone non visible",
+    "oxidation": "N/A - Téléphone non visible",
+    "other_damages": "N/A - Téléphone non visible"
+  },
+  "paint_condition": "N/A - Téléphone non visible",
+  "port_condition": "N/A - Téléphone non visible",
+  "speaker_grills_condition": "N/A - Téléphone non visible",
+  "microphone_condition": "N/A - Téléphone non visible",
+  "protective_film": "N/A - Téléphone non visible",
+  "assessment_notes": "L'image fournie ne contient pas le sujet de l'inspection (le bas d'un smartphone). L'image montre une personne. Pour une évaluation correcte, veuillez fournir une image claire et pertinente de la tranche inférieure du téléphone.",
+  "executionTime": 9043,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961440657-260429494.jpg"
+}

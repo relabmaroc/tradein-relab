@@ -1,0 +1,22 @@
+{
+  "material": "autre",
+  "material_justification": "L'image fournie ne montre pas la tranche supérieure d'un smartphone. Aucun matériau de téléphone n'est visible pour évaluation.",
+  "overall_grade": "N/A",
+  "grade_justification": "Impossible d'évaluer l'état cosmétique car aucun smartphone n'est visible dans l'image.",
+  "damages": {
+    "scratches": "Aucun (smartphone non visible)",
+    "cracks": "Aucun (smartphone non visible)",
+    "discoloration": "Aucun (smartphone non visible)",
+    "oxidation": "Aucun (smartphone non visible)",
+    "other_damages": "Aucun (smartphone non visible)"
+  },
+  "paint_condition": "N/A (smartphone non visible)",
+  "mic_condition": "N/A (smartphone non visible)",
+  "sensors_condition": "N/A (smartphone non visible)",
+  "antenna_lines_condition": "N/A (smartphone non visible)",
+  "protective_film": "Présence incertaine (smartphone non visible)",
+  "assessment_notes": "L'image fournie ne correspond pas à la description attendue. Elle montre une personne et non la tranche supérieure d'un smartphone. L'inspection ne peut être réalisée sans l'image correcte de l'appareil.",
+  "executionTime": 5558,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961449435-541360431.jpg"
+}

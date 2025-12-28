@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -240,6 +240,12 @@ export default function Evaluation() {
   const [isOcrProcessing, setIsOcrProcessing] = useState(false);
   const [ocrResult, setOcrResult] = useState<IdentityExtractionResult | null>(null);
   const [idDocumentPhoto, setIdDocumentPhoto] = useState<File | null>(null);
+  
+  // State et refs pour le modal caméra de capture d'identité
+  const [isIdCameraOpen, setIsIdCameraOpen] = useState(false);
+  const [idCameraStream, setIdCameraStream] = useState<MediaStream | null>(null);
+  const idVideoRef = useRef<HTMLVideoElement>(null);
+  const idCanvasRef = useRef<HTMLCanvasElement>(null);
   
   // State pour écran incassable
   const [screenCracked, setScreenCracked] = useState(false);
@@ -2084,6 +2090,63 @@ export default function Evaluation() {
     }
   };
   
+  // Fonctions pour le modal caméra de capture d'identité
+  const openIdCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
+      });
+      setIdCameraStream(stream);
+      setIsIdCameraOpen(true);
+      
+      // Attacher le stream au video element après le rendu
+      setTimeout(() => {
+        if (idVideoRef.current) {
+          idVideoRef.current.srcObject = stream;
+          idVideoRef.current.play().catch(console.error);
+        }
+      }, 100);
+    } catch (error) {
+      console.error('Erreur accès caméra:', error);
+      toast({
+        title: "Erreur caméra",
+        description: "Impossible d'accéder à la caméra. Utilisez l'option de téléchargement de fichier.",
+        variant: "destructive"
+      });
+    }
+  };
+  
+  const closeIdCamera = () => {
+    if (idCameraStream) {
+      idCameraStream.getTracks().forEach(track => track.stop());
+      setIdCameraStream(null);
+    }
+    setIsIdCameraOpen(false);
+  };
+  
+  const captureIdPhoto = () => {
+    if (!idVideoRef.current || !idCanvasRef.current) return;
+    
+    const video = idVideoRef.current;
+    const canvas = idCanvasRef.current;
+    
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    canvas.toBlob((blob) => {
+      if (blob) {
+        const file = new File([blob], 'id-document.jpg', { type: 'image/jpeg' });
+        closeIdCamera();
+        handleIdDocumentCapture(file);
+      }
+    }, 'image/jpeg', 0.9);
+  };
+  
   // Gestion de la capture de pièce d'identité pour l'OCR
   const handleIdDocumentCapture = async (file: File) => {
     setIdDocumentPhoto(file);
@@ -3119,6 +3182,40 @@ export default function Evaluation() {
                 </RadioGroup>
               </div>
               
+              {/* Modal Caméra pour pièce d'identité */}
+              {isIdCameraOpen && (
+                <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+                  <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
+                    <div className="p-4 bg-blue-600 text-white flex justify-between items-center">
+                      <h3 className="font-medium">Photographier votre pièce d'identité</h3>
+                      <Button variant="ghost" size="sm" onClick={closeIdCamera} className="text-white hover:bg-blue-700">
+                        ✕
+                      </Button>
+                    </div>
+                    <div className="relative bg-black">
+                      <video
+                        ref={idVideoRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="w-full h-auto max-h-[60vh] object-contain"
+                      />
+                      <div className="absolute inset-0 pointer-events-none border-4 border-dashed border-white/50 m-8 rounded-lg" />
+                    </div>
+                    <div className="p-4 flex justify-center gap-4">
+                      <Button variant="outline" onClick={closeIdCamera}>
+                        Annuler
+                      </Button>
+                      <Button onClick={captureIdPhoto} className="bg-blue-600 hover:bg-blue-700">
+                        <Camera className="w-4 h-4 mr-2" />
+                        Capturer
+                      </Button>
+                    </div>
+                  </div>
+                  <canvas ref={idCanvasRef} className="hidden" />
+                </div>
+              )}
+              
               {/* Mode Scan */}
               {customerInfoMode === 'scan' && (
                 <div className="mb-8">
@@ -3133,31 +3230,17 @@ export default function Evaluation() {
                           Prenez une photo claire de votre CNI, passeport ou permis de conduire
                         </p>
                         <div className="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
-                          {/* Bouton Caméra */}
-                          <input
-                            type="file"
-                            accept="image/*"
-                            capture="environment"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) {
-                                handleIdDocumentCapture(file);
-                              }
-                            }}
-                            className="hidden"
-                            id="id-document-camera"
-                            data-testid="input-id-camera"
-                          />
-                          <label
-                            htmlFor="id-document-camera"
-                            className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md cursor-pointer transition-colors"
+                          {/* Bouton Caméra - ouvre le modal getUserMedia */}
+                          <Button
+                            onClick={openIdCamera}
+                            className="bg-blue-600 hover:bg-blue-700"
                             data-testid="button-capture-id"
                           >
                             <Camera className="w-4 h-4 mr-2" />
                             Prendre une photo
-                          </label>
+                          </Button>
                           
-                          {/* Bouton Upload */}
+                          {/* Bouton Upload - fallback fichier */}
                           <input
                             type="file"
                             accept="image/*"
@@ -3195,10 +3278,7 @@ export default function Evaluation() {
                         </p>
                         <Button
                           variant="outline"
-                          onClick={() => {
-                            const cameraInput = document.getElementById('id-document-camera');
-                            cameraInput?.click();
-                          }}
+                          onClick={openIdCamera}
                           data-testid="button-retake-photo"
                         >
                           <Camera className="w-4 h-4 mr-2" />

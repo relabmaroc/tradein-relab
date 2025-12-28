@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'image est extrêmement sombre et floue, rendant l'identification précise du matériau impossible. Aucune des caractéristiques distinctives du titane brossé (surface mate avec texture en lignes fines) ou de l'acier inoxydable poli (surface très brillante, effet miroir) n'est clairement visible. La surface apparaît uniformément sombre et sans texture prononcée, ce qui, par défaut et en l'absence de preuves contraires, nous amène à considérer l'aluminium.",
+  "overall_grade": "A+",
+  "grade_justification": "Aucun défaut esthétique (rayures, fissures, décoloration, oxydation) n'est discernable sur la tranche supérieure du téléphone. Cependant, cette évaluation est fortement conditionnée par la qualité extrêmement faible de l'image fournie, qui ne permet pas une inspection détaillée.",
+  "damages": {
+    "scratches": "Aucun (non discernable en raison de la qualité de l'image)",
+    "cracks": "Aucun (non discernable en raison de la qualité de l'image)",
+    "discoloration": "Aucun (non discernable en raison de la qualité de l'image)",
+    "oxidation": "Aucun (non discernable en raison de la qualité de l'image)",
+    "other_damages": "Aucun (non discernable en raison de la qualité de l'image)"
+  },
+  "paint_condition": "Non évaluable en raison de la faible luminosité et du flou de l'image. Aucune altération ou abrasion n'est visible.",
+  "mic_condition": "Non évaluable, les ouvertures des microphones ne sont pas visibles.",
+  "sensors_condition": "Non évaluable, les capteurs IR ou de proximité ne sont pas visibles.",
+  "antenna_lines_condition": "Non évaluable, les lignes d'antenne ne sont pas visibles.",
+  "protective_film": "Présence incertaine (non discernable).",
+  "assessment_notes": "L'image est d'une qualité extrêmement médiocre (très sombre, floue et à faible résolution) pour permettre une inspection esthétique fiable. L'identification du matériau et l'évaluation des défauts sont basées sur l'absence de visibilité de ces éléments plutôt que sur une observation claire de leur état réel. Toute conclusion doit être prise avec la plus grande prudence et nécessiterait des images de bien meilleure qualité et sous un éclairage adéquat pour une évaluation précise.",
+  "executionTime": 11076,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766962929327-310037029.jpg"
+}

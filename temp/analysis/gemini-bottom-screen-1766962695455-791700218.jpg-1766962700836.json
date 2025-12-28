@@ -1,0 +1,23 @@
+{
+  "material": "Impossible à déterminer",
+  "material_justification": "L'image fournie ne montre pas la tranche inférieure d'un smartphone, mais le visage d'une personne. Il est donc impossible d'identifier le matériau.",
+  "overall_grade": "N/A",
+  "grade_justification": "L'évaluation cosmétique est impossible car l'image ne contient pas le sujet à inspecter (la tranche inférieure d'un smartphone).",
+  "damages": {
+    "scratches": "Impossible à évaluer",
+    "impacts": "Impossible à évaluer",
+    "cracks": "Impossible à évaluer",
+    "discoloration": "Impossible à évaluer",
+    "oxidation": "Impossible à évaluer",
+    "other_damages": "Impossible à évaluer"
+  },
+  "paint_condition": "Impossible à évaluer",
+  "port_condition": "Impossible à évaluer",
+  "speaker_grills_condition": "Impossible à évaluer",
+  "microphone_condition": "Impossible à évaluer",
+  "protective_film": "Présence incertaine - Impossible à déterminer",
+  "assessment_notes": "L'image fournie ne correspond pas à la description attendue pour l'inspection d'un smartphone. Veuillez télécharger l'image correcte de la tranche inférieure du téléphone pour que l'analyse puisse être effectuée conformément aux instructions.",
+  "executionTime": 5377,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766962695455-791700218.jpg"
+}

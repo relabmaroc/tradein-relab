@@ -1,0 +1,22 @@
+{
+  "material": "N/A - Aucun smartphone visible",
+  "material_justification": "L'image fournie représente le visage d'une personne dans un environnement sombre, et non la tranche supérieure d'un smartphone. Il est donc impossible d'identifier le matériau.",
+  "overall_grade": "N/A",
+  "grade_justification": "L'objet de l'inspection (la tranche supérieure d'un smartphone) n'est pas visible dans l'image. Aucune évaluation cosmétique ne peut être effectuée.",
+  "damages": {
+    "scratches": "N/A - Aucun smartphone visible",
+    "cracks": "N/A - Aucun smartphone visible",
+    "discoloration": "N/A - Aucun smartphone visible",
+    "oxidation": "N/A - Aucun smartphone visible",
+    "other_damages": "N/A - Aucun smartphone visible"
+  },
+  "paint_condition": "N/A - Aucun smartphone visible",
+  "mic_condition": "N/A - Aucun smartphone visible",
+  "sensors_condition": "N/A - Aucun smartphone visible",
+  "antenna_lines_condition": "N/A - Aucun smartphone visible",
+  "protective_film": "N/A - Aucun smartphone visible",
+  "assessment_notes": "L'image soumise ne contient pas le haut d'un smartphone. Elle montre une personne. Par conséquent, l'inspection esthétique requise pour la tranche supérieure d'un smartphone ne peut pas être réalisée conformément aux instructions.",
+  "executionTime": 6428,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766962704040-90553220.jpg"
+}

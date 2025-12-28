@@ -1,0 +1,21 @@
+{
+  "material": "Non identifiable (aucun téléphone visible)",
+  "material_justification": "L'image fournie ne montre pas le côté droit d'un smartphone. Elle représente une personne dans un environnement sombre, sans aucun élément de téléphone visible pour l'inspection du matériau.",
+  "overall_grade": "Non applicable",
+  "grade_justification": "L'absence de l'objet à inspecter (le côté droit du smartphone) rend toute évaluation cosmétique impossible selon les critères définis.",
+  "damages": {
+    "scratches": "Non applicable (aucun téléphone visible)",
+    "cracks": "Non applicable (aucun téléphone visible)",
+    "discoloration": "Non applicable (aucun téléphone visible)",
+    "oxidation": "Non applicable (aucun téléphone visible)",
+    "other_damages": "Non applicable (aucun téléphone visible)"
+  },
+  "paint_condition": "Non applicable (aucun téléphone visible)",
+  "button_condition": "Non applicable (aucun téléphone visible)",
+  "antenna_lines_condition": "Non applicable (aucun téléphone visible)",
+  "protective_film": "Non applicable (aucun téléphone visible)",
+  "assessment_notes": "L'image fournie ne contient pas le sujet de l'inspection, à savoir le côté droit d'un smartphone avec son bouton power. L'image montre une personne. Par conséquent, aucune évaluation esthétique ou identification de matériau n'a pu être effectuée conformément aux instructions. Veuillez fournir une image du téléphone pour procéder à l'inspection.",
+  "executionTime": 6952,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766962262581-30924433.jpg"
+}

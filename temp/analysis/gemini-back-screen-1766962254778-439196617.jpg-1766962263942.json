@@ -1,0 +1,19 @@
+{
+  "material": "autre",
+  "material_justification": "Aucune coque arrière de smartphone n'est visible sur l'image. L'image est extrêmement sombre et floue, ne permettant pas d'identifier un appareil ou son matériau. Il est impossible de distinguer des textures, des reflets ou des formes spécifiques à un matériau.",
+  "overall_grade": "D",
+  "grade_justification": "La coque arrière du smartphone n'est pas visible sur l'image, rendant toute évaluation cosmétique impossible. La note 'D' est attribuée car l'état ne peut être déterminé en raison de l'absence totale de visibilité et de détails discernables.",
+  "damages": {
+    "scratches": "Aucun (aucune coque visible)",
+    "cracks": "Aucun (aucune coque visible)",
+    "discoloration": "Aucun (aucune coque visible)",
+    "oxidation": "Aucun (aucune coque visible)",
+    "other_damages": "Aucun (aucune coque visible)"
+  },
+  "camera_lens_condition": "Aucune lentille de caméra n'est visible sur l'image.",
+  "protective_film": "Présence d'un film/skin incertaine (aucune coque visible)",
+  "assessment_notes": "L'évaluation est impossible car l'image est trop sombre et floue pour distinguer la coque arrière d'un smartphone. Aucun détail permettant d'identifier le matériau, les défauts ou la présence d'un film protecteur n'est discernable. L'identification du matériau a été influencée par l'absence totale de visibilité, ce qui a également mené à une note 'D' pour refléter l'impossibilité d'évaluer.",
+  "executionTime": 9162,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766962254778-439196617.jpg"
+}

@@ -1,0 +1,22 @@
+{
+  "material": "Non visible",
+  "material_justification": "L'image fournie ne contient pas le haut d'un smartphone. Elle représente une personne dans une pièce sombre, et non la tranche supérieure d'un appareil électronique.",
+  "overall_grade": "N/A",
+  "grade_justification": "L'objet à inspecter (le haut du téléphone) n'est pas visible dans l'image fournie, rendant toute évaluation impossible.",
+  "damages": {
+    "scratches": "Non visible",
+    "cracks": "Non visible",
+    "discoloration": "Non visible",
+    "oxidation": "Non visible",
+    "other_damages": "Non visible"
+  },
+  "paint_condition": "Non visible",
+  "mic_condition": "Non visible",
+  "sensors_condition": "Non visible",
+  "antenna_lines_condition": "Non visible",
+  "protective_film": "Non visible",
+  "assessment_notes": "L'image fournie ne correspond pas à la description attendue pour l'inspection. Elle ne montre pas le haut d'un smartphone, mais une personne. Par conséquent, l'inspection esthétique du téléphone ne peut pas être effectuée. Veuillez fournir une image appropriée du haut du téléphone.",
+  "executionTime": 4490,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766962265798-336994985.jpg"
+}

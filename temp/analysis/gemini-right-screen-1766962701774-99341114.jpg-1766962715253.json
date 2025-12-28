@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "L'image est extrêmement sombre et floue, rendant impossible l'identification précise du matériau. Aucun des critères distinctifs du titane brossé (surface mate avec texture nette, reflets diffus) ou de l'acier inoxydable poli (surface très brillante, effet miroir) n'est clairement visible. Conformément aux instructions, le matériau est considéré comme aluminium par défaut en l'absence de preuves visuelles claires pour d'autres matériaux.",
+  "overall_grade": "D",
+  "grade_justification": "L'image fournie est d'une qualité extrêmement faible (très sombre, floue et sous-exposée), rendant toute évaluation esthétique impossible. Aucun détail de la tranche, du bouton power ou des lignes d'antenne n'est discernable avec la précision requise pour une inspection haut de gamme. Il est impossible de confirmer l'absence de défauts ou la présence de dommages, même mineurs. Par conséquent, une note de 'D' est attribuée, non pas en raison de défauts avérés, mais de l'impossibilité totale de réaliser l'inspection esthétique requise selon les standards de l'entreprise.",
+  "damages": {
+    "scratches": "Impossible à évaluer en raison de la qualité de l'image (trop sombre et floue).",
+    "cracks": "Impossible à évaluer en raison de la qualité de l'image (trop sombre et floue).",
+    "discoloration": "Impossible à évaluer en raison de la qualité de l'image (trop sombre et floue).",
+    "oxidation": "Impossible à évaluer en raison de la qualité de l'image (trop sombre et floue).",
+    "other_damages": "Impossible à évaluer en raison de la qualité de l'image (trop sombre et floue)."
+  },
+  "paint_condition": "Impossible à évaluer en raison de la qualité de l'image (trop sombre et floue).",
+  "button_condition": "Le bouton power est à peine visible et sa condition (rayures, usure, fonctionnement) est impossible à évaluer en raison de la faible luminosité et du flou de l'image.",
+  "antenna_lines_condition": "Les lignes d'antenne ne sont pas discernables en raison de la qualité de l'image.",
+  "protective_film": "Présence incertaine (impossible à déterminer en raison de la qualité de l'image).",
+  "assessment_notes": "L'image est inadéquate pour une inspection esthétique professionnelle. Une nouvelle image, bien éclairée, nette et en haute résolution, est indispensable pour permettre une évaluation conforme aux exigences de qualité d'une entreprise de reconditionnement haut de gamme. Sans cela, le produit ne peut pas être certifié.",
+  "executionTime": 13478,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766962701774-99341114.jpg"
+}

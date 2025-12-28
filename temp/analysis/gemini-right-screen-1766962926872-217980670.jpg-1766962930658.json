@@ -1,0 +1,7 @@
+{
+  "executionTime": 3785,
+  "partType": "right",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "Je suis désolé, mais l'image fournie ne montre pas le côté droit d'un smartphone. L'image représente une personne dans l'obscurité, et aucun téléphone n'est visible pour que je puisse procéder à l'inspection esthétique demandée.\n\nPar conséquent, je ne peux pas identifier le matériau, évaluer l'état cosmétique ou remplir le format JSON requis. Veuillez fournir une image claire du côté droit du téléphone pour que je puisse effectuer l'évaluation.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766962926872-217980670.jpg"
+}

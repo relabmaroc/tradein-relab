@@ -43,7 +43,8 @@ import {
   Scan,
   CheckCircle,
   AlertCircle,
-  Upload
+  Upload,
+  QrCode
 } from "lucide-react";
 import { availableTests } from "@shared/test-definitions";
 import { customerInfoInsertSchema, CustomerInfoInsert } from "@shared/schema";
@@ -248,6 +249,9 @@ export default function Evaluation() {
   // State pour les étapes à refaire (mode revalidation)
   const [cosmeticStepsToRetake, setCosmeticStepsToRetake] = useState<string[]>([]);
   const [functionalTestsToRetake, setFunctionalTestsToRetake] = useState<string[]>([]);
+  
+  // State pour le mode de diagnostic (étape 4) - permet de choisir entre tests manuels et scan QR
+  const [diagnosticModeOverride, setDiagnosticModeOverride] = useState<'manual' | 'app'>('app');
 
   // Fonctions utilitaires pour le checkbox "tout sélectionner"
   const getAllTestsCount = () => {
@@ -2601,8 +2605,35 @@ export default function Evaluation() {
                 </div>
               ) : null}
               
+              {/* Sélecteur de mode de diagnostic */}
+              <div className="mb-6 p-4 bg-gray-50 rounded-lg border">
+                <h3 className="text-lg font-medium mb-4">Mode de diagnostic</h3>
+                <RadioGroup
+                  value={diagnosticModeOverride}
+                  onValueChange={(value) => setDiagnosticModeOverride(value as 'manual' | 'app')}
+                  className="flex flex-col space-y-3"
+                >
+                  <div className="flex items-center space-x-2" data-testid="radio-qr-mode">
+                    <RadioGroupItem value="app" id="app-mode" />
+                    <Label htmlFor="app-mode" className="flex items-center cursor-pointer">
+                      <QrCode className="w-4 h-4 mr-2 text-green-600" />
+                      <span className="font-medium">Scan QR Code</span>
+                      <span className="ml-2 text-sm text-gray-500">Scanner le QR de l'application de diagnostic</span>
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2" data-testid="radio-manual-tests-mode">
+                    <RadioGroupItem value="manual" id="manual-mode" />
+                    <Label htmlFor="manual-mode" className="flex items-center cursor-pointer">
+                      <FileText className="w-4 h-4 mr-2 text-blue-600" />
+                      <span className="font-medium">Tests manuels</span>
+                      <span className="ml-2 text-sm text-gray-500">Cocher les tests effectués manuellement</span>
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
+              
               {/* Mode configurable : Tests manuels ou Application */}
-              {diagnosticConfig?.diagnosticMode === 'manual' ? (
+              {diagnosticModeOverride === 'manual' ? (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
                   <h3 className="text-lg font-semibold text-blue-800 mb-4">📋 Tests de diagnostic manuels</h3>
                   <p className="text-blue-600 mb-4">Veuillez effectuer les tests suivants et cocher ceux qui sont réussis :</p>

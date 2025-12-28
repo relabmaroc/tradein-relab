@@ -70,14 +70,6 @@ const PHOTO_TESTS: PhotoTest[] = [
     status: "pending",
     uploadedImages: 0,
     imageUrls: []
-  },
-  {
-    test_id: "final_diagnostic_summary",
-    test_name: "Résumé global du diagnostic",
-    image_path: "/uploads/diagnostic_summary.jpg",
-    description: "Prendre une photo du rapport affiché par l'application de diagnostic interne. Elle contient tous les résultats fonctionnels (écran, batterie, caméra, Face ID…).",
-    ai_prompt: "Extract and interpret the complete diagnostic report shown in the image. Summarize all component statuses clearly, and flag any critical issues. Format the output as a component checklist (✅ / ❌ / ⚠️).",
-    status: "pending"
   }
 ];
 

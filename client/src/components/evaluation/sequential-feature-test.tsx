@@ -193,12 +193,23 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
 
   // Attacher le stream à l'élément video quand il devient disponible
   useEffect(() => {
-    if (cameraStream && videoRef.current && isCapturing) {
-      console.log('[Camera] Attaching stream to video element');
-      videoRef.current.srcObject = cameraStream;
-      videoRef.current.play().catch(err => {
-        console.error('[Camera] Error playing video:', err);
-      });
+    if (cameraStream && isCapturing) {
+      // Utiliser un timeout pour s'assurer que l'élément vidéo est monté
+      const attachStream = () => {
+        if (videoRef.current) {
+          console.log('[Camera] Attaching stream to video element');
+          videoRef.current.srcObject = cameraStream;
+          videoRef.current.play().catch(err => {
+            console.error('[Camera] Error playing video:', err);
+          });
+        } else {
+          console.log('[Camera] Video element not ready, retrying...');
+          setTimeout(attachStream, 100);
+        }
+      };
+      
+      // Petit délai pour laisser le DOM se mettre à jour
+      setTimeout(attachStream, 50);
     }
   }, [cameraStream, isCapturing]);
   
@@ -576,12 +587,13 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                     <h3 className="font-medium text-lg mb-2">Capture d'image</h3>
                     <p className="text-sm text-muted-foreground mb-4">Assurez-vous que l'appareil est bien visible et que l'éclairage est approprié.</p>
                     
-                    <div className="relative rounded-md overflow-hidden bg-black border">
+                    <div className="relative rounded-md overflow-hidden bg-black border min-h-[300px]">
                       <video 
                         ref={videoRef} 
-                        className="w-full h-auto" 
+                        className="w-full h-full min-h-[300px] object-cover" 
                         autoPlay 
                         playsInline
+                        muted
                       />
                       
                       <canvas ref={canvasRef} className="hidden" />

@@ -1,0 +1,7 @@
+{
+  "executionTime": 11578,
+  "partType": "bottom",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "En tant qu'expert certifié en inspection esthétique de smartphones, je dois vous informer que l'image fournie ne contient pas le bas d'un téléphone (tranche inférieure avec port de charge et grilles) comme spécifié dans les instructions. L'image montre une personne et un arrière-plan, sans aucun élément de smartphone visible.\n\nPar conséquent, il m'est impossible de procéder à l'identification du matériau, à l'évaluation cosmétique structurée ou à la notation globale, car les données visuelles nécessaires à cette analyse sont absentes.\n\nPour que je puisse effectuer l'inspection requise, veuillez fournir une image montrant clairement la tranche inférieure du smartphone à évaluer.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766957672035-220192063.jpg"
+}

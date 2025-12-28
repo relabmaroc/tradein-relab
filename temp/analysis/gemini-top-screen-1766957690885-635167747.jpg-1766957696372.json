@@ -1,0 +1,24 @@
+{
+  "error": "Image non conforme",
+  "message": "L'image fournie ne montre pas le haut d'un smartphone. Pour procéder à l'inspection esthétique, veuillez fournir une image claire et pertinente de la tranche supérieure du téléphone.",
+  "material": "N/A",
+  "material_justification": "Impossible d'identifier le matériau car l'image ne contient aucune partie d'un smartphone.",
+  "overall_grade": "N/A",
+  "grade_justification": "Impossible d'évaluer l'état cosmétique car l'image ne contient aucune partie d'un smartphone.",
+  "damages": {
+    "scratches": "N/A",
+    "cracks": "N/A",
+    "discoloration": "N/A",
+    "oxidation": "N/A",
+    "other_damages": "N/A"
+  },
+  "paint_condition": "N/A",
+  "mic_condition": "N/A",
+  "sensors_condition": "N/A",
+  "antenna_lines_condition": "N/A",
+  "protective_film": "N/A",
+  "assessment_notes": "L'image fournie est une photo d'une personne et ne contient aucune partie d'un smartphone. Je ne peux donc pas effectuer l'inspection esthétique demandée. Veuillez télécharger l'image correcte du haut du téléphone.",
+  "executionTime": 5482,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766957690885-635167747.jpg"
+}

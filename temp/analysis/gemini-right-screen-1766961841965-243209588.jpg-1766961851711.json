@@ -1,0 +1,21 @@
+{
+  "material": "Non identifiable",
+  "material_justification": "Le téléphone ou la tranche à inspecter n'est pas visible dans l'image fournie. L'image est trop sombre et ne contient aucun élément identifiable comme un smartphone.",
+  "overall_grade": "N/A",
+  "grade_justification": "L'évaluation cosmétique est impossible car l'objet de l'inspection (le côté droit du téléphone) n'est pas visible dans l'image.",
+  "damages": {
+    "scratches": "Non visible",
+    "cracks": "Non visible",
+    "discoloration": "Non visible",
+    "oxidation": "Non visible",
+    "other_damages": "Non visible"
+  },
+  "paint_condition": "Non visible",
+  "button_condition": "Non visible",
+  "antenna_lines_condition": "Non visible",
+  "protective_film": "Non visible",
+  "assessment_notes": "L'image fournie est extrêmement sombre et ne permet pas de distinguer le côté droit d'un téléphone ou tout autre élément pertinent pour l'inspection esthétique. Il est impossible de procéder à l'identification du matériau ou à l'évaluation cosmétique sans une image claire de l'objet à inspecter. Une nouvelle image, correctement éclairée et montrant clairement la tranche du téléphone, est nécessaire pour effectuer cette inspection.",
+  "executionTime": 9745,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961841965-243209588.jpg"
+}

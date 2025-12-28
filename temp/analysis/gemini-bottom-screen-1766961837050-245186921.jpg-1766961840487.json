@@ -1,0 +1,7 @@
+{
+  "executionTime": 3436,
+  "partType": "bottom",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "L'image fournie ne montre pas le bas d'un téléphone (tranche inférieure avec port de charge et grilles). L'image représente une personne dans un environnement sombre.\n\nPar conséquent, je ne peux pas effectuer l'inspection esthétique demandée ni remplir le format de réponse JSON. Veuillez fournir une image pertinente du bas d'un smartphone.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961837050-245186921.jpg"
+}

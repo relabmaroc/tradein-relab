@@ -1,0 +1,22 @@
+{
+  "material": "Impossible à déterminer",
+  "material_justification": "L'image ne montre pas de smartphone, mais une personne. Aucune tranche de téléphone n'est visible pour l'identification du matériau.",
+  "overall_grade": "Impossible à déterminer",
+  "grade_justification": "L'objet à évaluer (le haut d'un smartphone) n'est pas présent dans l'image fournie.",
+  "damages": {
+    "scratches": "Impossible à déterminer",
+    "cracks": "Impossible à déterminer",
+    "discoloration": "Impossible à déterminer",
+    "oxidation": "Impossible à déterminer",
+    "other_damages": "Impossible à déterminer"
+  },
+  "paint_condition": "Impossible à déterminer",
+  "mic_condition": "Impossible à déterminer",
+  "sensors_condition": "Impossible à déterminer",
+  "antenna_lines_condition": "Impossible à déterminer",
+  "protective_film": "Impossible à déterminer",
+  "assessment_notes": "L'image fournie ne correspond pas à la description attendue. Elle ne montre pas le haut d'un téléphone, mais une personne. Il est donc impossible de réaliser l'inspection esthétique demandée.",
+  "executionTime": 6890,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961844227-582152284.jpg"
+}

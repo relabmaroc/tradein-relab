@@ -1,0 +1,19 @@
+{
+  "material": "autre",
+  "material_justification": "Aucune coque arrière de smartphone n'est visible sur l'image. L'image montre une personne dans l'obscurité, sans aucun appareil électronique identifiable.",
+  "overall_grade": "D",
+  "grade_justification": "L'évaluation est impossible car aucune coque arrière de smartphone n'est visible sur l'image fournie. L'objet à évaluer est absent.",
+  "damages": {
+    "scratches": "Aucun (coque non visible)",
+    "cracks": "Aucun (coque non visible)",
+    "discoloration": "Aucun (coque non visible)",
+    "oxidation": "Aucun (coque non visible)",
+    "other_damages": "Aucun (coque non visible)"
+  },
+  "camera_lens_condition": "Lentilles de caméra non visibles",
+  "protective_film": "Non",
+  "assessment_notes": "L'image fournie ne contient aucune coque arrière de smartphone. L'objet à évaluer est absent de l'image, rendant toute analyse cosmétique impossible. La note 'D' et les descriptions de dommages 'Aucun (coque non visible)' reflètent cette impossibilité d'évaluation.",
+  "executionTime": 9031,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961832014-178910293.jpg"
+}

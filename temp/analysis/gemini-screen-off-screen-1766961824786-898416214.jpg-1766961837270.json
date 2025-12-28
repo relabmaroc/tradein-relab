@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A+",
+  "grade_justification": "L'écran est entièrement noir et l'éclairage est très faible, ce qui rend l'évaluation des micro-rayures et des rayures fines extrêmement difficile. Cependant, aucune fissure, éclat ou rayure distincte et profonde n'est clairement visible sur la surface de l'écran dans l'image fournie. Conformément aux règles exigeant des preuves claires et non ambiguës, et en l'absence de défauts visibles, la note la plus élevée est attribuée.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. La très faible luminosité de l'écran et l'obscurité générale de l'image limitent fortement la capacité à détecter des micro-rayures ou des défauts subtils. Aucune rayure ou défaut n'est visible dans les conditions d'éclairage actuelles, ce qui conduit à l'attribution de la note A+ par défaut en l'absence de preuves visuelles de dommages.",
+  "executionTime": 12330,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766961824786-898416214.jpg"
+}

@@ -1,0 +1,22 @@
+{
+  "material": "N/A - Image non conforme",
+  "material_justification": "L'image fournie ne représente pas la tranche supérieure d'un smartphone. Elle montre une personne et un arrière-plan, sans aucun élément identifiable comme un matériau de smartphone (aluminium, titane, acier).",
+  "overall_grade": "N/A",
+  "grade_justification": "Impossible d'évaluer l'état cosmétique car aucun smartphone n'est visible dans l'image fournie.",
+  "damages": {
+    "scratches": "N/A",
+    "cracks": "N/A",
+    "discoloration": "N/A",
+    "oxidation": "N/A",
+    "other_damages": "N/A"
+  },
+  "paint_condition": "N/A",
+  "mic_condition": "N/A - Aucun microphone visible",
+  "sensors_condition": "N/A - Aucun capteur visible",
+  "antenna_lines_condition": "N/A - Aucune ligne d'antenne visible",
+  "protective_film": "N/A - Impossible à déterminer",
+  "assessment_notes": "L'image fournie ne correspond pas à la description attendue pour une inspection esthétique de smartphone. Elle ne montre pas la tranche supérieure d'un téléphone, mais une scène avec une personne. Par conséquent, l'évaluation des matériaux et des défauts cosmétiques du smartphone est impossible. Veuillez fournir une image appropriée (montrant uniquement la tranche supérieure du téléphone) pour que l'inspection puisse être effectuée.",
+  "executionTime": 11562,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766958081228-883414506.jpg"
+}

@@ -193,23 +193,12 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
 
   // Attacher le stream à l'élément video quand il devient disponible
   useEffect(() => {
-    if (cameraStream && isCapturing) {
-      // Utiliser un timeout pour s'assurer que l'élément vidéo est monté
-      const attachStream = () => {
-        if (videoRef.current) {
-          console.log('[Camera] Attaching stream to video element');
-          videoRef.current.srcObject = cameraStream;
-          videoRef.current.play().catch(err => {
-            console.error('[Camera] Error playing video:', err);
-          });
-        } else {
-          console.log('[Camera] Video element not ready, retrying...');
-          setTimeout(attachStream, 100);
-        }
-      };
-      
-      // Petit délai pour laisser le DOM se mettre à jour
-      setTimeout(attachStream, 50);
+    if (cameraStream && videoRef.current && isCapturing) {
+      console.log('[Camera] Attaching stream to video element');
+      videoRef.current.srcObject = cameraStream;
+      videoRef.current.play().catch(err => {
+        console.error('[Camera] Error playing video:', err);
+      });
     }
   }, [cameraStream, isCapturing]);
   
@@ -217,30 +206,34 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   const startCamera = async () => {
     console.log('[Camera] startCamera called');
     try {
-      // Arrêter la caméra si elle est déjà active
-      stopCamera();
+      if (cameraStream) {
+        // Arrêter le flux existant
+        console.log('[Camera] Stopping existing stream');
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
       
       console.log('[Camera] Requesting camera access...');
-      // Utiliser des contraintes simples pour une meilleure compatibilité
       const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: true 
+        video: true
       });
       console.log('[Camera] Camera access granted, stream obtained');
       
-      // Le useEffect s'occupera d'attacher le stream à l'élément video
-      // une fois que le composant sera re-rendu avec isCapturing=true
+      // D'abord changer l'état pour que l'élément video soit rendu
+      setIsCapturing(true);
+      
+      // Ensuite définir le stream (le useEffect l'attachera à l'élément video)
       setCameraStream(stream);
       
       toast({
         title: "Caméra activée",
-        description: "Prenez une photo claire du test requis."
+        description: "Veuillez prendre une photo claire du test requis."
       });
     } catch (error) {
-      console.error('[Camera] Erreur d\'accès à la caméra:', error);
+      console.error("[Camera] Erreur d'accès à la caméra:", error);
       
-      let errorMsg = "Veuillez vérifier les permissions de la caméra et réessayer.";
+      let errorMsg = "Impossible d'accéder à votre caméra. Vérifiez les permissions.";
       if (error instanceof Error) {
-        errorMsg = `${error.name}: ${error.message}`;
+        errorMsg += ` Détails: ${error.name} - ${error.message}`;
       }
       
       toast({
@@ -550,7 +543,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                           className="w-full bg-blue-600 hover:bg-blue-700 flex items-center justify-center"
                           onClick={() => {
                             setCaptureMode('camera');
-                            setIsCapturing(true);
                             startCamera();
                           }}
                         >
@@ -587,13 +579,12 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                     <h3 className="font-medium text-lg mb-2">Capture d'image</h3>
                     <p className="text-sm text-muted-foreground mb-4">Assurez-vous que l'appareil est bien visible et que l'éclairage est approprié.</p>
                     
-                    <div className="relative rounded-md overflow-hidden bg-black border min-h-[300px]">
+                    <div className="relative bg-black aspect-video rounded-md overflow-hidden">
                       <video 
-                        ref={videoRef} 
-                        className="w-full h-full min-h-[300px] object-cover" 
+                        ref={videoRef}
+                        className="w-full h-full object-cover"
                         autoPlay 
                         playsInline
-                        muted
                       />
                       
                       <canvas ref={canvasRef} className="hidden" />
@@ -654,7 +645,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                       className="w-full"
                       onClick={() => {
                         setCaptureMode('camera');
-                        setIsCapturing(true);
                         startCamera();
                       }}
                     >
@@ -841,7 +831,6 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                       variant="outline"
                       onClick={() => {
                         setCaptureMode('camera');
-                        setIsCapturing(true);
                         startCamera();
                       }}
                     >

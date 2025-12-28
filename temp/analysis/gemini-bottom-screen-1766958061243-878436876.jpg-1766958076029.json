@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "Conformément aux instructions, le matériau est considéré comme 'aluminium' par défaut, car l'image fournie ne contient aucune caractéristique visuelle (surface satinée/brillante, reflets, texture brossée, effet miroir) permettant d'identifier le titane brossé ou l'acier inoxydable poli. L'objet à inspecter (le bas d'un téléphone) n'est pas visible.",
+  "overall_grade": "Impossible à évaluer",
+  "grade_justification": "L'évaluation cosmétique est impossible car l'image fournie ne contient pas le bas d'un smartphone. Aucune tranche inférieure, port de charge ou grilles ne sont visibles pour permettre une inspection visuelle selon les critères spécifiés (rayures, impacts, décoloration, etc.).",
+  "damages": {
+    "scratches": "Impossible à évaluer (aucun téléphone visible)",
+    "impacts": "Impossible à évaluer (aucun téléphone visible)",
+    "cracks": "Impossible à évaluer (aucun téléphone visible)",
+    "discoloration": "Impossible à évaluer (aucun téléphone visible)",
+    "oxidation": "Impossible à évaluer (aucun téléphone visible)",
+    "other_damages": "Impossible à évaluer (aucun téléphone visible)"
+  },
+  "paint_condition": "Impossible à évaluer (aucun téléphone visible)",
+  "port_condition": "Impossible à évaluer (aucun téléphone visible)",
+  "speaker_grills_condition": "Impossible à évaluer (aucun téléphone visible)",
+  "microphone_condition": "Impossible à évaluer (aucun téléphone visible)",
+  "protective_film": "Impossible à évaluer (aucun téléphone visible)",
+  "assessment_notes": "L'image fournie ne montre pas le bas d'un téléphone, mais une personne. Malgré l'instruction de considérer que l'image montre le bas du téléphone, l'absence réelle de l'objet à inspecter rend toute évaluation visuelle impossible. Toutes les sections nécessitant une observation visuelle sont donc marquées comme 'Impossible à évaluer'. Le choix du matériau 'aluminium' est fait par défaut, comme stipulé dans les règles, en l'absence de toute information visuelle contradictoire.",
+  "executionTime": 14630,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766958061243-878436876.jpg"
+}

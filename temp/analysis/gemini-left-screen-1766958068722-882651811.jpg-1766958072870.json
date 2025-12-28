@@ -1,0 +1,22 @@
+{
+  "material": "N/A",
+  "material_justification": "Aucun smartphone n'est visible dans l'image fournie.",
+  "overall_grade": "N/A",
+  "grade_justification": "Aucun smartphone n'est visible dans l'image fournie.",
+  "damages": {
+    "scratches": "N/A",
+    "cracks": "N/A",
+    "discoloration": "N/A",
+    "oxidation": "N/A",
+    "other_damages": "N/A"
+  },
+  "paint_condition": "N/A",
+  "button_condition": "N/A",
+  "sim_tray_condition": "N/A",
+  "antenna_lines_condition": "N/A",
+  "protective_film": "N/A",
+  "assessment_notes": "L'image fournie est une photo d'une personne et ne montre aucune partie d'un smartphone. L'inspection esthétique demandée ne peut donc pas être réalisée.",
+  "executionTime": 3984,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766958068722-882651811.jpg"
+}

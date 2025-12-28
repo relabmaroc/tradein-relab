@@ -1,0 +1,7 @@
+{
+  "executionTime": 3254,
+  "partType": "right",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "En tant qu'expert certifié en inspection esthétique de smartphones, je dois vous informer que l'image fournie ne contient pas le côté droit d'un téléphone ni aucune partie d'un smartphone. L'image montre une personne et un arrière-plan.\n\nPar conséquent, il m'est impossible de procéder à l'identification du matériau, à l'évaluation cosmétique ou à la génération du rapport structuré demandé, car l'objet de l'inspection (le smartphone) est absent de l'image.\n\nVeuillez fournir une image pertinente montrant le côté droit du téléphone pour que je puisse effectuer l'évaluation.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766958076087-994720340.jpg"
+}

@@ -1,0 +1,22 @@
+{
+  "material": "N/A",
+  "material_justification": "L'image fournie ne représente pas un smartphone, mais une personne. Impossible d'identifier le matériau.",
+  "overall_grade": "N/A",
+  "grade_justification": "L'image fournie ne représente pas un smartphone. Impossible d'évaluer l'état cosmétique.",
+  "damages": {
+    "scratches": "N/A",
+    "cracks": "N/A",
+    "discoloration": "N/A",
+    "oxidation": "N/A",
+    "other_damages": "N/A"
+  },
+  "paint_condition": "N/A",
+  "mic_condition": "N/A",
+  "sensors_condition": "N/A",
+  "antenna_lines_condition": "N/A",
+  "protective_film": "N/A",
+  "assessment_notes": "L'image fournie ne correspond pas à la description attendue (haut d'un téléphone). Il est impératif de disposer de l'image correcte du smartphone pour effectuer l'inspection esthétique.",
+  "executionTime": 3578,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766959657749-575102785.jpg"
+}

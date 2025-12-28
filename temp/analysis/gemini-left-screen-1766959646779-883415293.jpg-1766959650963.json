@@ -1,0 +1,7 @@
+{
+  "executionTime": 4030,
+  "partType": "left",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "Je vous remercie de me solliciter pour cette expertise.\n\nCependant, après une analyse approfondie de l'image fournie, je constate que celle-ci ne représente pas le côté gauche d'un smartphone (tranche avec boutons volume et tiroir SIM). L'image montre une personne et un arrière-plan, mais aucun élément correspondant à la description d'un téléphone n'est visible.\n\nSans l'image correcte du smartphone à inspecter, il m'est impossible de procéder à l'identification du matériau et à l'évaluation esthétique selon les critères définis.\n\nVeuillez fournir l'image appropriée du côté gauche du téléphone afin que je puisse effectuer l'inspection requise.",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766959646779-883415293.jpg"
+}

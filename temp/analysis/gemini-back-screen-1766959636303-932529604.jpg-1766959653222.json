@@ -1,0 +1,19 @@
+{
+  "material": "autre",
+  "material_justification": "Aucune coque arrière de smartphone n'est visible sur l'image fournie. Il est donc impossible d'identifier le matériau ou d'appliquer les rappels visuels et règles de décision.",
+  "overall_grade": "D",
+  "grade_justification": "L'évaluation cosmétique est impossible car la coque arrière du smartphone n'est pas visible sur l'image. La note 'D' est attribuée pour indiquer l'impossibilité d'une évaluation positive due à l'absence de l'objet, et non pour refléter un mauvais état réel.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Aucune lentille de caméra arrière n'est visible sur l'image.",
+  "protective_film": "Présence d'un film/skin incertaine",
+  "assessment_notes": "L'image fournie ne contient aucune coque arrière de smartphone. Par conséquent, l'analyse demandée est impossible à réaliser. Les champs ont été remplis pour respecter le format JSON obligatoire, mais ne reflètent aucune observation réelle de l'objet. L'identification du matériau et la note globale sont des placeholders pour satisfaire le format requis.",
+  "executionTime": 16752,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1766959636303-932529604.jpg"
+}

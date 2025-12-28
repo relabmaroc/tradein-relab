@@ -486,7 +486,7 @@ export const customerInfoSchema = z.object({
   ocr: z.object({
     rawText: z.string(),
     fieldsConfidence: z.record(z.string(), z.number().min(0).max(1)),
-    provider: z.enum(['tesseract', 'server']),
+    provider: z.enum(['tesseract', 'server', 'gemini']),
     extractedAt: z.string().datetime()
   }).optional(),
   verificationStatus: z.enum(['pending', 'verified']).default('pending')

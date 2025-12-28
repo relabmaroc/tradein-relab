@@ -947,6 +947,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // OCR ID Document endpoint - Analyze ID document photo with Gemini AI
+  app.post('/api/trade-ins/:id/ocr-id-document', authenticate, upload.single('idDocument'), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+      
+      if (!req.file) {
+        return res.status(400).json({ error: 'No ID document image provided' });
+      }
+      
+      const filePath = req.file.path;
+      const idDocumentUrl = `/uploads/${req.file.filename}`;
+      
+      // Persist the file URL FIRST to prevent data loss if AI analysis fails
+      await storage.updateTradeIn(tradeInId, { idDocumentUrl });
+      console.log('[OCR] ID document photo persisted:', idDocumentUrl);
+      
+      // Check if Gemini service is available
+      if (!geminiService.isAvailable()) {
+        console.log('[OCR] Gemini service unavailable, photo saved but OCR skipped');
+        
+        return res.status(200).json({
+          success: false,
+          error: 'AI OCR service unavailable - photo saved for manual review',
+          rawText: '',
+          data: null,
+          idDocumentUrl
+        });
+      }
+      
+      // Create OCR prompt for ID document extraction
+      const ocrPrompt = `Vous êtes un expert en analyse de documents d'identité. Analysez cette image d'une pièce d'identité (carte d'identité, passeport, permis de conduire, etc.) et extrayez les informations suivantes.
+
+INSTRUCTIONS:
+1. Extrayez le NOM de famille (lastName)
+2. Extrayez le PRÉNOM (firstName)  
+3. Extrayez le NUMÉRO du document (idNumber) - peut être au format alphanumérique
+4. Extrayez l'ADRESSE si visible:
+   - Ligne 1 de l'adresse (line1)
+   - Ligne 2 optionnelle (line2)
+   - Code postal (postalCode) - 5 chiffres pour la France
+   - Ville (city)
+
+RÈGLES IMPORTANTES:
+- Transcrivez le texte EXACTEMENT comme il apparaît sur le document
+- Si une information n'est pas visible ou illisible, laissez le champ vide ""
+- Ne faites pas d'hypothèses - extrayez uniquement ce qui est clairement visible
+- Pour les accents français (é, è, ê, ë, à, â, ç, etc.), conservez-les
+- Les noms peuvent être en MAJUSCULES sur le document
+
+Retournez UNIQUEMENT un objet JSON valide avec cette structure exacte:
+{
+  "success": true,
+  "data": {
+    "firstName": { "value": "PRÉNOM", "confidence": 0.0-1.0 },
+    "lastName": { "value": "NOM", "confidence": 0.0-1.0 },
+    "idNumber": { "value": "NUMÉRO", "confidence": 0.0-1.0 },
+    "address": {
+      "line1": { "value": "ADRESSE LIGNE 1", "confidence": 0.0-1.0 },
+      "line2": { "value": "ADRESSE LIGNE 2", "confidence": 0.0-1.0 },
+      "postalCode": { "value": "CODE POSTAL", "confidence": 0.0-1.0 },
+      "city": { "value": "VILLE", "confidence": 0.0-1.0 }
+    }
+  }
+}
+
+Si l'image n'est pas une pièce d'identité valide ou est illisible:
+{
+  "success": false,
+  "error": "Description du problème"
+}`;
+
+      try {
+        // Call Gemini service for OCR analysis
+        const analysisResult = await geminiService.analyzeImage(filePath, ocrPrompt);
+        
+        console.log('[OCR] Gemini analysis complete');
+        
+        // Return the OCR results
+        res.status(200).json({
+          success: analysisResult.success !== false,
+          data: analysisResult.data || null,
+          rawText: analysisResult.rawText || '',
+          idDocumentUrl,
+          error: analysisResult.error || null
+        });
+        
+      } catch (analysisError) {
+        console.error('[OCR] Gemini analysis error:', analysisError);
+        
+        // Photo is already saved - return success with OCR failure notice
+        res.status(200).json({
+          success: false,
+          error: 'OCR analysis failed - photo saved for manual review',
+          message: analysisError instanceof Error ? analysisError.message : 'Unknown error',
+          idDocumentUrl,
+          data: null
+        });
+      }
+      
+    } catch (error) {
+      console.error('[OCR] Error:', error);
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
   // Admin pricing endpoints - GET device pricing
   app.get('/api/admin/pricing/devices', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

@@ -2147,49 +2147,118 @@ export default function Evaluation() {
     }, 'image/jpeg', 0.9);
   };
   
-  // Gestion de la capture de pièce d'identité pour l'OCR
+  // Gestion de la capture de pièce d'identité pour l'OCR avec Gemini AI
   const handleIdDocumentCapture = async (file: File) => {
     setIdDocumentPhoto(file);
     setIsOcrProcessing(true);
     setOcrResult(null);
     
     try {
-      // Utiliser la fonction OCR pour extraire les informations
-      const result = await extractIdentityInfoFromImage(file);
-      setOcrResult(result);
+      // Vérifier si un trade-in existe
+      const tradeInId = tradeInData.tradeInId;
       
-      if (result.success && result.data) {
-        // Pré-remplir le formulaire avec les données extraites
-        const formData = {
-          firstName: result.data.firstName.value || '',
-          lastName: result.data.lastName.value || '',
-          address: {
-            line1: result.data.address.line1.value || '',
-            line2: result.data.address.line2?.value || '',
-            postalCode: result.data.address.postalCode.value || '',
-            city: result.data.address.city.value || '',
-            country: 'France'
-          },
-          idNumber: result.data.idNumber.value || ''
+      if (tradeInId) {
+        // Utiliser l'API serveur avec Gemini Vision AI pour une meilleure précision
+        const formData = new FormData();
+        formData.append('idDocument', file);
+        
+        const response = await fetch(`/api/trade-ins/${tradeInId}/ocr-id-document`, {
+          method: 'POST',
+          body: formData,
+          credentials: 'include',
+        });
+        
+        if (!response.ok) {
+          throw new Error('Erreur lors de l\'analyse du document');
+        }
+        
+        const serverResult = await response.json();
+        
+        // Convertir le résultat serveur au format attendu par le composant
+        const result: IdentityExtractionResult = {
+          success: serverResult.success,
+          rawText: serverResult.rawText || '',
+          data: serverResult.data ? {
+            firstName: serverResult.data.firstName || { value: '', confidence: 0 },
+            lastName: serverResult.data.lastName || { value: '', confidence: 0 },
+            idNumber: serverResult.data.idNumber || { value: '', confidence: 0 },
+            address: {
+              line1: serverResult.data.address?.line1 || { value: '', confidence: 0 },
+              line2: serverResult.data.address?.line2 || { value: '', confidence: 0 },
+              postalCode: serverResult.data.address?.postalCode || { value: '', confidence: 0 },
+              city: serverResult.data.address?.city || { value: '', confidence: 0 },
+            }
+          } : undefined,
+          error: serverResult.error
         };
         
-        customerInfoForm.reset(formData);
+        setOcrResult(result);
         
-        toast({
-          title: "✅ Informations extraites",
-          description: `Informations détectées avec succès. Veuillez vérifier et corriger si nécessaire.`,
-        });
+        if (result.success && result.data) {
+          // Pré-remplir le formulaire avec les données extraites
+          const formDataValues = {
+            firstName: result.data.firstName.value || '',
+            lastName: result.data.lastName.value || '',
+            address: {
+              line1: result.data.address.line1.value || '',
+              line2: result.data.address.line2?.value || '',
+              postalCode: result.data.address.postalCode.value || '',
+              city: result.data.address.city.value || '',
+              country: 'France'
+            },
+            idNumber: result.data.idNumber.value || ''
+          };
+          
+          customerInfoForm.reset(formDataValues);
+          
+          toast({
+            title: "Informations extraites",
+            description: `Informations détectées avec l'IA. Veuillez vérifier et corriger si nécessaire.`,
+          });
+        } else {
+          toast({
+            title: "Extraction partielle",
+            description: result.error || "Certaines informations n'ont pas pu être extraites automatiquement.",
+            variant: "destructive"
+          });
+        }
       } else {
-        toast({
-          title: "⚠️ Extraction partielle",
-          description: result.error || "Certaines informations n'ont pas pu être extraites automatiquement.",
-          variant: "destructive"
-        });
+        // Fallback: utiliser l'OCR client-side si pas de trade-in
+        const result = await extractIdentityInfoFromImage(file);
+        setOcrResult(result);
+        
+        if (result.success && result.data) {
+          const formDataValues = {
+            firstName: result.data.firstName.value || '',
+            lastName: result.data.lastName.value || '',
+            address: {
+              line1: result.data.address.line1.value || '',
+              line2: result.data.address.line2?.value || '',
+              postalCode: result.data.address.postalCode.value || '',
+              city: result.data.address.city.value || '',
+              country: 'France'
+            },
+            idNumber: result.data.idNumber.value || ''
+          };
+          
+          customerInfoForm.reset(formDataValues);
+          
+          toast({
+            title: "Informations extraites",
+            description: `Informations détectées avec succès. Veuillez vérifier et corriger si nécessaire.`,
+          });
+        } else {
+          toast({
+            title: "Extraction partielle",
+            description: result.error || "Certaines informations n'ont pas pu être extraites automatiquement.",
+            variant: "destructive"
+          });
+        }
       }
     } catch (error) {
       console.error('Erreur OCR:', error);
       toast({
-        title: "❌ Erreur de lecture",
+        title: "Erreur de lecture",
         description: "Impossible de lire le document. Veuillez utiliser la saisie manuelle.",
         variant: "destructive"
       });
@@ -2218,7 +2287,7 @@ export default function Evaluation() {
             city: ocrResult.data.address.city.confidence,
             line1: ocrResult.data.address.line1.confidence
           } : {},
-          provider: 'tesseract' as const,
+          provider: 'gemini' as const,
           extractedAt: new Date().toISOString()
         }
       }),

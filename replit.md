@@ -40,7 +40,25 @@ Preferred communication style: Simple, everyday language.
 - **Multi-Step Registration with Currency Selection**: Introduced a two-step registration process allowing users to select an immutable currency at account creation, which is then used across the application.
 - **Multi-Currency Uniformization**: Centralized currency configuration per shop, allowing for consistent currency display (e.g., EUR, DHS, USD, GBP) across the dashboard, pricing, and contracts, managed via an Admin settings page.
 
-## Recent Changes (December 10, 2025)
+## Recent Changes (December 28, 2025)
+
+### ID Document OCR Enhancement with Gemini Vision AI
+
+#### Feature: AI-Powered OCR for ID Document Scanning
+- **Problem**: Client-side Tesseract.js OCR had low accuracy for extracting data from ID documents (names, addresses, ID numbers)
+- **Solution**: Integrated server-side Gemini Vision AI for enhanced OCR accuracy
+  - **New API Endpoint**: `POST /api/trade-ins/:id/ocr-id-document` - Accepts ID document photo, analyzes with Gemini AI, stores photo and returns extracted data
+  - **Schema Update**: Added `idDocumentUrl` field to trade_ins table to persist ID document photos with evaluations
+  - **Provider Support**: Extended customer info schema to support 'tesseract', 'server', and 'gemini' OCR providers
+  - **Client Integration**: Modified `handleIdDocumentCapture` in evaluation.tsx to use server-side API when trade-in exists, with client-side fallback
+  - **Files Modified**: 
+    - `shared/schema.ts` - Added idDocumentUrl field and gemini provider type
+    - `server/routes.ts` - New OCR endpoint with Gemini analysis
+    - `client/src/pages/evaluation.tsx` - Updated OCR capture flow
+
+---
+
+## Changes (December 10, 2025)
 
 ### Critical Bug Fixes - Test Workflow Stability
 

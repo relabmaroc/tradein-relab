@@ -2301,11 +2301,20 @@ export default function Evaluation() {
   };
 
   return (
-    <div id="evaluation-page" className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <h1 className="text-2xl font-display font-bold text-gray-900">Trade-In Evaluation</h1>
+    <div id="evaluation-page" className="max-w-7xl mx-auto py-4 md:py-6 px-2 sm:px-4 md:px-6 lg:px-8">
+      {/* Header compact sur mobile, complet sur desktop */}
+      <div className="mb-4 md:mb-8">
+        {/* Header desktop uniquement */}
+        <h1 className="hidden md:block text-2xl font-display font-bold text-gray-900">Trade-In Evaluation</h1>
         
-        {/* Progress Tracker */}
+        {/* Header mobile simplifié */}
+        <div className="md:hidden flex items-center justify-between mb-2">
+          <span className="text-lg font-bold text-gray-900">Analyse cosmétique</span>
+          <span className="text-sm text-gray-500">Étape {Math.floor(currentStep) + 1} / 7</span>
+        </div>
+        
+        {/* Progress Tracker - desktop uniquement */}
+        <div className="hidden md:block">
         <ProgressTracker
           currentStep={currentStep}
           totalSteps={7}
@@ -2385,6 +2394,7 @@ export default function Evaluation() {
             setCurrentStep(adjustedStep);
           }}
         />
+        </div>
       </div>
 
       <Card className="shadow overflow-hidden">
@@ -2575,8 +2585,9 @@ export default function Evaluation() {
 
           {/* Étape 2: Analyse cosmétique - Photographie de l'appareil */}
           {currentStep === 1 && (
-            <div className="space-y-6">
-              <div className="mb-6">
+            <div className="space-y-4 md:space-y-6">
+              {/* Titre d'étape visible uniquement sur desktop */}
+              <div className="hidden md:block mb-6">
                 <h2 className="text-2xl font-bold text-green-800 mb-2">🟢 Étape 2 : Analyse cosmétique</h2>
                 <p className="text-green-600">Évaluation de l'état physique et esthétique de l'appareil via photos</p>
               </div>

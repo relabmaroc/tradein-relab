@@ -2376,9 +2376,9 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     setCaptureMode(prevMode => prevMode === 'photo' ? 'sequential' : 'photo');
   };
   
-  // Sélecteur de mode
+  // Sélecteur de mode - visible uniquement sur desktop
   const renderModeSelector = () => (
-    <div className="bg-white p-4 rounded-lg border border-gray-200 mb-6">
+    <div className="hidden md:block bg-white p-4 rounded-lg border border-gray-200 mb-6">
       <h3 className="font-semibold text-gray-800 mb-3">Mode de capture</h3>
       <div className="grid grid-cols-2 gap-3">
         <Button 
@@ -2674,82 +2674,73 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   const currentPhoto = photos.find(p => p.label === currentStepData!.label);
 
   return (
-    <div className="space-y-3 md:space-y-6">
-      {/* Header compact sur mobile */}
+    <div className="space-y-2 md:space-y-6">
+      {/* Header fusionné: Photos + compteur + récapitulatif */}
       <div className="flex items-center justify-between">
-        <h3 className="text-lg md:text-2xl font-bold text-gray-900">Photos</h3>
+        <div className="flex items-center space-x-2">
+          <span className="text-base md:text-2xl font-bold text-gray-900">Photos</span>
+          <span className="text-sm text-gray-500">({photos.length}/{currentSteps.length})</span>
+        </div>
         <Button 
-          variant="outline" 
+          variant="ghost" 
           size="sm"
           onClick={() => setIsReviewMode(true)}
           disabled={photos.length === 0}
-          className="text-xs md:text-sm"
+          className="text-xs p-1 md:p-2"
         >
-          <FileText className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
-          <span className="hidden sm:inline">Récapitulatif</span> ({photos.length}/{currentSteps.length})
+          <FileText className="h-4 w-4" />
         </Button>
       </div>
       
-      {/* Mode selector compact sur mobile */}
-      <div className="md:block">
-        {renderModeSelector()}
-      </div>
+      {/* Mode selector - desktop uniquement */}
+      {renderModeSelector()}
 
-      {/* Barre de progression compacte */}
-      <div className="bg-gray-50 p-2 md:p-4 rounded-lg border border-gray-200">
-        <div className="flex items-center space-x-2 md:space-x-3">
-          <div className="flex-shrink-0 bg-blue-100 rounded-full w-7 h-7 md:w-8 md:h-8 flex items-center justify-center">
-            <span className="font-bold text-blue-700 text-sm md:text-base">{currentStep + 1}</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-sm md:text-base truncate">
-              {currentStepData!.label} ({currentStep + 1}/{currentSteps.length})
-            </h4>
-            <Progress value={progress} className="h-1.5 md:h-2 mt-1" />
-          </div>
-          {/* Contrôle du son */}
-          <div 
-            className="cursor-pointer p-1.5 md:p-2 rounded-full hover:bg-gray-200 transition-colors flex-shrink-0"
-            onClick={() => setSoundEnabled(!soundEnabled)}
-            title={soundEnabled ? "Désactiver les sons" : "Activer les sons"}
-          >
-            {soundEnabled ? (
-              <Volume2 className="h-4 w-4 md:h-5 md:w-5 text-blue-600" />
-            ) : (
-              <svg className="h-4 w-4 md:h-5 md:w-5 text-gray-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M23 9L17 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M17 9L23 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            )}
-          </div>
+      {/* Barre de progression ultra compacte sur mobile */}
+      <div className="flex items-center space-x-2 p-2 md:p-4 bg-gray-50 rounded-lg border border-gray-200">
+        <div className="flex-shrink-0 bg-blue-600 text-white rounded-full w-6 h-6 md:w-8 md:h-8 flex items-center justify-center">
+          <span className="font-bold text-xs md:text-base">{currentStep + 1}</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <span className="font-medium text-sm truncate block">{currentStepData!.label}</span>
+        </div>
+        <Progress value={progress} className="w-16 md:w-24 h-1.5" />
+        {/* Son - desktop uniquement */}
+        <div 
+          className="hidden md:block cursor-pointer p-2 rounded-full hover:bg-gray-200"
+          onClick={() => setSoundEnabled(!soundEnabled)}
+        >
+          {soundEnabled ? <Volume2 className="h-5 w-5 text-blue-600" /> : <Volume2 className="h-5 w-5 text-gray-400" />}
         </div>
       </div>
 
-      {/* Grille inversée sur mobile: caméra en premier */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
-        {/* Section instructions - ordre 2 sur mobile, ordre 1 sur desktop */}
-        <div className="order-2 md:order-1">
-          <div className="bg-white border border-gray-200 rounded-lg p-3 md:p-5 shadow-sm">
-            {/* Instructions avec en-tête compact sur mobile */}
-            <div className="flex items-center mb-2 md:mb-4">
-              <span className="bg-blue-100 p-2 md:p-3 rounded-full text-blue-700 mr-2 md:mr-3 inline-flex">
+      {/* Grille: sur mobile juste la caméra, sur desktop les deux colonnes */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6">
+        {/* Section instructions - visible uniquement sur desktop */}
+        <div className="hidden md:block order-1">
+          <div className="bg-white border border-gray-200 rounded-lg p-2 md:p-5 shadow-sm">
+            {/* Instructions ultra compactes sur mobile */}
+            <div className="hidden md:flex items-center mb-4">
+              <span className="bg-blue-100 p-3 rounded-full text-blue-700 mr-3 inline-flex">
                 {currentStepData!.icon}
               </span>
               <span className="flex-1">
-                <span className="font-medium text-sm md:text-lg text-gray-900 block">Instructions</span>
-                <span className="text-gray-600 text-xs md:text-sm">{currentStepData!.instruction}</span>
+                <span className="font-medium text-lg text-gray-900 block">Instructions</span>
+                <span className="text-gray-600 text-sm">{currentStepData!.instruction}</span>
               </span>
             </div>
-            <div>
-              <div className="border-t border-gray-200 pt-2 md:pt-4">
-                <div className="bg-yellow-50 p-2 md:p-3 rounded-md mb-3 md:mb-4">
-                  <p className="text-xs md:text-sm text-yellow-800">
-                    <span className="font-medium">Conseil:</span> Bon éclairage et appareil bien visible.
-                  </p>
-                </div>
-              
-              {!isCameraActive ? (
+            {/* Instructions mobile - une seule ligne */}
+            <p className="md:hidden text-xs text-gray-600 mb-2">{currentStepData!.instruction}</p>
+            
+            {/* Conseil - desktop uniquement */}
+            <div className="hidden md:block border-t border-gray-200 pt-4 mb-4">
+              <div className="bg-yellow-50 p-3 rounded-md">
+                <p className="text-sm text-yellow-800">
+                  <span className="font-medium">Conseil:</span> Bon éclairage et appareil bien visible.
+                </p>
+              </div>
+            </div>
+            
+            {!isCameraActive ? (
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:bg-gray-50 transition-colors">
                   <Camera className="h-10 w-10 text-blue-500 mx-auto mb-2" />
                   <p className="text-sm text-gray-600 font-medium mb-1">Comment souhaitez-vous procéder ?</p>
@@ -2816,14 +2807,12 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                 className="hidden"
                 accept="image/*"
                 onChange={handleFileChange}
-                disabled={false} // Ne plus désactiver pendant l'analyse
+                disabled={false}
               />
-              </div>
-            </div>
           </div>
         </div>
         
-        {/* Section caméra/aperçu - ordre 1 sur mobile, ordre 2 sur desktop */}
+        {/* Section caméra/aperçu - seule section visible sur mobile */}
         <div className="order-1 md:order-2">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-2 h-full flex flex-col">
             {false && isLoading ? (
@@ -3006,12 +2995,31 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                 )}
               </div>
             ) : (
-              <div className="text-center px-8 py-12 flex-1 flex items-center justify-center">
+              <div className="text-center px-4 py-6 md:px-8 md:py-12 flex-1 flex items-center justify-center">
                 <div>
-                  <div className="bg-gray-200 w-32 h-32 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Camera className="h-12 w-12 text-gray-400" />
+                  <div className="bg-gray-200 w-20 h-20 md:w-32 md:h-32 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+                    <Camera className="h-8 w-8 md:h-12 md:w-12 text-gray-400" />
                   </div>
-                  <p className="text-gray-500">Démarrez le scanner photo pour commencer</p>
+                  <p className="text-gray-500 text-sm mb-3 hidden md:block">Démarrez le scanner photo pour commencer</p>
+                  {/* Boutons de capture directement dans le placeholder sur mobile */}
+                  <div className="flex gap-2 justify-center">
+                    <Button 
+                      size="sm"
+                      onClick={startCamera}
+                      className="bg-blue-600 hover:bg-blue-700"
+                    >
+                      <Camera className="h-4 w-4 mr-1" />
+                      <span className="hidden md:inline">Utiliser la</span> Caméra
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <FileText className="h-4 w-4 md:mr-1" />
+                      <span className="hidden md:inline">Fichier</span>
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}

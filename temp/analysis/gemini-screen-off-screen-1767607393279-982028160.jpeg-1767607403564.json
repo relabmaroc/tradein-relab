@@ -1,0 +1,21 @@
+{
+  "overall_grade": "D",
+  "grade_justification": "La présence d'un éclat visible sur le verre de l'écran dans le coin inférieur droit entraîne automatiquement la note 'D' selon les règles d'évaluation.",
+  "screen_cracks_present": true,
+  "screen_cracks_description": "Un petit éclat est clairement visible sur le verre de l'écran dans le coin inférieur droit.",
+  "screen_scratch_count": 2,
+  "prominent_scratches": [
+    {
+      "location": "Haut-gauche",
+      "description": "Une rayure diagonale distincte, visible et d'une longueur significative (plus de 7mm)."
+    },
+    {
+      "location": "Haut-centre",
+      "description": "Une rayure horizontale distincte, visible et d'une longueur significative (plus de 7mm), située légèrement à gauche de la caméra frontale."
+    }
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. Des micro-rayures supplémentaires sont également présentes sur la surface de l'écran, mais l'éclat est le facteur déterminant pour la note. L'écran présente également des traces de doigts/salissures qui ne sont pas considérées comme des dommages permanents.",
+  "executionTime": 10284,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767607393279-982028160.jpeg"
+}

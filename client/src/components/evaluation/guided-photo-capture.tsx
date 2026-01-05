@@ -2674,43 +2674,49 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   const currentPhoto = photos.find(p => p.label === currentStepData!.label);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 md:space-y-6">
+      {/* Header compact sur mobile */}
       <div className="flex items-center justify-between">
-        <h3 className="text-2xl font-bold text-gray-900">Photographie de l'Appareil</h3>
+        <h3 className="text-lg md:text-2xl font-bold text-gray-900">Photos</h3>
         <Button 
           variant="outline" 
           size="sm"
           onClick={() => setIsReviewMode(true)}
           disabled={photos.length === 0}
+          className="text-xs md:text-sm"
         >
-          <FileText className="h-4 w-4 mr-2" />
-          Voir Récapitulatif ({photos.length}/{currentSteps.length})
+          <FileText className="h-3 w-3 md:h-4 md:w-4 mr-1 md:mr-2" />
+          <span className="hidden sm:inline">Récapitulatif</span> ({photos.length}/{currentSteps.length})
         </Button>
       </div>
       
-      {renderModeSelector()}
+      {/* Mode selector compact sur mobile */}
+      <div className="md:block">
+        {renderModeSelector()}
+      </div>
 
-      <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-4">
-        <div className="flex items-center space-x-3 mb-2">
-          <div className="flex-shrink-0 bg-blue-100 rounded-full p-2">
-            <span className="font-bold text-blue-700">{currentStep + 1}</span>
+      {/* Barre de progression compacte */}
+      <div className="bg-gray-50 p-2 md:p-4 rounded-lg border border-gray-200">
+        <div className="flex items-center space-x-2 md:space-x-3">
+          <div className="flex-shrink-0 bg-blue-100 rounded-full w-7 h-7 md:w-8 md:h-8 flex items-center justify-center">
+            <span className="font-bold text-blue-700 text-sm md:text-base">{currentStep + 1}</span>
           </div>
-          <div className="flex-1">
-            <h4 className="font-medium">
+          <div className="flex-1 min-w-0">
+            <h4 className="font-medium text-sm md:text-base truncate">
               {currentStepData!.label} ({currentStep + 1}/{currentSteps.length})
             </h4>
-            <p className="text-sm text-gray-500">{currentStepData!.description}</p>
+            <Progress value={progress} className="h-1.5 md:h-2 mt-1" />
           </div>
           {/* Contrôle du son */}
           <div 
-            className="cursor-pointer p-2 rounded-full hover:bg-gray-200 transition-colors"
+            className="cursor-pointer p-1.5 md:p-2 rounded-full hover:bg-gray-200 transition-colors flex-shrink-0"
             onClick={() => setSoundEnabled(!soundEnabled)}
             title={soundEnabled ? "Désactiver les sons" : "Activer les sons"}
           >
             {soundEnabled ? (
-              <Volume2 className="h-5 w-5 text-blue-600" />
+              <Volume2 className="h-4 w-4 md:h-5 md:w-5 text-blue-600" />
             ) : (
-              <svg className="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg className="h-4 w-4 md:h-5 md:w-5 text-gray-400" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M11 5L6 9H2V15H6L11 19V5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <path d="M23 9L17 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <path d="M17 9L23 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -2718,29 +2724,30 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
             )}
           </div>
         </div>
-        <Progress value={progress} className="h-2 mb-2" />
-        <p className="text-xs text-gray-500 text-right">{Math.round(progress)}% complété</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm">
-            <div className="flex items-center mb-4">
-              <div className="bg-blue-100 p-3 rounded-full text-blue-700 mr-3">
+      {/* Grille inversée sur mobile: caméra en premier */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
+        {/* Section instructions - ordre 2 sur mobile, ordre 1 sur desktop */}
+        <div className="order-2 md:order-1">
+          <div className="bg-white border border-gray-200 rounded-lg p-3 md:p-5 shadow-sm">
+            {/* Instructions avec en-tête compact sur mobile */}
+            <div className="flex items-center mb-2 md:mb-4">
+              <span className="bg-blue-100 p-2 md:p-3 rounded-full text-blue-700 mr-2 md:mr-3 inline-flex">
                 {currentStepData!.icon}
-              </div>
-              <div>
-                <h4 className="font-medium text-lg text-gray-900">Instructions</h4>
-                <p className="text-gray-600">{currentStepData!.instruction}</p>
-              </div>
+              </span>
+              <span className="flex-1">
+                <span className="font-medium text-sm md:text-lg text-gray-900 block">Instructions</span>
+                <span className="text-gray-600 text-xs md:text-sm">{currentStepData!.instruction}</span>
+              </span>
             </div>
-            
-            <div className="border-t border-gray-200 pt-4 mt-4">
-              <div className="bg-yellow-50 p-3 rounded-md mb-4">
-                <p className="text-sm text-yellow-800">
-                  <span className="font-medium">Conseil:</span> Assurez-vous que l'éclairage est bon et que l'appareil est bien visible sur la photo.
-                </p>
-              </div>
+            <div>
+              <div className="border-t border-gray-200 pt-2 md:pt-4">
+                <div className="bg-yellow-50 p-2 md:p-3 rounded-md mb-3 md:mb-4">
+                  <p className="text-xs md:text-sm text-yellow-800">
+                    <span className="font-medium">Conseil:</span> Bon éclairage et appareil bien visible.
+                  </p>
+                </div>
               
               {!isCameraActive ? (
                 <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:bg-gray-50 transition-colors">
@@ -2811,11 +2818,13 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                 onChange={handleFileChange}
                 disabled={false} // Ne plus désactiver pendant l'analyse
               />
+              </div>
             </div>
           </div>
         </div>
         
-        <div>
+        {/* Section caméra/aperçu - ordre 1 sur mobile, ordre 2 sur desktop */}
+        <div className="order-1 md:order-2">
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-2 h-full flex flex-col">
             {false && isLoading ? (
               <div className="text-center py-12 flex-1 flex items-center justify-center">

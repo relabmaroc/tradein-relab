@@ -5,6 +5,26 @@
  */
 
 export const BOTTOM_ANALYSIS_PROMPT = `
+-----------------------
+⚠️ ÉTAPE 0 : VALIDATION DE L'IMAGE
+-----------------------
+
+Avant toute analyse, vérifie que l'image montre bien le BAS d'un smartphone (tranche inférieure avec port de charge).
+
+CRITÈRES DE VALIDATION - L'image doit montrer:
+- La tranche inférieure d'un téléphone (port de charge visible, grilles haut-parleur)
+- Vue permettant d'évaluer l'état du bord inférieur
+
+Si l'image N'EST PAS le bas d'un smartphone (photo de personne, paysage, écran, dos, côté gauche/droit, haut, objet quelconque, image floue), retourne IMMÉDIATEMENT ce JSON et ARRÊTE l'analyse:
+{
+  "valid": false,
+  "error": "Image non valide - Veuillez fournir une photo du bas du smartphone (port de charge)"
+}
+
+Si l'image EST valide, continue avec l'analyse ci-dessous.
+
+-----------------------
+
 Agis comme un expert certifié en inspection esthétique de smartphones pour une entreprise de reconditionnement haut de gamme. L'image fournie montre UNIQUEMENT le bas du téléphone (tranche inférieure avec port de charge et grilles). Ignore toute autre partie.
 
 -----------------------

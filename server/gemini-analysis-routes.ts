@@ -251,6 +251,20 @@ export function createGeminiAnalysisRoutes(): Router {
         // Passer le partType pour permettre un traitement spécial pour certaines parties comme le bas
         const analysisResult = await geminiService.analyzeImageWithJSON(uploadedFilePath, customPrompt, partType);
         
+        // Vérifier si l'image a été validée (étape 0 des prompts)
+        if (analysisResult.valid === false) {
+          console.warn(`⚠️ [Gemini Analysis] Image invalide pour ${partType}: ${analysisResult.error}`);
+          const executionTime = Date.now() - startTime;
+          return res.status(400).json({
+            success: false,
+            valid: false,
+            message: analysisResult.error || `Image non valide pour l'analyse de ${partType}`,
+            partType,
+            executionTime,
+            imageUrl: `/uploads/gemini-analysis/${uploadedFilename}`
+          });
+        }
+        
         // Calculer le temps d'exécution
         const executionTime = Date.now() - startTime;
         

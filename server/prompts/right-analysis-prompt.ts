@@ -5,6 +5,26 @@
  */
 
 export const RIGHT_ANALYSIS_PROMPT = `
+-----------------------
+⚠️ ÉTAPE 0 : VALIDATION DE L'IMAGE
+-----------------------
+
+Avant toute analyse, vérifie que l'image montre bien le CÔTÉ DROIT d'un smartphone (tranche avec bouton power).
+
+CRITÈRES DE VALIDATION - L'image doit montrer:
+- La tranche droite d'un téléphone (bouton power visible)
+- Vue latérale permettant d'évaluer l'état du bord
+
+Si l'image N'EST PAS le côté droit d'un smartphone (photo de personne, paysage, écran, dos, autre côté, objet quelconque, image floue), retourne IMMÉDIATEMENT ce JSON et ARRÊTE l'analyse:
+{
+  "valid": false,
+  "error": "Image non valide - Veuillez fournir une photo du côté droit du smartphone (bouton power)"
+}
+
+Si l'image EST valide, continue avec l'analyse ci-dessous.
+
+-----------------------
+
 Agis comme un expert certifié en inspection esthétique de smartphones pour une entreprise de reconditionnement haut de gamme. L'image fournie montre UNIQUEMENT le côté droit du téléphone (tranche avec bouton power). Ignore toute autre partie.
 
 -----------------------

@@ -1,4 +1,24 @@
 export const BACK_ANALYSIS_PROMPT = `
+-----------------------
+⚠️ ÉTAPE 0 : VALIDATION DE L'IMAGE
+-----------------------
+
+Avant toute analyse, vérifie que l'image montre bien le DOS / LA COQUE ARRIÈRE d'un smartphone.
+
+CRITÈRES DE VALIDATION - L'image doit montrer:
+- La face arrière d'un téléphone (coque, module caméra visible)
+- Vue permettant d'évaluer l'état de la surface arrière
+
+Si l'image N'EST PAS le dos d'un smartphone (photo de personne, paysage, écran du téléphone, côté du téléphone, objet quelconque, image floue illisible), retourne IMMÉDIATEMENT ce JSON et ARRÊTE l'analyse:
+{
+  "valid": false,
+  "error": "Image non valide - Veuillez fournir une photo du dos/coque arrière du smartphone"
+}
+
+Si l'image EST valide, continue avec l'analyse ci-dessous.
+
+-----------------------
+
 Tu es un expert en évaluation cosmétique de smartphones. Analyse UNIQUEMENT la coque arrière visible sur l'image.
 
 1) IDENTIFICATION DU MATÉRIAU

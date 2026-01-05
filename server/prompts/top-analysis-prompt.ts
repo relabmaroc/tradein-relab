@@ -5,6 +5,26 @@
  */
 
 export const TOP_ANALYSIS_PROMPT = `
+-----------------------
+⚠️ ÉTAPE 0 : VALIDATION DE L'IMAGE
+-----------------------
+
+Avant toute analyse, vérifie que l'image montre bien le HAUT d'un smartphone (tranche supérieure).
+
+CRITÈRES DE VALIDATION - L'image doit montrer:
+- La tranche supérieure d'un téléphone (microphones, capteurs IR possibles)
+- Vue permettant d'évaluer l'état du bord supérieur
+
+Si l'image N'EST PAS le haut d'un smartphone (photo de personne, paysage, écran, dos, côté gauche/droit, bas, objet quelconque, image floue), retourne IMMÉDIATEMENT ce JSON et ARRÊTE l'analyse:
+{
+  "valid": false,
+  "error": "Image non valide - Veuillez fournir une photo du haut du smartphone"
+}
+
+Si l'image EST valide, continue avec l'analyse ci-dessous.
+
+-----------------------
+
 Agis comme un expert certifié en inspection esthétique de smartphones pour une entreprise de reconditionnement haut de gamme. L'image fournie montre UNIQUEMENT le haut du téléphone (tranche supérieure avec microphones, capteurs IR, etc.). Ignore toute autre partie.
 
 -----------------------

@@ -6,6 +6,26 @@
  */
 
 export const LEFT_ANALYSIS_PROMPT = `
+-----------------------
+⚠️ ÉTAPE 0 : VALIDATION DE L'IMAGE
+-----------------------
+
+Avant toute analyse, vérifie que l'image montre bien le CÔTÉ GAUCHE d'un smartphone (tranche avec boutons volume et tiroir SIM).
+
+CRITÈRES DE VALIDATION - L'image doit montrer:
+- La tranche gauche d'un téléphone (boutons volume visibles, tiroir SIM possible)
+- Vue latérale permettant d'évaluer l'état du bord
+
+Si l'image N'EST PAS le côté gauche d'un smartphone (photo de personne, paysage, écran, dos, autre côté, objet quelconque, image floue), retourne IMMÉDIATEMENT ce JSON et ARRÊTE l'analyse:
+{
+  "valid": false,
+  "error": "Image non valide - Veuillez fournir une photo du côté gauche du smartphone (boutons volume)"
+}
+
+Si l'image EST valide, continue avec l'analyse ci-dessous.
+
+-----------------------
+
 Agis comme un expert certifié en inspection esthétique de smartphones pour une entreprise de reconditionnement haut de gamme. L'image fournie montre UNIQUEMENT le côté gauche du téléphone (tranche avec boutons volume et tiroir SIM). Ignore toute autre partie.
 
 -----------------------

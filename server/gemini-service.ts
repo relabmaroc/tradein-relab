@@ -5,6 +5,26 @@ import { storage } from './storage';
 
 // Le prompt d'analyse d'écran avec barème officiel et instructions d'objectivité
 export const DETAILED_ANALYSIS_PROMPT = `
+-----------------------
+⚠️ ÉTAPE 0 : VALIDATION DE L'IMAGE
+-----------------------
+
+Avant toute analyse, vérifiez que l'image montre bien un ÉCRAN DE SMARTPHONE vu de face.
+
+CRITÈRES DE VALIDATION - L'image doit montrer:
+- Un écran de téléphone (surface vitrée rectangulaire)
+- Vue de face permettant d'évaluer l'état de la surface
+
+Si l'image N'EST PAS un écran de smartphone (photo de personne, paysage, dos du téléphone, côté du téléphone, objet quelconque, image floue illisible), retournez IMMÉDIATEMENT ce JSON et ARRÊTEZ l'analyse:
+{
+  "valid": false,
+  "error": "Image non valide - Veuillez fournir une photo de l'écran du smartphone vu de face"
+}
+
+Si l'image EST valide, continuez avec l'analyse ci-dessous.
+
+-----------------------
+
 Agissez en tant qu'évaluateur expert de l'état des écrans de smartphone. Analysez l'image fournie montrant l'écran d'un smartphone. Votre tâche est d'attribuer une note basée uniquement sur l'état cosmétique de l'ÉCRAN, conformément à l'échelle de notation officielle.
 
 ## ÉCHELLE DE NOTATION DE L'ÉCRAN :

@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse avec un fini mat/dépoli, caractéristique du verre utilisé sur les modèles d'iPhone standard (comme l'iPhone 13 ou 14, reconnaissable à son module double caméra en diagonale et ses bords plats). Les reflets sont nets mais diffusés par le traitement mat du verre, et il n'y a aucune texture brossée qui indiquerait du titane, ni l'effet miroir de l'acier inoxydable poli.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est dans un état impeccable. Aucune rayure, fissure, éclat, décoloration ou autre dommage n'est visible sur la surface du verre ou sur le module caméra. L'aspect général est neuf et sans défauts cosmétiques.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage, le module caméra est également en parfait état.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme du verre dépoli est cohérente avec l'absence de rayures profondes ou de marques d'usure typiques d'autres matériaux. L'état général est exceptionnel, justifiant la note A+.",
+  "executionTime": 8370,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767612455116-483070273.jpeg"
+}

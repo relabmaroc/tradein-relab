@@ -1,0 +1,22 @@
+{
+  "material": "aluminium anodisé",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. La couleur est vive (vert clair). L'absence du bouton Action (ovale) et la présence d'un interrupteur silencieux classique confirment qu'il ne s'agit pas de titane brossé. L'aspect n'est pas miroir et déformant comme l'acier inoxydable poli.",
+  "overall_grade": "A",
+  "grade_justification": "Le côté gauche du smartphone est en excellent état général. Il présente une finition uniforme et sans dommages majeurs. Quelques micro-rayures extrêmement légères et superficielles sont visibles sous un éclairage rasant, notamment une très petite marque ponctuelle sous le bouton de volume inférieur et une autre très fine ligne au-dessus du tiroir SIM. Ces imperfections sont minimes et n'affectent pas l'esthétique globale du produit.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères et superficielles, dont une petite marque ponctuelle sous le bouton de volume inférieur et une très fine ligne au-dessus du tiroir SIM.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en excellent état, avec une couleur uniforme et sans altération ou abrasion significative.",
+  "button_condition": "Les boutons de volume et l'interrupteur silencieux sont en excellent état, sans usure visible, rayures ou dysfonctionnements apparents.",
+  "sim_tray_condition": "Le tiroir SIM est en excellent état, affleurant parfaitement la tranche et sans signe de dommage ou de déformation.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et sans aucun signe d'usure ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le téléphone semble être un modèle d'iPhone plus ancien (avant la série 15 Pro) en raison de la présence de l'interrupteur silencieux et du matériau en aluminium. La couleur est un vert menthe clair. Les traces de doigts visibles sur la tranche sont temporaires et ne sont pas considérées comme des défauts.",
+  "executionTime": 12133,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767612469801-86545639.jpeg"
+}

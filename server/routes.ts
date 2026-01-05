@@ -3116,6 +3116,18 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   });
 
   // ===== WORKFLOW STEPS ROUTES =====
+  
+  // Route publique pour récupérer les étapes activées (utilisée par le workflow d'évaluation)
+  app.get('/api/evaluation/workflow-steps', authenticate, async (req: Request, res: Response) => {
+    try {
+      const steps = await storage.getEnabledWorkflowSteps();
+      res.status(200).json(steps);
+    } catch (error) {
+      console.error('[Workflow Steps] Error fetching enabled steps:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+  
   app.get('/api/admin/workflow-steps', authenticate, async (req: Request, res: Response) => {
     try {
       const userRole = (req.session as any)?.user?.role || '';
@@ -3123,7 +3135,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(403).json({ error: 'Access denied' });
       }
 
-      const steps = await db.query.workflowStepConfig.findMany();
+      const steps = await storage.getAllWorkflowSteps();
       res.status(200).json(steps);
     } catch (error) {
       console.error('[Workflow Steps] Error fetching steps:', error);

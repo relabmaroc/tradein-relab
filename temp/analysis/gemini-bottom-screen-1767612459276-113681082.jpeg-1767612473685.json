@@ -1,0 +1,24 @@
+{
+  "valid": true,
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. Il n'y a pas de texture brossée visible comme le titane, ni l'effet miroir très brillant de l'acier inoxydable.",
+  "overall_grade": "C",
+  "grade_justification": "Le téléphone présente de multiples petits impacts et éclats (nicks/chips) autour du port de charge et des grilles de haut-parleur/microphone. Ces marques constituent une usure visible de la finition anodisée, ce qui, selon les règles, impose une note maximale de C.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles sont présentes sur la tranche, mais les défauts les plus notables sont les éclats.",
+    "impacts": "Plusieurs petits éclats (nicks/chips) sont visibles sur le cadre métallique, notamment autour du port de charge (côté gauche) et des grilles de haut-parleur/microphone des deux côtés.",
+    "cracks": "Aucun",
+    "discoloration": "Des zones sombres localisées, correspondant aux éclats, sont visibles autour du port de charge et des grilles, indiquant une altération ou une usure de la finition anodisée.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée présente une usure localisée sous forme de petits éclats et de marques sombres autour des ouvertures (port, grilles).",
+  "port_condition": "Le port de charge lui-même semble propre, mais le cadre métallique qui l'entoure présente plusieurs petits éclats sur le côté gauche.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs et du microphone montrent des petits éclats sur le métal environnant. Certains trous semblent légèrement obstrués par de la poussière ou des débris.",
+  "microphone_condition": "Le métal autour des trous du microphone présente des petits éclats, et certains trous pourraient contenir des débris mineurs.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les petits éclats et marques sombres autour du port et des grilles sont considérés comme une usure de la finition/peinture, ce qui justifie la note C conformément aux règles d'évaluation strictes.",
+  "executionTime": 14248,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767612459276-113681082.jpeg"
+}

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -300,6 +300,55 @@ export default function Evaluation() {
   
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
+  
+  // Hook pour récupérer les étapes du workflow activées
+  const { data: workflowSteps } = useQuery<{
+    stepId: string;
+    stepName: string;
+    stepOrder: number;
+    isEnabled: boolean;
+    isRequired: boolean;
+  }[]>({
+    queryKey: ['/api/evaluation/workflow-steps'],
+  });
+  
+  // Mapping des étapes numériques vers les stepId du workflow
+  const stepMapping: Record<number, string> = {
+    0: 'security_verification',
+    1: 'cosmetic_analysis',
+    2: 'ai_functional_analysis',
+    3: 'configurable_tests',
+    4: 'evaluation_results',
+    5: 'customer_information',
+    6: 'contract_signature',
+  };
+  
+  // Fonction pour vérifier si une étape est activée
+  const isStepEnabled = (stepNumber: number): boolean => {
+    if (!workflowSteps) return true; // Si pas encore chargé, considérer toutes les étapes comme activées
+    const stepId = stepMapping[Math.floor(stepNumber)];
+    if (!stepId) return true;
+    const step = workflowSteps.find(s => s.stepId === stepId);
+    return step?.isEnabled ?? true;
+  };
+  
+  // Fonction pour trouver la prochaine étape activée
+  const findNextEnabledStep = (fromStep: number): number => {
+    let nextStep = fromStep + 1;
+    while (nextStep <= 6 && !isStepEnabled(nextStep)) {
+      nextStep++;
+    }
+    return nextStep > 6 ? 6 : nextStep;
+  };
+  
+  // Fonction pour trouver l'étape précédente activée
+  const findPrevEnabledStep = (fromStep: number): number => {
+    let prevStep = fromStep - 1;
+    while (prevStep >= 0 && !isStepEnabled(prevStep)) {
+      prevStep--;
+    }
+    return prevStep < 0 ? 0 : prevStep;
+  };
   
   // Recalculer le prix quand deviceInfo, checklist ou diagnostic changent
   useEffect(() => {
@@ -1746,8 +1795,9 @@ export default function Evaluation() {
   
   // Handle photo report completion
   const handlePhotoReportComplete = () => {
-    // Move to regular flow
-    setCurrentStep(2);
+    // Move to next enabled step (skip disabled steps like ai_functional_analysis)
+    const nextStep = findNextEnabledStep(1);
+    setCurrentStep(nextStep);
   };
   
   // Handle diagnostic video capture completion
@@ -1847,8 +1897,9 @@ export default function Evaluation() {
       evaluationValue
     }));
     
-    // Aller à l'étape 4 : Tests configurables
-    setCurrentStep(3);
+    // Aller à la prochaine étape activée (peut sauter configurable_tests si désactivé)
+    const nextStep = findNextEnabledStep(2);
+    setCurrentStep(nextStep);
   };
 
   /**

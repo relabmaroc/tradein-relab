@@ -27,9 +27,10 @@ import {
 import StatsCard from "@/components/dashboard/stats-card";
 import TradeInTable from "@/components/dashboard/trade-in-table";
 import TradeInDetailModal from "@/components/admin/trade-in-detail-modal";
+import WorkflowStepsPanel from "@/components/admin/workflow-steps-panel";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "wouter";
-import { Loader2 } from "lucide-react";
+import { Loader2, Settings } from "lucide-react";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -282,7 +283,7 @@ export default function AdminDashboard() {
           onValueChange={setActiveTab}
           className="mt-6"
         >
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="overview" className="flex items-center space-x-2">
               <BarChart className="h-4 w-4" />
               <span>Overview</span>
@@ -294,6 +295,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="reports" className="flex items-center space-x-2">
               <PieChart className="h-4 w-4" />
               <span>Reports</span>
+            </TabsTrigger>
+            <TabsTrigger value="configuration" className="flex items-center space-x-2">
+              <Settings className="h-4 w-4" />
+              <span>Configuration</span>
             </TabsTrigger>
           </TabsList>
           
@@ -515,6 +520,10 @@ export default function AdminDashboard() {
             </Card>
           </TabsContent>
           
+          {/* Configuration Tab */}
+          <TabsContent value="configuration" className="space-y-4 mt-4">
+            <WorkflowStepsPanel />
+          </TabsContent>
 
         </Tabs>
       </div>

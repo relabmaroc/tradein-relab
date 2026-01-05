@@ -54,6 +54,27 @@ interface DeviceReport {
  * Prompt pour l'analyse d'image de rapport de diagnostic
  */
 const REPORT_ANALYSIS_PROMPT = `
+ÉTAPE 1 - VALIDATION DU TYPE D'IMAGE:
+Avant toute analyse, vérifiez que cette image est bien une capture d'écran d'un rapport de diagnostic d'appareil iOS/Apple provenant d'un logiciel de diagnostic reconnu (3uTools, iMazing, CoconutBattery, Apple Configurator, ou similaire).
+
+CRITÈRES DE VALIDATION - L'image doit contenir AU MOINS 3 de ces éléments:
+- Un numéro de série Apple (format alphanumérique type DNXXXXXX...)
+- Des informations de batterie (Battery Health, Battery Life, cycles)
+- Un modèle d'iPhone/iPad (ex: iPhone 13 Pro, iPhone14,2)
+- Une version iOS
+- Des informations de stockage (GB utilisé/disponible)
+- Un IMEI
+- Une interface reconnaissable de logiciel de diagnostic
+
+Si l'image N'EST PAS un rapport de diagnostic valide (photo de personne, paysage, objet quelconque, image floue, écran de téléphone sans rapport, etc.), retournez IMMÉDIATEMENT ce JSON et ARRÊTEZ l'analyse:
+{
+  "valid": false,
+  "error": "Image non valide - Veuillez fournir une capture d'écran d'un rapport de diagnostic (3uTools, iMazing, etc.)"
+}
+
+Si l'image EST un rapport de diagnostic valide, continuez avec l'ÉTAPE 2.
+
+ÉTAPE 2 - EXTRACTION DES DONNÉES:
 Analysez cette capture d'écran d'un rapport de diagnostic d'iPhone ou iPad.
 Extrayez toutes les informations visibles dans l'image concernant l'appareil, notamment :
 
@@ -180,6 +201,15 @@ export const reportAnalysisService = {
         return {
           success: false,
           error: 'L\'analyse n\'a pas produit de résultat valide'
+        };
+      }
+
+      // Si l'image n'est pas un rapport de diagnostic valide (validation échouée)
+      if (analysisResult.valid === false) {
+        console.warn('[ReportAnalysis] Image non valide - pas un rapport de diagnostic');
+        return {
+          success: false,
+          error: analysisResult.error || 'Image non valide - Veuillez fournir une capture d\'écran d\'un rapport de diagnostic'
         };
       }
 

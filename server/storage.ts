@@ -33,7 +33,7 @@ import {
 import { hashPassword } from "./auth";
 import session from "express-session";
 import { db } from "./db";
-import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricing, repairCosts, gradeDiscounts, sessions } from "@shared/schema";
+import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricing, repairCosts, gradeDiscounts, sessions, systemConfig } from "@shared/schema";
 import { eq, desc, like, and, or, gte, count, sql } from "drizzle-orm";
 import connectPgSimple from "connect-pg-simple";
 
@@ -4467,6 +4467,42 @@ class DrizzleStorage extends MemStorage {
     } catch (error) {
       console.error('[DrizzleStorage] Error updating workflow step:', error);
       return super.updateWorkflowStep(stepId, stepData);
+    }
+  }
+
+  async getSystemConfig(key: string): Promise<SystemConfig | undefined> {
+    try {
+      const result = await db.select().from(systemConfig)
+        .where(eq(systemConfig.key, key))
+        .limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting system config:', error);
+      return super.getSystemConfig(key);
+    }
+  }
+
+  async setSystemConfig(key: string, value: string, description?: string): Promise<SystemConfig> {
+    try {
+      const existing = await this.getSystemConfig(key);
+      
+      if (existing) {
+        const result = await db.update(systemConfig)
+          .set({ value, description: description ?? existing.description, updatedAt: new Date() })
+          .where(eq(systemConfig.key, key))
+          .returning();
+        console.log('[DrizzleStorage] System config updated:', key);
+        return result[0];
+      } else {
+        const result = await db.insert(systemConfig)
+          .values({ key, value, description })
+          .returning();
+        console.log('[DrizzleStorage] System config created:', key);
+        return result[0];
+      }
+    } catch (error) {
+      console.error('[DrizzleStorage] Error setting system config:', error);
+      return super.setSystemConfig(key, value, description);
     }
   }
 }

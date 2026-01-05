@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche visible présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. La couleur est un gris argenté clair. Il n'y a pas de texture brossée visible comme pour le titane, ni l'effet miroir très brillant de l'acier inoxydable poli.",
+  "overall_grade": "B",
+  "grade_justification": "Le téléphone présente plusieurs micro-rayures superficielles et de légères marques d'usure autour de l'ouverture du port de charge. De plus, les grilles des haut-parleurs et du microphone contiennent de la saleté accumulée, ce qui, bien que nettoyable, contribue à une esthétique non parfaite et empêche une note supérieure à B. Il n'y a cependant pas d'impacts, de rayures profondes ou de décoloration de la peinture.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures superficielles et de légères marques d'usure sont visibles autour de l'ouverture du port de charge USB-C.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Accumulation de poussière et de saleté dans les grilles des haut-parleurs et des microphones."
+  },
+  "paint_condition": "La finition de la peinture est globalement bonne, sans décoloration, écaillage ou altération significative de la couleur ou de la texture.",
+  "port_condition": "Le port de charge USB-C est intact et non déformé. Cependant, son contour présente de très légères marques d'usure et des micro-rayures superficielles.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont intactes mais contiennent de la poussière et de la saleté accumulée dans les orifices.",
+  "microphone_condition": "Les trous du microphone sont intacts mais contiennent de la poussière et de la saleté accumulée.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les imperfections sont principalement des marques d'usure très légères et de la saleté dans les orifices, mais leur présence multiple empêche un grade A ou A+. L'absence d'impacts ou de décoloration majeure maintient le grade au-dessus de C.",
+  "executionTime": 18587,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767613261008-169212197.jpeg"
+}

@@ -3314,6 +3314,7 @@ class DrizzleStorage extends MemStorage {
         console.log('[DrizzleStorage] Initializing essential configurations...');
         await this.initializeCreditPackages();
         await this.initializeKpiConfigs();
+        await this.initializeWorkflowSteps();
         console.log('[DrizzleStorage] Essential configurations initialized successfully');
       } catch (error) {
         console.error('[DrizzleStorage] Error initializing configurations:', error);
@@ -3368,6 +3369,77 @@ class DrizzleStorage extends MemStorage {
       },
     });
     console.log('[DrizzleStorage] Created default KPI config');
+  }
+
+  private async initializeWorkflowSteps() {
+    // Vérifier si des étapes existent déjà
+    const existing = await db.select().from(workflowStepConfig).limit(1);
+    if (existing.length > 0) {
+      console.log('[DrizzleStorage] Workflow steps already exist, skipping');
+      return;
+    }
+
+    console.log('[DrizzleStorage] Creating default workflow steps...');
+    const defaultSteps = [
+      {
+        stepId: "security_verification",
+        stepName: "Vérification de sécurité",
+        stepDescription: "Analyse du rapport de sécurité et vérification de l'éligibilité de l'appareil",
+        stepOrder: 1,
+        isEnabled: true,
+        isRequired: true,
+      },
+      {
+        stepId: "cosmetic_analysis",
+        stepName: "Analyse cosmétique",
+        stepDescription: "Prise de photos et analyse de l'état cosmétique de l'appareil",
+        stepOrder: 2,
+        isEnabled: true,
+        isRequired: true,
+      },
+      {
+        stepId: "ai_functional_analysis",
+        stepName: "Analyse fonctionnelle AI",
+        stepDescription: "Tests fonctionnels automatisés utilisant l'intelligence artificielle",
+        stepOrder: 3,
+        isEnabled: true,
+        isRequired: false,
+      },
+      {
+        stepId: "configurable_tests",
+        stepName: "Tests configurables",
+        stepDescription: "Tests manuels ou via application selon la configuration administrateur",
+        stepOrder: 4,
+        isEnabled: true,
+        isRequired: false,
+      },
+      {
+        stepId: "evaluation_results",
+        stepName: "Résultats d'évaluation",
+        stepDescription: "Affichage du prix final et des détails de l'évaluation",
+        stepOrder: 5,
+        isEnabled: true,
+        isRequired: true,
+      },
+      {
+        stepId: "customer_information",
+        stepName: "Informations client",
+        stepDescription: "Collecte des informations personnelles du client",
+        stepOrder: 6,
+        isEnabled: true,
+        isRequired: true,
+      },
+      {
+        stepId: "contract_signature",
+        stepName: "Contrat et signature",
+        stepDescription: "Génération et signature du contrat de reprise",
+        stepOrder: 7,
+        isEnabled: true,
+        isRequired: true,
+      }
+    ];
+    await db.insert(workflowStepConfig).values(defaultSteps);
+    console.log('[DrizzleStorage] Created 7 default workflow steps');
   }
 
   // Override des méthodes utilisateur pour utiliser PostgreSQL
@@ -4345,6 +4417,56 @@ class DrizzleStorage extends MemStorage {
     } catch (error) {
       console.error('[DrizzleStorage] Error deleting grade discount:', error);
       return super.deleteGradeDiscount(id);
+    }
+  }
+
+  // Override des méthodes workflow steps pour utiliser PostgreSQL
+  async getAllWorkflowSteps(): Promise<WorkflowStepConfig[]> {
+    try {
+      const result = await db.select().from(workflowStepConfig).orderBy(workflowStepConfig.stepOrder);
+      console.log('[DrizzleStorage] Retrieved', result.length, 'workflow steps from database');
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting workflow steps from database:', error);
+      return super.getAllWorkflowSteps();
+    }
+  }
+
+  async getEnabledWorkflowSteps(): Promise<WorkflowStepConfig[]> {
+    try {
+      const result = await db.select().from(workflowStepConfig)
+        .where(eq(workflowStepConfig.isEnabled, true))
+        .orderBy(workflowStepConfig.stepOrder);
+      return result;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting enabled workflow steps:', error);
+      return super.getEnabledWorkflowSteps();
+    }
+  }
+
+  async getWorkflowStep(stepId: string): Promise<WorkflowStepConfig | undefined> {
+    try {
+      const result = await db.select().from(workflowStepConfig)
+        .where(eq(workflowStepConfig.stepId, stepId))
+        .limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting workflow step:', error);
+      return super.getWorkflowStep(stepId);
+    }
+  }
+
+  async updateWorkflowStep(stepId: string, stepData: Partial<WorkflowStepConfig>): Promise<WorkflowStepConfig | undefined> {
+    try {
+      const result = await db.update(workflowStepConfig)
+        .set({ ...stepData, updatedAt: new Date() })
+        .where(eq(workflowStepConfig.stepId, stepId))
+        .returning();
+      console.log('[DrizzleStorage] Workflow step updated:', stepId);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating workflow step:', error);
+      return super.updateWorkflowStep(stepId, stepData);
     }
   }
 }

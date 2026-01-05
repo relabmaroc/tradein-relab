@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "Le téléphone ne présente pas le bouton Action ovale, ce qui exclut le titane brossé. La surface est satinée avec des reflets nets et réguliers, sans l'effet miroir de l'acier inoxydable poli ni la texture brossée distincte du titane. La couleur est un gris argenté clair typique de l'aluminium anodisé.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche présente des signes d'usure cosmétique mineure, notamment une légère décoloration/abrasion de la finition anodisée autour de l'interrupteur silencieux. Les boutons de volume montrent également de très légères marques de surface. Aucune rayure profonde, fissure ou déformation majeure n'est visible.",
+  "damages": {
+    "scratches": "Très légères abrasions de surface sur le bord supérieur de la tranche et autour de l'interrupteur silencieux. Pas de rayures longues ou profondes.",
+    "cracks": "Aucun",
+    "discoloration": "Légère décoloration/abrasion localisée de la finition anodisée autour de l'interrupteur silencieux.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Légère altération (abrasion/décoloration) de la finition anodisée autour de l'interrupteur silencieux. Le reste de la tranche présente une finition globalement bonne avec des signes d'usure minimes.",
+  "button_condition": "Les boutons de volume et l'interrupteur silencieux sont présents et semblent fonctionnels. Ils présentent de très légères marques de surface et une accumulation de saleté/poussière autour de leurs bords (considérée comme nettoyable).",
+  "sim_tray_condition": "Le tiroir SIM est visible et affleure la tranche. Présence de légère saleté/poussière autour de ses bords (considérée comme nettoyable).",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes et font partie du design, sans dommage visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation exclut les particules de poussière et les traces de doigts/saleté visibles, qui sont considérées comme temporaires et nettoyables. La légère décoloration permanente autour de l'interrupteur silencieux est le principal facteur contribuant à la note 'B'.",
+  "executionTime": 13125,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767043775874-364994070.jpeg"
+}

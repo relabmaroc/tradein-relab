@@ -1,0 +1,23 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné uniforme sans texture visible de brossage. Les reflets sont nets et réguliers, particulièrement sur les bords arrondis. L'absence d'effet miroir exclut l'acier inoxydable poli, et l'absence de lignes de brossage fines exclut le titane brossé. La couleur sombre est cohérente avec l'aluminium anodisé.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche inférieure est en parfait état, sans aucune rayure visible, impact, enfoncement, ni signe d'usure de la finition ou de décoloration. Le port de charge et les grilles des haut-parleurs sont impeccables.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est intacte, sans aucune altération, abrasion, ternissement ou écaillage visible. La couleur est uniforme et profonde.",
+  "port_condition": "Le port de charge est propre, sans rayures visibles sur le contour ou à l'intérieur, et sans signe d'usure ou d'oxydation.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres, dégagées et intactes. Les trous sont uniformes et sans obstruction.",
+  "microphone_condition": "Le microphone (situé dans l'une des grilles) apparaît net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'état général de la tranche inférieure est exceptionnel, correspondant à un appareil neuf ou très peu utilisé. Aucune imperfection n'est détectable même sous un examen minutieux.",
+  "executionTime": 8844,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767556895565-904614230.jpeg"
+}

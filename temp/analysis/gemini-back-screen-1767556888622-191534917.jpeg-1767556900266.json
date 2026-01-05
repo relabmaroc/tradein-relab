@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse et mate, avec des reflets diffus mais nets, caractéristique du verre dépoli (frosted glass) utilisé sur les modèles iPhone Pro. Il n'y a pas de texture de brossage visible comme pour le titane, ni d'effet miroir comme l'acier inoxydable poli, ni l'aspect de l'aluminium anodisé qui est généralement sur le cadre ou une surface plus brillante.",
+  "overall_grade": "B",
+  "grade_justification": "La coque arrière est en bon état général, mais présente plusieurs rayures superficielles visibles, notamment sous le logo Apple et vers le coin inférieur droit. Aucun dommage majeur comme des fissures, éclats ou décolorations n'est présent.",
+  "damages": {
+    "scratches": "Plusieurs rayures superficielles et fines sont visibles sur la surface mate de la coque arrière, notamment sous le logo Apple et vers le bas à droite.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage apparent. Quelques très fines poussières peuvent être présentes mais n'affectent pas l'état général.",
+  "protective_film": "Non",
+  "assessment_notes": "Le matériau est identifié comme du verre (frosted glass) en raison de sa surface mate et lisse, typique des modèles iPhone Pro. La présence de rayures superficielles sur cette surface, bien que non profondes, a empêché une note supérieure à 'B'. Le cadre du téléphone, bien que non évalué pour le matériau, semble également en bon état.",
+  "executionTime": 11466,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767556888622-191534917.jpeg"
+}

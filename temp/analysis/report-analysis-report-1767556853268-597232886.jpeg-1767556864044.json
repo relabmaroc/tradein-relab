@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 15 Pro Max",
+  "color": "Front Black, Rear Black Titanium",
+  "capacity": "256GB",
+  "salesModel": "MU773",
+  "salesArea": "AA/A",
+  "modelNumber": "A3106",
+  "serial": "JQ4*****4N16",
+  "imei": null,
+  "ios": "18.5 (22F76)",
+  "activationDate": null,
+  "batteryHealth": "86%",
+  "batteryCapacity": "86",
+  "batteryCycles": 379,
+  "batteryStatus": "Unknown",
+  "storageTotal": 256,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Locked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 10775,
+  "partType": ""
+}

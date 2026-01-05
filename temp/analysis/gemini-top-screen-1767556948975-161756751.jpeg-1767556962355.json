@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus. Une texture visible sous forme de fines lignes parallèles (brossage) est clairement discernable sur toute la tranche. L'aspect général n'est ni miroir comme l'acier inoxydable poli, ni parfaitement lisse et satiné comme l'aluminium anodisé.",
+  "overall_grade": "C",
+  "grade_justification": "La tranche supérieure présente des signes d'usure et d'abrasion superficielle étendus, particulièrement sur la moitié droite. Ces marques se manifestent par des zones plus claires et des altérations de la finition brossée, correspondant à une 'usure' et de 'légères décolorations' du matériau.",
+  "damages": {
+    "scratches": "Plusieurs abrasions superficielles et marques d'usure sur la finition brossée, visibles sur la majeure partie de la tranche droite. Ces marques ne sont pas profondes mais altèrent l'aspect original.",
+    "cracks": "Aucun",
+    "discoloration": "Légère décoloration et éclaircissement de la finition dans les zones d'usure.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition foncée montre des signes d'abrasion et d'usure, résultant en des stries et des zones plus claires, particulièrement sur la partie droite de la tranche visible. La texture brossée originale est altérée dans ces zones.",
+  "mic_condition": "Non visible sur cette partie de la tranche.",
+  "sensors_condition": "Non visible sur cette partie de la tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne visibles semblent intactes et propres, sans dommage ni décoloration apparente.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme titane brossé est solide. Le grading tient compte de la nature du titane à marquer superficiellement, mais l'étendue et la visibilité des marques d'usure sur la finition justifient une note 'C'.",
+  "executionTime": 13380,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767556948975-161756751.jpeg"
+}

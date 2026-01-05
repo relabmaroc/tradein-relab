@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, sans texture visible de brossage. La couleur est un argenté clair et uniforme, typique de l'aluminium anodisé. Il n'y a pas l'effet miroir de l'acier inoxydable ni la texture mate et brossée du titane.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche inférieure du téléphone est en parfait état. Aucune rayure, décoloration, enfoncement ou signe d'usure n'est visible. La finition est intacte et les découpes (port USB-C, grilles de haut-parleur) sont impeccables.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est parfaitement intacte, sans aucune altération, abrasion ou signe de dégradation.",
+  "mic_condition": "Les ouvertures des grilles de haut-parleur (situées de part et d'autre du port USB-C) sont propres, claires et sans obstruction. Le port USB-C lui-même est également propre et sans dommage visible.",
+  "sensors_condition": "Aucun capteur n'est visible sur cette tranche.",
+  "antenna_lines_condition": "La ligne d'antenne visible sur le côté gauche est nette, propre et parfaitement intégrée à la tranche, sans aucun signe d'usure ou de saleté.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'éclairage est suffisant pour révéler d'éventuels défauts de surface, et aucun n'est apparent. L'état général de cette tranche est excellent, correspondant à un produit neuf ou très peu utilisé.",
+  "executionTime": 7811,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767043794076-417697747.jpeg"
+}

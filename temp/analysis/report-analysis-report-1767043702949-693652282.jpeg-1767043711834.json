@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 15",
+  "color": "Front Black, Rear Blue",
+  "capacity": "128GB",
+  "salesModel": "MTP43",
+  "salesArea": "ZD/A",
+  "modelNumber": "A3090",
+  "serial": "DMF*****L1Q0",
+  "imei": null,
+  "ios": "26.0 (23A341)",
+  "activationDate": null,
+  "batteryHealth": "93%",
+  "batteryCapacity": "93",
+  "batteryCycles": 659,
+  "batteryStatus": "Unknown",
+  "storageTotal": 128,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Locked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 8883,
+  "partType": ""
+}

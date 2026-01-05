@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface de la tranche est satinée avec des reflets nets et réguliers, sans texture brossée visible. La couleur est un argenté clair, typique de l'aluminium anodisé. L'aspect ne présente ni la matité diffuse du titane brossé, ni l'effet miroir très brillant et potentiellement déformant de l'acier inoxydable poli.",
+  "overall_grade": "A",
+  "grade_justification": "L'appareil est en excellent état général. Une seule micro-abrasion extrêmement légère est visible sur le chanfrein gauche, près de la ligne d'antenne, ne dégradant que très peu l'esthétique globale. Aucune rayure profonde, fissure, décoloration ou oxydation n'est présente.",
+  "damages": {
+    "scratches": "Aucun (une micro-abrasion très légère et localisée est présente sur le chanfrein gauche)",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en excellent état, avec une altération minime sous forme d'une micro-abrasion très légère sur le chanfrein gauche. Aucune abrasion significative ou écaillage de la peinture n'est visible.",
+  "mic_condition": "Les ouvertures des grilles de haut-parleur (trois à gauche et six à droite du port USB-C) sont propres et dégagées, sans débris ni dommages visibles.",
+  "sensors_condition": "Aucun capteur IR ou de proximité n'est visible sur cette tranche inférieure.",
+  "antenna_lines_condition": "La ligne d'antenne visible sur la gauche est propre, intacte et bien définie, sans signe d'usure ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "La consigne initiale mentionnait la 'tranche supérieure avec microphones, capteurs IR, etc.', mais l'image fournie montre clairement la tranche inférieure du téléphone, avec le port USB-C et les grilles de haut-parleur. L'évaluation a été réalisée en se basant sur les éléments visibles de cette tranche inférieure.",
+  "executionTime": 16465,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767043518559-824159373.jpeg"
+}

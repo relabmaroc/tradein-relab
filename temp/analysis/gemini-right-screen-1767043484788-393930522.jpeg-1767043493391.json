@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. La couleur est un gris argenté clair et uniforme. Il n'y a pas de texture brossée nettement visible comme pour le titane, ni l'effet miroir déformant de l'acier inoxydable poli.",
+  "overall_grade": "A+",
+  "grade_justification": "L'ensemble de la tranche droite est en parfait état. Aucun défaut cosmétique tel que rayures, décoloration, oxydation ou enfoncements n'est visible. La finition est intacte et uniforme.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est parfaitement intacte, sans aucune altération, abrasion ou signe d'usure visible.",
+  "button_condition": "Le bouton power est propre, bien intégré et ne présente aucun signe d'usure, de rayure ou de dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, bien définies et en parfait état, sans aucune altération de leur intégrité ou de leur couleur.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le téléphone présente un aspect neuf sur cette tranche. L'identification du matériau comme aluminium est solide, car il ne présente aucune des caractéristiques distinctives du titane brossé (texture visible, reflets diffus) ou de l'acier inoxydable poli (brillance miroir, reflets déformants). Aucune trace temporaire (doigts, huile) n'est visible, mais même si elles l'étaient, elles seraient ignorées conformément aux directives.",
+  "executionTime": 8333,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767043484788-393930522.jpeg"
+}

@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface de la tranche est mate avec des reflets diffus et atténués. Une texture brossée avec de très fines lignes parallèles est nettement visible sur toute la longueur de la tranche. La présence de légères marques qui semblent être des empreintes digitales ou des traces huileuses temporaires est également cohérente avec les propriétés du titane brossé.",
+  "overall_grade": "A+",
+  "grade_justification": "L'arête droite du téléphone est en excellent état cosmétique. Elle est exempte de rayures permanentes, de fissures, de décoloration ou d'oxydation. La finition brossée est uniforme et intacte. Le bouton d'alimentation et la ligne d'antenne sont en parfait état, sans aucun signe d'usure ou de dommage. Les légères marques visibles sont des traces de doigts temporaires, inhérentes au titane brossé, et ne sont pas considérées comme des défauts.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée est uniforme et intacte sur toute la tranche visible, sans altération, abrasion ou perte de couleur.",
+  "button_condition": "Le bouton d'alimentation est en parfait état, sans rayures, usure ou jeu. Sa finition est cohérente avec celle de la tranche.",
+  "antenna_lines_condition": "La ligne d'antenne visible est nette, propre et parfaitement intégrée, sans aucun signe de dommage ou d'altération.",
+  "protective_film": "Absent",
+  "assessment_notes": "Conformément aux directives pour le titane brossé, les légères marques visibles sur la tranche sont des traces de doigts ou des reflets huileux. Ces éléments sont considérés comme temporaires et inhérents au matériau, et ne sont donc pas pris en compte comme des défauts permanents affectant la note cosmétique.",
+  "executionTime": 10021,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767556942338-268387907.jpeg"
+}

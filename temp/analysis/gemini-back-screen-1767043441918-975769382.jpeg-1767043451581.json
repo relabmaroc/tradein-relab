@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse avec des reflets nets mais diffus, typique du verre dépoli (frosted glass) utilisé sur les iPhones. La couleur est uniforme et le toucher visuel est mat. Les bords plats et la présence d'un port Lightning (visible avec le câble) sont des indices forts pour un iPhone 12, 13 ou 14 standard, dont la coque arrière est en verre.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général. On observe seulement quelques micro-rayures extrêmement fines et superficielles, à peine visibles sous un éclairage direct, notamment une petite au-dessus du logo Apple et une autre en bas à droite. L'absence de rayures profondes, d'éclats, de fissures ou de décoloration justifie une note 'A'.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très fines et superficielles : une petite ligne au-dessus du logo Apple (légèrement à droite) et une autre très discrète dans le coin inférieur droit. Ces rayures sont à peine perceptibles.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage visible. Le flash est également propre.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme du verre dépoli est cohérente avec l'aspect mat et les reflets. La note 'A' reflète un état quasi-parfait, les quelques défauts étant minimes et n'affectant pas significativement l'esthétique générale de la coque arrière.",
+  "executionTime": 9340,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767043441918-975769382.jpeg"
+}

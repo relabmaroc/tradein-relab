@@ -324,12 +324,16 @@ export default function Evaluation() {
   };
   
   // Fonction pour vérifier si une étape est activée
+  // L'API /api/evaluation/workflow-steps retourne UNIQUEMENT les étapes activées
+  // Donc si l'étape n'est pas dans le tableau, elle est désactivée
   const isStepEnabled = (stepNumber: number): boolean => {
-    if (!workflowSteps) return true; // Si pas encore chargé, considérer toutes les étapes comme activées
+    if (!workflowSteps || workflowSteps.length === 0) return true; // Si pas encore chargé, considérer toutes les étapes comme activées
     const stepId = stepMapping[Math.floor(stepNumber)];
     if (!stepId) return true;
+    // Si l'étape est trouvée dans workflowSteps, elle est activée
+    // Sinon elle est désactivée
     const step = workflowSteps.find(s => s.stepId === stepId);
-    return step?.isEnabled ?? true;
+    return step !== undefined;
   };
   
   // Fonction pour trouver la prochaine étape activée
@@ -349,6 +353,18 @@ export default function Evaluation() {
     }
     return prevStep < 0 ? 0 : prevStep;
   };
+  
+  // Corriger currentStep si on est sur une étape désactivée une fois les données chargées
+  useEffect(() => {
+    if (workflowSteps && workflowSteps.length > 0) {
+      if (!isStepEnabled(currentStep)) {
+        // Si l'étape actuelle est désactivée, aller à la prochaine étape activée
+        const nextEnabled = findNextEnabledStep(currentStep - 1);
+        console.log(`[Workflow] Étape ${currentStep} désactivée, redirection vers étape ${nextEnabled}`);
+        setCurrentStep(nextEnabled);
+      }
+    }
+  }, [workflowSteps, currentStep]);
   
   // Recalculer le prix quand deviceInfo, checklist ou diagnostic changent
   useEffect(() => {
@@ -2732,7 +2748,7 @@ export default function Evaluation() {
           )}
 
           {/* Étape 3: Analyse fonctionnelle IA - Tests automatiques */}
-          {currentStep === 2 && (
+          {currentStep === 2 && isStepEnabled(2) && (
             <div className="space-y-6">
               <div className="mb-6">
                 <h2 className="text-2xl font-bold text-purple-800 mb-2">🟣 Étape 3 : Analyse fonctionnelle IA</h2>
@@ -2758,7 +2774,7 @@ export default function Evaluation() {
           {/* On supprime l'étape 2.5 qui créait un doublon */}
 
           {/* Étape 4: Tests configurables - Selon configuration admin */}
-          {currentStep === 3 && (
+          {currentStep === 3 && isStepEnabled(3) && (
             <div className="space-y-6">
               <div className="mb-6">
                 <h2 className="text-2xl font-bold text-orange-800 mb-2">🟠 Étape 4 : Tests configurables</h2>

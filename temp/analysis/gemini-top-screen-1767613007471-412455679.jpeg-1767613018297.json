@@ -1,0 +1,22 @@
+{
+  "material": "aluminium anodisé",
+  "material_justification": "La surface de la tranche est satinée et présente des reflets nets et réguliers. La couleur est un vert clair uniforme. Il n'y a pas de texture brossée visible caractéristique du titane, ni l'effet miroir déformant de l'acier inoxydable.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche supérieure est en excellent état général. On observe quelques micro-rayures très légères et superficielles sur une petite zone (côté droit de la ligne d'antenne), visibles uniquement sous lumière rasante. Aucune rayure profonde, fissure, décoloration, oxydation ou enfoncement n'est présent.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères et superficielles sur la partie droite de la tranche supérieure, visibles sous lumière rasante.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en excellent état, avec une couleur uniforme et sans altération notable, à l'exception des micro-rayures mentionnées.",
+  "mic_condition": "Non clairement visible ou identifiable pour évaluation.",
+  "sensors_condition": "Non visibles sur cette tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes, propres et sans aucun signe d'usure ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation a été réalisée en tenant compte de la nature de l'aluminium anodisé, qui peut montrer des micro-rayures superficielles sous certains éclairages. Les marques présentes sont minimes et n'affectent pas l'esthétique globale du téléphone.",
+  "executionTime": 10536,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767613007471-412455679.jpeg"
+}

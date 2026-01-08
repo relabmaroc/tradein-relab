@@ -337,6 +337,47 @@ export default function TradeInDetail() {
                   <p className="text-sm text-gray-900 mt-1">{tradeIn.evaluationNotes}</p>
                 </div>
               )}
+              
+              {/* Détail des décotes appliquées */}
+              {(tradeIn as any).pricingFactors && (
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <label className="text-sm font-medium text-gray-500 mb-3 block">Détail du calcul</label>
+                  <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                    {/* Prix de base */}
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm text-gray-600">Prix de base</span>
+                      <span className="text-sm font-semibold text-gray-900">
+                        {(tradeIn as any).pricingFactors.basePrice?.toFixed(2)} {tradeIn.currency}
+                      </span>
+                    </div>
+                    
+                    {/* Décotes */}
+                    {(tradeIn as any).pricingFactors.adjustments?.length > 0 && (
+                      <>
+                        <div className="border-t border-gray-200 pt-2">
+                          <span className="text-xs text-gray-500 uppercase tracking-wide">Décotes appliquées</span>
+                        </div>
+                        {(tradeIn as any).pricingFactors.adjustments.map((adj: any, index: number) => (
+                          <div key={index} className="flex justify-between items-center text-sm">
+                            <span className="text-gray-600">{adj.factor || adj.description}</span>
+                            <span className="text-red-600 font-medium">
+                              -{adj.percentage?.toFixed(2)}% ({Math.abs(adj.impact || 0).toFixed(0)} {tradeIn.currency})
+                            </span>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                    
+                    {/* Prix final */}
+                    <div className="border-t border-gray-200 pt-2 flex justify-between items-center">
+                      <span className="text-sm font-semibold text-gray-900">Prix final</span>
+                      <span className="text-lg font-bold text-green-600">
+                        {tradeIn.evaluationValue?.toFixed(2)} {tradeIn.currency}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 

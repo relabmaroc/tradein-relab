@@ -2112,6 +2112,7 @@ export default function Evaluation() {
       },
       featureChecklist: checklist,
       evaluationValue: evaluationValue,
+      pricingFactors: tradeInData.pricingFactors,
       status: 'pending',
       screenCracked: screenCracked,
       screenGrade: screenGrade,

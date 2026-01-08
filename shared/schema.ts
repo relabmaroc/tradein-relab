@@ -138,6 +138,7 @@ export const tradeIns = pgTable("trade_ins", {
   businessFlow: text("business_flow").default("internal"), // internal, external
   businessStep: text("business_step").default("pending"), // Fine-grained workflow steps (e.g., internal.check_parts, external.awaiting_validation_quote)
   businessMeta: jsonb("business_meta"), // Advanced business blocks: { purchaseRequest, logistics, payment, qcResult, packagingInfo }
+  pricingFactors: jsonb("pricing_factors"), // Price breakdown: { basePrice, adjustments: [{factor, percentage, impact, description}] }
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

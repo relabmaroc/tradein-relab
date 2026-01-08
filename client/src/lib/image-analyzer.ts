@@ -454,3 +454,116 @@ export function performAdvancedImageAnalysis(imageData: ImageData): AdvancedImag
     feedback
   };
 }
+
+/**
+ * Interface pour les métadonnées de compression
+ */
+export interface CompressionMetadata {
+  originalSize: number;
+  compressedSize: number;
+  compressionRatio: number;
+  format: 'jpeg' | 'webp';
+  quality: number;
+  maxDimension: number;
+}
+
+/**
+ * Compresse une image en redimensionnant et réduisant la qualité
+ * @param file Le fichier image à compresser
+ * @param options Options de compression
+ * @returns Un blob compressé avec ses métadonnées
+ */
+export async function compressImage(
+  file: File,
+  options: {
+    maxDimension?: number;
+    quality?: number;
+    format?: 'jpeg' | 'webp';
+  } = {}
+): Promise<{ blob: Blob; metadata: CompressionMetadata }> {
+  const {
+    maxDimension = 1200,
+    quality = 0.7,
+    format = 'jpeg'
+  } = options;
+
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      img.onload = () => {
+        let { width, height } = img;
+        
+        if (width > maxDimension || height > maxDimension) {
+          if (width > height) {
+            height = Math.round((height / width) * maxDimension);
+            width = maxDimension;
+          } else {
+            width = Math.round((width / height) * maxDimension);
+            height = maxDimension;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        
+        if (!ctx) {
+          reject(new Error('Impossible de créer le contexte canvas'));
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const mimeType = format === 'webp' ? 'image/webp' : 'image/jpeg';
+        
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error('Échec de la compression'));
+              return;
+            }
+
+            resolve({
+              blob,
+              metadata: {
+                originalSize: file.size,
+                compressedSize: blob.size,
+                compressionRatio: Math.round((1 - blob.size / file.size) * 100),
+                format,
+                quality,
+                maxDimension
+              }
+            });
+          },
+          mimeType,
+          quality
+        );
+      };
+
+      img.onerror = () => reject(new Error('Échec du chargement de l\'image'));
+      img.src = e.target?.result as string;
+    };
+
+    reader.onerror = () => reject(new Error('Échec de la lecture du fichier'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Compresse plusieurs images en parallèle
+ */
+export async function compressImages(
+  files: { file: File; label: string }[],
+  options?: Parameters<typeof compressImage>[1]
+): Promise<Array<{ label: string; blob: Blob; metadata: CompressionMetadata }>> {
+  const results = await Promise.all(
+    files.map(async ({ file, label }) => {
+      const { blob, metadata } = await compressImage(file, options);
+      return { label, blob, metadata };
+    })
+  );
+  return results;
+}

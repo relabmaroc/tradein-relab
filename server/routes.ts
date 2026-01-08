@@ -244,8 +244,12 @@ let diagnosticMode: 'manual' | 'app' = 'manual';
 import { registerApiRoutes } from './api-routes';
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Middleware pour servir les fichiers uploadés
-  app.use('/uploads', express.static('uploads'));
+  // Middleware pour servir les fichiers uploadés depuis le répertoire temporaire
+  const uploadDir = path.join(tmpdir(), "tradein-uploads");
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  }
+  app.use('/uploads', express.static(uploadDir));
   
   // Configurer les nouvelles routes API pour l'analyse d'écran
   registerApiRoutes(app);

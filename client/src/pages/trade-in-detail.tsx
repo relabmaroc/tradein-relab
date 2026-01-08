@@ -430,6 +430,76 @@ export default function TradeInDetail() {
             </Card>
           )}
 
+          {/* Photos cosmétiques avec grades */}
+          {(tradeIn as any).cosmeticMedia && Array.isArray((tradeIn as any).cosmeticMedia) && (tradeIn as any).cosmeticMedia.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Camera className="mr-2 h-5 w-5" />
+                  Photos cosmétiques
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {((tradeIn as any).cosmeticMedia as Array<{
+                    stepId: string;
+                    label: string;
+                    photoUrl: string;
+                    grade?: string;
+                    analysisResult?: any;
+                    compression?: { originalSize: number; compressedSize: number; format: string };
+                  }>).map((media, index) => (
+                    <div key={index} className="relative rounded-lg overflow-hidden border border-gray-200">
+                      <img 
+                        src={media.photoUrl} 
+                        alt={media.label}
+                        className="w-full h-40 object-cover"
+                        data-testid={`img-cosmetic-photo-${index}`}
+                      />
+                      <div className="p-2 bg-white">
+                        <p className="text-sm font-medium text-gray-900" data-testid={`text-photo-label-${index}`}>{media.label}</p>
+                        {media.grade && (
+                          <Badge 
+                            variant={media.grade === 'A' || media.grade === 'A+' ? 'default' : media.grade === 'B' ? 'secondary' : 'destructive'}
+                            className="mt-1"
+                            data-testid={`badge-photo-grade-${index}`}
+                          >
+                            Grade {media.grade}
+                          </Badge>
+                        )}
+                        {media.compression && (
+                          <p className="text-xs text-gray-500 mt-1">
+                            Compressé: {Math.round(media.compression.compressedSize / 1024)} Ko
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* Grades globaux */}
+                <div className="mt-4 pt-4 border-t border-gray-200 flex gap-4">
+                  {tradeIn.screenGrade && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-gray-500">Grade écran:</span>
+                      <Badge variant={tradeIn.screenGrade === 'A' || tradeIn.screenGrade === 'A+' ? 'default' : tradeIn.screenGrade === 'B' ? 'secondary' : 'destructive'}>
+                        {tradeIn.screenGrade}
+                      </Badge>
+                    </div>
+                  )}
+                  {tradeIn.caseGrade && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-gray-500">Grade châssis:</span>
+                      <Badge variant={tradeIn.caseGrade === 'A' || tradeIn.caseGrade === 'A+' ? 'default' : tradeIn.caseGrade === 'B' ? 'secondary' : 'destructive'}>
+                        {tradeIn.caseGrade}
+                      </Badge>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Informations administratives */}
           {(tradeIn.processingMode || tradeIn.adminComment || tradeIn.needsRepair) && (
             <Card>

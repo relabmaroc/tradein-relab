@@ -1692,12 +1692,55 @@ export default function Evaluation() {
       const response = await apiRequest('POST', '/api/trade-ins', data);
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       setTradeInData(prev => ({
         ...prev,
         tradeInId: data.id,
         evaluationStatus: data.evaluationStatus || 'pending'
       }));
+      
+      // Upload cosmetic photos if available
+      if (tradeInData.multiplePhotos && tradeInData.multiplePhotos.length > 0) {
+        try {
+          const { compressImage } = await import('@/lib/image-analyzer');
+          const formData = new FormData();
+          const metadata: Array<{ label: string; grade?: string; analysisResult?: any }> = [];
+          
+          for (let i = 0; i < tradeInData.multiplePhotos.length; i++) {
+            const photo = tradeInData.multiplePhotos[i];
+            
+            // Compress the photo
+            const { blob, metadata: compressionMeta } = await compressImage(photo.file, {
+              maxDimension: 1200,
+              quality: 0.7,
+              format: 'jpeg'
+            });
+            
+            formData.append('photos', blob, `photo-${i}.jpg`);
+            formData.append(`originalSize_${i}`, compressionMeta.originalSize.toString());
+            
+            metadata.push({
+              label: photo.label,
+              grade: photo.analysisResult?.overall_grade || photo.analysisResult?.grade,
+              analysisResult: photo.analysisResult
+            });
+          }
+          
+          formData.append('metadata', JSON.stringify(metadata));
+          formData.append('screenGrade', screenGrade || '');
+          formData.append('caseGrade', caseGrade || '');
+          
+          await fetch(`/api/trade-ins/${data.id}/cosmetic-photos`, {
+            method: 'POST',
+            body: formData,
+            credentials: 'include'
+          });
+          
+          console.log('[Evaluation] Cosmetic photos uploaded successfully');
+        } catch (err) {
+          console.error('[Evaluation] Error uploading cosmetic photos:', err);
+        }
+      }
       
       toast({
         title: "✅ Offre acceptée !",

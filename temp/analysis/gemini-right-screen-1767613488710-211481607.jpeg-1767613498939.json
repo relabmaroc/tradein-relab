@@ -1,0 +1,21 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné avec des reflets nets et réguliers, typique de l'aluminium anodisé. La couleur est vive (vert clair). Il n'y a pas de texture brossée distincte comme celle du titane, ni l'effet miroir et la teinte gris froid de l'acier inoxydable.",
+  "overall_grade": "A",
+  "grade_justification": "Le côté droit du smartphone est en excellent état général. La finition est uniforme et sans décoloration permanente. Il ne présente pas de rayures profondes, de fissures ou d'enfoncements. Quelques micro-rayures très légères et superficielles pourraient être présentes, mais elles ne sont pas clairement visibles sans une inspection sous lumière rasante intense.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères et superficielles pourraient être présentes, notamment autour du bouton power, mais aucune rayure profonde ou longue n'est visible.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en excellent état, sans altération notable, abrasion ou écaillage visible. La couleur est uniforme sur toute la tranche.",
+  "button_condition": "Le bouton power est propre, intact et affleure parfaitement la tranche. Aucune usure ou dommage n'est visible.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes, bien définies et sans aucun signe de dommage ou d'altération.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image montre un smartphone de couleur vert clair. L'état général de la tranche droite est très bon, proche du neuf. Les éventuelles imperfections sont minimes et n'affectent pas l'esthétique globale du produit.",
+  "executionTime": 10222,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767613488710-211481607.jpeg"
+}

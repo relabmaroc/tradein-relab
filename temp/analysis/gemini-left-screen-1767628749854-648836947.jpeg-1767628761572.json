@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, typique de l'aluminium anodisé. La couleur est un vert menthe uniforme. Il n'y a pas de texture brossée clairement visible comme pour le titane, et l'appareil ne possède pas le bouton Action ovale exclusif aux modèles Pro en titane. L'aspect n'est pas non plus un effet miroir comme l'acier inoxydable poli.",
+  "overall_grade": "B",
+  "grade_justification": "Le téléphone présente plusieurs micro-rayures et de légères abrasions sur la tranche et les bords, visibles sous un éclairage direct ou rasant. Ces marques sont plus nombreuses que ce qui serait acceptable pour un grade A, mais ne constituent pas des rayures profondes, des décolorations permanentes ou des dommages structurels majeurs.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et légères abrasions sont visibles sur la tranche, notamment sur les bords supérieurs et inférieurs du cadre, ainsi qu'autour du bouton silencieux et des boutons de volume.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est globalement intacte, mais présente de légères abrasions et micro-rayures superficielles, sans décoloration permanente ou écaillage majeur.",
+  "button_condition": "Les boutons de volume et le bouton silencieux sont en bon état, sans rayures, décoloration ou usure apparente.",
+  "sim_tray_condition": "Le tiroir SIM est propre, affleure correctement la tranche et ne présente aucun dommage visible.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes, propres et sans aucun signe de dommage ou d'usure.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les traces de doigts et les reflets temporaires visibles sur la tranche sont des marques superficielles et n'ont pas été considérées comme des défauts permanents dans l'évaluation.",
+  "executionTime": 11715,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767628749854-648836947.jpeg"
+}

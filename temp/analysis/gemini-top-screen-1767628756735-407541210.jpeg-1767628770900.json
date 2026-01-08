@@ -1,0 +1,22 @@
+{
+  "material": "aluminium anodisé",
+  "material_justification": "La surface présente une finition satinée et une couleur vert clair uniforme. Les reflets sont nets et réguliers, sans texture brossée visible (comme le titane) ni effet miroir déformant (comme l'acier inoxydable poli).",
+  "overall_grade": "A",
+  "grade_justification": "La tranche supérieure est en excellent état général. On observe une ou deux micro-rayures extrêmement légères et courtes, à peine perceptibles sous un éclairage rasant et une inspection minutieuse, ce qui correspond à la description d'un grade A. La finition est uniforme et sans altération majeure.",
+  "damages": {
+    "scratches": "Une ou deux micro-rayures très légères et courtes, à peine perceptibles, sur la surface anodisée.",
+    "cracks": "Aucun",
+    "discoloration": "Aucune",
+    "oxidation": "Aucune",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en excellent état, sans écaillage, décoloration ou abrasion notable. La couleur est uniforme et bien conservée.",
+  "mic_condition": "Aucune ouverture de microphone distincte n'est visible sur cette tranche supérieure.",
+  "sensors_condition": "Aucun capteur distinct n'est visible sur cette tranche supérieure.",
+  "antenna_lines_condition": "La ligne d'antenne visible est propre, nette et bien intégrée, sans signe d'usure ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le téléphone est tenu par une main, ce qui peut légèrement masquer certaines parties, mais la tranche supérieure visible est très bien exposée. La couleur est un vert menthe clair.",
+  "executionTime": 13191,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1767628756735-407541210.jpeg"
+}

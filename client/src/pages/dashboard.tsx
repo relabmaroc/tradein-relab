@@ -29,11 +29,13 @@ import { EmptyState } from "@/components/ui/empty-state";
 import TradeInTable from "@/components/dashboard/trade-in-table";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
+import { useUserCurrency } from "@/hooks/use-user-currency";
 
 export default function Dashboard() {
   const { isAuthenticated, openLoginModal } = useAuth();
   const { toast } = useToast();
   const [location, navigate] = useLocation();
+  const { currency } = useUserCurrency();
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -97,12 +99,12 @@ export default function Dashboard() {
       type: 'evaluation_updated',
       actor: 'user',
       title: `Évaluation #${tradeIn.id}`,
-      description: `${tradeIn.deviceModel || 'Smartphone'} - ${tradeIn.evaluationValue ? `${tradeIn.evaluationValue}€` : 'En cours'}`,
+      description: `${tradeIn.deviceModel || 'Smartphone'} - ${tradeIn.evaluationValue ? `${tradeIn.evaluationValue} ${currency}` : 'En cours'}`,
       timestamp: tradeIn.createdAt || new Date(),
       status: tradeIn.status as any,
       metadata: {
         'Modèle': tradeIn.deviceModel || 'Non spécifié',
-        'Valeur': tradeIn.evaluationValue ? `${tradeIn.evaluationValue}€` : 'En cours'
+        'Valeur': tradeIn.evaluationValue ? `${tradeIn.evaluationValue} ${currency}` : 'En cours'
       }
     }));
   };
@@ -214,7 +216,7 @@ export default function Dashboard() {
             
             <KpiCard
               title="Valeur Générée"
-              value={`${stats.value.toFixed(0)}€`}
+              value={`${stats.value.toFixed(0)} ${currency}`}
               icon={Wallet}
               variant="default"
               trend={{

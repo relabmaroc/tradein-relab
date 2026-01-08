@@ -790,6 +790,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Upload cosmetic photos with grades
+  app.post('/api/trade-ins/:id/cosmetic-photos', authenticate, upload.array('photos', 10), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const userId = req.session.user.id;
+      
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ message: 'Invalid trade-in ID' });
+      }
+
+      const tradeIn = await storage.getTradeInById(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ message: 'Trade-in not found' });
+      }
+
+      if (tradeIn.userId !== userId) {
+        return res.status(403).json({ message: 'Forbidden' });
+      }
+
+      const files = req.files as Express.Multer.File[];
+      if (!files || files.length === 0) {
+        return res.status(400).json({ message: 'No photos provided' });
+      }
+
+      // Parse metadata from request body
+      let photoMetadata: Array<{ label: string; grade?: string; analysisResult?: any }> = [];
+      try {
+        photoMetadata = JSON.parse(req.body.metadata || '[]');
+      } catch (e) {
+        console.warn('[CosmeticPhotos] Could not parse metadata:', e);
+      }
+
+      // Build cosmetic media array
+      const cosmeticMedia = files.map((file, index) => {
+        const meta = photoMetadata[index] || {};
+        return {
+          stepId: meta.label?.replace(/\s+/g, '-').toLowerCase() || `photo-${index}`,
+          label: meta.label || `Photo ${index + 1}`,
+          photoUrl: `/uploads/${file.filename}`,
+          grade: meta.grade || null,
+          analysisResult: meta.analysisResult || null,
+          compression: {
+            originalSize: parseInt(req.body[`originalSize_${index}`]) || null,
+            compressedSize: file.size,
+            format: file.mimetype.includes('webp') ? 'webp' : 'jpeg'
+          }
+        };
+      });
+
+      // Update trade-in with cosmetic media
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
+        cosmeticMedia: cosmeticMedia,
+        screenGrade: req.body.screenGrade || tradeIn.screenGrade,
+        caseGrade: req.body.caseGrade || tradeIn.caseGrade
+      });
+
+      console.log(`[CosmeticPhotos] Saved ${files.length} photos for trade-in #${tradeInId}`);
+      res.status(200).json({ 
+        success: true, 
+        photosCount: files.length,
+        cosmeticMedia 
+      });
+
+    } catch (error) {
+      console.error('[CosmeticPhotos] Error:', error);
+      res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to upload photos' });
+    }
+  });
+
   app.get('/api/users/:id', authenticate, async (req: Request, res: Response) => {
     try {
       const requestedUserId = parseInt(req.params.id);

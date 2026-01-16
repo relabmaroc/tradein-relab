@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface de la tranche est clairement mate avec des reflets diffus, non brillants ou miroir. Une texture très fine, en lignes parallèles (brossage), est subtilement visible sous la lumière rasante, notamment sur les zones plus claires. L'aspect général ne correspond ni à l'aluminium anodisé (trop mat, texture présente) ni à l'acier inoxydable poli (pas d'effet miroir).",
+  "overall_grade": "B",
+  "grade_justification": "La tranche supérieure présente plusieurs micro-rayures et légères abrasions visibles sur la surface plane et les bords arrondis. Ces marques sont superficielles mais suffisamment nombreuses et visibles pour dépasser le grade 'A', indiquant une usure modérée sans dommages profonds ou majeurs.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et légères abrasions sont visibles sur la surface supérieure et les bords, apparaissant comme des marques plus claires contre la finition sombre.",
+    "cracks": "Aucun",
+    "discoloration": "Légère altération de la couleur due à l'abrasion sur les zones usées, se manifestant par des marques plus claires et une légère perte de la finition d'origine.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition présente des signes d'usure et d'abrasion, avec des marques plus claires et une légère perte de l'uniformité de la couleur sur les zones les plus sollicitées, mais sans écaillage ou décollement de la peinture.",
+  "mic_condition": "Non visible clairement ou non applicable pour cette vue de la tranche supérieure.",
+  "sensors_condition": "Non visible clairement ou non applicable pour cette vue de la tranche supérieure.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes et ne présentent pas de dommages ou d'altérations.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau a été identifié comme du titane brossé, ce qui a été pris en compte pour l'évaluation des traces superficielles et des reflets diffus. Les marques observées sont typiques d'une utilisation quotidienne et ne sont pas des défauts structurels. La zone autour du module caméra semble également présenter des marques d'usure similaires.",
+  "executionTime": 14213,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768561613728-907370451.jpeg"
+}

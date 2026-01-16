@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse et brillante avec des reflets nets et distincts, caractéristiques du verre. Le cadre latéral visible est mat et de couleur violette, ce qui est cohérent avec un cadre en aluminium anodisé pour un modèle d'iPhone standard (non Pro), dont la coque arrière est en verre.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est dans un état impeccable. Aucune rayure, fissure, éclat, décoloration ou autre dommage n'est visible sur la surface du verre ou sur le cadre. L'aspect général est neuf et sans aucune marque d'usure.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage, les anneaux métalliques sont également impeccables.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau en verre pour la coque arrière et en aluminium pour le cadre est basée sur les reflets, la texture et le design typique des iPhones standards. L'absence totale de défauts visibles, même mineurs, justifie la note A+. Les légères traces de doigts ne sont pas considérées comme des défauts permanents.",
+  "executionTime": 12737,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768559909674-606198399.jpeg"
+}

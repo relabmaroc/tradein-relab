@@ -1,0 +1,22 @@
+{
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers, typiques de l'aluminium anodisé. Il n'y a pas de texture brossée visible avec des lignes parallèles fines, ce qui exclut le titane. De plus, la présence d'un interrupteur silencieux (mute switch) plutôt qu'un bouton Action confirme qu'il ne s'agit pas d'un modèle Pro récent en titane. L'aspect n'est pas non plus ultra-brillant et miroir comme l'acier inoxydable poli.",
+  "overall_grade": "A+",
+  "grade_justification": "Le côté gauche du smartphone est en parfait état. Aucune rayure, fissure, décoloration, oxydation ou dommage structurel n'est visible. La finition est intacte et les boutons ainsi que le tiroir SIM sont parfaitement intégrés et sans défaut apparent.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en parfait état, sans altération, abrasion ou écaillage visible.",
+  "button_condition": "Les boutons de volume et l'interrupteur silencieux sont en excellent état, sans usure, rayures ou dommages. Ils sont bien alignés avec la tranche.",
+  "sim_tray_condition": "Le tiroir SIM est parfaitement aligné avec la tranche et ne présente aucun dommage, rayure ou signe d'usure.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et affleurent la surface de la tranche sans aucune altération visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image révèle une condition esthétique exceptionnelle de la tranche gauche du smartphone. La surface est très propre et les reflets sont uniformes, sans aucune imperfection notable. Les éléments de design comme les lignes d'antenne et les joints sont également impeccables.",
+  "executionTime": 13906,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768559966954-265836905.jpeg"
+}

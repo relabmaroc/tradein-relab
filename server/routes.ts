@@ -1144,6 +1144,38 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
+  // PUT device pricing - Update individual device price
+  app.put('/api/admin/pricing/devices/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: 'Invalid device ID' });
+      }
+      
+      const { basePrice, storageUpcharges, colorUpcharges, model, deviceType, brand } = req.body;
+      
+      const updateData: any = {};
+      if (basePrice !== undefined) updateData.basePrice = basePrice;
+      if (storageUpcharges !== undefined) updateData.storageUpcharges = storageUpcharges;
+      if (colorUpcharges !== undefined) updateData.colorUpcharges = colorUpcharges;
+      if (model !== undefined) updateData.model = model;
+      if (deviceType !== undefined) updateData.deviceType = deviceType;
+      if (brand !== undefined) updateData.brand = brand;
+      
+      const updatedDevice = await storage.updateDevicePricing(id, updateData);
+      
+      if (!updatedDevice) {
+        return res.status(404).json({ message: 'Device not found' });
+      }
+      
+      console.log(`[Pricing] Updated device ${id}:`, updateData);
+      res.status(200).json(updatedDevice);
+    } catch (error) {
+      console.error('[Pricing] Error updating device:', error);
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
   // GET grade discounts
   app.get('/api/admin/pricing/grades', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

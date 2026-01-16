@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "La surface de la tranche est très brillante, présentant un effet miroir prononcé avec des reflets nets et intenses. La teinte est un gris froid/graphite, et l'aspect général est 'massif', ce qui est caractéristique de l'acier inoxydable poli. Aucune texture brossée n'est visible.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche supérieure du smartphone est en parfait état. Il n'y a aucune rayure, fissure, décoloration, oxydation ou autre dommage visible. La finition polie est entièrement intacte et l'aspect est comme neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie est impeccable, sans aucune altération, abrasion ou signe d'usure.",
+  "mic_condition": "Les ouvertures des microphones ne sont pas clairement visibles en détail, mais la zone générale est propre et sans obstruction apparente.",
+  "sensors_condition": "Aucun capteur IR ou de proximité n'est visible sur la tranche supérieure de ce modèle de smartphone.",
+  "antenna_lines_condition": "Les lignes d'antenne sont parfaitement intégrées, nettes et sans aucun signe d'usure ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau est clairement de l'acier inoxydable poli, ce qui est cohérent avec les modèles iPhone Pro. L'état général est impeccable, justifiant une note A+.",
+  "executionTime": 11837,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768560026684-138313673.jpeg"
+}

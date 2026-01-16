@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente une texture brossée avec des lignes parallèles très fines, visible notamment autour du bouton power et sur la tranche inférieure. Les reflets sont diffus et atténués, et la teinte est un gris naturel mat, ce qui correspond aux caractéristiques du titane brossé. Des traces de doigts sont également visibles, ce qui est typique de ce matériau.",
+  "overall_grade": "A+",
+  "grade_justification": "Le côté droit du smartphone est en excellent état. Aucune rayure, fissure, décoloration ou autre dommage permanent n'est visible sur la tranche ou le bouton power. La finition brossée du titane est intacte. Les traces de doigts présentes sont normales pour le matériau et ne sont pas considérées comme des défauts.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée du titane est parfaitement intacte, sans altération ni abrasion.",
+  "button_condition": "Le bouton power est en parfait état, sans usure ni dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes et intactes.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau a été identifié comme du titane brossé. Conformément aux instructions, les traces de doigts et les reflets huileux temporaires, inhérents à ce matériau, n'ont pas été considérés comme des défauts. L'inspection s'est concentrée sur les dommages permanents, dont aucun n'a été détecté.",
+  "executionTime": 12570,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768559972735-946482458.jpeg"
+}

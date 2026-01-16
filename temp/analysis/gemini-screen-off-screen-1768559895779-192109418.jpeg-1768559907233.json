@@ -1,0 +1,21 @@
+{
+  "overall_grade": "B",
+  "grade_justification": "L'écran présente 2 rayures profondes et distinctes, clairement visibles et d'une longueur significative, en plus de potentielles micro-rayures. Cela correspond à la description du grade B.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 2,
+  "prominent_scratches": [
+    {
+      "location": "Milieu supérieur droit",
+      "description": "Une rayure diagonale, légèrement courbée, d'environ 1.5-2 cm de long, clairement visible et profonde."
+    },
+    {
+      "location": "Milieu droit, sous la première rayure",
+      "description": "Une rayure diagonale plus courte, d'environ 0.7-1 cm de long, visible et distincte."
+    }
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. Les reflets lumineux et les artefacts de l'arrière-plan ont été distingués des défauts physiques de l'écran.",
+  "executionTime": 10309,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768559895779-192109418.jpeg"
+}

@@ -1,0 +1,22 @@
+{
+  "valid": true,
+  "material": "titane brossé",
+  "material_justification": "La surface de la tranche présente une texture brossée nettement visible avec de fines lignes parallèles. Les reflets sont diffus et atténués, et des traces de doigts temporaires sont présentes, ce qui est caractéristique du titane brossé et non de l'aluminium anodisé ou de l'acier inoxydable poli.",
+  "overall_grade": "A",
+  "grade_justification": "Le côté droit du smartphone est en excellent état général. On observe quelques micro-rayures très légères et superficielles, principalement sur la tranche supérieure et la surface plane, visibles sous lumière rasante. Aucune rayure profonde, fissure, décoloration permanente ou dommage structurel n'est présent. Les traces de doigts et les reflets huileux sont ignorés car inhérents au matériau en titane brossé.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères et superficielles sur la tranche supérieure et la surface plane, non profondes et peu visibles.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les traces visibles sont des empreintes temporaires et non une décoloration permanente)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée est en excellent état, sans altération ni abrasion significative. Les quelques marques sont superficielles et n'affectent pas l'intégrité de la finition.",
+  "button_condition": "Le bouton power est en parfait état, sans usure, rayure ou dommage visible. Il est bien intégré à la tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes et bien définies, sans aucun signe de dommage ou d'usure.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau est clairement du titane brossé, ce qui justifie l'ignorance des traces de doigts et des reflets huileux dans l'évaluation des défauts. L'évaluation se concentre uniquement sur les dommages permanents. L'état général est très proche du neuf, avec seulement des marques d'usage extrêmement légères.",
+  "executionTime": 12457,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768561578353-464896686.jpeg"
+}

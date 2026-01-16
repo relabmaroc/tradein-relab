@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 16 Pro Max",
+  "color": "Front Black, Rear Desert Titanium",
+  "capacity": "256GB",
+  "salesModel": "MYWJ3",
+  "salesArea": "VC/A",
+  "modelNumber": "A3295",
+  "serial": "D56******725C",
+  "imei": null,
+  "ios": "26.1 (23B85)",
+  "activationDate": null,
+  "batteryHealth": "99%",
+  "batteryCapacity": "99",
+  "batteryCycles": 167,
+  "batteryStatus": "Unknown",
+  "storageTotal": 256,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Enabled",
+    "carrierLock": "Locked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 7637,
+  "partType": ""
+}

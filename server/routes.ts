@@ -1152,15 +1152,34 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ message: 'Invalid device ID' });
       }
       
-      const { basePrice, storageUpcharges, colorUpcharges, model, deviceType, brand } = req.body;
+      const { basePrice, storageUpcharges, colorUpcharges, model, deviceType, brand,
+              storage64GB, storage128GB, storage256GB, storage512GB, storage1TB } = req.body;
       
       const updateData: any = {};
       if (basePrice !== undefined) updateData.basePrice = basePrice;
-      if (storageUpcharges !== undefined) updateData.storageUpcharges = storageUpcharges;
-      if (colorUpcharges !== undefined) updateData.colorUpcharges = colorUpcharges;
       if (model !== undefined) updateData.model = model;
       if (deviceType !== undefined) updateData.deviceType = deviceType;
       if (brand !== undefined) updateData.brand = brand;
+      
+      // Handle storageUpcharges - either as object or individual keys from frontend
+      if (storageUpcharges !== undefined) {
+        updateData.storageUpcharges = storageUpcharges;
+      } else if (storage64GB !== undefined || storage128GB !== undefined || 
+                 storage256GB !== undefined || storage512GB !== undefined || storage1TB !== undefined) {
+        // Get existing device to merge storage upcharges
+        const existingDevice = await storage.getDevicePricing(id);
+        const existingStorage = existingDevice?.storageUpcharges || {};
+        updateData.storageUpcharges = {
+          ...existingStorage,
+          ...(storage64GB !== undefined && { '64GB': storage64GB }),
+          ...(storage128GB !== undefined && { '128GB': storage128GB }),
+          ...(storage256GB !== undefined && { '256GB': storage256GB }),
+          ...(storage512GB !== undefined && { '512GB': storage512GB }),
+          ...(storage1TB !== undefined && { '1TB': storage1TB })
+        };
+      }
+      
+      if (colorUpcharges !== undefined) updateData.colorUpcharges = colorUpcharges;
       
       const updatedDevice = await storage.updateDevicePricing(id, updateData);
       
@@ -1329,7 +1348,22 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
           const brandTrim = String(normalizedRow.brand).trim();
           const modelTrim = String(normalizedRow.model).trim();
           const basePriceValue = parseFloat(String(normalizedRow.basePrice));
-          const storageUp = normalizedRow.storageUpcharges ? (typeof normalizedRow.storageUpcharges === 'string' ? JSON.parse(normalizedRow.storageUpcharges) : normalizedRow.storageUpcharges) : {};
+          
+          // Build storageUpcharges from individual columns or JSON object
+          let storageUp: Record<string, number> = {};
+          if (normalizedRow.storageUpcharges) {
+            storageUp = typeof normalizedRow.storageUpcharges === 'string' 
+              ? JSON.parse(normalizedRow.storageUpcharges) 
+              : normalizedRow.storageUpcharges;
+          } else {
+            // Check for individual storage columns (64GB, 128GB, 256GB, 512GB, 1TB)
+            if (row['64GB'] !== undefined) storageUp['64GB'] = parseFloat(row['64GB']) || 0;
+            if (row['128GB'] !== undefined) storageUp['128GB'] = parseFloat(row['128GB']) || 0;
+            if (row['256GB'] !== undefined) storageUp['256GB'] = parseFloat(row['256GB']) || 0;
+            if (row['512GB'] !== undefined) storageUp['512GB'] = parseFloat(row['512GB']) || 0;
+            if (row['1TB'] !== undefined) storageUp['1TB'] = parseFloat(row['1TB']) || 0;
+          }
+          
           const colorUp = normalizedRow.colorUpcharges ? (typeof normalizedRow.colorUpcharges === 'string' ? JSON.parse(normalizedRow.colorUpcharges) : normalizedRow.colorUpcharges) : {};
 
           // Check if device pricing already exists

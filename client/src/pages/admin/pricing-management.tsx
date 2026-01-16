@@ -315,9 +315,10 @@ export default function PricingManagement() {
 
     if (type === 'devices') {
       const deviceData = [
-        ['deviceType', 'brand', 'model', 'storage', 'basePrice'],
-        ['iPhone', 'Apple', 'iPhone 13', '128GB', 600],
-        ['iPhone', 'Apple', 'iPhone 14', '256GB', 750]
+        ['deviceType', 'brand', 'model', 'basePrice', '64GB', '128GB', '256GB', '512GB', '1TB'],
+        ['iPhone', 'Apple', 'iPhone 13', 3000, 0, 0, 300, 600, 1000],
+        ['iPhone', 'Apple', 'iPhone 14', 4000, 0, 0, 400, 800, 1200],
+        ['iPhone', 'Apple', 'iPhone 15 Pro Max', 7300, 0, 0, 500, 1000, 1500]
       ];
       workbook = XLSX.utils.book_new();
       const worksheet = XLSX.utils.aoa_to_sheet(deviceData);

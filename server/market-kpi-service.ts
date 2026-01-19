@@ -28,7 +28,7 @@ export class MarketKpiService {
   // Traiter le fichier Excel des données de marché
   async processMarketDataExcel(buffer: Buffer): Promise<MarketDataUpload[]> {
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer as Buffer);
+    await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
     const worksheet = workbook.worksheets[0];
     
     const marketData: MarketDataUpload[] = [];

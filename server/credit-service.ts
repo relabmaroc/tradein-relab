@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { users, shops, creditTransactions, creditPackages, CreditPackage, CreditTransaction } from "@shared/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 import Stripe from "stripe";
 
 // Initialiser Stripe
@@ -270,7 +270,7 @@ class CreditService {
    */
   async generateCreditUsageReport() {
     // Obtenir le nombre de transactions par utilisateur
-    const userStats = await db.execute(`
+    const userStats = await db.execute(sql`
       SELECT 
         u.id,
         u.username,
@@ -294,7 +294,7 @@ class CreditService {
    * Obtient les statistiques d'utilisation par évaluation
    */
   async getTradeInCreditStats() {
-    const tradeInStats = await db.execute(`
+    const tradeInStats = await db.execute(sql`
       SELECT 
         t.id,
         t.device_type,

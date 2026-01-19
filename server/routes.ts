@@ -1316,7 +1316,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ error: 'No file uploaded' });
       }
 
-      const fileBuffer = fs.readFileSync(req.file.path);
+      const fileBuffer = fs.readFileSync(req.file.path) as Buffer;
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(fileBuffer);
       const worksheet = workbook.worksheets[0];
@@ -1438,7 +1438,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ error: 'No file uploaded' });
       }
 
-      const fileBuffer = fs.readFileSync(req.file.path);
+      const fileBuffer = fs.readFileSync(req.file.path) as Buffer;
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(fileBuffer);
       const worksheet = workbook.worksheets[0];
@@ -1548,7 +1548,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ error: 'No file uploaded' });
       }
 
-      const fileBuffer = fs.readFileSync(req.file.path);
+      const fileBuffer = fs.readFileSync(req.file.path) as Buffer;
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(fileBuffer);
       const worksheet = workbook.worksheets[0];

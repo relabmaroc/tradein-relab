@@ -5,7 +5,7 @@ import Stripe from "stripe";
 
 // Initialiser Stripe
 const stripe = process.env.STRIPE_SECRET_KEY 
-  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2023-10-16' })
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2025-04-30.basil' })
   : null;
 
 // Coût en crédits pour une évaluation
@@ -98,8 +98,8 @@ class CreditService {
           amount,
           balanceAfter: newBalance,
           type: transactionInfo.type,
+          sourceType: transactionInfo.type === 'purchase' ? 'package_purchase' : transactionInfo.type === 'usage' ? 'trade_in' : 'admin_bonus',
           description: transactionInfo.description,
-          stripePaymentIntentId: transactionInfo.stripePaymentIntentId,
           tradeInId: transactionInfo.tradeInId
         });
       }
@@ -148,8 +148,8 @@ class CreditService {
         amount,
         balanceAfter: newBalance,
         type: transactionInfo.type,
+        sourceType: transactionInfo.type === 'purchase' ? 'package_purchase' : transactionInfo.type === 'usage' ? 'trade_in' : 'admin_bonus',
         description: transactionInfo.description,
-        stripePaymentIntentId: transactionInfo.stripePaymentIntentId,
         tradeInId: transactionInfo.tradeInId
       });
 
@@ -176,7 +176,7 @@ class CreditService {
   async getAvailablePackages(): Promise<CreditPackage[]> {
     return db.select()
       .from(creditPackages)
-      .where(eq(creditPackages.isActive, true));
+      .where(eq(creditPackages.active, true));
   }
 
   /**
@@ -199,7 +199,7 @@ class CreditService {
       // Récupérer le forfait
       const [creditPackage] = await db.select()
         .from(creditPackages)
-        .where(and(eq(creditPackages.id, packageId), eq(creditPackages.isActive, true)));
+        .where(and(eq(creditPackages.id, packageId), eq(creditPackages.active, true)));
       
       if (!creditPackage) return null;
 
@@ -227,7 +227,7 @@ class CreditService {
         metadata: {
           userId: userId.toString(),
           packageId: packageId.toString(),
-          credits: creditPackage.amount.toString(),
+          credits: creditPackage.credits.toString(),
           packageName: creditPackage.name
         }
       });

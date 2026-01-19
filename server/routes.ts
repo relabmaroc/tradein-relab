@@ -4,7 +4,6 @@ import { storage } from "./storage";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
-import { tmpdir } from "os";
 import { v4 as uuidv4 } from "uuid";
 import session from "express-session";
 // MemoryStore removed - using singleton storage's sessionStore

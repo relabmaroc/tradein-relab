@@ -1,0 +1,21 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface présente une texture mate avec des reflets diffus et atténués. Des lignes parallèles très fines (brossage) sont nettement visibles sur toute la tranche. La teinte est un gris naturel légèrement plus foncé que l'aluminium. De plus, la présence de traces de doigts et de marques huileuses, qui sont temporaires et inhérentes à ce matériau, est clairement visible.",
+  "overall_grade": "A",
+  "grade_justification": "Le téléphone est en excellent état général. Après avoir ignoré les traces de doigts et les marques huileuses (caractéristiques normales du titane brossé), la surface présente une finition brossée largement intacte. Il n'y a pas de rayures profondes, de fissures, de déformations ou d'oxydation. Une très légère abrasion est perceptible sur le bord inférieur, près du coin, ce qui justifie un grade A plutôt qu'A+.",
+  "damages": {
+    "scratches": "Aucun (hors traces temporaires)",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les marques visibles sont des traces de doigts temporaires, non une décoloration permanente)",
+    "oxidation": "Aucun",
+    "other_damages": "Très légère abrasion/dulling sur le bord inférieur, près du coin."
+  },
+  "paint_condition": "La finition brossée du titane est en excellent état, avec une très légère abrasion sur le bord inférieur qui n'altère pas significativement l'aspect général.",
+  "button_condition": "Le bouton power est propre, sans dommage visible et affleure correctement la tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes, sans aucune altération, fissure ou décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'identification du matériau comme titane brossé est confirmée par la texture, les reflets et la nature des marques visibles. Conformément aux instructions, toutes les traces de doigts et marques huileuses ont été ignorées dans l'évaluation cosmétique, car elles sont temporaires et caractéristiques du titane. Le grade A est attribué en raison d'une très légère imperfection sur le bord inférieur, qui est la seule marque permanente notable.",
+  "executionTime": 16129,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768563572064-468495354.jpeg"
+}

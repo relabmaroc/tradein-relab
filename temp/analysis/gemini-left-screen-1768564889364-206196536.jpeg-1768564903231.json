@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La tranche présente une surface très brillante avec un effet miroir prononcé, reflétant de manière déformante l'environnement (main, table). La teinte est un gris froid typique de l'acier. Il n'y a pas de texture brossée visible et l'appareil dispose d'un interrupteur silencieux traditionnel (non un bouton Action ovale), ce qui exclut le titane brossé.",
+  "overall_grade": "B",
+  "grade_justification": "Le côté gauche du smartphone présente plusieurs micro-rayures et quelques rayures fines visibles sur la surface polie en acier inoxydable. Bien qu'il n'y ait pas de dommages majeurs comme des fissures, des déformations ou des décolorations permanentes, la présence de ces imperfections de surface multiples empêche une note supérieure à 'B'. Les boutons, le tiroir SIM et les lignes d'antenne sont en excellent état.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et quelques rayures fines sont visibles sur la surface polie de la tranche en acier inoxydable, notamment sur les sections plates et vers le bas du cadre. Ces marques sont superficielles mais altèrent l'aspect miroir.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie de l'acier inoxydable est altérée par la présence de nombreuses micro-rayures et rayures fines, mais l'intégrité structurelle du matériau n'est pas compromise.",
+  "button_condition": "Les boutons de volume et l'interrupteur silencieux (avec indicateur rouge visible) sont en excellent état, sans rayures, décolorations ou signes d'usure.",
+  "sim_tray_condition": "Le tiroir SIM est visible et semble parfaitement aligné avec le cadre, sans aucun dommage ni signe d'usure.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et affleurent parfaitement la surface du cadre, sans aucune décoloration ou dommage visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "La nature hautement réfléchissante de l'acier inoxydable poli rend les moindres imperfections de surface très apparentes. Les traces de doigts visibles sur l'image ont été ignorées pour l'évaluation, car elles sont temporaires et nettoyables. L'évaluation se concentre sur les rayures permanentes.",
+  "executionTime": 13712,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768564889364-206196536.jpeg"
+}

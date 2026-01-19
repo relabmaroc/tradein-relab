@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La tranche présente une surface très brillante avec un effet miroir prononcé, reflétant l'environnement de manière déformée. La teinte est un gris froid et l'aspect général est 'massif'. L'absence de texture brossée et de bouton Action (caractéristique du titane) ainsi que l'éclat supérieur à celui de l'aluminium anodisé confirment qu'il s'agit d'acier inoxydable poli.",
+  "overall_grade": "B",
+  "grade_justification": "Le côté gauche du smartphone présente de nombreuses micro-rayures et plusieurs rayures fines visibles sur la surface polie. Bien qu'il n'y ait pas de dommages majeurs comme des fissures ou des enfoncements profonds, l'usure superficielle est notable et dépasse le seuil d'un grade A.",
+  "damages": {
+    "scratches": "Présence de nombreuses micro-rayures et de plusieurs rayures fines visibles sur toute la longueur de la tranche polie. Ces rayures sont particulièrement apparentes en raison de la nature miroir du matériau.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les variations de couleur sont des reflets)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie de l'acier inoxydable est altérée par de multiples rayures superficielles, indiquant une usure cosmétique générale de la tranche.",
+  "button_condition": "Les boutons de volume et le bouton silencieux (ou Action Button si c'était un modèle Pro récent, mais ici c'est un switch) semblent fonctionnels, mais la surface autour d'eux présente des micro-rayures similaires à celles de la tranche.",
+  "sim_tray_condition": "Le tiroir SIM n'est pas clairement visible, mais son logement semble intact.",
+  "antenna_lines_condition": "Les lignes d'antenne sont visibles et semblent intactes, sans dommage ni altération.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation a pris en compte la nature très réfléchissante de l'acier inoxydable poli, qui rend les moindres imperfections très visibles. Les rayures observées sont des marques permanentes sur le matériau et non de simples traces temporaires ou des effets de lumière.",
+  "executionTime": 11263,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768563563468-263744750.jpeg"
+}

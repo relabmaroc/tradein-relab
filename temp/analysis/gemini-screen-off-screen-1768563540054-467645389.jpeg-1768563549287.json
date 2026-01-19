@@ -1,0 +1,12 @@
+{
+  "overall_grade": "A+",
+  "grade_justification": "L'écran ne présente aucune fissure, éclat, rayure profonde ou distincte clairement visible. Aucune micro-rayure n'est non plus clairement identifiable. La zone légèrement floue en haut à droite est interprétée comme une trace ou un résidu de surface, non comme un défaut permanent du verre de l'écran.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 0,
+  "prominent_scratches": [],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. Les reflets et les traces de surface (comme la légère zone floue en haut à droite) ont été distingués des rayures ou défauts physiques du verre.",
+  "executionTime": 9230,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768563540054-467645389.jpeg"
+}

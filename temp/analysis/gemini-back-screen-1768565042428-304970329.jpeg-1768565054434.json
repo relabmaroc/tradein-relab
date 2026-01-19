@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une finition mate et lisse, caractéristique du verre dépoli utilisé sur les modèles iPhone Pro. Le cadre latéral visible est très brillant et réfléchissant, ce qui est typique de l'acier inoxydable poli des iPhone 12 Pro, 13 Pro ou 14 Pro. L'absence de texture brossée exclut le titane, et la brillance du cadre exclut l'aluminium anodisé.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est dans un état impeccable. Aucune rayure, fissure, éclat, décoloration ou autre dommage n'est visible sur la surface du verre ou sur le cadre en acier inoxydable. L'aspect général est neuf et sans défauts cosmétiques.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage, y compris les anneaux métalliques et le flash.",
+  "protective_film": "Non",
+  "assessment_notes": "Le téléphone semble être un iPhone 12, 13 ou 14 Pro en couleur argent, en excellent état cosmétique. L'identification du matériau (verre dépoli et cadre en acier inoxydable) est cohérente avec l'absence totale de défauts visibles, justifiant la note A+.",
+  "executionTime": 12005,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768565042428-304970329.jpeg"
+}

@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 13 Pro Max",
+  "color": "Front Black, Rear Silver",
+  "capacity": "256GB",
+  "salesModel": "MLKT3",
+  "salesArea": "LL/A",
+  "modelNumber": "A2484",
+  "serial": "JRD******V6PC",
+  "imei": null,
+  "ios": "26.2 (23C55)",
+  "activationDate": null,
+  "batteryHealth": "76% (Replacement is advised)",
+  "batteryCapacity": "76",
+  "batteryCycles": 1529,
+  "batteryStatus": "Unknown",
+  "storageTotal": 256,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Unlocked",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Unknown"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 17066,
+  "partType": ""
+}

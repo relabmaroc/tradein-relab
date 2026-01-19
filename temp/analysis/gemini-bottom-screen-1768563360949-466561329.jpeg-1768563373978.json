@@ -1,0 +1,23 @@
+{
+  "material": "acier inoxydable poli",
+  "material_justification": "La tranche inférieure présente une surface très brillante avec un effet miroir prononcé. Les reflets sont déformants et la teinte est un gris froid, ce qui correspond parfaitement aux caractéristiques de l'acier inoxydable poli. Il n'y a pas de texture brossée (titane) ni de surface satinée avec reflets nets (aluminium).",
+  "overall_grade": "B",
+  "grade_justification": "Le téléphone présente plusieurs micro-rayures visibles sur la surface polie, notamment autour du port de charge et sur les bords. Il y a au moins une rayure plus marquée près de l'ouverture du port. Bien qu'il n'y ait pas d'impacts majeurs, de fissures ou de décoloration, la présence de ces rayures multiples et marquées empêche un grade A ou A+.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures sont visibles sur la surface polie de la tranche inférieure. Une rayure plus distincte est présente sur le bord inférieur de l'ouverture du port de charge.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les variations de couleur sont des reflets normaux sur la surface polie)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie de l'acier inoxydable est altérée par des micro-rayures et des rayures plus marquées, mais il n'y a pas de décoloration, d'écaillage ou d'usure généralisée de la finition.",
+  "port_condition": "Le port de charge est propre et fonctionnel en apparence. Cependant, la zone métallique autour du port présente des rayures, notamment sur le bord inférieur de l'ouverture.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et intactes, sans obstruction visible ni dommage.",
+  "microphone_condition": "Les trous du microphone sont propres et intacts.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'aspect très brillant et miroir de la tranche est caractéristique de l'acier inoxydable poli. Les rayures sont principalement des marques de surface sur cette finition très réfléchissante. L'absence d'impacts ou de décoloration majeure maintient le grade à B malgré les rayures.",
+  "executionTime": 12889,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768563360949-466561329.jpeg"
+}

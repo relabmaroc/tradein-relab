@@ -1,0 +1,22 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "La surface du cadre est extrêmement brillante avec un effet miroir prononcé. Les reflets sont déformants et la teinte est un gris froid, ce qui correspond parfaitement aux critères de l'acier inoxydable poli.",
+  "overall_grade": "C",
+  "grade_justification": "Le cadre en acier inoxydable poli présente plusieurs rayures et éraflures clairement visibles, notamment sur le coin supérieur incurvé et sur la tranche supérieure plate. Ces marques altèrent significativement l'aspect miroir de la finition.",
+  "damages": {
+    "scratches": "Plusieurs rayures et éraflures sont visibles sur le cadre en acier inoxydable poli. On note des marques sur le coin supérieur incurvé et une rayure plus longue sur la tranche supérieure plate.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie du cadre est altérée par de nombreuses rayures et éraflures, compromettant son aspect miroir.",
+  "mic_condition": "Non visibles sur cette vue.",
+  "sensors_condition": "Non visibles sur cette vue.",
+  "antenna_lines_condition": "Les lignes d'antenne visibles semblent intactes et sans dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "La nature très réfléchissante de l'acier inoxydable poli rend les défauts esthétiques, même superficiels, très apparents. Les rayures observées sont bien au-delà de simples micro-rayures et justifient un grade 'C'.",
+  "executionTime": 10739,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768565079216-525855572.jpeg"
+}

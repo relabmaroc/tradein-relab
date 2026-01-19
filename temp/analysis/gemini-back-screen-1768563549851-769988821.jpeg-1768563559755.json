@@ -1,0 +1,19 @@
+{
+  "material": "verre",
+  "material_justification": "Le panneau arrière présente une finition mate et texturée, avec des reflets clairs mais diffus, typique du verre dépoli utilisé sur les modèles iPhone Pro (comme l'iPhone 14 Pro en couleur Violet Intense). Le cadre latéral est très brillant et réfléchissant, ce qui est caractéristique de l'acier inoxydable poli, mais le matériau principal de la coque arrière elle-même est le verre.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est dans un état quasi parfait. Il n'y a pas de rayures profondes, de fissures, d'éclats ou de décolorations visibles. Seules quelques marques extrêmement superficielles et à peine perceptibles sont présentes, qui ne nuisent en rien à l'aspect général impeccable du téléphone. Le cadre est également immaculé.",
+  "damages": {
+    "scratches": "Quelques marques extrêmement légères et superficielles sont à peine visibles sur le verre mat, notamment une très petite au-dessus du logo Apple et une autre sous l'objectif supérieur droit de la caméra. Elles ne sont ni profondes ni proéminentes.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage. Le flash et le capteur LiDAR sont également en excellent état.",
+  "protective_film": "Non",
+  "assessment_notes": "Le téléphone semble être un iPhone 14 Pro en couleur Violet Intense. L'identification du matériau comme du verre mat pour la coque arrière et de l'acier inoxydable pour le cadre a été faite sur la base des reflets et de la texture. L'état général est exceptionnel, justifiant la note A+ malgré les quelques marques superficielles qui sont minimes.",
+  "executionTime": 9903,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768563549851-769988821.jpeg"
+}

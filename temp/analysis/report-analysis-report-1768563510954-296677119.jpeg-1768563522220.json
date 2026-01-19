@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 14 Pro",
+  "color": "Front Black, Rear Deep Purple",
+  "capacity": "256GB",
+  "salesModel": "MQ1F3",
+  "salesArea": "HX/A",
+  "modelNumber": "A2890",
+  "serial": "GPH******76W0",
+  "imei": null,
+  "ios": "26.1 (23B85)",
+  "activationDate": null,
+  "batteryHealth": "84%",
+  "batteryCapacity": "84",
+  "batteryCycles": 822,
+  "batteryStatus": "Unknown",
+  "storageTotal": 256,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Locked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 11264,
+  "partType": ""
+}

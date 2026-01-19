@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 12 Pro",
+  "color": "Front Black, Rear Pacific Blue",
+  "capacity": "256GB",
+  "salesModel": "MGMT3",
+  "salesArea": "AA/A",
+  "modelNumber": "A2407",
+  "serial": "F17******0D95",
+  "imei": null,
+  "ios": "18.6.2 (22G100)",
+  "activationDate": null,
+  "batteryHealth": "Replacement is advised",
+  "batteryCapacity": "76",
+  "batteryCycles": 1634,
+  "batteryStatus": "Unknown",
+  "storageTotal": 256,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Locked"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 10775,
+  "partType": ""
+}

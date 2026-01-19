@@ -14,8 +14,6 @@ function fileToGenerativePart(path) {
 }
 
 async function testGeminiAPI() {
-  console.log("Clé API Gemini:", process.env.GEMINI_API_KEY ? "Définie" : "Non définie");
-  
   try {
     // Initialiser l'API Gemini
     const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);

@@ -22,7 +22,7 @@ import { geminiService } from "./gemini-service";
 import { imeiVerificationService } from './imei-verification-service';
 import { inventoryService } from "./inventory-service";
 
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 import { getVisionService } from "./vision-service";
 import { imageUploadService } from "./image-upload-service";
 import { flexibleAnalysisService } from "./flexible-analysis-service";
@@ -1317,9 +1317,29 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
 
       const fileBuffer = fs.readFileSync(req.file.path);
-      const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
-      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(worksheet);
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(fileBuffer);
+      const worksheet = workbook.worksheets[0];
+      
+      const headers: string[] = [];
+      const rows: any[] = [];
+      
+      worksheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) {
+          row.eachCell((cell) => {
+            headers.push(String(cell.value || ''));
+          });
+          return;
+        }
+        const rowData: Record<string, any> = {};
+        row.eachCell((cell, colNumber) => {
+          const header = headers[colNumber - 1];
+          if (header) {
+            rowData[header] = cell.value;
+          }
+        });
+        rows.push(rowData);
+      });
 
       console.log('[Device Upload] Total rows in Excel:', rows.length);
       console.log('[Device Upload] First row sample:', rows[0]);
@@ -1327,7 +1347,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const savedPrices = [];
       let skippedCount = 0;
       
-      for (const row: any of rows) {
+      for (const row of rows) {
         // Normalize column names (handle case-insensitive matching)
         const normalizedRow = {
           deviceType: row.deviceType || row['Device Type'] || row['device_type'] || 'phone',
@@ -1419,9 +1439,29 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
 
       const fileBuffer = fs.readFileSync(req.file.path);
-      const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
-      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(worksheet);
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(fileBuffer);
+      const worksheet = workbook.worksheets[0];
+      
+      const headers: string[] = [];
+      const rows: any[] = [];
+      
+      worksheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) {
+          row.eachCell((cell) => {
+            headers.push(String(cell.value || ''));
+          });
+          return;
+        }
+        const rowData: Record<string, any> = {};
+        row.eachCell((cell, colNumber) => {
+          const header = headers[colNumber - 1];
+          if (header) {
+            rowData[header] = cell.value;
+          }
+        });
+        rows.push(rowData);
+      });
 
       console.log('[Repair Upload] Total rows in Excel:', rows.length);
       if (rows.length > 0) console.log('[Repair Upload] First row sample:', rows[0]);
@@ -1430,7 +1470,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       let skippedCount = 0;
       const knownColumns = ['deviceType', 'Device Type', 'device_type', 'brand', 'Brand', 'model', 'Model', 'repairs', 'Repairs'];
 
-      for (const row: any of rows) {
+      for (const row of rows) {
         try {
           // Extract known columns
           const deviceType = row.deviceType || row['Device Type'] || row['device_type'] || 'phone';
@@ -1509,9 +1549,29 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
 
       const fileBuffer = fs.readFileSync(req.file.path);
-      const workbook = XLSX.read(fileBuffer, { type: 'buffer' });
-      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(worksheet);
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(fileBuffer);
+      const worksheet = workbook.worksheets[0];
+      
+      const headers: string[] = [];
+      const rows: any[] = [];
+      
+      worksheet.eachRow((row, rowNumber) => {
+        if (rowNumber === 1) {
+          row.eachCell((cell) => {
+            headers.push(String(cell.value || ''));
+          });
+          return;
+        }
+        const rowData: Record<string, any> = {};
+        row.eachCell((cell, colNumber) => {
+          const header = headers[colNumber - 1];
+          if (header) {
+            rowData[header] = cell.value;
+          }
+        });
+        rows.push(rowData);
+      });
 
       console.log('[Grade Upload] Total rows in Excel:', rows.length);
       if (rows.length > 0) console.log('[Grade Upload] First row sample:', rows[0]);
@@ -1520,7 +1580,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       let skippedCount = 0;
       const knownColumns = ['type', 'Type', 'grade', 'Grade', 'discountPercentage', 'Discount Percentage', 'discount_percentage', 'discount', 'description', 'Description'];
 
-      for (const row: any of rows) {
+      for (const row of rows) {
         try {
           // Extract metadata columns from explicit columns first
           let type = row.type || row['Type'] || '';

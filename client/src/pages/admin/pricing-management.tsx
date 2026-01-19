@@ -49,7 +49,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { usePricingRules, PricingRulesUtil } from "@/hooks/use-pricing-rules";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 // Composants d'inventaire supprimés pour reset complet
 
 
@@ -308,9 +308,9 @@ export default function PricingManagement() {
   const repairUniqueDeviceTypes = Array.from(new Set(repairCostsArray.map((repair: any) => repair.deviceType))).filter(Boolean);
 
   // Fonction pour télécharger les modèles
-  const handleDownloadTemplate = (type: string) => {
+  const handleDownloadTemplate = async (type: string) => {
     console.log(`Generating ${type} template in XLSX format`);
-    let workbook: XLSX.WorkBook;
+    const workbook = new ExcelJS.Workbook();
     let fileName: string;
 
     if (type === 'devices') {
@@ -320,9 +320,10 @@ export default function PricingManagement() {
         ['iPhone', 'Apple', 'iPhone 14', 4000, 0, 0, 400, 800, 1200],
         ['iPhone', 'Apple', 'iPhone 15 Pro Max', 7300, 0, 0, 500, 1000, 1500]
       ];
-      workbook = XLSX.utils.book_new();
-      const worksheet = XLSX.utils.aoa_to_sheet(deviceData);
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Devices');
+      const worksheet = workbook.addWorksheet('Devices');
+      deviceData.forEach((row) => {
+        worksheet.addRow(row);
+      });
       fileName = 'devices_template.xlsx';
     } else if (type === 'repairs') {
       const repairHeaders = [
@@ -335,9 +336,10 @@ export default function PricingManagement() {
         ['iPhone', 'Apple', 'iPhone 13', 80, 50, 60, 40, 35, 70, 45, 25, 30, 55, 90, 30, 25, 40, 150],
         ['iPhone', 'Apple', 'iPhone 14', 85, 55, 65, 45, 40, 75, 50, 30, 35, 60, 95, 35, 30, 45, 160]
       ];
-      workbook = XLSX.utils.book_new();
-      const worksheet = XLSX.utils.aoa_to_sheet(repairData);
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Repairs');
+      const worksheet = workbook.addWorksheet('Repairs');
+      repairData.forEach((row) => {
+        worksheet.addRow(row);
+      });
       fileName = 'repairs_template.xlsx';
     } else if (type === 'grades') {
       const gradeData = [
@@ -351,9 +353,10 @@ export default function PricingManagement() {
         ['coque', 'B+', 10],
         ['coque', 'B', 15]
       ];
-      workbook = XLSX.utils.book_new();
-      const worksheet = XLSX.utils.aoa_to_sheet(gradeData);
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Grades');
+      const worksheet = workbook.addWorksheet('Grades');
+      gradeData.forEach((row) => {
+        worksheet.addRow(row);
+      });
       fileName = 'grades_template.xlsx';
     } else {
       return;
@@ -361,8 +364,8 @@ export default function PricingManagement() {
 
     // Générer et télécharger le fichier XLSX
     try {
-      const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-      const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

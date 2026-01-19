@@ -3,7 +3,7 @@ import {
   PartnerInventory, InsertPartnerInventory, 
   PriceRecommendation, InsertPriceRecommendation 
 } from "@shared/schema";
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
 export interface InventoryUploadData {
   partnerId: string;
@@ -27,19 +27,29 @@ export class InventoryService {
   
   // Traitement des fichiers Excel d'inventaire
   async processInventoryExcel(buffer: Buffer): Promise<InventoryUploadData[]> {
-    const workbook = XLSX.read(buffer, { type: 'buffer' });
-    const sheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[sheetName];
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer);
+    const worksheet = workbook.worksheets[0];
     
-    // Convertir en JSON avec headers
-    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-    
-    if (jsonData.length < 2) {
+    if (!worksheet || worksheet.rowCount < 2) {
       throw new Error('Le fichier Excel doit contenir au moins une ligne de données après les en-têtes');
     }
     
-    const headers = jsonData[0] as string[];
-    const rows = jsonData.slice(1) as any[][];
+    const headers: string[] = [];
+    const firstRow = worksheet.getRow(1);
+    firstRow.eachCell((cell) => {
+      headers.push(String(cell.value || ''));
+    });
+    
+    const rows: any[][] = [];
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) return;
+      const rowData: any[] = [];
+      row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+        rowData[colNumber - 1] = cell.value;
+      });
+      rows.push(rowData);
+    });
     
     // Mapping des colonnes attendues
     const columnMapping = {

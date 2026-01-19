@@ -4,7 +4,7 @@ import {
   PriceRecommendation, InsertPriceRecommendation,
   KpiConfig, InsertKpiConfig
 } from "@shared/schema";
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
 export interface MarketDataUpload {
   device_model: string;
@@ -27,24 +27,40 @@ export class MarketKpiService {
   
   // Traiter le fichier Excel des données de marché
   async processMarketDataExcel(buffer: Buffer): Promise<MarketDataUpload[]> {
-    const workbook = XLSX.read(buffer, { type: 'buffer' });
-    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-    const data = XLSX.utils.sheet_to_json(worksheet);
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer);
+    const worksheet = workbook.worksheets[0];
     
     const marketData: MarketDataUpload[] = [];
+    const headers: string[] = [];
     
-    for (const row of data as any[]) {
-      if (!row.device_model || !row.storage) continue;
+    worksheet.eachRow((row, rowNumber) => {
+      if (rowNumber === 1) {
+        row.eachCell((cell) => {
+          headers.push(String(cell.value || ''));
+        });
+        return;
+      }
+      
+      const rowData: Record<string, any> = {};
+      row.eachCell((cell, colNumber) => {
+        const header = headers[colNumber - 1];
+        if (header) {
+          rowData[header] = cell.value;
+        }
+      });
+      
+      if (!rowData.device_model || !rowData.storage) return;
       
       marketData.push({
-        device_model: String(row.device_model || '').trim(),
-        storage: String(row.storage || '').trim(),
-        quantity_in_stock: parseInt(row.quantity_in_stock || 0),
-        resale_price: parseFloat(row.resale_price || 0),
-        sell_through_rate: String(row.sell_through_rate || '').trim(),
-        days_in_stock: parseInt(row.days_in_stock || 0)
+        device_model: String(rowData.device_model || '').trim(),
+        storage: String(rowData.storage || '').trim(),
+        quantity_in_stock: parseInt(rowData.quantity_in_stock || 0),
+        resale_price: parseFloat(rowData.resale_price || 0),
+        sell_through_rate: String(rowData.sell_through_rate || '').trim(),
+        days_in_stock: parseInt(rowData.days_in_stock || 0)
       });
-    }
+    });
     
     return marketData;
   }

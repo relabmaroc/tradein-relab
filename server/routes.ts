@@ -183,11 +183,11 @@ async function addToInventoryAfterSignature(tradeIn: any): Promise<void> {
   }
 }
 
-// Setup storage for file uploads
+// Setup storage for file uploads - use persistent directory (not temp)
 const storage_config = multer.diskStorage({
   destination: (req, file, cb) => {
-    // Create uploads directory if it doesn't exist
-    const uploadDir = path.join(tmpdir(), "tradein-uploads");
+    // Create uploads directory if it doesn't exist - use persistent storage
+    const uploadDir = path.join(process.cwd(), "uploads");
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
@@ -244,8 +244,8 @@ let diagnosticMode: 'manual' | 'app' = 'manual';
 import { registerApiRoutes } from './api-routes';
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Middleware pour servir les fichiers uploadés depuis le répertoire temporaire
-  const uploadDir = path.join(tmpdir(), "tradein-uploads");
+  // Middleware pour servir les fichiers uploadés depuis le répertoire persistant
+  const uploadDir = path.join(process.cwd(), "uploads");
   if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
   }

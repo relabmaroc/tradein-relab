@@ -1,0 +1,24 @@
+{
+  "valid": true,
+  "material": "titane brossé",
+  "material_justification": "La tranche inférieure présente une surface mate avec des reflets diffus. Une texture brossée très fine est visible sur la surface plane du cadre, caractéristique du titane. L'aspect n'est ni brillant/satiné comme l'aluminium anodisé, ni miroir comme l'acier inoxydable poli.",
+  "overall_grade": "A",
+  "grade_justification": "Le bas du téléphone est en excellent état général. Aucune rayure marquée, aucun impact, enfoncement ou bord abîmé n'est visible. La finition est uniforme et ne montre pas de signes de décoloration ou d'usure. Quelques micro-rayures superficielles pourraient être présentes mais ne sont pas clairement identifiables sur l'image.",
+  "damages": {
+    "scratches": "Aucun (pas de rayures marquées visibles, seulement de potentielles micro-rayures non identifiables)",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Excellente, la finition mate est uniforme et ne présente aucune altération, abrasion ou signe d'usure visible.",
+  "port_condition": "Excellent, le port de charge est propre et ne présente pas d'usure, de rayures ou d'oxydation visible.",
+  "speaker_grills_condition": "Excellentes, les grilles sont propres et non obstruées.",
+  "microphone_condition": "Net et non obstrué (les petits orifices sont clairs).",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau a été identifié comme du titane brossé. Les légères variations de brillance sont considérées comme des reflets normaux sur une surface mate et texturée, et non comme des défauts ou des décolorations. L'état général est très proche du neuf.",
+  "executionTime": 14643,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768904797367-947720778.jpeg"
+}

@@ -1,0 +1,19 @@
+{
+  "material": "titane brossé",
+  "material_justification": "Le téléphone présente des bords plats et un cadre mat avec une texture subtilement brossée, visible sur le côté gauche. Ces caractéristiques, combinées à la finition mate du panneau arrière en verre, sont typiques d'un iPhone 15 Pro ou Pro Max, dont le cadre est en titane brossé. Le panneau arrière principal est en verre dépoli.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est dans un état impeccable, sans aucune rayure, fissure, éclat, décoloration ou autre dommage visible. La surface est parfaitement propre et uniforme.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage, le flash et le capteur LiDAR sont également impeccables.",
+  "protective_film": "Non",
+  "assessment_notes": "L'appareil semble être neuf ou un modèle d'exposition, ce qui explique son état cosmétique parfait. L'identification du matériau principal comme le titane brossé est basée sur les caractéristiques du cadre, qui est un élément clé de la coque arrière et un indicateur du modèle (iPhone 15 Pro/Pro Max).",
+  "executionTime": 15719,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768904785483-896088881.jpeg"
+}

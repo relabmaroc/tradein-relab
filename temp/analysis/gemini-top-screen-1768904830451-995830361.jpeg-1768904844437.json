@@ -1,0 +1,22 @@
+{
+  "material": "titane brossé",
+  "material_justification": "La surface de la tranche est mate avec des reflets diffus. Une texture en lignes parallèles très fines (brossage) est visible sur la surface plane de la tranche supérieure, notamment sur les zones plus claires. La présence de traces de doigts superficielles est également cohérente avec ce matériau. L'aspect n'est ni brillant miroir (acier inoxydable) ni satiné/vif (aluminium anodisé).",
+  "overall_grade": "C",
+  "grade_justification": "La tranche supérieure présente des signes d'usure notables. Il y a des abrasions et des éraflures sur les coins arrondis, notamment une marque plus prononcée sur le coin droit qui semble avoir altéré la finition et révélé une teinte plus claire en dessous. Plusieurs micro-rayures sont également visibles sur la surface plane.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures sur la surface plane. Abrasions et éraflures plus marquées sur les coins arrondis, avec une perte de finition visible sur le coin droit.",
+    "cracks": "Aucun",
+    "discoloration": "Légère décoloration/altération de la finition aux points d'abrasion sur les coins, notamment le coin droit.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition est altérée par des abrasions et des éraflures sur les coins, notamment le coin droit où la couche superficielle semble avoir été retirée, exposant une couleur de matériau légèrement différente.",
+  "mic_condition": "Non visibles ou non distincts sur cette vue.",
+  "sensors_condition": "Non visibles ou non distincts sur cette vue.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes et ne présentent pas de dommages visibles.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau a été identifié comme du titane brossé en raison de sa surface mate et de la texture fine visible. Les traces de doigts ne sont pas considérées comme des défauts pour ce matériau. L'évaluation se concentre sur les dommages structurels et l'altération de la finition, qui sont clairement visibles sur les coins.",
+  "executionTime": 13984,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1768904830451-995830361.jpeg"
+}

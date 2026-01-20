@@ -802,22 +802,37 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       const isMacOS = /Mac/.test(navigator.platform);
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
       const isChrome = /Chrome/.test(navigator.userAgent);
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
       
-      console.log(`Environnement détecté: macOS=${isMacOS}, Safari=${isSafari}, Chrome=${isChrome}`);
+      console.log(`Environnement détecté: macOS=${isMacOS}, Safari=${isSafari}, Chrome=${isChrome}, Mobile=${isMobile}`);
       
       // Options spécifiques selon la plateforme
       let constraints: MediaStreamConstraints = {
-        video: true,
+        video: {
+          facingMode: 'environment',
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
         audio: false
       };
       
-      // Options plus spécifiques pour macOS
-      if (isMacOS) {
+      // Sur mobile, toujours utiliser la caméra arrière
+      if (isMobile) {
+        constraints = {
+          video: {
+            facingMode: { exact: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
+          audio: false
+        };
+      } else if (isMacOS && !isMobile) {
+        // Sur macOS desktop uniquement, utiliser la caméra frontale
         const videoConstraints: MediaTrackConstraints = {
           width: { ideal: 1280 },
           height: { ideal: 720 },
           frameRate: { ideal: 30 },
-          facingMode: 'user'  // Sur macOS, utiliser la caméra frontale est souvent plus fiable
+          facingMode: 'user'
         };
         
         constraints = {
@@ -825,7 +840,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           audio: false
         };
         
-        // Safari a besoin de contraintes simplifiées pour mieux fonctionner
+        // Safari desktop a besoin de contraintes simplifiées
         if (isSafari) {
           constraints = {
             video: true,

@@ -3008,6 +3008,27 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                     </AlertDescription>
                   </Alert>
                 )}
+                
+                {/* Boutons de capture - visibles sur mobile quand la caméra est active */}
+                <div className="flex space-x-2 mt-3 md:hidden">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={stopCamera}
+                    className="flex-1"
+                  >
+                    Annuler
+                  </Button>
+                  <Button 
+                    size="sm"
+                    onClick={capturePhoto}
+                    disabled={false} 
+                    className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  >
+                    <Camera className="h-4 w-4 mr-2" />
+                    Capturer
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="text-center px-4 py-6 md:px-8 md:py-12 flex-1 flex items-center justify-center">

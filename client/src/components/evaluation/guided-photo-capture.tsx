@@ -816,11 +816,11 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         audio: false
       };
       
-      // Sur mobile, toujours utiliser la caméra arrière
+      // Sur mobile, toujours utiliser la caméra arrière (sans exact pour éviter les erreurs)
       if (isMobile) {
         constraints = {
           video: {
-            facingMode: { exact: 'environment' },
+            facingMode: 'environment',
             width: { ideal: 1920 },
             height: { ideal: 1080 }
           },

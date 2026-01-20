@@ -3009,18 +3009,18 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                   </Alert>
                 )}
                 
-                {/* Boutons de capture - visibles sur mobile quand la caméra est active */}
-                <div className="flex space-x-2 mt-3 md:hidden">
+                {/* Boutons de capture - visibles sur mobile et PC quand la caméra est active */}
+                <div className="flex space-x-2 mt-3">
                   <Button 
                     variant="outline" 
-                    size="sm"
+                    size="default"
                     onClick={stopCamera}
                     className="flex-1"
                   >
                     Annuler
                   </Button>
                   <Button 
-                    size="sm"
+                    size="default"
                     onClick={capturePhoto}
                     disabled={false} 
                     className="flex-1 bg-blue-600 hover:bg-blue-700"

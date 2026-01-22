@@ -429,12 +429,20 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 ];
 
 export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, deviceColor, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange, stepsToRetake }: GuidedPhotoCaptureProps) {
-  // Debug: Log les props de vérification d'appareil
-  console.log('🔍 [GuidedPhotoCapture] Props reçues:', {
-    deviceType: deviceType || 'NON DÉFINI',
-    deviceModel: deviceModel || 'NON DÉFINI',
-    deviceColor: deviceColor || 'NON DÉFINIE'
-  });
+  // Refs pour garder les dernières valeurs de deviceModel et deviceColor
+  // Cela permet d'utiliser les valeurs les plus récentes même si elles arrivent après le montage du composant
+  const deviceModelRef = useRef(deviceModel);
+  const deviceColorRef = useRef(deviceColor);
+  
+  // Mettre à jour les refs quand les props changent
+  useEffect(() => {
+    deviceModelRef.current = deviceModel;
+    deviceColorRef.current = deviceColor;
+    console.log('🔄 [GuidedPhotoCapture] Props mises à jour:', {
+      deviceModel: deviceModel || 'NON DÉFINI',
+      deviceColor: deviceColor || 'NON DÉFINIE'
+    });
+  }, [deviceModel, deviceColor]);
   
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
@@ -1930,19 +1938,23 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       formData.append('partType', step.id);
       
       // Ajouter les informations de l'appareil pour la vérification d'identité
-      if (deviceModel) {
-        formData.append('deviceModel', deviceModel);
+      // Utiliser les refs pour obtenir les valeurs les plus récentes (même si elles sont arrivées après le montage)
+      const currentDeviceModel = deviceModelRef.current;
+      const currentDeviceColor = deviceColorRef.current;
+      
+      if (currentDeviceModel) {
+        formData.append('deviceModel', currentDeviceModel);
       }
-      if (deviceColor) {
-        formData.append('deviceColor', deviceColor);
+      if (currentDeviceColor) {
+        formData.append('deviceColor', currentDeviceColor);
       }
       
       // Log simplifié du FormData
       console.log(`📦 Données envoyées:`, {
         partType: step.id,
         photoName: photo.file.name,
-        deviceModel: deviceModel || 'non spécifié',
-        deviceColor: deviceColor || 'non spécifiée'
+        deviceModel: currentDeviceModel || 'non spécifié',
+        deviceColor: currentDeviceColor || 'non spécifiée'
       });
       
       // Envoyer la photo à l'API Gemini

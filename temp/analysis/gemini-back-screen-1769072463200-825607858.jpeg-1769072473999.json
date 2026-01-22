@@ -1,0 +1,19 @@
+{
+  "material": "acier inoxydable",
+  "material_justification": "Le dos du téléphone présente une surface en verre mat, mais le cadre (les bords) est en acier inoxydable poli, caractérisé par son effet miroir très brillant et ses reflets forts et déformants. Cette combinaison (dos en verre mat et cadre en acier inoxydable poli avec des bords plats) est typique des modèles iPhone Pro (comme l'iPhone 12 Pro, 13 Pro ou 14 Pro). L'absence de texture brossée et la surface très réfléchissante excluent le titane.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière en verre mat est en excellent état, sans rayures, fissures ou décolorations visibles. Le cadre en acier inoxydable poli présente quelques très légères micro-rayures superficielles, typiques de ce matériau très sensible, mais aucun dommage profond, bosse ou éclat. L'aspect général est très propre et bien entretenu.",
+  "damages": {
+    "scratches": "Très légères micro-rayures superficielles sur le cadre en acier inoxydable poli, principalement visibles sur les bords supérieurs et droits. Aucune rayure visible sur le verre arrière.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Non",
+  "assessment_notes": "Le téléphone est un modèle iPhone Pro (probablement 12, 13 ou 14 Pro) en raison de son dos en verre mat et de son cadre en acier inoxydable poli. L'état général est excellent, avec seulement une usure cosmétique minime et superficielle sur le cadre, ce qui est courant pour ce type de finition.",
+  "executionTime": 10796,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769072463200-825607858.jpeg"
+}

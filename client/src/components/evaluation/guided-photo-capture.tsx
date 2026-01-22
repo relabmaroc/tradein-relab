@@ -429,6 +429,13 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
 ];
 
 export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, deviceColor, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange, stepsToRetake }: GuidedPhotoCaptureProps) {
+  // Debug: Log les props de vérification d'appareil
+  console.log('🔍 [GuidedPhotoCapture] Props reçues:', {
+    deviceType: deviceType || 'NON DÉFINI',
+    deviceModel: deviceModel || 'NON DÉFINI',
+    deviceColor: deviceColor || 'NON DÉFINIE'
+  });
+  
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
   

@@ -447,6 +447,15 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   const [currentStep, setCurrentStep] = useState(0);
   const [photos, setPhotos] = useState<PhotoData[]>(initialPhotos);
   const [skippedSteps, setSkippedSteps] = useState<Set<string>>(new Set());
+  const [deviceMismatchWarning, setDeviceMismatchWarning] = useState<{
+    stepId: string;
+    stepLabel: string;
+    detectedModel: string;
+    detectedColor: string;
+    expectedModel: string;
+    expectedColor: string;
+    warning: string;
+  } | null>(null);
   
   // CANONICAL SOURCE OF TRUTH: Ref pour stocker les photos avec leurs analysisResult
   // Cette ref survit à tous les resets de state et garantit la préservation des données
@@ -1962,15 +1971,48 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           playSuccessSound();
         }
 
-        // Afficher un toast de succès
-        toast({
-          title: 'Analyse réussie',
-          description: `L'analyse de ${step.label} a été effectuée avec succès`,
-          variant: 'default'
-        });
-
         // DIAGNOSTIC MAJEUR: Examiner en détail le résultat reçu
         let photoResult = responseData.data.result;
+        
+        // Vérification de correspondance de l'appareil
+        if (photoResult?.device_verification) {
+          const dv = photoResult.device_verification;
+          console.log(`🔐 [Device Verification] ${step.label}:`, dv);
+          
+          if (dv.model_match === false || dv.color_match === false) {
+            console.warn(`⚠️ [Device Mismatch] ${step.label}: L'appareil photographié ne correspond pas!`);
+            setDeviceMismatchWarning({
+              stepId: step.id,
+              stepLabel: step.label,
+              detectedModel: dv.detected_model || 'Inconnu',
+              detectedColor: dv.detected_color || 'Inconnue',
+              expectedModel: deviceModel || 'Non spécifié',
+              expectedColor: deviceColor || 'Non spécifiée',
+              warning: dv.mismatch_warning || 'L\'appareil photographié ne correspond pas au modèle ou à la couleur attendus.'
+            });
+            
+            toast({
+              title: '⚠️ Appareil non conforme',
+              description: dv.mismatch_warning || 'L\'appareil photographié ne correspond pas au modèle attendu.',
+              variant: 'destructive',
+              duration: 10000
+            });
+          } else {
+            setDeviceMismatchWarning(null);
+            toast({
+              title: 'Analyse réussie',
+              description: `L'analyse de ${step.label} a été effectuée avec succès`,
+              variant: 'default'
+            });
+          }
+        } else {
+          // Afficher un toast de succès si pas de vérification
+          toast({
+            title: 'Analyse réussie',
+            description: `L'analyse de ${step.label} a été effectuée avec succès`,
+            variant: 'default'
+          });
+        }
         
         // Pour le "bottom" avec l'API simplifiée, il se peut que nous recevions juste une chaîne de grade
         // Dans ce cas, transformer en objet conforme au format attendu
@@ -2334,6 +2376,11 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       }
     }
   };
+  
+  // Effacer l'avertissement de non-conformité lors du changement d'étape
+  useEffect(() => {
+    setDeviceMismatchWarning(null);
+  }, [currentStep]);
   
   // Fonction pour passer à l'étape suivante et lancer l'analyse en arrière-plan
   const handleNextStepWithAnalysis = () => {
@@ -2738,6 +2785,34 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           {soundEnabled ? <Volume2 className="h-5 w-5 text-blue-600" /> : <Volume2 className="h-5 w-5 text-gray-400" />}
         </div>
       </div>
+
+      {/* Alerte de non-conformité de l'appareil */}
+      {deviceMismatchWarning && (
+        <Alert variant="destructive" className="border-red-500 bg-red-50">
+          <AlertTriangle className="h-5 w-5" />
+          <AlertTitle className="text-red-800 font-bold">⚠️ Appareil non conforme détecté</AlertTitle>
+          <AlertDescription className="text-red-700">
+            <div className="mt-2 space-y-2">
+              <p className="font-medium">{deviceMismatchWarning.warning}</p>
+              <div className="grid grid-cols-2 gap-4 mt-3 text-sm">
+                <div className="bg-white/50 p-2 rounded">
+                  <p className="font-semibold text-red-800">Attendu:</p>
+                  <p>Modèle: {deviceMismatchWarning.expectedModel}</p>
+                  <p>Couleur: {deviceMismatchWarning.expectedColor}</p>
+                </div>
+                <div className="bg-white/50 p-2 rounded">
+                  <p className="font-semibold text-red-800">Détecté:</p>
+                  <p>Modèle: {deviceMismatchWarning.detectedModel}</p>
+                  <p>Couleur: {deviceMismatchWarning.detectedColor}</p>
+                </div>
+              </div>
+              <p className="text-xs mt-2 italic">
+                Veuillez vérifier que vous photographiez le bon appareil ou reprendre la photo avec l'appareil correct.
+              </p>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Grille: sur mobile juste la caméra, sur desktop les deux colonnes */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6">

@@ -1,0 +1,49 @@
+{
+  "device_verification": {
+    "detected_model": "iPhone Pro model (likely 12 Pro/13 Pro/14 Pro)",
+    "detected_color": "Front Black, Frame Gold",
+    "model_match": false,
+    "color_match": false,
+    "confidence": "high",
+    "mismatch_warning": "Le modèle détecté est un iPhone Pro (visible par la réflexion du triple appareil photo) avec un cadre doré, ce qui ne correspond pas à l'iPhone 15 (qui a un double appareil photo) et à la couleur arrière verte attendus."
+  },
+  "overall_grade": "C",
+  "grade_justification": "L'écran présente de nombreuses micro-rayures ainsi que plusieurs rayures profondes et distinctes (au moins 7 identifiées) clairement visibles sur toute la surface, indiquant une usure claire. Cela dépasse le nombre de rayures autorisées pour la note 'B'.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 7,
+  "prominent_scratches": [
+    {
+      "location": "Haut gauche",
+      "description": "Rayure diagonale d'environ 2-3 cm."
+    },
+    {
+      "location": "Haut gauche",
+      "description": "Rayure horizontale d'environ 1 cm."
+    },
+    {
+      "location": "Haut droit",
+      "description": "Rayure verticale d'environ 1.5-2 cm."
+    },
+    {
+      "location": "Haut droit",
+      "description": "Rayure diagonale d'environ 1.5 cm."
+    },
+    {
+      "location": "Milieu gauche",
+      "description": "Rayure horizontale d'environ 1 cm."
+    },
+    {
+      "location": "Milieu droit",
+      "description": "Rayure verticale d'environ 1 cm."
+    },
+    {
+      "location": "Bas milieu",
+      "description": "Rayure horizontale d'environ 1.5 cm."
+    }
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. L'état fonctionnel ou d'autres parties du téléphone n'ont pas été évalués. De nombreuses micro-rayures sont également présentes sur l'ensemble de la surface de l'écran.",
+  "executionTime": 17118,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769070765175-172177547.jpeg"
+}

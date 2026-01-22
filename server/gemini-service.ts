@@ -111,11 +111,40 @@ export const DEVICE_VERIFICATION_SECTION = `
 
 /**
  * Génère le prompt avec la section de vérification d'appareil
- * DÉSACTIVÉ: La vérification causait des réponses JSON tronquées
+ * Activé uniquement pour les parties où la couleur est visible (coque et côtés)
  */
-export function injectDeviceVerification(prompt: string, deviceModel?: string, deviceColor?: string): string {
-  // Fonctionnalité désactivée - retourne le prompt original sans modification
-  return prompt;
+export function injectDeviceVerification(prompt: string, deviceModel?: string, deviceColor?: string, partType?: string): string {
+  // Vérification activée uniquement pour coque et côtés (pas l'écran)
+  const partsWithColorVerification = ['back', 'bottom', 'left', 'right', 'top', 'sides'];
+  
+  if (!partType || !partsWithColorVerification.includes(partType)) {
+    // Pour l'écran et autres, pas de vérification
+    return prompt;
+  }
+  
+  if (!deviceModel && !deviceColor) {
+    return prompt;
+  }
+  
+  // Section simplifiée pour vérification couleur uniquement
+  const colorVerificationSection = `
+## VÉRIFICATION DE COULEUR
+
+**Couleur attendue:** ${deviceColor || 'Non spécifiée'}
+
+Ajoutez ce champ dans votre réponse JSON:
+"color_verification": {
+  "detected_color": "Couleur détectée sur cette partie",
+  "color_match": true/false,
+  "mismatch_warning": "Alerte si couleur différente, sinon null"
+}
+
+---
+
+`;
+  
+  // Ajouter au début du prompt
+  return colorVerificationSection + prompt;
 }
 
 // Configuration avec le modèle Gemini approprié
@@ -187,8 +216,9 @@ class GeminiService {
    * @param filePath - Chemin vers le fichier image
    * @param customPrompt - Prompt personnalisé (optionnel)
    * @param deviceInfo - Informations sur l'appareil pour vérification (optionnel)
+   * @param partType - Type de partie analysée (optionnel, pour vérification couleur)
    */
-  async analyzeImage(filePath: string, customPrompt?: string, deviceInfo?: { model?: string; color?: string }): Promise<any> {
+  async analyzeImage(filePath: string, customPrompt?: string, deviceInfo?: { model?: string; color?: string }, partType?: string): Promise<any> {
     try {
       console.log(`DIAGNOSTIC GEMINI - Demande d'analyse d'image reçue`);
       if (deviceInfo) {
@@ -209,10 +239,12 @@ class GeminiService {
       // Récupérer le prompt à utiliser (configuré ou personnalisé)
       let promptToUse = customPrompt || await this.getActivePromptConfig();
       
-      // Injecter la vérification d'appareil si les infos sont fournies
+      // Injecter la vérification de couleur si les infos sont fournies (uniquement pour coque/côtés)
       if (deviceInfo && (deviceInfo.model || deviceInfo.color)) {
-        promptToUse = injectDeviceVerification(promptToUse, deviceInfo.model, deviceInfo.color);
-        console.log(`DIAGNOSTIC GEMINI - Section vérification appareil injectée dans le prompt`);
+        promptToUse = injectDeviceVerification(promptToUse, deviceInfo.model, deviceInfo.color, partType);
+        if (promptToUse !== (customPrompt || await this.getActivePromptConfig())) {
+          console.log(`DIAGNOSTIC GEMINI - Section vérification couleur injectée dans le prompt`);
+        }
       }
       
       console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
@@ -435,11 +467,13 @@ class GeminiService {
       console.log(`DIAGNOSTIC GEMINI - Vérification appareil: modèle="${deviceInfo.model}", couleur="${deviceInfo.color}"`);
     }
     
-    // Injecter la vérification d'appareil si les infos sont fournies
+    // Injecter la vérification de couleur si les infos sont fournies (uniquement pour coque/côtés)
     let promptToUse = customPrompt;
     if (deviceInfo && (deviceInfo.model || deviceInfo.color)) {
-      promptToUse = injectDeviceVerification(customPrompt, deviceInfo.model, deviceInfo.color);
-      console.log(`DIAGNOSTIC GEMINI - Section vérification appareil injectée dans le prompt`);
+      promptToUse = injectDeviceVerification(customPrompt, deviceInfo.model, deviceInfo.color, partType);
+      if (promptToUse !== customPrompt) {
+        console.log(`DIAGNOSTIC GEMINI - Section vérification couleur injectée pour ${partType}`);
+      }
     }
     
     // Utiliser la même méthode pour toutes les parties, y compris le bas du téléphone

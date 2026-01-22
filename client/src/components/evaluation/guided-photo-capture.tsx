@@ -1993,26 +1993,26 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         // DIAGNOSTIC MAJEUR: Examiner en détail le résultat reçu
         let photoResult = responseData.data.result;
         
-        // Vérification de correspondance de l'appareil
-        if (photoResult?.device_verification) {
-          const dv = photoResult.device_verification;
-          console.log(`🔐 [Device Verification] ${step.label}:`, dv);
+        // Vérification de couleur (pour coque et côtés uniquement)
+        if (photoResult?.color_verification) {
+          const cv = photoResult.color_verification;
+          console.log(`🎨 [Color Verification] ${step.label}:`, cv);
           
-          if (dv.model_match === false || dv.color_match === false) {
-            console.warn(`⚠️ [Device Mismatch] ${step.label}: L'appareil photographié ne correspond pas!`);
+          if (cv.color_match === false) {
+            console.warn(`⚠️ [Color Mismatch] ${step.label}: La couleur ne correspond pas!`);
             setDeviceMismatchWarning({
               stepId: step.id,
               stepLabel: step.label,
-              detectedModel: dv.detected_model || 'Inconnu',
-              detectedColor: dv.detected_color || 'Inconnue',
-              expectedModel: deviceModel || 'Non spécifié',
+              detectedModel: '',
+              detectedColor: cv.detected_color || 'Inconnue',
+              expectedModel: '',
               expectedColor: deviceColor || 'Non spécifiée',
-              warning: dv.mismatch_warning || 'L\'appareil photographié ne correspond pas au modèle ou à la couleur attendus.'
+              warning: cv.mismatch_warning || 'La couleur détectée ne correspond pas à celle attendue.'
             });
             
             toast({
-              title: '⚠️ Appareil non conforme',
-              description: dv.mismatch_warning || 'L\'appareil photographié ne correspond pas au modèle attendu.',
+              title: '⚠️ Couleur non conforme',
+              description: cv.mismatch_warning || 'La couleur détectée ne correspond pas.',
               variant: 'destructive',
               duration: 10000
             });
@@ -2803,28 +2803,26 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         </div>
       </div>
 
-      {/* Alerte de non-conformité de l'appareil */}
+      {/* Alerte de non-conformité de couleur */}
       {deviceMismatchWarning && (
         <Alert variant="destructive" className="border-red-500 bg-red-50">
           <AlertTriangle className="h-5 w-5" />
-          <AlertTitle className="text-red-800 font-bold">⚠️ Appareil non conforme détecté</AlertTitle>
+          <AlertTitle className="text-red-800 font-bold">⚠️ Couleur non conforme détectée</AlertTitle>
           <AlertDescription className="text-red-700">
             <div className="mt-2 space-y-2">
               <p className="font-medium">{deviceMismatchWarning.warning}</p>
               <div className="grid grid-cols-2 gap-4 mt-3 text-sm">
                 <div className="bg-white/50 p-2 rounded">
-                  <p className="font-semibold text-red-800">Attendu:</p>
-                  <p>Modèle: {deviceMismatchWarning.expectedModel}</p>
-                  <p>Couleur: {deviceMismatchWarning.expectedColor}</p>
+                  <p className="font-semibold text-red-800">Couleur attendue:</p>
+                  <p>{deviceMismatchWarning.expectedColor}</p>
                 </div>
                 <div className="bg-white/50 p-2 rounded">
-                  <p className="font-semibold text-red-800">Détecté:</p>
-                  <p>Modèle: {deviceMismatchWarning.detectedModel}</p>
-                  <p>Couleur: {deviceMismatchWarning.detectedColor}</p>
+                  <p className="font-semibold text-red-800">Couleur détectée:</p>
+                  <p>{deviceMismatchWarning.detectedColor}</p>
                 </div>
               </div>
               <p className="text-xs mt-2 italic">
-                Veuillez vérifier que vous photographiez le bon appareil ou reprendre la photo avec l'appareil correct.
+                Veuillez vérifier que vous photographiez le bon appareil.
               </p>
             </div>
           </AlertDescription>

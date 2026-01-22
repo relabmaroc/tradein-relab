@@ -1,0 +1,27 @@
+{
+  "device_verification": {
+    "detected_model": "iPhone Pro (génération antérieure au 15)",
+    "detected_color": "Gold",
+    "model_match": false,
+    "color_match": false,
+    "confidence": "high",
+    "mismatch_warning": "Le modèle détecté est un iPhone Pro (génération antérieure au 15) de couleur Gold, ce qui ne correspond pas à l'iPhone 15 de couleur Rear Green attendu."
+  },
+  "material": "verre",
+  "material_justification": "La coque arrière présente une finition mate et texturée avec des reflets diffus, caractéristique du verre dépoli utilisé sur les modèles iPhone Pro. Le cadre est très brillant et réfléchissant, ce qui indique de l'acier inoxydable poli, et non du titane brossé ou de l'aluminium anodisé.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière en verre est impeccable, sans rayures, fissures, éclats ou décolorations visibles. Le cadre en acier inoxydable présente quelques micro-rayures superficielles ou traces d'usure extrêmement légères, mais l'état général est quasi parfait.",
+  "damages": {
+    "scratches": "Aucun sur la coque arrière en verre. Quelques micro-rayures superficielles très légères sont visibles sur le cadre en acier inoxydable poli, notamment sur le bord supérieur droit et le long du côté droit.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage, y compris le capteur LiDAR et le flash.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du modèle comme un iPhone Pro (triple caméra, LiDAR, cadre en acier inoxydable poli) est cohérente avec le matériau détecté. La note A+ est attribuée en raison de l'état quasi neuf de la coque arrière en verre et des lentilles de caméra, malgré de très légères imperfections sur le cadre métallique.",
+  "executionTime": 16943,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769071774482-807933677.jpeg"
+}

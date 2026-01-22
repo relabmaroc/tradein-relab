@@ -1,0 +1,7 @@
+{
+  "executionTime": 20958,
+  "partType": "screen-off",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "```json\n{\n  \"device_verification\": {\n    \"detected_model\": \"iPhone 14 Pro\",\n    \"detected_color\": \"Front Black, Frame Gold (Arrière non visible)\",\n    \"model_match\": false,\n    \"color_match\": false,\n    \"confidence\": \"high\",\n    \"mismatch_warning\": \"Le modèle détecté (iPhone 14 Pro avec cadre doré brillant et Dynamic Island) ne correspond pas au modèle attendu (iPhone 15). La couleur du cadre (doré) ne correspond pas non plus à la couleur arrière attendue (vert).\"\n  },\n  \"overall_grade\": \"C\",\n  \"grade_justification\": \"L'écran présente de nombreuses micro-ray",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769071765957-367159045.jpeg"
+}

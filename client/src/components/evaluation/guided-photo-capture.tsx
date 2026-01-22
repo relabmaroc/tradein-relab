@@ -73,6 +73,7 @@ interface GuidedPhotoCaptureProps {
   onBack: () => void;
   deviceType?: string;
   deviceModel?: string;
+  deviceColor?: string; // Couleur de l'appareil pour vérification d'identité
   onPartAnalysisUpdate?: (partAnalysis: { partType: string; grade: string; score: number; defects: string[]; details: string }) => void;
   initialPhotos?: PhotoData[];
   onSkippedStepsChange?: (skippedSteps: string[]) => void;
@@ -427,7 +428,7 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   }
 ];
 
-export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange, stepsToRetake }: GuidedPhotoCaptureProps) {
+export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, deviceColor, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange, stepsToRetake }: GuidedPhotoCaptureProps) {
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
   
@@ -1912,10 +1913,20 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       formData.append('photo', photo.file);
       formData.append('partType', step.id);
       
+      // Ajouter les informations de l'appareil pour la vérification d'identité
+      if (deviceModel) {
+        formData.append('deviceModel', deviceModel);
+      }
+      if (deviceColor) {
+        formData.append('deviceColor', deviceColor);
+      }
+      
       // Log simplifié du FormData
       console.log(`📦 Données envoyées:`, {
         partType: step.id,
-        photoName: photo.file.name
+        photoName: photo.file.name,
+        deviceModel: deviceModel || 'non spécifié',
+        deviceColor: deviceColor || 'non spécifiée'
       });
       
       // Envoyer la photo à l'API Gemini

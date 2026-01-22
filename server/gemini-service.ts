@@ -82,6 +82,67 @@ Formatez votre réponse en JSON avec la structure suivante :
 }
 `;
 
+// Section de vérification d'identité de l'appareil à injecter dans les prompts
+export const DEVICE_VERIFICATION_SECTION = `
+## VÉRIFICATION D'IDENTITÉ DE L'APPAREIL
+
+IMPORTANT: Avant d'analyser l'état cosmétique, vous DEVEZ vérifier que l'appareil photographié correspond aux informations attendues.
+
+**Appareil attendu:**
+- Modèle: {{EXPECTED_MODEL}}
+- Couleur: {{EXPECTED_COLOR}}
+
+**Instructions de vérification:**
+1. Identifiez le modèle de smartphone visible dans l'image (marque, série, génération)
+2. Identifiez la couleur de l'appareil
+3. Comparez avec les informations attendues ci-dessus
+4. Signalez toute incohérence détectée
+
+**Ajoutez obligatoirement ces champs dans votre réponse JSON:**
+"device_verification": {
+  "detected_model": "Modèle identifié dans l'image",
+  "detected_color": "Couleur identifiée dans l'image",
+  "model_match": true/false,
+  "color_match": true/false,
+  "confidence": "high|medium|low",
+  "mismatch_warning": "Message d'alerte si non-correspondance, sinon null"
+}
+
+Si vous ne pouvez pas identifier clairement le modèle ou la couleur (angle de photo insuffisant, partie non visible), indiquez "non_identifiable" pour ce champ avec confidence "low".
+
+---
+
+`;
+
+/**
+ * Génère le prompt avec la section de vérification d'appareil
+ */
+export function injectDeviceVerification(prompt: string, deviceModel?: string, deviceColor?: string): string {
+  if (!deviceModel && !deviceColor) {
+    return prompt;
+  }
+  
+  const verificationSection = DEVICE_VERIFICATION_SECTION
+    .replace('{{EXPECTED_MODEL}}', deviceModel || 'Non spécifié')
+    .replace('{{EXPECTED_COLOR}}', deviceColor || 'Non spécifiée');
+  
+  // Injecter la section après l'étape 0 (validation d'image) si elle existe, sinon au début
+  const step0Index = prompt.indexOf('⚠️ ÉTAPE 0');
+  if (step0Index !== -1) {
+    // Trouver la fin de l'étape 0 (après le bloc de validation)
+    const afterStep0 = prompt.indexOf('-----------------------', step0Index + 50);
+    if (afterStep0 !== -1) {
+      const endOfStep0 = prompt.indexOf('-----------------------', afterStep0 + 5);
+      if (endOfStep0 !== -1) {
+        return prompt.slice(0, endOfStep0 + 25) + '\n' + verificationSection + prompt.slice(endOfStep0 + 25);
+      }
+    }
+  }
+  
+  // Sinon, ajouter au début du prompt
+  return verificationSection + prompt;
+}
+
 // Configuration avec le modèle Gemini approprié
 const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 // Utiliser gemini-2.5-flash (modèle stable et disponible)
@@ -148,10 +209,16 @@ class GeminiService {
 
   /**
    * Méthode principale d'analyse d'image avec le prompt configuré
+   * @param filePath - Chemin vers le fichier image
+   * @param customPrompt - Prompt personnalisé (optionnel)
+   * @param deviceInfo - Informations sur l'appareil pour vérification (optionnel)
    */
-  async analyzeImage(filePath: string, customPrompt?: string): Promise<any> {
+  async analyzeImage(filePath: string, customPrompt?: string, deviceInfo?: { model?: string; color?: string }): Promise<any> {
     try {
       console.log(`DIAGNOSTIC GEMINI - Demande d'analyse d'image reçue`);
+      if (deviceInfo) {
+        console.log(`DIAGNOSTIC GEMINI - Vérification appareil: modèle="${deviceInfo.model}", couleur="${deviceInfo.color}"`);
+      }
       
       if (!this.isAvailable()) {
         console.log(`DIAGNOSTIC GEMINI - ERREUR: Service Gemini non disponible`);
@@ -165,7 +232,13 @@ class GeminiService {
       }
       
       // Récupérer le prompt à utiliser (configuré ou personnalisé)
-      const promptToUse = customPrompt || await this.getActivePromptConfig();
+      let promptToUse = customPrompt || await this.getActivePromptConfig();
+      
+      // Injecter la vérification d'appareil si les infos sont fournies
+      if (deviceInfo && (deviceInfo.model || deviceInfo.color)) {
+        promptToUse = injectDeviceVerification(promptToUse, deviceInfo.model, deviceInfo.color);
+        console.log(`DIAGNOSTIC GEMINI - Section vérification appareil injectée dans le prompt`);
+      }
       
       console.log(`DIAGNOSTIC GEMINI - Analyse d'image en cours... Modèle: ${MODEL_NAME}`);
       console.log(`DIAGNOSTIC GEMINI - Prompt utilisé (200 premiers caractères): ${promptToUse.substring(0, 200)}...`);
@@ -381,8 +454,18 @@ class GeminiService {
     }
   }
 
-  async analyzeImageWithJSON(filePath: string, customPrompt: string, partType: string = ""): Promise<any> {
+  async analyzeImageWithJSON(filePath: string, customPrompt: string, partType: string = "", deviceInfo?: { model?: string; color?: string }): Promise<any> {
     console.log(`DIAGNOSTIC GEMINI - analyzeImageWithJSON appelé avec prompt de ${customPrompt.length} caractères et partType="${partType}"`);
+    if (deviceInfo) {
+      console.log(`DIAGNOSTIC GEMINI - Vérification appareil: modèle="${deviceInfo.model}", couleur="${deviceInfo.color}"`);
+    }
+    
+    // Injecter la vérification d'appareil si les infos sont fournies
+    let promptToUse = customPrompt;
+    if (deviceInfo && (deviceInfo.model || deviceInfo.color)) {
+      promptToUse = injectDeviceVerification(customPrompt, deviceInfo.model, deviceInfo.color);
+      console.log(`DIAGNOSTIC GEMINI - Section vérification appareil injectée dans le prompt`);
+    }
     
     // Utiliser la même méthode pour toutes les parties, y compris le bas du téléphone
     // Appliquer le prompt tel quel, sans modification ou instructions supplémentaires
@@ -423,7 +506,7 @@ class GeminiService {
     
     try {
       const result = await model.generateContent([
-        customPrompt,  // Utilisation du prompt tel quel, sans modifications
+        promptToUse,  // Utilisation du prompt (avec vérification appareil si applicable)
         {
           inlineData: {
             mimeType,

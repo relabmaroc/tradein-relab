@@ -201,7 +201,15 @@ export function createGeminiAnalysisRoutes(): Router {
       const uploadedFilePath = req.file.path;
       const uploadedFilename = req.file.filename;
       
+      // Récupérer les informations de l'appareil pour la vérification d'identité
+      const deviceModel = req.body.deviceModel;
+      const deviceColor = req.body.deviceColor;
+      const deviceInfo = (deviceModel || deviceColor) ? { model: deviceModel, color: deviceColor } : undefined;
+      
       console.log(`📱 [Gemini Analysis] Analyse requise pour: ${partType}`);
+      if (deviceInfo) {
+        console.log(`🔐 [Gemini Analysis] Vérification appareil: modèle="${deviceModel}", couleur="${deviceColor}"`);
+      }
       console.log(`📂 [Gemini Analysis] Fichier uploadé: ${req.file.originalname} (${req.file.size} octets)`);
       console.log(`🗄️ [Gemini Analysis] Chemin du fichier: ${uploadedFilePath}`);
       
@@ -249,7 +257,8 @@ export function createGeminiAnalysisRoutes(): Router {
         
         // Toujours utiliser analyzeImageWithJSON avec le prompt approprié pour chaque partie
         // Passer le partType pour permettre un traitement spécial pour certaines parties comme le bas
-        const analysisResult = await geminiService.analyzeImageWithJSON(uploadedFilePath, customPrompt, partType);
+        // Passer deviceInfo pour la vérification d'identité de l'appareil
+        const analysisResult = await geminiService.analyzeImageWithJSON(uploadedFilePath, customPrompt, partType, deviceInfo);
         
         // Vérifier si l'image a été validée (étape 0 des prompts)
         if (analysisResult.valid === false) {

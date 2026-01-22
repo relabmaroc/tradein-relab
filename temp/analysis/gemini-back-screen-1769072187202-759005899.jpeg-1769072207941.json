@@ -1,0 +1,7 @@
+{
+  "executionTime": 20737,
+  "partType": "back",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "```json\n{\n  \"device_verification\": {\n    \"detected_model\": \"iPhone 14 Pro\",\n    \"detected_color\": \"Gold\",\n    \"identification_details\": \"Le cadre de l'appareil est en acier inoxydable brillant et très réfléchissant, les bords sont plats et anguleux, et il y a 3 objectifs caméra avec un capteur LiDAR. La taille des lentilles est grande. Ces caractéristiques sont cohérentes avec un iPhone 14 Pro (ou 13 Pro/12 Pro), mais pas avec un iPhone 15 (qui a un cadre en aluminium mat et 2 objectifs) ni un iPhone 15 Pro (qui a un cadre en titane mat). La couleur de la coque arrière est Or/beige,",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769072187202-759005899.jpeg"
+}

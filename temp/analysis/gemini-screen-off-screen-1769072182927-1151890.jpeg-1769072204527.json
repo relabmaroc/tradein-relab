@@ -1,0 +1,7 @@
+{
+  "executionTime": 21597,
+  "partType": "screen-off",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "```json\n{\n  \"device_verification\": {\n    \"detected_model\": \"iPhone 12 Pro\",\n    \"detected_color\": \"Front Black, Rear Gold\",\n    \"identification_details\": \"L'appareil présente une encoche (notch) en haut de l'écran, un cadre en acier inoxydable brillant de couleur or, et des bords plats et anguleux. Le reflet du module caméra arrière sur l'écran montre 3 objectifs et un capteur LiDAR, caractéristiques de l'iPhone 12 Pro.\",\n    \"model_match\": false,\n    \"color_match\": false,\n    \"confidence\": \"high\",\n    \"mismatch_warning\": \"L'appareil identifié est un iPhone 12 Pro de couleur",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769072182927-1151890.jpeg"
+}

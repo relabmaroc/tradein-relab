@@ -86,99 +86,24 @@ Formatez votre réponse en JSON avec la structure suivante :
 export const DEVICE_VERIFICATION_SECTION = `
 ## VÉRIFICATION D'IDENTITÉ DE L'APPAREIL
 
-IMPORTANT: Avant d'analyser l'état cosmétique, vous DEVEZ vérifier que l'appareil photographié correspond aux informations attendues.
+**Appareil attendu:** {{EXPECTED_MODEL}} - {{EXPECTED_COLOR}}
 
-**Appareil attendu:**
-- Modèle: {{EXPECTED_MODEL}}
-- Couleur: {{EXPECTED_COLOR}}
+**Critères d'identification iPhone:**
+- Dynamic Island = iPhone 14 Pro+ ou iPhone 15+
+- Encoche (notch) = iPhone 13 et antérieur
+- Cadre TITANE mat = iPhone 15 Pro
+- Cadre ACIER brillant = iPhone 12/13/14 Pro
+- 3 caméras = Pro / 2 caméras = non-Pro
 
-**GUIDE D'IDENTIFICATION DES IPHONES PAR GÉNÉRATION:**
-
-📱 **iPhone 15 Pro / 15 Pro Max (2023):**
-- Cadre en TITANE brossé (finition mate, pas brillante)
-- Dynamic Island (pilule + cercle fusionnés en haut de l'écran)
-- Module caméra: 3 objectifs avec bords arrondis et plus grands
-- Bouton Action à gauche (remplace le bouton silencieux)
-- Bords plus arrondis et confortables
-- Couleurs: Titane naturel, Titane bleu, Titane blanc, Titane noir
-
-📱 **iPhone 15 / 15 Plus (2023):**
-- Cadre en ALUMINIUM anodisé mat
-- Dynamic Island (pilule + cercle fusionnés)
-- Module caméra: 2 objectifs diagonaux
-- Bouton silencieux classique (interrupteur)
-- Couleurs: Rose, Jaune, Vert, Bleu, Noir
-
-📱 **iPhone 14 Pro / 14 Pro Max (2022):**
-- Cadre en ACIER INOXYDABLE brillant (très réfléchissant)
-- Dynamic Island (première génération)
-- Module caméra: 3 objectifs, lentilles plus grandes que iPhone 13 Pro
-- Bouton silencieux classique
-- Couleurs: Violet intense, Or, Argent, Noir sidéral
-
-📱 **iPhone 13 Pro / 13 Pro Max (2021):**
-- Cadre en ACIER INOXYDABLE brillant
-- ENCOCHE (notch) en haut de l'écran - PAS de Dynamic Island
-- Module caméra: 3 objectifs, taille moyenne
-- Couleurs: Bleu alpin, Or, Argent, Graphite, Vert alpin
-
-📱 **iPhone 12 Pro / 12 Pro Max (2020):**
-- Cadre en ACIER INOXYDABLE brillant (très réfléchissant comme un miroir)
-- ENCOCHE (notch) classique - PAS de Dynamic Island
-- Module caméra: 3 objectifs avec capteur LiDAR (carré noir)
-- Bords PLATS et anguleux (design distinctif)
-- Taille du module caméra plus petite que iPhone 13 Pro
-- Couleurs: Or (champagne doré), Argent, Graphite, Bleu Pacifique
-
-📱 **iPhone 11 Pro / 11 Pro Max (2019):**
-- Cadre en ACIER INOXYDABLE brillant
-- ENCOCHE classique
-- Module caméra: 3 objectifs dans un carré, dos en verre mat texturé
-- Bords ARRONDIS (contrairement au 12 Pro)
-- Couleurs: Or, Argent, Gris sidéral, Vert nuit
-
-**CRITÈRES CLÉ DE DIFFÉRENCIATION:**
-
-1. **Dynamic Island vs Encoche (Notch):**
-   - Dynamic Island = iPhone 14 Pro+ ou iPhone 15 (toutes versions)
-   - Encoche = iPhone 13 Pro et versions antérieures
-
-2. **Matériau du cadre (TRÈS IMPORTANT):**
-   - Titane brossé MAT = iPhone 15 Pro uniquement
-   - Acier inoxydable BRILLANT (miroir) = iPhone 12/13/14 Pro
-   - Aluminium mat = iPhone non-Pro
-
-3. **Forme des bords:**
-   - Bords plats anguleux = iPhone 12 et versions ultérieures
-   - Bords arrondis = iPhone 11 et versions antérieures
-
-4. **Module caméra arrière:**
-   - 2 objectifs = modèles non-Pro
-   - 3 objectifs = modèles Pro
-   - Taille des lentilles augmente avec chaque génération
-
-**Instructions de vérification:**
-1. Identifiez le type d'écran (Dynamic Island ou Encoche)
-2. Analysez le matériau et la finition du cadre
-3. Comptez les objectifs caméra et observez leur disposition
-4. Observez la forme générale (bords plats ou arrondis)
-5. Déterminez le modèle EXACT basé sur ces critères
-6. Comparez avec le modèle attendu
-
-**Ajoutez obligatoirement ces champs dans votre réponse JSON:**
+**Ajoutez ce champ JSON:**
 "device_verification": {
-  "detected_model": "Modèle EXACT identifié (ex: iPhone 12 Pro Max)",
-  "detected_color": "Couleur identifiée dans l'image",
-  "identification_details": "Critères utilisés pour l'identification (ex: cadre acier brillant, encoche, 3 caméras, bords plats = iPhone 12 Pro)",
+  "detected_model": "Modèle exact détecté",
+  "detected_color": "Couleur détectée",
   "model_match": true/false,
   "color_match": true/false,
   "confidence": "high|medium|low",
-  "mismatch_warning": "Message d'alerte détaillé si non-correspondance, sinon null"
+  "mismatch_warning": "Alerte courte si non-correspondance, sinon null"
 }
-
-ATTENTION: Ne confondez pas les générations! Un iPhone 12 Pro Max Gold a un cadre ACIER BRILLANT et une ENCOCHE, tandis qu'un iPhone 15 Pro a un cadre TITANE MAT et un DYNAMIC ISLAND.
-
-Si vous ne pouvez pas identifier clairement le modèle ou la couleur (angle de photo insuffisant, partie non visible), indiquez "non_identifiable" pour ce champ avec confidence "low".
 
 ---
 

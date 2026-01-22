@@ -1,0 +1,7 @@
+{
+  "executionTime": 21223,
+  "partType": "back",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "```json\n{\n  \"device_verification\": {\n    \"detected_model\": \"iPhone 14 Pro\",\n    \"detected_color\": \"Gold\",\n    \"model_match\": false,\n    \"color_match\": false,\n    \"confidence\": \"high\",\n    \"mismatch_warning\": \"Le modèle détecté (iPhone 14 Pro) et la couleur détectée (Gold) ne correspondent pas à l'appareil attendu (iPhone 15 - Rear Green). Le cadre brillant en acier inoxydable et les trois caméras indiquent un modèle Pro antérieur à l'iPhone 15 Pro.\"\n  },\n  \"material\": \"verre\",\n  \"material_justification\": \"La coque arrière présente une surface mate et lisse, typique du verre dépoli utilisé sur les iPhones Pro. Le cadre est en acier inoxydable poli, très brillant et réfléchissant, de couleur dorée, ce qui est caractéristique des modèles iPhone 12/13/14 Pro, et non du titane mat de l'iPhone 15 Pro.\",\n  \"overall_grade\": \"A\",\n  \"grade_justification\": \"La coque arrière en verre est en excellent état, sans rayures ni éclats visibles. Le cadre en acier inoxydable",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769073825026-733380815.jpeg"
+}

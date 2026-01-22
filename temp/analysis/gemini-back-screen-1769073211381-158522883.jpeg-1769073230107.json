@@ -1,0 +1,27 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière est en verre avec une finition mate, reflétant la lumière de manière diffuse et sans texture visible. Le cadre est plat et de couleur assortie (vert clair), indiquant de l'aluminium anodisé, typique des modèles iPhone non-Pro comme l'iPhone 15.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est impeccable, sans aucune rayure, fissure, éclat, décoloration ou autre dommage visible. La surface est propre et homogène, présentant un aspect neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau (verre mat pour la coque, aluminium pour le cadre) et l'absence totale de défauts visibles confirment l'aspect neuf de l'appareil et justifient la note A+. La couleur vert clair est uniforme et sans altération.",
+  "device_verification": {
+    "detected_model": "iPhone 15",
+    "detected_color": "Vert clair",
+    "model_match": true,
+    "color_match": true,
+    "confidence": "high",
+    "mismatch_warning": null
+  },
+  "executionTime": 18724,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769073211381-158522883.jpeg"
+}

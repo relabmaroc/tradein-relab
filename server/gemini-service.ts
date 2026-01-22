@@ -111,31 +111,11 @@ export const DEVICE_VERIFICATION_SECTION = `
 
 /**
  * Génère le prompt avec la section de vérification d'appareil
+ * DÉSACTIVÉ: La vérification causait des réponses JSON tronquées
  */
 export function injectDeviceVerification(prompt: string, deviceModel?: string, deviceColor?: string): string {
-  if (!deviceModel && !deviceColor) {
-    return prompt;
-  }
-  
-  const verificationSection = DEVICE_VERIFICATION_SECTION
-    .replace('{{EXPECTED_MODEL}}', deviceModel || 'Non spécifié')
-    .replace('{{EXPECTED_COLOR}}', deviceColor || 'Non spécifiée');
-  
-  // Injecter la section après l'étape 0 (validation d'image) si elle existe, sinon au début
-  const step0Index = prompt.indexOf('⚠️ ÉTAPE 0');
-  if (step0Index !== -1) {
-    // Trouver la fin de l'étape 0 (après le bloc de validation)
-    const afterStep0 = prompt.indexOf('-----------------------', step0Index + 50);
-    if (afterStep0 !== -1) {
-      const endOfStep0 = prompt.indexOf('-----------------------', afterStep0 + 5);
-      if (endOfStep0 !== -1) {
-        return prompt.slice(0, endOfStep0 + 25) + '\n' + verificationSection + prompt.slice(endOfStep0 + 25);
-      }
-    }
-  }
-  
-  // Sinon, ajouter au début du prompt
-  return verificationSection + prompt;
+  // Fonctionnalité désactivée - retourne le prompt original sans modification
+  return prompt;
 }
 
 // Configuration avec le modèle Gemini approprié

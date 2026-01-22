@@ -1,0 +1,7 @@
+{
+  "executionTime": 19584,
+  "partType": "screen-off",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "```json\n{\n  \"device_verification\": {\n    \"detected_model\": \"iPhone 13 Pro\",\n    \"detected_color\": \"Front Black, Frame Gold\",\n    \"model_match\": false,\n    \"color_match\": false,\n    \"confidence\": \"high\",\n    \"mismatch_warning\": \"Le modèle détecté est un iPhone 13 Pro (présence d'une encoche, cadre en acier brillant, reflet de 3 caméras à l'arrière), ce qui ne correspond pas à l'iPhone 15 attendu (qui aurait une Dynamic Island et un cadre potentiellement en titane mat). La couleur du cadre est or, non noir/vert.\"\n  },\n  \"overall_grade\": \"C\",\n  \"grade_justification\": \"L'écran présente de nombreuses micro-rayures et au moins 6 rayures profondes et distinctes, clairement visibles, principalement dans la partie supérieure et centrale de l'écran. Cela correspond à la description du grade C.\",\n  \"screen_cracks_present\": false,\n  \"screen_cracks_description\": \"Aucun observé\",\n  \"screen_scratch_count\": 6,\n  \"prominent_scratches\": [\n    {\n      \"location\": \"Haut-milieu gauche\",\n      \"description\": \"Rayure cour",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769072997515-802167481.jpeg"
+}

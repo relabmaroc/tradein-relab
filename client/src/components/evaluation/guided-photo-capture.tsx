@@ -2396,10 +2396,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     }
   };
   
-  // Effacer l'avertissement de non-conformité lors du changement d'étape
-  useEffect(() => {
-    setDeviceMismatchWarning(null);
-  }, [currentStep]);
+  // Ne pas effacer automatiquement le warning lors du changement d'étape
+  // Le warning reste visible jusqu'à ce qu'une analyse réussisse ou que l'utilisateur le ferme
   
   // Fonction pour passer à l'étape suivante et lancer l'analyse en arrière-plan
   const handleNextStepWithAnalysis = () => {

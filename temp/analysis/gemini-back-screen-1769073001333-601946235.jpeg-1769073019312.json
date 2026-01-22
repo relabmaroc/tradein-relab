@@ -1,0 +1,27 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière est en verre mat, lisse et légèrement translucide, typique des modèles iPhone Pro. Le cadre est en acier inoxydable poli, très brillant et réfléchissant, ce qui est un indicateur clé des iPhone 12/13/14 Pro.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière en verre est en excellent état, sans rayures majeures, fissures ou décolorations visibles. Le cadre en acier inoxydable présente quelques micro-rayures superficielles, visibles sous certains angles, mais aucun dommage profond ou impact significatif.",
+  "damages": {
+    "scratches": "Quelques micro-rayures superficielles sont visibles sur le cadre en acier inoxydable poli, notamment sur les bords supérieurs et les coins. La surface en verre arrière est exempte de rayures visibles.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage apparent (rayures, fissures). Le module caméra est également en excellent état.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau (verre mat et cadre en acier inoxydable poli) et le nombre de caméras (3) confirment qu'il s'agit d'un modèle iPhone Pro antérieur à l'iPhone 15 Pro. Les micro-rayures sur le cadre en acier sont courantes pour ce matériau et sont le seul facteur empêchant une note A+.",
+  "device_verification": {
+    "detected_model": "iPhone 12/13/14 Pro",
+    "detected_color": "Or",
+    "model_match": false,
+    "color_match": false,
+    "confidence": "high",
+    "mismatch_warning": "Le modèle détecté est un iPhone 12/13/14 Pro (cadre acier brillant, 3 caméras) et non un iPhone 15. La couleur détectée est Or et non Vert."
+  },
+  "executionTime": 17520,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769073001333-601946235.jpeg"
+}

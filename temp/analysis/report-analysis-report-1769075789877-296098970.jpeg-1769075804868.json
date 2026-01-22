@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 12 Pro Max (iPhone13,4 A2342)",
+  "color": "Gold",
+  "capacity": "128GB",
+  "salesModel": "MG9R3 LL/A",
+  "salesArea": "USA",
+  "modelNumber": "iPhone13,4 (A2342)",
+  "serial": "G0NDTKN70D41",
+  "imei": "357104911880440",
+  "ios": "26.1 (23B85)",
+  "activationDate": "12/06/2020",
+  "batteryHealth": "80%",
+  "batteryCapacity": "80",
+  "batteryCycles": 2061,
+  "batteryStatus": "Charging",
+  "storageTotal": 119.1,
+  "storageAvailable": 89.8,
+  "storageUsed": 29.3,
+  "storagePercentage": 24.6,
+  "securityStatus": {
+    "iCloudLock": "Locked",
+    "findMyiPhone": "Enabled",
+    "carrierLock": "Unknown"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Décision utilisateur requise",
+    "cellular": "Décision utilisateur requise",
+    "wifi": "Décision utilisateur requise",
+    "serialNumber": "Décision utilisateur requise",
+    "carteMere": "Décision utilisateur requise",
+    "batterie": "Décision utilisateur requise",
+    "cameraArriere": "Décision utilisateur requise",
+    "cameraAvant": "Décision utilisateur requise",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 14988,
+  "partType": ""
+}

@@ -1,0 +1,24 @@
+{
+  "color_verification": {
+    "detected_color": "Light Green / Mint",
+    "color_match": false,
+    "mismatch_warning": "La couleur détectée (Light Green / Mint) ne correspond pas à la couleur attendue (Gold)."
+  },
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface lisse avec une finition mate et des reflets nets, ce qui est caractéristique du verre. Les bords plats et le module double caméra disposé en diagonale sont des indices visuels forts d'un modèle d'iPhone standard (comme l'iPhone 13 ou 14), dont la coque arrière est en verre.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière est en excellent état général. Aucune rayure significative, fissure, éclat ou décoloration n'est visible. La surface est propre et uniforme, présentant un aspect quasi neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage, le module caméra est également intact.",
+  "protective_film": "Non",
+  "assessment_notes": "L'identification du matériau comme étant du verre avec une finition mate a permis de confirmer l'excellent état de la surface. L'absence de défauts majeurs contribue à la note 'A'. La couleur détectée est un vert clair/menthe.",
+  "executionTime": 8977,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769076179771-571242167.jpeg"
+}

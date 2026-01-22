@@ -1,0 +1,33 @@
+{
+  "overall_grade": "C",
+  "grade_justification": "L'écran présente de nombreuses rayures profondes et distinctes, clairement visibles sur les sections supérieure et médiane, ainsi que de nombreuses micro-rayures sur l'ensemble de la surface. L'usure générale est claire, ce qui correspond à la description du grade C. Aucune fissure ou éclat n'est visible.",
+  "screen_cracks_present": false,
+  "screen_cracks_description": "Aucun observé",
+  "screen_scratch_count": 7,
+  "prominent_scratches": [
+    {
+      "location": "Haut gauche",
+      "description": "Une rayure courbe proéminente, d'environ 1.5-2 cm de long."
+    },
+    {
+      "location": "Haut droit",
+      "description": "Une rayure diagonale distincte, d'environ 1 cm de long."
+    },
+    {
+      "location": "Milieu gauche",
+      "description": "Une rayure linéaire verticale d'environ 1 cm de long."
+    },
+    {
+      "location": "Milieu droit",
+      "description": "Plusieurs rayures linéaires (diagonales et horizontales), chacune d'environ 0.8-1.5 cm de long."
+    },
+    {
+      "location": "Haut centre",
+      "description": "Plusieurs rayures linéaires distinctes, d'environ 0.8-1.2 cm de long, visibles autour de la réflexion lumineuse."
+    }
+  ],
+  "assessment_notes": "L'évaluation est basée uniquement sur l'image fournie et ne couvre que l'état cosmétique visible de l'écran. Les reflets et la luminosité de l'image peuvent masquer ou accentuer certains défauts, mais un nombre significatif de rayures distinctes est clairement identifiable.",
+  "executionTime": 14539,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1769075902604-258111950.jpeg"
+}

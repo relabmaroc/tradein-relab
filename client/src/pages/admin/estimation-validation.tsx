@@ -37,6 +37,10 @@ export default function EstimationValidation() {
   const [showRevisionForm, setShowRevisionForm] = useState(false);
   const [editScreenGrade, setEditScreenGrade] = useState<string | null>(null);
   const [editCaseGrade, setEditCaseGrade] = useState<string | null>(null);
+  const [editRightSideGrade, setEditRightSideGrade] = useState<string | null>(null);
+  const [editLeftSideGrade, setEditLeftSideGrade] = useState<string | null>(null);
+  const [editTopSideGrade, setEditTopSideGrade] = useState<string | null>(null);
+  const [editBottomSideGrade, setEditBottomSideGrade] = useState<string | null>(null);
   const [showGradeEditor, setShowGradeEditor] = useState(false);
 
   const { data: estimation, isLoading, error } = useQuery({
@@ -44,11 +48,11 @@ export default function EstimationValidation() {
   });
 
   const getEffectiveGrades = () => {
-    if (!estimation) return { screen: 'A', case: 'A' };
+    if (!estimation) return { screen: 'A', case: 'A', rightSide: null as string | null, leftSide: null as string | null, topSide: null as string | null, bottomSide: null as string | null };
     const pf = estimation.pricingFactors as any;
     const adjustments = pf?.adjustments || [];
     
-    const extractGrade = (keywords: string[]): string | null => {
+    const extractGradeFromAdj = (keywords: string[]): string | null => {
       for (const kw of keywords) {
         const adj = adjustments.find((a: any) => 
           a.category === 'cosmetic' && (a.factor || a.description || '').toLowerCase().includes(kw)
@@ -60,10 +64,27 @@ export default function EstimationValidation() {
       }
       return null;
     };
+
+    const cosmeticMedia = (estimation.cosmeticMedia || []) as any[];
+    const extractGradeFromMedia = (labels: string[]): string | null => {
+      for (const label of labels) {
+        const media = cosmeticMedia.find((m: any) => 
+          m.label?.toLowerCase().includes(label.toLowerCase())
+        );
+        if (media) {
+          return media.grade || media.analysisResult?.overall_grade || null;
+        }
+      }
+      return null;
+    };
     
     return {
-      screen: extractGrade(['écran', 'screen']) || estimation.screenGrade || 'A',
-      case: extractGrade(['dos', 'châssis', 'case', 'coque']) || estimation.caseGrade || 'A',
+      screen: extractGradeFromAdj(['écran', 'screen']) || estimation.screenGrade || extractGradeFromMedia(['Écran']) || 'A',
+      case: extractGradeFromAdj(['dos', 'coque']) || estimation.caseGrade || extractGradeFromMedia(['Coque', 'Arrière']) || 'A',
+      rightSide: estimation.rightSideGrade || extractGradeFromAdj(['côté droit', 'cote_droit']) || extractGradeFromMedia(['Côté Droit']) || null,
+      leftSide: estimation.leftSideGrade || extractGradeFromAdj(['côté gauche', 'cote_gauche']) || extractGradeFromMedia(['Côté Gauche']) || null,
+      topSide: estimation.topSideGrade || extractGradeFromAdj(['côté haut', 'cote_haut']) || extractGradeFromMedia(['Côté Haut']) || null,
+      bottomSide: estimation.bottomSideGrade || extractGradeFromAdj(['côté bas', 'cote_bas']) || extractGradeFromMedia(['Côté Bas']) || null,
     };
   };
 
@@ -114,7 +135,7 @@ export default function EstimationValidation() {
   });
 
   const updateGradesMutation = useMutation({
-    mutationFn: async (grades: { screenGrade?: string; caseGrade?: string }) => {
+    mutationFn: async (grades: { screenGrade?: string; caseGrade?: string; rightSideGrade?: string; leftSideGrade?: string; topSideGrade?: string; bottomSideGrade?: string }) => {
       return apiRequest('PATCH', `/api/estimations/${id}/update-grades`, grades);
     },
     onSuccess: () => {
@@ -136,12 +157,25 @@ export default function EstimationValidation() {
   });
 
   const handleUpdateGrades = () => {
-    const grades: { screenGrade?: string; caseGrade?: string } = {};
-    if (editScreenGrade && editScreenGrade !== estimation?.screenGrade) {
+    const currentGrades = getEffectiveGrades();
+    const grades: Record<string, string> = {};
+    if (editScreenGrade && editScreenGrade !== currentGrades.screen) {
       grades.screenGrade = editScreenGrade;
     }
-    if (editCaseGrade && editCaseGrade !== estimation?.caseGrade) {
+    if (editCaseGrade && editCaseGrade !== currentGrades.case) {
       grades.caseGrade = editCaseGrade;
+    }
+    if (editRightSideGrade && editRightSideGrade !== currentGrades.rightSide) {
+      grades.rightSideGrade = editRightSideGrade;
+    }
+    if (editLeftSideGrade && editLeftSideGrade !== currentGrades.leftSide) {
+      grades.leftSideGrade = editLeftSideGrade;
+    }
+    if (editTopSideGrade && editTopSideGrade !== currentGrades.topSide) {
+      grades.topSideGrade = editTopSideGrade;
+    }
+    if (editBottomSideGrade && editBottomSideGrade !== currentGrades.bottomSide) {
+      grades.bottomSideGrade = editBottomSideGrade;
     }
     if (Object.keys(grades).length === 0) {
       toast({
@@ -328,6 +362,10 @@ export default function EstimationValidation() {
                       const grades = getEffectiveGrades();
                       setEditScreenGrade(grades.screen);
                       setEditCaseGrade(grades.case);
+                      setEditRightSideGrade(grades.rightSide);
+                      setEditLeftSideGrade(grades.leftSide);
+                      setEditTopSideGrade(grades.topSide);
+                      setEditBottomSideGrade(grades.bottomSide);
                       setShowGradeEditor(true);
                     }}
                   >
@@ -343,76 +381,105 @@ export default function EstimationValidation() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {!showGradeEditor ? (
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-3 bg-muted rounded-lg text-center">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">Écran</div>
-                    <div className="text-2xl font-bold">{getEffectiveGrades().screen}</div>
+              {(() => {
+                const gradeColor = (g: string | null) => {
+                  if (!g) return 'text-muted-foreground';
+                  if (g === 'A' || g === 'A+') return 'text-green-600';
+                  if (g === 'B') return 'text-yellow-600';
+                  if (g === 'C') return 'text-orange-600';
+                  return 'text-red-600';
+                };
+                const grades = getEffectiveGrades();
+                const sideGrades = [
+                  { label: 'Côté Droit', value: grades.rightSide },
+                  { label: 'Côté Gauche', value: grades.leftSide },
+                  { label: 'Côté Haut', value: grades.topSide },
+                  { label: 'Côté Bas', value: grades.bottomSide },
+                ];
+                const hasSideGrades = sideGrades.some(s => s.value);
+
+                const GradeSelect = ({ value, onChange, label }: { value: string | null; onChange: (v: string) => void; label: string }) => (
+                  <div>
+                    <label className="text-xs font-medium mb-1 block">{label}</label>
+                    <Select value={value || '__none__'} onValueChange={(v) => onChange(v === '__none__' ? '' : v)}>
+                      <SelectTrigger className="h-9">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">—</SelectItem>
+                        <SelectItem value="A+">A+</SelectItem>
+                        <SelectItem value="A">A</SelectItem>
+                        <SelectItem value="B">B</SelectItem>
+                        <SelectItem value="C">C</SelectItem>
+                        <SelectItem value="D">D</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <div className="p-3 bg-muted rounded-lg text-center">
-                    <div className="text-xs font-medium text-muted-foreground mb-1">Coque</div>
-                    <div className="text-2xl font-bold">{getEffectiveGrades().case}</div>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium mb-1 block">Grade Écran</label>
-                      <Select value={editScreenGrade || 'A'} onValueChange={setEditScreenGrade}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="A+">A+ - Parfait</SelectItem>
-                          <SelectItem value="A">A - Excellent</SelectItem>
-                          <SelectItem value="B">B - Bon</SelectItem>
-                          <SelectItem value="C">C - Moyen</SelectItem>
-                          <SelectItem value="D">D - Mauvais</SelectItem>
-                        </SelectContent>
-                      </Select>
+                );
+
+                return !showGradeEditor ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="p-3 bg-muted rounded-lg text-center">
+                        <div className="text-xs font-medium text-muted-foreground mb-1">Écran</div>
+                        <div className={`text-2xl font-bold ${gradeColor(grades.screen)}`}>{grades.screen}</div>
+                      </div>
+                      <div className="p-3 bg-muted rounded-lg text-center">
+                        <div className="text-xs font-medium text-muted-foreground mb-1">Coque</div>
+                        <div className={`text-2xl font-bold ${gradeColor(grades.case)}`}>{grades.case}</div>
+                      </div>
                     </div>
-                    <div>
-                      <label className="text-sm font-medium mb-1 block">Grade Coque</label>
-                      <Select value={editCaseGrade || 'A'} onValueChange={setEditCaseGrade}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="A+">A+ - Parfait</SelectItem>
-                          <SelectItem value="A">A - Excellent</SelectItem>
-                          <SelectItem value="B">B - Bon</SelectItem>
-                          <SelectItem value="C">C - Moyen</SelectItem>
-                          <SelectItem value="D">D - Mauvais</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    {hasSideGrades && (
+                      <div className="grid grid-cols-4 gap-2">
+                        {sideGrades.map((side) => (
+                          <div key={side.label} className="p-2 bg-muted/60 rounded-lg text-center">
+                            <div className="text-[10px] font-medium text-muted-foreground mb-0.5">{side.label}</div>
+                            <div className={`text-lg font-bold ${gradeColor(side.value)}`}>{side.value || '—'}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <GradeSelect label="Écran" value={editScreenGrade} onChange={setEditScreenGrade} />
+                      <GradeSelect label="Coque" value={editCaseGrade} onChange={setEditCaseGrade} />
+                    </div>
+                    {hasSideGrades && (
+                      <div className="grid grid-cols-2 gap-3">
+                        <GradeSelect label="Côté Droit" value={editRightSideGrade} onChange={setEditRightSideGrade} />
+                        <GradeSelect label="Côté Gauche" value={editLeftSideGrade} onChange={setEditLeftSideGrade} />
+                        <GradeSelect label="Côté Haut" value={editTopSideGrade} onChange={setEditTopSideGrade} />
+                        <GradeSelect label="Côté Bas" value={editBottomSideGrade} onChange={setEditBottomSideGrade} />
+                      </div>
+                    )}
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowGradeEditor(false)}
+                        className="flex-1"
+                      >
+                        Annuler
+                      </Button>
+                      <Button
+                        onClick={handleUpdateGrades}
+                        disabled={updateGradesMutation.isPending}
+                        className="flex-1"
+                      >
+                        {updateGradesMutation.isPending ? (
+                          <>
+                            <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
+                            Recalcul...
+                          </>
+                        ) : (
+                          'Appliquer et recalculer'
+                        )}
+                      </Button>
                     </div>
                   </div>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => setShowGradeEditor(false)}
-                      className="flex-1"
-                    >
-                      Annuler
-                    </Button>
-                    <Button
-                      onClick={handleUpdateGrades}
-                      disabled={updateGradesMutation.isPending}
-                      className="flex-1"
-                    >
-                      {updateGradesMutation.isPending ? (
-                        <>
-                          <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
-                          Recalcul...
-                        </>
-                      ) : (
-                        'Appliquer et recalculer'
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              )}
+                );
+              })()}
               {(estimation.pricingFactors as any)?.adminGradeOverride && (
                 <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded text-xs text-amber-700">
                   Grades modifiés par {(estimation.pricingFactors as any).adminGradeOverride.overriddenBy} le{' '}

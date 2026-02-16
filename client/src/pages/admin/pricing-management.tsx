@@ -1267,16 +1267,27 @@ export default function PricingManagement() {
                         </TableHeader>
                         <TableBody>
                           {gradeDiscountsArray
-                            .filter((g: any) => g.type === 'ecran' || g.type === 'coque')
                             .sort((a: any, b: any) => {
-                              if (a.type !== b.type) return a.type === 'ecran' ? -1 : 1;
+                              const typeOrder = ['ecran', 'coque', 'cote_droit', 'cote_gauche', 'cote_haut', 'cote_bas'];
+                              const typeA = typeOrder.indexOf(a.type);
+                              const typeB = typeOrder.indexOf(b.type);
+                              if (typeA !== typeB) return (typeA === -1 ? 99 : typeA) - (typeB === -1 ? 99 : typeB);
                               const gradeOrder = ['A', 'B', 'C', 'D'];
                               return gradeOrder.indexOf(a.grade) - gradeOrder.indexOf(b.grade);
                             })
-                            .map((grade: any, index: number) => (
+                            .map((grade: any, index: number) => {
+                            const typeLabels: Record<string, string> = {
+                              ecran: 'Écran',
+                              coque: 'Coque',
+                              cote_droit: 'Côté Droit',
+                              cote_gauche: 'Côté Gauche',
+                              cote_haut: 'Côté Haut',
+                              cote_bas: 'Côté Bas',
+                            };
+                            return (
                             <TableRow key={grade.id || index}>
                               <TableCell className="font-medium">
-                                {grade.type === 'ecran' ? 'Écran' : 'Coque'}
+                                {typeLabels[grade.type] || grade.type}
                               </TableCell>
                               <TableCell className="font-medium">
                                 {grade.grade}
@@ -1364,7 +1375,7 @@ export default function PricingManagement() {
                                 </div>
                               </TableCell>
                             </TableRow>
-                          ))}
+                          );})}
                         </TableBody>
                       </Table>
                     </div>

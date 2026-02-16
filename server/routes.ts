@@ -1946,17 +1946,17 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ error: 'Invalid estimation ID' });
       }
       
-      const { screenGrade, caseGrade } = req.body;
-      if (!screenGrade && !caseGrade) {
-        return res.status(400).json({ error: 'Au moins un grade (screenGrade ou caseGrade) est requis' });
+      const { screenGrade, caseGrade, rightSideGrade, leftSideGrade, topSideGrade, bottomSideGrade } = req.body;
+      if (!screenGrade && !caseGrade && !rightSideGrade && !leftSideGrade && !topSideGrade && !bottomSideGrade) {
+        return res.status(400).json({ error: 'Au moins un grade est requis' });
       }
       
       const validGrades = ['A+', 'A', 'B', 'C', 'D'];
-      if (screenGrade && !validGrades.includes(screenGrade)) {
-        return res.status(400).json({ error: `Grade écran invalide: ${screenGrade}` });
-      }
-      if (caseGrade && !validGrades.includes(caseGrade)) {
-        return res.status(400).json({ error: `Grade coque invalide: ${caseGrade}` });
+      const gradeFields = { screenGrade, caseGrade, rightSideGrade, leftSideGrade, topSideGrade, bottomSideGrade };
+      for (const [field, value] of Object.entries(gradeFields)) {
+        if (value && !validGrades.includes(value as string)) {
+          return res.status(400).json({ error: `Grade invalide pour ${field}: ${value}` });
+        }
       }
       
       const tradeIn = await storage.getTradeIn(tradeInId);
@@ -1970,51 +1970,34 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
       
       const existingAdjustments = pricingFactors.adjustments || [];
-      const extractGradeFromAdjustments = (keyword: string): string | null => {
-        const adj = existingAdjustments.find((a: any) => 
-          a.category === 'cosmetic' && (a.factor || a.description || '').toLowerCase().includes(keyword)
-        );
-        if (adj) {
-          const match = (adj.factor || adj.description || '').match(/\(([A-D]\+?)\)/);
-          return match ? match[1] : null;
-        }
-        return null;
-      };
       
-      const adjustmentScreenGrade = extractGradeFromAdjustments('écran') || extractGradeFromAdjustments('screen');
-      const adjustmentCaseGrade = extractGradeFromAdjustments('dos') || extractGradeFromAdjustments('châssis') || extractGradeFromAdjustments('case');
-      
-      const currentScreenGrade = adjustmentScreenGrade || tradeIn.screenGrade || 'A';
-      const currentCaseGrade = adjustmentCaseGrade || tradeIn.caseGrade || 'A';
+      const currentScreenGrade = tradeIn.screenGrade || 'A';
+      const currentCaseGrade = tradeIn.caseGrade || 'A';
+      const currentRightSideGrade = (tradeIn as any).rightSideGrade || null;
+      const currentLeftSideGrade = (tradeIn as any).leftSideGrade || null;
+      const currentTopSideGrade = (tradeIn as any).topSideGrade || null;
+      const currentBottomSideGrade = (tradeIn as any).bottomSideGrade || null;
       
       const newScreenGrade = screenGrade || currentScreenGrade;
       const newCaseGrade = caseGrade || currentCaseGrade;
+      const newRightSideGrade = rightSideGrade || currentRightSideGrade;
+      const newLeftSideGrade = leftSideGrade || currentLeftSideGrade;
+      const newTopSideGrade = topSideGrade || currentTopSideGrade;
+      const newBottomSideGrade = bottomSideGrade || currentBottomSideGrade;
       
-      console.log(`[GradeOverride] Current grades from adjustments: screen=${adjustmentScreenGrade}, case=${adjustmentCaseGrade}`);
-      console.log(`[GradeOverride] Effective current: screen=${currentScreenGrade}, case=${currentCaseGrade}`);
-      console.log(`[GradeOverride] New grades: screen=${newScreenGrade}, case=${newCaseGrade}`);
+      console.log(`[GradeOverride] New grades: screen=${newScreenGrade}, case=${newCaseGrade}, right=${newRightSideGrade}, left=${newLeftSideGrade}, top=${newTopSideGrade}, bottom=${newBottomSideGrade}`);
       
       const allGradeDiscounts = await storage.getAllGradeDiscounts();
-      const cosmeticRules: Record<string, { screen: number; case: number }> = {
-        'A+': { screen: 0, case: 0 },
-        'A': { screen: 0, case: 0 },
-        'B': { screen: 5, case: 3 },
-        'C': { screen: 10, case: 8 },
-        'D': { screen: 15, case: 12 }
-      };
-      
+      const discountMap: Record<string, Record<string, number>> = {};
       for (const gd of allGradeDiscounts) {
-        if (!cosmeticRules[gd.grade]) {
-          cosmeticRules[gd.grade] = { screen: 0, case: 0 };
-        }
-        if (gd.type === 'ecran') {
-          cosmeticRules[gd.grade].screen = gd.discountPercentage;
-        } else if (gd.type === 'coque') {
-          cosmeticRules[gd.grade].case = gd.discountPercentage;
-        }
+        if (!discountMap[gd.type]) discountMap[gd.type] = {};
+        discountMap[gd.type][gd.grade] = gd.discountPercentage;
       }
       
-      console.log('[GradeOverride] Cosmetic rules from DB:', cosmeticRules);
+      const getDiscount = (type: string, grade: string | null): number => {
+        if (!grade) return 0;
+        return discountMap[type]?.[grade] || 0;
+      };
       
       const basePrice = pricingFactors.basePrice;
       
@@ -2024,7 +2007,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       
       const newCosmeticAdjustments: any[] = [];
       
-      const screenDiscount = cosmeticRules[newScreenGrade]?.screen || 0;
+      const screenDiscount = getDiscount('ecran', newScreenGrade);
       if (screenDiscount > 0 && !tradeIn.screenCracked) {
         newCosmeticAdjustments.push({
           factor: `Grade cosmétique Écran (${newScreenGrade})`,
@@ -2035,15 +2018,35 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         });
       }
       
-      const caseDiscount = cosmeticRules[newCaseGrade]?.case || 0;
+      const caseDiscount = getDiscount('coque', newCaseGrade);
       if (caseDiscount > 0) {
         newCosmeticAdjustments.push({
-          factor: `Grade cosmétique Dos (${newCaseGrade})`,
+          factor: `Grade cosmétique Coque (${newCaseGrade})`,
           impact: caseDiscount,
           isPercentage: true,
-          description: `Décote pour grade ${newCaseGrade} sur Dos`,
+          description: `Décote pour grade ${newCaseGrade} sur Coque`,
           category: 'cosmetic'
         });
+      }
+      
+      const sideGradeEntries = [
+        { grade: newRightSideGrade, type: 'cote_droit', label: 'Côté Droit' },
+        { grade: newLeftSideGrade, type: 'cote_gauche', label: 'Côté Gauche' },
+        { grade: newTopSideGrade, type: 'cote_haut', label: 'Côté Haut' },
+        { grade: newBottomSideGrade, type: 'cote_bas', label: 'Côté Bas' },
+      ];
+      
+      for (const side of sideGradeEntries) {
+        const discount = getDiscount(side.type, side.grade);
+        if (discount > 0) {
+          newCosmeticAdjustments.push({
+            factor: `Grade cosmétique ${side.label} (${side.grade})`,
+            impact: discount,
+            isPercentage: true,
+            description: `Décote pour grade ${side.grade} sur ${side.label}`,
+            category: 'cosmetic'
+          });
+        }
       }
       
       const allAdjustments = [...newCosmeticAdjustments, ...nonCosmeticAdjustments];
@@ -2074,6 +2077,10 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         adminGradeOverride: {
           screenGrade: newScreenGrade,
           caseGrade: newCaseGrade,
+          rightSideGrade: newRightSideGrade,
+          leftSideGrade: newLeftSideGrade,
+          topSideGrade: newTopSideGrade,
+          bottomSideGrade: newBottomSideGrade,
           overriddenBy: req.session.user.username,
           overriddenAt: new Date().toISOString()
         }
@@ -2082,12 +2089,16 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
         screenGrade: newScreenGrade,
         caseGrade: newCaseGrade,
+        rightSideGrade: newRightSideGrade,
+        leftSideGrade: newLeftSideGrade,
+        topSideGrade: newTopSideGrade,
+        bottomSideGrade: newBottomSideGrade,
         evaluationValue: finalPrice,
         pricingFactors: newPricingFactors,
         updatedAt: new Date(),
       });
       
-      console.log(`[GradeOverride] Admin ${req.session.user.username} updated grades for trade-in #${tradeInId}: screen=${newScreenGrade}, case=${newCaseGrade}, newPrice=${finalPrice}`);
+      console.log(`[GradeOverride] Admin ${req.session.user.username} updated grades for trade-in #${tradeInId}: screen=${newScreenGrade}, case=${newCaseGrade}, sides=[R:${newRightSideGrade},L:${newLeftSideGrade},T:${newTopSideGrade},B:${newBottomSideGrade}], newPrice=${finalPrice}`);
       
       // Create notification via notificationService (sends WebSocket real-time push)
       await notificationService.createNotification({

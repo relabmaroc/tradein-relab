@@ -43,6 +43,30 @@ export default function EstimationValidation() {
     queryKey: [`/api/trade-ins/${id}`],
   });
 
+  const getEffectiveGrades = () => {
+    if (!estimation) return { screen: 'A', case: 'A' };
+    const pf = estimation.pricingFactors as any;
+    const adjustments = pf?.adjustments || [];
+    
+    const extractGrade = (keywords: string[]): string | null => {
+      for (const kw of keywords) {
+        const adj = adjustments.find((a: any) => 
+          a.category === 'cosmetic' && (a.factor || a.description || '').toLowerCase().includes(kw)
+        );
+        if (adj) {
+          const match = (adj.factor || adj.description || '').match(/\(([A-D]\+?)\)/);
+          if (match) return match[1];
+        }
+      }
+      return null;
+    };
+    
+    return {
+      screen: extractGrade(['écran', 'screen']) || estimation.screenGrade || 'A',
+      case: extractGrade(['dos', 'châssis', 'case', 'coque']) || estimation.caseGrade || 'A',
+    };
+  };
+
   const validateMutation = useMutation({
     mutationFn: async () => {
       return apiRequest('PATCH', `/api/estimations/${id}/validate`, {});
@@ -301,8 +325,9 @@ export default function EstimationValidation() {
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      setEditScreenGrade(estimation.screenGrade || 'A');
-                      setEditCaseGrade(estimation.caseGrade || 'A');
+                      const grades = getEffectiveGrades();
+                      setEditScreenGrade(grades.screen);
+                      setEditCaseGrade(grades.case);
                       setShowGradeEditor(true);
                     }}
                   >
@@ -322,11 +347,11 @@ export default function EstimationValidation() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-3 bg-muted rounded-lg text-center">
                     <div className="text-xs font-medium text-muted-foreground mb-1">Écran</div>
-                    <div className="text-2xl font-bold">{estimation.screenGrade || '-'}</div>
+                    <div className="text-2xl font-bold">{getEffectiveGrades().screen}</div>
                   </div>
                   <div className="p-3 bg-muted rounded-lg text-center">
                     <div className="text-xs font-medium text-muted-foreground mb-1">Coque</div>
-                    <div className="text-2xl font-bold">{estimation.caseGrade || '-'}</div>
+                    <div className="text-2xl font-bold">{getEffectiveGrades().case}</div>
                   </div>
                 </div>
               ) : (

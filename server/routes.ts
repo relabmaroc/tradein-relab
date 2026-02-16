@@ -1919,13 +1919,35 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(404).json({ error: 'Estimation not found' });
       }
       
-      const newScreenGrade = screenGrade || tradeIn.screenGrade || 'A';
-      const newCaseGrade = caseGrade || tradeIn.caseGrade || 'A';
-      
       const pricingFactors = tradeIn.pricingFactors as any;
       if (!pricingFactors || !pricingFactors.basePrice) {
         return res.status(400).json({ error: 'Pas de données de prix disponibles pour cette estimation' });
       }
+      
+      const existingAdjustments = pricingFactors.adjustments || [];
+      const extractGradeFromAdjustments = (keyword: string): string | null => {
+        const adj = existingAdjustments.find((a: any) => 
+          a.category === 'cosmetic' && (a.factor || a.description || '').toLowerCase().includes(keyword)
+        );
+        if (adj) {
+          const match = (adj.factor || adj.description || '').match(/\(([A-D]\+?)\)/);
+          return match ? match[1] : null;
+        }
+        return null;
+      };
+      
+      const adjustmentScreenGrade = extractGradeFromAdjustments('écran') || extractGradeFromAdjustments('screen');
+      const adjustmentCaseGrade = extractGradeFromAdjustments('dos') || extractGradeFromAdjustments('châssis') || extractGradeFromAdjustments('case');
+      
+      const currentScreenGrade = adjustmentScreenGrade || tradeIn.screenGrade || 'A';
+      const currentCaseGrade = adjustmentCaseGrade || tradeIn.caseGrade || 'A';
+      
+      const newScreenGrade = screenGrade || currentScreenGrade;
+      const newCaseGrade = caseGrade || currentCaseGrade;
+      
+      console.log(`[GradeOverride] Current grades from adjustments: screen=${adjustmentScreenGrade}, case=${adjustmentCaseGrade}`);
+      console.log(`[GradeOverride] Effective current: screen=${currentScreenGrade}, case=${currentCaseGrade}`);
+      console.log(`[GradeOverride] New grades: screen=${newScreenGrade}, case=${newCaseGrade}`);
       
       const rules = await storage.getSimplePricingRules();
       const cosmeticRules: Record<string, { screen: number; case: number }> = {
@@ -1945,7 +1967,6 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
       
       const basePrice = pricingFactors.basePrice;
-      const existingAdjustments = pricingFactors.adjustments || [];
       
       const nonCosmeticAdjustments = existingAdjustments.filter(
         (adj: any) => adj.category !== 'cosmetic'

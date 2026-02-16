@@ -1994,7 +1994,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       console.log(`[GradeOverride] Effective current: screen=${currentScreenGrade}, case=${currentCaseGrade}`);
       console.log(`[GradeOverride] New grades: screen=${newScreenGrade}, case=${newCaseGrade}`);
       
-      const rules = await storage.getSimplePricingRules();
+      const allGradeDiscounts = await storage.getAllGradeDiscounts();
       const cosmeticRules: Record<string, { screen: number; case: number }> = {
         'A+': { screen: 0, case: 0 },
         'A': { screen: 0, case: 0 },
@@ -2003,13 +2003,21 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         'D': { screen: 15, case: 12 }
       };
       
-      if (rules && rules.cosmetic) {
-        for (const rule of rules.cosmetic) {
-          if (cosmeticRules[rule.grade]) {
-            cosmeticRules[rule.grade] = { screen: rule.screenDiscount, case: rule.caseDiscount };
-          }
+      for (const gd of allGradeDiscounts) {
+        if (!cosmeticRules[gd.grade]) {
+          cosmeticRules[gd.grade] = { screen: 0, case: 0 };
+        }
+        if (gd.type === 'ecran') {
+          cosmeticRules[gd.grade].screen = gd.discountPercentage;
+        } else if (gd.type === 'coque') {
+          cosmeticRules[gd.grade].case = gd.discountPercentage;
+        } else if (gd.type === 'general') {
+          cosmeticRules[gd.grade].screen = gd.discountPercentage;
+          cosmeticRules[gd.grade].case = gd.discountPercentage;
         }
       }
+      
+      console.log('[GradeOverride] Cosmetic rules from DB:', cosmeticRules);
       
       const basePrice = pricingFactors.basePrice;
       

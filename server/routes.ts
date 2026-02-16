@@ -1209,6 +1209,49 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
+  app.patch('/api/admin/pricing/grades/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+      const { type, grade, discountPercentage, description } = req.body;
+      const updateData: any = {};
+      if (type !== undefined) updateData.type = type;
+      if (grade !== undefined) updateData.grade = grade;
+      if (discountPercentage !== undefined) updateData.discountPercentage = parseFloat(discountPercentage);
+      if (description !== undefined) updateData.description = description;
+
+      const updated = await storage.updateGradeDiscount(id, updateData);
+      if (!updated) {
+        return res.status(404).json({ message: "Grade non trouvé" });
+      }
+      console.log(`[API] Grade discount ${id} updated:`, updated);
+      res.status(200).json(updated);
+    } catch (error) {
+      console.error('[API] Error updating grade discount:', error);
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.delete('/api/admin/pricing/grades/:id', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "ID invalide" });
+      }
+      const deleted = await storage.deleteGradeDiscount(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Grade non trouvé" });
+      }
+      console.log(`[API] Grade discount ${id} deleted`);
+      res.status(200).json({ success: true });
+    } catch (error) {
+      console.error('[API] Error deleting grade discount:', error);
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
   // Admin repair management endpoints
   app.get('/api/admin/pricing/repairs', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

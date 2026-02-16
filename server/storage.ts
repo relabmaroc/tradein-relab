@@ -122,6 +122,7 @@ export interface IStorage {
   getAllGradeDiscounts(): Promise<GradeDiscount[]>;
   createGradeDiscount(gradeDiscount: InsertGradeDiscount): Promise<GradeDiscount>;
   updateGradeDiscount(id: number, gradeDiscountData: Partial<GradeDiscount>): Promise<GradeDiscount | undefined>;
+  deleteGradeDiscount(id: number): Promise<boolean>;
   
   // Credit operations (User-level - deprecated)
   getCreditBalance(userId: number): Promise<number>;
@@ -1122,6 +1123,13 @@ export class MemStorage implements IStorage {
     this.gradeDiscounts[gradeDiscountIndex] = updatedGradeDiscount;
     
     return updatedGradeDiscount;
+  }
+
+  async deleteGradeDiscount(id: number): Promise<boolean> {
+    const index = this.gradeDiscounts.findIndex(g => g.id === id);
+    if (index === -1) return false;
+    this.gradeDiscounts.splice(index, 1);
+    return true;
   }
   
   // Credit operations

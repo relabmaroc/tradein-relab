@@ -2011,9 +2011,6 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
           cosmeticRules[gd.grade].screen = gd.discountPercentage;
         } else if (gd.type === 'coque') {
           cosmeticRules[gd.grade].case = gd.discountPercentage;
-        } else if (gd.type === 'general') {
-          cosmeticRules[gd.grade].screen = gd.discountPercentage;
-          cosmeticRules[gd.grade].case = gd.discountPercentage;
         }
       }
       

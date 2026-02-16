@@ -1877,11 +1877,14 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       return gradeMap[baseGrade] || 'C';
     };
 
-    // Mapper l'ID de l'étape au partType
     const getPartType = (id: string): string => {
       if (id === 'screen-off') return 'Écran';
       if (id === 'back') return 'Dos';
-      return 'Châssis'; // top, bottom, left, right
+      if (id === 'right') return 'Côté Droit';
+      if (id === 'left') return 'Côté Gauche';
+      if (id === 'top') return 'Côté Haut';
+      if (id === 'bottom') return 'Côté Bas';
+      return 'Châssis';
     };
 
     const normalizedGrade = normalizeGrade(geminiResult.overall_grade || geminiResult.grade || 'C');

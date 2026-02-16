@@ -3381,13 +3381,7 @@ export default function Evaluation() {
               testResults={tradeInData.testResults}
               onBack={() => setCurrentStep(3)}
               onAccept={handleAcceptOffer}
-              onDecline={() => {
-                toast({
-                  title: "Offre déclinée",
-                  description: "Vous avez décliné l'offre d'évaluation."
-                });
-                setLocation('/');
-              }}
+              onDecline={handleDeclineOffer}
               tradeInId={tradeInData.tradeInId}
               structuredTestResults={tradeInData.structuredTestResults}
               iCloudDisableRequired={(tradeInData as any).contractRequirements?.iCloudDisableRequired}

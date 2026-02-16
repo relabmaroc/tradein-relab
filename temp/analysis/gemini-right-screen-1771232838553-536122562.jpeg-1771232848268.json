@@ -1,0 +1,27 @@
+{
+  "valid": true,
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et réguliers. La couleur rouge est vive et uniforme, sans la texture brossée caractéristique du titane ni l'effet miroir de l'acier inoxydable poli.",
+  "overall_grade": "C",
+  "grade_justification": "Plusieurs rayures visibles et marquées sont présentes sur la tranche en aluminium, notamment vers l'avant du téléphone. Ces rayures ont traversé la couche d'anodisation rouge, exposant le métal sous-jacent et sont clairement visibles à l'œil nu, indiquant une usure esthétique significative.",
+  "damages": {
+    "scratches": "Plusieurs rayures profondes et visibles sont présentes sur la partie avant de la tranche, ayant retiré la couche d'anodisation rouge.",
+    "cracks": "Aucun",
+    "discoloration": "Aucune décoloration permanente de la couleur rouge n'est visible, hormis l'altération due aux rayures.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée rouge est altérée par des rayures qui ont exposé le métal sous-jacent. Le reste de la peinture est intact.",
+  "button_condition": "Le bouton power est en bon état, sans dommage visible.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres et intactes.",
+  "protective_film": "Absent",
+  "assessment_notes": "Les rayures sont le principal défaut esthétique de cette tranche, elles sont bien visibles et ne sont pas de simples micro-rayures de surface.",
+  "color_verification": {
+    "detected_color": "Rear (PRODUCT)RED (basé sur la couleur de la tranche et du module caméra)",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "executionTime": 9714,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1771232838553-536122562.jpeg"
+}

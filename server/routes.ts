@@ -2309,10 +2309,10 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   // ===== SYSTEM CONFIGURATION ROUTES =====
   
   // GET /api/config/require-validation - Get system configuration for admin validation requirement
-  app.get('/api/config/require-validation', authenticate, requireRole('manager'), async (req: Request, res: Response) => {
+  app.get('/api/config/require-validation', authenticate, async (req: Request, res: Response) => {
     try {
       const config = await storage.getSystemConfig('requireAdminValidation');
-      const isRequired = config ? JSON.parse(config.value) : false;
+      const isRequired = config ? JSON.parse(config.value) : true;
       
       res.status(200).json({
         ok: true,

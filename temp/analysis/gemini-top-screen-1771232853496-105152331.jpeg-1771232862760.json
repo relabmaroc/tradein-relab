@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "color_verification": {
+    "detected_color": "Rear (PRODUCT)RED (visible sur la tranche et le module caméra)",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec une couleur rouge vive et des reflets réguliers, caractéristiques de l'aluminium anodisé. Il n'y a pas de texture brossée visible comme pour le titane, ni l'effet miroir de l'acier inoxydable.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche supérieure présente plusieurs micro-rayures et de légères abrasions visibles, notamment sur le bord supérieur et un petit éclat/nick sur le coin supérieur gauche. Ces défauts, bien que mineurs, sont trop nombreux pour un grade A.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et abrasions légères sur le bord supérieur et la surface de la tranche. Un petit éclat/nick est visible sur le coin supérieur gauche.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Petit éclat/nick sur le coin supérieur gauche."
+  },
+  "paint_condition": "La finition rouge anodisée est globalement bien conservée, mais présente des signes d'usure sous forme de micro-rayures et d'abrasions, ainsi qu'un petit éclat de peinture.",
+  "mic_condition": "Non visibles sur cette vue de la tranche supérieure.",
+  "sensors_condition": "Non visibles sur cette vue de la tranche supérieure.",
+  "antenna_lines_condition": "Les lignes d'antenne sont visibles et semblent intactes, sans altération ni décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image montre clairement la tranche supérieure d'un iPhone (PRODUCT)RED. Le module caméra arrière est partiellement visible et confirme la couleur rouge. Les défauts sont principalement des marques d'usure cosmétiques sur la tranche.",
+  "executionTime": 9262,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1771232853496-105152331.jpeg"
+}

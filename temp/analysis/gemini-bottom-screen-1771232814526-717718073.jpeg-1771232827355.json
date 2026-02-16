@@ -1,0 +1,28 @@
+{
+  "color_verification": {
+    "detected_color": "Red",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné avec des reflets nets et réguliers, typique de l'aluminium anodisé. La couleur est vive et uniforme, sans la texture brossée caractéristique du titane ni l'effet miroir de l'acier inoxydable.",
+  "overall_grade": "A",
+  "grade_justification": "La tranche inférieure est en excellent état général. On observe une micro-rayure très légère et courte à gauche du port de charge et quelques points superficiels sur le côté droit, visibles sous un éclairage rasant. Cependant, il n'y a aucun impact, enfoncement, déformation, fissure ou usure significative de la peinture ou de la finition.",
+  "damages": {
+    "scratches": "Une micro-rayure très légère et courte est visible à gauche du port de charge. Quelques points superficiels sur le côté droit.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée rouge est en excellent état, sans signe d'usure, de décoloration, d'abrasion ou d'écaillage. La couleur est uniforme et vive.",
+  "port_condition": "Le port de charge est propre, sans rayures profondes ni signes d'usure excessive. L'intérieur semble dégagé.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et dégagées, sans obstruction visible ni déformation.",
+  "microphone_condition": "Le microphone est visuellement net et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'appareil présente une couleur rouge vif et uniforme sur la tranche inférieure, correspondant à la couleur attendue 'Rear (PRODUCT)RED'. Les quelques marques détectées sont extrêmement mineures et n'affectent pas l'esthétique générale de l'appareil.",
+  "executionTime": 12523,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1771232814526-717718073.jpeg"
+}

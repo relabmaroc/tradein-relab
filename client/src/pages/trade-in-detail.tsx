@@ -783,9 +783,11 @@ export default function TradeInDetail() {
                 </Link>
               )}
               {tradeIn.status === 'pending' && (
-                <Button variant="outline" className="w-full">
-                  Modifier l'évaluation
-                </Button>
+                <Link href={`/evaluation?continueWithId=${tradeIn.id}`}>
+                  <Button variant="outline" className="w-full">
+                    Modifier l'évaluation
+                  </Button>
+                </Link>
               )}
             </CardContent>
           </Card>

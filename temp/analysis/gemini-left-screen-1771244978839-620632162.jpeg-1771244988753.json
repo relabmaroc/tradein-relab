@@ -1,0 +1,27 @@
+{
+  "color_verification": {
+    "detected_color": "Frame: (PRODUCT)RED, Rear: (PRODUCT)RED (visible par reflet)",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et une couleur rouge vive, typique de l'aluminium anodisé. L'absence de texture brossée et la présence d'un interrupteur silencieux traditionnel (non un bouton Action ovale) confirment qu'il ne s'agit pas de titane brossé. La surface n'est pas non plus un miroir comme l'acier inoxydable poli.",
+  "overall_grade": "A",
+  "grade_justification": "Le côté gauche du téléphone est en excellent état général. On observe quelques micro-rayures ou marques très légères et superficielles, visibles uniquement sous un éclairage rasant et une inspection minutieuse. Il n'y a pas de rayures profondes, de décoloration significative, d'enfoncements ou de dommages structurels.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères et superficielles : une très fine marque horizontale juste au-dessus du tiroir SIM et une autre sous l'interrupteur silencieux. Ces marques sont à peine perceptibles.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée rouge est en très bon état, avec une couleur uniforme et sans altération majeure. Les micro-rayures mentionnées sont superficielles et n'affectent pas l'intégrité de la peinture.",
+  "button_condition": "Les boutons de volume et l'interrupteur silencieux sont en excellent état, sans usure visible, rayures ou dysfonctionnement apparent. Ils sont bien intégrés à la tranche.",
+  "sim_tray_condition": "Le tiroir SIM est propre, affleurant à la tranche et de la même couleur. Aucun signe de dommage ou de déformation n'est visible.",
+  "antenna_lines_condition": "Les lignes d'antenne (bandes noires) sont nettes, intactes et sans aucune altération ou dommage visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image est claire et permet une bonne évaluation du côté gauche. Le téléphone est tenu par une main, ce qui peut introduire de légères ombres mais n'entrave pas l'inspection. La couleur rouge est vive et uniforme sur toute la tranche visible.",
+  "executionTime": 9910,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1771244978839-620632162.jpeg"
+}

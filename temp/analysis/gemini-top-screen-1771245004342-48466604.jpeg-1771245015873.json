@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "material": "aluminium",
+  "material_justification": "La surface de la tranche est satinée avec des reflets nets et réguliers, caractéristiques de l'aluminium anodisé. La couleur est vive et uniforme, sans la texture brossée du titane ni l'effet miroir déformant de l'acier inoxydable.",
+  "overall_grade": "B",
+  "grade_justification": "La tranche supérieure présente plusieurs petits éclats de peinture et abrasions, notamment un éclat plus visible sur le coin supérieur gauche. D'autres points d'usure sont également visibles le long du bord, indiquant une perte de la finition anodisée.",
+  "damages": {
+    "scratches": "Plusieurs petits éclats de peinture et abrasions sont présents sur la tranche supérieure, le plus notable étant situé sur le coin supérieur gauche.",
+    "cracks": "Aucun",
+    "discoloration": "Légère perte de la finition anodisée rouge aux endroits des éclats, révélant un matériau plus clair en dessous.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée rouge présente plusieurs petits éclats et abrasions, indiquant une usure de la peinture sur la tranche.",
+  "mic_condition": "Non visible sur cette vue latérale de la tranche.",
+  "sensors_condition": "Non visible sur cette vue latérale de la tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne visibles sur la tranche supérieure sont intactes et propres.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image montre la tranche supérieure du téléphone. L'évaluation se concentre uniquement sur cette partie. La couleur du cadre est rouge, ce qui correspond à la couleur attendue pour l'arrière du téléphone (PRODUCT)RED.",
+  "color_verification": {
+    "detected_color": "Rouge (cadre)",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "executionTime": 11378,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1771245004342-48466604.jpeg"
+}

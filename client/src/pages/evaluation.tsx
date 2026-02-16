@@ -301,6 +301,10 @@ export default function Evaluation() {
   // Hook pour les règles de pricing configurables
   const { data: pricingRules, isLoading: isPricingRulesLoading, error: pricingRulesError } = usePricingRules();
   
+  const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({
+    queryKey: ['/api/config/require-validation'],
+  });
+
   // Hook pour récupérer les étapes du workflow activées
   const { data: workflowSteps } = useQuery<{
     stepId: string;
@@ -1742,16 +1746,21 @@ export default function Evaluation() {
         }
       }
       
-      toast({
-        title: "✅ Offre acceptée !",
-        description: "Passage aux informations client...",
-      });
-      
-      // Invalider le cache pour rafraîchir la liste des trade-ins
       queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
       
-      // Passer à l'étape 5 (informations client)
-      setCurrentStep(5);
+      const requiresValidation = validationConfig?.requireAdminValidation ?? true;
+      if (requiresValidation && data.evaluationStatus === 'pending') {
+        toast({
+          title: "Estimation soumise",
+          description: "Votre estimation est en attente de validation par un administrateur.",
+        });
+      } else {
+        toast({
+          title: "✅ Offre acceptée !",
+          description: "Passage aux informations client...",
+        });
+        setCurrentStep(5);
+      }
     },
     onError: (error: Error) => {
       toast({

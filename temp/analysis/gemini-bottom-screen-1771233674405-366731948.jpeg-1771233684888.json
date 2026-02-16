@@ -1,0 +1,28 @@
+{
+  "color_verification": {
+    "detected_color": "Cadre inférieur rouge (PRODUCT)RED",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné avec des reflets nets et réguliers, typique de l'aluminium anodisé. Il n'y a pas de texture brossée visible comme pour le titane, ni l'effet miroir de l'acier inoxydable.",
+  "overall_grade": "C",
+  "grade_justification": "La note est C en raison d'une usure visible de la finition/peinture sur le coin inférieur gauche. Cette abrasion a altéré la couleur rouge anodisée, révélant le matériau sous-jacent. Conformément aux règles, toute usure visible de la peinture/finition ou décoloration, même localisée, impose un grade C maximum.",
+  "damages": {
+    "scratches": "Une abrasion/rayure marquée est visible sur le coin inférieur gauche, altérant la finition rouge.",
+    "impacts": "Un léger impact ou une abrasion est présent sur le coin inférieur gauche, ayant causé l'usure de la finition.",
+    "cracks": "Aucun",
+    "discoloration": "Une décoloration localisée est présente sur le coin inférieur gauche due à l'abrasion, où la finition rouge est usée.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition rouge anodisée est globalement bonne, mais présente une usure et une altération de la couleur sur le coin inférieur gauche.",
+  "port_condition": "Le port de charge est propre et ne présente pas de rayures significatives ni d'oxydation.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et dégagées.",
+  "microphone_condition": "Le microphone (petit trou) semble clair et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'usure de la finition sur le coin inférieur gauche est le défaut principal qui dégrade la note. Le reste de la tranche est en bon état.",
+  "executionTime": 10012,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1771233674405-366731948.jpeg"
+}

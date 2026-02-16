@@ -26,9 +26,8 @@ export default function CommercialEstimations() {
     queryKey: ['/api/trade-ins'],
   });
 
-  // Filter only completed/validated estimations that can have contracts
-  const estimationsForContract = tradeIns?.filter((t: any) => 
-    t.evaluationStatus === 'validated' || t.status === 'completed'
+  const allEstimations = tradeIns?.filter((t: any) => 
+    t.evaluationStatus === 'validated' || t.evaluationStatus === 'pending' || t.status === 'completed'
   ) || [];
 
   const getStatusBadge = (status: string) => {
@@ -75,7 +74,7 @@ export default function CommercialEstimations() {
         </p>
       </div>
 
-      {estimationsForContract.length === 0 ? (
+      {allEstimations.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center">
             <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
@@ -90,7 +89,7 @@ export default function CommercialEstimations() {
         </Card>
       ) : (
         <div className="grid gap-4">
-          {estimationsForContract.map((estimation: any) => (
+          {allEstimations.map((estimation: any) => (
             <Card key={estimation.id} className="hover:shadow-md transition-shadow">
               <CardContent className="p-6">
                 <div className="flex items-start justify-between gap-4">
@@ -115,10 +114,14 @@ export default function CommercialEstimations() {
                       
                       <div>
                         <span className="font-medium text-muted-foreground">Prix estimé:</span>
-                        <div className="mt-1 flex items-center gap-1 text-lg font-bold text-primary">
-                          <DollarSign className="h-4 w-4" />
-                          {estimation.evaluationValue} {estimation.currency || 'DHS'}
-                        </div>
+                        {estimation.evaluationStatus === 'pending' ? (
+                          <div className="mt-1 text-sm text-amber-600 font-medium">En attente de validation</div>
+                        ) : (
+                          <div className="mt-1 flex items-center gap-1 text-lg font-bold text-primary">
+                            <DollarSign className="h-4 w-4" />
+                            {estimation.evaluationValue} {estimation.currency || 'DHS'}
+                          </div>
+                        )}
                       </div>
 
                       <div>

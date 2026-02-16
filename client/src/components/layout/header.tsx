@@ -44,17 +44,16 @@ import {
 } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 
 export default function Header() {
   const { user, isAuthenticated, logout } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
-  const [unreadNotifications, setUnreadNotifications] = useState(0);
-
   // Récupérer les crédits de la boutique
   const { data: creditsData } = useQuery<{ balance: number; shopId: number | null; shopName: string | null }>({
     queryKey: ['/api/user/credits'],
     enabled: isAuthenticated,
-    refetchInterval: 30000, // Actualiser toutes les 30 secondes
+    refetchInterval: 30000,
   });
 
   // Vérifier la taille de l'écran pour le mode mobile
@@ -70,14 +69,6 @@ export default function Header() {
       window.removeEventListener("resize", checkIsMobile);
     };
   }, []);
-
-  // Simuler la récupération des notifications non lues
-  useEffect(() => {
-    if (isAuthenticated) {
-      // Dans un cas réel, remplacer avec un appel API
-      setUnreadNotifications(3);
-    }
-  }, [isAuthenticated]);
 
   // Récupérer les initiales de l'utilisateur pour l'avatar
   const getUserInitials = () => {
@@ -318,9 +309,6 @@ export default function Header() {
                           <div className="flex items-center">
                             <Bell className="mr-2 h-4 w-4" />
                             Notifications
-                            {unreadNotifications > 0 && (
-                              <Badge variant="secondary" className="ml-2">{unreadNotifications}</Badge>
-                            )}
                           </div>
                         </Link>
                       </Button>
@@ -506,55 +494,6 @@ export default function Header() {
     </DropdownMenu>
   );
 
-  // Menu de notification (desktop)
-  const NotificationMenu = () => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative text-header-foreground hover:text-header-foreground/80 hover:bg-header-accent">
-          <Bell className="h-5 w-5" />
-          {unreadNotifications > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
-              {unreadNotifications}
-            </span>
-          )}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80">
-        <div className="flex items-center justify-between p-2">
-          <DropdownMenuLabel>Notifications</DropdownMenuLabel>
-          <Button variant="ghost" size="sm" className="h-auto px-2 py-1 text-xs">
-            Tout marquer comme lu
-          </Button>
-        </div>
-        <DropdownMenuSeparator />
-        <div className="max-h-80 overflow-y-auto">
-          <div className="p-3 text-sm border-b">
-            <div className="font-medium">Trade-in validé</div>
-            <div className="text-muted-foreground">Votre iPhone 14 Pro a été validé</div>
-            <div className="text-[11px] text-muted-foreground mt-1">Il y a 2 heures</div>
-          </div>
-          <div className="p-3 text-sm border-b bg-muted/30">
-            <div className="font-medium">5 crédits ajoutés</div>
-            <div className="text-muted-foreground">Votre achat de crédits a été effectué avec succès</div>
-            <div className="text-[11px] text-muted-foreground mt-1">Il y a 3 jours</div>
-          </div>
-          <div className="p-3 text-sm">
-            <div className="font-medium">Nouvelle validation requise</div>
-            <div className="text-muted-foreground">Un admin doit valider votre nouveau trade-in</div>
-            <div className="text-[11px] text-muted-foreground mt-1">Il y a 5 jours</div>
-          </div>
-        </div>
-        <DropdownMenuSeparator />
-        <div className="p-2">
-          <Button variant="outline" size="sm" className="w-full" asChild>
-            <Link href="/notifications">
-              Voir toutes les notifications
-            </Link>
-          </Button>
-        </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
 
   return (
     <header className="sticky top-0 z-40 border-b border-header-border bg-header shadow-lg backdrop-blur-sm">
@@ -591,7 +530,7 @@ export default function Header() {
               </div>
             ) : (
               <>
-                <NotificationMenu />
+                <NotificationBell />
                 <UserMenu />
               </>
             )}

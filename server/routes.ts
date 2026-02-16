@@ -593,6 +593,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
           `➡️ Vérifier : ${appUrl}/admin/estimations/${newTradeIn.id}`;
         
         notifySlackMinimal(msg);
+        
+        // Create in-app notification for admin/mid_admin users of the same shop
+        try {
+          const shopUsers = await storage.getUsersByShopId(shopId);
+          const adminUsers = shopUsers.filter(u => u.role === 'admin' || u.role === 'mid_admin');
+          for (const admin of adminUsers) {
+            await notificationService.createNotification({
+              userId: admin.id,
+              tradeInId: newTradeIn.id,
+              type: 'estimation_pending',
+              title: 'Nouvelle estimation à valider',
+              message: `${newTradeIn.deviceType} ${newTradeIn.deviceModel} - ${newTradeIn.evaluationValue} ${newTradeIn.currency || 'MAD'}`,
+              iconName: 'alert-circle',
+              priority: 'high',
+            });
+          }
+          console.log(`[Notifications] ${adminUsers.length} notification(s) créée(s) pour les admins du shop #${shopId}`);
+        } catch (notifError) {
+          console.error('[Notifications] Erreur lors de la création des notifications:', notifError);
+        }
       } else {
         console.log('[TradeIn] ⚠️ Notification Slack standard (pas d\'evaluationValue ou status != pending)');
         const msg =

@@ -2063,7 +2063,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
       
       finalPrice = Math.max(0, finalPrice);
-      const roundingInterval = rules?.roundingInterval || 10;
+      const pricingRules = await storage.getSimplePricingRules();
+      const roundingInterval = pricingRules?.roundingInterval || 10;
       finalPrice = Math.round(finalPrice / roundingInterval) * roundingInterval;
       
       const newPricingFactors = {

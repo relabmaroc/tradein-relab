@@ -2143,12 +2143,27 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
-  // GET /api/estimations/pending - Get all pending estimations for admin
+  // GET /api/estimations/pending - Get all estimations requiring admin attention
   app.get('/api/estimations/pending', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
       const allTradeIns = await storage.getAllTradeIns();
-      const pendingEstimations = allTradeIns.filter(t => t.evaluationStatus === 'pending' && t.evaluationValue);
-      res.status(200).json(pendingEstimations);
+      const estimations = allTradeIns.filter(t => 
+        t.evaluationValue && 
+        (t.evaluationStatus === 'pending' || t.evaluationStatus === 'validated' || t.evaluationStatus === 'revision')
+      );
+      estimations.sort((a, b) => {
+        const statusOrder: Record<string, number> = { pending: 0, revision: 1, validated: 2 };
+        const orderA = statusOrder[a.evaluationStatus || ''] ?? 3;
+        const orderB = statusOrder[b.evaluationStatus || ''] ?? 3;
+        if (orderA !== orderB) return orderA - orderB;
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      res.status(200).json(estimations);
     } catch (error) {
       res.status(500).json({ error: (error as Error).message });
     }

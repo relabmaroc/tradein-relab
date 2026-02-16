@@ -24,6 +24,8 @@ export default function EstimationList() {
   
   const { data: pendingEstimations, isLoading, error } = useQuery({
     queryKey: ['/api/estimations/pending'],
+    refetchOnMount: 'always',
+    staleTime: 0,
   });
 
   const validateMutation = useMutation({
@@ -85,9 +87,9 @@ export default function EstimationList() {
   return (
     <div className="container mx-auto py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold">Estimations en attente de validation</h1>
+        <h1 className="text-3xl font-bold">Gestion des estimations</h1>
         <p className="text-muted-foreground mt-2">
-          {pendingEstimations?.length || 0} estimation(s) en attente de validation
+          {pendingEstimations?.filter((e: any) => e.evaluationStatus === 'pending').length || 0} en attente · {pendingEstimations?.filter((e: any) => e.evaluationStatus === 'revision').length || 0} en révision · {pendingEstimations?.filter((e: any) => e.evaluationStatus === 'validated').length || 0} validée(s)
         </p>
       </div>
 
@@ -156,24 +158,26 @@ export default function EstimationList() {
                   </div>
                   
                   <div className="ml-4 flex gap-2">
-                    <Button
-                      data-testid={`button-validate-estimation-${estimation.id}`}
-                      className="bg-green-600 hover:bg-green-700"
-                      disabled={validateMutation.isPending && selectedId === estimation.id}
-                      onClick={() => {
-                        if (window.confirm('Êtes-vous sûr de vouloir valider cette estimation ?')) {
-                          setSelectedId(estimation.id);
-                          validateMutation.mutate(estimation.id);
-                        }
-                      }}
-                    >
-                      {validateMutation.isPending && selectedId === estimation.id ? (
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      ) : (
-                        <Check className="h-4 w-4 mr-2" />
-                      )}
-                      Valider
-                    </Button>
+                    {estimation.evaluationStatus === 'pending' && (
+                      <Button
+                        data-testid={`button-validate-estimation-${estimation.id}`}
+                        className="bg-green-600 hover:bg-green-700"
+                        disabled={validateMutation.isPending && selectedId === estimation.id}
+                        onClick={() => {
+                          if (window.confirm('Êtes-vous sûr de vouloir valider cette estimation ?')) {
+                            setSelectedId(estimation.id);
+                            validateMutation.mutate(estimation.id);
+                          }
+                        }}
+                      >
+                        {validateMutation.isPending && selectedId === estimation.id ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Check className="h-4 w-4 mr-2" />
+                        )}
+                        Valider
+                      </Button>
+                    )}
                     <Link href={`/admin/estimations/${estimation.id}`}>
                       <Button variant="outline" data-testid={`button-view-estimation-${estimation.id}`}>
                         <Eye className="h-4 w-4 mr-2" />

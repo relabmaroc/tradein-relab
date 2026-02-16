@@ -1,0 +1,38 @@
+{
+  "model": "iPhone 14 Plus",
+  "color": "Front Black, Rear (PRODUCT)RED",
+  "capacity": "128GB",
+  "salesModel": "MQ513",
+  "salesArea": "ZD/A",
+  "modelNumber": "A2886",
+  "serial": "K9G*****VWQP",
+  "imei": null,
+  "ios": "26.2.1 (23C71)",
+  "activationDate": null,
+  "batteryHealth": "78%",
+  "batteryCapacity": "78",
+  "batteryCycles": 1012,
+  "batteryStatus": "Unknown",
+  "storageTotal": 128,
+  "storageAvailable": 0,
+  "storageUsed": 0,
+  "storagePercentage": 0,
+  "securityStatus": {
+    "iCloudLock": "Unknown",
+    "findMyiPhone": "Unknown",
+    "carrierLock": "Unknown"
+  },
+  "componentAuthenticity": {
+    "bluetooth": "Original",
+    "cellular": "Original",
+    "wifi": "Original",
+    "serialNumber": "Original",
+    "carteMere": "Original",
+    "batterie": "Original",
+    "cameraArriere": "Original",
+    "cameraAvant": "Original",
+    "ecran": "Décision utilisateur requise"
+  },
+  "executionTime": 9422,
+  "partType": ""
+}

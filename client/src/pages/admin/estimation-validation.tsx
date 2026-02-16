@@ -372,11 +372,67 @@ export default function EstimationValidation() {
             </CardContent>
           </Card>
 
-          {/* Photos et analyses */}
-          {estimation.photoUrl && (
+          {/* Photos cosmétiques */}
+          {estimation.cosmeticMedia && (estimation.cosmeticMedia as any[]).length > 0 ? (
             <Card>
               <CardHeader>
-                <CardTitle>Photos de l'appareil</CardTitle>
+                <CardTitle>Photos cosmétiques ({(estimation.cosmeticMedia as any[]).length})</CardTitle>
+                <CardDescription>Photos prises lors de l'évaluation avec les résultats d'analyse IA</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {(estimation.cosmeticMedia as any[]).map((media: any, index: number) => (
+                    <div key={index} className="border rounded-lg overflow-hidden">
+                      <div className="relative">
+                        <img
+                          src={media.photoUrl}
+                          alt={media.label}
+                          className="w-full h-48 object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                          onClick={() => window.open(media.photoUrl, '_blank')}
+                        />
+                        {media.grade && (
+                          <Badge className={`absolute top-2 right-2 ${
+                            media.grade === 'A' || media.grade === 'A+' ? 'bg-green-600' :
+                            media.grade === 'B' ? 'bg-yellow-600' :
+                            media.grade === 'C' ? 'bg-orange-600' : 'bg-red-600'
+                          } text-white`}>
+                            Grade {media.grade}
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="p-3 space-y-2">
+                        <div className="font-medium text-sm">{media.label}</div>
+                        {media.analysisResult && (
+                          <div className="space-y-1">
+                            {media.analysisResult.grade_justification && (
+                              <p className="text-xs text-muted-foreground leading-relaxed">
+                                {media.analysisResult.grade_justification}
+                              </p>
+                            )}
+                            {media.analysisResult.prominent_scratches?.length > 0 && (
+                              <div className="mt-1">
+                                <span className="text-xs font-medium text-red-600">
+                                  {media.analysisResult.prominent_scratches.length} rayure(s) détectée(s)
+                                </span>
+                              </div>
+                            )}
+                            {media.analysisResult.screen_cracks_present && (
+                              <div className="text-xs font-medium text-red-700 bg-red-50 px-2 py-1 rounded">
+                                Fissures détectées
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ) : estimation.photoUrl ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Photo de l'appareil</CardTitle>
               </CardHeader>
               <CardContent>
                 <img 
@@ -386,7 +442,7 @@ export default function EstimationValidation() {
                 />
               </CardContent>
             </Card>
-          )}
+          ) : null}
 
           {estimation.featureChecklist && (
             <Card>

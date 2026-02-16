@@ -26,7 +26,8 @@ import {
   ShieldCheck,
   Wrench,
   AlertTriangle,
-  Download
+  Download,
+  Loader
 } from 'lucide-react';
 import GradeDisplay from './grade-display';
 import ScreenAnalysisResult from './screen-analysis-result';
@@ -462,6 +463,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   const [currentStep, setCurrentStep] = useState(0);
   const [photos, setPhotos] = useState<PhotoData[]>(initialPhotos);
   const [skippedSteps, setSkippedSteps] = useState<Set<string>>(new Set());
+  const pendingAnalysesRef = useRef<Set<string>>(new Set());
+  const [pendingAnalysesCount, setPendingAnalysesCount] = useState(0);
   const [deviceMismatchWarning, setDeviceMismatchWarning] = useState<{
     stepId: string;
     stepLabel: string;
@@ -1900,6 +1903,10 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
 
   // Fonction pour soumettre une photo à l'API d'analyse appropriée
   const submitPhotoForAnalysis = async (photo: PhotoData, index: number, runInBackground = false) => {
+    const analysisKey = `${photo.label}-${Date.now()}`;
+    pendingAnalysesRef.current.add(analysisKey);
+    setPendingAnalysesCount(pendingAnalysesRef.current.size);
+    console.log(`📊 [PendingAnalyses] +1 ajoutée (${analysisKey}), total: ${pendingAnalysesRef.current.size}`);
     try {
       // Logs de débogage avancés
       console.log(`DÉBOGAGE CRITIQUE - submitPhotoForAnalysis appelé pour la photo ${photo.label}, index: ${index}`);
@@ -2152,6 +2159,9 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       
       return null;
     } finally {
+      pendingAnalysesRef.current.delete(analysisKey);
+      setPendingAnalysesCount(pendingAnalysesRef.current.size);
+      console.log(`📊 [PendingAnalyses] -1 terminée (${analysisKey}), restant: ${pendingAnalysesRef.current.size}`);
       // Toujours réinitialiser isLoading pour s'assurer qu'il n'y a jamais de blocage
       setIsLoading(false);
       // Réinitialiser aussi isAnalyzing pour éviter tout blocage
@@ -2272,11 +2282,42 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     }
   };
 
-  const handleCompleteProcess = () => {
+  const handleCompleteProcess = async () => {
     // En mode "photo", on n'analyse plus à la fin car l'analyse est réalisée immédiatement après chaque capture
     if (captureMode === 'sequential') {
       analyzeAllPhotos();
     } else {
+      if (pendingAnalysesRef.current.size > 0) {
+        console.log(`[handleCompleteProcess] ${pendingAnalysesRef.current.size} analyse(s) en cours, attente...`);
+        toast({
+          title: 'Analyses en cours...',
+          description: `${pendingAnalysesRef.current.size} analyse(s) IA en cours. Veuillez patienter.`,
+          variant: 'default'
+        });
+        setIsLoading(true);
+        const maxWait = 60000;
+        const startWait = Date.now();
+        await new Promise<void>((resolve) => {
+          const checkInterval = setInterval(() => {
+            if (pendingAnalysesRef.current.size === 0 || Date.now() - startWait > maxWait) {
+              clearInterval(checkInterval);
+              if (pendingAnalysesRef.current.size > 0) {
+                console.warn(`[handleCompleteProcess] Timeout atteint, ${pendingAnalysesRef.current.size} analyse(s) non terminée(s)`);
+                toast({
+                  title: 'Certaines analyses n\'ont pas abouti',
+                  description: 'Les grades manquants pourront être corrigés par l\'admin.',
+                  variant: 'destructive'
+                });
+              } else {
+                console.log('[handleCompleteProcess] Toutes les analyses sont terminées');
+              }
+              resolve();
+            }
+          }, 500);
+        });
+        setIsLoading(false);
+      }
+
       // Toujours fusionner avec la ref canonique pour préserver les analysisResult
       // Cela garantit que même si le state photos a été reset, les données sont préservées
       console.log('[handleCompleteProcess] Fusion avec canonical ref');
@@ -2727,14 +2768,19 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
           </Button>
           <Button
             onClick={handleCompleteProcess}
-            disabled={photos.length < stepsToShow.length}
+            disabled={photos.length < stepsToShow.length || isLoading}
             className="bg-blue-600 hover:bg-blue-700"
           >
-            {photos.length < stepsToShow.length ? (
+            {isLoading ? (
+              <>
+                <Loader className="mr-2 h-4 w-4 animate-spin" />
+                Analyses en cours...
+              </>
+            ) : photos.length < stepsToShow.length ? (
               captureMode === 'sequential' ? 'Tous les tests sont requis' : 'Toutes les photos sont requises'
             ) : (
               <>
-                Compléter l'évaluation
+                {pendingAnalysesCount > 0 ? `Compléter (${pendingAnalysesCount} analyse(s) en cours)` : 'Compléter l\'évaluation'}
                 <ChevronRight className="ml-2 h-4 w-4" />
               </>
             )}

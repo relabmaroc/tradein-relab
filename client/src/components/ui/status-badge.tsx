@@ -32,7 +32,8 @@ export type StatusType =
   | 'signed'
   | 'evaluated'
   | 'validated'
-  | 'revision';
+  | 'revision'
+  | 'declined';
 
 interface StatusConfig {
   label: string;
@@ -143,6 +144,12 @@ const statusConfig: Record<StatusType, StatusConfig> = {
     icon: AlertTriangle,
     variant: 'default',
     className: 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-900/20'
+  },
+  declined: {
+    label: 'Déclinée',
+    icon: XCircle,
+    variant: 'default',
+    className: 'bg-red-100 text-red-800 border-red-200 hover:bg-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-900/20'
   }
 };
 

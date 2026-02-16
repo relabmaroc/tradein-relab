@@ -985,6 +985,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generic trade-in update endpoint (status changes like decline)
+  app.patch('/api/trade-ins/:id', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Trade-in not found' });
+      }
+
+      if (tradeIn.userId !== (req as any).user.id) {
+        return res.status(403).json({ error: 'Not authorized' });
+      }
+
+      const { status, evaluationStatus } = req.body;
+      const updateData: any = {};
+      if (status) updateData.status = status;
+      if (evaluationStatus) updateData.evaluationStatus = evaluationStatus;
+
+      const updated = await storage.updateTradeIn(tradeInId, updateData);
+      res.json(updated);
+    } catch (error: any) {
+      console.error('[PATCH /api/trade-ins/:id] Error:', error);
+      res.status(500).json({ error: error.message || 'Internal server error' });
+    }
+  });
+
   // Customer info update endpoint  
   app.patch('/api/trade-ins/:id/customer-info', authenticate, async (req: Request, res: Response) => {
     try {

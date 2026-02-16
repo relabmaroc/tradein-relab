@@ -2276,19 +2276,19 @@ export default function Evaluation() {
     }
 
     try {
-      // Faire l'appel API pour changer le statut à 'declined'
       const response = await apiRequest('PATCH', `/api/trade-ins/${tradeInData.tradeInId}`, {
-        status: 'declined'
+        status: 'declined',
+        evaluationStatus: 'rejected'
       });
 
       if (response.ok) {
+        queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
         toast({
           title: "Offre déclinée",
           description: "Vous avez décliné l'offre de trade-in.",
         });
         
-        // Return to home page after successful decline
-        setLocation('/');
+        setLocation('/dashboard');
       } else {
         throw new Error('Erreur lors de la déclinaison');
       }

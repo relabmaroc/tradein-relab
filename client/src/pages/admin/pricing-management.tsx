@@ -1266,54 +1266,36 @@ export default function PricingManagement() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {gradeDiscountsArray.map((grade: any, index: number) => (
+                          {gradeDiscountsArray
+                            .filter((g: any) => g.type === 'ecran' || g.type === 'coque')
+                            .sort((a: any, b: any) => {
+                              if (a.type !== b.type) return a.type === 'ecran' ? -1 : 1;
+                              const gradeOrder = ['A', 'B', 'C', 'D'];
+                              return gradeOrder.indexOf(a.grade) - gradeOrder.indexOf(b.grade);
+                            })
+                            .map((grade: any, index: number) => (
                             <TableRow key={grade.id || index}>
-                              <TableCell>
-                                {editingGrade === grade.id ? (
-                                  <Select
-                                    value={editValues.type || grade.type}
-                                    onValueChange={(value) => setEditValues({
-                                      ...editValues, 
-                                      type: value
-                                    })}
-                                  >
-                                    <SelectTrigger className="w-32">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="ecran">Grade Écran</SelectItem>
-                                      <SelectItem value="coque">Grade Coque</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                ) : (
-                                  grade.type === 'ecran' ? 'Grade Écran' : 'Grade Coque'
-                                )}
+                              <TableCell className="font-medium">
+                                {grade.type === 'ecran' ? 'Écran' : 'Coque'}
                               </TableCell>
-                              <TableCell>
-                                {editingGrade === grade.id ? (
-                                  <Input
-                                    value={editValues.grade || grade.grade}
-                                    onChange={(e) => setEditValues({
-                                      ...editValues, 
-                                      grade: e.target.value
-                                    })}
-                                    className="w-16"
-                                  />
-                                ) : (
-                                  grade.grade
-                                )}
+                              <TableCell className="font-medium">
+                                {grade.grade}
                               </TableCell>
                               <TableCell>
                                 {editingGrade === grade.id ? (
                                   <div className="flex items-center gap-2">
                                     <Input
                                       type="number"
+                                      step="0.5"
+                                      min="0"
+                                      max="100"
                                       value={editValues.discountPercentage ?? grade.discountPercentage}
                                       onChange={(e) => setEditValues({
                                         ...editValues, 
                                         discountPercentage: parseFloat(e.target.value) || 0
                                       })}
-                                      className="w-20"
+                                      className="w-24"
+                                      autoFocus
                                     />
                                     <span>%</span>
                                   </div>
@@ -1332,10 +1314,7 @@ export default function PricingManagement() {
                                           updateGradeMutation.mutate({
                                             id: grade.id,
                                             data: {
-                                              type: editValues.type || grade.type,
-                                              grade: editValues.grade || grade.grade,
-                                              discountPercentage: editValues.discountPercentage ?? grade.discountPercentage,
-                                              description: editValues.description || grade.description || ""
+                                              discountPercentage: editValues.discountPercentage ?? grade.discountPercentage
                                             }
                                           });
                                         }}
@@ -1362,7 +1341,6 @@ export default function PricingManagement() {
                                         onClick={() => {
                                           setEditingGrade(grade.id);
                                           setEditValues({
-                                            grade: grade.grade,
                                             discountPercentage: grade.discountPercentage
                                           });
                                         }}

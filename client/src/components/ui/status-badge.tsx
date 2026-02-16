@@ -30,7 +30,9 @@ export type StatusType =
   | 'repair_in_progress'
   | 'repair_completed'
   | 'signed'
-  | 'evaluated';
+  | 'evaluated'
+  | 'validated'
+  | 'revision';
 
 interface StatusConfig {
   label: string;
@@ -129,6 +131,18 @@ const statusConfig: Record<StatusType, StatusConfig> = {
     icon: FileText,
     variant: 'default',
     className: 'bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-900/20'
+  },
+  validated: {
+    label: 'Validée',
+    icon: CheckCircle,
+    variant: 'default',
+    className: 'bg-green-100 text-green-800 border-green-200 hover:bg-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-900/20'
+  },
+  revision: {
+    label: 'Révision',
+    icon: AlertTriangle,
+    variant: 'default',
+    className: 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-900/20'
   }
 };
 
@@ -147,7 +161,7 @@ export function StatusBadge({
   className,
   animate = false
 }: StatusBadgeProps) {
-  const config = statusConfig[status];
+  const config = statusConfig[status] || statusConfig.pending;
   const Icon = config.icon;
   
   const sizeClasses = {

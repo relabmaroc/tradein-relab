@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "material": "aluminium",
+  "material_justification": "La tranche présente une surface satinée avec des reflets nets et une couleur rouge vive et uniforme, caractéristique de l'aluminium anodisé. L'absence de texture brossée et de bouton Action (qui serait ovale et exclusif au titane) ainsi que l'absence d'un effet miroir (caractéristique de l'acier inoxydable poli) confirment qu'il s'agit d'aluminium.",
+  "overall_grade": "C",
+  "grade_justification": "Le téléphone présente de multiples rayures visibles et des abrasions sur la tranche en aluminium anodisé, notamment un groupe de rayures sur la partie gauche, altérant de manière significative l'esthétique de la finition. Ces marques sont clairement visibles et ne sont pas de simples micro-rayures.",
+  "damages": {
+    "scratches": "Multiples rayures visibles et abrasions sur la tranche en aluminium anodisé, particulièrement un groupe de rayures sur la partie gauche, certaines semblant avoir traversé la couche d'anodisation et apparaissant comme des marques blanches.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (hors altération de la couleur due aux rayures)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée rouge présente des altérations et des abrasions dues aux rayures, indiquant une usure visible et permanente de la surface.",
+  "button_condition": "Les boutons de volume et le commutateur silencieux sont intacts et ne présentent pas de dommages visibles.",
+  "sim_tray_condition": "Non visible sur l'image.",
+  "antenna_lines_condition": "Les lignes d'antenne sont visibles et semblent en bon état, sans dommage apparent.",
+  "protective_film": "Absent",
+  "assessment_notes": "La main de la personne tenant le téléphone peut masquer certaines zones. Les rayures sont le principal défaut esthétique affectant la tranche.",
+  "color_verification": {
+    "detected_color": "Red",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "executionTime": 12259,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1771235384222-644974583.jpeg"
+}

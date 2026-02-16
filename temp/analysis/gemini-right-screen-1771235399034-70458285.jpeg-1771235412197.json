@@ -1,0 +1,26 @@
+{
+  "material": "aluminium",
+  "material_justification": "La surface présente une finition satinée avec des reflets réguliers et une couleur rouge vive, typique de l'aluminium anodisé. Les rayures visibles montrent une altération de la couche de couleur, exposant le matériau sous-jacent, ce qui est cohérent avec l'usure de l'aluminium anodisé. Il n'y a pas de texture brossée distincte comme le titane, ni l'effet miroir de l'acier inoxydable.",
+  "overall_grade": "C",
+  "grade_justification": "La tranche droite présente plusieurs rayures visibles, dont certaines sont profondes et ont altéré la finition anodisée rouge. Une zone spécifique montre des rayures croisées/en étoile où la couleur a été retirée. L'usure est clairement visible à tout angle, justifiant un déclassement en grade C.",
+  "damages": {
+    "scratches": "Plusieurs rayures visibles sur la tranche droite, certaines profondes et ayant retiré la finition anodisée rouge, notamment une zone avec des rayures croisées/en étoile. Quelques légères éraflures sont également présentes près du bouton power et sur l'anneau du module caméra.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (hors altération de la couleur due aux rayures)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée rouge présente des signes d'abrasion et de rayures significatives, avec des zones où la couleur a été retirée, exposant le matériau sous-jacent.",
+  "button_condition": "Le bouton power est en bon état, de couleur assortie à la tranche, sans dommage visible.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes et propres, sans dommage visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation se concentre uniquement sur la tranche droite visible du smartphone. Les rayures et l'altération de la finition anodisée sont les principaux facteurs de déclassement. Aucune trace de doigts ou d'huile n'a été prise en compte comme défaut.",
+  "color_verification": {
+    "detected_color": "Tranche et module caméra rouges, bord de l'écran noir.",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "executionTime": 13007,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1771235399034-70458285.jpeg"
+}

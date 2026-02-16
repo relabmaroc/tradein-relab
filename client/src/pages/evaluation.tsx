@@ -418,6 +418,7 @@ export default function Evaluation() {
     setTradeInData(prev => ({
       ...prev,
       tradeInId: data.id,
+      evaluationStatus: data.evaluationStatus || 'validated',
       deviceInfo: {
         deviceType: data.deviceType || 'Apple',
         deviceModel: data.deviceModel || '',

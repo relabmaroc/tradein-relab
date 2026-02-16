@@ -252,8 +252,33 @@ export default function EstimationValidation() {
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-bold text-primary">
-                {estimation.evaluationValue} {estimation.currency || 'MAD'}
+                {estimation.evaluationValue} {estimation.currency || 'DHS'}
               </div>
+              {(estimation.pricingFactors as any)?.adminGradeOverride && (
+                <div className="mt-2 flex items-center gap-2">
+                  <Badge variant="outline" className="text-orange-600 border-orange-300 bg-orange-50">
+                    <Edit3 className="h-3 w-3 mr-1" />
+                    Prix recalculé
+                  </Badge>
+                  {(estimation.pricingFactors as any)?.basePrice && (
+                    <span className="text-sm text-muted-foreground">
+                      Base: {(estimation.pricingFactors as any).basePrice} {estimation.currency || 'DHS'}
+                    </span>
+                  )}
+                </div>
+              )}
+              {(estimation.pricingFactors as any)?.adjustments && (
+                <div className="mt-3 space-y-1">
+                  {((estimation.pricingFactors as any).adjustments as any[]).map((adj: any, idx: number) => (
+                    <div key={idx} className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">{adj.factor || adj.description}</span>
+                      <span className="text-red-500 font-medium">
+                        -{adj.isPercentage ? `${adj.impact}%` : `${adj.impact} ${estimation.currency || 'DHS'}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
               {estimation.evaluationNotes && (
                 <div className="mt-4">
                   <div className="text-sm font-medium text-muted-foreground mb-2">Notes d'évaluation</div>

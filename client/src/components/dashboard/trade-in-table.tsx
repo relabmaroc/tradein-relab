@@ -166,7 +166,7 @@ export default function TradeInTable({
                       </div>
                     </TableCell>
                     <TableCell>
-                      <StatusBadge status={tradeIn.status} />
+                      <StatusBadge status={tradeIn.evaluationStatus || tradeIn.status} />
                     </TableCell>
                     <TableCell className="text-sm text-gray-900">
                       {tradeIn.evaluationValue ? `${tradeIn.evaluationValue.toFixed(2)} ${tradeIn.currency || 'MAD'}` : 'N/A'}

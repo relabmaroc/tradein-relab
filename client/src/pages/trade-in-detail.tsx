@@ -68,10 +68,14 @@ export default function TradeInDetail() {
     switch (status) {
       case 'completed':
         return "bg-green-100 text-green-800";
+      case 'validated':
+        return "bg-green-100 text-green-800";
       case 'pending':
         return "bg-yellow-100 text-yellow-800";
       case 'pending_review':
         return "bg-amber-100 text-amber-800";
+      case 'revision':
+        return "bg-red-100 text-red-800";
       case 'rejected':
         return "bg-red-100 text-red-800";
       case 'approved':
@@ -86,7 +90,11 @@ export default function TradeInDetail() {
   const getStatusText = (status: string) => {
     switch (status) {
       case 'pending':
-        return 'En attente';
+        return 'En attente de validation';
+      case 'validated':
+        return 'Validée';
+      case 'revision':
+        return 'Révision requise';
       case 'pending_review':
         return 'Révision en cours';
       case 'approved':
@@ -240,8 +248,8 @@ export default function TradeInDetail() {
             </h1>
             <p className="text-gray-500">{tradeIn.deviceModel}</p>
           </div>
-          <Badge className={`${getStatusColor(tradeIn.status)} font-medium`} variant="outline">
-            {getStatusText(tradeIn.status)}
+          <Badge className={`${getStatusColor((tradeIn as any).evaluationStatus || tradeIn.status)} font-medium`} variant="outline">
+            {getStatusText((tradeIn as any).evaluationStatus || tradeIn.status)}
           </Badge>
         </div>
       </div>

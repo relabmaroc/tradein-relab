@@ -67,9 +67,9 @@ export default function Dashboard() {
     };
 
     const total = tradeIns.length;
-    const pending = tradeIns.filter(item => item.status === 'pending').length;
-    const completed = tradeIns.filter(item => item.status === 'completed' || item.status === 'signed').length;
-    const completedItems = tradeIns.filter(item => item.status === 'completed' || item.status === 'signed');
+    const pending = tradeIns.filter(item => (item.evaluationStatus || item.status) === 'pending').length;
+    const completed = tradeIns.filter(item => item.evaluationStatus === 'validated' || item.status === 'completed' || item.status === 'signed').length;
+    const completedItems = tradeIns.filter(item => item.evaluationStatus === 'validated' || item.status === 'completed' || item.status === 'signed');
     const totalValue = completedItems.reduce((sum, item) => sum + (item.evaluationValue || 0), 0);
 
     return { 
@@ -101,7 +101,7 @@ export default function Dashboard() {
       title: `Évaluation #${tradeIn.id}`,
       description: `${tradeIn.deviceModel || 'Smartphone'} - ${tradeIn.evaluationValue ? `${tradeIn.evaluationValue} ${currency}` : 'En cours'}`,
       timestamp: tradeIn.createdAt || new Date(),
-      status: tradeIn.status as any,
+      status: (tradeIn.evaluationStatus || tradeIn.status) as any,
       metadata: {
         'Modèle': tradeIn.deviceModel || 'Non spécifié',
         'Valeur': tradeIn.evaluationValue ? `${tradeIn.evaluationValue} ${currency}` : 'En cours'

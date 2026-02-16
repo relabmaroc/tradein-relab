@@ -110,6 +110,10 @@ export const tradeIns = pgTable("trade_ins", {
   screenCracked: boolean("screen_cracked").notNull().default(false), // If true, ignore screen grade in price calculation
   screenGrade: text("screen_grade"), // A+, A, B, C (ignored if screenCracked=true)
   caseGrade: text("case_grade"), // A+, A, B, C
+  rightSideGrade: text("right_side_grade"),
+  leftSideGrade: text("left_side_grade"),
+  topSideGrade: text("top_side_grade"),
+  bottomSideGrade: text("bottom_side_grade"),
   documentUrl: text("document_url"),
   contractUrl: text("contract_url"), // URL to the signed contract
   signature: text("signature"),

@@ -4400,14 +4400,15 @@ class DrizzleStorage extends MemStorage {
 
   async updateGradeDiscount(id: number, gradeDiscountData: Partial<GradeDiscount>): Promise<GradeDiscount | undefined> {
     try {
+      const { type, grade, ...safeData } = gradeDiscountData as any;
       const result = await db.update(gradeDiscounts)
-        .set({ ...gradeDiscountData, updatedAt: new Date() })
+        .set({ ...safeData, updatedAt: new Date() })
         .where(eq(gradeDiscounts.id, id))
         .returning();
       return result[0] || undefined;
     } catch (error) {
       console.error('[DrizzleStorage] Error updating grade discount:', error);
-      return super.updateGradeDiscount(id, gradeDiscountData);
+      throw error;
     }
   }
 

@@ -1215,21 +1215,23 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       if (isNaN(id)) {
         return res.status(400).json({ message: "ID invalide" });
       }
-      const { type, grade, discountPercentage, description } = req.body;
+      const { discountPercentage, description } = req.body;
       const updateData: any = {};
-      if (type !== undefined) updateData.type = type;
-      if (grade !== undefined) updateData.grade = grade;
       if (discountPercentage !== undefined) updateData.discountPercentage = parseFloat(discountPercentage);
       if (description !== undefined) updateData.description = description;
 
+      console.log(`[API] Updating grade discount ${id} with:`, updateData);
       const updated = await storage.updateGradeDiscount(id, updateData);
       if (!updated) {
         return res.status(404).json({ message: "Grade non trouvé" });
       }
       console.log(`[API] Grade discount ${id} updated:`, updated);
       res.status(200).json(updated);
-    } catch (error) {
+    } catch (error: any) {
       console.error('[API] Error updating grade discount:', error);
+      if (error.code === '23505') {
+        return res.status(409).json({ message: "Un grade avec ce type et cette valeur existe déjà" });
+      }
       res.status(500).json({ message: (error as Error).message });
     }
   });

@@ -184,6 +184,21 @@ class NotificationService {
   }
 
   /**
+   * Broadcast a custom event to a specific user (for real-time data updates)
+   */
+  broadcastToUser(userId: number, event: { type: string; [key: string]: any }): void {
+    const userConnections = this.userConnections.get(userId);
+    if (userConnections) {
+      const message = JSON.stringify(event);
+      userConnections.forEach(ws => {
+        if (this.isSocketOpen(ws)) {
+          ws.send(message);
+        }
+      });
+    }
+  }
+
+  /**
    * Check if WebSocket connection is open
    */
   private isSocketOpen(ws: WebSocket): boolean {

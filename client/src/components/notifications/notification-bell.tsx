@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Bell, BellRing } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,10 +15,12 @@ import { apiRequest } from "@/lib/queryClient";
 import { Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   // Get notifications
   const { data: notifications = [], isLoading } = useQuery<Notification[]>({
@@ -85,6 +87,34 @@ export function NotificationBell() {
       
       notificationWebSocket.on('unread_notifications', () => {
         queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+      });
+      
+      notificationWebSocket.on('estimation_updated', (data: any) => {
+        queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+        
+        let toastTitle = 'Estimation mise à jour';
+        let toastDescription = '';
+        
+        if (data.status === 'validated') {
+          toastTitle = 'Estimation validée !';
+          toastDescription = data.evaluationValue 
+            ? `Votre estimation a été validée. Prix final : ${data.evaluationValue}€`
+            : 'Votre estimation a été validée par un administrateur.';
+        } else if (data.status === 'revision') {
+          toastTitle = 'Révision demandée';
+          toastDescription = 'Un administrateur a demandé une révision de votre estimation.';
+        } else if (data.status === 'grades_updated') {
+          toastTitle = 'Grades modifiés';
+          toastDescription = data.evaluationValue
+            ? `Les grades ont été ajustés. Nouveau prix : ${data.evaluationValue}€`
+            : 'Les grades de votre estimation ont été modifiés.';
+        }
+        
+        toast({
+          title: toastTitle,
+          description: toastDescription,
+        });
       });
       
       // Gérer les erreurs potentielles

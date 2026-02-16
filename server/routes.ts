@@ -1817,8 +1817,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         updatedAt: new Date(),
       });
       
-      // Notify client in database
-      await storage.createNotification({
+      // Create notification via notificationService (sends WebSocket real-time push)
+      await notificationService.createNotification({
         userId: tradeIn.userId,
         tradeInId: tradeInId,
         type: 'success',
@@ -1827,6 +1827,14 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         iconName: 'CheckCircle',
         priority: 'high',
         read: false,
+      });
+      
+      // Broadcast estimation update event for real-time data refresh
+      notificationService.broadcastToUser(tradeIn.userId, {
+        type: 'estimation_updated',
+        tradeInId: tradeInId,
+        status: 'validated',
+        evaluationValue: updatedTradeIn?.evaluationValue,
       });
       
       res.status(200).json(updatedTradeIn);
@@ -1860,8 +1868,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         updatedAt: new Date(),
       });
       
-      // Notify client in database
-      await storage.createNotification({
+      // Create notification via notificationService (sends WebSocket real-time push)
+      await notificationService.createNotification({
         userId: tradeIn.userId,
         tradeInId: tradeInId,
         type: 'warning',
@@ -1870,6 +1878,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         iconName: 'AlertTriangle',
         priority: 'high',
         read: false,
+      });
+      
+      // Broadcast estimation update event for real-time data refresh
+      notificationService.broadcastToUser(tradeIn.userId, {
+        type: 'estimation_updated',
+        tradeInId: tradeInId,
+        status: 'revision',
       });
       
       res.status(200).json(updatedTradeIn);
@@ -2001,6 +2016,28 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       });
       
       console.log(`[GradeOverride] Admin ${req.session.user.username} updated grades for trade-in #${tradeInId}: screen=${newScreenGrade}, case=${newCaseGrade}, newPrice=${finalPrice}`);
+      
+      // Create notification via notificationService (sends WebSocket real-time push)
+      await notificationService.createNotification({
+        userId: tradeIn.userId,
+        tradeInId: tradeInId,
+        type: 'info',
+        title: 'Grades modifiés',
+        message: `🔄 Les grades de votre estimation ont été modifiés par un administrateur. Nouveau prix : ${finalPrice}€`,
+        iconName: 'RefreshCw',
+        priority: 'high',
+        read: false,
+      });
+      
+      // Broadcast estimation update event for real-time data refresh
+      notificationService.broadcastToUser(tradeIn.userId, {
+        type: 'estimation_updated',
+        tradeInId: tradeInId,
+        status: 'grades_updated',
+        evaluationValue: finalPrice,
+        screenGrade: newScreenGrade,
+        caseGrade: newCaseGrade,
+      });
       
       res.status(200).json({
         success: true,
@@ -3544,5 +3581,9 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
   // Create HTTP server with the configured Express app
   const httpServer = createServer(app);
+  
+  // Initialize WebSocket notification service
+  notificationService.initialize(httpServer, '/ws/notifications');
+  
   return httpServer;
 }

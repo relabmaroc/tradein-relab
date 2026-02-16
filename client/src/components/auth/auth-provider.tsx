@@ -81,9 +81,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await apiRequest("GET", "/api/auth/me");
         if (res.status === 401) {
+          localStorage.removeItem('userId');
           return null;
         }
-        return await res.json();
+        const userData = await res.json();
+        if (userData?.id) {
+          localStorage.setItem('userId', String(userData.id));
+        }
+        return userData;
       } catch (error) {
         return null;
       }
@@ -103,15 +108,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: (user: User) => {
       queryClient.setQueryData(["/api/auth/me"], user);
+      localStorage.setItem('userId', String(user.id));
       toast({
         title: "Connexion réussie",
         description: `Bienvenue, ${user.username} !`,
       });
-      // Fermer la modale de connexion si elle est ouverte
       setIsLoginModalOpen(false);
-      
-      // Ne pas rediriger ici - laisser le composant RedirectionManager gérer
-      // Les utilisateurs seront redirigés automatiquement après connexion
     },
     onError: (error: Error) => {
       toast({
@@ -143,8 +145,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (loginRes.ok) {
         const loggedUser = await loginRes.json();
         queryClient.setQueryData(["/api/auth/me"], loggedUser);
+        if (loggedUser?.id) {
+          localStorage.setItem('userId', String(loggedUser.id));
+        }
         
-        // Rediriger vers la sélection de plan après inscription
         window.location.href = "/select-plan";
         
         toast({
@@ -166,6 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     try {
       await apiRequest("POST", "/api/auth/logout");
+      localStorage.removeItem('userId');
       queryClient.setQueryData(["/api/auth/me"], null);
       queryClient.invalidateQueries();
       toast({

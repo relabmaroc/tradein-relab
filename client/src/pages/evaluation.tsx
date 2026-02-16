@@ -603,6 +603,7 @@ export default function Evaluation() {
     if (tradeInData.partAnalysis && tradeInData.partAnalysis.length > 0) {
       // Fallback values si rules n'est pas chargé
       const defaultCosmeticDiscounts: Record<string, { screen: number; case: number }> = {
+        'A+': { screen: 0, case: 0 },
         'A': { screen: 0, case: 0 },
         'B': { screen: 5, case: 3 },
         'C': { screen: 10, case: 8 },
@@ -611,6 +612,7 @@ export default function Evaluation() {
       
       // Fonction pour obtenir le discount
       const getDiscount = (grade: string, type: 'screen' | 'case'): number => {
+        if (grade === 'A+') return 0;
         if (rules && rules.cosmetic) {
           const cosmeticRule = rules.cosmetic.find(r => r.grade === grade);
           return cosmeticRule ? (type === 'screen' ? cosmeticRule.screenDiscount : cosmeticRule.caseDiscount) : 0;
@@ -621,6 +623,7 @@ export default function Evaluation() {
       // Fonction pour convertir grade à score numérique
       const gradeToScore = (grade: string): number => {
         switch (grade) {
+          case 'A+': return 5;
           case 'A': return 4;
           case 'B': return 3;
           case 'C': return 2;
@@ -632,6 +635,7 @@ export default function Evaluation() {
       // Fonction pour convertir score numérique à grade
       const scoreToGrade = (score: number): string => {
         const rounded = Math.round(score);
+        if (rounded >= 5) return 'A+';
         if (rounded >= 4) return 'A';
         if (rounded >= 3) return 'B';
         if (rounded >= 2) return 'C';

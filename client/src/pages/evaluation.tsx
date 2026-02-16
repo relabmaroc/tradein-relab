@@ -454,7 +454,9 @@ export default function Evaluation() {
   }, [workflowSteps, currentStep]);
   
   // Recalculer le prix quand deviceInfo, checklist ou diagnostic changent
+  // Ne pas recalculer si on est en mode reprise (continueWithId) car le prix a été validé par l'admin
   useEffect(() => {
+    if (continueWithIdRef.current) return;
     if (!isPricingDataLoading && tradeInData.deviceInfo) {
       const valuationFactors = calculateValuationFactors(pricingRules);
       
@@ -482,6 +484,7 @@ export default function Evaluation() {
   
   // Recalculer avec batterie et rapport dès qu'ils sont disponibles
   useEffect(() => {
+    if (continueWithIdRef.current) return;
     if (
       tradeInData.reportData?.batteryCapacity !== undefined &&
       tradeInData.deviceInfo?.deviceModel

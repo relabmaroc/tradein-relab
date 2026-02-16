@@ -12,7 +12,8 @@ import {
   Laptop, 
   Smartphone, 
   Tablet,
-  ExternalLink
+  ExternalLink,
+  PlayCircle
 } from "lucide-react";
 import { Link } from "wouter";
 import { TradeIn } from "@shared/schema";
@@ -175,22 +176,31 @@ export default function TradeInTable({
                       {tradeIn.createdAt ? formatDate(tradeIn.createdAt) : 'N/A'}
                     </TableCell>
                     <TableCell className="text-right text-sm font-medium">
-                      {showActions && isAdmin && (tradeIn.status === 'pending' || tradeIn.status === 'pending_review') ? (
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className={tradeIn.status === 'pending_review' ? "bg-amber-50 border-amber-200 text-amber-700 mr-2" : "mr-2"}
-                          onClick={() => onValidateClick ? onValidateClick(tradeIn.id) : null}
-                        >
-                          {tradeIn.status === 'pending_review' ? "Review" : "Validate"}
-                        </Button>
-                      ) : (
+                      <div className="flex items-center justify-end gap-1">
+                        {showActions && isAdmin && (tradeIn.status === 'pending' || tradeIn.status === 'pending_review') ? (
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className={tradeIn.status === 'pending_review' ? "bg-amber-50 border-amber-200 text-amber-700" : ""}
+                            onClick={() => onValidateClick ? onValidateClick(tradeIn.id) : null}
+                          >
+                            {tradeIn.status === 'pending_review' ? "Review" : "Validate"}
+                          </Button>
+                        ) : null}
                         <Link href={`/trade-in/${tradeIn.id}`}>
                           <Button variant="link" size="sm" className="text-primary-600 hover:text-primary-900">
                             View
                           </Button>
                         </Link>
-                      )}
+                        {(tradeIn.evaluationStatus === 'validated' && tradeIn.status !== 'completed' && tradeIn.status !== 'declined') ? (
+                          <Link href={`/evaluation?continueWithId=${tradeIn.id}`}>
+                            <Button variant="default" size="sm" className="bg-green-600 hover:bg-green-700 text-white gap-1">
+                              <PlayCircle className="h-3.5 w-3.5" />
+                              Continuer
+                            </Button>
+                          </Link>
+                        ) : null}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

@@ -1878,6 +1878,151 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
   
+  // PATCH /api/estimations/:id/update-grades - Admin updates grades and recalculates price
+  app.patch('/api/estimations/:id/update-grades', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid estimation ID' });
+      }
+      
+      const { screenGrade, caseGrade } = req.body;
+      if (!screenGrade && !caseGrade) {
+        return res.status(400).json({ error: 'Au moins un grade (screenGrade ou caseGrade) est requis' });
+      }
+      
+      const validGrades = ['A+', 'A', 'B', 'C', 'D'];
+      if (screenGrade && !validGrades.includes(screenGrade)) {
+        return res.status(400).json({ error: `Grade écran invalide: ${screenGrade}` });
+      }
+      if (caseGrade && !validGrades.includes(caseGrade)) {
+        return res.status(400).json({ error: `Grade coque invalide: ${caseGrade}` });
+      }
+      
+      const tradeIn = await storage.getTradeIn(tradeInId);
+      if (!tradeIn) {
+        return res.status(404).json({ error: 'Estimation not found' });
+      }
+      
+      const newScreenGrade = screenGrade || tradeIn.screenGrade || 'A';
+      const newCaseGrade = caseGrade || tradeIn.caseGrade || 'A';
+      
+      const pricingFactors = tradeIn.pricingFactors as any;
+      if (!pricingFactors || !pricingFactors.basePrice) {
+        return res.status(400).json({ error: 'Pas de données de prix disponibles pour cette estimation' });
+      }
+      
+      const rules = await storage.getSimplePricingRules();
+      const cosmeticRules: Record<string, { screen: number; case: number }> = {
+        'A+': { screen: 0, case: 0 },
+        'A': { screen: 0, case: 0 },
+        'B': { screen: 5, case: 3 },
+        'C': { screen: 10, case: 8 },
+        'D': { screen: 15, case: 12 }
+      };
+      
+      if (rules && rules.cosmetic) {
+        for (const rule of rules.cosmetic) {
+          if (cosmeticRules[rule.grade]) {
+            cosmeticRules[rule.grade] = { screen: rule.screenDiscount, case: rule.caseDiscount };
+          }
+        }
+      }
+      
+      const basePrice = pricingFactors.basePrice;
+      const existingAdjustments = pricingFactors.adjustments || [];
+      
+      const nonCosmeticAdjustments = existingAdjustments.filter(
+        (adj: any) => adj.category !== 'cosmetic'
+      );
+      
+      const newCosmeticAdjustments: any[] = [];
+      
+      const screenDiscount = cosmeticRules[newScreenGrade]?.screen || 0;
+      if (screenDiscount > 0 && !tradeIn.screenCracked) {
+        newCosmeticAdjustments.push({
+          factor: `Grade cosmétique Écran (${newScreenGrade})`,
+          impact: screenDiscount,
+          isPercentage: true,
+          description: `Décote pour grade ${newScreenGrade} sur Écran`,
+          category: 'cosmetic'
+        });
+      }
+      
+      const caseDiscount = cosmeticRules[newCaseGrade]?.case || 0;
+      if (caseDiscount > 0) {
+        newCosmeticAdjustments.push({
+          factor: `Grade cosmétique Dos (${newCaseGrade})`,
+          impact: caseDiscount,
+          isPercentage: true,
+          description: `Décote pour grade ${newCaseGrade} sur Dos`,
+          category: 'cosmetic'
+        });
+      }
+      
+      const allAdjustments = [...newCosmeticAdjustments, ...nonCosmeticAdjustments];
+      
+      let finalPrice = basePrice;
+      for (const adj of allAdjustments) {
+        if (adj.isPercentage) {
+          finalPrice -= Math.round(basePrice * (adj.impact / 100));
+        } else {
+          finalPrice -= adj.impact;
+        }
+      }
+      
+      const repairCosts = pricingFactors.repairCosts || [];
+      for (const repair of repairCosts) {
+        finalPrice -= repair.cost || 0;
+      }
+      
+      finalPrice = Math.max(0, finalPrice);
+      const roundingInterval = rules?.roundingInterval || 10;
+      finalPrice = Math.round(finalPrice / roundingInterval) * roundingInterval;
+      
+      const newPricingFactors = {
+        ...pricingFactors,
+        adjustments: allAdjustments,
+        finalPrice,
+        adminGradeOverride: {
+          screenGrade: newScreenGrade,
+          caseGrade: newCaseGrade,
+          overriddenBy: req.session.user.username,
+          overriddenAt: new Date().toISOString()
+        }
+      };
+      
+      const updatedTradeIn = await storage.updateTradeIn(tradeInId, {
+        screenGrade: newScreenGrade,
+        caseGrade: newCaseGrade,
+        evaluationValue: finalPrice,
+        pricingFactors: newPricingFactors,
+        updatedAt: new Date(),
+      });
+      
+      console.log(`[GradeOverride] Admin ${req.session.user.username} updated grades for trade-in #${tradeInId}: screen=${newScreenGrade}, case=${newCaseGrade}, newPrice=${finalPrice}`);
+      
+      res.status(200).json({
+        success: true,
+        tradeIn: updatedTradeIn,
+        priceBreakdown: {
+          basePrice,
+          screenGrade: newScreenGrade,
+          caseGrade: newCaseGrade,
+          screenDiscount,
+          caseDiscount,
+          adjustments: allAdjustments,
+          repairCosts,
+          finalPrice,
+          previousPrice: tradeIn.evaluationValue
+        }
+      });
+    } catch (error) {
+      console.error('[GradeOverride] Error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
   // GET /api/estimations/pending - Get all pending estimations for admin
   app.get('/api/estimations/pending', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
     try {

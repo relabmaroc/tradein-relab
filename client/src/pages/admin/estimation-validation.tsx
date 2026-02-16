@@ -6,6 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { 
@@ -17,7 +24,9 @@ import {
   DollarSign,
   User,
   Calendar,
-  FileText
+  FileText,
+  Edit3,
+  RefreshCw
 } from 'lucide-react';
 
 export default function EstimationValidation() {
@@ -26,6 +35,9 @@ export default function EstimationValidation() {
   const { toast } = useToast();
   const [revisionComment, setRevisionComment] = useState('');
   const [showRevisionForm, setShowRevisionForm] = useState(false);
+  const [editScreenGrade, setEditScreenGrade] = useState<string | null>(null);
+  const [editCaseGrade, setEditCaseGrade] = useState<string | null>(null);
+  const [showGradeEditor, setShowGradeEditor] = useState(false);
 
   const { data: estimation, isLoading, error } = useQuery({
     queryKey: [`/api/trade-ins/${id}`],
@@ -76,6 +88,46 @@ export default function EstimationValidation() {
       });
     },
   });
+
+  const updateGradesMutation = useMutation({
+    mutationFn: async (grades: { screenGrade?: string; caseGrade?: string }) => {
+      return apiRequest('PATCH', `/api/estimations/${id}/update-grades`, grades);
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Grades mis à jour',
+        description: 'Les grades ont été modifiés et le prix recalculé',
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/trade-ins/${id}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/estimations/pending'] });
+      setShowGradeEditor(false);
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Erreur',
+        description: error.message || 'Impossible de mettre à jour les grades',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleUpdateGrades = () => {
+    const grades: { screenGrade?: string; caseGrade?: string } = {};
+    if (editScreenGrade && editScreenGrade !== estimation?.screenGrade) {
+      grades.screenGrade = editScreenGrade;
+    }
+    if (editCaseGrade && editCaseGrade !== estimation?.caseGrade) {
+      grades.caseGrade = editCaseGrade;
+    }
+    if (Object.keys(grades).length === 0) {
+      toast({
+        title: 'Aucun changement',
+        description: 'Les grades n\'ont pas été modifiés',
+      });
+      return;
+    }
+    updateGradesMutation.mutate(grades);
+  };
 
   const handleValidate = () => {
     if (window.confirm('Êtes-vous sûr de vouloir valider cette estimation ?')) {
@@ -206,6 +258,115 @@ export default function EstimationValidation() {
                 <div className="mt-4">
                   <div className="text-sm font-medium text-muted-foreground mb-2">Notes d'évaluation</div>
                   <div className="text-sm bg-muted p-3 rounded-md">{estimation.evaluationNotes}</div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Grades cosmétiques - Modification admin */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center">
+                  <Edit3 className="h-5 w-5 mr-2" />
+                  Grades cosmétiques
+                </CardTitle>
+                {estimation.evaluationStatus === 'pending' && !showGradeEditor && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditScreenGrade(estimation.screenGrade || 'A');
+                      setEditCaseGrade(estimation.caseGrade || 'A');
+                      setShowGradeEditor(true);
+                    }}
+                  >
+                    <Edit3 className="h-3 w-3 mr-1" />
+                    Modifier
+                  </Button>
+                )}
+              </div>
+              <CardDescription>
+                {showGradeEditor 
+                  ? 'Modifiez les grades pour recalculer le prix automatiquement' 
+                  : 'Grades actuels attribués par l\'analyse IA'}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {!showGradeEditor ? (
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-3 bg-muted rounded-lg text-center">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Écran</div>
+                    <div className="text-2xl font-bold">{estimation.screenGrade || '-'}</div>
+                  </div>
+                  <div className="p-3 bg-muted rounded-lg text-center">
+                    <div className="text-xs font-medium text-muted-foreground mb-1">Coque</div>
+                    <div className="text-2xl font-bold">{estimation.caseGrade || '-'}</div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm font-medium mb-1 block">Grade Écran</label>
+                      <Select value={editScreenGrade || 'A'} onValueChange={setEditScreenGrade}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="A+">A+ - Parfait</SelectItem>
+                          <SelectItem value="A">A - Excellent</SelectItem>
+                          <SelectItem value="B">B - Bon</SelectItem>
+                          <SelectItem value="C">C - Moyen</SelectItem>
+                          <SelectItem value="D">D - Mauvais</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium mb-1 block">Grade Coque</label>
+                      <Select value={editCaseGrade || 'A'} onValueChange={setEditCaseGrade}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="A+">A+ - Parfait</SelectItem>
+                          <SelectItem value="A">A - Excellent</SelectItem>
+                          <SelectItem value="B">B - Bon</SelectItem>
+                          <SelectItem value="C">C - Moyen</SelectItem>
+                          <SelectItem value="D">D - Mauvais</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowGradeEditor(false)}
+                      className="flex-1"
+                    >
+                      Annuler
+                    </Button>
+                    <Button
+                      onClick={handleUpdateGrades}
+                      disabled={updateGradesMutation.isPending}
+                      className="flex-1"
+                    >
+                      {updateGradesMutation.isPending ? (
+                        <>
+                          <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
+                          Recalcul...
+                        </>
+                      ) : (
+                        'Appliquer et recalculer'
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {(estimation.pricingFactors as any)?.adminGradeOverride && (
+                <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded text-xs text-amber-700">
+                  Grades modifiés par {(estimation.pricingFactors as any).adminGradeOverride.overriddenBy} le{' '}
+                  {new Date((estimation.pricingFactors as any).adminGradeOverride.overriddenAt).toLocaleDateString('fr-FR')}
                 </div>
               )}
             </CardContent>

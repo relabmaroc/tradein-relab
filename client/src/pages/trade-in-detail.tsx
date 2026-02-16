@@ -777,8 +777,8 @@ export default function TradeInDetail() {
               {tradeIn.evaluationStatus === 'validated' && !tradeIn.contractUrl && (
                 <Link href={`/evaluation?continueWithId=${tradeIn.id}`}>
                   <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
-                    <FileText className="mr-2 h-4 w-4" />
-                    Générer le contrat
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Continuer l'évaluation
                   </Button>
                 </Link>
               )}

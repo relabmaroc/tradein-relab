@@ -433,10 +433,10 @@ export default function Evaluation() {
       isPriceConditional: data.isPriceConditional || false,
     }));
 
-    setCurrentStep(6);
+    setCurrentStep(4);
     toast({
-      title: "Reprise du contrat",
-      description: `Estimation #${data.id} validée - vous pouvez maintenant générer le contrat.`,
+      title: "Estimation validée",
+      description: `Estimation #${data.id} validée - veuillez accepter ou refuser le prix proposé.`,
     });
   }, [continueTradeIn, continueWithIdParam, workflowSteps]);
 
@@ -2211,8 +2211,6 @@ export default function Evaluation() {
 
   // Handle evaluation acceptance - maintenant navigue vers l'étape 6 pour collecter les infos client
   const handleAcceptOffer = () => {
-    // Permettre l'acceptation de l'offre même avec iCloud activé
-    // La vérification iCloud se fera seulement au moment de la signature du contrat
     if (!isAuthenticated) {
       toast({
         title: "Authentication required",
@@ -2233,7 +2231,15 @@ export default function Evaluation() {
       return;
     }
     
-    // D'abord créer le trade-in, puis passer à la collecte des informations client
+    if (tradeInData.tradeInId && tradeInData.tradeInId !== 99999) {
+      toast({
+        title: "✅ Offre acceptée !",
+        description: "Passage aux informations client...",
+      });
+      setCurrentStep(5);
+      return;
+    }
+    
     createTradeInMutation.mutate({
       deviceType: deviceInfo.deviceType || 'unknown',
       deviceModel: deviceInfo.deviceModel || 'Unknown Device',

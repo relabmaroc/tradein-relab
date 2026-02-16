@@ -365,14 +365,20 @@ export default function TradeInDetail() {
                         <div className="border-t border-gray-200 pt-2">
                           <span className="text-xs text-gray-500 uppercase tracking-wide">Décotes appliquées</span>
                         </div>
-                        {(tradeIn as any).pricingFactors.adjustments.map((adj: any, index: number) => (
-                          <div key={index} className="flex justify-between items-center text-sm">
-                            <span className="text-gray-600">{adj.factor || adj.description}</span>
-                            <span className="text-red-600 font-medium">
-                              -{adj.percentage?.toFixed(2)}% ({Math.abs(adj.impact || 0).toFixed(0)} {tradeIn.currency})
-                            </span>
-                          </div>
-                        ))}
+                        {(tradeIn as any).pricingFactors.adjustments.map((adj: any, index: number) => {
+                          const basePrice = (tradeIn as any).pricingFactors.basePrice || 0;
+                          const isPercent = adj.isPercentage;
+                          const pct = isPercent ? adj.impact : ((adj.impact / basePrice) * 100);
+                          const amount = isPercent ? (basePrice * adj.impact / 100) : adj.impact;
+                          return (
+                            <div key={index} className="flex justify-between items-center text-sm">
+                              <span className="text-gray-600">{adj.factor || adj.description}</span>
+                              <span className="text-red-600 font-medium">
+                                -{pct?.toFixed(2)}% ({Math.abs(amount || 0).toFixed(0)} {tradeIn.currency})
+                              </span>
+                            </div>
+                          );
+                        })}
                       </>
                     )}
                     

@@ -39,26 +39,25 @@ export class EnhancedPriceCalculationService {
 
       const basePrice = devicePricing.basePrice;
 
-      // Get case grade discount (always applied)
-      const caseDiscountData = await storage.getGradeDiscountByTypeAndGrade('general', caseGrade);
+      // Get case grade discount from 'coque' type (always applied)
+      const caseDiscountData = await storage.getGradeDiscountByTypeAndGrade('coque', caseGrade);
       const caseDiscount = caseDiscountData?.discountPercentage || 0;
       const caseDeduction = Math.round(basePrice * (caseDiscount / 100));
 
       let result: ConditionalPriceResult;
 
       if (screenCracked) {
-        // Écran incassable: ignorer le grade écran, montrer le prix conditionnel
         result = {
           basePrice,
           withoutScreenGrade: Math.max(0, basePrice - caseDeduction),
-          screenGradeDeduction: 0, // Pas de déduction écran
-          finalPriceWithScreenGrade: 0, // À calculer séparément
+          screenGradeDeduction: 0,
+          finalPriceWithScreenGrade: 0,
           isBroken: true,
           discountPercentage: caseDiscount,
         };
       } else {
         // Écran intact: appliquer les deux grades
-        const screenDiscountData = await storage.getGradeDiscountByTypeAndGrade('general', screenGrade);
+        const screenDiscountData = await storage.getGradeDiscountByTypeAndGrade('ecran', screenGrade);
         const screenDiscount = screenDiscountData?.discountPercentage || 0;
         const screenDeduction = Math.round(basePrice * (screenDiscount / 100));
         
@@ -97,7 +96,7 @@ export class EnhancedPriceCalculationService {
       }
 
       const basePrice = devicePricing.basePrice;
-      const screenDiscountData = await storage.getGradeDiscountByTypeAndGrade('general', screenGrade);
+      const screenDiscountData = await storage.getGradeDiscountByTypeAndGrade('ecran', screenGrade);
       const screenDiscount = screenDiscountData?.discountPercentage || 0;
       const screenDeduction = Math.round(basePrice * (screenDiscount / 100));
 

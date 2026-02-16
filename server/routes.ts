@@ -3251,26 +3251,38 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
       const basePrice = devicePricing.basePrice;
 
-      // Calculate prices for each grade using configured grade discounts
+      // Calculate prices for each grade using configured grade discounts from DB
+      const allGradeDiscounts = await storage.getAllGradeDiscounts();
+      const gradeRules: Record<string, { screen: number; case: number }> = {
+        'A+': { screen: 0, case: 0 },
+        'A': { screen: 0, case: 0 },
+        'B': { screen: 5, case: 3 },
+        'C': { screen: 10, case: 8 },
+        'D': { screen: 15, case: 12 }
+      };
+      
+      for (const gd of allGradeDiscounts) {
+        if (!gradeRules[gd.grade]) {
+          gradeRules[gd.grade] = { screen: 0, case: 0 };
+        }
+        if (gd.type === 'ecran') {
+          gradeRules[gd.grade].screen = gd.discountPercentage;
+        } else if (gd.type === 'coque') {
+          gradeRules[gd.grade].case = gd.discountPercentage;
+        }
+      }
+      
       const grades = ['A+', 'A', 'B', 'C'];
       const priceByGrade: Record<string, number> = {};
       
       for (const grade of grades) {
-        // Try to get discount with type 'general' and grade as-is (keeps A+ and A separate)
-        const gradeData = await storage.getGradeDiscountByTypeAndGrade('general', grade);
-        let discountPercentage = gradeData?.discountPercentage || 0;
+        const screenDiscount = gradeRules[grade]?.screen || 0;
+        const caseDiscount = gradeRules[grade]?.case || 0;
+        const totalDiscount = screenDiscount + caseDiscount;
         
-        // Fallback: try without type if not found
-        if (!gradeData) {
-          const fallbackData = await storage.getGradeDiscountByGrade(grade);
-          discountPercentage = fallbackData?.discountPercentage || 0;
-        }
-        
-        // Calculate deduction and final price
-        const deduction = Math.round(basePrice * (discountPercentage / 100));
+        const deduction = Math.round(basePrice * (totalDiscount / 100));
         const finalPrice = Math.max(0, basePrice - deduction);
         
-        // Map grades to camelCase keys for frontend
         const key = grade === 'A+' ? 'gradeAPlus' : `grade${grade}`;
         priceByGrade[key] = finalPrice;
       }

@@ -358,11 +358,93 @@ export default function Evaluation() {
     return prevStep < 0 ? 0 : prevStep;
   };
   
+  // Gestion du paramètre continueWithId pour reprendre le flux contrat après validation admin
+  const continueWithIdRef = useRef(false);
+  const continueWithIdParam = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('continueWithId');
+    return id ? parseInt(id, 10) : null;
+  }, []);
+
+  const { data: continueTradeIn } = useQuery({
+    queryKey: [`/api/trade-ins/${continueWithIdParam}`],
+    enabled: !!continueWithIdParam && !isNaN(continueWithIdParam!),
+    staleTime: 0,
+    refetchOnMount: true,
+  });
+
+  useEffect(() => {
+    if (continueWithIdRef.current || !continueTradeIn || !continueWithIdParam) return;
+    if (!workflowSteps) return;
+    
+    continueWithIdRef.current = true;
+    const data = continueTradeIn as any;
+    
+    if (!data || !data.id) {
+      toast({
+        title: "Erreur",
+        description: "Impossible de charger les données de l'estimation.",
+        variant: "destructive",
+      });
+      setLocation('/mes-estimations');
+      return;
+    }
+
+    console.log(`[Evaluation] Reprise du flux contrat pour trade-in #${data.id}`);
+    
+    if (data.evaluationStatus !== 'validated') {
+      toast({
+        title: "Estimation non validée",
+        description: "Cette estimation n'a pas encore été validée par l'admin.",
+        variant: "destructive",
+      });
+      setLocation('/mes-estimations');
+      return;
+    }
+
+    if (workflowSteps.length > 0) {
+      const contractEnabled = workflowSteps.some((s: any) => s.stepId === 'contract_signature');
+      if (!contractEnabled) {
+        toast({
+          title: "Étape contrat désactivée",
+          description: "L'étape de génération de contrat n'est pas activée dans le workflow.",
+          variant: "destructive",
+        });
+        setLocation(`/trade-in/${data.id}`);
+        return;
+      }
+    }
+
+    setTradeInData(prev => ({
+      ...prev,
+      tradeInId: data.id,
+      deviceInfo: {
+        deviceType: data.deviceType || 'Apple',
+        deviceModel: data.deviceModel || '',
+        serialNumber: data.serialNumber || '',
+        storageCapacity: data.storageCapacity || '',
+      },
+      evaluationValue: data.evaluationValue || 0,
+      customerInfo: data.customerInfo || {},
+      signature: data.signature,
+      documentUrl: data.documentUrl,
+      skippedCosmeticSteps: data.skippedCosmeticSteps || [],
+      skippedFunctionalTests: data.skippedFunctionalTests || [],
+      isPriceConditional: data.isPriceConditional || false,
+    }));
+
+    setCurrentStep(6);
+    toast({
+      title: "Reprise du contrat",
+      description: `Estimation #${data.id} validée - vous pouvez maintenant générer le contrat.`,
+    });
+  }, [continueTradeIn, continueWithIdParam, workflowSteps]);
+
   // Corriger currentStep si on est sur une étape désactivée une fois les données chargées
   useEffect(() => {
+    if (continueWithIdRef.current) return;
     if (workflowSteps && workflowSteps.length > 0) {
       if (!isStepEnabled(currentStep)) {
-        // Si l'étape actuelle est désactivée, aller à la prochaine étape activée
         const nextEnabled = findNextEnabledStep(currentStep - 1);
         console.log(`[Workflow] Étape ${currentStep} désactivée, redirection vers étape ${nextEnabled}`);
         setCurrentStep(nextEnabled);

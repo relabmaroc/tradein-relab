@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useRoute, useLocation } from "wouter";
+import { useRoute, useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -773,6 +773,14 @@ export default function TradeInDetail() {
                     Photo de l'appareil
                   </a>
                 </Button>
+              )}
+              {tradeIn.evaluationStatus === 'validated' && !tradeIn.contractUrl && (
+                <Link href={`/evaluation?continueWithId=${tradeIn.id}`}>
+                  <Button className="w-full bg-green-600 hover:bg-green-700 text-white">
+                    <FileText className="mr-2 h-4 w-4" />
+                    Générer le contrat
+                  </Button>
+                </Link>
               )}
               {tradeIn.status === 'pending' && (
                 <Button variant="outline" className="w-full">

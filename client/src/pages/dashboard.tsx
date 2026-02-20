@@ -30,6 +30,7 @@ import TradeInTable from "@/components/dashboard/trade-in-table";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useUserCurrency } from "@/hooks/use-user-currency";
+import type { TradeIn } from "@shared/schema";
 
 export default function Dashboard() {
   const { isAuthenticated, openLoginModal } = useAuth();
@@ -49,8 +50,7 @@ export default function Dashboard() {
     }
   }, [isAuthenticated]);
 
-  // Fetch trade-ins for the current user
-  const { data: tradeIns, isLoading: isTradeInsLoading } = useQuery({
+  const { data: tradeIns, isLoading: isTradeInsLoading } = useQuery<TradeIn[]>({
     queryKey: ["/api/trade-ins"],
     enabled: isAuthenticated,
   });

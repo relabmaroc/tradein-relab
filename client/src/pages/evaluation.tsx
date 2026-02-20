@@ -3393,6 +3393,13 @@ export default function Evaluation() {
               isPriceConditional={isPriceConditional}
               skippedCosmeticSteps={tradeInData.skippedCosmeticSteps || []}
               skippedFunctionalTests={tradeInData.skippedFunctionalTests || []}
+              onStatusChange={(newStatus, newValue) => {
+                setTradeInData(prev => ({
+                  ...prev,
+                  evaluationStatus: newStatus,
+                  evaluationValue: newValue !== undefined ? newValue : prev.evaluationValue,
+                }));
+              }}
               onRedoSkippedSteps={() => {
                 // Guider l'utilisateur vers la première étape ignorée
                 // step 1 = cosmétique (GuidedPhotoCapture), step 2 = fonctionnel (SequentialFeatureTest)

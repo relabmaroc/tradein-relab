@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Check, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { PriceCalculationDetails } from './price-calculation-details';
 // Commentons la ligne qui provoque l'erreur car ce composant n'existe pas
 // import { ProcessingModeSelector } from '@/components/trade-in/processing-mode-selector';
@@ -47,6 +48,7 @@ interface EvaluationResultsProps {
   skippedCosmeticSteps?: string[]; // Étapes cosmétiques ignorées
   skippedFunctionalTests?: string[]; // Tests fonctionnels ignorés
   onRedoSkippedSteps?: () => void; // Callback pour refaire les étapes ignorées
+  onStatusChange?: (newStatus: string, newValue?: number) => void;
 }
 
 // Interface pour les résultats des tests de fonctionnalités
@@ -76,18 +78,39 @@ export default function EvaluationResults({
   isPriceConditional = false,
   skippedCosmeticSteps = [],
   skippedFunctionalTests = [],
-  onRedoSkippedSteps
+  onRedoSkippedSteps,
+  onStatusChange
 }: EvaluationResultsProps) {
-  // Charger la configuration de validation admin
+  const lastKnownStatusRef = useRef(evaluationStatus);
+
   const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({
     queryKey: ["/api/config/require-validation"],
   });
+
+  const { data: liveTradeIn } = useQuery<any>({
+    queryKey: ['/api/trade-ins', tradeInId],
+    queryFn: async () => {
+      const res = await fetch(`/api/trade-ins/${tradeInId}`, {
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error('Failed to fetch trade-in');
+      return res.json();
+    },
+    enabled: !!tradeInId && evaluationStatus === 'pending',
+    refetchInterval: 5000,
+  });
+
+  useEffect(() => {
+    if (liveTradeIn && liveTradeIn.evaluationStatus && liveTradeIn.evaluationStatus !== lastKnownStatusRef.current) {
+      lastKnownStatusRef.current = liveTradeIn.evaluationStatus;
+      onStatusChange?.(liveTradeIn.evaluationStatus, liveTradeIn.evaluationValue);
+    }
+  }, [liveTradeIn, onStatusChange]);
+
+  const currentStatus = liveTradeIn?.evaluationStatus || evaluationStatus;
+  const currentValue = liveTradeIn?.evaluationValue || evaluationValue;
   
-  // Déterminer si le prix doit être masqué
-  // Le prix est masqué seulement si :
-  // 1. La validation admin est activée ET
-  // 2. Le statut est "pending"
-  const shouldHidePrice = validationConfig?.requireAdminValidation && evaluationStatus === 'pending';
+  const shouldHidePrice = validationConfig?.requireAdminValidation && currentStatus === 'pending';
   
   const handleProcessed = (result: any) => {
     // After processing is complete through either real-time diagnostics or admin validation
@@ -218,7 +241,7 @@ export default function EvaluationResults({
                   Vous serez notifié dès que votre offre sera validée et le prix final sera affiché.
                 </p>
               </div>
-            ) : tradeInId && evaluationStatus === 'revision' ? (
+            ) : tradeInId && currentStatus === 'revision' ? (
               /* Trade-in en révision - demande de corrections */
               <div className="bg-orange-50 border border-orange-200 rounded-md p-6">
                 <div className="flex items-center space-x-3 mb-3">
@@ -251,7 +274,7 @@ export default function EvaluationResults({
               <>
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-medium text-gray-500">Valeur Trade-In :</span>
-                  <span className="text-3xl font-bold text-primary-600">{evaluationValue.toFixed(0)} DHS</span>
+                  <span className="text-3xl font-bold text-primary-600">{currentValue.toFixed(0)} DHS</span>
                 </div>
               </>
             ) : (
@@ -259,7 +282,7 @@ export default function EvaluationResults({
               <>
                 <div className="flex justify-between items-center">
                   <span className="text-sm font-medium text-gray-500">Valeur Trade-In :</span>
-                  <span className="text-3xl font-bold text-primary-600">{evaluationValue.toFixed(0)} DHS</span>
+                  <span className="text-3xl font-bold text-primary-600">{currentValue.toFixed(0)} DHS</span>
                 </div>
               </>
             )}
@@ -321,7 +344,7 @@ export default function EvaluationResults({
                 </div>
               </div>
             </div>
-          ) : tradeInId && !shouldHidePrice && evaluationStatus !== 'revision' ? (
+          ) : tradeInId && !shouldHidePrice && currentStatus !== 'revision' ? (
             /* Trade-in avec prix visible - boutons Accept/Decline */
             <div className="mt-6 border-t border-gray-200 pt-4">
               <div className="flex flex-col space-y-4">

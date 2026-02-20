@@ -91,6 +91,9 @@ export function NotificationBell() {
       
       notificationWebSocket.on('estimation_updated', (data: any) => {
         queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
+        if (data.tradeInId) {
+          queryClient.invalidateQueries({ queryKey: ['/api/trade-ins', data.tradeInId] });
+        }
         queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
         
         let toastTitle = 'Estimation mise à jour';

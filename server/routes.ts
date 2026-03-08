@@ -265,19 +265,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Setup session middleware using singleton storage's sessionStore
   // IMPORTANT: Configurer la session AVANT les routes qui utilisent authenticate
-  const isDev = process.env.NODE_ENV !== 'production';
   app.use(session({
     secret: process.env.SESSION_SECRET || 'tradein-evaluation-secret',
-    resave: true, // Force session save even if not modified
-    saveUninitialized: true, // Force cookie to be sent even for new sessions
-    proxy: true, // Replit utilise un proxy, donc on activate cette option
+    resave: false,
+    saveUninitialized: false,
+    proxy: true,
     cookie: { 
-      secure: !isDev, // Only require HTTPS in production, allow HTTP in development
+      secure: true,
       httpOnly: true,
-      sameSite: isDev ? 'lax' : 'none', // 'lax' for dev (HTTP), 'none' for prod (HTTPS)
+      sameSite: 'none',
       maxAge: 24 * 60 * 60 * 1000 // 24 hours
     },
-    store: storage.sessionStore // Use singleton storage's sessionStore
+    store: storage.sessionStore
   }));
   
   // Add current user middleware
@@ -362,7 +361,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.session.user = userWithoutPassword;
       
       console.log('[Auth] Registration successful for user:', newUser.username, 'shop:', newShop.id);
-      res.status(201).json(userWithoutPassword);
+      req.session.save((err) => {
+        if (err) {
+          console.error('[Auth] Session save error on registration:', err);
+          return res.status(500).json({ message: 'Session error' });
+        }
+        res.status(201).json(userWithoutPassword);
+      });
     } catch (error) {
       if (error instanceof ZodError) {
         console.log('[Auth] Invalid registration request format:', error.issues);
@@ -403,13 +408,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('[Auth] Login successful for user:', user.username);
       console.log('[Auth] Session ID:', req.sessionID);
-      console.log('[Auth] Session userId:', req.session.userId);
       
-      // Let express-session handle the cookie automatically
-      // Don't use session.save callback - it prevents the Set-Cookie header from being sent
-      console.log('[Auth] Session configured, sessionId:', req.sessionID, 'userId:', req.session.userId);
-      
-      res.status(200).json(userWithoutPassword);
+      req.session.save((err) => {
+        if (err) {
+          console.error('[Auth] Session save error:', err);
+          return res.status(500).json({ message: 'Session error' });
+        }
+        console.log('[Auth] Session saved, sessionId:', req.sessionID, 'userId:', req.session.userId);
+        res.status(200).json(userWithoutPassword);
+      });
     } catch (error) {
       if (error instanceof ZodError) {
         console.log('[Auth] Invalid login request format:', error.issues);

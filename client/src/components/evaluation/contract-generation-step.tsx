@@ -24,7 +24,8 @@ import {
   Eye,
   FileSignature,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  CreditCard
 } from "lucide-react";
 
 interface ContractGenerationStepProps {
@@ -426,6 +427,35 @@ export default function ContractGenerationStep({
             <p className="text-sm text-green-600 dark:text-green-300">Prix de rachat proposé</p>
           </div>
         </div>
+
+        {/* Modalités de paiement */}
+        {displayedCustomerInfo && (
+          displayedCustomerInfo.rib ||
+          displayedCustomerInfo.orangeMoneyNumber ||
+          displayedCustomerInfo.posSellerCode ||
+          displayedCustomerInfo.storeCode
+        ) && (
+          <div>
+            <h4 className="flex items-center gap-2 font-semibold mb-3">
+              <CreditCard className="h-4 w-4" />
+              Modalités de paiement
+            </h4>
+            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg space-y-2">
+              {displayedCustomerInfo?.rib && (
+                <p><span className="font-medium">RIB :</span> {displayedCustomerInfo.rib}</p>
+              )}
+              {displayedCustomerInfo?.orangeMoneyNumber && (
+                <p><span className="font-medium">Orange Money :</span> {displayedCustomerInfo.orangeMoneyNumber}</p>
+              )}
+              {displayedCustomerInfo?.posSellerCode && (
+                <p><span className="font-medium">Code vendeur POS :</span> {displayedCustomerInfo.posSellerCode}</p>
+              )}
+              {displayedCustomerInfo?.storeCode && (
+                <p><span className="font-medium">Code magasin :</span> {displayedCustomerInfo.storeCode}</p>
+              )}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

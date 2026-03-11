@@ -495,13 +495,22 @@ export const customerInfoSchema = z.object({
     provider: z.enum(['tesseract', 'server', 'gemini']),
     extractedAt: z.string().datetime()
   }).optional(),
-  verificationStatus: z.enum(['pending', 'verified']).default('pending')
+  verificationStatus: z.enum(['pending', 'verified']).default('pending'),
+  // Champs de paiement vendeur
+  rib: z.string().max(34).optional(),
+  orangeMoneyNumber: z.string().max(20).optional(),
+  posSellerCode: z.string().max(50).optional(),
+  storeCode: z.string().max(50).optional()
 });
 
 export const customerInfoInsertSchema = customerInfoSchema.partial({
   verificationStatus: true,
   idDocPhotoUrl: true,
-  ocr: true
+  ocr: true,
+  rib: true,
+  orangeMoneyNumber: true,
+  posSellerCode: true,
+  storeCode: true
 });
 
 export type CustomerInfo = z.infer<typeof customerInfoSchema>;

@@ -502,7 +502,55 @@ export async function generateContractDocument(
       doc.text(`Date : ${contractDate}`, buyerSigX + 5, sigSectionY + sigBoxHeight - 12);
       
       doc.y = sigSectionY + sigBoxHeight + 10;
-      
+
+      // Payment information section
+      const customerInfoData = customerInfo as any;
+      const hasPaymentInfo = customerInfoData?.rib || customerInfoData?.orangeMoneyNumber ||
+                             customerInfoData?.posSellerCode || customerInfoData?.storeCode;
+
+      if (hasPaymentInfo) {
+        doc.moveDown(0.5);
+
+        const payBoxY = doc.y;
+        const payBoxHeight = 10 + (customerInfoData?.rib ? 14 : 0) +
+                             (customerInfoData?.orangeMoneyNumber ? 14 : 0) +
+                             (customerInfoData?.posSellerCode ? 14 : 0) +
+                             (customerInfoData?.storeCode ? 14 : 0) + 10;
+
+        drawColoredBox(25, payBoxY, doc.page.width - 50, payBoxHeight, colors.accent, 6);
+        doc.strokeColor(colors.border)
+           .lineWidth(1)
+           .roundedRect(25, payBoxY, doc.page.width - 50, payBoxHeight, 6)
+           .stroke();
+
+        doc.fontSize(10)
+           .font('Helvetica-Bold')
+           .fillColor(colors.primary)
+           .text('Modalités de paiement', 35, payBoxY + 8);
+
+        let payY = payBoxY + 22;
+        doc.fontSize(9).font('Helvetica').fillColor(colors.text);
+
+        if (customerInfoData?.rib) {
+          doc.text(`RIB : ${customerInfoData.rib}`, 35, payY, { width: doc.page.width - 70 });
+          payY += 14;
+        }
+        if (customerInfoData?.orangeMoneyNumber) {
+          doc.text(`Orange Money : ${customerInfoData.orangeMoneyNumber}`, 35, payY, { width: doc.page.width - 70 });
+          payY += 14;
+        }
+        if (customerInfoData?.posSellerCode) {
+          doc.text(`Code vendeur POS : ${customerInfoData.posSellerCode}`, 35, payY, { width: doc.page.width - 70 });
+          payY += 14;
+        }
+        if (customerInfoData?.storeCode) {
+          doc.text(`Code magasin : ${customerInfoData.storeCode}`, 35, payY, { width: doc.page.width - 70 });
+          payY += 14;
+        }
+
+        doc.y = payBoxY + payBoxHeight + 10;
+      }
+
       // Add modern footer with separator line
       const footerY = doc.page.height - 60;
       

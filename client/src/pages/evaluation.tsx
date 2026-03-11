@@ -533,7 +533,11 @@ export default function Evaluation() {
         city: '',
         country: 'France'
       },
-      idNumber: ''
+      idNumber: '',
+      rib: '',
+      orangeMoneyNumber: '',
+      posSellerCode: '',
+      storeCode: ''
     }
   });
 
@@ -3785,6 +3789,93 @@ export default function Evaluation() {
                     )}
                   />
                   
+                  {/* Modalités de paiement */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium text-gray-900 flex items-center gap-2">
+                      <Zap className="h-5 w-5 text-blue-600" />
+                      Modalités de paiement
+                    </h3>
+                    <p className="text-sm text-gray-500">Renseignez au moins un mode de paiement pour le versement du montant de rachat.</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={customerInfoForm.control}
+                        name="rib"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>RIB (virement bancaire)</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                value={field.value ?? ''}
+                                placeholder="MA64 0000 0000 0000 0000 0000 00"
+                                data-testid="input-rib"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={customerInfoForm.control}
+                        name="orangeMoneyNumber"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Numéro Orange Money</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                value={field.value ?? ''}
+                                placeholder="06 XX XX XX XX"
+                                data-testid="input-orange-money"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={customerInfoForm.control}
+                        name="posSellerCode"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Code vendeur POS</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                value={field.value ?? ''}
+                                placeholder="POS-XXXX"
+                                data-testid="input-pos-seller-code"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={customerInfoForm.control}
+                        name="storeCode"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Code magasin</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                value={field.value ?? ''}
+                                placeholder="MAG-XXXX"
+                                data-testid="input-store-code"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+
                   {/* Boutons de navigation */}
                   <div className="flex justify-between pt-6 border-t">
                     <Button

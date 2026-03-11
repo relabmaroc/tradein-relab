@@ -1,0 +1,183 @@
+Before making any change, first scan the entire project structure and understand:
+
+current capture flow
+
+existing AI prompts
+
+pricing engine
+
+cosmetic analysis logic
+
+diagnostic module
+
+database structure
+
+Do NOT rewrite the application.
+
+You must only modify the capture flow logic.
+
+STRICT RULES
+
+Do NOT modify:
+
+cosmetic analysis prompts
+
+cosmetic grading logic
+
+pricing engine
+
+price calculation formula
+
+repair deduction logic
+
+database tables
+
+diagnostic module
+
+existing AI analysis for cosmetic photos
+
+The cosmetic capture workflow starting at Photo5 must remain exactly unchanged.
+
+GOAL
+
+Modify the identification phase of the capture flow so that the process follows a new guided workflow depending on the device brand.
+
+STEP 1 — ADD BRAND SELECTION
+
+Add a new step before device identification.
+
+User selects:
+
+Apple
+Samsung
+
+This determines which identification screens must be photographed.
+
+STEP 2 — IDENTIFICATION PHOTO FLOW
+
+The system must request 4 identification photos before the cosmetic workflow begins.
+
+After Photo4, the existing flow must resume starting from Photo5 (screen off cosmetic analysis).
+
+APPLE IDENTIFICATION PHOTOS
+
+Photo1 — Settings → General → About
+Extract:
+
+device_model
+
+storage_capacity
+
+serial_number
+
+Photo2 — IMEI screen
+Extract:
+
+imei_number
+
+Photo3 — Parts & Service History screen
+Extract:
+
+repair_history_status
+
+Photo4 — Battery Health screen
+Extract:
+
+battery_health_percentage
+
+Create AI extraction prompts for these 4 photos only.
+
+Do NOT modify any existing prompts used for cosmetic analysis.
+
+SAMSUNG IDENTIFICATION PHOTOS
+
+Photo1 — Settings → About phone
+Extract:
+
+device_model
+
+serial_number
+
+android_version
+
+Photo2 — Storage screen
+Extract:
+
+storage_capacity
+
+Photo3 — Device status screen
+Detect:
+
+Knox status
+
+root status
+
+abnormal system flags
+
+Photo4 — Battery information screen
+Extract:
+
+battery_health_percentage
+
+Create AI extraction prompts for these 4 photos only.
+
+AFTER PHOTO4
+
+The application must continue using the existing capture flow starting with:
+
+Photo5 — Screen OFF
+Photo6 — Bottom
+Photo7 — Right
+Photo8 — Left
+Photo9 — Top
+Photo10 — Back
+Photo11 — White screen
+
+Do not modify any prompts or analysis used for these steps.
+
+DATA OUTPUT
+
+Ensure the new identification flow still populates the same fields used by the pricing engine:
+
+device_model
+storage_capacity
+battery_health_percentage
+repair_history_status
+imei_number
+
+These fields must be passed to the existing pricing module exactly as before.
+
+FINAL STEPS (UNCHANGED)
+
+After diagnostics:
+
+Generate QR code.
+
+Proceed to contract generation.
+
+The contract must include:
+
+Seller information
+Device information
+Final price
+Transaction ID
+Date
+
+Payment fields:
+
+RIB
+Orange Money number
+POS Seller Code
+Store Code
+
+IMPLEMENTATION CONSTRAINT
+
+Modify only:
+
+capture flow controller
+
+brand selection step
+
+AI extraction prompts for Photo1–Photo4
+
+Everything else must remain untouched.

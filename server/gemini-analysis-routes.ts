@@ -66,8 +66,137 @@ const geminiUpload = multer({
   }
 });
 
+// Prompts d'identification Apple (Photo1 à Photo4)
+const APPLE_IDENTIFICATION_PROMPTS = {
+  'apple-about': `You are an expert at reading Apple device information screens. The user has photographed their iPhone/iPad Settings > General > About screen.
+
+Extract the following fields from the image. Return ONLY valid JSON, no extra text.
+
+{
+  "device_model": "Full device model name (e.g. iPhone 14 Pro Max)",
+  "storage_capacity": "Storage capacity as shown (e.g. 256 GB)",
+  "serial_number": "Serial number exactly as shown",
+  "software_version": "iOS version if visible, otherwise null",
+  "model_number": "Model number if visible (e.g. MQ9Y3ZD/A), otherwise null",
+  "extraction_confidence": "high|medium|low",
+  "notes": "Any relevant notes or issues with reading the screen"
+}
+
+If a field is not visible or cannot be read, use null. Be precise and extract text exactly as shown on screen.`,
+
+  'apple-imei': `You are an expert at reading Apple device IMEI screens. The user has photographed their iPhone IMEI screen (Settings > General > About, scrolled to IMEI section, or the *#06# dialer screen).
+
+Extract the following fields from the image. Return ONLY valid JSON, no extra text.
+
+{
+  "imei_number": "Primary IMEI number (15 digits)",
+  "imei2": "Secondary IMEI if present (dual SIM), otherwise null",
+  "meid": "MEID if visible, otherwise null",
+  "iccid": "ICCID if visible, otherwise null",
+  "extraction_confidence": "high|medium|low",
+  "notes": "Any relevant notes or issues with reading the screen"
+}
+
+If a field is not visible, use null. Extract the IMEI number exactly as shown, digits only (no spaces or dashes).`,
+
+  'apple-parts-history': `You are an expert at reading Apple Parts & Service History screens. The user has photographed their iPhone Settings > General > About > Parts and Service History screen.
+
+Extract the following fields from the image. Return ONLY valid JSON, no extra text.
+
+{
+  "repair_history_status": "overall status: 'Original' if all parts are genuine Apple, 'Changed' if any part has been replaced, 'Unknown' if cannot determine",
+  "screen_status": "'Original', 'Changed', or null if not visible",
+  "battery_status": "'Original', 'Changed', or null if not visible",
+  "camera_status": "'Original', 'Changed', or null if not visible",
+  "biometric_status": "'Original', 'Changed', or null if not visible (Face ID/Touch ID)",
+  "parts_list": ["list of all parts shown and their status as strings"],
+  "extraction_confidence": "high|medium|low",
+  "notes": "Any relevant notes or issues with reading the screen"
+}
+
+If the screen shows 'All components are genuine Apple components' or similar, set repair_history_status to 'Original'. If any component shows as replaced or non-genuine, set it to 'Changed'.`,
+
+  'apple-battery': `You are an expert at reading Apple battery health information screens. The user has photographed their iPhone Settings > Battery > Battery Health & Charging screen.
+
+Extract the following fields from the image. Return ONLY valid JSON, no extra text.
+
+{
+  "battery_health_percentage": numeric value only (e.g. 87 for 87%), or null if not visible,
+  "battery_condition": "Normal|Service Recommended|Unknown Peak Performance|null",
+  "optimized_charging": true or false or null,
+  "maximum_capacity": "percentage string as shown e.g. '87%', or null",
+  "extraction_confidence": "high|medium|low",
+  "notes": "Any relevant notes or issues with reading the screen"
+}
+
+Extract the Maximum Capacity percentage as a number. If it shows '87%', return 87 as battery_health_percentage.`
+};
+
+// Prompts d'identification Samsung (Photo1 à Photo4)
+const SAMSUNG_IDENTIFICATION_PROMPTS = {
+  'samsung-about': `You are an expert at reading Samsung device information screens. The user has photographed their Android Settings > About phone screen.
+
+Extract the following fields from the image. Return ONLY valid JSON, no extra text.
+
+{
+  "device_model": "Full device model name (e.g. Samsung Galaxy S23 Ultra)",
+  "model_number": "Model number if visible (e.g. SM-S918B), otherwise null",
+  "serial_number": "Serial number exactly as shown, otherwise null",
+  "android_version": "Android version number (e.g. 14), otherwise null",
+  "one_ui_version": "One UI version if visible, otherwise null",
+  "build_number": "Build number if visible, otherwise null",
+  "extraction_confidence": "high|medium|low",
+  "notes": "Any relevant notes or issues with reading the screen"
+}
+
+If a field is not visible or cannot be read, use null. Be precise and extract text exactly as shown on screen.`,
+
+  'samsung-storage': `You are an expert at reading Samsung device storage information screens. The user has photographed their Android Settings > Device care > Storage or Settings > Battery and device care > Storage screen.
+
+Extract the following fields from the image. Return ONLY valid JSON, no extra text.
+
+{
+  "storage_capacity": "Total storage capacity (e.g. '256 GB', '512 GB'), or null if not visible",
+  "storage_used": "Used storage amount if visible, otherwise null",
+  "storage_available": "Available storage amount if visible, otherwise null",
+  "extraction_confidence": "high|medium|low",
+  "notes": "Any relevant notes or issues with reading the screen"
+}
+
+Extract the total storage capacity exactly as shown. If the screen shows '256 GB total', return '256 GB'.`,
+
+  'samsung-device-status': `You are an expert at reading Samsung device security and status screens. The user has photographed their Samsung device status screen (Settings > About phone > Status, or Knox information screen, or Device security screen).
+
+Analyze the image and extract the following security information. Return ONLY valid JSON, no extra text.
+
+{
+  "knox_status": "Normal|Triggered|Not Available|null - Knox warranty bit status",
+  "root_status": "Not Rooted|Rooted|Unknown|null",
+  "official_status": "Official|Modified|Unknown|null - whether firmware is official Samsung",
+  "warranty_status": "Valid|Voided|Unknown|null",
+  "abnormal_flags": ["list any abnormal system flags detected, empty array if none"],
+  "device_status": "Normal|Abnormal|Unknown",
+  "extraction_confidence": "high|medium|low",
+  "notes": "Any relevant notes or issues with reading the screen. Note if Knox is triggered (irreversible modification flag)."
+}`,
+
+  'samsung-battery': `You are an expert at reading Samsung battery information screens. The user has photographed their Android Settings > Battery or Settings > Device care > Battery screen.
+
+Extract the following fields from the image. Return ONLY valid JSON, no extra text.
+
+{
+  "battery_health_percentage": numeric value only (e.g. 85 for 85%), or null if not shown as percentage,
+  "battery_status": "Good|Fair|Poor|null",
+  "battery_capacity_mah": numeric mAh value if visible, otherwise null,
+  "current_level": numeric percentage of current charge level (e.g. 73), or null,
+  "charging_status": "Charging|Not Charging|null",
+  "extraction_confidence": "high|medium|low",
+  "notes": "Any relevant notes. Note: Samsung may not always show health as a percentage - describe what is visible."
+}`
+};
+
 // Prompts spécifiques pour chaque type d'analyse
-const ANALYSIS_PROMPTS = {
+const ANALYSIS_PROMPTS: Record<string, string> = {
   // Analyse d'écran - utilise directement le prompt détaillé importé
   screen: DETAILED_ANALYSIS_PROMPT,
   
@@ -117,6 +246,12 @@ const ANALYSIS_PROMPTS = {
   }
   `,
   
+  // Prompts d'identification Apple
+  ...APPLE_IDENTIFICATION_PROMPTS,
+
+  // Prompts d'identification Samsung
+  ...SAMSUNG_IDENTIFICATION_PROMPTS,
+
   // Analyse des performances et fonctionnalités à travers l'écran allumé
   screen_on: `
   Agissez en tant qu'expert en évaluation de l'état fonctionnel des écrans de smartphone. Analysez l'image fournie d'un écran allumé.

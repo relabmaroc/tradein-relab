@@ -89,6 +89,8 @@ import DeviceTestCapture from "@/components/device-verification/device-test-capt
 import { DiagnosticQRScanner } from "@/components/device-verification/diagnostic-qr-scanner";
 import ContractGenerationStep from "@/components/evaluation/contract-generation-step";
 import { DeviceReport } from "@/types/report";
+import BrandSelectionStep from "@/components/evaluation/brand-selection-step";
+import IdentificationPhotoCapture, { IdentificationData } from "@/components/evaluation/identification-photo-capture";
 
 // Define types for our evaluation flow
 interface DeviceInfo {
@@ -247,6 +249,9 @@ export default function Evaluation() {
   const idVideoRef = useRef<HTMLVideoElement>(null);
   const idCanvasRef = useRef<HTMLCanvasElement>(null);
   
+  // State pour sélection de marque (nouvelle étape avant identification)
+  const [selectedBrand, setSelectedBrand] = useState<'Apple' | 'Samsung' | null>(null);
+
   // State pour écran incassable
   const [screenCracked, setScreenCracked] = useState(false);
   const [screenGrade, setScreenGrade] = useState('A');
@@ -2616,126 +2621,104 @@ export default function Evaluation() {
       <Card className="shadow overflow-hidden">
         <CardContent className="px-4 py-5 sm:p-6">
           {/* Étape 1: Vérification de sécurité - Analyse du rapport */}
-          {currentStep === 0 && (
+          {currentStep === 0 && !selectedBrand && (
             <div className="space-y-6">
-              <div className="mb-6">
-                <h2 className="text-2xl font-bold text-blue-800 mb-2">🔵 Étape 1 : Vérification de sécurité</h2>
-                <p className="text-blue-600">Analyse du rapport de sécurité et vérification de l'éligibilité de l'appareil</p>
+              <div className="mb-2">
+                <h2 className="text-2xl font-bold text-blue-800 mb-2">🔵 Étape 1 : Identification de l'appareil</h2>
+                <p className="text-blue-600">Sélectionnez la marque pour démarrer le processus d'identification guidé</p>
               </div>
-              <ReportAnalysis
-                initialReportData={tradeInData.reportData || null}
-                initialImageUrl={tradeInData.lastUploadedReportImage || null}
-                onAnalysisComplete={(reportData, imageUrl) => {
-                  console.log("📋 [Step 1] Rapport analysé:", reportData);
-                  console.log("🔍 [Step 1] Model extrait:", reportData.model);
-                  console.log("📱 [Step 1] Type de model:", typeof reportData.model, "Longueur:", reportData.model?.length);
-                  
-                  // Helper pour mapper l'authenticité aux status
-                  const getAuthStatus = (auth: string | undefined): 'success' | 'failure' | 'pending' => {
-                    if (auth === 'Original') return 'success';
-                    if (auth === 'Changé') return 'failure';
-                    if (auth === 'Décision utilisateur requise') return 'pending';
-                    return 'failure';
-                  };
-                  
-                  // Création des données de test pour l'évaluation finale avec nouvelles informations
-                  const batteryCapacityNum = typeof reportData.batteryCapacity === 'string' ? parseInt(reportData.batteryCapacity, 10) : reportData.batteryCapacity;
+              <BrandSelectionStep
+                onSelect={(brand) => {
+                  setSelectedBrand(brand);
+                }}
+              />
+            </div>
+          )}
+
+          {currentStep === 0 && selectedBrand && (
+            <div className="space-y-4">
+              <div className="hidden md:block mb-4">
+                <h2 className="text-2xl font-bold text-blue-800 mb-2">🔵 Étape 1 : Identification — {selectedBrand}</h2>
+                <p className="text-blue-600">Photographiez les 4 écrans d'identification pour extraire les informations de l'appareil</p>
+              </div>
+              <IdentificationPhotoCapture
+                brand={selectedBrand}
+                onBack={() => setSelectedBrand(null)}
+                onComplete={(data: IdentificationData) => {
+                  console.log("📋 [Identification] Données extraites:", data);
+
+                  const batteryHealth = data.battery_health_percentage
+                    ? `${data.battery_health_percentage}%`
+                    : 'Non extrait';
+
+                  const repairHistory = data.repair_history_status || 'Non vérifié';
+
                   const testResults: TestResult[] = [
-                    { name: 'Niveau batterie', status: batteryCapacityNum > 80 ? 'success' : 'failure', details: `${reportData.batteryCapacity}% (Battery Life)` },
-                    { name: 'Écran original', status: getAuthStatus(reportData.componentAuthenticity?.ecran), details: reportData.componentAuthenticity?.ecran || 'Non vérifié' },
-                    { name: 'Caméra arrière', status: getAuthStatus(reportData.componentAuthenticity?.cameraArriere), details: reportData.componentAuthenticity?.cameraArriere || 'Non vérifié' },
-                    { name: 'Caméra avant', status: getAuthStatus(reportData.componentAuthenticity?.cameraAvant), details: reportData.componentAuthenticity?.cameraAvant || 'Non vérifié' },
-                    { name: 'Batterie originale', status: getAuthStatus(reportData.componentAuthenticity?.batterie), details: reportData.componentAuthenticity?.batterie || 'Non vérifié' },
-                    { name: 'Bluetooth', status: getAuthStatus(reportData.componentAuthenticity?.bluetooth), details: reportData.componentAuthenticity?.bluetooth || 'Non vérifié' },
-                    { name: 'WiFi', status: getAuthStatus(reportData.componentAuthenticity?.wifi), details: reportData.componentAuthenticity?.wifi || 'Non vérifié' },
-                    { name: 'Cellular', status: getAuthStatus(reportData.componentAuthenticity?.cellular), details: reportData.componentAuthenticity?.cellular || 'Non vérifié' },
-                    { name: 'Carte mère', status: getAuthStatus(reportData.componentAuthenticity?.carteMere), details: reportData.componentAuthenticity?.carteMere || 'Non vérifié' },
-                    { name: 'Serial Number', status: getAuthStatus(reportData.componentAuthenticity?.serialNumber), details: reportData.componentAuthenticity?.serialNumber || 'Non vérifié' },
-                    { name: 'Stockage disponible', status: reportData.storagePercentage < 90 ? 'success' : 'failure', details: `${reportData.storageAvailable}GB libre` },
-                    { name: 'Verrou iCloud', status: reportData.securityStatus?.iCloudLock === 'Unlocked' ? 'success' : 'failure', details: reportData.securityStatus?.iCloudLock || 'Non vérifié' }
+                    {
+                      name: 'Santé batterie',
+                      status: (data.battery_health_percentage ?? 0) >= 80 ? 'success' : 'failure',
+                      details: batteryHealth
+                    },
+                    {
+                      name: 'Historique réparations',
+                      status: data.repair_history_status === 'Original' ? 'success' : data.repair_history_status ? 'failure' : 'pending',
+                      details: repairHistory
+                    },
+                    ...(data.imei_number ? [{
+                      name: 'IMEI',
+                      status: 'success' as const,
+                      details: data.imei_number
+                    }] : []),
+                    ...(data.knox_status ? [{
+                      name: 'Knox',
+                      status: data.knox_status === 'Normal' ? 'success' as const : 'failure' as const,
+                      details: data.knox_status
+                    }] : []),
+                    ...(data.root_status ? [{
+                      name: 'Root',
+                      status: data.root_status === 'Not Rooted' ? 'success' as const : 'failure' as const,
+                      details: data.root_status
+                    }] : [])
                   ];
-                  
-                  // Organisation des tests par catégorie avec nouvelles informations
-                  const structuredTestResults = {
-                    "Batterie": [
-                      testResults.find(t => t.name === 'Niveau batterie'),
-                      testResults.find(t => t.name === 'Batterie originale')
-                    ].filter((test): test is TestResult => test !== undefined),
-                    "Écran": [
-                      testResults.find(t => t.name === 'Écran original')
-                    ].filter((test): test is TestResult => test !== undefined),
-                    "Caméras": [
-                      testResults.find(t => t.name === 'Caméra arrière'),
-                      testResults.find(t => t.name === 'Caméra avant')
-                    ].filter((test): test is TestResult => test !== undefined),
-                    "Connectivité": [
-                      testResults.find(t => t.name === 'Bluetooth'),
-                      testResults.find(t => t.name === 'WiFi'),
-                      testResults.find(t => t.name === 'Cellular')
-                    ].filter((test): test is TestResult => test !== undefined),
-                    "Composants": [
-                      testResults.find(t => t.name === 'Carte mère'),
-                      testResults.find(t => t.name === 'Serial Number')
-                    ].filter((test): test is TestResult => test !== undefined),
-                    "Stockage": [
-                      testResults.find(t => t.name === 'Stockage disponible')
-                    ].filter((test): test is TestResult => test !== undefined),
-                    "Sécurité": [
-                      testResults.find(t => t.name === 'Verrou iCloud')
-                    ].filter((test): test is TestResult => test !== undefined)
+
+                  const structuredTestResults: Record<string, TestResult[]> = {
+                    "Batterie": testResults.filter(t => t.name === 'Santé batterie'),
+                    "Sécurité": testResults.filter(t => ['Historique réparations', 'Knox', 'Root'].includes(t.name)),
+                    "Identité": testResults.filter(t => t.name === 'IMEI')
                   };
-                  
-                  // Set device info first so we can calculate price
+
                   const deviceInfoData = {
-                    deviceType: 'Apple',
-                    deviceModel: reportData.model || '',
-                    serialNumber: reportData.serial || '',
+                    deviceType: data.brand,
+                    deviceModel: data.device_model || '',
+                    serialNumber: data.serial_number || '',
+                    imei: data.imei_number || '',
                     specifications: {
-                      'Modèle': reportData.model || '',
-                      'Couleur': reportData.color || '',
-                      'Capacité': reportData.capacity || '',
-                      'Sales Model': reportData.salesModel || '',
-                      'Sales Area': reportData.salesArea || '',
-                      'Model Number': reportData.modelNumber || '',
-                      'iOS Version': reportData.ios || '',
-                      'Batterie': reportData.batteryHealth || '',
-                      'Niveau batterie': `${reportData.batteryCapacity}%`,
-                      'Stockage': `${reportData.storageTotal}GB (${reportData.storagePercentage}% utilisé)`,
-                      'IMEI': reportData.imei || ''
+                      'Modèle': data.device_model || '',
+                      'Capacité': data.storage_capacity || '',
+                      'Numéro de série': data.serial_number || '',
+                      'IMEI': data.imei_number || '',
+                      'Batterie': batteryHealth,
+                      'Réparations': repairHistory,
+                      ...(data.android_version ? { 'Android': data.android_version } : {}),
+                      ...(data.knox_status ? { 'Knox': data.knox_status } : {}),
+                      ...(data.root_status ? { 'Root': data.root_status } : {})
                     },
                     condition: 'Good'
                   };
-                  
-                  setTradeInData(prev => {
-                    const updatedData = {
-                      ...prev,
-                      deviceInfo: deviceInfoData,
-                      reportData: reportData,
-                      lastUploadedReportImage: imageUrl || null,
-                      testResults: testResults,
-                      structuredTestResults: structuredTestResults
-                      // NE PAS fixer evaluationValue ici - laisser le useEffect-Battery la calculer avec les ajustements!
-                    };
-                    
-                    console.log("💾 [Step 1] tradeInData MIS À JOUR avec deviceModel:", updatedData.deviceInfo.deviceModel);
-                    console.log("💾 [Step 1] Full deviceInfo:", updatedData.deviceInfo);
-                    
-                    return updatedData;
-                  });
-                }}
-                onContinue={() => {
-                  // Passer à l'étape de photographie même si l'analyse est en cours (background)
-                  setCurrentStep(1);
-                  
+
+                  setTradeInData(prev => ({
+                    ...prev,
+                    deviceInfo: deviceInfoData,
+                    testResults,
+                    structuredTestResults
+                  }));
+
+                  const nextStep = findNextEnabledStep(0);
+                  setCurrentStep(nextStep);
                   toast({
-                    title: "Analyse en cours",
-                    description: "L'analyse continue en arrière-plan. Passons à la prochaine étape.",
+                    title: "Identification terminée",
+                    description: `${data.brand} ${data.device_model || ''} identifié. Passons à l'analyse cosmétique.`
                   });
-                }}
-                onSkip={() => setCurrentStep(1)}
-                onBack={() => {
-                  // Rester à l'étape 0 ou retourner si c'est depuis une autre page
-                  console.log('Back button clicked from report analysis');
                 }}
               />
             </div>

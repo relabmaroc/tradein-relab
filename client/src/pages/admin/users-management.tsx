@@ -53,6 +53,7 @@ interface User {
   creditsUsed: number;
   shopId: number | null;
   managerId: number | null;
+  buyerProfile?: { posSellerCode?: string; storeCode?: string } | null;
 }
 
 const createUserSchema = z.object({
@@ -61,6 +62,8 @@ const createUserSchema = z.object({
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
   role: z.enum(["commercial", "manager"]),
   phone: z.string().optional(),
+  posSellerCode: z.string().max(50).optional(),
+  storeCode: z.string().max(50).optional(),
 });
 
 const updateUserSchema = z.object({
@@ -69,6 +72,8 @@ const updateUserSchema = z.object({
   role: z.enum(["commercial", "manager"]).optional(),
   isActive: z.boolean().optional(),
   phone: z.string().optional(),
+  posSellerCode: z.string().max(50).optional(),
+  storeCode: z.string().max(50).optional(),
 });
 
 type CreateUserInput = z.infer<typeof createUserSchema>;
@@ -98,7 +103,12 @@ export default function UsersManagement() {
 
   const createUserMutation = useMutation({
     mutationFn: async (data: CreateUserInput) => {
-      const response = await apiRequest('POST', '/api/shop/users', data);
+      const { posSellerCode, storeCode, ...rest } = data;
+      const payload: any = { ...rest };
+      if (posSellerCode || storeCode) {
+        payload.buyerProfile = { posSellerCode, storeCode };
+      }
+      const response = await apiRequest('POST', '/api/shop/users', payload);
       return response.json();
     },
     onSuccess: () => {
@@ -126,7 +136,12 @@ export default function UsersManagement() {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, data }: { userId: number; data: UpdateUserInput }) => {
-      const response = await apiRequest('PATCH', `/api/shop/users/${userId}`, data);
+      const { posSellerCode, storeCode, ...rest } = data;
+      const payload: any = { ...rest };
+      if (posSellerCode !== undefined || storeCode !== undefined) {
+        payload.buyerProfile = { posSellerCode, storeCode };
+      }
+      const response = await apiRequest('PATCH', `/api/shop/users/${userId}`, payload);
       return response.json();
     },
     onSuccess: () => {
@@ -199,6 +214,8 @@ export default function UsersManagement() {
       email: user.email,
       role: user.role as "commercial" | "manager",
       isActive: user.isActive,
+      posSellerCode: user.buyerProfile?.posSellerCode || '',
+      storeCode: user.buyerProfile?.storeCode || '',
     });
     setIsEditDialogOpen(true);
   };
@@ -318,6 +335,37 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                <div className="border-t pt-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Codes POS &amp; Magasin</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={createForm.control}
+                      name="posSellerCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Code vendeur POS</FormLabel>
+                          <FormControl>
+                            <Input placeholder="POS-XXXX" {...field} value={field.value ?? ''} data-testid="input-pos-seller-code" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={createForm.control}
+                      name="storeCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Code magasin</FormLabel>
+                          <FormControl>
+                            <Input placeholder="MAG-XXXX" {...field} value={field.value ?? ''} data-testid="input-store-code" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
                 <DialogFooter>
                   <Button
                     type="button"
@@ -502,6 +550,37 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                <div className="border-t pt-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Codes POS &amp; Magasin</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={editForm.control}
+                      name="posSellerCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Code vendeur POS</FormLabel>
+                          <FormControl>
+                            <Input placeholder="POS-XXXX" {...field} value={field.value ?? ''} data-testid="input-edit-pos-seller-code" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={editForm.control}
+                      name="storeCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Code magasin</FormLabel>
+                          <FormControl>
+                            <Input placeholder="MAG-XXXX" {...field} value={field.value ?? ''} data-testid="input-edit-store-code" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
                 <DialogFooter>
                   <Button
                     type="button"

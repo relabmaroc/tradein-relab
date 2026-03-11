@@ -535,9 +535,7 @@ export default function Evaluation() {
       },
       idNumber: '',
       rib: '',
-      orangeMoneyNumber: '',
-      posSellerCode: '',
-      storeCode: ''
+      orangeMoneyNumber: ''
     }
   });
 
@@ -3836,43 +3834,6 @@ export default function Evaluation() {
                         )}
                       />
 
-                      <FormField
-                        control={customerInfoForm.control}
-                        name="posSellerCode"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Code vendeur POS</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                value={field.value ?? ''}
-                                placeholder="POS-XXXX"
-                                data-testid="input-pos-seller-code"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={customerInfoForm.control}
-                        name="storeCode"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Code magasin</FormLabel>
-                            <FormControl>
-                              <Input
-                                {...field}
-                                value={field.value ?? ''}
-                                placeholder="MAG-XXXX"
-                                data-testid="input-store-code"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
                     </div>
                   </div>
 

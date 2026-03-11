@@ -496,11 +496,9 @@ export const customerInfoSchema = z.object({
     extractedAt: z.string().datetime()
   }).optional(),
   verificationStatus: z.enum(['pending', 'verified']).default('pending'),
-  // Champs de paiement vendeur
+  // Champs de paiement vendeur (RIB et Orange Money)
   rib: z.string().max(34).optional(),
-  orangeMoneyNumber: z.string().max(20).optional(),
-  posSellerCode: z.string().max(50).optional(),
-  storeCode: z.string().max(50).optional()
+  orangeMoneyNumber: z.string().max(20).optional()
 });
 
 export const customerInfoInsertSchema = customerInfoSchema.partial({
@@ -508,9 +506,7 @@ export const customerInfoInsertSchema = customerInfoSchema.partial({
   idDocPhotoUrl: true,
   ocr: true,
   rib: true,
-  orangeMoneyNumber: true,
-  posSellerCode: true,
-  storeCode: true
+  orangeMoneyNumber: true
 });
 
 export type CustomerInfo = z.infer<typeof customerInfoSchema>;
@@ -532,13 +528,17 @@ export const buyerProfileSchema = z.object({
   signerName: z.string().min(2, "Le nom du signataire doit contenir au moins 2 caractères").max(100).optional(),
   signerTitle: z.string().min(2, "Le titre du signataire doit contenir au moins 2 caractères").max(100).optional(),
   logoUrl: z.string().url("L'URL du logo doit être valide").optional(),
-  currency: z.string().default("EUR") // Currency code (EUR, DHS, etc.)
+  currency: z.string().default("EUR"), // Currency code (EUR, DHS, etc.)
+  posSellerCode: z.string().max(50).optional(), // Code vendeur POS rattaché au compte
+  storeCode: z.string().max(50).optional()      // Code magasin rattaché au compte
 });
 
 export const buyerProfileInsertSchema = buyerProfileSchema.partial({
   signerName: true,
   signerTitle: true,
-  logoUrl: true
+  logoUrl: true,
+  posSellerCode: true,
+  storeCode: true
 });
 
 export type BuyerProfile = z.infer<typeof buyerProfileSchema>;

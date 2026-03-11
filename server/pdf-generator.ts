@@ -505,8 +505,9 @@ export async function generateContractDocument(
 
       // Payment information section
       const customerInfoData = customerInfo as any;
+      const buyerProfileData = buyerProfile as any;
       const hasPaymentInfo = customerInfoData?.rib || customerInfoData?.orangeMoneyNumber ||
-                             customerInfoData?.posSellerCode || customerInfoData?.storeCode;
+                             buyerProfileData?.posSellerCode || buyerProfileData?.storeCode;
 
       if (hasPaymentInfo) {
         doc.moveDown(0.5);
@@ -514,8 +515,8 @@ export async function generateContractDocument(
         const payBoxY = doc.y;
         const payBoxHeight = 10 + (customerInfoData?.rib ? 14 : 0) +
                              (customerInfoData?.orangeMoneyNumber ? 14 : 0) +
-                             (customerInfoData?.posSellerCode ? 14 : 0) +
-                             (customerInfoData?.storeCode ? 14 : 0) + 10;
+                             (buyerProfileData?.posSellerCode ? 14 : 0) +
+                             (buyerProfileData?.storeCode ? 14 : 0) + 10;
 
         drawColoredBox(25, payBoxY, doc.page.width - 50, payBoxHeight, colors.accent, 6);
         doc.strokeColor(colors.border)
@@ -539,12 +540,12 @@ export async function generateContractDocument(
           doc.text(`Orange Money : ${customerInfoData.orangeMoneyNumber}`, 35, payY, { width: doc.page.width - 70 });
           payY += 14;
         }
-        if (customerInfoData?.posSellerCode) {
-          doc.text(`Code vendeur POS : ${customerInfoData.posSellerCode}`, 35, payY, { width: doc.page.width - 70 });
+        if (buyerProfileData?.posSellerCode) {
+          doc.text(`Code vendeur POS : ${buyerProfileData.posSellerCode}`, 35, payY, { width: doc.page.width - 70 });
           payY += 14;
         }
-        if (customerInfoData?.storeCode) {
-          doc.text(`Code magasin : ${customerInfoData.storeCode}`, 35, payY, { width: doc.page.width - 70 });
+        if (buyerProfileData?.storeCode) {
+          doc.text(`Code magasin : ${buyerProfileData.storeCode}`, 35, payY, { width: doc.page.width - 70 });
           payY += 14;
         }
 

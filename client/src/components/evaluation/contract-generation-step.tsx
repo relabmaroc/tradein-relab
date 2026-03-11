@@ -429,12 +429,10 @@ export default function ContractGenerationStep({
         </div>
 
         {/* Modalités de paiement */}
-        {displayedCustomerInfo && (
-          displayedCustomerInfo.rib ||
-          displayedCustomerInfo.orangeMoneyNumber ||
-          displayedCustomerInfo.posSellerCode ||
-          displayedCustomerInfo.storeCode
-        ) && (
+        {(displayedCustomerInfo?.rib ||
+          displayedCustomerInfo?.orangeMoneyNumber ||
+          buyerProfile?.posSellerCode ||
+          buyerProfile?.storeCode) && (
           <div>
             <h4 className="flex items-center gap-2 font-semibold mb-3">
               <CreditCard className="h-4 w-4" />
@@ -447,11 +445,11 @@ export default function ContractGenerationStep({
               {displayedCustomerInfo?.orangeMoneyNumber && (
                 <p><span className="font-medium">Orange Money :</span> {displayedCustomerInfo.orangeMoneyNumber}</p>
               )}
-              {displayedCustomerInfo?.posSellerCode && (
-                <p><span className="font-medium">Code vendeur POS :</span> {displayedCustomerInfo.posSellerCode}</p>
+              {buyerProfile?.posSellerCode && (
+                <p><span className="font-medium">Code vendeur POS :</span> {buyerProfile.posSellerCode}</p>
               )}
-              {displayedCustomerInfo?.storeCode && (
-                <p><span className="font-medium">Code magasin :</span> {displayedCustomerInfo.storeCode}</p>
+              {buyerProfile?.storeCode && (
+                <p><span className="font-medium">Code magasin :</span> {buyerProfile.storeCode}</p>
               )}
             </div>
           </div>

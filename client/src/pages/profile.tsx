@@ -25,7 +25,8 @@ import {
   CheckCircle,
   AlertCircle,
   Loader2,
-  Edit
+  Edit,
+  CreditCard
 } from "lucide-react";
 
 export default function Profile() {
@@ -55,7 +56,9 @@ export default function Profile() {
       },
       ice: buyerProfile?.ice || '',
       signerName: buyerProfile?.signerName || '',
-      signerTitle: buyerProfile?.signerTitle || ''
+      signerTitle: buyerProfile?.signerTitle || '',
+      posSellerCode: buyerProfile?.posSellerCode || '',
+      storeCode: buyerProfile?.storeCode || ''
     }
   });
 
@@ -92,7 +95,9 @@ export default function Profile() {
       },
       ice: buyerProfile?.ice || '',
       signerName: buyerProfile?.signerName || '',
-      signerTitle: buyerProfile?.signerTitle || ''
+      signerTitle: buyerProfile?.signerTitle || '',
+      posSellerCode: buyerProfile?.posSellerCode || '',
+      storeCode: buyerProfile?.storeCode || ''
     });
     setIsEditingBuyerProfile(true);
   };
@@ -238,6 +243,29 @@ export default function Profile() {
                           <p className="text-base">{buyerProfile.signerTitle}</p>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {(buyerProfile.posSellerCode || buyerProfile.storeCode) && (
+                    <div className="border-t pt-4">
+                      <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2 mb-3">
+                        <CreditCard className="h-4 w-4" />
+                        Codes POS &amp; Magasin
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {buyerProfile.posSellerCode && (
+                          <div>
+                            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Code vendeur POS</p>
+                            <p className="text-base font-mono">{buyerProfile.posSellerCode}</p>
+                          </div>
+                        )}
+                        {buyerProfile.storeCode && (
+                          <div>
+                            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Code magasin</p>
+                            <p className="text-base font-mono">{buyerProfile.storeCode}</p>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )}
 
@@ -406,6 +434,45 @@ export default function Profile() {
                       </FormItem>
                     )}
                   />
+                </div>
+
+                <Separator />
+
+                <div>
+                  <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2 mb-3">
+                    <CreditCard className="h-4 w-4" />
+                    Codes POS &amp; Magasin
+                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">Ces codes seront automatiquement insérés dans chaque contrat généré.</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={buyerProfileForm.control}
+                      name="posSellerCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Code vendeur POS</FormLabel>
+                          <FormControl>
+                            <Input placeholder="POS-XXXX" {...field} value={field.value ?? ''} data-testid="input-pos-seller-code" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={buyerProfileForm.control}
+                      name="storeCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Code magasin</FormLabel>
+                          <FormControl>
+                            <Input placeholder="MAG-XXXX" {...field} value={field.value ?? ''} data-testid="input-store-code" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex justify-end space-x-2 pt-4">

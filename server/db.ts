@@ -10,9 +10,8 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Bypass broken internal DNS: substitute the 'helium' hostname with its actual IP.
-// The DNS entry for 'helium' can go missing after container migrations; the server
-// is always reachable at 172.31.116.4 on port 5432.
+// The internal 'helium' hostname may fail to resolve in this container.
+// Substitute it with the direct IP of the PostgreSQL server.
 const resolvedUrl = process.env.DATABASE_URL.replace(
   /(@|\/)helium(\/|:|$)/g,
   (match, pre, post) => `${pre}172.31.116.4${post}`

@@ -75,6 +75,7 @@ interface GuidedPhotoCaptureProps {
   deviceType?: string;
   deviceModel?: string;
   deviceColor?: string; // Couleur de l'appareil pour vérification d'identité
+  brand?: string; // Marque de l'appareil (Apple, Samsung, etc.) pour sélection du prompt cosmétique
   onPartAnalysisUpdate?: (partAnalysis: { partType: string; grade: string; score: number; defects: string[]; details: string }) => void;
   initialPhotos?: PhotoData[];
   onSkippedStepsChange?: (skippedSteps: string[]) => void;
@@ -429,21 +430,24 @@ Vérifie particulièrement l'état du port de charge qui est souvent endommagé 
   }
 ];
 
-export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, deviceColor, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange, stepsToRetake }: GuidedPhotoCaptureProps) {
-  // Refs pour garder les dernières valeurs de deviceModel et deviceColor
+export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, deviceModel, deviceColor, brand, onPartAnalysisUpdate, initialPhotos = [], onSkippedStepsChange, stepsToRetake }: GuidedPhotoCaptureProps) {
+  // Refs pour garder les dernières valeurs de deviceModel, deviceColor et brand
   // Cela permet d'utiliser les valeurs les plus récentes même si elles arrivent après le montage du composant
   const deviceModelRef = useRef(deviceModel);
   const deviceColorRef = useRef(deviceColor);
+  const brandRef = useRef(brand);
   
   // Mettre à jour les refs quand les props changent
   useEffect(() => {
     deviceModelRef.current = deviceModel;
     deviceColorRef.current = deviceColor;
+    brandRef.current = brand;
     console.log('🔄 [GuidedPhotoCapture] Props mises à jour:', {
       deviceModel: deviceModel || 'NON DÉFINI',
-      deviceColor: deviceColor || 'NON DÉFINIE'
+      deviceColor: deviceColor || 'NON DÉFINIE',
+      brand: brand || 'NON DÉFINIE'
     });
-  }, [deviceModel, deviceColor]);
+  }, [deviceModel, deviceColor, brand]);
   
   // État du mode (photo standard ou tests séquentiels)
   const [captureMode, setCaptureMode] = useState<'photo' | 'sequential'>('photo');
@@ -1951,6 +1955,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       // Utiliser les refs pour obtenir les valeurs les plus récentes (même si elles sont arrivées après le montage)
       const currentDeviceModel = deviceModelRef.current;
       const currentDeviceColor = deviceColorRef.current;
+      const currentBrand = brandRef.current;
       
       if (currentDeviceModel) {
         formData.append('deviceModel', currentDeviceModel);
@@ -1958,11 +1963,15 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       if (currentDeviceColor) {
         formData.append('deviceColor', currentDeviceColor);
       }
+      if (currentBrand) {
+        formData.append('brand', currentBrand);
+      }
       
       // Log simplifié du FormData
       console.log(`📦 Données envoyées:`, {
         partType: step.id,
         photoName: photo.file.name,
+        brand: currentBrand || 'non spécifiée',
         deviceModel: currentDeviceModel || 'non spécifié',
         deviceColor: currentDeviceColor || 'non spécifiée'
       });

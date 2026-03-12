@@ -2938,6 +2938,7 @@ export default function Evaluation() {
               deviceType={tradeInData.deviceInfo?.deviceType}
               deviceModel={tradeInData.deviceInfo?.deviceModel}
               deviceColor={tradeInData.reportData?.color}
+              brand={selectedBrand || undefined}
               onPartAnalysisUpdate={(newPart) => {
                 console.log('📸 [Évaluation] Nouvelle entrée cosmétique reçue:', newPart);
                 setTradeInData(prev => {

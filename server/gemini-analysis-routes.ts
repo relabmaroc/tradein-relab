@@ -10,10 +10,15 @@ import multer from 'multer';
 import { geminiService, DETAILED_ANALYSIS_PROMPT } from './gemini-service';
 import { BOTTOM_ANALYSIS_PROMPT } from './prompts/bottom-analysis-prompt';
 import { BACK_ANALYSIS_PROMPT } from './prompts/back-analysis-prompt';
-// Import du prompt bottom supprimé car non utilisé
 import { LEFT_ANALYSIS_PROMPT } from './prompts/left-analysis-prompt';
 import { RIGHT_ANALYSIS_PROMPT } from './prompts/right-analysis-prompt';
 import { TOP_ANALYSIS_PROMPT } from './prompts/top-analysis-prompt';
+import { SAMSUNG_SCREEN_ANALYSIS_PROMPT } from './prompts/samsung-screen-analysis-prompt';
+import { SAMSUNG_BACK_ANALYSIS_PROMPT } from './prompts/samsung-back-analysis-prompt';
+import { SAMSUNG_LEFT_ANALYSIS_PROMPT } from './prompts/samsung-left-analysis-prompt';
+import { SAMSUNG_RIGHT_ANALYSIS_PROMPT } from './prompts/samsung-right-analysis-prompt';
+import { SAMSUNG_TOP_ANALYSIS_PROMPT } from './prompts/samsung-top-analysis-prompt';
+import { SAMSUNG_BOTTOM_ANALYSIS_PROMPT } from './prompts/samsung-bottom-analysis-prompt';
 import { getBottomForcedAnalysis } from './bottom-forced-analysis-service';
 
 // Créer le dossier des uploads s'il n'existe pas
@@ -195,7 +200,18 @@ Extract the following fields from the image. Return ONLY valid JSON, no extra te
 }`
 };
 
-// Prompts spécifiques pour chaque type d'analyse
+// Prompts cosmétiques spécifiques Samsung (par partType)
+const SAMSUNG_ANALYSIS_PROMPTS: Record<string, string> = {
+  screen: SAMSUNG_SCREEN_ANALYSIS_PROMPT,
+  'screen-off': SAMSUNG_SCREEN_ANALYSIS_PROMPT,
+  back: SAMSUNG_BACK_ANALYSIS_PROMPT,
+  bottom: SAMSUNG_BOTTOM_ANALYSIS_PROMPT,
+  left: SAMSUNG_LEFT_ANALYSIS_PROMPT,
+  right: SAMSUNG_RIGHT_ANALYSIS_PROMPT,
+  top: SAMSUNG_TOP_ANALYSIS_PROMPT,
+};
+
+// Prompts spécifiques pour chaque type d'analyse (Apple / générique par défaut)
 const ANALYSIS_PROMPTS: Record<string, string> = {
   // Analyse d'écran - utilise directement le prompt détaillé importé
   screen: DETAILED_ANALYSIS_PROMPT,
@@ -336,12 +352,16 @@ export function createGeminiAnalysisRoutes(): Router {
       const uploadedFilePath = req.file.path;
       const uploadedFilename = req.file.filename;
       
+      // Récupérer la marque de l'appareil pour sélectionner le bon prompt cosmétique
+      const deviceBrand = (req.body.brand || req.body.deviceBrand || '').toLowerCase();
+      const isSamsung = deviceBrand === 'samsung';
+      
       // Récupérer les informations de l'appareil pour la vérification d'identité
       const deviceModel = req.body.deviceModel;
       const deviceColor = req.body.deviceColor;
       const deviceInfo = (deviceModel || deviceColor) ? { model: deviceModel, color: deviceColor } : undefined;
       
-      console.log(`📱 [Gemini Analysis] Analyse requise pour: ${partType}`);
+      console.log(`📱 [Gemini Analysis] Analyse requise pour: ${partType} | Marque: ${deviceBrand || 'non spécifiée'}`);
       if (deviceInfo) {
         console.log(`🔐 [Gemini Analysis] Vérification appareil: modèle="${deviceModel}", couleur="${deviceColor}"`);
       }
@@ -369,12 +389,18 @@ export function createGeminiAnalysisRoutes(): Router {
       }
       
       try {
-        // Sélectionner le prompt approprié en fonction du type d'analyse
-        // Gérer spécifiquement l'écran éteint qui doit utiliser le même prompt que l'écran normal
+        // Sélectionner le prompt approprié en fonction du type d'analyse et de la marque
         let customPrompt;
-        
-        if (partType === 'screen-off') {
-          console.log(`🔍 [Gemini Analysis] Détecté type "screen-off", utilisation du prompt pour "screen"`);
+        const cosmeticPartTypes = ['screen', 'screen-off', 'back', 'bottom', 'left', 'right', 'top'];
+        const isCosmeticPart = cosmeticPartTypes.includes(partType);
+
+        if (isSamsung && isCosmeticPart) {
+          // Utiliser les prompts Samsung spécifiques pour les analyses cosmétiques
+          const lookupKey = partType === 'screen-off' ? 'screen' : partType;
+          customPrompt = SAMSUNG_ANALYSIS_PROMPTS[lookupKey];
+          console.log(`🔍 [Gemini Analysis] Samsung détecté → prompt Samsung pour "${partType}"`);
+        } else if (partType === 'screen-off') {
+          console.log(`🔍 [Gemini Analysis] Détecté type "screen-off", utilisation du prompt Apple/générique pour "screen"`);
           customPrompt = ANALYSIS_PROMPTS['screen'];
         } else {
           customPrompt = ANALYSIS_PROMPTS[partType as keyof typeof ANALYSIS_PROMPTS];

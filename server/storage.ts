@@ -360,8 +360,12 @@ export class MemStorage implements IStorage {
     try {
       const PostgresSessionStore = connectPgSimple(session);
       
+      const sessionConnStr = (process.env.DATABASE_URL || '').replace(
+        /(@|\/)helium(\/|:|$)/g,
+        (match, pre, post) => `${pre}172.31.116.4${post}`
+      );
       this.sessionStore = new PostgresSessionStore({
-        conString: process.env.DATABASE_URL,
+        conString: sessionConnStr,
         tableName: 'sessions',
         createTableIfMissing: true
       });

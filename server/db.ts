@@ -4,25 +4,23 @@ import * as schema from "@shared/schema";
 
 const { Pool } = pg;
 
-// In production, use the Neon external database.
-// In development, fall back to the local Replit database (DATABASE_URL with helium host).
+// DATABASE_URL must point to Neon in both dev and production.
+// Set it in Replit Secrets to:
+// postgresql://neondb_owner:...@ep-red-waterfall-adkm5esy-pooler.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require
 const rawUrl = process.env.NEON_DATABASE_URL || process.env.DATABASE_URL;
 
 if (!rawUrl) {
-  throw new Error(
-    "No database URL found. Set NEON_DATABASE_URL (production) or DATABASE_URL (development).",
-  );
+  throw new Error("DATABASE_URL or NEON_DATABASE_URL must be set.");
 }
 
-// In development, the internal 'helium' hostname may not resolve — substitute with direct IP.
-// In production (Neon), the URL won't contain 'helium' so this is a no-op.
-const resolvedUrl = rawUrl
-  .replace(/(@|\/)helium(\/|:|$)/g, (_, pre, post) => `${pre}172.31.116.4${post}`)
-  .replace(/[&?]channel_binding=[^&]*/g, '');
+// Strip unsupported channel_binding param if present
+const resolvedUrl = rawUrl.replace(/[&?]channel_binding=[^&]*/g, '');
+
+const isNeon = resolvedUrl.includes('neon.tech');
 
 export const pool = new Pool({
   connectionString: resolvedUrl,
-  ssl: resolvedUrl.includes('neon.tech') ? { rejectUnauthorized: false } : undefined,
+  ssl: isNeon ? { rejectUnauthorized: false } : undefined,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,

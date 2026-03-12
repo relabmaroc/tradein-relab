@@ -1,4 +1,4 @@
-modules = ["nodejs-20", "web", "python-3.11", "python3", "postgresql-16"]
+modules = ["nodejs-20", "web", "python-3.11", "python3"]
 run = "npm run dev"
 hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
@@ -42,4 +42,6 @@ integrations = ["javascript_sendgrid:1.0.0", "javascript_slack:1.0.0", "javascri
 [userenv]
 
 [userenv.production]
+
+[userenv.shared]
 NEON_DATABASE_URL = "postgresql://neondb_owner:npg_SVU5vbIxk7jD@ep-red-waterfall-adkm5esy-pooler.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require"

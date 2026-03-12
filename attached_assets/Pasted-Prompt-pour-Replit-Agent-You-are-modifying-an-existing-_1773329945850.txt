@@ -1,0 +1,299 @@
+Prompt pour Replit Agent
+
+You are modifying an existing smartphone trade-in inspection application.
+
+Before implementing changes, first analyze the existing project structure, including:
+
+user management system
+
+authentication system
+
+reporting modules
+
+database models
+
+client information forms
+
+OCR pipeline
+
+Do NOT rewrite the application.
+
+Only implement the new features described below.
+
+Existing features such as:
+
+device capture flow
+
+AI cosmetic analysis
+
+pricing engine
+
+diagnostics
+
+contract generation
+
+must remain unchanged.
+
+FEATURE 1 — USER TIMEZONE (GMT)
+
+Each user must now have a working timezone setting.
+
+Add a new field to the user model:
+
+timezone
+
+Default value:
+
+GMT
+
+Purpose:
+
+All timestamps in the dashboard must display according to the user timezone.
+
+This includes:
+
+device inspection time
+
+report timestamps
+
+admin actions
+
+contract creation time
+
+Implementation requirements:
+
+store timezone in user profile
+
+convert timestamps dynamically in the frontend
+
+keep database timestamps stored in UTC
+
+FEATURE 2 — NEW USER ROLE: STORE MANAGER
+
+Add a new user role:
+
+Store Manager (Responsable Boutique)
+
+Permissions:
+
+A Store Manager can:
+
+access the dashboard
+
+view inspection reports
+
+view pricing results
+
+view performance metrics
+
+But only for the stores they are assigned to.
+
+They cannot:
+
+modify global pricing rules
+
+access other stores
+
+create or delete admin users
+
+Implementation requirements:
+
+Add fields:
+
+user_role
+assigned_stores
+
+When user_role = store_manager:
+
+Filter all reporting queries to only include assigned stores.
+
+FEATURE 3 — PASSWORD SETUP EMAIL
+
+When a new user account is created by an admin:
+
+The system must automatically send an email allowing the user to set their password.
+
+Flow:
+
+Admin creates user account
+
+System generates a secure password setup token
+
+Email is sent to the user
+
+User clicks link and sets password
+
+Security requirements:
+
+token must expire after 24 hours
+
+password must be hashed before storing
+
+Email content example:
+
+Subject: Set up your account
+
+Body:
+
+You have been invited to access the platform.
+Please click the link below to create your password.
+
+FEATURE 4 — GLOBAL REPORT EXPORT (EXCEL)
+
+Add a new reporting feature:
+
+Global Detailed Report
+
+Admins must be able to export all inspection data as an Excel file.
+
+The report must include:
+
+Device information:
+
+device model
+
+storage
+
+brand
+
+Inspection results:
+
+cosmetic grade
+
+diagnostic results
+
+repair flags
+
+Pricing:
+
+base price
+
+deductions
+
+final price
+
+Transaction information:
+
+store
+
+seller
+
+inspection date
+
+contract status
+
+Client information:
+
+client name
+
+phone number
+
+Implementation requirements:
+
+Add a button in the admin dashboard:
+
+Download Global Report
+
+Export format:
+
+Excel (.xlsx)
+
+FEATURE 5 — REJECTION REASON
+
+Add a new field when a client rejects the offer.
+
+Field:
+
+rejection_reason
+
+This must be filled when:
+
+client_decision = rejected
+
+Possible values:
+
+price too low
+
+changed mind
+
+device not available
+
+other
+
+This information must appear in reporting.
+
+FEATURE 6 — OCR RIB + PHONE NUMBER
+
+Extend the existing client identity scanning system.
+
+After scanning the client ID card, the system must also allow scanning:
+
+RIB (bank account document)
+
+phone number
+
+OCR extraction must capture:
+
+RIB number
+Phone number
+
+These fields must be automatically filled in the client information form.
+
+If OCR confidence is low, allow manual correction.
+
+CLIENT INFORMATION FIELDS
+
+The client profile must now include:
+
+client_name
+client_id_number
+client_phone_number
+client_rib
+
+These must be saved with the inspection record.
+
+UI CHANGES
+
+Update the client information section to include:
+
+phone number
+
+RIB number
+
+These fields must support:
+
+OCR auto-fill
+
+manual editing
+
+REPORTING IMPACT
+
+The following fields must appear in reports:
+
+client_phone_number
+client_rib
+rejection_reason
+
+IMPLEMENTATION RULES
+
+Do not modify:
+
+device capture flow
+
+AI cosmetic analysis
+
+pricing engine
+
+diagnostic logic
+
+Only extend:
+
+user model
+
+reporting
+
+client information module
+
+authentication workflow
+
+All changes must integrate with the existing database structure.

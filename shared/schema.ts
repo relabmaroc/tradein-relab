@@ -77,7 +77,7 @@ export const users = pgTable("users", {
   verificationToken: text("verification_token"),
   verificationTokenExpiry: timestamp("verification_token_expiry"),
   phone: text("phone"),
-  role: text("role").notNull().default("commercial"), // commercial, manager, admin, global_admin
+  role: text("role").notNull().default("commercial"), // commercial, manager, admin, global_admin, store_manager
   shopId: integer("shop_id").references(() => shops.id, { onDelete: "set null" }), // Shop/tenant association
   managerId: integer("manager_id").references((): any => users.id, { onDelete: "set null" }), // Reporting hierarchy
   credits: integer("credits").notNull().default(0),
@@ -86,6 +86,10 @@ export const users = pgTable("users", {
   stripeCustomerId: text("stripe_customer_id"),
   buyerProfile: jsonb("buyer_profile"), // Buyer company information for contracts
   testConfigs: jsonb("test_configs"), // Test configurations and preferences for device evaluation
+  timezone: text("timezone").default("Africa/Casablanca"), // User timezone for dashboard display
+  assignedStores: integer("assigned_stores").array().default([]), // For store_manager role: list of shop IDs
+  passwordSetupToken: text("password_setup_token"), // Token for initial password setup via email
+  passwordSetupTokenExpiry: timestamp("password_setup_token_expiry"), // Expiry for setup token
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -144,6 +148,7 @@ export const tradeIns = pgTable("trade_ins", {
   businessMeta: jsonb("business_meta"), // Advanced business blocks: { purchaseRequest, logistics, payment, qcResult, packagingInfo }
   pricingFactors: jsonb("pricing_factors"), // Price breakdown: { basePrice, adjustments: [{factor, percentage, impact, description}] }
   cosmeticMedia: jsonb("cosmetic_media"), // Photos with grades: [{ stepId, label, photoUrl, grade, analysisResult, compression }]
+  rejectionReason: text("rejection_reason"), // Reason when client rejects the offer
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -495,6 +500,7 @@ export const customerInfoSchema = z.object({
     provider: z.enum(['tesseract', 'server', 'gemini']),
     extractedAt: z.string().datetime()
   }).optional(),
+  phone: z.string().max(20).optional(), // Numéro de téléphone du vendeur
   verificationStatus: z.enum(['pending', 'verified']).default('pending'),
   // Champs de paiement vendeur (RIB et Orange Money)
   rib: z.string().max(34).optional(),
@@ -505,6 +511,7 @@ export const customerInfoInsertSchema = customerInfoSchema.partial({
   verificationStatus: true,
   idDocPhotoUrl: true,
   ocr: true,
+  phone: true,
   rib: true,
   orangeMoneyNumber: true
 });

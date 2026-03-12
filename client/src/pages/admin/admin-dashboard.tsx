@@ -15,7 +15,8 @@ import {
   CheckCircle,
   XCircle,
   X,
-  Filter
+  Filter,
+  Download
 } from "lucide-react";
 import {
   Select,
@@ -469,8 +470,26 @@ export default function AdminDashboard() {
           {/* Reports Tab */}
           <TabsContent value="reports" className="space-y-4 mt-4">
             <Card>
-              <CardHeader className="px-6">
-                <CardTitle>Trade-In Reports & Statistics</CardTitle>
+              <CardHeader className="px-6 flex flex-row items-center justify-between">
+                <CardTitle>Rapports & Statistiques</CardTitle>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const url = `/api/admin/trade-ins/export?status=${statusFilter}`;
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `reprises_${new Date().toISOString().slice(0,10)}.xlsx`;
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                    }}
+                  >
+                    <Download className="mr-2 h-4 w-4" />
+                    Exporter Excel
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">

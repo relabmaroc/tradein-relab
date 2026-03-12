@@ -2422,6 +2422,7 @@ export default function Evaluation() {
           const formDataValues = {
             firstName: result.data.firstName.value || '',
             lastName: result.data.lastName.value || '',
+            phone: result.data.phone?.value || '',
             address: {
               line1: result.data.address.line1.value || '',
               line2: result.data.address.line2?.value || '',
@@ -2454,6 +2455,7 @@ export default function Evaluation() {
           const formDataValues = {
             firstName: result.data.firstName.value || '',
             lastName: result.data.lastName.value || '',
+            phone: (result.data as any).phone?.value || '',
             address: {
               line1: result.data.address.line1.value || '',
               line2: result.data.address.line2?.value || '',
@@ -2492,6 +2494,60 @@ export default function Evaluation() {
     }
   };
   
+  // Gestion du scan du RIB via OCR
+  const handleRibDocumentCapture = async (file: File) => {
+    const tradeInId = tradeInData.tradeInId;
+    if (!tradeInId) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez d'abord enregistrer l'évaluation avant de scanner un RIB.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsOcrProcessing(true);
+    try {
+      const formData = new FormData();
+      formData.append('ribDocument', file);
+
+      const response = await fetch(`/api/trade-ins/${tradeInId}/ocr-rib-document`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        throw new Error('Erreur lors de l\'analyse du RIB');
+      }
+
+      const result = await response.json();
+
+      if (result.success && result.rib) {
+        customerInfoForm.setValue('rib', result.rib);
+        toast({
+          title: "RIB détecté",
+          description: `Numéro de compte extrait : ${result.rib}. Veuillez vérifier avant de continuer.`,
+        });
+      } else {
+        toast({
+          title: "Extraction partielle",
+          description: result.error || "Impossible d'extraire automatiquement le RIB. Veuillez le saisir manuellement.",
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Erreur OCR RIB:', error);
+      toast({
+        title: "Erreur de lecture",
+        description: "Impossible de lire le document. Veuillez saisir le RIB manuellement.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsOcrProcessing(false);
+    }
+  };
+
   // Soumission des informations client
   const handleCustomerInfoSubmit = (data: CustomerInfoInsert) => {
     console.log('Submitting customer info:', data);
@@ -3787,6 +3843,30 @@ export default function Evaluation() {
                     )}
                   />
                   
+                  {/* Téléphone du vendeur */}
+                  <FormField
+                    control={customerInfoForm.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Téléphone du vendeur</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            value={field.value ?? ''}
+                            placeholder="06 XX XX XX XX"
+                            data-testid="input-phone"
+                            disabled={isOcrProcessing}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Numéro de téléphone du vendeur (extrait automatiquement de la pièce d'identité si disponible)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
                   {/* Modalités de paiement */}
                   <div className="space-y-4">
                     <h3 className="text-lg font-medium text-gray-900 flex items-center gap-2">
@@ -3803,13 +3883,43 @@ export default function Evaluation() {
                           <FormItem>
                             <FormLabel>RIB (virement bancaire)</FormLabel>
                             <FormControl>
-                              <Input
-                                {...field}
-                                value={field.value ?? ''}
-                                placeholder="MA64 0000 0000 0000 0000 0000 00"
-                                data-testid="input-rib"
-                              />
+                              <div className="flex gap-2">
+                                <Input
+                                  {...field}
+                                  value={field.value ?? ''}
+                                  placeholder="MA64 0000 0000 0000 0000 0000 00"
+                                  data-testid="input-rib"
+                                  className="flex-1"
+                                />
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  id="rib-document-upload"
+                                  className="hidden"
+                                  data-testid="input-rib-upload"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) handleRibDocumentCapture(file);
+                                    e.target.value = '';
+                                  }}
+                                />
+                                <label
+                                  htmlFor="rib-document-upload"
+                                  title="Scanner le RIB par photo"
+                                  className={`inline-flex items-center px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-md cursor-pointer transition-colors text-sm ${isOcrProcessing ? 'opacity-50 pointer-events-none' : ''}`}
+                                  data-testid="button-scan-rib"
+                                >
+                                  {isOcrProcessing ? (
+                                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+                                  ) : (
+                                    <Scan className="h-4 w-4" />
+                                  )}
+                                </label>
+                              </div>
                             </FormControl>
+                            <FormDescription className="text-xs">
+                              Cliquez sur l'icône pour scanner un document RIB
+                            </FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}

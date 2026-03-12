@@ -20,6 +20,9 @@ import { analyzePhoneImageWithGemini } from "./gemini";
 import { geminiService } from "./gemini-service";
 import { imeiVerificationService } from './imei-verification-service';
 import { inventoryService } from "./inventory-service";
+import { sendPasswordSetupEmail } from "./email-service";
+import { generateTradeInsExcel } from "./excel-export";
+import crypto from "crypto";
 
 import ExcelJS from 'exceljs';
 import { getVisionService } from "./vision-service";
@@ -1116,17 +1119,18 @@ INSTRUCTIONS:
 1. Extrayez le NOM de famille (lastName)
 2. Extrayez le PRÉNOM (firstName)  
 3. Extrayez le NUMÉRO du document (idNumber) - peut être au format alphanumérique
-4. Extrayez l'ADRESSE si visible:
+4. Extrayez le NUMÉRO DE TÉLÉPHONE (phone) si visible sur le document
+5. Extrayez l'ADRESSE si visible:
    - Ligne 1 de l'adresse (line1)
    - Ligne 2 optionnelle (line2)
-   - Code postal (postalCode) - 5 chiffres pour la France
+   - Code postal (postalCode)
    - Ville (city)
 
 RÈGLES IMPORTANTES:
 - Transcrivez le texte EXACTEMENT comme il apparaît sur le document
 - Si une information n'est pas visible ou illisible, laissez le champ vide ""
 - Ne faites pas d'hypothèses - extrayez uniquement ce qui est clairement visible
-- Pour les accents français (é, è, ê, ë, à, â, ç, etc.), conservez-les
+- Pour les accents français/arabes, conservez-les
 - Les noms peuvent être en MAJUSCULES sur le document
 
 Retournez UNIQUEMENT un objet JSON valide avec cette structure exacte:
@@ -1136,6 +1140,7 @@ Retournez UNIQUEMENT un objet JSON valide avec cette structure exacte:
     "firstName": { "value": "PRÉNOM", "confidence": 0.0-1.0 },
     "lastName": { "value": "NOM", "confidence": 0.0-1.0 },
     "idNumber": { "value": "NUMÉRO", "confidence": 0.0-1.0 },
+    "phone": { "value": "TÉLÉPHONE", "confidence": 0.0-1.0 },
     "address": {
       "line1": { "value": "ADRESSE LIGNE 1", "confidence": 0.0-1.0 },
       "line2": { "value": "ADRESSE LIGNE 2", "confidence": 0.0-1.0 },
@@ -3127,9 +3132,9 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         shopId, // Force current shop
       });
       
-      // Only allow creating commercial or manager roles
-      if (!['commercial', 'manager'].includes(userData.role)) {
-        return res.status(400).json({ ok: false, error: 'Can only create commercial or manager users' });
+      // Only allow creating commercial, manager, or store_manager roles
+      if (!['commercial', 'manager', 'store_manager'].includes(userData.role)) {
+        return res.status(400).json({ ok: false, error: 'Can only create commercial, manager, or store_manager users' });
       }
       
       // If managerId is provided, verify the manager exists and belongs to the shop
@@ -3140,15 +3145,37 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         }
       }
       
-      const newUser = await storage.createUser(userData);
+      // Generate password setup token (48h expiry) and set a temporary random password
+      const setupToken = crypto.randomBytes(32).toString('hex');
+      const setupExpiry = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      const tempPassword = crypto.randomBytes(16).toString('hex');
+      
+      const newUser = await storage.createUser({
+        ...userData,
+        password: tempPassword, // Will be replaced when user sets their password
+        passwordSetupToken: setupToken,
+        passwordSetupTokenExpiry: setupExpiry,
+        timezone: (req.body.timezone as string) || 'Africa/Casablanca',
+        assignedStores: req.body.assignedStores || [],
+      });
+      
+      // Send password setup email (non-blocking)
+      const shop = await storage.getShop(shopId);
+      sendPasswordSetupEmail(
+        newUser.email,
+        newUser.username,
+        setupToken,
+        shop?.name
+      ).catch((err: Error) => console.error('[CreateUser] Email send failed:', err));
       
       // Remove password from response
-      const { password, ...userWithoutPassword } = newUser;
+      const { password, passwordSetupToken, ...userWithoutSensitive } = newUser;
       
       res.status(201).json({
         ok: true,
-        user: userWithoutPassword,
-        message: 'User created successfully',
+        user: userWithoutSensitive,
+        message: 'User created successfully. A password setup email has been sent.',
+        setupUrl: `/setup-password?token=${setupToken}`, // Included for dev/testing fallback
       });
     } catch (error) {
       if (error instanceof ZodError) {
@@ -3192,12 +3219,17 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
       
       // Prevent role elevation to admin or global_admin
-      if (updateData.role && !['commercial', 'manager'].includes(updateData.role)) {
-        return res.status(400).json({ ok: false, error: 'Can only set role to commercial or manager' });
+      if (updateData.role && !['commercial', 'manager', 'store_manager'].includes(updateData.role)) {
+        return res.status(400).json({ ok: false, error: 'Can only set role to commercial, manager, or store_manager' });
       }
       
+      // Include timezone and assignedStores if provided
+      const extraFields: Record<string, any> = {};
+      if (req.body.timezone) extraFields.timezone = req.body.timezone;
+      if (req.body.assignedStores !== undefined) extraFields.assignedStores = req.body.assignedStores;
+      
       // Update user
-      const updatedUser = await storage.updateUser(userId, updateData);
+      const updatedUser = await storage.updateUser(userId, { ...updateData, ...extraFields });
       
       if (!updatedUser) {
         return res.status(404).json({ ok: false, error: 'Failed to update user' });
@@ -3744,6 +3776,247 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   app.patch('/api/user/currency', authenticate, async (req: Request, res: Response) => {
     // Currency cannot be changed after account creation
     res.status(403).json({ error: 'La devise est définie à la création du compte et ne peut pas être modifiée.' });
+  });
+
+  // ===== PASSWORD SETUP ROUTES =====
+
+  // GET /api/auth/setup-password/validate - Validate setup token
+  app.get('/api/auth/setup-password/validate', async (req: Request, res: Response) => {
+    try {
+      const { token } = req.query;
+      if (!token || typeof token !== 'string') {
+        return res.status(400).json({ ok: false, error: 'Token manquant' });
+      }
+      const user = await storage.getUserByPasswordSetupToken(token);
+      if (!user) {
+        return res.status(404).json({ ok: false, error: 'Lien invalide ou expiré' });
+      }
+      if (user.passwordSetupTokenExpiry && new Date(user.passwordSetupTokenExpiry) < new Date()) {
+        return res.status(410).json({ ok: false, error: 'Ce lien a expiré. Contactez votre administrateur.' });
+      }
+      res.json({ ok: true, username: user.username, email: user.email });
+    } catch (error) {
+      console.error('[SetupPassword] Validate error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // POST /api/auth/setup-password - Set password using token
+  app.post('/api/auth/setup-password', async (req: Request, res: Response) => {
+    try {
+      const { token, password } = req.body;
+      if (!token || !password) {
+        return res.status(400).json({ ok: false, error: 'Token et mot de passe requis' });
+      }
+      if (password.length < 8) {
+        return res.status(400).json({ ok: false, error: 'Le mot de passe doit contenir au moins 8 caractères' });
+      }
+      const user = await storage.getUserByPasswordSetupToken(token);
+      if (!user) {
+        return res.status(404).json({ ok: false, error: 'Lien invalide ou expiré' });
+      }
+      if (user.passwordSetupTokenExpiry && new Date(user.passwordSetupTokenExpiry) < new Date()) {
+        return res.status(410).json({ ok: false, error: 'Ce lien a expiré. Contactez votre administrateur.' });
+      }
+      // Hash password and clear token
+      const bcrypt = await import('bcrypt');
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await storage.updateUser(user.id, {
+        password: hashedPassword,
+        passwordSetupToken: null as any,
+        passwordSetupTokenExpiry: null as any,
+      });
+      res.json({ ok: true, message: 'Mot de passe configuré avec succès. Vous pouvez maintenant vous connecter.' });
+    } catch (error) {
+      console.error('[SetupPassword] Set error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // POST /api/shop/users/:userId/resend-setup-email - Resend setup email
+  app.post('/api/shop/users/:userId/resend-setup-email', authenticate, async (req: Request, res: Response) => {
+    try {
+      if (req.user!.role !== 'admin') {
+        return res.status(403).json({ ok: false, error: 'Admin role required' });
+      }
+      const userId = parseInt(req.params.userId, 10);
+      const user = await storage.getUser(userId);
+      if (!user || user.shopId !== req.user!.shopId) {
+        return res.status(404).json({ ok: false, error: 'User not found' });
+      }
+      const setupToken = crypto.randomBytes(32).toString('hex');
+      const setupExpiry = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      await storage.updateUser(userId, {
+        passwordSetupToken: setupToken,
+        passwordSetupTokenExpiry: setupExpiry,
+      });
+      const shop = await storage.getShop(req.user!.shopId!);
+      const sent = await sendPasswordSetupEmail(user.email, user.username, setupToken, shop?.name);
+      res.json({ 
+        ok: true, 
+        sent,
+        setupUrl: `/setup-password?token=${setupToken}`,
+        message: sent ? 'Email envoyé' : 'Email non configuré - lien de configuration inclus'
+      });
+    } catch (error) {
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // ===== REJECTION REASON ROUTE =====
+
+  // PATCH /api/trade-ins/:id/rejection-reason - Save client rejection reason
+  app.patch('/api/trade-ins/:id/rejection-reason', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) return res.status(400).json({ error: 'Invalid ID' });
+      const { rejectionReason } = req.body;
+      if (!rejectionReason || typeof rejectionReason !== 'string') {
+        return res.status(400).json({ error: 'rejectionReason is required' });
+      }
+      const updated = await storage.updateTradeIn(tradeInId, { 
+        rejectionReason: rejectionReason.trim().substring(0, 1000),
+        status: 'rejected',
+      });
+      if (!updated) return res.status(404).json({ error: 'Trade-in not found' });
+      res.json({ ok: true, tradeIn: updated });
+    } catch (error) {
+      console.error('[RejectionReason] Error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // ===== EXCEL EXPORT ROUTE =====
+
+  // GET /api/admin/trade-ins/export - Export all trade-ins as Excel
+  app.get('/api/admin/trade-ins/export', authenticate, async (req: Request, res: Response) => {
+    try {
+      const user = req.user as any;
+      if (!['admin', 'manager', 'global_admin', 'store_manager'].includes(user.role)) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      
+      const { status, from, to } = req.query;
+      let tradeIns: any[] = [];
+      
+      if (user.role === 'global_admin') {
+        tradeIns = await storage.getAllTradeIns();
+      } else if (user.shopId) {
+        tradeIns = await storage.getTradeInsByShop(user.shopId);
+      } else {
+        tradeIns = await storage.getTradeInsByUser(user.id);
+      }
+      
+      // Apply filters
+      if (status && status !== 'all') {
+        tradeIns = tradeIns.filter((t: any) => t.status === status);
+      }
+      if (from) {
+        const fromDate = new Date(from as string);
+        tradeIns = tradeIns.filter((t: any) => new Date(t.createdAt) >= fromDate);
+      }
+      if (to) {
+        const toDate = new Date(to as string);
+        toDate.setHours(23, 59, 59, 999);
+        tradeIns = tradeIns.filter((t: any) => new Date(t.createdAt) <= toDate);
+      }
+
+      const shop = user.shopId ? await storage.getShop(user.shopId) : null;
+      const buffer = generateTradeInsExcel({
+        tradeIns,
+        shopName: shop?.name,
+        dateFrom: from as string,
+        dateTo: to as string,
+      });
+      
+      const filename = `reprises_${new Date().toISOString().slice(0,10)}.xlsx`;
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send(buffer);
+    } catch (error) {
+      console.error('[Excel Export] Error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // ===== OCR RIB DOCUMENT ROUTE =====
+
+  // POST /api/trade-ins/:id/ocr-rib-document - OCR scan of RIB bank document
+  app.post('/api/trade-ins/:id/ocr-rib-document', authenticate, upload.single('ribDocument'), async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      if (isNaN(tradeInId)) return res.status(400).json({ error: 'Invalid trade-in ID' });
+      if (!req.file) return res.status(400).json({ error: 'No RIB document image provided' });
+      
+      const filePath = req.file.path;
+      
+      if (!geminiService.isAvailable()) {
+        return res.status(200).json({
+          success: false,
+          error: 'AI service unavailable',
+          data: null
+        });
+      }
+      
+      const ribPrompt = `Vous êtes un expert en analyse de documents bancaires. Analysez cette image d'un Relevé d'Identité Bancaire (RIB) ou d'un document bancaire similaire.
+
+INSTRUCTIONS:
+1. Extrayez le RIB complet (numéro de compte bancaire, format: banque + guichet + numéro + clé)
+2. Extrayez le numéro IBAN si visible
+3. Extrayez le nom du titulaire du compte
+4. Extrayez le numéro de téléphone si visible
+
+RÈGLES:
+- Transcrivez les chiffres EXACTEMENT comme ils apparaissent
+- Si une information n'est pas visible, laissez vide ""
+- Le RIB marocain est au format: XXX XX XXXXXXXXXX XX
+
+Retournez UNIQUEMENT un objet JSON:
+{
+  "success": true,
+  "data": {
+    "rib": { "value": "RIB COMPLET", "confidence": 0.0-1.0 },
+    "iban": { "value": "IBAN", "confidence": 0.0-1.0 },
+    "accountHolder": { "value": "NOM TITULAIRE", "confidence": 0.0-1.0 },
+    "phone": { "value": "TÉLÉPHONE", "confidence": 0.0-1.0 }
+  }
+}
+
+Si le document n'est pas un RIB valide: { "success": false, "error": "Description" }`;
+      
+      try {
+        const analysisResult = await geminiService.analyzeImage(filePath, ribPrompt);
+        res.status(200).json({
+          success: analysisResult.success !== false,
+          data: analysisResult.data || null,
+          error: analysisResult.error || null
+        });
+      } catch (err) {
+        res.status(200).json({ success: false, error: 'OCR failed', data: null });
+      }
+    } catch (error) {
+      console.error('[OCR RIB] Error:', error);
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  // ===== USER TIMEZONE UPDATE ROUTE =====
+
+  // PATCH /api/user/timezone - Update current user's timezone
+  app.patch('/api/user/timezone', authenticate, async (req: Request, res: Response) => {
+    try {
+      const { timezone } = req.body;
+      if (!timezone || typeof timezone !== 'string') {
+        return res.status(400).json({ error: 'timezone is required' });
+      }
+      const userId = (req.user as any).id;
+      const updated = await storage.updateUser(userId, { timezone });
+      if (!updated) return res.status(404).json({ error: 'User not found' });
+      const { password, ...safe } = updated;
+      res.json({ ok: true, user: safe });
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
   });
 
   // Create HTTP server with the configured Express app

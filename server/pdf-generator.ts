@@ -309,6 +309,11 @@ export async function generateContractDocument(
         yOffset += 13;
       }
       doc.text(`${customerInfo?.address?.postalCode || ''} ${customerInfo?.address?.city || ''}`, leftCol, currentY + yOffset, { width: colWidth });
+      yOffset += 13;
+      const customerInfoAny = customerInfo as any;
+      if (customerInfoAny?.phone) {
+        doc.text(`Tél : ${customerInfoAny.phone}`, leftCol, currentY + yOffset, { width: colWidth });
+      }
       
       // Buyer box
       drawColoredBox(rightCol - 5, currentY - 5, colWidth + 10, boxHeight, colors.secondary);

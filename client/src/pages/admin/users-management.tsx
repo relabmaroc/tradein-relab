@@ -42,7 +42,19 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2 } from "lucide-react";
+import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe } from "lucide-react";
+
+const TIMEZONES = [
+  { value: "Africa/Casablanca", label: "Casablanca (GMT+1)" },
+  { value: "Africa/Dakar", label: "Dakar (GMT+0)" },
+  { value: "Africa/Abidjan", label: "Abidjan (GMT+0)" },
+  { value: "Africa/Tunis", label: "Tunis (GMT+1)" },
+  { value: "Africa/Algiers", label: "Alger (GMT+1)" },
+  { value: "Europe/Paris", label: "Paris (GMT+1/+2)" },
+  { value: "Europe/Brussels", label: "Bruxelles (GMT+1/+2)" },
+  { value: "Europe/London", label: "Londres (GMT+0/+1)" },
+  { value: "UTC", label: "UTC (GMT+0)" },
+];
 
 interface User {
   id: number;
@@ -53,6 +65,7 @@ interface User {
   creditsUsed: number;
   shopId: number | null;
   managerId: number | null;
+  timezone?: string;
   buyerProfile?: { posSellerCode?: string; storeCode?: string } | null;
 }
 
@@ -60,8 +73,9 @@ const createUserSchema = z.object({
   username: z.string().min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères"),
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
-  role: z.enum(["commercial", "manager"]),
+  role: z.enum(["commercial", "manager", "store_manager"]),
   phone: z.string().optional(),
+  timezone: z.string().default("Africa/Casablanca"),
   posSellerCode: z.string().max(50).optional(),
   storeCode: z.string().max(50).optional(),
 });
@@ -69,9 +83,10 @@ const createUserSchema = z.object({
 const updateUserSchema = z.object({
   username: z.string().min(3).optional(),
   email: z.string().email().optional(),
-  role: z.enum(["commercial", "manager"]).optional(),
+  role: z.enum(["commercial", "manager", "store_manager"]).optional(),
   isActive: z.boolean().optional(),
   phone: z.string().optional(),
+  timezone: z.string().optional(),
   posSellerCode: z.string().max(50).optional(),
   storeCode: z.string().max(50).optional(),
 });
@@ -101,10 +116,30 @@ export default function UsersManagement() {
     },
   });
 
+  const [resendEmailUserId, setResendEmailUserId] = useState<number | null>(null);
+  const resendEmailMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      const response = await apiRequest('POST', `/api/shop/users/${userId}/resend-setup-email`, {});
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setResendEmailUserId(null);
+      toast({
+        title: "Email envoyé",
+        description: data.sent 
+          ? "L'email de configuration a été renvoyé." 
+          : `Email non configuré. Lien: ${data.setupUrl}`,
+      });
+    },
+    onError: () => {
+      toast({ title: "Erreur", description: "Impossible d'envoyer l'email", variant: "destructive" });
+    },
+  });
+
   const createUserMutation = useMutation({
     mutationFn: async (data: CreateUserInput) => {
-      const { posSellerCode, storeCode, ...rest } = data;
-      const payload: any = { ...rest };
+      const { posSellerCode, storeCode, timezone, ...rest } = data;
+      const payload: any = { ...rest, timezone };
       if (posSellerCode || storeCode) {
         payload.buyerProfile = { posSellerCode, storeCode };
       }
@@ -136,8 +171,9 @@ export default function UsersManagement() {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, data }: { userId: number; data: UpdateUserInput }) => {
-      const { posSellerCode, storeCode, ...rest } = data;
+      const { posSellerCode, storeCode, timezone, ...rest } = data;
       const payload: any = { ...rest };
+      if (timezone) payload.timezone = timezone;
       if (posSellerCode !== undefined || storeCode !== undefined) {
         payload.buyerProfile = { posSellerCode, storeCode };
       }
@@ -212,8 +248,9 @@ export default function UsersManagement() {
     editForm.reset({
       username: user.username,
       email: user.email,
-      role: user.role as "commercial" | "manager",
+      role: user.role as "commercial" | "manager" | "store_manager",
       isActive: user.isActive,
+      timezone: user.timezone || 'Africa/Casablanca',
       posSellerCode: user.buyerProfile?.posSellerCode || '',
       storeCode: user.buyerProfile?.storeCode || '',
     });
@@ -316,6 +353,29 @@ export default function UsersManagement() {
                         <SelectContent>
                           <SelectItem value="commercial">Commercial</SelectItem>
                           <SelectItem value="manager">Manager</SelectItem>
+                          <SelectItem value="store_manager">Responsable de boutique</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={createForm.control}
+                  name="timezone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Fuseau horaire</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionner un fuseau horaire" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {TIMEZONES.map(tz => (
+                            <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -471,6 +531,19 @@ export default function UsersManagement() {
                       <Button
                         size="sm"
                         variant="outline"
+                        title="Renvoyer l'email de configuration"
+                        onClick={() => resendEmailMutation.mutate(user.id)}
+                        disabled={resendEmailMutation.isPending}
+                      >
+                        {resendEmailMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Mail className="h-4 w-4 text-blue-600" />
+                        )}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
                         onClick={() => handleDeleteClick(user.id, user.username)}
                         disabled={user.id === currentUser.id}
                         data-testid={`button-delete-${user.id}`}
@@ -544,6 +617,29 @@ export default function UsersManagement() {
                         <SelectContent>
                           <SelectItem value="commercial">Commercial</SelectItem>
                           <SelectItem value="manager">Manager</SelectItem>
+                          <SelectItem value="store_manager">Responsable de boutique</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={editForm.control}
+                  name="timezone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Fuseau horaire</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value || "Africa/Casablanca"}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionner un fuseau horaire" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {TIMEZONES.map(tz => (
+                            <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />

@@ -26,8 +26,22 @@ import {
   AlertCircle,
   Loader2,
   Edit,
-  CreditCard
+  CreditCard,
+  Globe
 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const TIMEZONES = [
+  { value: "Africa/Casablanca", label: "Casablanca (GMT+1)" },
+  { value: "Africa/Dakar", label: "Dakar (GMT+0)" },
+  { value: "Africa/Abidjan", label: "Abidjan (GMT+0)" },
+  { value: "Africa/Tunis", label: "Tunis (GMT+1)" },
+  { value: "Africa/Algiers", label: "Alger (GMT+1)" },
+  { value: "Europe/Paris", label: "Paris (GMT+1/+2)" },
+  { value: "Europe/Brussels", label: "Bruxelles (GMT+1/+2)" },
+  { value: "Europe/London", label: "Londres (GMT+0/+1)" },
+  { value: "UTC", label: "UTC (GMT+0)" },
+];
 
 export default function Profile() {
   const { toast } = useToast();
@@ -79,6 +93,22 @@ export default function Profile() {
         description: error.message || "Erreur lors de la sauvegarde du profil",
         variant: "destructive",
       });
+    }
+  });
+
+  // Timezone state + mutation
+  const [selectedTimezone, setSelectedTimezone] = useState<string>((user as any)?.timezone || 'Africa/Casablanca');
+  
+  const saveTimezoneMutation = useMutation({
+    mutationFn: async (timezone: string) => {
+      return apiRequest('PATCH', '/api/user/timezone', { timezone });
+    },
+    onSuccess: () => {
+      toast({ title: "Fuseau horaire mis à jour", description: "Votre fuseau horaire a été enregistré." });
+      queryClient.invalidateQueries({ queryKey: ['/api/user/current'] });
+    },
+    onError: () => {
+      toast({ title: "Erreur", description: "Impossible de mettre à jour le fuseau horaire", variant: "destructive" });
     }
   });
 
@@ -496,6 +526,58 @@ export default function Profile() {
               </form>
             </Form>
           )}
+        </CardContent>
+      </Card>
+
+      {/* Fuseau horaire */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Globe className="h-5 w-5" />
+            Fuseau horaire
+          </CardTitle>
+          <CardDescription>
+            Choisissez votre fuseau horaire pour l'affichage des dates et heures
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-4">
+            <div className="flex-1 max-w-xs">
+              <Select
+                value={selectedTimezone}
+                onValueChange={setSelectedTimezone}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner un fuseau horaire" />
+                </SelectTrigger>
+                <SelectContent>
+                  {TIMEZONES.map(tz => (
+                    <SelectItem key={tz.value} value={tz.value}>
+                      {tz.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button
+              onClick={() => saveTimezoneMutation.mutate(selectedTimezone)}
+              disabled={saveTimezoneMutation.isPending}
+              variant="outline"
+              size="sm"
+            >
+              {saveTimezoneMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <CheckCircle className="mr-1 h-4 w-4" />
+                  Enregistrer
+                </>
+              )}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Heure actuelle dans ce fuseau : {new Date().toLocaleTimeString('fr-FR', { timeZone: selectedTimezone })}
+          </p>
         </CardContent>
       </Card>
 

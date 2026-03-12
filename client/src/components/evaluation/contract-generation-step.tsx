@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { BuyerProfile } from "@shared/schema";
 import { SignaturePad } from "@/components/signature/signature-pad";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   FileText, 
   Building2, 
@@ -25,7 +26,8 @@ import {
   FileSignature,
   Loader2,
   ExternalLink,
-  CreditCard
+  CreditCard,
+  XCircle
 } from "lucide-react";
 
 interface ContractGenerationStepProps {
@@ -59,9 +61,11 @@ export default function ContractGenerationStep({
 }: ContractGenerationStepProps) {
   const { toast } = useToast();
   const { currency } = useUserCurrency();
-  const [currentState, setCurrentState] = useState<'signature' | 'generation' | 'completed'>('signature');
+  const [currentState, setCurrentState] = useState<'signature' | 'generation' | 'completed' | 'rejected'>('signature');
   const [contractUrl, setContractUrl] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
+  const [showRejectionForm, setShowRejectionForm] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
 
   // Récupérer le profil acheteur
   const { data: buyerProfileData, isLoading: isBuyerProfileLoading, error: buyerProfileError } = useQuery<{buyerProfile: BuyerProfile | null}>({
@@ -214,6 +218,30 @@ export default function ContractGenerationStep({
       toast({
         title: "Erreur",
         description: error.message || "Erreur lors de la signature du contrat",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Mutation pour enregistrer le refus avec motif
+  const rejectOfferMutation = useMutation({
+    mutationFn: async (reason: string) => {
+      const response = await apiRequest('PATCH', `/api/trade-ins/${selectedTradeIn.id}/rejection-reason`, { rejectionReason: reason });
+      return response.json();
+    },
+    onSuccess: () => {
+      setCurrentState('rejected');
+      setShowRejectionForm(false);
+      toast({
+        title: "Refus enregistré",
+        description: "Le motif de refus a été enregistré. Le dossier est maintenant classé comme rejeté.",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/trade-ins', selectedTradeIn.id] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erreur",
+        description: error.message || "Erreur lors de l'enregistrement du refus",
         variant: "destructive",
       });
     }
@@ -601,7 +629,89 @@ export default function ContractGenerationStep({
           )}
         </CardContent>
       </Card>
+
+      {/* Refus de l'offre */}
+      <Card className="border-red-100 dark:border-red-900">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base text-red-700 dark:text-red-400">
+            <XCircle className="h-4 w-4" />
+            Le client refuse l'offre ?
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {!showRejectionForm ? (
+            <Button
+              variant="outline"
+              className="border-red-300 text-red-600 hover:bg-red-50"
+              onClick={() => setShowRejectionForm(true)}
+              data-testid="button-refuse-offer"
+            >
+              <XCircle className="mr-2 h-4 w-4" />
+              Enregistrer le refus du client
+            </Button>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-sm text-gray-600">Saisissez le motif du refus (optionnel) :</p>
+              <Textarea
+                placeholder="Ex : Montant proposé insuffisant, client a trouvé mieux ailleurs..."
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                rows={3}
+                maxLength={500}
+                data-testid="input-rejection-reason"
+              />
+              <p className="text-xs text-gray-400">{rejectionReason.length}/500 caractères</p>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="destructive"
+                  onClick={() => rejectOfferMutation.mutate(rejectionReason)}
+                  disabled={rejectOfferMutation.isPending}
+                  data-testid="button-confirm-rejection"
+                >
+                  {rejectOfferMutation.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <XCircle className="mr-2 h-4 w-4" />
+                  )}
+                  Confirmer le refus
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => { setShowRejectionForm(false); setRejectionReason(''); }}
+                >
+                  Annuler
+                </Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
+  );
+
+  // Rendu du refus enregistré
+  const renderRejected = () => (
+    <Card className="border-red-200">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-red-600">
+          <XCircle className="h-5 w-5" />
+          Offre refusée
+        </CardTitle>
+        <CardDescription>
+          Le client a refusé l'offre de rachat. Le dossier est classé comme rejeté.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="text-center space-y-4">
+        <div className="text-red-500">
+          <XCircle className="h-16 w-16 mx-auto mb-4" />
+          <p className="text-lg font-medium">Refus enregistré</p>
+          <p className="text-sm text-gray-500 mt-1">Le dossier de reprise a été marqué comme rejeté.</p>
+        </div>
+        <Button onClick={onComplete} variant="outline" data-testid="button-finalize-rejected">
+          Fermer et retourner au tableau de bord
+        </Button>
+      </CardContent>
+    </Card>
   );
 
   // Rendu de la finalisation
@@ -725,15 +835,23 @@ export default function ContractGenerationStep({
         <>
           <div className="flex justify-center mb-6">
             <div className="flex items-center space-x-4">
-              <Badge variant={currentState === 'signature' ? 'default' : currentState === 'generation' || currentState === 'completed' ? 'secondary' : 'outline'}>
+              <Badge variant={currentState === 'signature' ? 'default' : currentState === 'generation' || currentState === 'completed' || currentState === 'rejected' ? 'secondary' : 'outline'}>
                 1. Signature
               </Badge>
-              <Badge variant={currentState === 'generation' ? 'default' : currentState === 'completed' ? 'secondary' : 'outline'}>
-                2. Génération
-              </Badge>
-              <Badge variant={currentState === 'completed' ? 'default' : 'outline'}>
-                3. Finalisé
-              </Badge>
+              {currentState !== 'rejected' ? (
+                <>
+                  <Badge variant={currentState === 'generation' ? 'default' : currentState === 'completed' ? 'secondary' : 'outline'}>
+                    2. Génération
+                  </Badge>
+                  <Badge variant={currentState === 'completed' ? 'default' : 'outline'}>
+                    3. Finalisé
+                  </Badge>
+                </>
+              ) : (
+                <Badge variant="destructive">
+                  Refusé
+                </Badge>
+              )}
             </div>
           </div>
 
@@ -741,6 +859,7 @@ export default function ContractGenerationStep({
           {currentState === 'signature' && renderSignature()}
           {currentState === 'generation' && renderFinalGeneration()}
           {currentState === 'completed' && renderCompleted()}
+          {currentState === 'rejected' && renderRejected()}
         </>
       )}
       

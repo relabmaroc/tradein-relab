@@ -70,6 +70,7 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByPasswordSetupToken(token: string): Promise<User | undefined>;
   getUsersByShopId(shopId: number, filters?: { role?: string; q?: string }): Promise<User[]>;
   getAllUsersWithShops(): Promise<Array<{ shop: Shop | null; users: User[] }>>;
   createUser(user: InsertUser): Promise<User>;
@@ -571,6 +572,10 @@ export class MemStorage implements IStorage {
   
   async getUserByEmail(email: string): Promise<User | undefined> {
     return this.users.find(user => user.email === email);
+  }
+
+  async getUserByPasswordSetupToken(token: string): Promise<User | undefined> {
+    return this.users.find(user => user.passwordSetupToken === token);
   }
   
   async createUser(userData: InsertUser): Promise<User> {
@@ -3479,8 +3484,17 @@ class DrizzleStorage extends MemStorage {
       return result[0] || undefined;
     } catch (error) {
       console.error('[DrizzleStorage] Error getting user by email:', error);
-      // Fallback sur MemStorage en cas d'erreur
       return super.getUserByEmail(email);
+    }
+  }
+
+  async getUserByPasswordSetupToken(token: string): Promise<User | undefined> {
+    try {
+      const result = await db.select().from(users).where(eq(users.passwordSetupToken, token)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting user by setup token:', error);
+      return super.getUserByPasswordSetupToken(token);
     }
   }
 

@@ -72,6 +72,7 @@ import { ProtectedRoute } from "@/components/auth/protected-route";
 import { SubscriptionProtectedRoute } from "@/components/auth/subscription-protected-route";
 import { RoleProtectedRoute } from "@/components/auth/role-protected-route";
 import Auth from "@/pages/auth";
+import SetupPassword from "@/pages/setup-password";
 
 function Router() {
   return (
@@ -79,6 +80,7 @@ function Router() {
       {/* Routes publiques */}
       <Route path="/" component={Home} />
       <Route path="/auth" component={Auth} />
+      <Route path="/setup-password" component={SetupPassword} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/test-gemini" component={TestGemini} />
       <Route path="/test-gemini-prompt" component={TestGeminiPrompt} />

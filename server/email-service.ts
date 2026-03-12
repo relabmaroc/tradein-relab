@@ -1,13 +1,25 @@
-import sgMail from '@sendgrid/mail';
+import nodemailer from 'nodemailer';
 
-const SENDGRID_API_KEY = process.env.SENDGRID_API_KEY;
-const FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL || 'noreply@tradeinevaluation.com';
-const APP_URL = process.env.APP_URL || process.env.REPLIT_DOMAINS?.split(',')[0] 
-  ? `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}` 
+const GMAIL_USER = process.env.GMAIL_USER;
+const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD;
+const FROM_EMAIL = GMAIL_USER || 'noreply@tradeinevaluation.com';
+const APP_URL = process.env.APP_URL || process.env.REPLIT_DOMAINS?.split(',')[0]
+  ? `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}`
   : 'http://localhost:5000';
 
-if (SENDGRID_API_KEY) {
-  sgMail.setApiKey(SENDGRID_API_KEY);
+let transporter: nodemailer.Transporter | null = null;
+
+if (GMAIL_USER && GMAIL_APP_PASSWORD) {
+  transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: GMAIL_USER,
+      pass: GMAIL_APP_PASSWORD,
+    },
+  });
+  console.log('[Email] Gmail SMTP configured for:', GMAIL_USER);
+} else {
+  console.log('[Email] Gmail SMTP not configured. Set GMAIL_USER and GMAIL_APP_PASSWORD secrets.');
 }
 
 export async function sendPasswordSetupEmail(
@@ -18,15 +30,15 @@ export async function sendPasswordSetupEmail(
 ): Promise<boolean> {
   const setupUrl = `${APP_URL}/setup-password?token=${token}`;
 
-  if (!SENDGRID_API_KEY) {
-    console.log('[Email] SendGrid not configured. Password setup URL (dev mode):', setupUrl);
+  if (!transporter) {
+    console.log('[Email] No email transport configured. Password setup URL (dev mode):', setupUrl);
     return false;
   }
 
   try {
-    await sgMail.send({
+    await transporter.sendMail({
       to: email,
-      from: FROM_EMAIL,
+      from: `"Trade-In Platform" <${FROM_EMAIL}>`,
       subject: `Configurez votre mot de passe - ${shopName || 'Trade-In Platform'}`,
       html: `
         <!DOCTYPE html>
@@ -38,7 +50,7 @@ export async function sendPasswordSetupEmail(
         <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px;">
           <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
             <div style="background-color: #1a1a2e; padding: 30px; text-align: center;">
-              <h1 style="color: #ffffff; margin: 0; font-size: 24px;">🔐 Bienvenue sur la plateforme</h1>
+              <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Bienvenue sur la plateforme</h1>
               ${shopName ? `<p style="color: #a0a0c0; margin: 10px 0 0 0;">${shopName}</p>` : ''}
             </div>
             <div style="padding: 40px 30px;">
@@ -50,15 +62,15 @@ export async function sendPasswordSetupEmail(
                 Cliquez sur le bouton ci-dessous pour configurer votre mot de passe et accéder à votre compte.
               </p>
               <div style="text-align: center; margin: 35px 0;">
-                <a href="${setupUrl}" 
-                   style="background-color: #6366f1; color: #ffffff; padding: 14px 32px; 
-                          text-decoration: none; border-radius: 6px; font-size: 16px; 
+                <a href="${setupUrl}"
+                   style="background-color: #6366f1; color: #ffffff; padding: 14px 32px;
+                          text-decoration: none; border-radius: 6px; font-size: 16px;
                           font-weight: bold; display: inline-block;">
                   Configurer mon mot de passe
                 </a>
               </div>
               <p style="color: #888888; font-size: 13px; line-height: 1.6;">
-                Ce lien expire dans <strong>48 heures</strong>. 
+                Ce lien expire dans <strong>48 heures</strong>.
                 Si vous n'avez pas demandé la création de ce compte, ignorez cet e-mail.
               </p>
               <hr style="border: none; border-top: 1px solid #eeeeee; margin: 25px 0;">
@@ -88,15 +100,15 @@ export async function sendPasswordResetEmail(
 ): Promise<boolean> {
   const resetUrl = `${APP_URL}/setup-password?token=${token}&mode=reset`;
 
-  if (!SENDGRID_API_KEY) {
-    console.log('[Email] SendGrid not configured. Password reset URL (dev mode):', resetUrl);
+  if (!transporter) {
+    console.log('[Email] No email transport configured. Password reset URL (dev mode):', resetUrl);
     return false;
   }
 
   try {
-    await sgMail.send({
+    await transporter.sendMail({
       to: email,
-      from: FROM_EMAIL,
+      from: `"Trade-In Platform" <${FROM_EMAIL}>`,
       subject: `Réinitialisation de votre mot de passe`,
       html: `
         <!DOCTYPE html>

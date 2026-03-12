@@ -5,6 +5,14 @@ import cors from "cors";
 import { stripeWebhookRouter } from "./webhooks/stripe";
 import { storage } from "./storage";
 
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[Server] Unhandled promise rejection (non-fatal):', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[Server] Uncaught exception (non-fatal):', err.message);
+});
+
 const app = express();
 
 // IMPORTANT: Configure Express to trust Replit's proxy for secure cookies
@@ -65,7 +73,11 @@ app.use((req, res, next) => {
 
 (async () => {
   // Initialiser les configurations essentielles avant de démarrer le serveur
-  await storage.initEssentialConfigs();
+  try {
+    await storage.initEssentialConfigs();
+  } catch (err) {
+    console.error('[Server] DB init failed, server will still start:', (err as Error)?.message ?? err);
+  }
   
   const server = await registerRoutes(app);
 

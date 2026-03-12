@@ -1,0 +1,287 @@
+You are performing a full implementation audit of the application.
+
+Do not modify any code.
+
+Your task is to analyze the entire project and verify that the following features have been correctly implemented.
+
+Scan the entire project including:
+
+backend
+
+frontend
+
+database models
+
+authentication logic
+
+reporting modules
+
+OCR modules
+
+API routes
+
+permission system
+
+Then generate a clear technical audit report.
+
+For each feature classify the result as:
+
+Implemented correctly
+
+Partially implemented
+
+Not implemented
+
+Implemented but incorrect
+
+Explain the reason and reference the relevant files.
+
+FEATURE 1 — USER TIMEZONE
+
+Verify that the user model includes a field:
+
+timezone
+
+Check that:
+
+default value = GMT
+
+timestamps are stored in UTC in the database
+
+timestamps are converted according to the user timezone in the interface
+
+Confirm that timezone affects:
+
+inspection timestamps
+
+report timestamps
+
+contract timestamps
+
+dashboard activity logs
+
+If this is not implemented correctly, explain what is missing.
+
+FEATURE 2 — STORE MANAGER ROLE
+
+Verify that a new role exists:
+
+store_manager (Responsable Boutique)
+
+Check that:
+
+role exists in the user model
+
+store assignment field exists (assigned_stores)
+
+Verify that all dashboard and reporting queries are filtered so that:
+
+store managers only see data from their assigned stores.
+
+Confirm that store managers can:
+
+view inspection reports
+
+view pricing results
+
+view performance reporting
+
+Confirm that store managers cannot:
+
+edit pricing rules
+
+access other stores
+
+create or delete admin users
+
+FEATURE 3 — PASSWORD SETUP EMAIL
+
+Verify that when an admin creates a new user:
+
+a password setup token is generated
+
+an email is automatically sent to the user
+
+the email contains a password creation link
+
+the token expires after 24 hours
+
+passwords are hashed securely before storing
+
+Confirm that the password setup route exists.
+
+FEATURE 4 — GLOBAL REPORT EXPORT
+
+Verify that a global report export feature exists.
+
+Check that:
+
+admin dashboard contains an export button
+
+export format is Excel (.xlsx)
+
+Verify that the exported report includes the following columns.
+
+Device data:
+
+brand
+
+model
+
+storage
+
+Inspection data:
+
+cosmetic grade
+
+diagnostic results
+
+Pricing data:
+
+base price
+
+deductions
+
+final price
+
+Transaction data:
+
+store
+
+seller
+
+inspection date
+
+contract status
+
+Client data:
+
+client name
+
+phone number
+
+Confirm that Excel file generation logic exists and works correctly.
+
+FEATURE 5 — REJECTION REASON
+
+Verify that the system includes a field:
+
+rejection_reason
+
+Check that:
+
+this field is stored in the database
+
+it is required when a client rejects an offer
+
+it is saved with the inspection record
+
+Verify that rejection_reason appears in reporting.
+
+Expected values:
+
+price_too_low
+
+changed_mind
+
+device_not_available
+
+other
+
+FEATURE 6 — OCR RIB AND PHONE NUMBER
+
+Verify that the OCR pipeline supports extraction of:
+
+RIB number
+
+phone number
+
+Check that:
+
+OCR extraction is implemented
+
+extracted values populate the client form automatically
+
+users can manually correct the values
+
+Verify that the following database fields exist:
+
+client_phone_number
+client_rib
+
+CLIENT INFORMATION MODEL
+
+Verify that the client data model includes:
+
+client_name
+client_id_number
+client_phone_number
+client_rib
+
+Confirm that these fields are stored together with the inspection record.
+
+REPORTING VERIFICATION
+
+Verify that the following fields appear in reports:
+
+client_phone_number
+client_rib
+rejection_reason
+
+Confirm they appear in:
+
+dashboard reporting
+
+Excel export
+
+ADDITIONAL SYSTEM AUDIT
+
+After verifying the features above, perform a full system check and identify:
+
+Bugs
+Security issues
+Logic inconsistencies
+Permission issues
+Broken queries
+Missing validations
+Data inconsistencies
+
+Examples to check:
+
+routes accessible without authentication
+
+missing permission checks
+
+unvalidated user inputs
+
+incorrect database joins
+
+incorrect timezone handling
+
+potential data leaks between stores
+
+export errors or missing fields
+
+FINAL AUDIT REPORT FORMAT
+
+Generate a structured audit report in table format:
+
+Feature | Status | Explanation | Files involved
+
+Example:
+
+User Timezone | Implemented correctly | timezone stored in user model and converted in frontend | user_model.ts, dashboard.ts
+
+Store Manager Role | Partially implemented | role exists but store filtering missing | auth.ts, reporting.ts
+
+FINAL SECTION
+
+At the end of the report include:
+
+List of detected bugs
+
+List of potential security issues
+
+List of recommended improvements
+
+Do not modify any code. Only generate the audit report.

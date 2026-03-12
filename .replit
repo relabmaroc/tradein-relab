@@ -38,3 +38,8 @@ externalPort = 80
 
 [agent]
 integrations = ["javascript_sendgrid:1.0.0", "javascript_slack:1.0.0", "javascript_websocket:1.0.0", "javascript_anthropic:1.0.0", "javascript_stripe:1.0.0"]
+
+[userenv]
+
+[userenv.production]
+NEON_DATABASE_URL = "postgresql://neondb_owner:npg_SVU5vbIxk7jD@ep-red-waterfall-adkm5esy-pooler.c-2.us-east-1.aws.neon.tech/neondb?sslmode=require"

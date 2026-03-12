@@ -66,8 +66,12 @@ interface User {
   shopId: number | null;
   managerId: number | null;
   timezone?: string;
+  workingHoursStart?: string;
+  workingHoursEnd?: string;
   buyerProfile?: { posSellerCode?: string; storeCode?: string } | null;
 }
+
+const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const createUserSchema = z.object({
   username: z.string().min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères"),
@@ -78,6 +82,8 @@ const createUserSchema = z.object({
   timezone: z.string().default("Africa/Casablanca"),
   posSellerCode: z.string().max(50).optional(),
   storeCode: z.string().max(50).optional(),
+  workingHoursStart: z.string().regex(TIME_REGEX, "Format HH:mm requis").default("00:00"),
+  workingHoursEnd: z.string().regex(TIME_REGEX, "Format HH:mm requis").default("23:59"),
 });
 
 const updateUserSchema = z.object({
@@ -89,6 +95,8 @@ const updateUserSchema = z.object({
   timezone: z.string().optional(),
   posSellerCode: z.string().max(50).optional(),
   storeCode: z.string().max(50).optional(),
+  workingHoursStart: z.string().regex(TIME_REGEX, "Format HH:mm requis").optional(),
+  workingHoursEnd: z.string().regex(TIME_REGEX, "Format HH:mm requis").optional(),
 });
 
 type CreateUserInput = z.infer<typeof createUserSchema>;
@@ -138,8 +146,8 @@ export default function UsersManagement() {
 
   const createUserMutation = useMutation({
     mutationFn: async (data: CreateUserInput) => {
-      const { posSellerCode, storeCode, timezone, ...rest } = data;
-      const payload: any = { ...rest, timezone };
+      const { posSellerCode, storeCode, timezone, workingHoursStart, workingHoursEnd, ...rest } = data;
+      const payload: any = { ...rest, timezone, workingHoursStart, workingHoursEnd };
       if (posSellerCode || storeCode) {
         payload.buyerProfile = { posSellerCode, storeCode };
       }
@@ -171,9 +179,11 @@ export default function UsersManagement() {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, data }: { userId: number; data: UpdateUserInput }) => {
-      const { posSellerCode, storeCode, timezone, ...rest } = data;
+      const { posSellerCode, storeCode, timezone, workingHoursStart, workingHoursEnd, ...rest } = data;
       const payload: any = { ...rest };
       if (timezone) payload.timezone = timezone;
+      if (workingHoursStart !== undefined) payload.workingHoursStart = workingHoursStart;
+      if (workingHoursEnd !== undefined) payload.workingHoursEnd = workingHoursEnd;
       if (posSellerCode !== undefined || storeCode !== undefined) {
         payload.buyerProfile = { posSellerCode, storeCode };
       }
@@ -253,6 +263,8 @@ export default function UsersManagement() {
       timezone: user.timezone || 'Africa/Casablanca',
       posSellerCode: user.buyerProfile?.posSellerCode || '',
       storeCode: user.buyerProfile?.storeCode || '',
+      workingHoursStart: user.workingHoursStart || '00:00',
+      workingHoursEnd: user.workingHoursEnd || '23:59',
     });
     setIsEditDialogOpen(true);
   };
@@ -395,6 +407,38 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                <div className="border-t pt-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Horaires de travail</p>
+                  <p className="text-xs text-muted-foreground mb-2">Les diagnostics seront bloqués en dehors de ces heures. Format 24h (HH:mm). Laisser 00:00–23:59 pour aucune restriction.</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={createForm.control}
+                      name="workingHoursStart"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Heure de début</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} data-testid="input-working-hours-start" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={createForm.control}
+                      name="workingHoursEnd"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Heure de fin</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} data-testid="input-working-hours-end" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
                 <div className="border-t pt-3">
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Codes POS &amp; Magasin</p>
                   <div className="grid grid-cols-2 gap-3">
@@ -646,6 +690,38 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                <div className="border-t pt-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Horaires de travail</p>
+                  <p className="text-xs text-muted-foreground mb-2">Les diagnostics seront bloqués en dehors de ces heures. Format 24h (HH:mm). Laisser 00:00–23:59 pour aucune restriction.</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                      control={editForm.control}
+                      name="workingHoursStart"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Heure de début</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} value={field.value ?? '00:00'} data-testid="input-edit-working-hours-start" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={editForm.control}
+                      name="workingHoursEnd"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Heure de fin</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} value={field.value ?? '23:59'} data-testid="input-edit-working-hours-end" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
                 <div className="border-t pt-3">
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Codes POS &amp; Magasin</p>
                   <div className="grid grid-cols-2 gap-3">

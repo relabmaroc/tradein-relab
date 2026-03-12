@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import rateLimit from "express-rate-limit";
 import { storage } from "./storage";
@@ -258,6 +258,79 @@ const ocrRateLimiter = rateLimit({
   validate: false,
 });
 
+// ─── Working Hours Middleware ─────────────────────────────────────────────────
+
+/**
+ * Returns true if `current` (HH:mm) is within [start, end].
+ * Handles overnight shifts where end < start (e.g. 22:00–06:00).
+ */
+function isTimeInRange(current: string, start: string, end: string): boolean {
+  if (end < start) {
+    // Overnight shift: allowed if after start OR before end
+    return current >= start || current <= end;
+  }
+  return current >= start && current <= end;
+}
+
+/**
+ * Middleware that blocks requests outside the user's configured working hours.
+ * Must be used after `authenticate`.
+ */
+function checkWorkingHours(actionName: string) {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = (req as any).user?.id;
+      if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(401).json({ error: 'Unauthorized' });
+
+      const start = (user as any).workingHoursStart || '00:00';
+      const end   = (user as any).workingHoursEnd   || '23:59';
+
+      // If no restriction is configured (full day), allow immediately
+      if (start === '00:00' && end === '23:59') return next();
+
+      const timezone = (user as any).timezone || 'Africa/Casablanca';
+
+      // Get current HH:mm in user's timezone
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('fr-FR', {
+        timeZone: timezone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(now);
+      const hh = parts.find(p => p.type === 'hour')?.value   ?? '00';
+      const mm = parts.find(p => p.type === 'minute')?.value ?? '00';
+      const currentTime = `${hh}:${mm}`;
+
+      const allowed = isTimeInRange(currentTime, start, end);
+
+      if (!allowed) {
+        console.warn(
+          `[WorkingHours] BLOCKED userId=${userId} action=${actionName} ` +
+          `currentTime=${currentTime} allowed=${start}-${end} tz=${timezone}`
+        );
+        return res.status(403).json({
+          error: 'working_hours_violation',
+          message: 'Diagnostics are only allowed during your working hours.',
+          workingHoursStart: start,
+          workingHoursEnd: end,
+          timezone,
+        });
+      }
+
+      next();
+    } catch (err) {
+      console.error('[WorkingHours] Middleware error:', err);
+      next(); // Fail open so a misconfiguration doesn't block everything
+    }
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Middleware pour servir les fichiers uploadés depuis le répertoire persistant
   const uploadDir = path.join(process.cwd(), "uploads");
@@ -459,6 +532,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(200).json(req.user);
   });
 
+  // GET /api/check-working-hours – returns whether the current user may perform diagnostics right now
+  app.get('/api/check-working-hours', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = (req as any).user?.id;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(401).json({ error: 'Unauthorized' });
+
+      const start = (user as any).workingHoursStart || '00:00';
+      const end   = (user as any).workingHoursEnd   || '23:59';
+      const timezone = (user as any).timezone || 'Africa/Casablanca';
+
+      // No restriction configured
+      if (start === '00:00' && end === '23:59') {
+        return res.json({ allowed: true, workingHoursStart: start, workingHoursEnd: end, timezone });
+      }
+
+      const now   = new Date();
+      const parts = new Intl.DateTimeFormat('fr-FR', {
+        timeZone: timezone,
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(now);
+      const hh   = parts.find(p => p.type === 'hour')?.value   ?? '00';
+      const mm   = parts.find(p => p.type === 'minute')?.value ?? '00';
+      const currentTime = `${hh}:${mm}`;
+
+      const allowed = isTimeInRange(currentTime, start, end);
+
+      res.json({ allowed, workingHoursStart: start, workingHoursEnd: end, timezone, currentTime });
+    } catch (err) {
+      console.error('[WorkingHours] Check endpoint error:', err);
+      res.json({ allowed: true }); // Fail open
+    }
+  });
+
   // Buyer Profile Routes
   app.get('/api/user/profile/buyer', authenticate, async (req: Request, res: Response) => {
     try {
@@ -553,7 +662,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // TradeIn Routes
-  app.post('/api/trade-ins', authenticate, async (req: Request, res: Response) => {
+  app.post('/api/trade-ins', authenticate, checkWorkingHours('create_evaluation'), async (req: Request, res: Response) => {
     try {
       const userId = req.session.user.id;
       const shopId = req.session.user.shopId;
@@ -854,7 +963,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Upload cosmetic photos with grades
-  app.post('/api/trade-ins/:id/cosmetic-photos', authenticate, upload.array('photos', 10), async (req: Request, res: Response) => {
+  app.post('/api/trade-ins/:id/cosmetic-photos', authenticate, checkWorkingHours('cosmetic_photos'), upload.array('photos', 10), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
       const userId = req.session.user.id;
@@ -1110,7 +1219,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // OCR ID Document endpoint - Analyze ID document photo with Gemini AI
-  app.post('/api/trade-ins/:id/ocr-id-document', authenticate, ocrRateLimiter, upload.single('idDocument'), async (req: Request, res: Response) => {
+  app.post('/api/trade-ins/:id/ocr-id-document', authenticate, checkWorkingHours('ocr_id_document'), ocrRateLimiter, upload.single('idDocument'), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
       
@@ -3187,6 +3296,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         passwordSetupTokenExpiry: setupExpiry,
         timezone: (req.body.timezone as string) || 'Africa/Casablanca',
         assignedStores: req.body.assignedStores || [],
+        workingHoursStart: (req.body.workingHoursStart as string) || '00:00',
+        workingHoursEnd: (req.body.workingHoursEnd as string) || '23:59',
       });
       
       // Send password setup email (non-blocking)
@@ -3253,10 +3364,12 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ ok: false, error: 'Can only set role to commercial, manager, or store_manager' });
       }
       
-      // Include timezone and assignedStores if provided
+      // Include timezone, assignedStores and working hours if provided
       const extraFields: Record<string, any> = {};
       if (req.body.timezone) extraFields.timezone = req.body.timezone;
       if (req.body.assignedStores !== undefined) extraFields.assignedStores = req.body.assignedStores;
+      if (req.body.workingHoursStart !== undefined) extraFields.workingHoursStart = req.body.workingHoursStart;
+      if (req.body.workingHoursEnd !== undefined) extraFields.workingHoursEnd = req.body.workingHoursEnd;
       
       // Update user
       const updatedUser = await storage.updateUser(userId, { ...updateData, ...extraFields });
@@ -3570,7 +3683,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
   // ===== DIAGNOSTIC QR CODE PROCESSING =====
   
-  app.post('/api/process-diagnostic-qr', authenticate, async (req: Request, res: Response) => {
+  app.post('/api/process-diagnostic-qr', authenticate, checkWorkingHours('rediag'), async (req: Request, res: Response) => {
     try {
       const diagnosticData = req.body;
       
@@ -3976,7 +4089,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   // ===== OCR RIB DOCUMENT ROUTE =====
 
   // POST /api/trade-ins/:id/ocr-rib-document - OCR scan of RIB bank document
-  app.post('/api/trade-ins/:id/ocr-rib-document', authenticate, ocrRateLimiter, upload.single('ribDocument'), async (req: Request, res: Response) => {
+  app.post('/api/trade-ins/:id/ocr-rib-document', authenticate, checkWorkingHours('ocr_rib_document'), ocrRateLimiter, upload.single('ribDocument'), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
       if (isNaN(tradeInId)) return res.status(400).json({ error: 'Invalid trade-in ID' });

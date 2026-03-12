@@ -15,6 +15,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { extractIdentityInfoFromImage, IdentityExtractionResult } from "@/lib/ocr";
 import { useRepairCosts } from "@/hooks/use-repair-costs";
+import { useWorkingHours } from "@/hooks/use-working-hours";
 import { useGradeDiscounts } from "@/hooks/use-grade-discounts";
 import { useDevicePricing } from "@/hooks/use-device-pricing";
 import { usePricingRules, PricingRulesUtil } from "@/hooks/use-pricing-rules";
@@ -298,6 +299,9 @@ export default function Evaluation() {
     setStep4Checklist(newChecklist);
   };
   
+  // Working hours restriction check
+  const { allowed: workingHoursAllowed, workingHoursStart, workingHoursEnd, unrestricted: workingHoursUnrestricted } = useWorkingHours();
+
   // Utilisation des hooks pour les prix, décotes et coûts de réparation
   const { getDefaultRepairCost } = useRepairCosts();
   const { getDiscountForGrade, getDefaultDiscountForGrade } = useGradeDiscounts();
@@ -2680,6 +2684,21 @@ export default function Evaluation() {
       <Card className="shadow overflow-hidden">
         <CardContent className="px-4 py-5 sm:p-6">
           {/* Étape 1: Vérification de sécurité - Analyse du rapport */}
+          {/* Working hours restriction banner */}
+          {!workingHoursUnrestricted && !workingHoursAllowed && (
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 flex items-start gap-3">
+              <span className="text-red-500 text-xl mt-0.5">🕐</span>
+              <div>
+                <p className="font-semibold text-red-700">Diagnostics non disponibles</p>
+                <p className="text-sm text-red-600 mt-1">
+                  Les diagnostics sont uniquement disponibles entre{" "}
+                  <strong>{workingHoursStart}</strong> et <strong>{workingHoursEnd}</strong>.
+                  Veuillez réessayer pendant vos horaires de travail.
+                </p>
+              </div>
+            </div>
+          )}
+
           {currentStep === 0 && !selectedBrand && (
             <div className="space-y-6">
               <div className="mb-2">
@@ -2688,6 +2707,14 @@ export default function Evaluation() {
               </div>
               <BrandSelectionStep
                 onSelect={(brand) => {
+                  if (!workingHoursAllowed && !workingHoursUnrestricted) {
+                    toast({
+                      title: "Diagnostics non disponibles",
+                      description: `Les diagnostics sont uniquement disponibles entre ${workingHoursStart} et ${workingHoursEnd}.`,
+                      variant: "destructive",
+                    });
+                    return;
+                  }
                   setSelectedBrand(brand);
                 }}
               />

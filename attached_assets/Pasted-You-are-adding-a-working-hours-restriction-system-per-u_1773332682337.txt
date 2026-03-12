@@ -1,0 +1,184 @@
+You are adding a working hours restriction system per user to an existing smartphone diagnostics and trade-in application.
+
+Do not rewrite the application.
+
+Do not modify unrelated systems such as:
+
+cosmetic AI analysis
+
+pricing engine
+
+diagnostics logic
+
+reporting
+
+OCR
+
+Your task is only to implement user working hour restrictions.
+
+OBJECTIVE
+
+Each user must only be able to perform device diagnostics and evaluations during their authorized working hours.
+
+Outside those hours:
+
+the system must block diagnostics
+
+the user must see a clear message explaining that diagnostics are not available outside working hours.
+
+DATABASE CHANGES
+
+Extend the user model.
+
+Add fields:
+
+working_hours_start
+working_hours_end
+timezone
+
+Example:
+
+working_hours_start = "09:00"
+working_hours_end = "18:00"
+timezone = "GMT"
+
+Store times in 24-hour format (HH:mm).
+
+Timezone must already exist or be reused from the user profile.
+
+ADMIN CONFIGURATION
+
+In the admin user management interface:
+
+Allow administrators to configure for each user:
+
+Start of working hours
+End of working hours
+
+Example UI fields:
+
+Working hours start
+Working hours end
+
+Admins must be able to edit these values when creating or editing a user.
+
+SERVER-SIDE ENFORCEMENT
+
+Add a middleware or validation function:
+
+checkWorkingHours()
+
+This must run before allowing actions that start diagnostics.
+
+Steps:
+
+Get authenticated user
+
+Retrieve user timezone
+
+Convert current time to user timezone
+
+Compare with working_hours_start and working_hours_end
+
+If current time is outside allowed range:
+
+Return HTTP response:
+
+403 Forbidden
+
+With message:
+
+Diagnostics are only allowed during your working hours.
+
+ACTIONS THAT MUST BE BLOCKED
+
+Apply the working hours restriction to:
+
+starting a new device evaluation
+
+launching diagnostics
+
+capturing device inspection photos
+
+running ReDiag
+
+These actions must not be allowed outside working hours.
+
+FRONTEND BEHAVIOR
+
+If the API returns the working hours error:
+
+Display message:
+
+Diagnostics are only available between [start time] and [end time].
+
+Disable:
+
+Start diagnostic button
+
+Evaluation start button
+
+TIMEZONE HANDLING
+
+All working hour checks must respect the user's timezone.
+
+Example:
+
+User timezone = GMT
+Working hours = 09:00–18:00
+
+Diagnostics allowed only during this window.
+
+Use:
+
+Intl.DateTimeFormat
+or equivalent server-side timezone library.
+
+All comparisons must use the converted user time.
+
+EDGE CASES
+
+Handle cases where working hours cross midnight.
+
+Example:
+
+22:00 → 06:00
+
+The system must correctly allow diagnostics overnight.
+
+AUDIT LOG
+
+If a diagnostic attempt is blocked due to working hours:
+
+Log the event.
+
+Log fields:
+
+user_id
+timestamp
+action_attempted
+reason = outside_working_hours
+
+SECURITY RULE
+
+Working hours enforcement must happen server-side, not only in the frontend.
+
+Even if a user calls the API manually, the restriction must still apply.
+
+FINAL VERIFICATION
+
+After implementing:
+
+Confirm the following works:
+
+admin can set working hours
+
+diagnostics blocked outside working hours
+
+timezone respected
+
+overnight shifts supported
+
+correct error message returned
+
+Generate a summary of modified files.

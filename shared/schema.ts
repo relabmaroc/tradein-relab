@@ -87,6 +87,8 @@ export const users = pgTable("users", {
   buyerProfile: jsonb("buyer_profile"), // Buyer company information for contracts
   testConfigs: jsonb("test_configs"), // Test configurations and preferences for device evaluation
   timezone: text("timezone").default("Africa/Casablanca"), // User timezone for dashboard display
+  workingHoursStart: text("working_hours_start").default("00:00"), // HH:mm 24h format – null means unrestricted
+  workingHoursEnd: text("working_hours_end").default("23:59"),     // HH:mm 24h format – null means unrestricted
   assignedStores: integer("assigned_stores").array().default([]), // For store_manager role: list of shop IDs
   passwordSetupToken: text("password_setup_token"), // Token for initial password setup via email
   passwordSetupTokenExpiry: timestamp("password_setup_token_expiry"), // Expiry for setup token

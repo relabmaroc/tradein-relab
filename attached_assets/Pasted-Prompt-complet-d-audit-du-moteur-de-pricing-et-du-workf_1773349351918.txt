@@ -1,0 +1,317 @@
+Prompt complet d’audit du moteur de pricing et du workflow
+
+You are performing a full integrity audit of the smartphone evaluation and pricing system.
+
+Do not modify any code.
+
+Your objective is to verify that the entire device evaluation workflow and pricing engine operate correctly and securely, from device identification to final price generation.
+
+Important rule:
+
+Do NOT change or redefine the pricing formula.
+The pricing engine must remain exactly as implemented.
+
+Your task is only to:
+
+trace the workflow
+
+verify that the correct inputs reach the pricing engine
+
+confirm the calculated price is correct
+
+detect vulnerabilities or inconsistencies.
+
+SYSTEM AREAS TO ANALYZE
+
+Analyze the following parts of the project:
+
+backend routes
+
+pricing engine
+
+OCR extraction logic
+
+cosmetic grading pipeline
+
+diagnostics system
+
+database models
+
+frontend evaluation workflow
+
+admin validation flow
+
+Trace how data flows between these systems.
+
+FULL WORKFLOW VERIFICATION
+
+Verify that the evaluation process follows the correct order.
+
+Expected workflow:
+
+Device identification
+
+IMEI extraction
+
+Device data validation
+
+Cosmetic grading
+
+Diagnostic testing
+
+Pricing engine execution
+
+Admin validation
+
+Final offer generation
+
+Contract generation
+
+Confirm that each step successfully passes its output to the next step.
+
+STEP 1 — DEVICE IDENTIFICATION
+
+Verify that device identification correctly extracts and stores:
+
+device_model
+storage_capacity
+serial_number
+
+Confirm that:
+
+these values are stored in the evaluation record
+
+they are used later by the pricing system.
+
+Check that unknown models are handled properly.
+
+STEP 2 — IMEI EXTRACTION
+
+Verify the IMEI extraction process.
+
+Check that:
+
+OCR extraction correctly reads the IMEI
+
+IMEI format is validated
+
+invalid IMEI values are rejected
+
+IMEI is stored in the evaluation record
+
+Confirm that the IMEI is used for device validation checks.
+
+STEP 3 — DEVICE DATA VALIDATION
+
+Verify that the system validates device data after extraction.
+
+Check that:
+
+device_model exists in the pricing database
+
+storage_capacity matches supported configurations
+
+unknown devices trigger appropriate errors.
+
+STEP 4 — COSMETIC GRADING
+
+Verify that cosmetic grading produces a valid grade.
+
+Expected grades include values such as:
+
+A+
+A
+B
+C
+D
+
+Confirm that the cosmetic grade is stored in the evaluation record and passed to the pricing engine.
+
+Do not analyze the AI grading logic itself — only verify the data flow.
+
+STEP 5 — DIAGNOSTIC RESULTS
+
+Verify that diagnostic tests are recorded correctly.
+
+Examples may include:
+
+camera status
+speaker status
+microphone status
+wifi status
+battery health
+
+Confirm that:
+
+diagnostic results are stored
+
+failures generate repair flags
+
+these results are passed to the pricing engine.
+
+STEP 6 — PRICING ENGINE EXECUTION
+
+Locate the pricing engine in the codebase.
+
+Verify that:
+
+the pricing engine is called at the correct step
+
+it receives all required inputs.
+
+Typical inputs may include:
+
+device_model
+storage_capacity
+cosmetic_grade
+diagnostic_results
+battery_health
+
+Confirm that the system uses the existing pricing formula exactly as implemented.
+
+Do not modify or reinterpret the formula.
+
+STEP 7 — PRICE STORAGE
+
+Verify that the calculated price is saved in the database.
+
+Check fields such as:
+
+estimated_price
+evaluation_price
+final_price
+
+Confirm that the stored value matches the result returned by the pricing engine.
+
+STEP 8 — ADMIN VALIDATION
+
+Verify that the admin validation workflow functions correctly.
+
+Check that:
+
+evaluations enter a pending validation state
+
+admins can approve or modify the calculated price
+
+the final validated price is stored.
+
+Confirm that users cannot bypass this step.
+
+STEP 9 — FINAL OFFER DISPLAY
+
+Verify that the frontend displays the correct final price.
+
+Confirm that the value shown to the user matches the validated price stored in the database.
+
+Also verify that the correct price appears in:
+
+evaluation summary
+
+contract generation
+
+reporting.
+
+DATA INTEGRITY CHECK
+
+Verify that the pricing engine cannot run if required data is missing.
+
+Examples of required fields:
+
+device_model
+storage_capacity
+cosmetic_grade
+diagnostic_results
+
+Confirm that the system blocks price calculation if these inputs are missing.
+
+SECURITY AND MANIPULATION CHECK
+
+Analyze whether a user or seller could manipulate the pricing workflow.
+
+Look for vulnerabilities such as:
+
+manual API calls bypassing identification
+
+price calculation triggered without diagnostics
+
+price override without admin validation
+
+missing permission checks
+
+frontend-controlled pricing inputs.
+
+Report any potential exploit.
+
+PRICE CONSISTENCY CHECK
+
+Verify that the price displayed in the UI matches:
+
+the value returned by the pricing engine
+
+the value stored in the database.
+
+Check for inconsistencies between:
+
+frontend
+backend
+database.
+
+TEST SIMULATION
+
+Simulate a complete evaluation with example data.
+
+Example device:
+
+iPhone 13
+128GB
+Battery health: 85%
+Cosmetic grade: B
+Diagnostics: camera OK, speaker OK, battery degraded
+
+Trace the workflow from identification to final price generation.
+
+Confirm that the evaluation completes successfully.
+
+EDGE CASE TESTS
+
+Verify system behavior when:
+
+IMEI cannot be extracted
+
+device model is unknown
+
+storage capacity is missing
+
+cosmetic grade is missing
+
+diagnostic results are incomplete.
+
+Confirm that the system handles these cases correctly.
+
+FINAL AUDIT REPORT
+
+Generate a structured report in the format:
+
+Workflow Step | Status | Issue Detected | File Reference
+
+Example:
+
+IMEI Extraction | OK | OCR correctly stores IMEI in evaluation record | evaluation.tsx
+
+Pricing Engine | OK | pricing function receives correct parameters | pricing-engine.ts
+
+Admin Validation | Issue | price can be displayed before admin approval | routes.ts
+
+FINAL SECTION
+
+At the end of the report include:
+
+Detected bugs
+
+Security vulnerabilities
+
+Data consistency issues
+
+Recommendations for improving pricing integrity
+
+Do not modify any code. Only generate the audit report.

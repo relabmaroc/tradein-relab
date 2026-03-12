@@ -51,7 +51,11 @@ export async function registerUser(userData: RegisterUserInput) {
  * Authentifie un utilisateur
  */
 export async function loginUser(credentials: LoginUserInput) {
-  const user = await storage.getUserByUsername(credentials.username);
+  // Try by username first, then by email
+  let user = await storage.getUserByUsername(credentials.username);
+  if (!user) {
+    user = await storage.getUserByEmail(credentials.username);
+  }
   
   if (!user) {
     throw new Error("Nom d'utilisateur ou mot de passe incorrect");

@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { BuyerProfile } from "@shared/schema";
 import { SignaturePad } from "@/components/signature/signature-pad";
-import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   FileText, 
   Building2, 
@@ -651,20 +651,35 @@ export default function ContractGenerationStep({
             </Button>
           ) : (
             <div className="space-y-3">
-              <p className="text-sm text-gray-600">Saisissez le motif du refus (optionnel) :</p>
-              <Textarea
-                placeholder="Ex : Montant proposé insuffisant, client a trouvé mieux ailleurs..."
+              <p className="text-sm text-gray-600">Sélectionnez le motif du refus :</p>
+              <Select
                 value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                rows={3}
-                maxLength={500}
-                data-testid="input-rejection-reason"
-              />
-              <p className="text-xs text-gray-400">{rejectionReason.length}/500 caractères</p>
+                onValueChange={setRejectionReason}
+                data-testid="select-rejection-reason"
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="-- Choisir un motif --" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="price_too_low">Prix trop bas</SelectItem>
+                  <SelectItem value="changed_mind">Changement d'avis</SelectItem>
+                  <SelectItem value="device_not_available">Appareil non disponible</SelectItem>
+                  <SelectItem value="other">Autre</SelectItem>
+                </SelectContent>
+              </Select>
+              {showRejectionForm && !rejectionReason && (
+                <p className="text-xs text-red-500">Veuillez sélectionner un motif de refus.</p>
+              )}
               <div className="flex items-center gap-3">
                 <Button
                   variant="destructive"
-                  onClick={() => rejectOfferMutation.mutate(rejectionReason)}
+                  onClick={() => {
+                    if (!rejectionReason) {
+                      toast({ title: "Motif requis", description: "Veuillez sélectionner un motif de refus.", variant: "destructive" });
+                      return;
+                    }
+                    rejectOfferMutation.mutate(rejectionReason);
+                  }}
                   disabled={rejectOfferMutation.isPending}
                   data-testid="button-confirm-rejection"
                 >

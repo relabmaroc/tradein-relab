@@ -2523,11 +2523,12 @@ export default function Evaluation() {
 
       const result = await response.json();
 
-      if (result.success && result.rib) {
-        customerInfoForm.setValue('rib', result.rib);
+      const extractedRib = result.data?.rib?.value || result.rib || null;
+      if (result.success && extractedRib) {
+        customerInfoForm.setValue('rib', extractedRib);
         toast({
           title: "RIB détecté",
-          description: `Numéro de compte extrait : ${result.rib}. Veuillez vérifier avant de continuer.`,
+          description: `Numéro de compte extrait : ${extractedRib}. Veuillez vérifier avant de continuer.`,
         });
       } else {
         toast({

@@ -1,0 +1,272 @@
+rompt correctif pour Replit Agent
+
+You are applying targeted fixes following a technical audit.
+
+Do not rewrite the application.
+
+Do not refactor unrelated parts of the code.
+
+Only fix the issues identified in the audit report.
+
+Analyze the files mentioned in the report and apply the required corrections.
+
+FIX 1 — OCR RIB AUTO-FILL BUG (HIGH PRIORITY)
+
+Current issue:
+
+Frontend reads:
+
+result.rib
+
+But backend returns:
+
+result.data.rib.value
+
+Location:
+
+client/src/pages/evaluation.tsx:2529
+
+Fix:
+
+Update the frontend handler to read:
+
+result.data?.rib?.value
+
+Then correctly populate the RIB field in the client information form.
+
+Ensure the field updates automatically when OCR succeeds.
+
+FIX 2 — STORE MANAGER DATA ISOLATION
+
+Problem:
+
+Users with role store_manager can see all shops' data.
+
+The assignedStores field exists but is not used in queries.
+
+Required behavior:
+
+If user.role === "store_manager"
+
+All queries must be filtered using:
+
+user.assignedStores
+
+Apply filtering to:
+
+trade-ins list
+
+trade-in details
+
+reports
+
+dashboard metrics
+
+Files likely involved:
+
+server/routes.ts
+server/storage.ts
+
+Add filtering logic at the data access layer to ensure security.
+
+Store managers must only see trade-ins belonging to their assigned stores.
+
+FIX 3 — USER TIMEZONE APPLICATION
+
+Problem:
+
+Timezone is stored but never used.
+
+All timestamps are rendered using browser defaults.
+
+Requirement:
+
+Use the stored user timezone when rendering dates.
+
+Implementation:
+
+Create a reusable utility:
+
+useUserTimezone()
+
+It must wrap:
+
+Intl.DateTimeFormat
+
+and apply:
+
+user.timezone
+
+Use it everywhere timestamps appear:
+
+dashboard
+
+inspection reports
+
+contracts
+
+reporting tables
+
+Keep timestamps stored in UTC in the database.
+
+FIX 4 — REJECTION REASON ENUM
+
+Problem:
+
+rejection_reason stored as free text.
+
+Required values:
+
+price_too_low
+changed_mind
+device_not_available
+other
+
+Fix:
+
+Replace textarea with dropdown selection
+
+Store the enum key in database
+
+Display human-readable labels in UI
+
+Also:
+
+Add rejection reason display in the admin trade-in detail view.
+
+Label:
+
+Motif du refus
+
+FIX 5 — FRONTEND VALIDATION FOR REJECTION REASON
+
+Problem:
+
+Textarea allows empty value.
+
+Fix:
+
+Add validation before submitting.
+
+Requirements:
+
+required field
+
+show validation message if empty
+
+prevent API call if invalid
+
+Location:
+
+client/src/components/evaluation/contract-generation-step.tsx
+
+FIX 6 — PASSWORD TOKEN TTL
+
+Current value:
+
+48 hours
+
+Required value:
+
+24 hours
+
+Location:
+
+server/routes.ts
+
+Update token expiration logic accordingly.
+
+FIX 7 — AUTHENTICATION ON PRICING ROUTES
+
+Routes currently public:
+
+POST /api/conditional-price
+POST /api/screen-only-price
+POST /api/quick-estimate
+
+Fix:
+
+Add authentication middleware.
+
+Either:
+
+authenticate
+
+or API key validation.
+
+Ensure pricing logic cannot be accessed without authentication.
+
+FIX 8 — RATE LIMITING ON OCR ENDPOINTS
+
+OCR endpoints:
+
+/api/trade-ins/:id/ocr-id-document
+/api/trade-ins/:id/ocr-rib-document
+
+Problem:
+
+No rate limiting → risk of Gemini API cost abuse.
+
+Add:
+
+express-rate-limit
+
+Limit:
+
+10 requests per minute per user.
+
+FIX 9 — DATABASE SCHEMA SYNC
+
+Problem:
+
+Column right_side_grade exists in Drizzle schema but not in database.
+
+Fix:
+
+Run migration to sync schema.
+
+Use:
+
+npm run db:push
+
+Verify the column exists in the database afterward.
+
+FIX 10 — ADMIN UI REPORTING IMPROVEMENT
+
+Add the following fields to the admin dashboard trade-in detail view:
+
+client_phone_number
+client_rib
+rejection_reason
+
+These fields already exist in the Excel export but must also appear in the UI.
+
+FINAL VERIFICATION
+
+After applying fixes:
+
+Run a validation check and confirm:
+
+OCR RIB auto-fill works
+
+store_manager cannot see other stores
+
+timezone correctly changes timestamp rendering
+
+rejection reason stored as enum
+
+pricing routes require authentication
+
+OCR endpoints rate limited
+
+password token expires after 24h
+
+right_side_grade column exists in DB
+
+Generate a summary of changes including:
+
+File modified
+Fix applied
+Result
+
+Do not modify unrelated code.

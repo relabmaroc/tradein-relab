@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
+import { useFormatDate } from '@/hooks/use-format-date';
 import { Link } from 'wouter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +21,7 @@ import {
 
 export default function EstimationList() {
   const { toast } = useToast();
+  const formatDate = useFormatDate();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   
   const { data: pendingEstimations, isLoading, error } = useQuery({
@@ -145,13 +147,7 @@ export default function EstimationList() {
                       <div>
                         <span className="font-medium text-muted-foreground">Date:</span>
                         <div className="mt-1">
-                          {new Date(estimation.createdAt).toLocaleDateString('fr-FR', {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}
+                          {formatDate(estimation.createdAt, true)}
                         </div>
                       </div>
                     </div>

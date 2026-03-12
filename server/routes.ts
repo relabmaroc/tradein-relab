@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
+import rateLimit from "express-rate-limit";
 import { storage } from "./storage";
 import multer from "multer";
 import path from "path";
@@ -244,6 +245,18 @@ let diagnosticMode: 'manual' | 'app' = 'manual';
 
 // Importer notre nouveau module de routes API
 import { registerApiRoutes } from './api-routes';
+
+// Rate limiter for OCR endpoints — 10 requests per minute per authenticated user
+// These routes are protected by authenticate middleware, so userId is always present
+const ocrRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  keyGenerator: (req: Request) => `user_${(req as any).session?.user?.id ?? 'anon'}`,
+  message: { error: 'Trop de requêtes OCR. Veuillez réessayer dans une minute.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: false,
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Middleware pour servir les fichiers uploadés depuis le répertoire persistant
@@ -647,7 +660,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const role = req.session.user.role;
       const shopId = req.session.user.shopId;
       
-      // Admin and mid_admin see all trade-ins from their shop, commercials see their own
+      // Admin and mid_admin see all trade-ins from their shop, store_managers see assigned stores, commercials see their own
       let tradeIns;
       if (role === 'admin' || role === 'mid_admin') {
         // Shop-scoped admins see all trade-ins from their shop
@@ -657,6 +670,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Global admin (shouldn't happen) sees all
           tradeIns = await storage.getAllTradeIns();
         }
+      } else if (role === 'store_manager') {
+        // Store managers only see trade-ins from their assigned stores
+        const currentUser = await storage.getUser(userId);
+        const assignedStores = (currentUser?.assignedStores as number[]) || [];
+        tradeIns = await storage.getTradeInsByAssignedStores(assignedStores);
       } else {
         // Regular users and commercials see only their own trade-ins
         tradeIns = await storage.getTradeInsByUserId(userId);
@@ -684,8 +702,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Trade-in not found' });
       }
       
-      // Check authorization: users can only see their own trade-ins, admins can see all
-      if (role !== 'admin' && role !== 'mid_admin' && tradeIn.userId !== userId) {
+      // Check authorization: users can only see their own trade-ins, admins can see all, store_managers see assigned stores
+      if (role === 'store_manager') {
+        const currentUser = await storage.getUser(userId);
+        const assignedStores = (currentUser?.assignedStores as number[]) || [];
+        if (assignedStores.length > 0) {
+          // Verify the trade-in belongs to one of the assigned stores
+          const tradeInUser = await storage.getUser(tradeIn.userId);
+          if (!tradeInUser || !tradeInUser.shopId || !assignedStores.includes(tradeInUser.shopId)) {
+            return res.status(403).json({ message: 'Forbidden: Trade-in not in your assigned stores' });
+          }
+        } else {
+          return res.status(403).json({ message: 'Forbidden: No assigned stores' });
+        }
+      } else if (role !== 'admin' && role !== 'mid_admin' && tradeIn.userId !== userId) {
         return res.status(403).json({ message: 'Forbidden: You can only view your own trade-ins' });
       }
       
@@ -1080,7 +1110,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // OCR ID Document endpoint - Analyze ID document photo with Gemini AI
-  app.post('/api/trade-ins/:id/ocr-id-document', authenticate, upload.single('idDocument'), async (req: Request, res: Response) => {
+  app.post('/api/trade-ins/:id/ocr-id-document', authenticate, ocrRateLimiter, upload.single('idDocument'), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
       
@@ -3145,9 +3175,9 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         }
       }
       
-      // Generate password setup token (48h expiry) and set a temporary random password
+      // Generate password setup token (24h expiry) and set a temporary random password
       const setupToken = crypto.randomBytes(32).toString('hex');
-      const setupExpiry = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      const setupExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
       const tempPassword = crypto.randomBytes(16).toString('hex');
       
       const newUser = await storage.createUser({
@@ -3299,7 +3329,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   });
 
   // ===== CONDITIONAL PRICE ROUTE (with broken screen logic) =====
-  app.post('/api/conditional-price', async (req: Request, res: Response) => {
+  app.post('/api/conditional-price', authenticate, async (req: Request, res: Response) => {
     try {
       const { brand, model, caseGrade, screenGrade, screenCracked } = req.body;
       
@@ -3324,7 +3354,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   });
 
   // ===== SCREEN-ONLY PRICE ROUTE =====
-  app.post('/api/screen-only-price', async (req: Request, res: Response) => {
+  app.post('/api/screen-only-price', authenticate, async (req: Request, res: Response) => {
     try {
       const { brand, model, screenGrade } = req.body;
       
@@ -3347,7 +3377,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   });
 
   // ===== QUICK ESTIMATE ROUTE =====
-  app.post('/api/quick-estimate', async (req: Request, res: Response) => {
+  app.post('/api/quick-estimate', authenticate, async (req: Request, res: Response) => {
     try {
       const { brand, model, capacity, batteryHealth } = req.body;
       
@@ -3845,7 +3875,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(404).json({ ok: false, error: 'User not found' });
       }
       const setupToken = crypto.randomBytes(32).toString('hex');
-      const setupExpiry = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      const setupExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
       await storage.updateUser(userId, {
         passwordSetupToken: setupToken,
         passwordSetupTokenExpiry: setupExpiry,
@@ -3871,11 +3901,15 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const tradeInId = parseInt(req.params.id);
       if (isNaN(tradeInId)) return res.status(400).json({ error: 'Invalid ID' });
       const { rejectionReason } = req.body;
+      const validReasons = ['price_too_low', 'changed_mind', 'device_not_available', 'other'];
       if (!rejectionReason || typeof rejectionReason !== 'string') {
         return res.status(400).json({ error: 'rejectionReason is required' });
       }
+      if (!validReasons.includes(rejectionReason)) {
+        return res.status(400).json({ error: `rejectionReason must be one of: ${validReasons.join(', ')}` });
+      }
       const updated = await storage.updateTradeIn(tradeInId, { 
-        rejectionReason: rejectionReason.trim().substring(0, 1000),
+        rejectionReason: rejectionReason,
         status: 'rejected',
       });
       if (!updated) return res.status(404).json({ error: 'Trade-in not found' });
@@ -3942,7 +3976,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   // ===== OCR RIB DOCUMENT ROUTE =====
 
   // POST /api/trade-ins/:id/ocr-rib-document - OCR scan of RIB bank document
-  app.post('/api/trade-ins/:id/ocr-rib-document', authenticate, upload.single('ribDocument'), async (req: Request, res: Response) => {
+  app.post('/api/trade-ins/:id/ocr-rib-document', authenticate, ocrRateLimiter, upload.single('ribDocument'), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
       if (isNaN(tradeInId)) return res.status(400).json({ error: 'Invalid trade-in ID' });

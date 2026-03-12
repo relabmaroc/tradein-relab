@@ -82,6 +82,7 @@ export interface IStorage {
   getTradeInsByUserId(userId: number): Promise<TradeIn[]>;
   getTradeInsByStatus(status: string): Promise<TradeIn[]>;
   getTradeInsByShopId(shopId: number): Promise<TradeIn[]>;
+  getTradeInsByAssignedStores(shopIds: number[]): Promise<TradeIn[]>;
   getAllTradeIns(): Promise<TradeIn[]>; // Ajouter cette fonction
   createTradeIn(tradeIn: InsertTradeIn): Promise<TradeIn>;
   updateTradeIn(id: number, tradeInData: Partial<TradeIn>): Promise<TradeIn | undefined>;
@@ -811,6 +812,13 @@ export class MemStorage implements IStorage {
     const shopUserIds = shopUsers.map(u => u.id);
     // Return trade-ins created by users from this shop
     return this.tradeIns.filter(tradeIn => shopUserIds.includes(tradeIn.userId));
+  }
+
+  async getTradeInsByAssignedStores(shopIds: number[]): Promise<TradeIn[]> {
+    if (shopIds.length === 0) return [];
+    const shopUsers = this.users.filter(u => u.shopId !== null && shopIds.includes(u.shopId as number));
+    const userIds = shopUsers.map(u => u.id);
+    return this.tradeIns.filter(t => userIds.includes(t.userId));
   }
   
   async getAllTradeIns(): Promise<TradeIn[]> {
@@ -3913,28 +3921,43 @@ class DrizzleStorage extends MemStorage {
 
   async getTradeInsByShopId(shopId: number): Promise<TradeIn[]> {
     try {
-      // Import users table at the top if not already done
       const { users: usersTable } = await import('@shared/schema');
       const { eq: eqOp, inArray } = await import('drizzle-orm');
       
-      // Get all user IDs from this shop
       const shopUsers = await db.select({ id: usersTable.id }).from(usersTable)
         .where(eqOp(usersTable.shopId, shopId));
       const userIds = shopUsers.map(u => u.id);
       
-      if (userIds.length === 0) {
-        return [];
-      }
+      if (userIds.length === 0) return [];
       
-      // Get trade-ins for these users
       const result = await db.select().from(tradeIns)
         .where(inArray(tradeIns.userId, userIds))
         .orderBy(desc(tradeIns.createdAt));
       return result;
     } catch (error) {
       console.error('[DrizzleStorage] Error getting trade-ins by shop ID:', error);
-      // Fallback sur MemStorage en cas d'erreur
       return super.getTradeInsByShopId(shopId);
+    }
+  }
+
+  async getTradeInsByAssignedStores(shopIds: number[]): Promise<TradeIn[]> {
+    if (shopIds.length === 0) return [];
+    try {
+      const { users: usersTable } = await import('@shared/schema');
+      const { inArray } = await import('drizzle-orm');
+
+      const shopUsers = await db.select({ id: usersTable.id }).from(usersTable)
+        .where(inArray(usersTable.shopId, shopIds));
+      const userIds = shopUsers.map(u => u.id);
+
+      if (userIds.length === 0) return [];
+
+      return await db.select().from(tradeIns)
+        .where(inArray(tradeIns.userId, userIds))
+        .orderBy(desc(tradeIns.createdAt));
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting trade-ins by assigned stores:', error);
+      return super.getTradeInsByAssignedStores(shopIds);
     }
   }
 

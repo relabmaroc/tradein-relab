@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useFormatDate } from "@/hooks/use-format-date";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { 
@@ -108,14 +109,8 @@ export default function TradeInValidation({ tradeIn, onClose }: TradeInValidatio
     onClose();
   };
 
-  // Helper function to format date
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
+  // Format date using user's timezone
+  const formatDate = useFormatDate();
 
   // Helper to display device details
   const getDeviceDetails = () => {

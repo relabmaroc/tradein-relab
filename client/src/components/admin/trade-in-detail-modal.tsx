@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useFormatDate } from "@/hooks/use-format-date";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { TradeIn } from "@shared/schema";
@@ -171,16 +172,8 @@ export default function TradeInDetailModal({
     }
   }, [error, toast]);
 
-  // Format date helper
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("fr-FR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+  // Format date using user's timezone
+  const formatDate = useFormatDate();
 
   // Get status color
   const getStatusColor = (status: string) => {
@@ -291,14 +284,48 @@ export default function TradeInDetailModal({
                   <div className="space-y-3">
                     <div className="flex items-center gap-2">
                       <User className="h-5 w-5 text-gray-500" />
-                      <h3 className="font-medium">Customer Information</h3>
+                      <h3 className="font-medium">Informations client</h3>
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                      <div className="text-sm text-gray-500">User ID</div>
-                      <div className="text-sm font-medium">{tradeIn.userId}</div>
-                      
-                      <div className="text-sm text-gray-500">Submitted Date</div>
-                      <div className="text-sm font-medium">{formatDate(tradeIn.createdAt)}</div>
+                      <div className="text-sm text-gray-500">Date de soumission</div>
+                      <div className="text-sm font-medium">{formatDate(tradeIn.createdAt, true)}</div>
+
+                      {(tradeIn as any).customerInfo && (() => {
+                        const ci = (tradeIn as any).customerInfo;
+                        return (<>
+                          {(ci.firstName || ci.lastName) && (<>
+                            <div className="text-sm text-gray-500">Nom du vendeur</div>
+                            <div className="text-sm font-medium">{[ci.firstName, ci.lastName].filter(Boolean).join(' ')}</div>
+                          </>)}
+                          {ci.idNumber && (<>
+                            <div className="text-sm text-gray-500">N° CIN</div>
+                            <div className="text-sm font-medium">{ci.idNumber}</div>
+                          </>)}
+                          {ci.phone && (<>
+                            <div className="text-sm text-gray-500">Téléphone</div>
+                            <div className="text-sm font-medium">{ci.phone}</div>
+                          </>)}
+                          {ci.rib && (<>
+                            <div className="text-sm text-gray-500">RIB</div>
+                            <div className="text-sm font-medium font-mono text-xs">{ci.rib}</div>
+                          </>)}
+                          {ci.orangeMoneyNumber && (<>
+                            <div className="text-sm text-gray-500">Orange Money</div>
+                            <div className="text-sm font-medium">{ci.orangeMoneyNumber}</div>
+                          </>)}
+                        </>);
+                      })()}
+
+                      {(tradeIn as any).rejectionReason && (<>
+                        <div className="text-sm text-gray-500 text-red-600">Motif du refus</div>
+                        <div className="text-sm font-medium text-red-700">{
+                          (tradeIn as any).rejectionReason === 'price_too_low' ? 'Prix trop bas' :
+                          (tradeIn as any).rejectionReason === 'changed_mind' ? 'Changement d\'avis' :
+                          (tradeIn as any).rejectionReason === 'device_not_available' ? 'Appareil non disponible' :
+                          (tradeIn as any).rejectionReason === 'other' ? 'Autre' :
+                          (tradeIn as any).rejectionReason
+                        }</div>
+                      </>)}
                     </div>
                   </div>
                 </div>

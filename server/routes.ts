@@ -4152,6 +4152,44 @@ Si le document n'est pas un RIB valide: { "success": false, "error": "Descriptio
     }
   });
 
+  // ===== IMEI VERIFICATION ROUTES =====
+
+  // POST /api/verify-imei — Check an IMEI against blacklist services
+  app.post('/api/verify-imei', authenticate, async (req: Request, res: Response) => {
+    try {
+      const { imei } = req.body;
+      if (!imei || typeof imei !== 'string') {
+        return res.status(400).json({ success: false, error: 'IMEI requis' });
+      }
+      const { result, providersAttempted, fromCache } = await imeiVerificationService.verifyIMEI(imei);
+      res.json({ success: true, data: result, providersAttempted, fromCache });
+    } catch (error) {
+      console.error('[IMEI route] error:', error);
+      res.status(500).json({ success: false, error: (error as Error).message });
+    }
+  });
+
+  // GET /api/imei/providers — Admin: list provider statuses
+  app.get('/api/imei/providers', authenticate, async (_req: Request, res: Response) => {
+    try {
+      const providers = imeiVerificationService.getProviderStatuses();
+      res.json({ success: true, providers });
+    } catch (error) {
+      res.status(500).json({ success: false, error: (error as Error).message });
+    }
+  });
+
+  // DELETE /api/imei/cache — Admin: clear IMEI cache
+  app.delete('/api/imei/cache', authenticate, async (req: Request, res: Response) => {
+    try {
+      const { imei } = req.body;
+      imeiVerificationService.clearCache(imei);
+      res.json({ success: true, message: imei ? `Cache effacé pour ${imei}` : 'Cache IMEI entièrement vidé' });
+    } catch (error) {
+      res.status(500).json({ success: false, error: (error as Error).message });
+    }
+  });
+
   // ===== USER TIMEZONE UPDATE ROUTE =====
 
   // PATCH /api/user/timezone - Update current user's timezone

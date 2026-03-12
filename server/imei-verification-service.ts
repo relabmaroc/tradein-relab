@@ -1,499 +1,425 @@
 import axios from 'axios';
-import { JSDOM } from 'jsdom';
 
-interface IMEICheckResult {
+export interface IMEICheckResult {
   isValid: boolean;
   brand?: string;
   model?: string;
   isBlacklisted?: boolean;
+  blacklistDetails?: string;
   iCloudStatus?: string;
   country?: string;
   carrier?: string;
   source: string;
+  checkedAt: string;
   error?: string;
+}
+
+export interface ProviderStatus {
+  name: string;
+  displayName: string;
+  enabled: boolean;
+  hasApiKey: boolean;
+  lastUsed: number;
+  cooldownMs: number;
+  cooldownRemaining: number;
+  successCount: number;
+  failureCount: number;
+  requiresApiKey: boolean;
+  description: string;
 }
 
 interface IMEIProvider {
   name: string;
-  checkIMEI: (imei: string) => Promise<IMEICheckResult>;
+  displayName: string;
+  description: string;
+  requiresApiKey: boolean;
   isAvailable: boolean;
   lastUsed: number;
   cooldownMs: number;
+  successCount: number;
+  failureCount: number;
+  checkIMEI: (imei: string) => Promise<IMEICheckResult>;
+}
+
+// Extended TAC database — maps the first 8 digits of IMEI to brand/model families
+const TAC_DATABASE: Record<string, { brand: string; model?: string }> = {
+  // Apple iPhone
+  '35299406': { brand: 'Apple', model: 'iPhone 16 Pro Max' },
+  '35299306': { brand: 'Apple', model: 'iPhone 16 Pro' },
+  '35302206': { brand: 'Apple', model: 'iPhone 16 Plus' },
+  '35302106': { brand: 'Apple', model: 'iPhone 16' },
+  '35358308': { brand: 'Apple', model: 'iPhone 15 Pro Max' },
+  '35358208': { brand: 'Apple', model: 'iPhone 15 Pro' },
+  '35358108': { brand: 'Apple', model: 'iPhone 15 Plus' },
+  '35358008': { brand: 'Apple', model: 'iPhone 15' },
+  '35191008': { brand: 'Apple', model: 'iPhone 14 Pro Max' },
+  '35190908': { brand: 'Apple', model: 'iPhone 14 Pro' },
+  '35190808': { brand: 'Apple', model: 'iPhone 14 Plus' },
+  '35190708': { brand: 'Apple', model: 'iPhone 14' },
+  '35105706': { brand: 'Apple', model: 'iPhone 13 Pro Max' },
+  '35105606': { brand: 'Apple', model: 'iPhone 13 Pro' },
+  '35105506': { brand: 'Apple', model: 'iPhone 13' },
+  '35105406': { brand: 'Apple', model: 'iPhone 13 mini' },
+  '35328106': { brand: 'Apple', model: 'iPhone 12 Pro Max' },
+  '35328006': { brand: 'Apple', model: 'iPhone 12 Pro' },
+  '35327906': { brand: 'Apple', model: 'iPhone 12' },
+  '35327806': { brand: 'Apple', model: 'iPhone 12 mini' },
+  '35294206': { brand: 'Apple', model: 'iPhone 11 Pro Max' },
+  '35294106': { brand: 'Apple', model: 'iPhone 11 Pro' },
+  '35294006': { brand: 'Apple', model: 'iPhone 11' },
+  '35326706': { brand: 'Apple', model: 'iPhone SE (2nd)' },
+  '35326606': { brand: 'Apple', model: 'iPhone SE (3rd)' },
+  // Samsung Galaxy S series
+  '35849210': { brand: 'Samsung', model: 'Galaxy S24 Ultra' },
+  '35849110': { brand: 'Samsung', model: 'Galaxy S24+' },
+  '35849010': { brand: 'Samsung', model: 'Galaxy S24' },
+  '35328710': { brand: 'Samsung', model: 'Galaxy S23 Ultra' },
+  '35328610': { brand: 'Samsung', model: 'Galaxy S23+' },
+  '35328510': { brand: 'Samsung', model: 'Galaxy S23' },
+  '35328410': { brand: 'Samsung', model: 'Galaxy S22 Ultra' },
+  '35328310': { brand: 'Samsung', model: 'Galaxy S22+' },
+  '35328210': { brand: 'Samsung', model: 'Galaxy S22' },
+  // Samsung Galaxy A series
+  '35849310': { brand: 'Samsung', model: 'Galaxy A55' },
+  '35849410': { brand: 'Samsung', model: 'Galaxy A54' },
+  '35849510': { brand: 'Samsung', model: 'Galaxy A35' },
+  '35849610': { brand: 'Samsung', model: 'Galaxy A34' },
+  '35849710': { brand: 'Samsung', model: 'Galaxy A25' },
+  // Generic brand prefixes (less precise but useful)
+  '35328108': { brand: 'Samsung' },
+  '86071504': { brand: 'Huawei' },
+  '86993903': { brand: 'Xiaomi' },
+  '35290004': { brand: 'OnePlus' },
+  '35732408': { brand: 'Google', model: 'Pixel' },
+};
+
+function luhnCheck(imei: string): boolean {
+  if (!/^\d{15}$/.test(imei)) return false;
+  let sum = 0;
+  for (let i = 0; i < 14; i++) {
+    let d = parseInt(imei[i]);
+    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+    sum += d;
+  }
+  return (10 - (sum % 10)) % 10 === parseInt(imei[14]);
+}
+
+function getTACInfo(imei: string): { brand?: string; model?: string } {
+  // Try exact 8-digit TAC first
+  const tac8 = imei.substring(0, 8);
+  if (TAC_DATABASE[tac8]) return TAC_DATABASE[tac8];
+  // Try 6-digit prefix (brand identification)
+  const tac6 = imei.substring(0, 6);
+  for (const [key, val] of Object.entries(TAC_DATABASE)) {
+    if (key.startsWith(tac6)) return val;
+  }
+  return {};
 }
 
 class IMEIVerificationService {
   private providers: IMEIProvider[] = [];
   private cache = new Map<string, { result: IMEICheckResult; timestamp: number }>();
-  private cacheTimeoutMs = 24 * 60 * 60 * 1000; // 24 heures
-  
+  private readonly CACHE_TTL = 24 * 60 * 60 * 1000; // 24h
+
   constructor() {
-    this.initializeProviders();
+    this.initProviders();
   }
 
-  private initializeProviders() {
+  private initProviders() {
     this.providers = [
+      // ── Provider 1: imeicheck.net paid API ────────────────────────────
       {
-        name: 'imei.info',
-        checkIMEI: this.checkImeiInfo.bind(this),
+        name: 'imeicheck_net',
+        displayName: 'imeicheck.net',
+        description: 'API payante — vérifie le blacklist GSMA + statut opérateur. Token requis.',
+        requiresApiKey: true,
         isAvailable: true,
         lastUsed: 0,
-        cooldownMs: 5 * 60 * 1000 // 5 minutes entre les appels
+        cooldownMs: 2 * 1000,
+        successCount: 0,
+        failureCount: 0,
+        checkIMEI: this.checkImeiCheckNet.bind(this),
       },
+      // ── Provider 2: imeicheck.com API ─────────────────────────────────
       {
-        name: 'imeipro.info',
-        checkIMEI: this.checkImeiPro.bind(this),
+        name: 'imeicheck_com',
+        displayName: 'imeicheck.com',
+        description: 'API alternative — données de blacklist internationale. Token requis.',
+        requiresApiKey: true,
         isAvailable: true,
         lastUsed: 0,
-        cooldownMs: 3 * 60 * 1000 // 3 minutes entre les appels
+        cooldownMs: 2 * 1000,
+        successCount: 0,
+        failureCount: 0,
+        checkIMEI: this.checkImeiCheckCom.bind(this),
       },
+      // ── Provider 3: GSMA Device Check ─────────────────────────────────
       {
-        name: 'imei24.com',
-        checkIMEI: this.checkImei24.bind(this),
+        name: 'gsma',
+        displayName: 'GSMA Device Check',
+        description: 'Base officielle des IMEI volés/blacklistés. Clé API partenaire requise.',
+        requiresApiKey: true,
         isAvailable: true,
         lastUsed: 0,
-        cooldownMs: 10 * 60 * 1000 // 10 minutes entre les appels
+        cooldownMs: 1 * 1000,
+        successCount: 0,
+        failureCount: 0,
+        checkIMEI: this.checkGSMA.bind(this),
       },
+      // ── Provider 4: CheckMEND ─────────────────────────────────────────
       {
-        name: 'imeicenter.com',
-        checkIMEI: this.checkImeiCenter.bind(this),
+        name: 'checkmend',
+        displayName: 'CheckMEND',
+        description: 'Service UK/EU de vérification anti-vol. Clé API requise.',
+        requiresApiKey: true,
         isAvailable: true,
         lastUsed: 0,
-        cooldownMs: 4 * 60 * 1000 // 4 minutes entre les appels
+        cooldownMs: 2 * 1000,
+        successCount: 0,
+        failureCount: 0,
+        checkIMEI: this.checkCheckMEND.bind(this),
       },
-      {
-        name: 'checkimei.com',
-        checkIMEI: this.checkImeiCom.bind(this),
-        isAvailable: true,
-        lastUsed: 0,
-        cooldownMs: 6 * 60 * 1000 // 6 minutes entre les appels
-      },
-      {
-        name: 'imei-number.com',
-        checkIMEI: this.checkImeiNumber.bind(this),
-        isAvailable: true,
-        lastUsed: 0,
-        cooldownMs: 7 * 60 * 1000 // 7 minutes entre les appels
-      },
-      {
-        name: 'phonecheck.org',
-        checkIMEI: this.checkPhoneCheck.bind(this),
-        isAvailable: true,
-        lastUsed: 0,
-        cooldownMs: 8 * 60 * 1000 // 8 minutes entre les appels
-      }
     ];
   }
 
-  /**
-   * Valide le format IMEI avec l'algorithme de Luhn
-   */
-  private validateIMEIFormat(imei: string): boolean {
-    // Nettoyer l'IMEI (enlever espaces et tirets)
-    const cleanImei = imei.replace(/\s|-/g, '');
-    
-    // Vérifier la longueur (15 chiffres)
-    if (!/^\d{15}$/.test(cleanImei)) {
-      return false;
-    }
+  // ─────────────────────────────────────────────────────────────────────
+  // Provider implementations
+  // ─────────────────────────────────────────────────────────────────────
 
-    // Algorithme de Luhn pour validation
-    let sum = 0;
-    for (let i = 0; i < 14; i++) {
-      let digit = parseInt(cleanImei[i]);
-      if (i % 2 === 1) {
-        digit *= 2;
-        if (digit > 9) digit -= 9;
-      }
-      sum += digit;
-    }
-    
-    const checkDigit = (10 - (sum % 10)) % 10;
-    return checkDigit === parseInt(cleanImei[14]);
-  }
+  private async checkImeiCheckNet(imei: string): Promise<IMEICheckResult> {
+    const token = process.env.IMEICHECK_NET_TOKEN;
+    if (!token) throw new Error('IMEICHECK_NET_TOKEN non configuré');
 
-  /**
-   * Obtient les informations de base du TAC (Type Allocation Code)
-   */
-  private getTACInfo(imei: string): { brand?: string; model?: string } {
-    const tac = imei.substring(0, 8);
-    
-    // Base de données TAC simplifiée (les 8 premiers chiffres identifient le modèle)
-    const tacDatabase: Record<string, { brand: string; model?: string }> = {
-      '01326300': { brand: 'Apple', model: 'iPhone' },
-      '01332200': { brand: 'Apple', model: 'iPhone' },
-      '01353600': { brand: 'Apple', model: 'iPhone' },
-      '35328108': { brand: 'Samsung', model: 'Galaxy' },
-      '35849210': { brand: 'Samsung', model: 'Galaxy' },
-      '86071504': { brand: 'Huawei' },
-      '86993903': { brand: 'Xiaomi' },
+    const res = await axios.get('https://imeicheck.net/api/v1/check', {
+      params: { token, imei },
+      timeout: 12000,
+      headers: { 'Accept': 'application/json' },
+    });
+
+    const d = res.data;
+    return {
+      isValid: true,
+      brand: d.brand || d.manufacturer,
+      model: d.model || d.modelName,
+      isBlacklisted: d.blacklisted === true || d.status === 'blacklisted',
+      blacklistDetails: d.blacklist_reason || d.statusInfo,
+      iCloudStatus: d.icloud_status || d.iCloudStatus,
+      carrier: d.carrier || d.network,
+      country: d.country,
+      source: 'imeicheck.net',
+      checkedAt: new Date().toISOString(),
     };
-
-    return tacDatabase[tac] || {};
   }
 
-  /**
-   * Sélectionne le prochain provider disponible
-   */
-  private getNextAvailableProvider(): IMEIProvider | null {
-    const now = Date.now();
-    
-    // Trouver un provider qui n'est pas en cooldown
-    const availableProviders = this.providers.filter(provider => 
-      provider.isAvailable && (now - provider.lastUsed) > provider.cooldownMs
-    );
+  private async checkImeiCheckCom(imei: string): Promise<IMEICheckResult> {
+    const token = process.env.IMEICHECK_COM_TOKEN;
+    if (!token) throw new Error('IMEICHECK_COM_TOKEN non configuré');
 
-    if (availableProviders.length === 0) {
-      return null;
-    }
+    const res = await axios.post('https://api.imeicheck.com/v1/checks', {
+      deviceId: imei,
+      serviceId: 1,
+    }, {
+      timeout: 12000,
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+    });
 
-    // Sélectionner celui qui a été utilisé le moins récemment
-    return availableProviders.sort((a, b) => a.lastUsed - b.lastUsed)[0];
+    const d = res.data;
+    return {
+      isValid: true,
+      brand: d.properties?.brand || d.brand,
+      model: d.properties?.model || d.model,
+      isBlacklisted: d.properties?.blacklisted === true,
+      blacklistDetails: d.properties?.blacklistInfo,
+      iCloudStatus: d.properties?.icloudStatus,
+      carrier: d.properties?.carrier,
+      country: d.properties?.country,
+      source: 'imeicheck.com',
+      checkedAt: new Date().toISOString(),
+    };
   }
 
-  /**
-   * Vérifie IMEI sur imei.info
-   */
-  private async checkImeiInfo(imei: string): Promise<IMEICheckResult> {
-    try {
-      const response = await axios.get(`https://www.imei.info/?imei=${imei}`, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  private async checkGSMA(imei: string): Promise<IMEICheckResult> {
+    const apiKey = process.env.GSMA_DEVICE_CHECK_API_KEY;
+    if (!apiKey) throw new Error('GSMA_DEVICE_CHECK_API_KEY non configuré');
+
+    const res = await axios.get(`https://api.gsma.com/device-check/v1/imei/${imei}`, {
+      timeout: 12000,
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Accept': 'application/json',
+      },
+    });
+
+    const d = res.data;
+    return {
+      isValid: true,
+      brand: d.manufacturer,
+      model: d.marketName || d.modelName,
+      isBlacklisted: d.status === 'BLOCKED' || d.blacklisted === true,
+      blacklistDetails: d.statusReason,
+      source: 'GSMA Device Check',
+      checkedAt: new Date().toISOString(),
+    };
+  }
+
+  private async checkCheckMEND(imei: string): Promise<IMEICheckResult> {
+    const apiKey = process.env.CHECKMEND_API_KEY;
+    if (!apiKey) throw new Error('CHECKMEND_API_KEY non configuré');
+
+    const res = await axios.post('https://api.checkmend.com/v3/check', {
+      imei,
+      countryCode: 'MA',
+    }, {
+      timeout: 12000,
+      headers: {
+        'Authorization': `Basic ${Buffer.from(apiKey + ':').toString('base64')}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+    });
+
+    const d = res.data;
+    return {
+      isValid: true,
+      brand: d.manufacturer,
+      model: d.model,
+      isBlacklisted: d.stolen === true || d.status === 'stolen',
+      blacklistDetails: d.statusMessage,
+      source: 'CheckMEND',
+      checkedAt: new Date().toISOString(),
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  // Main public methods
+  // ─────────────────────────────────────────────────────────────────────
+
+  async verifyIMEI(imei: string): Promise<{
+    result: IMEICheckResult;
+    providersAttempted: string[];
+    fromCache: boolean;
+  }> {
+    const clean = imei.replace(/[\s\-]/g, '');
+
+    // 1. Format validation (local, instant)
+    if (!luhnCheck(clean)) {
+      return {
+        result: {
+          isValid: false,
+          source: 'local-validation',
+          checkedAt: new Date().toISOString(),
+          error: `Format IMEI invalide (Luhn échoué) — ${clean.length} chiffres détectés`,
         },
-        timeout: 10000
-      });
-
-      const dom = new JSDOM(response.data);
-      const document = dom.window.document;
-
-      // Extraire les informations (à adapter selon la structure HTML réelle)
-      const brand = document.querySelector('.brand')?.textContent?.trim();
-      const model = document.querySelector('.model')?.textContent?.trim();
-      
-      return {
-        isValid: true,
-        brand,
-        model,
-        source: 'imei.info'
-      };
-    } catch (error) {
-      return {
-        isValid: false,
-        source: 'imei.info',
-        error: error.message
-      };
-    }
-  }
-
-  /**
-   * Vérifie IMEI sur imeipro.info
-   */
-  private async checkImeiPro(imei: string): Promise<IMEICheckResult> {
-    try {
-      const response = await axios.post('https://imeipro.info/check', {
-        imei: imei
-      }, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        timeout: 10000
-      });
-
-      // Parser la réponse (à adapter selon l'API réelle)
-      const data = response.data;
-      
-      return {
-        isValid: true,
-        brand: data.brand,
-        model: data.model,
-        isBlacklisted: data.blacklisted,
-        source: 'imeipro.info'
-      };
-    } catch (error) {
-      return {
-        isValid: false,
-        source: 'imeipro.info',
-        error: error.message
-      };
-    }
-  }
-
-  /**
-   * Vérifie IMEI sur imei24.com
-   */
-  private async checkImei24(imei: string): Promise<IMEICheckResult> {
-    try {
-      const response = await axios.get(`https://imei24.com/imei/${imei}`, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        },
-        timeout: 10000
-      });
-
-      const dom = new JSDOM(response.data);
-      const document = dom.window.document;
-
-      // Extraire les informations
-      const brand = document.querySelector('[data-brand]')?.textContent?.trim();
-      const model = document.querySelector('[data-model]')?.textContent?.trim();
-      
-      return {
-        isValid: true,
-        brand,
-        model,
-        source: 'imei24.com'
-      };
-    } catch (error) {
-      return {
-        isValid: false,
-        source: 'imei24.com',
-        error: error.message
-      };
-    }
-  }
-
-  /**
-   * Vérifie IMEI sur imeicenter.com
-   */
-  private async checkImeiCenter(imei: string): Promise<IMEICheckResult> {
-    try {
-      const response = await axios.get(`https://imeicenter.com/check/${imei}`, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        },
-        timeout: 12000
-      });
-
-      const dom = new JSDOM(response.data);
-      const document = dom.window.document;
-
-      const brand = document.querySelector('.device-brand')?.textContent?.trim();
-      const model = document.querySelector('.device-model')?.textContent?.trim();
-      
-      return {
-        isValid: true,
-        brand,
-        model,
-        source: 'imeicenter.com'
-      };
-    } catch (error) {
-      return {
-        isValid: false,
-        source: 'imeicenter.com',
-        error: error.message
-      };
-    }
-  }
-
-  /**
-   * Vérifie IMEI sur checkimei.com
-   */
-  private async checkImeiCom(imei: string): Promise<IMEICheckResult> {
-    try {
-      const response = await axios.post('https://checkimei.com/api/check', {
-        imei: imei
-      }, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 14_7_1 like Mac OS X) AppleWebKit/605.1.15',
-          'Content-Type': 'application/json',
-        },
-        timeout: 15000
-      });
-
-      const data = response.data;
-      
-      return {
-        isValid: data.valid || true,
-        brand: data.manufacturer || data.brand,
-        model: data.model,
-        isBlacklisted: data.blacklisted,
-        source: 'checkimei.com'
-      };
-    } catch (error) {
-      return {
-        isValid: false,
-        source: 'checkimei.com',
-        error: error.message
-      };
-    }
-  }
-
-  /**
-   * Vérifie IMEI sur imei-number.com
-   */
-  private async checkImeiNumber(imei: string): Promise<IMEICheckResult> {
-    try {
-      const response = await axios.get(`https://imei-number.com/imei/${imei}/`, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-          'Accept-Language': 'en-US,en;q=0.9',
-        },
-        timeout: 10000
-      });
-
-      const dom = new JSDOM(response.data);
-      const document = dom.window.document;
-
-      const brand = document.querySelector('#brand')?.textContent?.trim();
-      const model = document.querySelector('#model')?.textContent?.trim();
-      
-      return {
-        isValid: true,
-        brand,
-        model,
-        source: 'imei-number.com'
-      };
-    } catch (error) {
-      return {
-        isValid: false,
-        source: 'imei-number.com',
-        error: error.message
-      };
-    }
-  }
-
-  /**
-   * Vérifie IMEI sur phonecheck.org
-   */
-  private async checkPhoneCheck(imei: string): Promise<IMEICheckResult> {
-    try {
-      const response = await axios.get(`https://phonecheck.org/check?imei=${imei}`, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:91.0) Gecko/20100101 Firefox/91.0',
-          'Accept': 'application/json, text/plain, */*',
-        },
-        timeout: 8000
-      });
-
-      const data = response.data;
-      
-      return {
-        isValid: data.status === 'valid' || true,
-        brand: data.manufacturer,
-        model: data.model,
-        isBlacklisted: data.blacklist_status === 'blacklisted',
-        iCloudStatus: data.icloud_status,
-        source: 'phonecheck.org'
-      };
-    } catch (error) {
-      return {
-        isValid: false,
-        source: 'phonecheck.org',
-        error: error.message
-      };
-    }
-  }
-
-  /**
-   * Fonction principale de vérification IMEI
-   */
-  async verifyIMEI(imei: string): Promise<IMEICheckResult> {
-    // Nettoyer l'IMEI
-    const cleanImei = imei.replace(/\s|-/g, '');
-    
-    // Vérifier le cache
-    const cached = this.cache.get(cleanImei);
-    if (cached && (Date.now() - cached.timestamp) < this.cacheTimeoutMs) {
-      console.log(`[IMEI] Cache hit pour ${cleanImei}`);
-      return cached.result;
-    }
-
-    // Validation de format
-    if (!this.validateIMEIFormat(cleanImei)) {
-      return {
-        isValid: false,
-        source: 'validation',
-        error: 'Format IMEI invalide'
+        providersAttempted: ['local-validation'],
+        fromCache: false,
       };
     }
 
-    // Obtenir les informations TAC de base
-    const tacInfo = this.getTACInfo(cleanImei);
-
-    // Essayer tous les providers disponibles jusqu'à obtenir un résultat valide
-    const availableProviders = this.providers.filter(p => p.isAvailable && (Date.now() - p.lastUsed) >= p.cooldownMs);
-    
-    if (availableProviders.length === 0) {
-      console.log('[IMEI] Aucun provider disponible, utilisation TAC seulement');
-      const result: IMEICheckResult = {
-        isValid: true,
-        ...tacInfo,
-        source: 'tac-only'
-      };
-      
-      // Mettre en cache
-      this.cache.set(cleanImei, { result, timestamp: Date.now() });
-      return result;
+    // 2. Cache lookup
+    const cached = this.cache.get(clean);
+    if (cached && Date.now() - cached.timestamp < this.CACHE_TTL) {
+      return { result: cached.result, providersAttempted: [], fromCache: true };
     }
 
-    // Essayer chaque provider jusqu'à obtenir un résultat valide
+    // 3. TAC identification (local)
+    const tac = getTACInfo(clean);
+
+    // 4. Try external providers in rotation
+    const providersAttempted: string[] = ['local-tac'];
+    const availableProviders = this.getAvailableProviders();
+
     for (const provider of availableProviders) {
       try {
-        console.log(`[IMEI] Vérification avec ${provider.name} pour ${cleanImei}`);
+        providersAttempted.push(provider.name);
         provider.lastUsed = Date.now();
-        
-        const result = await provider.checkIMEI(cleanImei);
-        
-        // Si le résultat contient une erreur (comme 403), essayer le suivant
-        if (result.error) {
-          console.log(`[IMEI] ${provider.name} a retourné une erreur: ${result.error}, essai du provider suivant`);
-          continue;
-        }
-        
-        // Combiner avec les infos TAC si nécessaire
-        if (!result.brand && tacInfo.brand) {
-          result.brand = tacInfo.brand;
-          result.model = tacInfo.model;
-        }
+        console.log(`[IMEI] Vérification avec ${provider.displayName} pour ${clean}`);
 
-        console.log(`[IMEI] Vérification réussie avec ${provider.name}`);
-        // Mettre en cache
-        this.cache.set(cleanImei, { result, timestamp: Date.now() });
-        return result;
-        
-      } catch (error) {
-        console.error(`[IMEI] Erreur avec ${provider.name}:`, error);
-        // Continuer avec le provider suivant
+        const result = await provider.checkIMEI(clean);
+
+        // Merge TAC info if external provider didn't return brand/model
+        if (!result.brand && tac.brand) result.brand = tac.brand;
+        if (!result.model && tac.model) result.model = tac.model;
+
+        provider.successCount++;
+        this.cache.set(clean, { result, timestamp: Date.now() });
+        console.log(`[IMEI] ✅ ${provider.displayName} — blacklisted: ${result.isBlacklisted}`);
+        return { result, providersAttempted, fromCache: false };
+
+      } catch (err: any) {
+        provider.failureCount++;
+        console.warn(`[IMEI] ⚠️ ${provider.displayName} échoué: ${err.message}`);
         continue;
       }
     }
-    
-    // Si tous les providers ont échoué, utiliser TAC comme fallback
-    console.log('[IMEI] Tous les providers ont échoué, utilisation TAC comme fallback');
-    const result: IMEICheckResult = {
+
+    // 5. Fallback: TAC-only result (no external blacklist data)
+    const fallback: IMEICheckResult = {
       isValid: true,
-      ...tacInfo,
-      source: 'tac-fallback',
-      error: 'Tous les providers externes indisponibles'
+      brand: tac.brand,
+      model: tac.model,
+      isBlacklisted: undefined, // unknown — not checked
+      source: availableProviders.length === 0 ? 'local-tac (aucun provider configuré)' : 'local-tac (providers indisponibles)',
+      checkedAt: new Date().toISOString(),
+      error: availableProviders.length === 0
+        ? 'Aucun service de vérification blacklist configuré. Configurez un token API dans les paramètres admin.'
+        : 'Tous les providers externes ont échoué. Réessayez dans quelques instants.',
     };
-    
-    // Mettre en cache
-    this.cache.set(cleanImei, { result, timestamp: Date.now() });
-    return result;
+
+    this.cache.set(clean, { result: fallback, timestamp: Date.now() });
+    return { result: fallback, providersAttempted, fromCache: false };
   }
 
-  /**
-   * Réinitialise les providers (marque tous comme disponibles)
-   */
-  resetProviders() {
-    this.providers.forEach(provider => {
-      provider.isAvailable = true;
-      provider.lastUsed = 0;
-    });
+  private getAvailableProviders(): IMEIProvider[] {
+    const now = Date.now();
+    return this.providers.filter(p => {
+      if (!p.isAvailable) return false;
+      if (now - p.lastUsed < p.cooldownMs) return false;
+      // Only include providers that have an API key configured
+      if (p.requiresApiKey) {
+        const hasKey = this.providerHasApiKey(p.name);
+        if (!hasKey) return false;
+      }
+      return true;
+    }).sort((a, b) => a.lastUsed - b.lastUsed);
   }
 
-  /**
-   * Obtient les statistiques des providers
-   */
-  getProviderStats() {
-    return this.providers.map(provider => ({
-      name: provider.name,
-      isAvailable: provider.isAvailable,
-      lastUsed: provider.lastUsed,
-      cooldownRemaining: Math.max(0, provider.cooldownMs - (Date.now() - provider.lastUsed))
+  private providerHasApiKey(name: string): boolean {
+    switch (name) {
+      case 'imeicheck_net':  return !!process.env.IMEICHECK_NET_TOKEN;
+      case 'imeicheck_com':  return !!process.env.IMEICHECK_COM_TOKEN;
+      case 'gsma':           return !!process.env.GSMA_DEVICE_CHECK_API_KEY;
+      case 'checkmend':      return !!process.env.CHECKMEND_API_KEY;
+      default:               return false;
+    }
+  }
+
+  getProviderStatuses(): ProviderStatus[] {
+    const now = Date.now();
+    return this.providers.map(p => ({
+      name: p.name,
+      displayName: p.displayName,
+      description: p.description,
+      requiresApiKey: p.requiresApiKey,
+      enabled: p.isAvailable,
+      hasApiKey: p.requiresApiKey ? this.providerHasApiKey(p.name) : true,
+      lastUsed: p.lastUsed,
+      cooldownMs: p.cooldownMs,
+      cooldownRemaining: Math.max(0, p.cooldownMs - (now - p.lastUsed)),
+      successCount: p.successCount,
+      failureCount: p.failureCount,
     }));
+  }
+
+  clearCache(imei?: string) {
+    if (imei) {
+      this.cache.delete(imei.replace(/[\s\-]/g, ''));
+    } else {
+      this.cache.clear();
+    }
   }
 }
 

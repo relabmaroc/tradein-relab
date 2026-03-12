@@ -148,7 +148,7 @@ Ajoutez ce champ dans votre réponse JSON:
 }
 
 // Configuration avec le modèle Gemini approprié
-const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_CLOUD_API_KEY;
 // Utiliser gemini-2.5-flash (modèle stable et disponible)
 const MODEL_NAME = 'gemini-2.5-flash';          // Modèle stable pour l'analyse d'images
 

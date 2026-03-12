@@ -515,7 +515,8 @@ export class MemStorage implements IStorage {
         { component: 'buttons', cost: 200, description: 'Button repair' }
       ],
       roundingInterval: 10,
-      batteryDiscountRate: 0.7  // 0.7% de décote par % manquant de batterie
+      batteryDiscountRate: 0.7,  // 0.7% de décote par % manquant de batterie (Apple)
+      samsungBatteryWeakDeduction: 500  // Décote fixe batterie faible Samsung (DHS)
     };
     
     console.log('[Storage] Tables de pricing initialisées (vides - nécessite CSV uploads admin)');
@@ -3080,9 +3081,14 @@ Formatez votre réponse en JSON avec la structure suivante :
     const batteryConfig = await this.getSystemConfig('batteryDiscountRate');
     const batteryDiscountRate = batteryConfig ? parseFloat(batteryConfig.value) : undefined;
     
+    // Load samsungBatteryWeakDeduction from SystemConfig if it exists
+    const samsungBatteryConfig = await this.getSystemConfig('samsungBatteryWeakDeduction');
+    const samsungBatteryWeakDeduction = samsungBatteryConfig ? parseFloat(samsungBatteryConfig.value) : undefined;
+    
     return {
       ...this.simplePricingRules,
-      batteryDiscountRate: batteryDiscountRate ?? this.simplePricingRules?.batteryDiscountRate
+      batteryDiscountRate: batteryDiscountRate ?? this.simplePricingRules?.batteryDiscountRate,
+      samsungBatteryWeakDeduction: samsungBatteryWeakDeduction ?? this.simplePricingRules?.samsungBatteryWeakDeduction ?? 500
     };
   }
 

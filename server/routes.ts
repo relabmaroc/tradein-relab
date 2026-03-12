@@ -1506,6 +1506,11 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         await storage.setSystemConfig('batteryDiscountRate', rules.batteryDiscountRate.toString(), 'Battery discount rate (% per % missing)');
       }
       
+      // Save samsungBatteryWeakDeduction to SystemConfig
+      if (rules.samsungBatteryWeakDeduction !== undefined) {
+        await storage.setSystemConfig('samsungBatteryWeakDeduction', rules.samsungBatteryWeakDeduction.toString(), 'Samsung weak battery flat deduction (DHS)');
+      }
+      
       console.log('[API] PUT /api/admin/pricing-rules - Updated all rules');
       res.status(200).json({ success: true, rules });
     } catch (error) {

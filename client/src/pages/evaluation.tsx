@@ -724,15 +724,14 @@ export default function Evaluation() {
         });
       }
       
-      // Condition de la batterie
+      // Condition de la batterie (Samsung - décote fixe 500 DHS si batterie faible)
       if (tradeInData.checklist['holds-charge'] === false) {
-        // Récupérer le coût de remplacement de la batterie
-        const batteryRepairCost = getDefaultRepairCost('battery');
+        const batteryRepairCost = rules ? PricingRulesUtil.getSamsungBatteryWeakDeduction(rules) : 500;
         adjustments.push({
-          factor: 'Batterie défectueuse',
+          factor: 'Batterie faible',
           impact: batteryRepairCost,
           isPercentage: false,
-          description: 'Coût de remplacement de la batterie',
+          description: `Décote batterie faible Samsung: ${batteryRepairCost} DHS`,
           category: 'repair'
         });
       }

@@ -86,6 +86,8 @@ export default function PricingManagement() {
   // États pour la décote batterie
   const [editingBatteryDiscount, setEditingBatteryDiscount] = useState(false);
   const [batteryDiscountRate, setBatteryDiscountRate] = useState<number>(pricingRules?.batteryDiscountRate || 0.7);
+  const [editingSamsungBattery, setEditingSamsungBattery] = useState(false);
+  const [samsungBatteryDeduction, setSamsungBatteryDeduction] = useState<number>(pricingRules?.samsungBatteryWeakDeduction ?? 500);
   
   // États pour l'édition
   const [editingDevice, setEditingDevice] = useState<number | null>(null);
@@ -1496,7 +1498,7 @@ export default function PricingManagement() {
 
                     <Card className="border-amber-200 bg-amber-50">
                       <CardHeader>
-                        <CardTitle className="text-sm">ℹ️ Impact de la décote batterie</CardTitle>
+                        <CardTitle className="text-sm">ℹ️ Impact de la décote batterie (Apple)</CardTitle>
                       </CardHeader>
                       <CardContent className="text-sm text-gray-600">
                         <ul className="space-y-2 list-disc list-inside">
@@ -1505,6 +1507,99 @@ export default function PricingManagement() {
                           <li>Une batterie à <strong>80%</strong> applique une décote de <strong>20% × {pricingRules?.batteryDiscountRate || 0.7}% = {((100 - 80) * (pricingRules?.batteryDiscountRate || 0.7)).toFixed(2)}%</strong></li>
                           <li>Cette décote est appliquée sur le prix final après tous les autres ajustements</li>
                         </ul>
+                      </CardContent>
+                    </Card>
+
+                    {/* Samsung battery weak deduction */}
+                    <Card className="border-green-200 bg-green-50">
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                          🔋 Décote batterie faible Samsung
+                        </CardTitle>
+                        <CardDescription>
+                          Montant fixe déduit lorsque la batterie Samsung ne tient pas la charge (test "holds-charge" échoué)
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="bg-white p-6 rounded-lg border border-green-200">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                              <p className="text-sm font-medium text-gray-700 mb-1">Décote actuelle :</p>
+                              <p className="text-4xl font-bold text-green-600">{pricingRules?.samsungBatteryWeakDeduction ?? 500} DHS</p>
+                              <p className="text-xs text-gray-500 mt-3">
+                                <strong>Logique:</strong> Batterie normale → 0 DHS | Batterie faible → {pricingRules?.samsungBatteryWeakDeduction ?? 500} DHS déduits
+                              </p>
+                            </div>
+                            <div className="flex flex-col justify-center">
+                              {editingSamsungBattery ? (
+                                <>
+                                  <Label htmlFor="samsung-battery-deduction">Montant de la décote (DHS)</Label>
+                                  <div className="flex items-center gap-2 mt-2 mb-4">
+                                    <Input
+                                      id="samsung-battery-deduction"
+                                      type="number"
+                                      step="50"
+                                      min="0"
+                                      value={samsungBatteryDeduction}
+                                      onChange={(e) => setSamsungBatteryDeduction(parseFloat(e.target.value) || 0)}
+                                      className="flex-1"
+                                    />
+                                    <span className="text-lg font-semibold">DHS</span>
+                                  </div>
+                                  <div className="flex gap-2">
+                                    <Button
+                                      onClick={async () => {
+                                        try {
+                                          const updatedRules = {
+                                            ...pricingRules,
+                                            samsungBatteryWeakDeduction: samsungBatteryDeduction
+                                          };
+                                          await apiRequest("PUT", "/api/admin/pricing-rules", updatedRules);
+                                          queryClient.invalidateQueries({ queryKey: ['/api/admin/pricing-rules'] });
+                                          toast({
+                                            title: "Décote batterie Samsung mise à jour",
+                                            description: `Nouveau montant: ${samsungBatteryDeduction} DHS`
+                                          });
+                                          setEditingSamsungBattery(false);
+                                        } catch (error) {
+                                          toast({
+                                            title: "Erreur",
+                                            description: "Impossible de sauvegarder.",
+                                            variant: "destructive",
+                                          });
+                                        }
+                                      }}
+                                    >
+                                      <Save className="h-4 w-4 mr-2" />
+                                      Sauvegarder
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      onClick={() => {
+                                        setSamsungBatteryDeduction(pricingRules?.samsungBatteryWeakDeduction ?? 500);
+                                        setEditingSamsungBattery(false);
+                                      }}
+                                    >
+                                      <X className="h-4 w-4 mr-1" />
+                                      Annuler
+                                    </Button>
+                                  </div>
+                                </>
+                              ) : (
+                                <Button
+                                  onClick={() => {
+                                    setSamsungBatteryDeduction(pricingRules?.samsungBatteryWeakDeduction ?? 500);
+                                    setEditingSamsungBattery(true);
+                                  }}
+                                  size="lg"
+                                >
+                                  <Edit className="h-4 w-4 mr-2" />
+                                  Modifier le montant
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
                       </CardContent>
                     </Card>
                   </div>

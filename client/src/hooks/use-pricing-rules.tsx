@@ -33,7 +33,8 @@ export interface SimplePricingRules {
   thresholds: RepairThreshold[];
   repairs: RepairCostRule[];
   roundingInterval: number;
-  batteryDiscountRate: number; // % de décote par % manquant de batterie
+  batteryDiscountRate: number; // % de décote par % manquant de batterie (Apple)
+  samsungBatteryWeakDeduction: number; // Décote fixe batterie faible Samsung (DHS)
 }
 
 /**
@@ -178,9 +179,16 @@ export class PricingRulesUtil {
   }
 
   /**
-   * Récupère le taux de décote batterie configurable
+   * Récupère le taux de décote batterie configurable (Apple)
    */
   static getBatteryDiscountRate(rules: SimplePricingRules): number {
     return rules.batteryDiscountRate || 0.7; // Défaut à 0.7% si non configuré
+  }
+
+  /**
+   * Récupère la décote fixe batterie faible Samsung (DHS)
+   */
+  static getSamsungBatteryWeakDeduction(rules: SimplePricingRules): number {
+    return rules.samsungBatteryWeakDeduction ?? 500; // Défaut à 500 DHS si non configuré
   }
 }

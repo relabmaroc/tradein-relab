@@ -723,27 +723,17 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
 
                 {/* Bouton reprendre si test complété */}
                 {currentTest.status === 'completed' && (
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="outline"
-                      className="flex-1"
-                      onClick={() => {
-                        setCaptureMode('camera');
-                        startCamera();
-                      }}
-                    >
-                      <Camera className="h-4 w-4 mr-2" />
-                      Reprendre la photo
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="px-3"
-                      onClick={() => fileInputRef.current?.click()}
-                      title="Importer une image"
-                    >
-                      <Upload className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  <Button 
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setCaptureMode('camera');
+                      startCamera();
+                    }}
+                  >
+                    <Camera className="h-4 w-4 mr-2" />
+                    Reprendre la photo
+                  </Button>
                 )}
               </div>
               

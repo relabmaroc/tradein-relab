@@ -458,14 +458,9 @@ export default function IdentificationPhotoCapture({
               ) : capturedForCurrentStep.error ? (
                 <div className="space-y-2">
                   <p className="text-sm text-red-600">{capturedForCurrentStep.error}</p>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
-                      <RefreshCw className="h-4 w-4 mr-2" /> Reprendre la photo
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => cameraUploadRef.current?.click()}>
-                      <Upload className="h-4 w-4 mr-2" /> Importer
-                    </Button>
-                  </div>
+                  <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
+                    <RefreshCw className="h-4 w-4 mr-2" /> Reprendre la photo
+                  </Button>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -473,13 +468,26 @@ export default function IdentificationPhotoCapture({
                     <Check className="h-4 w-4 text-green-600" />
                     <p className="text-sm text-green-700 font-medium">Données extraites</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 flex-wrap">
                     <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
                       <RefreshCw className="h-4 w-4 mr-2" /> Reprendre
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => cameraUploadRef.current?.click()}>
-                      <Upload className="h-4 w-4 mr-2" /> Importer
-                    </Button>
+                    {currentStepIndex < steps.length - 1 ? (
+                      <Button size="sm" onClick={() => setCurrentStepIndex(i => i + 1)}>
+                        Étape suivante
+                        <ChevronRight className="h-4 w-4 ml-1" />
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        className="bg-green-600 hover:bg-green-700 text-white"
+                        onClick={handleFinish}
+                        disabled={!allCaptured}
+                      >
+                        <Check className="h-4 w-4 mr-1" />
+                        Terminer
+                      </Button>
+                    )}
                   </div>
                 </div>
               )}

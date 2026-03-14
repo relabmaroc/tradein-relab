@@ -379,7 +379,7 @@ export default function IdentificationPhotoCapture({
               autoPlay
               playsInline
               muted
-              className="w-full aspect-[9/16] object-contain bg-black"
+              className="w-full block bg-black"
             />
             <canvas ref={canvasRef} className="hidden" />
             <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent flex justify-between items-center">

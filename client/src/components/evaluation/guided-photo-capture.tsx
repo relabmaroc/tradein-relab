@@ -578,6 +578,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   const [isLoading, setIsLoading] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);
   const [isCameraActive, setIsCameraActive] = useState(false);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('3/4');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showScanFlash, setShowScanFlash] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -3028,7 +3029,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
               </div>
             ) : isCameraActive ? (
               <div className="relative w-full h-full flex flex-col">
-                <div className="relative bg-black rounded overflow-hidden aspect-[9/16] max-h-[70vh] mx-auto">
+                <div className="relative bg-black rounded overflow-hidden mx-auto w-full" style={{ aspectRatio: cameraAspectRatio, maxHeight: '72vh' }}>
                   {/* Flash visuel de scan - avec style amélioré */}
                   {showScanFlash && (
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-400/50 to-white/50 opacity-70 z-10 animate-pulse transition-opacity duration-150 ease-out">
@@ -3088,6 +3089,12 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                         duration: 2000
                       });
                     }}
+                    onLoadedMetadata={(e) => {
+                      const v = e.currentTarget;
+                      if (v.videoWidth && v.videoHeight) {
+                        setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                      }
+                    }}
                     onCanPlay={() => {
                       console.log("Video can play event triggered");
                       const videoElement = document.getElementById('camera-stream') as HTMLVideoElement;
@@ -3097,7 +3104,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                         videoRef.current.play().catch(err => console.error("Erreur de lecture vidéo avec ref:", err));
                       }
                     }}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    style={{ width: '100%', height: '100%', display: 'block' }}
                   />
                   
                   {/* Indicateurs de qualité en overlay */}

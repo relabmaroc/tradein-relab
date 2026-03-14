@@ -3041,7 +3041,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                     playsInline={true}
                     muted={true}
                     id="camera-stream"
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-contain"
                     onClick={(e) => {
                       // Gestion de la mise au point manuelle
                       const rect = e.currentTarget.getBoundingClientRect();

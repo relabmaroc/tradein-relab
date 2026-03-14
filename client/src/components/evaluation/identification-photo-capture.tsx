@@ -233,6 +233,15 @@ export default function IdentificationPhotoCapture({
     };
   }, []);
 
+  // Auto-ouvrir la caméra à chaque nouvelle étape si pas encore de photo capturée
+  useEffect(() => {
+    const step = steps[currentStepIndex];
+    if (step && !capturedPhotos[step.id]) {
+      openCamera();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStepIndex]);
+
   const openCamera = async () => {
     try {
       patchMediaDevicesAPI();
@@ -270,9 +279,12 @@ export default function IdentificationPhotoCapture({
     }, 'image/jpeg', 0.9);
   };
 
+  const cameraUploadRef = useRef<HTMLInputElement>(null);
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (isCameraOpen) stopCamera();
     const preview = URL.createObjectURL(file);
     handlePhotoTaken(file, preview);
     e.target.value = '';
@@ -392,7 +404,16 @@ export default function IdentificationPhotoCapture({
               >
                 <Camera className="h-7 w-7 text-blue-700" />
               </button>
-              <div className="w-20" />
+              <div className="flex justify-end w-20">
+                <input ref={cameraUploadRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
+                <Button
+                  variant="outline" size="sm"
+                  className="text-white border-white bg-transparent"
+                  onClick={() => cameraUploadRef.current?.click()}
+                >
+                  <Upload className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>

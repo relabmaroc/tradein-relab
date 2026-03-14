@@ -27,6 +27,7 @@ import {
   Wrench,
   AlertTriangle,
   Download,
+  Upload,
   Loader
 } from 'lucide-react';
 import GradeDisplay from './grade-display';
@@ -609,6 +610,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
+      if (isCameraActive) stopCamera();
+
       // Jouer le son d'obturateur si activé
       if (soundEnabled) {
         initAudioContext();
@@ -1206,13 +1209,22 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
   
   // Changer d'étape
   useEffect(() => {
-    // Réinitialiser l'analyse quand on change d'étape
     setImageQuality(null);
     
-    // Arrêter la caméra si elle est active
     if (isCameraActive) {
       stopCamera();
     }
+
+    // Auto-démarrer la caméra si aucune photo pour cette étape
+    const step = activeSteps[currentStep % Math.max(activeSteps.length, 1)];
+    if (step) {
+      const existingPhoto = photos.find(p => p.label === step.label);
+      if (!existingPhoto) {
+        const timer = setTimeout(() => startCamera(), 400);
+        return () => clearTimeout(timer);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentStep]);
   
   // Contrôle de fréquence pour les sons de scan
@@ -2824,6 +2836,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
 
   return (
     <div className="space-y-2 md:space-y-6">
+      {/* Input upload toujours monté pour que le ref soit disponible même en mode caméra */}
+      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
       {/* Header fusionné: Photos + compteur + récapitulatif */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-2">
@@ -3180,9 +3194,18 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                     variant="outline" 
                     size="default"
                     onClick={stopCamera}
-                    className="flex-1"
+                    className="px-3"
                   >
-                    Annuler
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="default"
+                    className="px-3"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Importer une image"
+                  >
+                    <Upload className="h-4 w-4" />
                   </Button>
                   <Button 
                     size="default"

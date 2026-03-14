@@ -296,9 +296,16 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
     
     setIsCapturing(false);
     
-    // Logs pour débogage
     console.log('[CHROME-CAMERA-FIX] forceStopAllMediaTracks called, stopping streams');
   };
+
+  // Auto-démarrer la caméra quand on arrive sur un nouveau test
+  useEffect(() => {
+    if (currentTest && currentTest.status !== 'completed' && !isCapturing) {
+      startCamera();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentTestIndex]);
   
   // Capturer une image
   const captureImage = () => {
@@ -361,6 +368,8 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
     const file = event.target.files?.[0];
     if (!file) return;
     
+    if (isCapturing) stopCamera();
+
     // Vérifier le type de fichier
     if (!file.type.startsWith('image/')) {
       toast({
@@ -683,14 +692,22 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                   <div className="flex space-x-2">
                     <Button
                       variant="outline"
-                      className="flex-1 flex items-center justify-center"
+                      className="flex items-center justify-center px-3"
                       onClick={() => {
                         setIsCapturing(false);
                         stopCamera();
                       }}
                     >
-                      <ArrowLeft className="h-4 w-4 mr-2" />
-                      Annuler
+                      <ArrowLeft className="h-4 w-4" />
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      className="flex items-center justify-center px-3"
+                      onClick={() => fileInputRef.current?.click()}
+                      title="Importer une image"
+                    >
+                      <Upload className="h-4 w-4" />
                     </Button>
                     
                     <Button

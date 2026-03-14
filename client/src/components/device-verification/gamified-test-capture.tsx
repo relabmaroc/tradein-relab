@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -17,7 +17,8 @@ import {
   Trophy,
   Star,
   Send,
-  Loader2
+  Loader2,
+  Upload
 } from "lucide-react";
 
 // Types de tests fonctionnels disponibles avec instructions détaillées
@@ -145,6 +146,7 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const photoCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   
   const [currentTestIndex, setCurrentTestIndex] = useState<number>(0);
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
@@ -291,6 +293,18 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
   };
   
   // Analyser la photo capturée
+  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = ev.target?.result as string;
+      setCapturedImage(dataUrl);
+    };
+    reader.readAsDataURL(file);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const analyzePhoto = async () => {
     if (!capturedImage) return;
     
@@ -554,6 +568,13 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
                     </AnimatePresence>
                   </div>
                   
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleFileUpload}
+                  />
                   <div className="mt-4 flex gap-2">
                     <Button 
                       onClick={retryCurrentTest} 
@@ -562,6 +583,14 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
                     >
                       <RefreshCw className="mr-2 h-4 w-4" />
                       Reprendre
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="px-3"
+                      onClick={() => fileInputRef.current?.click()}
+                      title="Importer une image"
+                    >
+                      <Upload className="h-4 w-4" />
                     </Button>
                     
                     <Button 

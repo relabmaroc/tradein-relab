@@ -813,6 +813,14 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
                     <RefreshCw className="mr-2 h-4 w-4" />
                     Reprendre
                   </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Importer une image"
+                  >
+                    <Upload className="mr-2 h-4 w-4" />
+                    Importer
+                  </Button>
                 </div>
               </div>
             )}

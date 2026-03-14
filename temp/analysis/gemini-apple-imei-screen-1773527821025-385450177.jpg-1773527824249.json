@@ -1,0 +1,11 @@
+{
+  "imei_number": null,
+  "imei2": null,
+  "meid": null,
+  "iccid": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image is extremely dark and does not appear to be a photograph of an iPhone IMEI screen. No text or relevant information is visible for extraction.",
+  "executionTime": 2735,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773527821025-385450177.jpg"
+}

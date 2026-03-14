@@ -744,6 +744,12 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
     setIsReviewMode(false);
   };
 
+  const handleUploadForStep = (stepIndex: number) => {
+    setCurrentStep(stepIndex);
+    setIsReviewMode(false);
+    setTimeout(() => fileInputRef.current?.click(), 150);
+  };
+
   const handleSkipStep = () => {
     const step = currentSteps[currentStep];
     
@@ -2645,15 +2651,26 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                       )}
                     </div>
                     {photo && (
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => handleRetakePhoto(index)}
-                        className="text-xs"
-                      >
-                        <RefreshCw className="h-3 w-3 mr-1" />
-                        {captureMode === 'sequential' ? 'Refaire le test' : 'Reprendre'}
-                      </Button>
+                      <div className="flex gap-1">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => handleRetakePhoto(index)}
+                          className="text-xs"
+                        >
+                          <RefreshCw className="h-3 w-3 mr-1" />
+                          {captureMode === 'sequential' ? 'Refaire le test' : 'Reprendre'}
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleUploadForStep(index)}
+                          className="text-xs px-2"
+                          title="Importer une image"
+                        >
+                          <Upload className="h-3 w-3" />
+                        </Button>
+                      </div>
                     )}
                   </div>
 

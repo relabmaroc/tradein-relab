@@ -458,9 +458,14 @@ export default function IdentificationPhotoCapture({
               ) : capturedForCurrentStep.error ? (
                 <div className="space-y-2">
                   <p className="text-sm text-red-600">{capturedForCurrentStep.error}</p>
-                  <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
-                    <RefreshCw className="h-4 w-4 mr-2" /> Reprendre la photo
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
+                      <RefreshCw className="h-4 w-4 mr-2" /> Reprendre la photo
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => cameraUploadRef.current?.click()}>
+                      <Upload className="h-4 w-4 mr-2" /> Importer
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -468,9 +473,14 @@ export default function IdentificationPhotoCapture({
                     <Check className="h-4 w-4 text-green-600" />
                     <p className="text-sm text-green-700 font-medium">Données extraites</p>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
-                    <RefreshCw className="h-4 w-4 mr-2" /> Reprendre
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
+                      <RefreshCw className="h-4 w-4 mr-2" /> Reprendre
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => cameraUploadRef.current?.click()}>
+                      <Upload className="h-4 w-4 mr-2" /> Importer
+                    </Button>
+                  </div>
                 </div>
               )}
             </CardContent>

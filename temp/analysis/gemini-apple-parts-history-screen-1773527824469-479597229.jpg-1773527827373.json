@@ -1,0 +1,13 @@
+{
+  "repair_history_status": "Unknown",
+  "screen_status": null,
+  "battery_status": null,
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [],
+  "extraction_confidence": "low",
+  "notes": "The image is extremely dark and blurry. No text or UI elements from an iPhone's Parts and Service History screen are visible or readable. Therefore, no information could be extracted.",
+  "executionTime": 2628,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773527824469-479597229.jpg"
+}

@@ -149,6 +149,7 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
   const [currentTestIndex, setCurrentTestIndex] = useState<number>(0);
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('4/3');
   const [completedTests, setCompletedTests] = useState<{[key: string]: {status: string, score: number, details?: string}>>({}); 
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [streak, setStreak] = useState<number>(0);
@@ -486,11 +487,15 @@ export default function GamifiedTestCapture({ tradeInId, onComplete }: GamifiedT
             <div className="relative mt-4">
               {!capturedImage ? (
                 <>
-                  <div className="relative border rounded-lg overflow-hidden aspect-video bg-muted">
+                  <div className="relative border rounded-lg overflow-hidden bg-muted w-full" style={{ aspectRatio: cameraAspectRatio }}>
                     <video 
                       ref={videoRef} 
                       autoPlay playsInline 
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full"
+                      onLoadedMetadata={(e) => {
+                        const v = e.currentTarget;
+                        if (v.videoWidth && v.videoHeight) setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                      }}
                     />
                     
                     {!isCameraActive && (

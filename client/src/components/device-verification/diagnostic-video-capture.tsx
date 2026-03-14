@@ -33,6 +33,7 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
   const [isGeneratingCode, setIsGeneratingCode] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordedChunks, setRecordedChunks] = useState<BlobPart[]>([]);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('4/3');
   const [countdown, setCountdown] = useState<number | null>(null);
   const [processingStatus, setProcessingStatus] = useState<string>("");
   const [processingProgress, setProcessingProgress] = useState(0);
@@ -401,7 +402,7 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
               
               <div className="space-y-4">
                 {recordedChunks.length === 0 ? (
-                  <div className="relative border rounded-lg overflow-hidden aspect-video bg-muted flex items-center justify-center">
+                  <div className="relative border rounded-lg overflow-hidden bg-muted flex items-center justify-center w-full" style={{ aspectRatio: cameraAspectRatio }}>
                     {countdown !== null ? (
                       <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
                         <div className="text-6xl font-bold">{countdown}</div>
@@ -411,7 +412,11 @@ export default function DiagnosticVideoCapture({ tradeInId, onComplete }: Diagno
                     <video 
                       ref={videoRef} 
                       autoPlay playsInline muted 
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full"
+                      onLoadedMetadata={(e) => {
+                        const v = e.currentTarget;
+                        if (v.videoWidth && v.videoHeight) setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                      }}
                     />
                     
                     {!videoRef.current?.srcObject && !isRecording && (

@@ -104,6 +104,7 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<string[]>([]);
   const [isUsingCamera, setIsUsingCamera] = useState(false);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('4/3');
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [collectedImages, setCollectedImages] = useState<Record<string, File>>({});
@@ -731,12 +732,16 @@ export default function DeviceScanAnalysis({ tradeInId, onComplete }: DeviceScan
             {/* Prévisualisation de la caméra */}
             {isUsingCamera && !previewUrl && (
               <div className="space-y-3">
-                <div className="relative rounded-lg overflow-hidden aspect-video bg-black">
+                <div className="relative rounded-lg overflow-hidden bg-black w-full" style={{ aspectRatio: cameraAspectRatio }}>
                   <video
                     ref={videoRef}
                     autoPlay
                     playsInline
-                    className="w-full h-full object-contain"
+                    className="w-full h-full"
+                    onLoadedMetadata={(e) => {
+                      const v = e.currentTarget;
+                      if (v.videoWidth && v.videoHeight) setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                    }}
                   />
                   
                   {/* Guide visuel pour le scan */}

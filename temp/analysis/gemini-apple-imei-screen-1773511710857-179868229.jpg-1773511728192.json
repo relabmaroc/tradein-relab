@@ -1,0 +1,11 @@
+{
+  "imei_number": "354828357468210",
+  "imei2": "354828358539910",
+  "meid": null,
+  "iccid": "8921200384000386230",
+  "extraction_confidence": "medium",
+  "notes": "The primary IMEI number was extracted from the 'Opérateur' field in the first SIM section, as it is a 15-digit number. The field explicitly labeled 'IMEI' in the first SIM section contains a 19-digit number (8933150023081939625), which is consistent with an ICCID format, not an IMEI. The ICCID field in both SIM sections displays the same 19-digit number.",
+  "executionTime": 17287,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773511710857-179868229.jpg"
+}

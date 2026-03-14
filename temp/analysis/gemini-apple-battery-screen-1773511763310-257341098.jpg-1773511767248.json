@@ -1,0 +1,11 @@
+{
+  "battery_health_percentage": 76,
+  "battery_condition": "Service Recommended",
+  "optimized_charging": true,
+  "maximum_capacity": "76 %",
+  "extraction_confidence": "high",
+  "notes": "The screen is in French. The 'Message important concernant la batterie' indicates that the battery health has significantly degraded and recommends replacement by an Apple Authorized Service Provider.",
+  "executionTime": 3597,
+  "partType": "apple-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773511763310-257341098.jpg"
+}

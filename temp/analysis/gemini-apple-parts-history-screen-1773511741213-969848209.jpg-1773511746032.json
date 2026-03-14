@@ -1,0 +1,15 @@
+{
+  "repair_history_status": "Changed",
+  "screen_status": null,
+  "battery_status": "Changed",
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [
+    "Batterie: Réparation"
+  ],
+  "extraction_confidence": "high",
+  "notes": "The screen indicates a repair has been performed on the battery ('Batterie: Réparation'). No other parts are visible on this screen.",
+  "executionTime": 4773,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773511741213-969848209.jpg"
+}

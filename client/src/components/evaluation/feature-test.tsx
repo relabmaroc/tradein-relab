@@ -90,6 +90,7 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
   const [activeTab, setActiveTab] = useState('guide');
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('4/3');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -1015,12 +1016,16 @@ export default function FeatureTest({ onBack, onContinue, deviceInfo }: FeatureT
                 
                 {/* Onglet Caméra */}
                 <TabsContent value="camera" className="p-0">
-                  <div className="relative bg-black aspect-video">
+                  <div className="relative bg-black w-full" style={{ aspectRatio: cameraAspectRatio }}>
                     <video 
                       ref={videoRef}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full"
                       autoPlay 
                       playsInline
+                      onLoadedMetadata={(e) => {
+                        const v = e.currentTarget;
+                        if (v.videoWidth && v.videoHeight) setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                      }}
                     />
                     
                     <div className="absolute bottom-0 left-0 right-0 p-4 flex justify-center">

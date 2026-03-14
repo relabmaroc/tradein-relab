@@ -34,6 +34,7 @@ type DiagnosticData = {
 export default function DeviceTestCapture() {
   const [activeTab, setActiveTab] = useState("camera");
   const [isRecording, setIsRecording] = useState(false);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('4/3');
   const [testInProgress, setTestInProgress] = useState(false);
   const [testResults, setTestResults] = useState<TestResult[]>([]);
   const [deviceConnectionCode, setDeviceConnectionCode] = useState("");
@@ -327,13 +328,17 @@ export default function DeviceTestCapture() {
               </div>
             ) : (
               <>
-                <div className="relative aspect-video bg-black rounded-md overflow-hidden">
+                <div className="relative bg-black rounded-md overflow-hidden w-full" style={{ aspectRatio: cameraAspectRatio }}>
                   <video 
                     ref={videoRef} 
                     autoPlay 
                     playsInline 
                     muted 
-                    className="w-full h-full object-cover"
+                    className="w-full h-full"
+                    onLoadedMetadata={(e) => {
+                      const v = e.currentTarget;
+                      if (v.videoWidth && v.videoHeight) setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                    }}
                   />
                   
                   {isRecording && (

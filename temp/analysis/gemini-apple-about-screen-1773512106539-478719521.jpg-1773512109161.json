@@ -1,0 +1,12 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image is a photograph of a person, not an iPhone/iPad Settings > General > About screen. Therefore, no device information can be extracted.",
+  "executionTime": 2089,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773512106539-478719521.jpg"
+}

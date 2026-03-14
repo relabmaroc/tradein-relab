@@ -22,6 +22,7 @@ export default function CameraGrading() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('4/3');
 
   // Types de photos à collecter
   const phonePartTypes = [
@@ -309,12 +310,16 @@ export default function CameraGrading() {
               <CardContent>
                 <div className="relative">
                   <div className="max-w-lg mx-auto">
-                    <div className="bg-gray-100 border rounded-lg overflow-hidden aspect-video relative">
+                    <div className="bg-gray-100 border rounded-lg overflow-hidden relative w-full" style={{ aspectRatio: cameraAspectRatio }}>
                       <video 
                         ref={videoRef} 
-                        className="w-full h-full object-cover"
+                        className="w-full h-full"
                         autoPlay 
                         playsInline
+                        onLoadedMetadata={(e) => {
+                          const v = e.currentTarget;
+                          if (v.videoWidth && v.videoHeight) setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                        }}
                       ></video>
                     </div>
                     <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-md">

@@ -1,0 +1,12 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "extraction_confidence": "low",
+  "notes": "The image provided is completely obscured by a hand, making it impossible to read any information from the device screen.",
+  "executionTime": 2041,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773512393577-67845235.jpg"
+}

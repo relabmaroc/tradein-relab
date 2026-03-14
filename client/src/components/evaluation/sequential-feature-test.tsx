@@ -105,6 +105,7 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
   }, [testsToRetake, tests]);
   const [progress, setProgress] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('4/3');
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -725,13 +726,16 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
                 
                 {/* Affichage de la caméra */}
                 {isCapturing && (
-                  <div className="relative flex-1 bg-black rounded overflow-hidden">
+                  <div className="relative bg-black rounded overflow-hidden w-full" style={{ aspectRatio: cameraAspectRatio }}>
                     <video 
                       ref={videoRef}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full"
                       autoPlay 
                       playsInline
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      onLoadedMetadata={(e) => {
+                        const v = e.currentTarget;
+                        if (v.videoWidth && v.videoHeight) setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                      }}
                     />
                     
                     {/* Indicateurs de qualité en overlay */}

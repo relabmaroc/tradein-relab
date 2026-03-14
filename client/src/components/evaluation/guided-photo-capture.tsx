@@ -842,8 +842,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
       let constraints: MediaStreamConstraints = {
         video: {
           facingMode: 'environment',
-          width: { ideal: 1920 },
-          height: { ideal: 1080 }
+          width: { ideal: 1080 },
+          height: { ideal: 1920 }
         },
         audio: false
       };
@@ -853,8 +853,8 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
         constraints = {
           video: {
             facingMode: 'environment',
-            width: { ideal: 1920 },
-            height: { ideal: 1080 }
+            width: { ideal: 1080 },
+            height: { ideal: 1920 }
           },
           audio: false
         };
@@ -3028,7 +3028,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
               </div>
             ) : isCameraActive ? (
               <div className="relative w-full h-full flex flex-col">
-                <div className="relative flex-1 bg-black rounded overflow-hidden">
+                <div className="relative bg-black rounded overflow-hidden aspect-[9/16] max-h-[70vh] mx-auto">
                   {/* Flash visuel de scan - avec style amélioré */}
                   {showScanFlash && (
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-400/50 to-white/50 opacity-70 z-10 animate-pulse transition-opacity duration-150 ease-out">
@@ -3041,8 +3041,7 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                     playsInline={true}
                     muted={true}
                     id="camera-stream"
-                    width="640"
-                    height="480"
+                    className="absolute inset-0 w-full h-full object-cover"
                     onClick={(e) => {
                       // Gestion de la mise au point manuelle
                       const rect = e.currentTarget.getBoundingClientRect();

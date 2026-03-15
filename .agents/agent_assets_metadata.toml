@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ZUb5aj3Q_A3h6SuR4SEhy"
+uri = "file://tradein-source.zip"
+type = "unspecified"
+title = "TradeIn Source Code"

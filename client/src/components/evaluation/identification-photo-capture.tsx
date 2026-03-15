@@ -43,6 +43,7 @@ interface PhotoStep {
 
 interface CapturedPhoto {
   stepId: string;
+  captureToken: number;
   file: File;
   preview: string;
   analysisResult: Record<string, any> | null;
@@ -295,24 +296,27 @@ export default function IdentificationPhotoCapture({
   const handlePhotoTaken = async (file: File, preview: string) => {
     const stepId = currentStep.id;
     const partType = currentStep.partType;
+    const token = Date.now();
 
     setCapturedPhotos(prev => ({
       ...prev,
-      [stepId]: { stepId, file, preview, analysisResult: null, isAnalyzing: true, error: null }
+      [stepId]: { stepId, captureToken: token, file, preview, analysisResult: null, isAnalyzing: true, error: null }
     }));
 
     try {
       const result = await analyzeIdentificationPhoto(file, partType);
-      setCapturedPhotos(prev => ({
-        ...prev,
-        [stepId]: { ...prev[stepId], analysisResult: result, isAnalyzing: false }
-      }));
+      setCapturedPhotos(prev => {
+        const current = prev[stepId];
+        if (!current || current.captureToken !== token) return prev;
+        return { ...prev, [stepId]: { ...current, analysisResult: result, isAnalyzing: false } };
+      });
       toast({ title: 'Photo analysée', description: `${currentStep.label} extrait avec succès.` });
     } catch (err: any) {
-      setCapturedPhotos(prev => ({
-        ...prev,
-        [stepId]: { ...prev[stepId], isAnalyzing: false, error: err.message || 'Erreur analyse' }
-      }));
+      setCapturedPhotos(prev => {
+        const current = prev[stepId];
+        if (!current || current.captureToken !== token) return prev;
+        return { ...prev, [stepId]: { ...current, isAnalyzing: false, error: err.message || 'Erreur analyse' } };
+      });
       toast({ title: 'Erreur d\'analyse', description: err.message, variant: 'destructive' });
     }
   };

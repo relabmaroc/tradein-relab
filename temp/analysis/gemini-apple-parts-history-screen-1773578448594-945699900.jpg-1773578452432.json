@@ -1,0 +1,13 @@
+{
+  "repair_history_status": "Unknown",
+  "screen_status": null,
+  "battery_status": null,
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [],
+  "extraction_confidence": "low",
+  "notes": "The provided image is completely blurry and does not show any discernible text or content from an iPhone's Parts and Service History screen. It appears to be a photo of a finger or hand, or an extremely out-of-focus shot. Therefore, no information could be extracted.",
+  "executionTime": 3253,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773578448594-945699900.jpg"
+}

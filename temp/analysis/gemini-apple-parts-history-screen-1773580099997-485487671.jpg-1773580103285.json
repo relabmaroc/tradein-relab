@@ -1,0 +1,13 @@
+{
+  "repair_history_status": "Unknown",
+  "screen_status": null,
+  "battery_status": null,
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [],
+  "extraction_confidence": "low",
+  "notes": "The provided image is completely blurry and does not show an iPhone screen. It appears to be a close-up of skin, likely a finger covering the camera lens. No information about parts and service history can be extracted.",
+  "executionTime": 3040,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773580099997-485487671.jpg"
+}

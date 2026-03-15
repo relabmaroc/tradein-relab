@@ -1,0 +1,11 @@
+{
+  "imei_number": null,
+  "imei2": null,
+  "meid": null,
+  "iccid": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image and its crops do not show an iPhone IMEI screen. The image is completely blurry and appears to be a photo of a hand or another object, not a digital display. No text or device information is visible.",
+  "executionTime": 2863,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773578445705-210733919.jpg"
+}

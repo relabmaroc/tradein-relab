@@ -1,0 +1,11 @@
+{
+  "imei_number": null,
+  "imei2": null,
+  "meid": null,
+  "iccid": null,
+  "extraction_confidence": "low",
+  "notes": "The image provided is completely blurry and appears to be a close-up of skin, possibly a finger or palm, covering the camera lens. No screen content or text is visible, making extraction impossible.",
+  "executionTime": 2125,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773580098316-808694690.jpg"
+}

@@ -1,0 +1,11 @@
+{
+  "battery_health_percentage": null,
+  "battery_condition": null,
+  "optimized_charging": null,
+  "maximum_capacity": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image is completely blurry and does not show any discernible text or an iPhone screen. It appears to be a photo of a hand or another object, making it impossible to extract any battery health information.",
+  "executionTime": 2551,
+  "partType": "apple-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773578451875-254627171.jpg"
+}

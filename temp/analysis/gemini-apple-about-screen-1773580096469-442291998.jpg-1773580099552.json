@@ -1,0 +1,12 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "extraction_confidence": "low",
+  "notes": "The image provided is completely out of focus and does not show an iPhone/iPad Settings > General > About screen. It appears to be a blurry image of a hand or similar object, with no discernible text or device information.",
+  "executionTime": 2537,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773580096469-442291998.jpg"
+}

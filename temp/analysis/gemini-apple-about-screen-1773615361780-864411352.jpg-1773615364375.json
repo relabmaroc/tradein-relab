@@ -1,0 +1,12 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "extraction_confidence": "low",
+  "notes": "The image is completely dark and no information from the iPhone/iPad 'About' screen is visible.",
+  "executionTime": 2349,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773615361780-864411352.jpg"
+}

@@ -1,0 +1,12 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image does not show an Apple device information screen. It appears to be a blurry, out-of-focus picture of a hand or skin, with no discernible text or device details.",
+  "executionTime": 3513,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773575781990-798455218.jpg"
+}

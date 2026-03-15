@@ -1,0 +1,11 @@
+{
+  "battery_health_percentage": null,
+  "battery_condition": null,
+  "optimized_charging": null,
+  "maximum_capacity": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image does not show an iPhone Settings > Battery > Battery Health & Charging screen. It shows a picture of a person, so no battery health information can be extracted.",
+  "executionTime": 3193,
+  "partType": "apple-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773569441425-817133857.jpg"
+}

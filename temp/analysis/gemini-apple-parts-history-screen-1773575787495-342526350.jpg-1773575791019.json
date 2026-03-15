@@ -1,0 +1,13 @@
+{
+  "repair_history_status": "Unknown",
+  "screen_status": null,
+  "battery_status": null,
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [],
+  "extraction_confidence": "low",
+  "notes": "The provided image does not show an iPhone screen. It appears to be a blurry close-up of skin, making it impossible to extract any information about parts and service history.",
+  "executionTime": 2762,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773575787495-342526350.jpg"
+}

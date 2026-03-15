@@ -1,0 +1,13 @@
+{
+  "repair_history_status": "Unknown",
+  "screen_status": null,
+  "battery_status": null,
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [],
+  "extraction_confidence": "low",
+  "notes": "The provided images are completely black or too dark to discern any text or content from an iPhone screen. No information could be extracted.",
+  "executionTime": 2496,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773616661655-192908874.jpg"
+}

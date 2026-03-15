@@ -420,7 +420,7 @@ export default function IdentificationPhotoCapture({
           <CardContent className="p-0">
             <div
               className="relative bg-black rounded overflow-hidden mx-auto w-full"
-              style={{ aspectRatio: '3/4', maxHeight: '72vh' }}
+              style={{ aspectRatio: '4/3', maxHeight: '150vh' }}
             >
               <video
                 ref={videoRef}
@@ -430,27 +430,37 @@ export default function IdentificationPhotoCapture({
                 className="w-full h-full object-cover block bg-black"
               />
               <canvas ref={canvasRef} className="hidden" />
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent flex justify-between items-center">
-                <Button variant="outline" size="sm" className="text-white border-white bg-transparent" onClick={stopCamera}>
-                  <ChevronLeft className="h-4 w-4 mr-1" /> Annuler
-                </Button>
-                <button
-                  onClick={capturePhoto}
-                  className="w-16 h-16 rounded-full bg-white border-4 border-blue-400 flex items-center justify-center shadow-lg active:scale-95 transition-transform"
-                >
-                  <Camera className="h-7 w-7 text-blue-700" />
-                </button>
-                <div className="flex justify-end w-20">
-                  <input ref={cameraUploadRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
-                  <Button
-                    variant="outline" size="sm"
-                    className="text-white border-white bg-transparent"
-                    onClick={() => cameraUploadRef.current?.click()}
-                  >
-                    <Upload className="h-4 w-4" />
-                  </Button>
-                </div>
+              <div className="absolute inset-0 border-2 border-dashed border-white opacity-50 m-6 pointer-events-none rounded-2xl" />
+              <div className="absolute bottom-3 left-3 right-3 bg-black/50 text-white text-xs text-center py-1.5 px-2 rounded-lg">
+                Cadrez l'écran au centre du cadre
               </div>
+            </div>
+            <div className="flex gap-2 p-3">
+              <Button
+                variant="outline"
+                size="default"
+                onClick={stopCamera}
+                className="px-3"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <input ref={cameraUploadRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
+              <Button
+                variant="outline"
+                size="default"
+                className="px-3"
+                onClick={() => cameraUploadRef.current?.click()}
+              >
+                <Upload className="h-4 w-4" />
+              </Button>
+              <Button
+                size="default"
+                onClick={capturePhoto}
+                className="flex-1 bg-blue-600 hover:bg-blue-700"
+              >
+                <Camera className="h-4 w-4 mr-2" />
+                Capturer
+              </Button>
             </div>
           </CardContent>
         </Card>

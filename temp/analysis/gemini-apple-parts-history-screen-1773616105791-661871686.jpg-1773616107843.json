@@ -1,0 +1,13 @@
+{
+  "repair_history_status": "Unknown",
+  "screen_status": null,
+  "battery_status": null,
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [],
+  "extraction_confidence": "low",
+  "notes": "The provided image and all crops are completely black, making it impossible to read any information from the iPhone's Parts and Service History screen.",
+  "executionTime": 2051,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773616105791-661871686.jpg"
+}

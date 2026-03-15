@@ -1,0 +1,12 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "extraction_confidence": "low",
+  "notes": "The image provided is completely black and no device information screen is visible. Therefore, no data could be extracted.",
+  "executionTime": 2103,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773616649219-940735272.jpg"
+}

@@ -1,0 +1,11 @@
+{
+  "battery_health_percentage": null,
+  "battery_condition": null,
+  "optimized_charging": null,
+  "maximum_capacity": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image and all its crops are completely black, making it impossible to extract any battery health information.",
+  "executionTime": 2503,
+  "partType": "apple-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773616107318-217513832.jpg"
+}

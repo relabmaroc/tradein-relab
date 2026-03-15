@@ -3138,27 +3138,6 @@ export default function GuidedPhotoCapture({ onContinue, onBack, deviceType, dev
                   {/* Guide de cadrage */}
                   <div className="absolute inset-0 border-2 border-dashed border-white opacity-50 m-6 pointer-events-none"></div>
                   
-                  {/* Message instructif */}
-                  <div className="absolute bottom-2 left-2 right-2 bg-black bg-opacity-50 text-white p-2 rounded text-sm">
-                    {captureMode === 'sequential' && (
-                      <>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-medium">{detectionStatus === 'waiting' ? 'Préparation...' : detectionStatus === 'detecting' ? 'Détection en cours...' : detectionStatus === 'detected' ? 'Détecté!' : 'Échec de détection'}</span>
-                          {detectionStatus === 'detecting' && (
-                            <div className="animate-spin h-4 w-4 border-2 border-white rounded-full border-t-transparent"></div>
-                          )}
-                          {detectionStatus === 'detected' && <CheckCircle2 className="h-4 w-4 text-green-400" />}
-                          {detectionStatus === 'failed' && <AlertTriangle className="h-4 w-4 text-yellow-400" />}
-                        </div>
-                        {detectionResults && (
-                          <p className="text-xs opacity-75">{detectionResults.message}</p>
-                        )}
-                      </>
-                    )}
-                    {(!captureMode || captureMode === 'photo') && (
-                      <>Positionnez {currentStepData!.label.toLowerCase()} au centre du cadre</>
-                    )}
-                  </div>
                 </div>
                 
                 {/* Canvas caché pour l'analyse */}

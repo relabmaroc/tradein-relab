@@ -1,0 +1,13 @@
+{
+  "repair_history_status": "Unknown",
+  "screen_status": null,
+  "battery_status": null,
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [],
+  "extraction_confidence": "low",
+  "notes": "The provided image does not show an iPhone screen or any 'Parts and Service History' information. It appears to be a photograph of a textured surface (e.g., a blanket or carpet). Therefore, no information could be extracted.",
+  "executionTime": 3169,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773582243842-949430759.jpg"
+}

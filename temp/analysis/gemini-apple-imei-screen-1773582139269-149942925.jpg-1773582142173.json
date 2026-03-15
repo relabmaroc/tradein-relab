@@ -1,0 +1,11 @@
+{
+  "imei_number": null,
+  "imei2": null,
+  "meid": null,
+  "iccid": null,
+  "extraction_confidence": "low",
+  "notes": "The image provided is completely out of focus and appears to be a blurry picture of a hand or fingers. No device screen or text, including IMEI, MEID, or ICCID, is visible in the image or any of the crops.",
+  "executionTime": 2356,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773582139269-149942925.jpg"
+}

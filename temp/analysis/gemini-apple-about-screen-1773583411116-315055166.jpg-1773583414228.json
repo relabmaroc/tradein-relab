@@ -1,0 +1,12 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "extraction_confidence": "low",
+  "notes": "No iPhone/iPad Settings > General > About screen is visible in the provided image or its crops. The image shows a table with a handbag.",
+  "executionTime": 2851,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773583411116-315055166.jpg"
+}

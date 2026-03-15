@@ -1,0 +1,12 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image does not contain an Apple device information screen. It appears to be a photograph of a textured surface, such as a blanket or towel. No device information is visible.",
+  "executionTime": 2434,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773582236615-20476524.jpg"
+}

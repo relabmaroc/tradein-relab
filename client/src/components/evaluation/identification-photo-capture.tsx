@@ -216,7 +216,6 @@ export default function IdentificationPhotoCapture({
   const allPhotosTaken = steps.every(s => !!capturedPhotos[s.id]);
   const [isFinishing, setIsFinishing] = useState(false);
   const finishIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('3/4');
   capturedPhotosRef.current = capturedPhotos;
   const progress = Math.round((Object.keys(capturedPhotos).length / steps.length) * 100);
 
@@ -421,7 +420,7 @@ export default function IdentificationPhotoCapture({
           <CardContent className="p-0">
             <div
               className="relative bg-black rounded overflow-hidden mx-auto w-full"
-              style={{ aspectRatio: cameraAspectRatio, maxHeight: '72vh' }}
+              style={{ aspectRatio: '3/4', maxHeight: '72vh' }}
             >
               <video
                 ref={videoRef}
@@ -429,12 +428,6 @@ export default function IdentificationPhotoCapture({
                 playsInline
                 muted
                 className="w-full h-full object-cover block bg-black"
-                onLoadedMetadata={(e) => {
-                  const v = e.currentTarget;
-                  if (v.videoWidth && v.videoHeight) {
-                    setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
-                  }
-                }}
               />
               <canvas ref={canvasRef} className="hidden" />
               <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent flex justify-between items-center">

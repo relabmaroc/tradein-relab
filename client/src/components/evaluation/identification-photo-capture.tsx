@@ -216,6 +216,7 @@ export default function IdentificationPhotoCapture({
   const allPhotosTaken = steps.every(s => !!capturedPhotos[s.id]);
   const [isFinishing, setIsFinishing] = useState(false);
   const finishIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [cameraAspectRatio, setCameraAspectRatio] = useState<string>('3/4');
   capturedPhotosRef.current = capturedPhotos;
   const progress = Math.round((Object.keys(capturedPhotos).length / steps.length) * 100);
 
@@ -417,34 +418,45 @@ export default function IdentificationPhotoCapture({
       {/* Camera view or photo preview */}
       {isCameraOpen ? (
         <Card className="overflow-hidden">
-          <CardContent className="p-0 relative">
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className="w-full block bg-black"
-            />
-            <canvas ref={canvasRef} className="hidden" />
-            <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent flex justify-between items-center">
-              <Button variant="outline" size="sm" className="text-white border-white bg-transparent" onClick={stopCamera}>
-                <ChevronLeft className="h-4 w-4 mr-1" /> Annuler
-              </Button>
-              <button
-                onClick={capturePhoto}
-                className="w-16 h-16 rounded-full bg-white border-4 border-blue-400 flex items-center justify-center shadow-lg active:scale-95 transition-transform"
-              >
-                <Camera className="h-7 w-7 text-blue-700" />
-              </button>
-              <div className="flex justify-end w-20">
-                <input ref={cameraUploadRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
-                <Button
-                  variant="outline" size="sm"
-                  className="text-white border-white bg-transparent"
-                  onClick={() => cameraUploadRef.current?.click()}
-                >
-                  <Upload className="h-4 w-4" />
+          <CardContent className="p-0">
+            <div
+              className="relative bg-black rounded overflow-hidden mx-auto w-full"
+              style={{ aspectRatio: cameraAspectRatio, maxHeight: '72vh' }}
+            >
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full object-cover block bg-black"
+                onLoadedMetadata={(e) => {
+                  const v = e.currentTarget;
+                  if (v.videoWidth && v.videoHeight) {
+                    setCameraAspectRatio(`${v.videoWidth}/${v.videoHeight}`);
+                  }
+                }}
+              />
+              <canvas ref={canvasRef} className="hidden" />
+              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent flex justify-between items-center">
+                <Button variant="outline" size="sm" className="text-white border-white bg-transparent" onClick={stopCamera}>
+                  <ChevronLeft className="h-4 w-4 mr-1" /> Annuler
                 </Button>
+                <button
+                  onClick={capturePhoto}
+                  className="w-16 h-16 rounded-full bg-white border-4 border-blue-400 flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+                >
+                  <Camera className="h-7 w-7 text-blue-700" />
+                </button>
+                <div className="flex justify-end w-20">
+                  <input ref={cameraUploadRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
+                  <Button
+                    variant="outline" size="sm"
+                    className="text-white border-white bg-transparent"
+                    onClick={() => cameraUploadRef.current?.click()}
+                  >
+                    <Upload className="h-4 w-4" />
+                  </Button>
+                </div>
               </div>
             </div>
           </CardContent>

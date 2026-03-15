@@ -208,13 +208,14 @@ export default function IdentificationPhotoCapture({
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const capturedPhotosRef = useRef(capturedPhotos);
 
   const currentStep = steps[currentStepIndex];
   const capturedForCurrentStep = capturedPhotos[currentStep.id];
-  const allCaptured = steps.every(s => {
-    const p = capturedPhotos[s.id];
-    return p && !p.isAnalyzing && (p.analysisResult !== null || p.error !== null);
-  });
+  const allPhotosTaken = steps.every(s => !!capturedPhotos[s.id]);
+  const [isFinishing, setIsFinishing] = useState(false);
+  const finishIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  capturedPhotosRef.current = capturedPhotos;
   const progress = Math.round((Object.keys(capturedPhotos).length / steps.length) * 100);
 
   // ── Camera management ──────────────────────────────────────────────────────
@@ -230,6 +231,7 @@ export default function IdentificationPhotoCapture({
   useEffect(() => {
     return () => {
       forceStopAllMediaDevices();
+      if (finishIntervalRef.current) clearInterval(finishIntervalRef.current);
     };
   }, []);
 
@@ -325,10 +327,36 @@ export default function IdentificationPhotoCapture({
     if (stepIndex >= 0) setCurrentStepIndex(stepIndex);
   };
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
+    const hasPending = steps.some(s => capturedPhotosRef.current[s.id]?.isAnalyzing);
+    if (hasPending) {
+      setIsFinishing(true);
+      toast({ title: 'Finalisation', description: 'Attente de la fin des analyses en cours...' });
+      const maxWait = 90_000;
+      const start = Date.now();
+      const timedOut = await new Promise<boolean>((resolve) => {
+        finishIntervalRef.current = setInterval(() => {
+          const stillPending = steps.some(s => capturedPhotosRef.current[s.id]?.isAnalyzing);
+          if (!stillPending) {
+            clearInterval(finishIntervalRef.current!);
+            finishIntervalRef.current = null;
+            resolve(false);
+          } else if (Date.now() - start > maxWait) {
+            clearInterval(finishIntervalRef.current!);
+            finishIntervalRef.current = null;
+            resolve(true);
+          }
+        }, 500);
+      });
+      setIsFinishing(false);
+      if (timedOut) {
+        toast({ title: 'Délai dépassé', description: 'Certaines analyses n\'ont pas pu se terminer. Les données disponibles seront utilisées.', variant: 'destructive' });
+      }
+    }
+    const latest = capturedPhotosRef.current;
     const rawResults: Record<string, any> = {};
     steps.forEach(s => {
-      rawResults[s.partType] = capturedPhotos[s.id]?.analysisResult || {};
+      rawResults[s.partType] = latest[s.id]?.analysisResult || {};
     });
     const identificationData = extractIdentificationData(brand, rawResults);
     onComplete(identificationData);
@@ -450,30 +478,30 @@ export default function IdentificationPhotoCapture({
                     </Button>
                   </label>
                 </div>
-              ) : capturedForCurrentStep.isAnalyzing ? (
-                <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
-                  <Loader className="h-5 w-5 text-blue-600 animate-spin" />
-                  <p className="text-sm text-blue-700">Analyse en cours...</p>
-                </div>
-              ) : capturedForCurrentStep.error ? (
-                <div className="space-y-2">
-                  <p className="text-sm text-red-600">{capturedForCurrentStep.error}</p>
-                  <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
-                    <RefreshCw className="h-4 w-4 mr-2" /> Reprendre la photo
-                  </Button>
-                </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 p-2 bg-green-50 rounded-lg">
-                    <Check className="h-4 w-4 text-green-600" />
-                    <p className="text-sm text-green-700 font-medium">Données extraites</p>
-                  </div>
+                  {capturedForCurrentStep.isAnalyzing ? (
+                    <div className="flex items-center gap-2 p-2 bg-blue-50 rounded-lg">
+                      <Loader className="h-4 w-4 text-blue-600 animate-spin" />
+                      <p className="text-sm text-blue-700">Analyse en cours...</p>
+                    </div>
+                  ) : capturedForCurrentStep.error ? (
+                    <div className="flex items-center gap-2 p-2 bg-red-50 rounded-lg">
+                      <Info className="h-4 w-4 text-red-500" />
+                      <p className="text-sm text-red-600">{capturedForCurrentStep.error}</p>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 p-2 bg-green-50 rounded-lg">
+                      <Check className="h-4 w-4 text-green-600" />
+                      <p className="text-sm text-green-700 font-medium">Données extraites</p>
+                    </div>
+                  )}
                   <div className="flex gap-2 flex-wrap">
-                    <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)}>
+                    <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)} disabled={isFinishing}>
                       <RefreshCw className="h-4 w-4 mr-2" /> Reprendre
                     </Button>
                     {currentStepIndex < steps.length - 1 ? (
-                      <Button size="sm" onClick={() => setCurrentStepIndex(i => i + 1)}>
+                      <Button size="sm" onClick={() => setCurrentStepIndex(i => i + 1)} disabled={isFinishing}>
                         Étape suivante
                         <ChevronRight className="h-4 w-4 ml-1" />
                       </Button>
@@ -482,10 +510,13 @@ export default function IdentificationPhotoCapture({
                         size="sm"
                         className="bg-green-600 hover:bg-green-700 text-white"
                         onClick={handleFinish}
-                        disabled={!allCaptured}
+                        disabled={!allPhotosTaken || isFinishing}
                       >
-                        <Check className="h-4 w-4 mr-1" />
-                        Terminer
+                        {isFinishing ? (
+                          <><Loader className="h-4 w-4 mr-1 animate-spin" /> Finalisation...</>
+                        ) : (
+                          <><Check className="h-4 w-4 mr-1" /> Terminer</>
+                        )}
                       </Button>
                     )}
                   </div>
@@ -576,7 +607,7 @@ export default function IdentificationPhotoCapture({
 
       {/* Navigation */}
       <div className="flex justify-between items-center pt-2">
-        <Button variant="outline" onClick={currentStepIndex > 0 ? () => setCurrentStepIndex(i => i - 1) : onBack}>
+        <Button variant="outline" onClick={currentStepIndex > 0 ? () => setCurrentStepIndex(i => i - 1) : onBack} disabled={isFinishing}>
           <ChevronLeft className="h-4 w-4 mr-1" />
           {currentStepIndex > 0 ? 'Étape précédente' : 'Retour marque'}
         </Button>
@@ -584,7 +615,7 @@ export default function IdentificationPhotoCapture({
         {currentStepIndex < steps.length - 1 ? (
           <Button
             onClick={() => setCurrentStepIndex(i => i + 1)}
-            disabled={!capturedForCurrentStep}
+            disabled={!capturedForCurrentStep || isFinishing}
           >
             Étape suivante
             <ChevronRight className="h-4 w-4 ml-1" />
@@ -593,10 +624,13 @@ export default function IdentificationPhotoCapture({
           <Button
             className="bg-green-600 hover:bg-green-700 text-white"
             onClick={handleFinish}
-            disabled={!allCaptured}
+            disabled={!allPhotosTaken || isFinishing}
           >
-            <Check className="h-4 w-4 mr-2" />
-            Terminer l'identification
+            {isFinishing ? (
+              <><Loader className="h-4 w-4 mr-2 animate-spin" /> Finalisation...</>
+            ) : (
+              <><Check className="h-4 w-4 mr-2" /> Terminer l'identification</>
+            )}
           </Button>
         )}
       </div>

@@ -122,11 +122,12 @@ export function useDevicePricing() {
         return brandMatch && modelMatch;
       });
       
-      // Trier par longueur de modèle (le plus court = le plus spécifique)
+      // Trier par longueur de modèle décroissante (le plus long = le plus spécifique)
+      // Ex: "Galaxy S23+" (10) préféré à "Galaxy S23" (9) pour la recherche "Samsung Galaxy S23+"
       if (partialMatches.length > 0) {
-        partialMatches.sort((a, b) => a.model.length - b.model.length);
+        partialMatches.sort((a, b) => b.model.length - a.model.length);
         matchingDevice = partialMatches[0];
-        console.log('🔍 [getBasePrice] Match partiel trouvé (plus court):', matchingDevice);
+        console.log('🔍 [getBasePrice] Match partiel trouvé (plus long/spécifique):', matchingDevice);
       }
     }
     

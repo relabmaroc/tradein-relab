@@ -1,0 +1,24 @@
+{
+  "color_verification": {
+    "detected_color": "Gris foncé / Noir (similaire au coloris Titane Noir ou Noir Sidéral)",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface parfaitement lisse et un fini mat, avec des reflets diffus, ce qui est caractéristique du verre dépoli utilisé sur les modèles iPhone Pro. Le cadre visible sur les bords est également mat, suggérant un modèle iPhone 15 Pro/Pro Max avec un cadre en titane brossé, mais le matériau principal de la coque arrière est le verre.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est en excellent état, sans aucune rayure, fissure, éclat, décoloration ou autre dommage visible. La surface est propre et homogène.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Non",
+  "assessment_notes": "Le téléphone semble être un iPhone 15 Pro ou 15 Pro Max en coloris Titane Noir, compte tenu de la finition mate de la coque arrière en verre et du cadre. L'état général est impeccable.",
+  "executionTime": 9516,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773665436176-15940883.jpg"
+}

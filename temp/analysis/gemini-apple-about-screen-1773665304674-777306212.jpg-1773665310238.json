@@ -1,0 +1,12 @@
+{
+  "device_model": "iPhone 14 Pro Max",
+  "storage_capacity": "256 Go",
+  "serial_number": "K0J21R2624",
+  "software_version": "26.3",
+  "model_number": "MQ9A3ZH/A",
+  "extraction_confidence": "high",
+  "notes": "The software version '26.3' appears unusually high for a typical iOS version, but it is extracted exactly as shown on screen.",
+  "executionTime": 5114,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773665304674-777306212.jpg"
+}

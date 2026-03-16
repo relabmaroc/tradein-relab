@@ -1,0 +1,28 @@
+{
+  "color_verification": {
+    "detected_color": "Gris foncé / Noir",
+    "color_match": null,
+    "mismatch_warning": null
+  },
+  "material": "titane brossé",
+  "material_justification": "La surface présente une finition mate avec des reflets diffus. Une texture très fine, en lignes parallèles (brossage), est visible, notamment autour du port de charge et des grilles. La teinte est un gris foncé caractéristique, et l'absence de brillance miroir ou de surface satinée lisse écarte l'acier inoxydable poli et l'aluminium anodisé.",
+  "overall_grade": "A",
+  "grade_justification": "Le bas du téléphone présente plusieurs micro-rayures superficielles, principalement autour du port de charge et des grilles de haut-parleur. Cependant, il n'y a aucun impact, enfoncement, déformation, fissure, décoloration ou usure significative de la finition. La propreté générale est bonne.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures superficielles visibles autour du port de charge et des grilles de haut-parleur, notamment sur le côté gauche du port.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée est globalement intacte, sans signe d'usure majeure, d'écaillage ou d'altération de la couleur. Les micro-rayures sont superficielles et n'affectent pas la finition en profondeur.",
+  "port_condition": "Le port de charge est propre et ne présente pas d'usure excessive, de rayures profondes ou d'oxydation. Quelques très légères marques superficielles sont visibles autour de l'ouverture.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres, dégagées et ne montrent pas de déformation ou de dommages. Les trous sont clairs.",
+  "microphone_condition": "Le trou du microphone est visuellement propre et intact.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau a été identifié comme du titane brossé, ce qui a permis d'ignorer les traces de doigts ou les reflets huileux comme des défauts. L'évaluation s'est concentrée sur les marques permanentes. La lumière rasante met en évidence les micro-rayures, mais elles restent superficielles.",
+  "executionTime": 10095,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773666908741-403168057.jpg"
+}

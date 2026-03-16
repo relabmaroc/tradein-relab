@@ -1,0 +1,27 @@
+{
+  "color_verification": {
+    "detected_color": "Noir / Gris foncé",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "La tranche visible du téléphone (au-dessus de la coque) présente une surface sombre avec un léger éclat satiné, caractéristique de l'aluminium anodisé. Il n'y a pas de texture brossée visible comme pour le titane, ni d'effet miroir prononcé et déformant comme pour l'acier inoxydable. L'aspect est uniforme.",
+  "overall_grade": "A",
+  "grade_justification": "La portion de la tranche supérieure du téléphone visible au-dessus de la coque ne présente aucun défaut majeur tel que rayures profondes, fissures, décolorations ou enfoncements. L'état général semble très bon. Cependant, la visibilité limitée due à la coque et le léger flou de l'image ne permettent pas d'exclure la présence de micro-rayures très légères, justifiant un grade 'A' plutôt qu'un 'A+'.",
+  "damages": {
+    "scratches": "Aucune rayure visible sur la tranche du téléphone elle-même.",
+    "cracks": "Aucune.",
+    "discoloration": "Aucune.",
+    "oxidation": "Aucune.",
+    "other_damages": "La coque de protection présente quelques marques d'usure ou éraflures sur les coins, mais ces défauts ne sont pas attribués au téléphone lui-même."
+  },
+  "paint_condition": "La finition de la tranche du téléphone semble intacte et uniforme, sans altération ou abrasion visible.",
+  "mic_condition": "Non visibles sur la portion de la tranche exposée.",
+  "sensors_condition": "Non visibles sur la portion de la tranche exposée.",
+  "antenna_lines_condition": "Non visibles sur la portion de la tranche exposée.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'évaluation est basée sur la très petite portion de la tranche supérieure du téléphone visible au-dessus de la coque de protection. La coque masque la majeure partie de la tranche, limitant une inspection complète. La qualité de l'image et le léger flou partiel rendent difficile la détection de micro-défauts éventuels.",
+  "executionTime": 11815,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773665466491-505910469.jpg"
+}

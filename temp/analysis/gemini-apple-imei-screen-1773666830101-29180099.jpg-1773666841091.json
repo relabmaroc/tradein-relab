@@ -1,0 +1,11 @@
+{
+  "imei_number": "354828357468210",
+  "imei2": "354828358539910",
+  "meid": null,
+  "iccid": "8933150023081939625",
+  "extraction_confidence": "high",
+  "notes": "MEID field is not explicitly visible. A second ICCID (8921200384000386230) is visible, associated with IMEI 2, but only the primary ICCID was extracted as per the template.",
+  "executionTime": 10295,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773666830101-29180099.jpg"
+}

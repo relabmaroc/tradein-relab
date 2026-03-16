@@ -1,0 +1,11 @@
+{
+  "battery_health_percentage": 76,
+  "battery_condition": "Service Recommended",
+  "optimized_charging": true,
+  "maximum_capacity": "76%",
+  "extraction_confidence": "high",
+  "notes": "The screen is in French. The message 'L'état de santé de votre batterie s'est nettement dégradé. Un fournisseur de services agréé Apple peut remplacer la batterie afin de retrouver une capacité et des performances optimales.' indicates 'Service Recommended'.",
+  "executionTime": 5102,
+  "partType": "apple-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773666862726-31617575.jpg"
+}

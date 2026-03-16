@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "color_verification": {
+    "detected_color": "Gris foncé / Vert olive (Dark Grey / Olive Green)",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "titane brossé",
+  "material_justification": "La présence du bouton Action (ovale) sur le côté gauche confirme qu'il s'agit d'un iPhone 15 Pro/Pro Max ou 16 Pro/Pro Max, dont la tranche est en titane brossé. La surface présente également un aspect mat avec des reflets diffus, caractéristiques du titane brossé.",
+  "overall_grade": "A+",
+  "grade_justification": "Le côté gauche du smartphone est en excellent état. Aucune rayure, fissure, décoloration permanente ou dommage structurel n'est visible. Les traces de doigts ou reflets huileux, inhérents au titane brossé, ne sont pas considérés comme des défauts.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (les variations de brillance sont normales pour le titane)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition est uniforme et intacte, sans altération ni abrasion visible.",
+  "button_condition": "Les boutons de volume et le bouton Action sont en parfait état, affleurants et sans dommage apparent.",
+  "sim_tray_condition": "Le tiroir SIM est visible et semble parfaitement intégré, sans signe de dommage ou de déformation.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes et bien définies, sans aucune altération.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image est claire et permet une bonne évaluation. Le téléphone est tenu par une main, mais les zones clés sont bien visibles. L'aspect mat et les légères variations de texture sont conformes aux propriétés du titane brossé et ne sont pas des défauts.",
+  "executionTime": 9295,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773666914968-968310384.jpg"
+}

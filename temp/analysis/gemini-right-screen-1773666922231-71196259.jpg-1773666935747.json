@@ -1,0 +1,26 @@
+{
+  "color_verification": {
+    "detected_color": "Gris foncé / Noir",
+    "color_match": null,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "La surface est mate et de couleur gris foncé, sans texture brossée visible ni effet miroir. Les reflets sont diffus et la finition est uniforme, ce qui est cohérent avec l'aluminium anodisé. L'absence de texture brossée nette écarte le titane, et l'absence de brillance miroir écarte l'acier inoxydable.",
+  "overall_grade": "A+",
+  "grade_justification": "Les parties visibles du smartphone (bouton power et une fine tranche du bord) ne présentent aucun défaut, rayure, décoloration ou dommage structurel. L'état est impeccable pour les éléments inspectables.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition est uniforme et intacte sur les parties visibles du téléphone.",
+  "button_condition": "Le bouton power est propre et semble en parfait état, sans usure ni dommage.",
+  "antenna_lines_condition": "Non visibles en raison de l'étui et de l'angle de la photo.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le téléphone est dans un étui, ce qui limite l'inspection à une petite partie du bord droit et au bouton power. L'évaluation est basée uniquement sur ces éléments visibles du téléphone, en ignorant l'état de l'étui.",
+  "executionTime": 13492,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773666922231-71196259.jpg"
+}

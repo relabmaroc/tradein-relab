@@ -1,0 +1,11 @@
+{
+  "battery_health_percentage": 76,
+  "battery_condition": "Service Recommended",
+  "optimized_charging": true,
+  "maximum_capacity": "76%",
+  "extraction_confidence": "high",
+  "notes": "Battery health information is clearly visible. The message indicates the battery has significantly degraded and recommends service.",
+  "executionTime": 3833,
+  "partType": "apple-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773665387761-547531220.jpg"
+}

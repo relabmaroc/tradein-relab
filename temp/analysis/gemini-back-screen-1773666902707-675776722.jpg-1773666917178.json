@@ -1,0 +1,24 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une surface mate, lisse et de couleur gris foncé, caractéristique du verre dépoli (frosted glass) utilisé sur les modèles iPhone 15 Pro/Pro Max. Les reflets sont diffus et doux, non miroir, ce qui exclut l'acier inoxydable poli ou le verre brillant. L'absence de texture de brossage distincte sur la surface arrière elle-même, combinée à l'aspect mat, confirme qu'il s'agit du verre arrière et non du titane brossé du cadre.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est en parfait état. Aucune rayure, fissure, éclat, décoloration ou autre dommage n'est visible sur la surface. L'aspect est propre et uniforme.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage",
+  "protective_film": "Non",
+  "assessment_notes": "Le téléphone est un modèle iPhone 15 Pro ou Pro Max, reconnaissable à son design général, ses bords plats et sa finition arrière en verre mat. L'état cosmétique de la coque arrière est impeccable.",
+  "color_verification": {
+    "detected_color": "Gris foncé (Noir Sidéral / Titane Noir)",
+    "color_match": false,
+    "mismatch_warning": null
+  },
+  "executionTime": 14469,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773666902707-675776722.jpg"
+}

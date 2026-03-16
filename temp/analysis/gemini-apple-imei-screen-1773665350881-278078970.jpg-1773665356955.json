@@ -1,0 +1,11 @@
+{
+  "imei_number": "354828357468210",
+  "imei2": "354828358539910",
+  "meid": null,
+  "iccid": "89331500230819399625",
+  "extraction_confidence": "high",
+  "notes": "The screen is in French. Two ICCID numbers are visible; the first one listed has been extracted. MEID is not visible, but EID is present on the screen.",
+  "executionTime": 5600,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773665350881-278078970.jpg"
+}

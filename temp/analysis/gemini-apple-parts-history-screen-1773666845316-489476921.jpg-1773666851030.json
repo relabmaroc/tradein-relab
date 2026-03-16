@@ -1,0 +1,15 @@
+{
+  "repair_history_status": "Changed",
+  "screen_status": null,
+  "battery_status": "Changed",
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [
+    "Batterie: Réparation"
+  ],
+  "extraction_confidence": "high",
+  "notes": "The screen is in French. 'Batterie' (Battery) shows 'Réparation' (Repair) under 'HISTORIQUE DES RÉPARATIONS' (REPAIR HISTORY), indicating a repair has been performed on the battery. No other parts are visible.",
+  "executionTime": 5553,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773666845316-489476921.jpg"
+}

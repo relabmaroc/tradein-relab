@@ -1,0 +1,28 @@
+{
+  "color_verification": {
+    "detected_color": "Gris-vert mat (similaire au Titane Naturel)",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus et une texture très fine en lignes parallèles, caractéristique du brossage. La teinte est un gris-vert désaturé, typique des finitions titane. Il n'y a pas l'effet miroir de l'acier inoxydable ni les reflets nets de l'aluminium anodisé.",
+  "overall_grade": "C",
+  "grade_justification": "La tranche inférieure présente plusieurs rayures et abrasions visibles, notamment autour du port de charge et sur la surface plane du cadre. L'usure de la finition et la légère altération de la couleur dans ces zones (décoloration/ternissement) imposent un grade C maximum, conformément aux règles d'évaluation.",
+  "damages": {
+    "scratches": "Plusieurs rayures et abrasions visibles sur le cadre inférieur, particulièrement autour du port de charge et sur la partie gauche de la tranche.",
+    "impacts": "Présence de légères abrasions et d'usure des bords autour du port de charge et des grilles, considérées comme des petits coups/enfoncements légers de la finition.",
+    "cracks": "Aucun",
+    "discoloration": "Légère décoloration et ternissement de la finition dans les zones d'abrasion autour du port de charge et sur le cadre, indiquant une usure de la couche superficielle.",
+    "oxidation": "Aucun",
+    "other_damages": "Usure générale de la finition sur la tranche inférieure."
+  },
+  "paint_condition": "La finition présente des signes d'usure, d'abrasions et de légère décoloration/ternissement dans les zones affectées, altérant l'aspect uniforme d'origine.",
+  "port_condition": "Le port de charge lui-même semble fonctionnel, mais les bords et la surface environnante sont fortement marqués par des rayures et des abrasions.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres, mais les bords des perforations montrent une légère usure et des abrasions, cohérentes avec l'état général du cadre.",
+  "microphone_condition": "Le trou du microphone est visuellement clair, mais son contour présente également de légères marques d'usure.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau a été identifié comme du titane brossé. Les traces de doigts et reflets diffus sont ignorés comme défauts. Cependant, les rayures, abrasions et l'altération visible de la finition (décoloration/usure) sont des défauts clairs qui justifient le grade C. La distinction entre un reflet et une décoloration a été faite en observant la permanence et l'irrégularité des zones affectées.",
+  "executionTime": 11117,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773665444938-210695554.jpg"
+}

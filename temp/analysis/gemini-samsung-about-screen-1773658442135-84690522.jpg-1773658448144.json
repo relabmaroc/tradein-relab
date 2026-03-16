@@ -1,0 +1,13 @@
+{
+  "device_model": "Samsung Galaxy S23+",
+  "model_number": "SM-S916B/DS",
+  "serial_number": "R5CTB1PZ3XW",
+  "android_version": null,
+  "one_ui_version": null,
+  "build_number": null,
+  "extraction_confidence": "medium",
+  "notes": "Android version, One UI version, and Build number are not visible as the 'Informations sur le logiciel' section is not expanded or fully displayed.",
+  "executionTime": 5001,
+  "partType": "samsung-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773658442135-84690522.jpg"
+}

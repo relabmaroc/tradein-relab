@@ -1,0 +1,10 @@
+{
+  "storage_capacity": null,
+  "storage_used": null,
+  "storage_available": null,
+  "extraction_confidence": "low",
+  "notes": "The provided image shows the 'Informations sur le statut' (Status information) screen, which displays details like MAC addresses, serial number, model code, and FCC certification. It does not show any storage-related information (capacity, used, or available storage).",
+  "executionTime": 3286,
+  "partType": "samsung-storage",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773658472170-562277797.jpg"
+}

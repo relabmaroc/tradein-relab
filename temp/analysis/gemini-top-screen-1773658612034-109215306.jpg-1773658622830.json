@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "material": "aluminium",
+  "material_justification": "Le cadre présente une surface satinée et des reflets réguliers sur ses bords arrondis, caractéristiques de l'aluminium anodisé (Armor Aluminium) utilisé sur les modèles Samsung Galaxy S standard/Plus. L'aspect n'est ni mat et finement strié comme le titane, ni légèrement plastique comme le polycarbonate.",
+  "overall_grade": "A+",
+  "grade_justification": "Le cadre supérieur est en excellent état. Aucune rayure, fissure, décoloration ou signe d'usure n'est visible. La finition anodisée est parfaitement intacte et les éléments de design comme le microphone et les lignes d'antenne sont propres et non altérés.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est impeccable, sans aucune trace d'usure, d'écaillage ou de décoloration.",
+  "mic_condition": "L'ouverture du microphone est propre et intacte, sans obstruction ni dommage.",
+  "sensors_condition": "Aucun capteur IR visible sur cette tranche.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, bien définies et sans aucun signe d'usure ou de dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le haut du smartphone est dans un état esthétique exceptionnel, ne présentant aucun défaut visible. La surface est lisse et les reflets sont clairs et uniformes.",
+  "color_verification": {
+    "detected_color": "Noir profond / Gris très foncé",
+    "color_match": false,
+    "mismatch_warning": "Couleur attendue non spécifiée, impossible de vérifier la correspondance."
+  },
+  "executionTime": 10487,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773658612034-109215306.jpg"
+}

@@ -90,46 +90,30 @@ export function useDevicePricing() {
 
     // Normaliser les inputs
     const normalizedBrand = normalizeBrand(brand || deviceType);
-    const normalizedModel = normalizeModel(model).toLowerCase().trim();
-    
+
+    // Supprimer le préfixe de marque du modèle si l'IA l'a inclus
+    // Ex: "Samsung Galaxy S23+" → "Galaxy S23+" ; "Apple iPhone 15" → "iPhone 15"
+    const BRAND_PREFIXES = ['samsung ', 'apple ', 'google ', 'huawei ', 'xiaomi ', 'oppo ', 'oneplus '];
+    let rawModel = normalizeModel(model).toLowerCase().trim();
+    for (const prefix of BRAND_PREFIXES) {
+      if (rawModel.startsWith(prefix)) {
+        rawModel = rawModel.slice(prefix.length).trim();
+        break;
+      }
+    }
+    const normalizedModel = rawModel;
+
     console.log('🔍 [getBasePrice] Recherche normalisée:', { 
       normalizedBrand, 
       normalizedModel 
     });
 
-    // Rechercher par brand + model avec matching exact prioritaire
-    // Étape 1: Chercher un match exact (après normalisation "Plus" → "+")
-    let matchingDevice = devices.find(device => {
+    // Chercher un match exact (après normalisation "Plus" → "+" et suppression du préfixe marque)
+    const matchingDevice = devices.find(device => {
       const deviceBrand = normalizeBrand(device.brand || device.deviceType);
       const deviceModel = normalizeModel(device.model).toLowerCase().trim();
-      
-      const brandMatch = deviceBrand === normalizedBrand;
-      const exactModelMatch = deviceModel === normalizedModel;
-      
-      return brandMatch && exactModelMatch;
+      return deviceBrand === normalizedBrand && deviceModel === normalizedModel;
     });
-    
-    // Étape 2: Si pas de match exact, chercher le plus long match partiel
-    if (!matchingDevice) {
-      const partialMatches = devices.filter(device => {
-        const deviceBrand = normalizeBrand(device.brand || device.deviceType);
-        const deviceModel = normalizeModel(device.model).toLowerCase().trim();
-        
-        const brandMatch = deviceBrand === normalizedBrand;
-        const modelMatch = deviceModel.includes(normalizedModel) || 
-                           normalizedModel.includes(deviceModel);
-        
-        return brandMatch && modelMatch;
-      });
-      
-      // Trier par longueur de modèle décroissante (le plus long = le plus spécifique)
-      // Ex: "Galaxy S23+" (10) préféré à "Galaxy S23" (9) pour la recherche "Samsung Galaxy S23+"
-      if (partialMatches.length > 0) {
-        partialMatches.sort((a, b) => b.model.length - a.model.length);
-        matchingDevice = partialMatches[0];
-        console.log('🔍 [getBasePrice] Match partiel trouvé (plus long/spécifique):', matchingDevice);
-      }
-    }
     
     if (matchingDevice) {
       console.log('✅ [getBasePrice] MATCH FINAL:', matchingDevice);

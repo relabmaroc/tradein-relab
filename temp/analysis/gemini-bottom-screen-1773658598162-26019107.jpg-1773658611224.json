@@ -1,0 +1,29 @@
+{
+  "valid": true,
+  "color_verification": {
+    "detected_color": "Noir brillant (cadre) et Gris foncé mat (dos)",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "Le cadre présente une surface satinée à brillante avec des reflets réguliers sur les bords arrondis, typique de l'aluminium anodisé ou 'Armor' des Galaxy S standard/Plus. L'aspect n'est ni brossé (titane) ni plastique (polycarbonate).",
+  "overall_grade": "B",
+  "grade_justification": "Plusieurs micro-rayures sont visibles sur le cadre noir brillant, notamment sur les bords arrondis et autour du port USB-C. Bien que superficielles, leur nombre justifie une note B.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures superficielles sur le cadre noir brillant, particulièrement visibles sur les bords et autour du port USB-C.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition noire brillante du cadre présente des micro-rayures. La finition mate du dos semble en bon état.",
+  "port_condition": "Le port USB-C est propre et ne présente ni usure, ni rayures, ni oxydation, ni déformation.",
+  "speaker_grills_condition": "Les grilles haut-parleur sont propres et ne sont ni bouchées ni abîmées.",
+  "microphone_condition": "Le microphone est net et ne semble ni enfoncé ni obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "La partie arrière mate du téléphone semble en excellent état, mais le cadre brillant est plus sujet aux micro-rayures.",
+  "executionTime": 12811,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773658598162-26019107.jpg"
+}

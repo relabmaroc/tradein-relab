@@ -3516,8 +3516,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ ok: false, error: 'Brand and model are required' });
       }
 
-      // Normalize model name to lowercase and unify "Plus" ↔ "+" variants
-      const normalizedModel = normalizeModelName(model).toLowerCase();
+      // Normalize model name: unify "Plus" ↔ "+" and strip brand prefix if included
+      const BRAND_PREFIXES = ['samsung ', 'apple ', 'google ', 'huawei ', 'xiaomi ', 'oppo ', 'oneplus '];
+      let rawModel = normalizeModelName(model).toLowerCase().trim();
+      for (const prefix of BRAND_PREFIXES) {
+        if (rawModel.startsWith(prefix)) { rawModel = rawModel.slice(prefix.length).trim(); break; }
+      }
+      const normalizedModel = rawModel;
       const normalizedBrand = brand.toLowerCase();
 
       // Get device pricing from configured data using provided brand

@@ -1,0 +1,22 @@
+{
+  "valid": true,
+  "analysis_target": "Écran Samsung Galaxy",
+  "screen_condition_grade": "A",
+  "screen_cracks_present": false,
+  "screen_crack_description": "Aucune fissure détectée",
+  "prominent_scratch_count": 0,
+  "minor_scratch_count": 2,
+  "total_distinct_scratch_count": 2,
+  "prominent_scratch_details": [],
+  "minor_scratch_locations": [
+    "Deux micro-rayures superficielles très légères, visibles uniquement sous certains angles de lumière dans la partie centrale gauche de l'écran."
+  ],
+  "punch_hole_condition": "Non visible",
+  "oled_burn_in": "Aucun",
+  "dead_pixels_zones": "Aucune",
+  "dirt_smudges_observed": "Traces de doigts et légères salissures visibles sur la surface de l'écran, notamment sur la partie inférieure.",
+  "assessment_notes": "L'écran est éteint, ce qui rend l'évaluation des défauts liés à l'affichage (burn-in, pixels morts) impossible. L'appareil présente des bords incurvés typiques des modèles Samsung Galaxy S. Aucune fissure, éclat ou impact majeur n'est visible sur la vitre. Quelques micro-rayures superficielles sont discernables sous des reflets de lumière spécifiques, correspondant à la catégorie 'A'.",
+  "executionTime": 15818,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773658584901-336879124.jpg"
+}

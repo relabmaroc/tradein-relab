@@ -1,0 +1,27 @@
+{
+  "valid": true,
+  "material": "aluminium",
+  "material_justification": "La surface du cadre présente des reflets métalliques satinés et réguliers, caractéristiques de l'aluminium anodisé. L'aspect n'est ni mat et strié comme le titane brossé, ni souple et moins rigide visuellement comme le polycarbonate.",
+  "overall_grade": "A",
+  "grade_justification": "Le cadre latéral est en très bon état général. On observe potentiellement quelques micro-rayures très légères, visibles sous certains angles de lumière rasante, notamment sur la partie inférieure du cadre et près du bouton power. Cependant, il n'y a pas de rayures profondes, de fissures, de décoloration ou d'enfoncements majeurs. Les boutons et les lignes d'antenne sont intacts.",
+  "damages": {
+    "scratches": "Quelques micro-rayures très légères possibles, visibles sous lumière rasante, mais aucune rayure profonde ou longue.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "Très bon état général de la finition anodisée noire, avec une couleur uniforme et des reflets consistants. Une légère usure superficielle est possible par endroits, mais sans décoloration ou écaillage significatif.",
+  "button_condition": "Les boutons Power et de volume sont en excellent état, sans dommage, rayure ou usure visible. Le capteur d'empreintes intégré au bouton Power est intact et fait partie du design.",
+  "antenna_lines_condition": "Les lignes d'antenne sont intactes, bien définies et sans signe de dommage ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image est de bonne qualité, mais l'évaluation des micro-rayures est délicate en raison des reflets lumineux. L'impression générale est celle d'un téléphone très bien entretenu.",
+  "color_verification": {
+    "detected_color": "Noir",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "executionTime": 10783,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773658606863-473859607.jpg"
+}

@@ -1,0 +1,26 @@
+{
+  "valid": true,
+  "material": "verre mat",
+  "material_justification": "La surface de la coque arrière est mate et présente des reflets diffus, ce qui est caractéristique du verre dépoli (frosted glass) utilisé sur certains modèles Galaxy S récents.",
+  "overall_grade": "C",
+  "grade_justification": "La coque arrière présente un résidu d'autocollant ou une marque de décollement d'autocollant très visible sur le côté droit, ainsi que quelques légères éraflures superficielles.",
+  "damages": {
+    "scratches": "Quelques légères éraflures superficielles sont visibles, notamment sur le côté droit de la coque.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Un résidu d'autocollant ou une marque de décollement d'autocollant est clairement visible sur le côté droit de la coque arrière."
+  },
+  "camera_module_condition": "Les lentilles de la caméra semblent intactes, sans fissures ni rayures profondes. Les anneaux autour des lentilles présentent de légères traces ou poussières.",
+  "camera_module_type": "Camera Island",
+  "protective_film": "Non",
+  "assessment_notes": "Le défaut le plus significatif est le résidu d'autocollant qui altère l'esthétique générale de la coque arrière.",
+  "color_verification": {
+    "detected_color": "Noir",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "executionTime": 9382,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773658593093-270670620.jpg"
+}

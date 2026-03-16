@@ -1,0 +1,13 @@
+{
+  "knox_status": "Not Available",
+  "root_status": "Not Available",
+  "official_status": "Not Available",
+  "warranty_status": "Not Available",
+  "abnormal_flags": [],
+  "device_status": "Unknown",
+  "extraction_confidence": "low",
+  "notes": "The provided image displays the 'Internal Storage' screen (Stockage interne), not a security or status screen (like About phone > Status, Knox information, or Device security). Therefore, no security-related information such as Knox status, root status, official firmware, or warranty status can be extracted from this image.",
+  "executionTime": 2920,
+  "partType": "samsung-device-status",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773658511256-910301017.jpg"
+}

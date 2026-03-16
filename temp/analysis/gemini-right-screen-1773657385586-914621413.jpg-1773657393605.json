@@ -1,0 +1,27 @@
+{
+  "valid": true,
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné avec des reflets réguliers et nets, typique de l'aluminium anodisé. Il n'y a pas de fines stries caractéristiques du titane brossé ni l'aspect moins rigide du polycarbonate.",
+  "overall_grade": "A+",
+  "grade_justification": "Le cadre latéral est en parfait état, sans aucune rayure visible, décoloration, ou dommage structurel. La finition anodisée est intacte et uniforme sur toute la surface visible.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est parfaite, sans aucune marque d'usure, d'écaillage ou de décoloration. La couleur est uniforme.",
+  "button_condition": "Les boutons (power et volume) sont en excellent état, affleurants et sans aucun signe d'usure ou de dommage. Leur finition correspond parfaitement à celle du cadre.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et parfaitement intégrées au cadre, sans aucun signe de dommage ou d'usure.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le côté droit du smartphone est dans un état esthétique impeccable, comme neuf. Aucune imperfection n'est détectée.",
+  "color_verification": {
+    "detected_color": "Noir profond / Anthracite",
+    "color_match": false,
+    "mismatch_warning": null
+  },
+  "executionTime": 7694,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657385586-914621413.jpg"
+}

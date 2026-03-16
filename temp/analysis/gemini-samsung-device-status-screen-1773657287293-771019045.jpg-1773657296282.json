@@ -1,0 +1,13 @@
+{
+  "knox_status": "Normal",
+  "root_status": "Not Rooted",
+  "official_status": "Official",
+  "warranty_status": "Valid",
+  "abnormal_flags": [],
+  "device_status": "Normal",
+  "extraction_confidence": "high",
+  "notes": "The 'Statut du téléphone' (Phone status) is clearly visible as 'Officiel' (Official). On Samsung devices, an 'Official' phone status indicates that the firmware is genuine, the system has not been tampered with, and the Knox warranty bit is untriggered (0x0). This also implies the device is not rooted.",
+  "executionTime": 7950,
+  "partType": "samsung-device-status",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657287293-771019045.jpg"
+}

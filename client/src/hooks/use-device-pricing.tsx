@@ -62,6 +62,19 @@ export function useDevicePricing() {
   };
 
   /**
+   * Normaliser un modèle pour unifier les variantes d'écriture
+   * "S23 Plus" / "S23 plus" / "S23+" → même modèle
+   */
+  const normalizeModel = (input: string): string => {
+    return input
+      .replace(/\bplus\b/gi, '+')
+      .replace(/\s\+/g, '+')
+      .replace(/\+\s/g, '+')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
+  /**
    * Obtenir le prix de base pour un modèle d'appareil spécifique
    * Matching basé sur brand + model (pas de vérification stricte deviceType)
    */
@@ -77,7 +90,7 @@ export function useDevicePricing() {
 
     // Normaliser les inputs
     const normalizedBrand = normalizeBrand(brand || deviceType);
-    const normalizedModel = model.toLowerCase().trim();
+    const normalizedModel = normalizeModel(model).toLowerCase().trim();
     
     console.log('🔍 [getBasePrice] Recherche normalisée:', { 
       normalizedBrand, 
@@ -85,10 +98,10 @@ export function useDevicePricing() {
     });
 
     // Rechercher par brand + model avec matching exact prioritaire
-    // Étape 1: Chercher un match exact
+    // Étape 1: Chercher un match exact (après normalisation "Plus" → "+")
     let matchingDevice = devices.find(device => {
       const deviceBrand = normalizeBrand(device.brand || device.deviceType);
-      const deviceModel = device.model.toLowerCase().trim();
+      const deviceModel = normalizeModel(device.model).toLowerCase().trim();
       
       const brandMatch = deviceBrand === normalizedBrand;
       const exactModelMatch = deviceModel === normalizedModel;
@@ -100,7 +113,7 @@ export function useDevicePricing() {
     if (!matchingDevice) {
       const partialMatches = devices.filter(device => {
         const deviceBrand = normalizeBrand(device.brand || device.deviceType);
-        const deviceModel = device.model.toLowerCase().trim();
+        const deviceModel = normalizeModel(device.model).toLowerCase().trim();
         
         const brandMatch = deviceBrand === normalizedBrand;
         const modelMatch = deviceModel.includes(normalizedModel) || 

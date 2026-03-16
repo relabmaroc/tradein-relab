@@ -1,0 +1,22 @@
+{
+  "valid": true,
+  "analysis_target": "Écran Samsung Galaxy",
+  "screen_condition_grade": "A",
+  "screen_cracks_present": false,
+  "screen_crack_description": "Aucune fissure détectée",
+  "prominent_scratch_count": 0,
+  "minor_scratch_count": 2,
+  "total_distinct_scratch_count": 2,
+  "prominent_scratch_details": [],
+  "minor_scratch_locations": [
+    "Deux micro-rayures superficielles très légères sont visibles sous certains angles de lumière, l'une dans la partie supérieure gauche et l'autre vers le bas de l'écran."
+  ],
+  "punch_hole_condition": "Non visible",
+  "oled_burn_in": "Aucun",
+  "dead_pixels_zones": "Aucune",
+  "dirt_smudges_observed": "Traces de doigts et légères salissures superficielles visibles, notamment sur la partie inférieure de l'écran.",
+  "assessment_notes": "L'écran est éteint, ce qui rend l'évaluation des défauts d'affichage (burn-in, pixels morts) impossible. La surface de l'écran présente quelques micro-rayures très légères, visibles uniquement sous des reflets spécifiques. Aucune fissure ni impact majeur n'est détecté. Les reflets visibles sont principalement ceux de l'environnement et ne sont pas des défauts de l'écran.",
+  "executionTime": 8845,
+  "partType": "screen-off",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657361642-653737543.jpg"
+}

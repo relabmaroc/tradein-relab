@@ -1,0 +1,7 @@
+{
+  "executionTime": 21468,
+  "partType": "bottom",
+  "error": "Impossible d'extraire des données structurées de la réponse",
+  "rawText": "```json\n{\n  \"valid\": true,\n  \"material\": \"aluminium\",\n  \"material_justification\": \"Le cadre présente une surface satinée avec des reflets réguliers, typique de l'aluminium anodisé des modèles Galaxy S standard/Plus. Il ne montre pas les fines stries du titane brossé ni l'aspect plastique du polycarbonate.\",\n  \"overall_grade\": \"B\",\n  \"grade_justification\": \"Le téléphone est protégé par une coque transparente fortement endommagée et sale. Bien que la coque obstrue une évaluation complète, le coin inférieur gauche du cadre du téléphone, visible à travers la coque cassée, présente des signes d'éraflures ou d'un léger impact. La zone",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657373806-323764109.jpg"
+}

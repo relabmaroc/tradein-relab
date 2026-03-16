@@ -1,0 +1,13 @@
+{
+  "device_model": "Samsung Galaxy S23+",
+  "model_number": "SM-S916B/DS",
+  "serial_number": "R5CTB1PZ3XW",
+  "android_version": null,
+  "one_ui_version": null,
+  "build_number": null,
+  "extraction_confidence": "high",
+  "notes": "The screen is in French. Android version, One UI version, and Build number are not visible as the 'Informations sur le logiciel' (Software information) section is not expanded.",
+  "executionTime": 5512,
+  "partType": "samsung-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657196497-358566868.jpg"
+}

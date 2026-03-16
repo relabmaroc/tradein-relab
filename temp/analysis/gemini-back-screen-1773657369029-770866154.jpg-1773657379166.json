@@ -1,0 +1,26 @@
+{
+  "valid": true,
+  "material": "verre mat",
+  "material_justification": "La surface arrière présente un aspect satiné et des reflets diffus, sans la brillance intense du verre Gorilla Glass standard. Cet aspect est caractéristique du verre mat (Frosted Glass) utilisé sur les modèles Samsung Galaxy S récents (ex. S23, S24). Le logo Samsung est subtilement intégré à la surface, ce qui est cohérent avec ce type de matériau.",
+  "overall_grade": "A",
+  "grade_justification": "La coque arrière principale est en excellent état, sans rayures profondes, fissures ou éclats majeurs. Quelques très légères marques superficielles peuvent être présentes, mais le principal signe d'usure est la présence de légères éraflures ou résidus sur les anneaux argentés des lentilles de caméra.",
+  "damages": {
+    "scratches": "Quelques très légères marques superficielles possibles sur la coque arrière, difficiles à distinguer de la poussière ou des reflets. Légères éraflures/usure sur les anneaux argentés des lentilles de caméra, notamment sur les lentilles supérieure et centrale.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_module_condition": "Les lentilles de caméra sont propres et sans rayures visibles. Les anneaux argentés autour des lentilles présentent de légères éraflures ou des traces d'usure, notamment sur les lentilles supérieure et centrale.",
+  "camera_module_type": "Camera Island",
+  "protective_film": "Non",
+  "assessment_notes": "Le téléphone est de couleur noire ou très foncée. Le modèle semble être un Galaxy S23 ou S24 standard en raison du design du module caméra et du matériau mat.",
+  "color_verification": {
+    "detected_color": "Noir",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "executionTime": 9947,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657369029-770866154.jpg"
+}

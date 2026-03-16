@@ -1,0 +1,28 @@
+{
+  "valid": true,
+  "color_verification": {
+    "detected_color": "Noir",
+    "color_match": null,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "Le cadre présente une surface satinée avec des reflets métalliques réguliers et nets, typiques de l'aluminium anodisé. L'absence de stries brossées exclut le titane, et l'aspect n'est pas celui du polycarbonate.",
+  "overall_grade": "A",
+  "grade_justification": "Le côté gauche du smartphone est en excellent état général. On observe quelques très légères micro-rayures superficielles, visibles sous lumière rasante, principalement sur le cadre et autour des boutons de volume. Aucun dommage majeur, fissure, déformation ou décoloration n'est présent.",
+  "damages": {
+    "scratches": "Quelques très légères micro-rayures superficielles sur le cadre, visibles sous certains angles de lumière.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée est en très bon état, avec une couleur uniforme et sans écaillage ou usure significative. Les micro-rayures mentionnées sont très superficielles et n'affectent pas l'intégrité de la peinture.",
+  "button_condition": "Les boutons de volume sont en excellent état, sans rayures, décoloration ou signes d'usure. Ils sont bien alignés avec le cadre.",
+  "sim_tray_condition": "Non visible sur l'image.",
+  "antenna_lines_condition": "Les lignes d'antenne sont visibles et semblent intactes, sans dommage ni décoloration.",
+  "protective_film": "Présence incertaine (un film très fin pourrait être présent sur le bord de l'écran, mais n'est pas clairement identifiable).",
+  "assessment_notes": "Le téléphone est globalement très bien conservé pour son côté gauche. Les légères imperfections sont mineures et n'impactent pas l'esthétique générale. La couleur du cadre est un noir profond.",
+  "executionTime": 9380,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657380655-219587169.jpg"
+}

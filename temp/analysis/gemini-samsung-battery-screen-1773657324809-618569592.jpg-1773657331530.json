@@ -1,0 +1,12 @@
+{
+  "battery_health_percentage": null,
+  "battery_status": null,
+  "battery_capacity_mah": null,
+  "current_level": 80,
+  "charging_status": "Not Charging",
+  "extraction_confidence": "high",
+  "notes": "The screen shows the current charge level is 80%. It is not currently charging, as indicated by 'Charge interrompue il y a 1 h 6 min' (Charge interrupted 1 h 6 min ago). The 'Protection de la batterie' (Battery protection) feature is visible, which allows limiting the maximum charge to 85% to prolong battery life, but it does not display the actual battery health as a percentage or a status (e.g., Good/Fair/Poor).",
+  "executionTime": 6516,
+  "partType": "samsung-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657324809-618569592.jpg"
+}

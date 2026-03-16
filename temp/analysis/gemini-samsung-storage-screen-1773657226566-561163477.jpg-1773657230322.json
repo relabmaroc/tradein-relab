@@ -1,0 +1,10 @@
+{
+  "storage_capacity": "256 Go",
+  "storage_used": "247,5 Go",
+  "storage_available": "8,5 Go",
+  "extraction_confidence": "high",
+  "notes": "The device screen is in French. 'Go' stands for Gigabytes, and 'disponible(s)' means 'available'.",
+  "executionTime": 3088,
+  "partType": "samsung-storage",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773657226566-561163477.jpg"
+}

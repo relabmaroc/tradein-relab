@@ -331,6 +331,19 @@ function checkWorkingHours(actionName: string) {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Normalise un nom de modèle pour unifier les variantes d'écriture.
+ * Ex: "Galaxy S23 Plus" → "Galaxy S23+" ; "S24 plus" → "S24+"
+ */
+function normalizeModelName(model: string): string {
+  return model
+    .replace(/\bplus\b/gi, '+')
+    .replace(/\s\+/g, '+')
+    .replace(/\+\s/g, '+')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Middleware pour servir les fichiers uploadés depuis le répertoire persistant
   const uploadDir = path.join(process.cwd(), "uploads");
@@ -3503,8 +3516,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ ok: false, error: 'Brand and model are required' });
       }
 
-      // Normalize model name to lowercase for matching database records
-      const normalizedModel = model.toLowerCase();
+      // Normalize model name to lowercase and unify "Plus" ↔ "+" variants
+      const normalizedModel = normalizeModelName(model).toLowerCase();
       const normalizedBrand = brand.toLowerCase();
 
       // Get device pricing from configured data using provided brand

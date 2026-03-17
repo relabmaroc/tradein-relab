@@ -3561,10 +3561,20 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(403).json({ ok: false, error: 'Access denied.' });
       }
       const XLSX = await import('xlsx');
-      const headers = ['username', 'email', 'role', 'shopName', 'brandName', 'timezone'];
-      const example = ['jean.dupont', 'jean.dupont@example.com', 'commercial', 'Boutique Paris', '', 'Africa/Casablanca'];
-      const ws = XLSX.utils.aoa_to_sheet([headers, example]);
-      ws['!cols'] = headers.map(() => ({ wch: 28 }));
+      const headers = [
+        'username', 'email', 'role', 'shopName', 'brandName', 'timezone',
+        'phone', 'workingHoursStart', 'workingHoursEnd', 'posSellerCode', 'storeCode'
+      ];
+      const example = [
+        'jean.dupont', 'jean.dupont@example.com', 'commercial', 'Boutique Paris', '', 'Africa/Casablanca',
+        '+212600000000', '08:00', '18:00', 'POS-0001', 'MAG-0001'
+      ];
+      const notes = [
+        '* obligatoire', '* obligatoire', 'commercial | manager | store_manager | brand_manager', 'Nom exact de la boutique', 'Nom de la marque (optionnel)', 'ex: Africa/Casablanca',
+        'optionnel', 'HH:mm (défaut: 00:00)', 'HH:mm (défaut: 23:59)', 'optionnel', 'optionnel'
+      ];
+      const ws = XLSX.utils.aoa_to_sheet([headers, example, notes]);
+      ws['!cols'] = headers.map(() => ({ wch: 30 }));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Utilisateurs');
       const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
@@ -3608,6 +3618,11 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
           const shopNameRaw = String(row['shopName'] || '').trim();
           const brandNameRaw = String(row['brandName'] || '').trim();
           const timezone = String(row['timezone'] || 'Africa/Casablanca').trim();
+          const phone = String(row['phone'] || '').trim() || undefined;
+          const workingHoursStart = String(row['workingHoursStart'] || '').trim() || '00:00';
+          const workingHoursEnd = String(row['workingHoursEnd'] || '').trim() || '23:59';
+          const posSellerCode = String(row['posSellerCode'] || '').trim() || undefined;
+          const storeCode = String(row['storeCode'] || '').trim() || undefined;
 
           if (!username || !email) {
             results.push({ row: rowNum, username: username || '?', status: 'error', error: 'username et email requis' });
@@ -3655,13 +3670,16 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
             brandId: brandId ?? null,
             managerId: null,
             timezone,
+            phone: phone ?? null,
             passwordSetupToken: setupToken,
             passwordSetupTokenExpiry: setupExpiry,
             isActive: true,
             emailVerified: false,
             assignedStores: [],
-            workingHoursStart: '00:00',
-            workingHoursEnd: '23:59',
+            workingHoursStart,
+            workingHoursEnd,
+            posSellerCode: posSellerCode ?? null,
+            storeCode: storeCode ?? null,
           } as any);
 
           const shop = shopId ? await storage.getShop(shopId) : null;

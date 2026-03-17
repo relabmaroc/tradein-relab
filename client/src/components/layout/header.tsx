@@ -36,6 +36,7 @@ import {
   Headphones,
   Wrench,
   Building2,
+  Store,
 } from "lucide-react";
 import {
   Sheet,
@@ -183,6 +184,15 @@ export default function Header() {
     
     // Liens spécifiques aux admins uniquement
     if (user?.role === "admin") {
+      links.push(
+        <NavigationMenuItem key="admin-boutiques">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/admin/boutiques">
+              Boutiques
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
       links.push(
         <NavigationMenuItem key="admin-users">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
@@ -468,6 +478,14 @@ export default function Header() {
         )}
         {user?.role === "admin" && (
           <>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/boutiques">
+                <div className="flex items-center">
+                  <Store className="mr-2 h-4 w-4" />
+                  Boutiques
+                </div>
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/admin/users-management">
                 <div className="flex items-center">

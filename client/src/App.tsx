@@ -27,6 +27,7 @@ import PriceConfigPage from "@/pages/price-config-page";
 import PromptConfig from "@/pages/admin/prompt-config";
 import UsersManagement from "@/pages/admin/users-management";
 import BrandsManagement from "@/pages/admin/brands-management";
+import ShopsManagement from "@/pages/admin/shops-management";
 import ComponentsManagement from "@/pages/admin/components-management";
 import AdminSettings from "@/pages/admin/admin-settings";
 import QuickEstimate from "@/pages/quick-estimate";
@@ -138,6 +139,11 @@ function Router() {
       <RoleProtectedRoute 
         path="/admin" 
         component={AdminDashboard} 
+        roles={["admin"]} 
+      />
+      <RoleProtectedRoute 
+        path="/admin/boutiques" 
+        component={ShopsManagement} 
         roles={["admin"]} 
       />
       <RoleProtectedRoute 

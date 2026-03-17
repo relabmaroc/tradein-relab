@@ -112,6 +112,10 @@ export default function UsersManagement() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [createBrandMode, setCreateBrandMode] = useState<'select' | 'new'>('select');
+  const [newCreateBrandName, setNewCreateBrandName] = useState('');
+  const [editBrandMode, setEditBrandMode] = useState<'select' | 'new'>('select');
+  const [newEditBrandName, setNewEditBrandName] = useState('');
 
   // Fetch users
   const { data, isLoading } = useQuery<{ ok: boolean; users: User[]; total: number }>({
@@ -167,6 +171,12 @@ export default function UsersManagement() {
       if (posSellerCode || storeCode) {
         payload.buyerProfile = { posSellerCode, storeCode };
       }
+      if (createBrandMode === 'new' && newCreateBrandName.trim()) {
+        const brandRes = await apiRequest('POST', '/api/brands', { name: newCreateBrandName.trim() });
+        const brandData = await brandRes.json();
+        payload.brandId = brandData.brand?.id ?? brandData.id;
+        queryClient.invalidateQueries({ queryKey: ['/api/brands'] });
+      }
       const response = await apiRequest('POST', '/api/shop/users', payload);
       return response.json();
     },
@@ -174,6 +184,8 @@ export default function UsersManagement() {
       queryClient.invalidateQueries({ queryKey: ['/api/shop/users'] });
       setIsCreateDialogOpen(false);
       createForm.reset();
+      setCreateBrandMode('select');
+      setNewCreateBrandName('');
       toast({
         title: "Utilisateur créé",
         description: "L'utilisateur a été créé avec succès",
@@ -201,7 +213,14 @@ export default function UsersManagement() {
       if (workingHoursStart !== undefined) payload.workingHoursStart = workingHoursStart;
       if (workingHoursEnd !== undefined) payload.workingHoursEnd = workingHoursEnd;
       if (shopId !== undefined) payload.shopId = shopId;
-      if (brandId !== undefined) payload.brandId = brandId;
+      if (editBrandMode === 'new' && newEditBrandName.trim()) {
+        const brandRes = await apiRequest('POST', '/api/brands', { name: newEditBrandName.trim() });
+        const brandData = await brandRes.json();
+        payload.brandId = brandData.brand?.id ?? brandData.id;
+        queryClient.invalidateQueries({ queryKey: ['/api/brands'] });
+      } else if (brandId !== undefined) {
+        payload.brandId = brandId;
+      }
       if (posSellerCode !== undefined || storeCode !== undefined) {
         payload.buyerProfile = { posSellerCode, storeCode };
       }
@@ -213,6 +232,8 @@ export default function UsersManagement() {
       setIsEditDialogOpen(false);
       setEditingUser(null);
       editForm.reset();
+      setEditBrandMode('select');
+      setNewEditBrandName('');
       toast({
         title: "Utilisateur modifié",
         description: "L'utilisateur a été modifié avec succès",
@@ -419,34 +440,41 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
-                {brands.length > 0 && (
-                  <FormField
-                    control={createForm.control}
-                    name="brandId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Marque (Top Management Team)</FormLabel>
-                        <Select
-                          onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
-                          value={field.value?.toString() ?? "none"}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Sélectionner une marque" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="none">— Sans marque —</SelectItem>
-                            {brands.map((b) => (
-                              <SelectItem key={b.id} value={b.id.toString()}>{b.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+                <FormItem>
+                  <FormLabel>Marque (Top Management Team)</FormLabel>
+                  <Select
+                    value={createBrandMode === 'new' ? '__new__' : (createForm.watch('brandId')?.toString() ?? 'none')}
+                    onValueChange={(v) => {
+                      if (v === '__new__') {
+                        setCreateBrandMode('new');
+                        createForm.setValue('brandId', undefined);
+                      } else {
+                        setCreateBrandMode('select');
+                        setNewCreateBrandName('');
+                        createForm.setValue('brandId', v === 'none' ? undefined : Number(v));
+                      }
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sélectionner ou créer une marque" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">— Sans marque —</SelectItem>
+                      {brands.map((b) => (
+                        <SelectItem key={b.id} value={b.id.toString()}>{b.name}</SelectItem>
+                      ))}
+                      <SelectItem value="__new__">➕ Créer une nouvelle marque...</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {createBrandMode === 'new' && (
+                    <Input
+                      className="mt-2"
+                      placeholder="Nom de la nouvelle marque"
+                      value={newCreateBrandName}
+                      onChange={(e) => setNewCreateBrandName(e.target.value)}
+                    />
+                  )}
+                </FormItem>
                 <FormField
                   control={createForm.control}
                   name="timezone"
@@ -787,34 +815,41 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
-                {brands.length > 0 && (
-                  <FormField
-                    control={editForm.control}
-                    name="brandId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Marque (Top Management Team)</FormLabel>
-                        <Select
-                          onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
-                          value={field.value?.toString() ?? "none"}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Sélectionner une marque" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="none">— Sans marque —</SelectItem>
-                            {brands.map((b) => (
-                              <SelectItem key={b.id} value={b.id.toString()}>{b.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+                <FormItem>
+                  <FormLabel>Marque (Top Management Team)</FormLabel>
+                  <Select
+                    value={editBrandMode === 'new' ? '__new__' : (editForm.watch('brandId')?.toString() ?? 'none')}
+                    onValueChange={(v) => {
+                      if (v === '__new__') {
+                        setEditBrandMode('new');
+                        editForm.setValue('brandId', undefined);
+                      } else {
+                        setEditBrandMode('select');
+                        setNewEditBrandName('');
+                        editForm.setValue('brandId', v === 'none' ? undefined : Number(v));
+                      }
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sélectionner ou créer une marque" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">— Sans marque —</SelectItem>
+                      {brands.map((b) => (
+                        <SelectItem key={b.id} value={b.id.toString()}>{b.name}</SelectItem>
+                      ))}
+                      <SelectItem value="__new__">➕ Créer une nouvelle marque...</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {editBrandMode === 'new' && (
+                    <Input
+                      className="mt-2"
+                      placeholder="Nom de la nouvelle marque"
+                      value={newEditBrandName}
+                      onChange={(e) => setNewEditBrandName(e.target.value)}
+                    />
+                  )}
+                </FormItem>
                 <FormField
                   control={editForm.control}
                   name="timezone"

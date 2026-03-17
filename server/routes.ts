@@ -3630,17 +3630,12 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
-  // DELETE /api/shop/users/:userId - Delete user in current user's shop (shop admin)
+  // DELETE /api/shop/users/:userId - Delete any non-admin user (shop admin)
   app.delete('/api/shop/users/:userId', authenticate, async (req: Request, res: Response) => {
     try {
       // Must be shop admin
       if (req.user!.role !== 'admin') {
         return res.status(403).json({ ok: false, error: 'Access denied. Admin role required.' });
-      }
-      
-      const shopId = req.user!.shopId;
-      if (!shopId) {
-        return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
       }
       
       const userId = parseInt(req.params.userId, 10);
@@ -3653,10 +3648,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ ok: false, error: 'Cannot delete your own account' });
       }
       
-      // Verify user belongs to the same shop
+      // Verify user exists and is not an admin/global_admin
       const user = await storage.getUser(userId);
-      if (!user || user.shopId !== shopId) {
-        return res.status(404).json({ ok: false, error: 'User not found in your shop' });
+      if (!user) {
+        return res.status(404).json({ ok: false, error: 'User not found' });
+      }
+      if (['admin', 'global_admin'].includes(user.role)) {
+        return res.status(403).json({ ok: false, error: 'Cannot delete an admin account' });
       }
       
       // Delete user

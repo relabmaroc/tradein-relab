@@ -307,7 +307,9 @@ export default function UsersManagement() {
   const deleteUserMutation = useMutation({
     mutationFn: async (userId: number) => {
       const response = await apiRequest('DELETE', `/api/shop/users/${userId}`);
-      return response.json();
+      const data = await response.json();
+      if (!data.ok) throw new Error(data.error || "Impossible de supprimer l'utilisateur");
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/shop/users'] });

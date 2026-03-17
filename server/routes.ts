@@ -3309,19 +3309,23 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(403).json({ ok: false, error: 'Access denied. Admin or manager role required.' });
       }
       
-      const shopId = req.user!.shopId;
-      if (!shopId) {
-        return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
-      }
-      
       const { role, q } = req.query;
-      
       const filters = {
         role: role as string | undefined,
         q: q as string | undefined,
       };
-      
-      const users = await storage.getUsersByShopId(shopId, filters);
+
+      let users;
+      if (req.user!.role === 'admin') {
+        // Admin sees ALL non-admin users across all shops
+        users = await storage.getAllUsersForAdmin(filters);
+      } else {
+        const shopId = req.user!.shopId;
+        if (!shopId) {
+          return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
+        }
+        users = await storage.getUsersByShopId(shopId, filters);
+      }
       
       // Add creditsUsed to each user (already in schema)
       const usersWithCredits = users.map(user => {

@@ -35,7 +35,7 @@ import { hashPassword } from "./auth";
 import session from "express-session";
 import { db } from "./db";
 import { brands, shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricing, repairCosts, gradeDiscounts, sessions, systemConfig } from "@shared/schema";
-import { eq, desc, like, and, or, gte, count, sql } from "drizzle-orm";
+import { eq, desc, like, and, or, gte, count, sql, not, inArray } from "drizzle-orm";
 import connectPgSimple from "connect-pg-simple";
 
 // Interface pour le stockage
@@ -81,6 +81,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByPasswordSetupToken(token: string): Promise<User | undefined>;
   getUsersByShopId(shopId: number, filters?: { role?: string; q?: string }): Promise<User[]>;
+  getAllUsersForAdmin(filters?: { role?: string; q?: string }): Promise<User[]>;
   getAllUsersWithShops(): Promise<Array<{ shop: Shop | null; users: User[] }>>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
@@ -645,6 +646,16 @@ export class MemStorage implements IStorage {
     }
     
     return users;
+  }
+
+  async getAllUsersForAdmin(filters?: { role?: string; q?: string }): Promise<User[]> {
+    let result = this.users.filter(u => !['admin', 'global_admin'].includes(u.role));
+    if (filters?.role) result = result.filter(u => u.role === filters.role);
+    if (filters?.q) {
+      const q = filters.q.toLowerCase();
+      result = result.filter(u => u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+    }
+    return result;
   }
 
   async getAllUsersWithShops(): Promise<Array<{ shop: Shop | null; users: User[] }>> {
@@ -3637,6 +3648,29 @@ class DrizzleStorage extends MemStorage {
       return result;
     } catch (error) {
       console.error('[DrizzleStorage] Error getting users by shop ID:', error);
+      return [];
+    }
+  }
+
+  async getAllUsersForAdmin(filters?: { role?: string; q?: string }): Promise<User[]> {
+    try {
+      const conditions: any[] = [
+        not(inArray(users.role, ['admin', 'global_admin']))
+      ];
+      if (filters?.role) {
+        conditions.push(eq(users.role, filters.role));
+      }
+      if (filters?.q) {
+        conditions.push(
+          or(
+            like(users.username, `%${filters.q}%`),
+            like(users.email, `%${filters.q}%`)
+          )!
+        );
+      }
+      return await db.select().from(users).where(and(...conditions)).orderBy(users.id);
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting all users for admin:', error);
       return [];
     }
   }

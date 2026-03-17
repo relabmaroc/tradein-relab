@@ -45,8 +45,9 @@ export function SubscriptionProtectedRoute({
       return;
     }
 
-    // If user is admin or mid_admin, allow access (they have special access)
-    if (user?.role === "admin" || user?.role === "mid_admin") {
+    // Internal management roles always have access (no subscription needed)
+    const internalRoles = ["admin", "mid_admin", "manager", "store_manager", "brand_manager"];
+    if (user?.role && internalRoles.includes(user.role)) {
       return;
     }
 
@@ -76,8 +77,12 @@ export function SubscriptionProtectedRoute({
           );
         }
 
+        // Internal management roles always have access
+        const internalRoles = ["admin", "mid_admin", "manager", "store_manager", "brand_manager", "global_admin"];
+        const isInternalRole = user?.role && internalRoles.includes(user.role);
+
         // If not authenticated or no access (no subscription AND no credits), show nothing (redirect in useEffect)
-        if (!isAuthenticated || (subscriptionData && !subscriptionData.hasAccess)) {
+        if (!isAuthenticated || (!isInternalRole && subscriptionData && !subscriptionData.hasAccess)) {
           const allowedPaths = ["/select-plan", "/subscription/success", "/subscription/cancel"];
           if (!allowedPaths.includes(location)) {
             return null;

@@ -13,8 +13,7 @@ import {
 type ShopStat = {
   id: number;
   name: string;
-  city?: string;
-  country?: string;
+  address?: string;
   totalTradeIns: number;
   totalValue: number;
   signed: number;
@@ -173,10 +172,8 @@ export default function BrandManagerDashboard() {
           </Button>
           <div>
             <h1 className="text-2xl font-bold">{selectedShop.name}</h1>
-            {(selectedShop.city || selectedShop.country) && (
-              <p className="text-sm text-muted-foreground">
-                {[selectedShop.city, selectedShop.country].filter(Boolean).join(", ")}
-              </p>
+            {selectedShop.address && (
+              <p className="text-sm text-muted-foreground">{selectedShop.address}</p>
             )}
           </div>
         </div>
@@ -350,7 +347,7 @@ export default function BrandManagerDashboard() {
                           </div>
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {[shop.city, shop.country].filter(Boolean).join(", ") || "—"}
+                          {shop.address || "—"}
                         </TableCell>
                         <TableCell className="text-center font-bold">{shop.totalTradeIns}</TableCell>
                         <TableCell className="text-center"><StatusPill count={shop.signed} type="signed" /></TableCell>

@@ -2911,8 +2911,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const shopsWithStats = brandShops.map((shop: any) => ({
         id: shop.id,
         name: shop.name,
-        city: shop.city,
-        country: shop.country,
+        address: shop.address,
         ...(shopStatsMap.get(shop.id) || { totalTradeIns: 0, totalValue: 0, signed: 0, pending: 0, declined: 0, lastTradeIn: null }),
       }));
 

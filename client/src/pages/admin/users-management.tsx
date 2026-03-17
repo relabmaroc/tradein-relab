@@ -382,34 +382,32 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
-                {shops.length > 0 && (
-                  <FormField
-                    control={createForm.control}
-                    name="shopId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Boutique</FormLabel>
-                        <Select
-                          onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
-                          value={field.value?.toString() ?? "none"}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Sélectionner une boutique" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="none">— Boutique par défaut —</SelectItem>
-                            {shops.map((s) => (
-                              <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+                <FormField
+                  control={createForm.control}
+                  name="shopId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Boutique</FormLabel>
+                      <Select
+                        onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
+                        value={field.value?.toString() ?? "none"}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionner une boutique" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="none">— Boutique par défaut —</SelectItem>
+                          {shops.map((s) => (
+                            <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={createForm.control}
                   name="timezone"
@@ -717,34 +715,32 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
-                {shops.length > 0 && (
-                  <FormField
-                    control={editForm.control}
-                    name="shopId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Boutique</FormLabel>
-                        <Select
-                          onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
-                          value={field.value?.toString() ?? "none"}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Sélectionner une boutique" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="none">— Boutique par défaut —</SelectItem>
-                            {shops.map((s) => (
-                              <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+                <FormField
+                  control={editForm.control}
+                  name="shopId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Boutique</FormLabel>
+                      <Select
+                        onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
+                        value={field.value?.toString() ?? "none"}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Sélectionner une boutique" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="none">— Boutique par défaut —</SelectItem>
+                          {shops.map((s) => (
+                            <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={editForm.control}
                   name="timezone"

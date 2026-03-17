@@ -3343,6 +3343,134 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
+  // GET /api/shop/users/import-template - Download Excel template for bulk user import
+  app.get('/api/shop/users/import-template', authenticate, async (req: Request, res: Response) => {
+    try {
+      if (req.user!.role !== 'admin') {
+        return res.status(403).json({ ok: false, error: 'Access denied.' });
+      }
+      const XLSX = await import('xlsx');
+      const headers = ['username', 'email', 'role', 'shopName', 'brandName', 'timezone'];
+      const example = ['jean.dupont', 'jean.dupont@example.com', 'commercial', 'Boutique Paris', '', 'Africa/Casablanca'];
+      const ws = XLSX.utils.aoa_to_sheet([headers, example]);
+      ws['!cols'] = headers.map(() => ({ wch: 28 }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Utilisateurs');
+      const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+      res.setHeader('Content-Disposition', 'attachment; filename="template_import_utilisateurs.xlsx"');
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.send(buf);
+    } catch (error) {
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // POST /api/shop/users/import - Bulk import users from Excel file
+  const importUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+  app.post('/api/shop/users/import', authenticate, importUpload.single('file'), async (req: Request, res: Response) => {
+    try {
+      if (req.user!.role !== 'admin') {
+        return res.status(403).json({ ok: false, error: 'Access denied. Admin role required.' });
+      }
+      if (!req.file) {
+        return res.status(400).json({ ok: false, error: 'No file uploaded.' });
+      }
+      const XLSX = await import('xlsx');
+      const wb = XLSX.read(req.file.buffer, { type: 'buffer' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows: any[] = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+      // Load shops + brands for name→id resolution
+      const shopsResult = await storage.getAllShops({ limit: 1000 });
+      const allShops = shopsResult.items ?? shopsResult;
+      const allBrands = await storage.getAllBrands();
+
+      const results: { row: number; username: string; status: 'ok' | 'error'; error?: string }[] = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const rowNum = i + 2; // 1-indexed + header row
+        try {
+          const username = String(row['username'] || '').trim();
+          const email = String(row['email'] || '').trim();
+          const role = String(row['role'] || 'commercial').trim();
+          const shopNameRaw = String(row['shopName'] || '').trim();
+          const brandNameRaw = String(row['brandName'] || '').trim();
+          const timezone = String(row['timezone'] || 'Africa/Casablanca').trim();
+
+          if (!username || !email) {
+            results.push({ row: rowNum, username: username || '?', status: 'error', error: 'username et email requis' });
+            continue;
+          }
+          if (!['commercial', 'manager', 'store_manager', 'brand_manager'].includes(role)) {
+            results.push({ row: rowNum, username, status: 'error', error: `Rôle invalide: ${role}` });
+            continue;
+          }
+
+          // Resolve shopId
+          let shopId: number | undefined;
+          if (shopNameRaw) {
+            const shop = allShops.find(s => s.name.toLowerCase() === shopNameRaw.toLowerCase());
+            if (!shop) {
+              results.push({ row: rowNum, username, status: 'error', error: `Boutique introuvable: "${shopNameRaw}"` });
+              continue;
+            }
+            shopId = shop.id;
+          } else {
+            shopId = req.user!.shopId ?? undefined;
+          }
+
+          // Resolve brandId
+          let brandId: number | undefined;
+          if (brandNameRaw) {
+            let brand = allBrands.find(b => b.name.toLowerCase() === brandNameRaw.toLowerCase());
+            if (!brand) {
+              brand = await storage.createBrand({ name: brandNameRaw });
+              allBrands.push(brand);
+            }
+            brandId = brand.id;
+          }
+
+          const setupToken = crypto.randomBytes(32).toString('hex');
+          const setupExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); // 7 days for bulk
+          const tempPassword = crypto.randomBytes(16).toString('hex');
+
+          const newUser = await storage.createUser({
+            username,
+            email,
+            password: tempPassword,
+            role: role as any,
+            shopId: shopId ?? null,
+            brandId: brandId ?? null,
+            managerId: null,
+            timezone,
+            passwordSetupToken: setupToken,
+            passwordSetupTokenExpiry: setupExpiry,
+            isActive: true,
+            emailVerified: false,
+            assignedStores: [],
+            workingHoursStart: '00:00',
+            workingHoursEnd: '23:59',
+          } as any);
+
+          const shop = shopId ? await storage.getShop(shopId) : null;
+          sendPasswordSetupEmail(newUser.email, newUser.username, setupToken, shop?.name)
+            .catch((err: Error) => console.error('[ImportUser] Email failed:', err));
+
+          results.push({ row: rowNum, username, status: 'ok' });
+        } catch (err: any) {
+          results.push({ row: rowNum, username: String(row['username'] || '?'), status: 'error', error: err.message });
+        }
+      }
+
+      const successCount = results.filter(r => r.status === 'ok').length;
+      const errorCount = results.filter(r => r.status === 'error').length;
+      res.json({ ok: true, total: rows.length, successCount, errorCount, results });
+    } catch (error) {
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // POST /api/shop/users - Create user in current user's shop (shop admin)
   app.post('/api/shop/users', authenticate, async (req: Request, res: Response) => {
     try {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/auth-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -42,7 +42,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store, Building2 } from "lucide-react";
+import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store, Building2, Upload, Download, FileSpreadsheet, CheckCircle2, XCircle } from "lucide-react";
 
 const TIMEZONES = [
   { value: "Africa/Casablanca", label: "Casablanca (GMT+1)" },
@@ -116,6 +116,39 @@ export default function UsersManagement() {
   const [newCreateBrandName, setNewCreateBrandName] = useState('');
   const [editBrandMode, setEditBrandMode] = useState<'select' | 'new'>('select');
   const [newEditBrandName, setNewEditBrandName] = useState('');
+  const [isImporting, setIsImporting] = useState(false);
+  const [importResults, setImportResults] = useState<null | { total: number; successCount: number; errorCount: number; results: { row: number; username: string; status: 'ok' | 'error'; error?: string }[] }>(null);
+  const [isImportResultsOpen, setIsImportResultsOpen] = useState(false);
+  const importFileRef = useRef<HTMLInputElement>(null);
+
+  const handleTemplateDownload = () => {
+    window.location.href = '/api/shop/users/import-template';
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsImporting(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/shop/users/import', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error);
+      setImportResults(data);
+      setIsImportResultsOpen(true);
+      queryClient.invalidateQueries({ queryKey: ['/api/shop/users'] });
+    } catch (err: any) {
+      toast({ title: "Erreur d'import", description: err.message, variant: 'destructive' });
+    } finally {
+      setIsImporting(false);
+      if (importFileRef.current) importFileRef.current.value = '';
+    }
+  };
 
   // Fetch users
   const { data, isLoading } = useQuery<{ ok: boolean; users: User[]; total: number }>({
@@ -331,11 +364,70 @@ export default function UsersManagement() {
 
   return (
     <div className="container mx-auto py-8 space-y-6">
+      {/* Import Results Dialog */}
+      <Dialog open={isImportResultsOpen} onOpenChange={setIsImportResultsOpen}>
+        <DialogContent className="sm:max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileSpreadsheet className="h-5 w-5" />
+              Résultat de l'import
+            </DialogTitle>
+            <DialogDescription>
+              {importResults && (
+                <span>
+                  <span className="text-emerald-600 font-medium">{importResults.successCount} créé(s)</span>
+                  {importResults.errorCount > 0 && (
+                    <span className="text-red-500 font-medium"> · {importResults.errorCount} erreur(s)</span>
+                  )}
+                  <span className="text-muted-foreground"> sur {importResults.total} ligne(s)</span>
+                </span>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          {importResults && (
+            <div className="space-y-2">
+              {importResults.results.map((r) => (
+                <div key={r.row} className={`flex items-start gap-2 rounded-md px-3 py-2 text-sm ${r.status === 'ok' ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'}`}>
+                  {r.status === 'ok'
+                    ? <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" />
+                    : <XCircle className="h-4 w-4 mt-0.5 shrink-0" />}
+                  <div>
+                    <span className="font-medium">Ligne {r.row} — {r.username}</span>
+                    {r.error && <p className="text-xs opacity-80 mt-0.5">{r.error}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsImportResultsOpen(false)}>Fermer</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Hidden file input for import */}
+      <input
+        ref={importFileRef}
+        type="file"
+        accept=".xlsx,.xls,.csv"
+        className="hidden"
+        onChange={handleImportFile}
+      />
+
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold" data-testid="text-page-title">Gestion des utilisateurs</h1>
           <p className="text-muted-foreground">Gérez les commerciaux et managers de votre boutique</p>
         </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleTemplateDownload}>
+            <Download className="mr-2 h-4 w-4" />
+            Template Excel
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => importFileRef.current?.click()} disabled={isImporting}>
+            {isImporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+            Import Excel
+          </Button>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
             <Button data-testid="button-add-user">
@@ -597,6 +689,7 @@ export default function UsersManagement() {
             </Form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       <Card>

@@ -109,25 +109,29 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
-      links.push(
-        <NavigationMenuItem key="trade-ins">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/trade-ins">
-              Mes trade-ins
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
+      if (user?.role !== "brand_manager") {
+        links.push(
+          <NavigationMenuItem key="trade-ins">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/trade-ins">
+                Mes trade-ins
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+      }
       
-      links.push(
-        <NavigationMenuItem key="evaluation">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/evaluation">
-              Nouvelle évaluation
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
+      if (user?.role === "commercial") {
+        links.push(
+          <NavigationMenuItem key="evaluation">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/evaluation">
+                Nouvelle évaluation
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+      }
       
       links.push(
         <NavigationMenuItem key="support">
@@ -281,27 +285,31 @@ export default function Header() {
                       </Button>
                     </SheetClose>
                 
-                    <SheetClose asChild>
-                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                        <Link href="/trade-ins">
-                          <div className="flex items-center">
-                            <Smartphone className="mr-2 h-4 w-4" />
-                            Mes trade-ins
-                          </div>
-                        </Link>
-                      </Button>
-                    </SheetClose>
+                    {user?.role !== "brand_manager" && (
+                      <SheetClose asChild>
+                        <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                          <Link href="/trade-ins">
+                            <div className="flex items-center">
+                              <Smartphone className="mr-2 h-4 w-4" />
+                              Mes trade-ins
+                            </div>
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
                     
-                    <SheetClose asChild>
-                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                        <Link href="/evaluation">
-                          <div className="flex items-center">
-                            <Smartphone className="mr-2 h-4 w-4" />
-                            Nouvelle évaluation
-                          </div>
-                        </Link>
-                      </Button>
-                    </SheetClose>
+                    {user?.role === "commercial" && (
+                      <SheetClose asChild>
+                        <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                          <Link href="/evaluation">
+                            <div className="flex items-center">
+                              <Smartphone className="mr-2 h-4 w-4" />
+                              Nouvelle évaluation
+                            </div>
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
                     
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>

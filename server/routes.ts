@@ -3563,15 +3563,18 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const XLSX = await import('xlsx');
       const headers = [
         'username', 'email', 'role', 'shopName', 'brandName', 'timezone',
-        'phone', 'workingHoursStart', 'workingHoursEnd', 'posSellerCode', 'storeCode'
+        'phone', 'workingHoursStart', 'workingHoursEnd', 'posSellerCode', 'storeCode',
+        'rib', 'orangeMoneyNumber'
       ];
       const example = [
         'jean.dupont', 'jean.dupont@example.com', 'commercial', 'Boutique Paris', '', 'Africa/Casablanca',
-        '+212600000000', '08:00', '18:00', 'POS-0001', 'MAG-0001'
+        '+212600000000', '08:00', '18:00', 'POS-0001', 'MAG-0001',
+        'MA123456789012345678901234567890', '0612345678'
       ];
       const notes = [
         '* obligatoire', '* obligatoire', 'commercial | manager | store_manager | brand_manager', 'Nom exact de la boutique', 'Nom de la marque (optionnel)', 'ex: Africa/Casablanca',
-        'optionnel', 'HH:mm (défaut: 00:00)', 'HH:mm (défaut: 23:59)', 'optionnel', 'optionnel'
+        'optionnel', 'HH:mm (défaut: 00:00)', 'HH:mm (défaut: 23:59)', 'optionnel', 'optionnel',
+        'RIB bancaire (optionnel)', 'Numéro Orange Money (optionnel)'
       ];
       const ws = XLSX.utils.aoa_to_sheet([headers, example, notes]);
       ws['!cols'] = headers.map(() => ({ wch: 30 }));
@@ -3623,6 +3626,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
           const workingHoursEnd = String(row['workingHoursEnd'] || '').trim() || '23:59';
           const posSellerCode = String(row['posSellerCode'] || '').trim() || undefined;
           const storeCode = String(row['storeCode'] || '').trim() || undefined;
+          const rib = String(row['rib'] || '').trim() || undefined;
+          const orangeMoneyNumber = String(row['orangeMoneyNumber'] || '').trim() || undefined;
 
           if (!username || !email) {
             results.push({ row: rowNum, username: username || '?', status: 'error', error: 'username et email requis' });
@@ -3680,6 +3685,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
             workingHoursEnd,
             posSellerCode: posSellerCode ?? null,
             storeCode: storeCode ?? null,
+            rib: rib ?? null,
+            orangeMoneyNumber: orangeMoneyNumber ?? null,
           } as any);
 
           const shop = shopId ? await storage.getShop(shopId) : null;

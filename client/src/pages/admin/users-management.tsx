@@ -84,6 +84,8 @@ const createUserSchema = z.object({
   timezone: z.string().default("Africa/Casablanca"),
   posSellerCode: z.string().max(50).optional(),
   storeCode: z.string().max(50).optional(),
+  rib: z.string().max(34).optional(),
+  orangeMoneyNumber: z.string().max(20).optional(),
   workingHoursStart: z.string().regex(TIME_REGEX, "Format HH:mm requis").default("00:00"),
   workingHoursEnd: z.string().regex(TIME_REGEX, "Format HH:mm requis").default("23:59"),
 });
@@ -99,6 +101,8 @@ const updateUserSchema = z.object({
   timezone: z.string().optional(),
   posSellerCode: z.string().max(50).optional(),
   storeCode: z.string().max(50).optional(),
+  rib: z.string().max(34).optional(),
+  orangeMoneyNumber: z.string().max(20).optional(),
   workingHoursStart: z.string().regex(TIME_REGEX, "Format HH:mm requis").optional(),
   workingHoursEnd: z.string().regex(TIME_REGEX, "Format HH:mm requis").optional(),
 });
@@ -199,11 +203,12 @@ export default function UsersManagement() {
 
   const createUserMutation = useMutation({
     mutationFn: async (data: CreateUserInput) => {
-      const { posSellerCode, storeCode, timezone, workingHoursStart, workingHoursEnd, ...rest } = data;
+      const { posSellerCode, storeCode, rib, orangeMoneyNumber, timezone, workingHoursStart, workingHoursEnd, ...rest } = data;
       const payload: any = { ...rest, timezone, workingHoursStart, workingHoursEnd };
-      if (posSellerCode || storeCode) {
-        payload.buyerProfile = { posSellerCode, storeCode };
-      }
+      if (posSellerCode) payload.posSellerCode = posSellerCode;
+      if (storeCode) payload.storeCode = storeCode;
+      if (rib) payload.rib = rib;
+      if (orangeMoneyNumber) payload.orangeMoneyNumber = orangeMoneyNumber;
       if (createBrandMode === 'new' && newCreateBrandName.trim()) {
         const brandRes = await apiRequest('POST', '/api/brands', { name: newCreateBrandName.trim() });
         const brandData = await brandRes.json();
@@ -240,7 +245,7 @@ export default function UsersManagement() {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, data }: { userId: number; data: UpdateUserInput }) => {
-      const { posSellerCode, storeCode, timezone, workingHoursStart, workingHoursEnd, shopId, brandId, ...rest } = data;
+      const { posSellerCode, storeCode, rib, orangeMoneyNumber, timezone, workingHoursStart, workingHoursEnd, shopId, brandId, ...rest } = data;
       const payload: any = { ...rest };
       if (timezone) payload.timezone = timezone;
       if (workingHoursStart !== undefined) payload.workingHoursStart = workingHoursStart;
@@ -254,9 +259,10 @@ export default function UsersManagement() {
       } else if (brandId !== undefined) {
         payload.brandId = brandId;
       }
-      if (posSellerCode !== undefined || storeCode !== undefined) {
-        payload.buyerProfile = { posSellerCode, storeCode };
-      }
+      payload.posSellerCode = posSellerCode ?? null;
+      payload.storeCode = storeCode ?? null;
+      payload.rib = rib ?? null;
+      payload.orangeMoneyNumber = orangeMoneyNumber ?? null;
       const response = await apiRequest('PATCH', `/api/shop/users/${userId}`, payload);
       return response.json();
     },
@@ -337,8 +343,10 @@ export default function UsersManagement() {
       shopId: user.shopId ?? undefined,
       brandId: user.brandId ?? undefined,
       timezone: user.timezone || 'Africa/Casablanca',
-      posSellerCode: user.buyerProfile?.posSellerCode || '',
-      storeCode: user.buyerProfile?.storeCode || '',
+      posSellerCode: (user as any).posSellerCode || '',
+      storeCode: (user as any).storeCode || '',
+      rib: (user as any).rib || '',
+      orangeMoneyNumber: (user as any).orangeMoneyNumber || '',
       workingHoursStart: user.workingHoursStart || '00:00',
       workingHoursEnd: user.workingHoursEnd || '23:59',
     });
@@ -660,6 +668,37 @@ export default function UsersManagement() {
                           <FormLabel>Code magasin</FormLabel>
                           <FormControl>
                             <Input placeholder="MAG-XXXX" {...field} value={field.value ?? ''} data-testid="input-store-code" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+                <div className="border-t pt-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Paiement</p>
+                  <div className="grid grid-cols-1 gap-3">
+                    <FormField
+                      control={createForm.control}
+                      name="rib"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>RIB bancaire (optionnel)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="MA123456789..." {...field} value={field.value ?? ''} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={createForm.control}
+                      name="orangeMoneyNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Orange Money (optionnel)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="0612345678" {...field} value={field.value ?? ''} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -1023,6 +1062,37 @@ export default function UsersManagement() {
                           <FormLabel>Code magasin</FormLabel>
                           <FormControl>
                             <Input placeholder="MAG-XXXX" {...field} value={field.value ?? ''} data-testid="input-edit-store-code" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+                <div className="border-t pt-3">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Paiement</p>
+                  <div className="grid grid-cols-1 gap-3">
+                    <FormField
+                      control={editForm.control}
+                      name="rib"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>RIB bancaire (optionnel)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="MA123456789..." {...field} value={field.value ?? ''} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={editForm.control}
+                      name="orangeMoneyNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Orange Money (optionnel)</FormLabel>
+                          <FormControl>
+                            <Input placeholder="0612345678" {...field} value={field.value ?? ''} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>

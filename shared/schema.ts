@@ -101,6 +101,10 @@ export const users = pgTable("users", {
   assignedStores: integer("assigned_stores").array().default([]), // For store_manager role: list of shop IDs
   passwordSetupToken: text("password_setup_token"), // Token for initial password setup via email
   passwordSetupTokenExpiry: timestamp("password_setup_token_expiry"), // Expiry for setup token
+  posSellerCode: text("pos_seller_code"),           // Code vendeur POS
+  storeCode: text("store_code"),                    // Code magasin
+  rib: text("rib"),                                 // RIB bancaire
+  orangeMoneyNumber: text("orange_money_number"),   // Numéro Orange Money
   createdAt: timestamp("created_at").defaultNow(),
 });
 

@@ -2728,6 +2728,95 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
   // ===== MULTI-TENANT: SHOP MANAGEMENT ROUTES =====
 
+  // GET /api/admin/shops-dashboard - Dashboard: trade-ins per shop and per commercial (admin only)
+  app.get('/api/admin/shops-dashboard', authenticate, async (req: Request, res: Response) => {
+    try {
+      if (!['admin', 'global_admin'].includes(req.user!.role)) {
+        return res.status(403).json({ ok: false, error: 'Access denied' });
+      }
+
+      const { db } = await import('./db');
+      const { sql: sqlTag } = await import('drizzle-orm');
+
+      // Aggregate trade-ins per shop (via user → shop join)
+      const shopStats: any[] = await db.execute(sqlTag`
+        SELECT
+          u.shop_id AS "shopId",
+          COUNT(t.id) AS "totalTradeIns",
+          COALESCE(SUM(t.evaluation_value), 0) AS "totalValue",
+          COUNT(CASE WHEN t.status = 'signed' THEN 1 END) AS "signed",
+          COUNT(CASE WHEN t.status = 'pending' THEN 1 END) AS "pending",
+          COUNT(CASE WHEN t.status = 'declined' THEN 1 END) AS "declined"
+        FROM trade_ins t
+        JOIN users u ON t.user_id = u.id
+        WHERE u.shop_id IS NOT NULL
+        GROUP BY u.shop_id
+      `);
+
+      // Aggregate trade-ins per commercial (user)
+      const commercialStats: any[] = await db.execute(sqlTag`
+        SELECT
+          u.id AS "userId",
+          u.username,
+          u.role,
+          u.shop_id AS "shopId",
+          COUNT(t.id) AS "totalTradeIns",
+          COALESCE(SUM(t.evaluation_value), 0) AS "totalValue",
+          COUNT(CASE WHEN t.status = 'signed' THEN 1 END) AS "signed",
+          COUNT(CASE WHEN t.status = 'pending' THEN 1 END) AS "pending",
+          COUNT(CASE WHEN t.status = 'declined' THEN 1 END) AS "declined",
+          MAX(t.created_at) AS "lastTradeIn"
+        FROM users u
+        LEFT JOIN trade_ins t ON t.user_id = u.id
+        WHERE u.role IN ('commercial', 'manager', 'store_manager', 'brand_manager')
+        GROUP BY u.id, u.username, u.role, u.shop_id
+        ORDER BY "totalTradeIns" DESC
+      `);
+
+      // Get all shops
+      const shops = await storage.getAllShops({ limit: 1000 }).then(r => r.items);
+
+      // Map rows (pg returns BigInt for COUNT, so cast to Number)
+      const toNum = (v: any) => Number(v ?? 0);
+      const shopStatsMap = new Map(
+        (shopStats.rows || shopStats).map((r: any) => [r.shopId, {
+          totalTradeIns: toNum(r.totalTradeIns),
+          totalValue: toNum(r.totalValue),
+          signed: toNum(r.signed),
+          pending: toNum(r.pending),
+          declined: toNum(r.declined),
+        }])
+      );
+
+      const shopsWithStats = shops.map((shop: any) => ({
+        id: shop.id,
+        name: shop.name,
+        brandId: shop.brandId,
+        city: shop.city,
+        country: shop.country,
+        ...(shopStatsMap.get(shop.id) || { totalTradeIns: 0, totalValue: 0, signed: 0, pending: 0, declined: 0 }),
+      }));
+
+      const commercials = (commercialStats.rows || commercialStats).map((r: any) => ({
+        userId: toNum(r.userId),
+        username: r.username,
+        role: r.role,
+        shopId: r.shopId ? toNum(r.shopId) : null,
+        totalTradeIns: toNum(r.totalTradeIns),
+        totalValue: toNum(r.totalValue),
+        signed: toNum(r.signed),
+        pending: toNum(r.pending),
+        declined: toNum(r.declined),
+        lastTradeIn: r.lastTradeIn,
+      }));
+
+      res.status(200).json({ ok: true, shops: shopsWithStats, commercials });
+    } catch (error) {
+      console.error('[shops-dashboard] Error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // GET /api/global-admin/dashboard - Get all dashboard data in one request (optimized loading)
   app.get('/api/global-admin/dashboard', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
     try {

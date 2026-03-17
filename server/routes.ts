@@ -3568,20 +3568,18 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(403).json({ ok: false, error: 'Access denied. Admin role required.' });
       }
       
-      const shopId = req.user!.shopId;
-      if (!shopId) {
-        return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
-      }
-      
       const userId = parseInt(req.params.userId, 10);
       if (isNaN(userId)) {
         return res.status(400).json({ ok: false, error: 'Invalid user ID' });
       }
       
-      // Verify user belongs to the same shop
+      // Verify user exists and is not an admin/global_admin
       const user = await storage.getUser(userId);
-      if (!user || user.shopId !== shopId) {
-        return res.status(404).json({ ok: false, error: 'User not found in your shop' });
+      if (!user) {
+        return res.status(404).json({ ok: false, error: 'User not found' });
+      }
+      if (['admin', 'global_admin'].includes(user.role)) {
+        return res.status(403).json({ ok: false, error: 'Cannot edit an admin account' });
       }
       
       // Parse update data (partial)
@@ -4222,7 +4220,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
       const userId = parseInt(req.params.userId, 10);
       const user = await storage.getUser(userId);
-      if (!user || user.shopId !== req.user!.shopId) {
+      if (!user) {
         return res.status(404).json({ ok: false, error: 'User not found' });
       }
       const setupToken = crypto.randomBytes(32).toString('hex');

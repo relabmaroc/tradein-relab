@@ -28,6 +28,7 @@ import PromptConfig from "@/pages/admin/prompt-config";
 import UsersManagement from "@/pages/admin/users-management";
 import BrandsManagement from "@/pages/admin/brands-management";
 import ShopsManagement from "@/pages/admin/shops-management";
+import BrandManagerDashboard from "@/pages/brand-manager-dashboard";
 import ComponentsManagement from "@/pages/admin/components-management";
 import AdminSettings from "@/pages/admin/admin-settings";
 import QuickEstimate from "@/pages/quick-estimate";
@@ -95,6 +96,9 @@ function Router() {
       <ProtectedRoute path="/subscription/success" component={SubscriptionSuccess} />
       <ProtectedRoute path="/subscription/cancel" component={SubscriptionCancel} />
       
+      {/* Route reporting brand_manager */}
+      <ProtectedRoute path="/brand-manager/reporting" component={BrandManagerDashboard} />
+
       {/* Routes protégées (utilisateur connecté + abonnement actif) */}
       <SubscriptionProtectedRoute path="/evaluation" component={Evaluation} />
       <SubscriptionProtectedRoute path="/dashboard" component={Dashboard} />

@@ -33,12 +33,12 @@ import { useUserCurrency } from "@/hooks/use-user-currency";
 import type { TradeIn } from "@shared/schema";
 
 export default function Dashboard() {
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const { isAuthenticated, openLoginModal, user } = useAuth();
   const { toast } = useToast();
   const [location, navigate] = useLocation();
   const { currency } = useUserCurrency();
 
-  // Redirect if not authenticated
+  // Redirect if not authenticated, or redirect brand_manager to their reporting page
   useEffect(() => {
     if (!isAuthenticated) {
       toast({
@@ -47,8 +47,10 @@ export default function Dashboard() {
       });
       openLoginModal();
       navigate("/");
+    } else if (user?.role === "brand_manager") {
+      navigate("/brand-manager/reporting");
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user?.role]);
 
   const { data: tradeIns, isLoading: isTradeInsLoading } = useQuery<TradeIn[]>({
     queryKey: ["/api/trade-ins"],

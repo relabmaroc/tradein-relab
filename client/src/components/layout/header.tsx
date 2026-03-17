@@ -99,7 +99,7 @@ export default function Header() {
     
     // Liens communs à tous les utilisateurs authentifiés
     if (isAuthenticated && user?.role !== "global_admin") {
-      const dashboardHref = user?.role === "brand_manager" ? "/brand-manager/reporting" : "/dashboard";
+      const dashboardHref = "/dashboard";
       links.push(
         <NavigationMenuItem key="dashboard">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
@@ -277,7 +277,7 @@ export default function Header() {
                   <>
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                        <Link href={user?.role === "brand_manager" ? "/brand-manager/reporting" : "/dashboard"}>
+                        <Link href="/dashboard">
                           <div className="flex items-center">
                             <BarChart className="mr-2 h-4 w-4" />
                             Tableau de bord

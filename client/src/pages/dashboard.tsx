@@ -1,3 +1,4 @@
+import BrandManagerDashboard from "@/pages/brand-manager-dashboard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -38,7 +39,7 @@ export default function Dashboard() {
   const [location, navigate] = useLocation();
   const { currency } = useUserCurrency();
 
-  // Redirect if not authenticated, or redirect brand_manager to their reporting page
+  // Redirect if not authenticated
   useEffect(() => {
     if (!isAuthenticated) {
       toast({
@@ -47,10 +48,8 @@ export default function Dashboard() {
       });
       openLoginModal();
       navigate("/");
-    } else if (user?.role === "brand_manager") {
-      navigate("/brand-manager/reporting");
     }
-  }, [isAuthenticated, user?.role]);
+  }, [isAuthenticated]);
 
   const { data: tradeIns, isLoading: isTradeInsLoading } = useQuery<TradeIn[]>({
     queryKey: ["/api/trade-ins"],
@@ -148,6 +147,11 @@ export default function Dashboard() {
       variant: 'ghost' as const
     }
   ];
+
+  // Render dedicated reporting for brand_manager (stays on /dashboard URL)
+  if (user?.role === 'brand_manager') {
+    return <BrandManagerDashboard />;
+  }
 
   return (
     <>

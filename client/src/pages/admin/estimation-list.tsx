@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useFormatDate } from '@/hooks/use-format-date';
 import { Link } from 'wouter';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { 
@@ -16,19 +17,26 @@ import {
   Clock,
   Check,
   AlertCircle,
-  Loader2
+  Loader2,
+  Store
 } from 'lucide-react';
 
 export default function EstimationList() {
   const { toast } = useToast();
   const formatDate = useFormatDate();
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [boutiqueFilter, setBoutiqueFilter] = useState<string>('all');
   
   const { data: pendingEstimations, isLoading, error } = useQuery({
     queryKey: ['/api/estimations/pending'],
     refetchOnMount: 'always',
     staleTime: 0,
   });
+
+  const { data: shopsData } = useQuery<{ ok: boolean; shops: { id: number; name: string }[] }>({
+    queryKey: ['/api/shops'],
+  });
+  const shops = shopsData?.shops || [];
 
   const validateMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -86,16 +94,44 @@ export default function EstimationList() {
     );
   }
 
+  const allEstimations: any[] = pendingEstimations || [];
+  const filteredEstimations = boutiqueFilter === 'all'
+    ? allEstimations
+    : allEstimations.filter((e: any) =>
+        boutiqueFilter === 'none'
+          ? !e.shopId
+          : String(e.shopId) === boutiqueFilter
+      );
+
   return (
     <div className="container mx-auto py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold">Gestion des estimations</h1>
-        <p className="text-muted-foreground mt-2">
-          {pendingEstimations?.filter((e: any) => e.evaluationStatus === 'pending').length || 0} en attente · {pendingEstimations?.filter((e: any) => e.evaluationStatus === 'revision').length || 0} en révision · {pendingEstimations?.filter((e: any) => e.evaluationStatus === 'validated').length || 0} validée(s)
-        </p>
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Gestion des estimations</h1>
+          <p className="text-muted-foreground mt-2">
+            {filteredEstimations.filter((e: any) => e.evaluationStatus === 'pending').length} en attente · {filteredEstimations.filter((e: any) => e.evaluationStatus === 'revision').length} en révision · {filteredEstimations.filter((e: any) => e.evaluationStatus === 'validated').length} validée(s)
+          </p>
+        </div>
+        {shops.length > 0 && (
+          <div className="flex items-center gap-2">
+            <Store className="h-4 w-4 text-muted-foreground" />
+            <Select value={boutiqueFilter} onValueChange={setBoutiqueFilter}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Toutes les boutiques" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes les boutiques</SelectItem>
+                {shops.map((s) => (
+                  <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                ))}
+                <SelectItem value="none">Sans boutique</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
 
-      {!pendingEstimations || pendingEstimations.length === 0 ? (
+      {filteredEstimations.length === 0 ? (
         <Card>
           <CardContent className="py-8 text-center">
             <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
@@ -107,7 +143,7 @@ export default function EstimationList() {
         </Card>
       ) : (
         <div className="grid gap-4">
-          {pendingEstimations.map((estimation: any) => (
+          {filteredEstimations.map((estimation: any) => (
             <Card key={estimation.id} className="hover:shadow-md transition-shadow">
               <CardContent className="p-6">
                 <div className="flex items-start justify-between">
@@ -117,6 +153,12 @@ export default function EstimationList() {
                         Estimation #{estimation.id}
                       </h3>
                       {getStatusBadge(estimation.evaluationStatus)}
+                      {estimation.shopName && (
+                        <Badge variant="secondary" className="flex items-center gap-1">
+                          <Store className="h-3 w-3" />
+                          {estimation.shopName}
+                        </Badge>
+                      )}
                     </div>
                     
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">

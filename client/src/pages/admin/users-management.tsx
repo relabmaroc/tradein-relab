@@ -42,7 +42,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe } from "lucide-react";
+import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store } from "lucide-react";
 
 const TIMEZONES = [
   { value: "Africa/Casablanca", label: "Casablanca (GMT+1)" },
@@ -78,6 +78,7 @@ const createUserSchema = z.object({
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
   role: z.enum(["commercial", "manager", "store_manager"]),
+  shopId: z.number().optional(),
   phone: z.string().optional(),
   timezone: z.string().default("Africa/Casablanca"),
   posSellerCode: z.string().max(50).optional(),
@@ -91,6 +92,7 @@ const updateUserSchema = z.object({
   email: z.string().email().optional(),
   role: z.enum(["commercial", "manager", "store_manager"]).optional(),
   isActive: z.boolean().optional(),
+  shopId: z.number().optional(),
   phone: z.string().optional(),
   timezone: z.string().optional(),
   posSellerCode: z.string().max(50).optional(),
@@ -113,6 +115,12 @@ export default function UsersManagement() {
   const { data, isLoading } = useQuery<{ ok: boolean; users: User[]; total: number }>({
     queryKey: ['/api/shop/users'],
   });
+
+  // Fetch boutiques
+  const { data: shopsData } = useQuery<{ ok: boolean; shops: { id: number; name: string }[] }>({
+    queryKey: ['/api/shops'],
+  });
+  const shops = shopsData?.shops || [];
 
   const users = data?.users || [];
 
@@ -179,11 +187,12 @@ export default function UsersManagement() {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, data }: { userId: number; data: UpdateUserInput }) => {
-      const { posSellerCode, storeCode, timezone, workingHoursStart, workingHoursEnd, ...rest } = data;
+      const { posSellerCode, storeCode, timezone, workingHoursStart, workingHoursEnd, shopId, ...rest } = data;
       const payload: any = { ...rest };
       if (timezone) payload.timezone = timezone;
       if (workingHoursStart !== undefined) payload.workingHoursStart = workingHoursStart;
       if (workingHoursEnd !== undefined) payload.workingHoursEnd = workingHoursEnd;
+      if (shopId !== undefined) payload.shopId = shopId;
       if (posSellerCode !== undefined || storeCode !== undefined) {
         payload.buyerProfile = { posSellerCode, storeCode };
       }
@@ -260,6 +269,7 @@ export default function UsersManagement() {
       email: user.email,
       role: user.role as "commercial" | "manager" | "store_manager",
       isActive: user.isActive,
+      shopId: user.shopId ?? undefined,
       timezone: user.timezone || 'Africa/Casablanca',
       posSellerCode: user.buyerProfile?.posSellerCode || '',
       storeCode: user.buyerProfile?.storeCode || '',
@@ -372,6 +382,34 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                {shops.length > 0 && (
+                  <FormField
+                    control={createForm.control}
+                    name="shopId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Boutique</FormLabel>
+                        <Select
+                          onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
+                          value={field.value?.toString() ?? "none"}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Sélectionner une boutique" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="none">— Boutique par défaut —</SelectItem>
+                            {shops.map((s) => (
+                              <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 <FormField
                   control={createForm.control}
                   name="timezone"
@@ -519,6 +557,7 @@ export default function UsersManagement() {
                   <TableHead>Nom d'utilisateur</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Rôle</TableHead>
+                  <TableHead>Boutique</TableHead>
                   <TableHead>Statut</TableHead>
                   <TableHead className="text-right">Crédits utilisés</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -533,6 +572,16 @@ export default function UsersManagement() {
                       <Badge variant={user.role === 'manager' ? 'default' : 'secondary'}>
                         {user.role === 'manager' ? 'Manager' : 'Commercial'}
                       </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {user.shopId ? (
+                        <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                          <Store className="h-3 w-3" />
+                          {shops.find(s => s.id === user.shopId)?.name ?? `#${user.shopId}`}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-gray-400">—</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       {user.isActive ? (
@@ -668,6 +717,34 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                {shops.length > 0 && (
+                  <FormField
+                    control={editForm.control}
+                    name="shopId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Boutique</FormLabel>
+                        <Select
+                          onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
+                          value={field.value?.toString() ?? "none"}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Sélectionner une boutique" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="none">— Boutique par défaut —</SelectItem>
+                            {shops.map((s) => (
+                              <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 <FormField
                   control={editForm.control}
                   name="timezone"

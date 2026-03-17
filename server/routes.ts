@@ -2382,7 +2382,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         if (orderA !== orderB) return orderA - orderB;
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       });
-      res.status(200).json(estimations);
+      // Enrich with boutique info
+      const enriched = await Promise.all(estimations.map(async (e) => {
+        const user = await storage.getUser(e.userId);
+        const shop = user?.shopId ? await storage.getShop(user.shopId) : null;
+        return { ...e, shopId: user?.shopId ?? null, shopName: shop?.name ?? null };
+      }));
+      res.status(200).json(enriched);
     } catch (error) {
       res.status(500).json({ error: (error as Error).message });
     }
@@ -3278,15 +3284,25 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(403).json({ ok: false, error: 'Access denied. Admin role required.' });
       }
       
-      const shopId = req.user!.shopId;
-      if (!shopId) {
+      const adminShopId = req.user!.shopId;
+      if (!adminShopId) {
         return res.status(400).json({ ok: false, error: 'User not associated with a shop' });
+      }
+
+      // Use requested shopId if provided and shop exists, otherwise default to admin's shop
+      let shopId = adminShopId;
+      if (req.body.shopId && req.body.shopId !== adminShopId) {
+        const requestedShop = await storage.getShop(req.body.shopId);
+        if (!requestedShop) {
+          return res.status(404).json({ ok: false, error: 'Boutique introuvable' });
+        }
+        shopId = req.body.shopId;
       }
       
       // Parse and validate user data
       const userData = insertUserSchema.parse({
         ...req.body,
-        shopId, // Force current shop
+        shopId, // Use resolved shopId
       });
       
       // Only allow creating commercial, manager, or store_manager roles
@@ -3382,12 +3398,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ ok: false, error: 'Can only set role to commercial, manager, or store_manager' });
       }
       
-      // Include timezone, assignedStores and working hours if provided
+      // Include timezone, assignedStores, shopId and working hours if provided
       const extraFields: Record<string, any> = {};
       if (req.body.timezone) extraFields.timezone = req.body.timezone;
       if (req.body.assignedStores !== undefined) extraFields.assignedStores = req.body.assignedStores;
       if (req.body.workingHoursStart !== undefined) extraFields.workingHoursStart = req.body.workingHoursStart;
       if (req.body.workingHoursEnd !== undefined) extraFields.workingHoursEnd = req.body.workingHoursEnd;
+      if (req.body.shopId !== undefined) extraFields.shopId = req.body.shopId;
       
       // Update user
       const updatedUser = await storage.updateUser(userId, { ...updateData, ...extraFields });

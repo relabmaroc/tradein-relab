@@ -1,4 +1,5 @@
 import { 
+  Brand, InsertBrand,
   Shop, InsertShop,
   PlanConfig, InsertPlanConfig,
   Subscription, InsertSubscription,
@@ -33,7 +34,7 @@ import {
 import { hashPassword } from "./auth";
 import session from "express-session";
 import { db } from "./db";
-import { shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricing, repairCosts, gradeDiscounts, sessions, systemConfig } from "@shared/schema";
+import { brands, shops, planConfigs, subscriptions, users, tradeIns, tradeInEvents, tradeInLogistics, workflowStepConfig, creditPackages, kpiConfig, devicePricing, repairCosts, gradeDiscounts, sessions, systemConfig } from "@shared/schema";
 import { eq, desc, like, and, or, gte, count, sql } from "drizzle-orm";
 import connectPgSimple from "connect-pg-simple";
 
@@ -42,6 +43,14 @@ export interface IStorage {
   // Session store
   sessionStore: session.Store;
   
+  // Brand operations
+  getBrand(id: number): Promise<Brand | undefined>;
+  getAllBrands(): Promise<Brand[]>;
+  createBrand(brand: InsertBrand): Promise<Brand>;
+  updateBrand(id: number, brandData: Partial<Brand>): Promise<Brand | undefined>;
+  deleteBrand(id: number): Promise<boolean>;
+  getShopsByBrandId(brandId: number): Promise<Shop[]>;
+
   // Shop operations
   getShop(id: number): Promise<Shop | undefined>;
   getShopByStripeCustomerId(stripeCustomerId: string): Promise<Shop | undefined>;
@@ -82,6 +91,7 @@ export interface IStorage {
   getTradeInsByUserId(userId: number): Promise<TradeIn[]>;
   getTradeInsByStatus(status: string): Promise<TradeIn[]>;
   getTradeInsByShopId(shopId: number): Promise<TradeIn[]>;
+  getTradeInsByBrandId(brandId: number): Promise<TradeIn[]>;
   getTradeInsByAssignedStores(shopIds: number[]): Promise<TradeIn[]>;
   getAllTradeIns(): Promise<TradeIn[]>; // Ajouter cette fonction
   createTradeIn(tradeIn: InsertTradeIn): Promise<TradeIn>;
@@ -276,6 +286,7 @@ export interface IStorage {
 
 // Implémentation en mémoire pour le développement
 export class MemStorage implements IStorage {
+  private brands: Brand[] = [];
   private shops: Shop[] = [];
   private subscriptions: Subscription[] = [];
   private users: User[] = [];
@@ -666,6 +677,34 @@ export class MemStorage implements IStorage {
     return result;
   }
   
+  // Brand operations (MemStorage)
+  async getBrand(id: number): Promise<Brand | undefined> {
+    return this.brands.find(b => b.id === id);
+  }
+  async getAllBrands(): Promise<Brand[]> {
+    return [...this.brands];
+  }
+  async createBrand(brandData: InsertBrand): Promise<Brand> {
+    const brand: Brand = { id: this.brands.length + 1, createdAt: new Date(), ...brandData };
+    this.brands.push(brand);
+    return brand;
+  }
+  async updateBrand(id: number, brandData: Partial<Brand>): Promise<Brand | undefined> {
+    const idx = this.brands.findIndex(b => b.id === id);
+    if (idx === -1) return undefined;
+    this.brands[idx] = { ...this.brands[idx], ...brandData };
+    return this.brands[idx];
+  }
+  async deleteBrand(id: number): Promise<boolean> {
+    const idx = this.brands.findIndex(b => b.id === id);
+    if (idx === -1) return false;
+    this.brands.splice(idx, 1);
+    return true;
+  }
+  async getShopsByBrandId(brandId: number): Promise<Shop[]> {
+    return this.shops.filter(s => s.brandId === brandId);
+  }
+
   // Shop operations
   async getShop(id: number): Promise<Shop | undefined> {
     return this.shops.find(shop => shop.id === id);
@@ -823,6 +862,14 @@ export class MemStorage implements IStorage {
     if (shopIds.length === 0) return [];
     const shopUsers = this.users.filter(u => u.shopId !== null && shopIds.includes(u.shopId as number));
     const userIds = shopUsers.map(u => u.id);
+    return this.tradeIns.filter(t => userIds.includes(t.userId));
+  }
+
+  async getTradeInsByBrandId(brandId: number): Promise<TradeIn[]> {
+    const brandShops = await this.getShopsByBrandId(brandId);
+    const brandShopIds = brandShops.map(s => s.id);
+    const brandUsers = this.users.filter(u => u.shopId !== null && brandShopIds.includes(u.shopId as number));
+    const userIds = brandUsers.map(u => u.id);
     return this.tradeIns.filter(t => userIds.includes(t.userId));
   }
   
@@ -3633,6 +3680,60 @@ class DrizzleStorage extends MemStorage {
     }
   }
 
+  // Brand operations (DrizzleStorage)
+  async getBrand(id: number): Promise<Brand | undefined> {
+    try {
+      const result = await db.select().from(brands).where(eq(brands.id, id)).limit(1);
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting brand:', error);
+      return super.getBrand(id);
+    }
+  }
+  async getAllBrands(): Promise<Brand[]> {
+    try {
+      return await db.select().from(brands).orderBy(brands.name);
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting all brands:', error);
+      return super.getAllBrands();
+    }
+  }
+  async createBrand(brandData: InsertBrand): Promise<Brand> {
+    try {
+      const result = await db.insert(brands).values(brandData).returning();
+      return result[0];
+    } catch (error) {
+      console.error('[DrizzleStorage] Error creating brand:', error);
+      return super.createBrand(brandData);
+    }
+  }
+  async updateBrand(id: number, brandData: Partial<Brand>): Promise<Brand | undefined> {
+    try {
+      const result = await db.update(brands).set(brandData).where(eq(brands.id, id)).returning();
+      return result[0] || undefined;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error updating brand:', error);
+      return super.updateBrand(id, brandData);
+    }
+  }
+  async deleteBrand(id: number): Promise<boolean> {
+    try {
+      await db.delete(brands).where(eq(brands.id, id));
+      return true;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error deleting brand:', error);
+      return super.deleteBrand(id);
+    }
+  }
+  async getShopsByBrandId(brandId: number): Promise<Shop[]> {
+    try {
+      return await db.select().from(shops).where(eq(shops.brandId, brandId));
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting shops by brand:', error);
+      return super.getShopsByBrandId(brandId);
+    }
+  }
+
   // Shop operations
   async getShop(id: number): Promise<Shop | undefined> {
     try {
@@ -3968,6 +4069,22 @@ class DrizzleStorage extends MemStorage {
     } catch (error) {
       console.error('[DrizzleStorage] Error getting trade-ins by assigned stores:', error);
       return super.getTradeInsByAssignedStores(shopIds);
+    }
+  }
+
+  async getTradeInsByBrandId(brandId: number): Promise<TradeIn[]> {
+    try {
+      const { inArray } = await import('drizzle-orm');
+      const brandShops = await db.select({ id: shops.id }).from(shops).where(eq(shops.brandId, brandId));
+      const brandShopIds = brandShops.map(s => s.id);
+      if (brandShopIds.length === 0) return [];
+      const brandUsers = await db.select({ id: users.id }).from(users).where(inArray(users.shopId, brandShopIds));
+      const userIds = brandUsers.map(u => u.id);
+      if (userIds.length === 0) return [];
+      return await db.select().from(tradeIns).where(inArray(tradeIns.userId, userIds)).orderBy(desc(tradeIns.createdAt));
+    } catch (error) {
+      console.error('[DrizzleStorage] Error getting trade-ins by brand:', error);
+      return super.getTradeInsByBrandId(brandId);
     }
   }
 

@@ -782,23 +782,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const role = req.session.user.role;
       const shopId = req.session.user.shopId;
       
-      // Admin and mid_admin see all trade-ins from their shop, store_managers see assigned stores, commercials see their own
+      // Data visibility by role:
+      // global_admin → all; brand_manager → all shops in their brand;
+      // admin/mid_admin → their shop; store_manager → assigned stores;
+      // manager → their shop; commercial → their own trade-ins
       let tradeIns;
-      if (role === 'admin' || role === 'mid_admin') {
-        // Shop-scoped admins see all trade-ins from their shop
+      const currentUser = await storage.getUser(userId);
+      const userBrandId = currentUser?.brandId;
+
+      if (role === 'global_admin') {
+        tradeIns = await storage.getAllTradeIns();
+      } else if (role === 'brand_manager' && userBrandId) {
+        tradeIns = await storage.getTradeInsByBrandId(userBrandId);
+      } else if (role === 'admin' || role === 'mid_admin') {
         if (shopId) {
           tradeIns = await storage.getTradeInsByShopId(shopId);
         } else {
-          // Global admin (shouldn't happen) sees all
           tradeIns = await storage.getAllTradeIns();
         }
       } else if (role === 'store_manager') {
-        // Store managers only see trade-ins from their assigned stores
-        const currentUser = await storage.getUser(userId);
         const assignedStores = (currentUser?.assignedStores as number[]) || [];
         tradeIns = await storage.getTradeInsByAssignedStores(assignedStores);
+      } else if (role === 'manager' && shopId) {
+        // Responsable Boutique sees their whole shop
+        tradeIns = await storage.getTradeInsByShopId(shopId);
       } else {
-        // Regular users and commercials see only their own trade-ins
+        // commercial sees only their own trade-ins
         tradeIns = await storage.getTradeInsByUserId(userId);
       }
       
@@ -2758,6 +2767,64 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
+  // ===== BRAND ROUTES =====
+
+  // GET /api/brands - List all brands (admin+)
+  app.get('/api/brands', authenticate, requireRole('brand_manager'), async (req: Request, res: Response) => {
+    try {
+      const allBrands = await storage.getAllBrands();
+      res.status(200).json({ ok: true, brands: allBrands });
+    } catch (error) {
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // POST /api/brands - Create a brand (global admin only)
+  app.post('/api/brands', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const { insertBrandSchema } = await import('@shared/schema');
+      const brandData = insertBrandSchema.parse(req.body);
+      const brand = await storage.createBrand(brandData);
+      res.status(201).json({ ok: true, brand });
+    } catch (error) {
+      res.status(400).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // PATCH /api/brands/:id - Update a brand (global admin only)
+  app.patch('/api/brands/:id', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const brand = await storage.updateBrand(id, req.body);
+      if (!brand) return res.status(404).json({ ok: false, error: 'Brand not found' });
+      res.status(200).json({ ok: true, brand });
+    } catch (error) {
+      res.status(400).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // DELETE /api/brands/:id - Delete a brand (global admin only)
+  app.delete('/api/brands/:id', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      await storage.deleteBrand(id);
+      res.status(200).json({ ok: true });
+    } catch (error) {
+      res.status(400).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
+  // GET /api/brands/:id/shops - Get shops for a brand
+  app.get('/api/brands/:id/shops', authenticate, requireRole('brand_manager'), async (req: Request, res: Response) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const brandShops = await storage.getShopsByBrandId(id);
+      res.status(200).json({ ok: true, shops: brandShops });
+    } catch (error) {
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // GET /api/shops - List all shops (global admin only)
   app.get('/api/shops', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
     try {
@@ -3305,9 +3372,9 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         shopId, // Use resolved shopId
       });
       
-      // Only allow creating commercial, manager, or store_manager roles
-      if (!['commercial', 'manager', 'store_manager'].includes(userData.role)) {
-        return res.status(400).json({ ok: false, error: 'Can only create commercial, manager, or store_manager users' });
+      // Only allow creating non-admin roles
+      if (!['commercial', 'manager', 'store_manager', 'brand_manager'].includes(userData.role)) {
+        return res.status(400).json({ ok: false, error: 'Can only create commercial, manager, store_manager, or brand_manager users' });
       }
       
       // If managerId is provided, verify the manager exists and belongs to the shop
@@ -3394,17 +3461,18 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       }
       
       // Prevent role elevation to admin or global_admin
-      if (updateData.role && !['commercial', 'manager', 'store_manager'].includes(updateData.role)) {
-        return res.status(400).json({ ok: false, error: 'Can only set role to commercial, manager, or store_manager' });
+      if (updateData.role && !['commercial', 'manager', 'store_manager', 'brand_manager'].includes(updateData.role)) {
+        return res.status(400).json({ ok: false, error: 'Can only set role to commercial, manager, store_manager, or brand_manager' });
       }
       
-      // Include timezone, assignedStores, shopId and working hours if provided
+      // Include timezone, assignedStores, shopId, brandId and working hours if provided
       const extraFields: Record<string, any> = {};
       if (req.body.timezone) extraFields.timezone = req.body.timezone;
       if (req.body.assignedStores !== undefined) extraFields.assignedStores = req.body.assignedStores;
       if (req.body.workingHoursStart !== undefined) extraFields.workingHoursStart = req.body.workingHoursStart;
       if (req.body.workingHoursEnd !== undefined) extraFields.workingHoursEnd = req.body.workingHoursEnd;
       if (req.body.shopId !== undefined) extraFields.shopId = req.body.shopId;
+      if (req.body.brandId !== undefined) extraFields.brandId = req.body.brandId;
       
       // Update user
       const updatedUser = await storage.updateUser(userId, { ...updateData, ...extraFields });

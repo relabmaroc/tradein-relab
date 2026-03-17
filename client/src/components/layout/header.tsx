@@ -35,6 +35,7 @@ import {
   PanelLeft,
   Headphones,
   Wrench,
+  Building2,
 } from "lucide-react";
 import {
   Sheet,
@@ -187,6 +188,15 @@ export default function Header() {
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
             <Link href="/admin/users-management">
               Utilisateurs
+            </Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
+      links.push(
+        <NavigationMenuItem key="admin-brands">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/admin/brands">
+              Marques
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -472,6 +482,14 @@ export default function Header() {
                 <div className="flex items-center">
                   <Users className="mr-2 h-4 w-4" />
                   Utilisateurs
+                </div>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/brands">
+                <div className="flex items-center">
+                  <Building2 className="mr-2 h-4 w-4" />
+                  Marques
                 </div>
               </Link>
             </DropdownMenuItem>

@@ -42,7 +42,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store } from "lucide-react";
+import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store, Building2 } from "lucide-react";
 
 const TIMEZONES = [
   { value: "Africa/Casablanca", label: "Casablanca (GMT+1)" },
@@ -77,8 +77,9 @@ const createUserSchema = z.object({
   username: z.string().min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères"),
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
-  role: z.enum(["commercial", "manager", "store_manager"]),
+  role: z.enum(["commercial", "manager", "store_manager", "brand_manager"]),
   shopId: z.number().optional(),
+  brandId: z.number().optional(),
   phone: z.string().optional(),
   timezone: z.string().default("Africa/Casablanca"),
   posSellerCode: z.string().max(50).optional(),
@@ -90,9 +91,10 @@ const createUserSchema = z.object({
 const updateUserSchema = z.object({
   username: z.string().min(3).optional(),
   email: z.string().email().optional(),
-  role: z.enum(["commercial", "manager", "store_manager"]).optional(),
+  role: z.enum(["commercial", "manager", "store_manager", "brand_manager"]).optional(),
   isActive: z.boolean().optional(),
   shopId: z.number().optional(),
+  brandId: z.number().optional(),
   phone: z.string().optional(),
   timezone: z.string().optional(),
   posSellerCode: z.string().max(50).optional(),
@@ -117,10 +119,16 @@ export default function UsersManagement() {
   });
 
   // Fetch boutiques
-  const { data: shopsData } = useQuery<{ ok: boolean; shops: { id: number; name: string }[] }>({
+  const { data: shopsData } = useQuery<{ ok: boolean; shops: { id: number; name: string; brandId?: number | null }[] }>({
     queryKey: ['/api/shops'],
   });
   const shops = shopsData?.shops || [];
+
+  // Fetch brands
+  const { data: brandsData } = useQuery<{ ok: boolean; brands: { id: number; name: string }[] }>({
+    queryKey: ['/api/brands'],
+  });
+  const brands = brandsData?.brands || [];
 
   const users = data?.users || [];
 
@@ -187,12 +195,13 @@ export default function UsersManagement() {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, data }: { userId: number; data: UpdateUserInput }) => {
-      const { posSellerCode, storeCode, timezone, workingHoursStart, workingHoursEnd, shopId, ...rest } = data;
+      const { posSellerCode, storeCode, timezone, workingHoursStart, workingHoursEnd, shopId, brandId, ...rest } = data;
       const payload: any = { ...rest };
       if (timezone) payload.timezone = timezone;
       if (workingHoursStart !== undefined) payload.workingHoursStart = workingHoursStart;
       if (workingHoursEnd !== undefined) payload.workingHoursEnd = workingHoursEnd;
       if (shopId !== undefined) payload.shopId = shopId;
+      if (brandId !== undefined) payload.brandId = brandId;
       if (posSellerCode !== undefined || storeCode !== undefined) {
         payload.buyerProfile = { posSellerCode, storeCode };
       }
@@ -267,9 +276,10 @@ export default function UsersManagement() {
     editForm.reset({
       username: user.username,
       email: user.email,
-      role: user.role as "commercial" | "manager" | "store_manager",
+      role: user.role as "commercial" | "manager" | "store_manager" | "brand_manager",
       isActive: user.isActive,
       shopId: user.shopId ?? undefined,
+      brandId: user.brandId ?? undefined,
       timezone: user.timezone || 'Africa/Casablanca',
       posSellerCode: user.buyerProfile?.posSellerCode || '',
       storeCode: user.buyerProfile?.storeCode || '',
@@ -374,8 +384,9 @@ export default function UsersManagement() {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="commercial">Commercial</SelectItem>
-                          <SelectItem value="manager">Manager</SelectItem>
+                          <SelectItem value="manager">Manager (Responsable Boutique)</SelectItem>
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
+                          <SelectItem value="brand_manager">Responsable Marque</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -408,6 +419,34 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                {brands.length > 0 && (
+                  <FormField
+                    control={createForm.control}
+                    name="brandId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Marque (Responsable Marque)</FormLabel>
+                        <Select
+                          onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
+                          value={field.value?.toString() ?? "none"}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Sélectionner une marque" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="none">— Sans marque —</SelectItem>
+                            {brands.map((b) => (
+                              <SelectItem key={b.id} value={b.id.toString()}>{b.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 <FormField
                   control={createForm.control}
                   name="timezone"
@@ -572,7 +611,12 @@ export default function UsersManagement() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      {user.shopId ? (
+                      {user.brandId ? (
+                        <span className="flex items-center gap-1 text-sm font-medium text-purple-700">
+                          <Building2 className="h-3 w-3" />
+                          {brands.find(b => b.id === user.brandId)?.name ?? `Marque #${user.brandId}`}
+                        </span>
+                      ) : user.shopId ? (
                         <span className="flex items-center gap-1 text-sm text-muted-foreground">
                           <Store className="h-3 w-3" />
                           {shops.find(s => s.id === user.shopId)?.name ?? `#${user.shopId}`}
@@ -707,8 +751,9 @@ export default function UsersManagement() {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="commercial">Commercial</SelectItem>
-                          <SelectItem value="manager">Manager</SelectItem>
+                          <SelectItem value="manager">Manager (Responsable Boutique)</SelectItem>
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
+                          <SelectItem value="brand_manager">Responsable Marque</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -741,6 +786,34 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                {brands.length > 0 && (
+                  <FormField
+                    control={editForm.control}
+                    name="brandId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Marque (Responsable Marque)</FormLabel>
+                        <Select
+                          onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
+                          value={field.value?.toString() ?? "none"}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Sélectionner une marque" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="none">— Sans marque —</SelectItem>
+                            {brands.map((b) => (
+                              <SelectItem key={b.id} value={b.id.toString()}>{b.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 <FormField
                   control={editForm.control}
                   name="timezone"

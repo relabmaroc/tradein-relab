@@ -2,6 +2,13 @@ import { pgTable, text, serial, integer, boolean, timestamp, json, real, jsonb, 
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Brand model - Groups multiple shops under one brand/franchise
+export const brands = pgTable("brands", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Shop (tenant) model - Multi-tenant support
 export const shops = pgTable("shops", {
   id: serial("id").primaryKey(),
@@ -13,6 +20,7 @@ export const shops = pgTable("shops", {
   credits: integer("credits").notNull().default(0), // Shop-level credits (migrated from user-level)
   currency: text("currency").notNull().default("EUR"), // Currency code (EUR, DHS, etc.)
   stripeCustomerId: text("stripe_customer_id"), // Stripe customer ID for billing
+  brandId: integer("brand_id").references(() => brands.id, { onDelete: "set null" }), // Brand this shop belongs to
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -79,6 +87,7 @@ export const users = pgTable("users", {
   phone: text("phone"),
   role: text("role").notNull().default("commercial"), // commercial, manager, admin, global_admin, store_manager
   shopId: integer("shop_id").references(() => shops.id, { onDelete: "set null" }), // Shop/tenant association
+  brandId: integer("brand_id").references(() => brands.id, { onDelete: "set null" }), // Brand association for brand managers
   managerId: integer("manager_id").references((): any => users.id, { onDelete: "set null" }), // Reporting hierarchy
   credits: integer("credits").notNull().default(0),
   creditsUsed: integer("credits_used").notNull().default(0), // Track individual user credit consumption
@@ -244,6 +253,13 @@ export const creditTransactions = pgTable("credit_transactions", {
 });
 
 // Insert schemas
+export const insertBrandSchema = createInsertSchema(brands).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertBrand = z.infer<typeof insertBrandSchema>;
+export type Brand = typeof brands.$inferSelect;
+
 export const insertShopSchema = createInsertSchema(shops).omit({
   id: true,
   createdAt: true,

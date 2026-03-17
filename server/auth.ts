@@ -149,10 +149,11 @@ export async function currentUser(req: Request, res: Response, next: NextFunctio
  * // Route accessible uniquement aux admins
  * router.post('/admin/config', authenticate, requireRole('admin'), handler);
  */
-export function requireRole(role: 'commercial' | 'manager' | 'admin' | 'global_admin') {
+export function requireRole(role: 'commercial' | 'manager' | 'brand_manager' | 'admin' | 'global_admin') {
   const roleHierarchy: Record<string, string[]> = {
-    'commercial': ['commercial', 'manager', 'admin', 'global_admin'],
-    'manager': ['manager', 'admin', 'global_admin'],
+    'commercial': ['commercial', 'manager', 'brand_manager', 'admin', 'global_admin'],
+    'manager': ['manager', 'brand_manager', 'admin', 'global_admin'],
+    'brand_manager': ['brand_manager', 'admin', 'global_admin'],
     'admin': ['admin', 'global_admin'],
     'global_admin': ['global_admin']
   };

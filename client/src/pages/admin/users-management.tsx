@@ -386,7 +386,7 @@ export default function UsersManagement() {
                           <SelectItem value="commercial">Commercial</SelectItem>
                           <SelectItem value="manager">Manager (Responsable Boutique)</SelectItem>
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
-                          <SelectItem value="brand_manager">Responsable Marque</SelectItem>
+                          <SelectItem value="brand_manager">Top Management Team</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -425,7 +425,7 @@ export default function UsersManagement() {
                     name="brandId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Marque (Responsable Marque)</FormLabel>
+                        <FormLabel>Marque (Top Management Team)</FormLabel>
                         <Select
                           onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
                           value={field.value?.toString() ?? "none"}
@@ -606,8 +606,9 @@ export default function UsersManagement() {
                     <TableCell className="font-medium">{user.username}</TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
-                      <Badge variant={user.role === 'manager' ? 'default' : 'secondary'}>
-                        {user.role === 'manager' ? 'Manager' : 'Commercial'}
+                      <Badge variant={user.role === 'brand_manager' ? 'outline' : user.role === 'manager' || user.role === 'store_manager' ? 'default' : 'secondary'}
+                        className={user.role === 'brand_manager' ? 'border-purple-400 text-purple-700 bg-purple-50' : ''}>
+                        {user.role === 'brand_manager' ? 'Top Management Team' : user.role === 'store_manager' ? 'Store Manager' : user.role === 'manager' ? 'Manager' : 'Commercial'}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -753,7 +754,7 @@ export default function UsersManagement() {
                           <SelectItem value="commercial">Commercial</SelectItem>
                           <SelectItem value="manager">Manager (Responsable Boutique)</SelectItem>
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
-                          <SelectItem value="brand_manager">Responsable Marque</SelectItem>
+                          <SelectItem value="brand_manager">Top Management Team</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -792,7 +793,7 @@ export default function UsersManagement() {
                     name="brandId"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Marque (Responsable Marque)</FormLabel>
+                        <FormLabel>Marque (Top Management Team)</FormLabel>
                         <Select
                           onValueChange={(v) => field.onChange(v === "none" ? undefined : Number(v))}
                           value={field.value?.toString() ?? "none"}

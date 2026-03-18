@@ -2902,7 +2902,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         FROM users u
         LEFT JOIN trade_ins t ON t.user_id = u.id ${dateFilter}
         WHERE u.shop_id IN (${shopIdsSql})
-          AND u.role IN ('commercial', 'manager', 'store_manager')
+          AND u.role = 'commercial'
         GROUP BY u.id, u.username, u.role, u.shop_id
         ORDER BY "totalTradeIns" DESC
       `);
@@ -3019,7 +3019,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         FROM users u
         LEFT JOIN trade_ins t ON t.user_id = u.id ${dateFilter}
         WHERE u.shop_id IN (${shopIdsSql})
-          AND u.role IN ('commercial', 'manager', 'store_manager')
+          AND u.role = 'commercial'
         GROUP BY u.id, u.username, u.role, u.shop_id
         ORDER BY "totalTradeIns" DESC
       `);

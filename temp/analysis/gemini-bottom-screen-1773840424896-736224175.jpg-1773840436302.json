@@ -1,0 +1,28 @@
+{
+  "color_verification": {
+    "detected_color": "Gris foncé / Noir",
+    "color_match": false,
+    "mismatch_warning": null
+  },
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus. Une texture très fine, en lignes parallèles (brossage), est visible sur les bords et la surface plane. L'absence d'effet miroir ou de reflets vifs et réguliers écarte l'acier inoxydable poli et l'aluminium anodisé.",
+  "overall_grade": "B",
+  "grade_justification": "Le bas du téléphone présente plusieurs micro-rayures superficielles visibles sous lumière rasante, notamment une marque plus prononcée sur le bord incurvé gauche. Cependant, il n'y a pas d'impacts, d'enfoncements, de décoloration ou d'usure significative de la finition.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures superficielles sur la tranche inférieure et une marque plus visible sur le bord incurvé gauche.",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition brossée est globalement intacte, sans signes d'usure majeure, d'écaillage ou d'altération de la peinture, hormis les micro-rayures superficielles.",
+  "port_condition": "Le port de charge est propre et ne présente pas de signes d'usure excessive, de rayures profondes ou d'oxydation.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres et dégagées, sans obstruction visible ni déformation.",
+  "microphone_condition": "Le microphone (petit trou) semble propre et non obstrué.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le matériau est clairement du titane brossé, ce qui a été pris en compte pour ne pas considérer les traces de doigts ou les reflets huileux comme des défauts. Les rayures sont superficielles et n'altèrent pas profondément la finition.",
+  "executionTime": 11403,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773840424896-736224175.jpg"
+}

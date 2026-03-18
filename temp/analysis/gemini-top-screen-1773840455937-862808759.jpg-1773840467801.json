@@ -1,0 +1,27 @@
+{
+  "color_verification": {
+    "detected_color": "Gris très foncé / Noir (Titanium Black)",
+    "color_match": null,
+    "mismatch_warning": null
+  },
+  "material": "titane brossé",
+  "material_justification": "La surface de la tranche supérieure présente un aspect mat avec des reflets diffus, ce qui est caractéristique du titane brossé. Elle ne montre pas l'effet miroir de l'acier inoxydable poli ni la surface satinée ou brillante de l'aluminium anodisé. La teinte gris foncé est également cohérente avec les finitions en titane.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche supérieure du téléphone est en parfait état. Aucune rayure, fissure, décoloration, enfoncement ou signe d'usure n'est visible sur le cadre en titane brossé. La finition est parfaitement uniforme et intacte.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition mate est intacte, sans aucune altération, abrasion ou perte de couleur visible.",
+  "mic_condition": "Les ouvertures des microphones ne sont pas clairement visibles en détail, mais la zone générale est propre et sans dommage apparent.",
+  "sensors_condition": "Les capteurs ne sont pas clairement visibles, mais la zone générale de la tranche supérieure est propre et sans dommage apparent.",
+  "antenna_lines_condition": "Les lignes d'antenne ne sont pas clairement visibles, mais la surface du cadre est lisse et uniforme, sans aucune altération visible.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'image est légèrement floue sur les détails très fins de la tranche, mais l'aspect général est excellent. L'identification du titane brossé est basée sur la texture mate et les reflets diffus observés.",
+  "executionTime": 11612,
+  "partType": "top",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773840455937-862808759.jpg"
+}

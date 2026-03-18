@@ -1,0 +1,26 @@
+{
+  "color_verification": {
+    "detected_color": "Gris foncé / Noir",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "aluminium",
+  "material_justification": "La surface présente un aspect satiné avec des reflets réguliers, sans la texture brossée distincte du titane ni l'effet miroir de l'acier inoxydable poli. La teinte gris foncé est cohérente avec l'aluminium anodisé.",
+  "overall_grade": "B",
+  "grade_justification": "Le côté droit du téléphone présente plusieurs micro-rayures visibles et quelques rayures fines sur la tranche, notamment autour du bouton power. Il n'y a pas de dommages profonds, de fissures ou de décoloration majeure, mais l'état n'est pas parfait.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures et quelques rayures fines sont visibles sur la tranche, particulièrement sur la partie supérieure et autour du bouton power.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition anodisée présente des signes d'usure sous forme de micro-rayures et de rayures fines, mais la couleur générale est uniforme et sans altération majeure.",
+  "button_condition": "Le bouton power est en bon état, sans dommage visible, et semble fonctionner correctement.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres et intactes, sans altération ni dommage.",
+  "protective_film": "Absent",
+  "assessment_notes": "La surface présente une texture satinée typique de l'aluminium anodisé. Les marques observées sont des rayures superficielles et non des traces temporaires (doigts, huile). L'évaluation tient compte de la lumière rasante qui peut accentuer les micro-rayures.",
+  "executionTime": 9948,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773840442321-503373752.jpg"
+}

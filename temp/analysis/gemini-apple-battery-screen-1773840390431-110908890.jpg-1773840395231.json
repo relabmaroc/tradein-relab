@@ -1,0 +1,11 @@
+{
+  "battery_health_percentage": 76,
+  "battery_condition": "Service Recommended",
+  "optimized_charging": true,
+  "maximum_capacity": "76%",
+  "extraction_confidence": "high",
+  "notes": null,
+  "executionTime": 4773,
+  "partType": "apple-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773840390431-110908890.jpg"
+}

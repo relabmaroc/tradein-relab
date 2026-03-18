@@ -3874,6 +3874,46 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
+  // PATCH /api/shop/users/bulk - Bulk update multiple users (shop admin)
+  app.patch('/api/shop/users/bulk', authenticate, async (req: Request, res: Response) => {
+    try {
+      if (req.user!.role !== 'admin') {
+        return res.status(403).json({ ok: false, error: 'Access denied.' });
+      }
+      const { userIds, updates } = req.body as { userIds: number[]; updates: Record<string, any> };
+      if (!Array.isArray(userIds) || userIds.length === 0) {
+        return res.status(400).json({ ok: false, error: 'userIds doit être un tableau non-vide.' });
+      }
+      if (!updates || typeof updates !== 'object') {
+        return res.status(400).json({ ok: false, error: 'updates requis.' });
+      }
+      // Strip dangerous / non-bulk-editable fields
+      const allowedFields = ['workingHoursStart', 'workingHoursEnd', 'timezone', 'role', 'shopId', 'isActive'];
+      const safeUpdates: Record<string, any> = {};
+      for (const k of allowedFields) {
+        if (updates[k] !== undefined && updates[k] !== '') safeUpdates[k] = updates[k];
+      }
+      if (Object.keys(safeUpdates).length === 0) {
+        return res.status(400).json({ ok: false, error: 'Aucun champ à mettre à jour.' });
+      }
+      // Prevent role elevation
+      if (safeUpdates.role && !['commercial', 'manager', 'store_manager', 'brand_manager'].includes(safeUpdates.role)) {
+        return res.status(400).json({ ok: false, error: 'Rôle invalide.' });
+      }
+      let updatedCount = 0;
+      for (const userId of userIds) {
+        const user = await storage.getUser(userId);
+        if (!user || ['admin', 'global_admin'].includes(user.role)) continue;
+        if (user.id === req.user!.id && safeUpdates.isActive === false) continue; // no self-deactivation
+        await storage.updateUser(userId, safeUpdates);
+        updatedCount++;
+      }
+      res.json({ ok: true, updatedCount });
+    } catch (error) {
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // PATCH /api/shop/users/:userId - Update user in current user's shop (shop admin)
   app.patch('/api/shop/users/:userId', authenticate, async (req: Request, res: Response) => {
     try {

@@ -42,7 +42,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store, Building2, Upload, Download, FileSpreadsheet, CheckCircle2, XCircle } from "lucide-react";
+import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store, Building2, Upload, Download, FileSpreadsheet, CheckCircle2, XCircle, Users, Settings2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const TIMEZONES = [
   { value: "Africa/Casablanca", label: "Casablanca (GMT+1)" },
@@ -107,8 +108,18 @@ const updateUserSchema = z.object({
   workingHoursEnd: z.string().regex(TIME_REGEX, "Format HH:mm requis").optional(),
 });
 
+const bulkEditSchema = z.object({
+  timezone: z.string().optional(),
+  workingHoursStart: z.string().regex(TIME_REGEX, "Format HH:mm").optional().or(z.literal('')),
+  workingHoursEnd: z.string().regex(TIME_REGEX, "Format HH:mm").optional().or(z.literal('')),
+  role: z.enum(["commercial", "manager", "store_manager", "brand_manager", ""]).optional(),
+  shopId: z.number().optional(),
+  isActive: z.enum(["true", "false", ""]).optional(),
+});
+
 type CreateUserInput = z.infer<typeof createUserSchema>;
 type UpdateUserInput = z.infer<typeof updateUserSchema>;
+type BulkEditInput = z.infer<typeof bulkEditSchema>;
 
 export default function UsersManagement() {
   const { user: currentUser } = useAuth();
@@ -124,6 +135,40 @@ export default function UsersManagement() {
   const [importResults, setImportResults] = useState<null | { total: number; successCount: number; errorCount: number; results: { row: number; username: string; status: 'ok' | 'error'; error?: string }[] }>(null);
   const [isImportResultsOpen, setIsImportResultsOpen] = useState(false);
   const importFileRef = useRef<HTMLInputElement>(null);
+
+  // Bulk selection
+  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
+  const [isBulkEditOpen, setIsBulkEditOpen] = useState(false);
+
+  const bulkEditForm = useForm<BulkEditInput>({
+    resolver: zodResolver(bulkEditSchema),
+    defaultValues: { timezone: '', workingHoursStart: '', workingHoursEnd: '', role: '', isActive: '' },
+  });
+
+  const bulkUpdateMutation = useMutation({
+    mutationFn: async (data: BulkEditInput) => {
+      const updates: Record<string, any> = {};
+      if (data.timezone) updates.timezone = data.timezone;
+      if (data.workingHoursStart) updates.workingHoursStart = data.workingHoursStart;
+      if (data.workingHoursEnd) updates.workingHoursEnd = data.workingHoursEnd;
+      if (data.role) updates.role = data.role;
+      if (data.shopId) updates.shopId = data.shopId;
+      if (data.isActive === 'true') updates.isActive = true;
+      if (data.isActive === 'false') updates.isActive = false;
+      const res = await apiRequest('PATCH', '/api/shop/users/bulk', { userIds: selectedUserIds, updates });
+      return res.json();
+    },
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/shop/users'] });
+      setIsBulkEditOpen(false);
+      setSelectedUserIds([]);
+      bulkEditForm.reset({ timezone: '', workingHoursStart: '', workingHoursEnd: '', role: '', isActive: '' });
+      toast({ title: "Modification en masse", description: `${result.updatedCount} utilisateur(s) mis à jour.` });
+    },
+    onError: (err: any) => {
+      toast({ title: "Erreur", description: err.message, variant: "destructive" });
+    },
+  });
 
   const handleTemplateDownload = () => {
     window.location.href = '/api/shop/users/import-template';
@@ -735,10 +780,42 @@ export default function UsersManagement() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Liste des utilisateurs</CardTitle>
-          <CardDescription>
-            {users.length} utilisateur{users.length > 1 ? 's' : ''} dans votre boutique
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Liste des utilisateurs</CardTitle>
+              <CardDescription>
+                {users.length} utilisateur{users.length > 1 ? 's' : ''} dans votre boutique
+              </CardDescription>
+            </div>
+            {selectedUserIds.length > 0 && (
+              <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
+                <Users className="h-4 w-4 text-blue-600" />
+                <span className="text-sm font-medium text-blue-800">
+                  {selectedUserIds.length} sélectionné{selectedUserIds.length > 1 ? 's' : ''}
+                </span>
+                <Button
+                  size="sm"
+                  variant="default"
+                  className="h-7 bg-blue-600 hover:bg-blue-700 text-white ml-1"
+                  onClick={() => {
+                    bulkEditForm.reset({ timezone: '', workingHoursStart: '', workingHoursEnd: '', role: '', isActive: '' });
+                    setIsBulkEditOpen(true);
+                  }}
+                >
+                  <Settings2 className="h-3 w-3 mr-1" />
+                  Modifier en masse
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 text-blue-600 hover:text-blue-800 hover:bg-blue-100"
+                  onClick={() => setSelectedUserIds([])}
+                >
+                  Désélectionner
+                </Button>
+              </div>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -753,6 +830,14 @@ export default function UsersManagement() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10">
+                    <Checkbox
+                      checked={users.length > 0 && selectedUserIds.length === users.length}
+                      onCheckedChange={(checked) =>
+                        setSelectedUserIds(checked ? users.map(u => u.id) : [])
+                      }
+                    />
+                  </TableHead>
                   <TableHead>Nom d'utilisateur</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Rôle</TableHead>
@@ -764,7 +849,21 @@ export default function UsersManagement() {
               </TableHeader>
               <TableBody>
                 {users.map((user) => (
-                  <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
+                  <TableRow
+                    key={user.id}
+                    data-testid={`row-user-${user.id}`}
+                    className={selectedUserIds.includes(user.id) ? 'bg-blue-50' : ''}
+                  >
+                    <TableCell>
+                      <Checkbox
+                        checked={selectedUserIds.includes(user.id)}
+                        onCheckedChange={(checked) =>
+                          setSelectedUserIds(prev =>
+                            checked ? [...prev, user.id] : prev.filter(id => id !== user.id)
+                          )
+                        }
+                      />
+                    </TableCell>
                     <TableCell className="font-medium">{user.username}</TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
@@ -1126,6 +1225,179 @@ export default function UsersManagement() {
               </form>
             </Form>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Edit Dialog */}
+      <Dialog open={isBulkEditOpen} onOpenChange={setIsBulkEditOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Settings2 className="h-5 w-5 text-blue-600" />
+              Modification en masse
+            </DialogTitle>
+            <DialogDescription>
+              Appliquer des changements aux <strong>{selectedUserIds.length}</strong> utilisateur(s) sélectionné(s).
+              Seuls les champs remplis seront modifiés.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...bulkEditForm}>
+            <form
+              onSubmit={bulkEditForm.handleSubmit((data) => bulkUpdateMutation.mutate(data))}
+              className="space-y-4"
+            >
+              <div className="border rounded-lg p-3 space-y-3 bg-gray-50">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Rôle et boutique</p>
+                <FormField
+                  control={bulkEditForm.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Rôle</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Ne pas modifier" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">Ne pas modifier</SelectItem>
+                          <SelectItem value="commercial">Commercial</SelectItem>
+                          <SelectItem value="manager">Manager</SelectItem>
+                          <SelectItem value="store_manager">Store Manager</SelectItem>
+                          <SelectItem value="brand_manager">Top Management Team</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={bulkEditForm.control}
+                  name="shopId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Boutique</FormLabel>
+                      <Select
+                        onValueChange={(v) => field.onChange(v ? parseInt(v) : undefined)}
+                        value={field.value?.toString() || ''}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Ne pas modifier" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">Ne pas modifier</SelectItem>
+                          {shops.map((shop) => (
+                            <SelectItem key={shop.id} value={shop.id.toString()}>
+                              {shop.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="border rounded-lg p-3 space-y-3 bg-gray-50">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Horaires et fuseau</p>
+                <FormField
+                  control={bulkEditForm.control}
+                  name="timezone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Fuseau horaire</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Ne pas modifier" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">Ne pas modifier</SelectItem>
+                          {TIMEZONES.map((tz) => (
+                            <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField
+                    control={bulkEditForm.control}
+                    name="workingHoursStart"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Heure début</FormLabel>
+                        <FormControl>
+                          <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={bulkEditForm.control}
+                    name="workingHoursEnd"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Heure fin</FormLabel>
+                        <FormControl>
+                          <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="border rounded-lg p-3 bg-gray-50">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Statut du compte</p>
+                <FormField
+                  control={bulkEditForm.control}
+                  name="isActive"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Statut</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Ne pas modifier" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="">Ne pas modifier</SelectItem>
+                          <SelectItem value="true">Activer</SelectItem>
+                          <SelectItem value="false">Bloquer</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setIsBulkEditOpen(false)}>
+                  Annuler
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={bulkUpdateMutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  {bulkUpdateMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Appliquer aux {selectedUserIds.length} utilisateur(s)
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

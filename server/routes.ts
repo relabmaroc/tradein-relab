@@ -2867,6 +2867,9 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
       const toNum = (v: any) => Number(v ?? 0);
 
+      // shopIds are integers from DB — safe to embed directly as raw SQL
+      const shopIdsSql = sqlTag.raw(shopIds.join(', '));
+
       // Trade-in stats per shop
       const shopStats: any[] = await db.execute(sqlTag`
         SELECT
@@ -2879,7 +2882,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
           MAX(t.created_at) AS "lastTradeIn"
         FROM users u
         LEFT JOIN trade_ins t ON t.user_id = u.id ${dateFilter}
-        WHERE u.shop_id = ANY(${shopIds}::int[])
+        WHERE u.shop_id IN (${shopIdsSql})
         GROUP BY u.shop_id
       `);
 
@@ -2898,7 +2901,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
           MAX(t.created_at) AS "lastTradeIn"
         FROM users u
         LEFT JOIN trade_ins t ON t.user_id = u.id ${dateFilter}
-        WHERE u.shop_id = ANY(${shopIds}::int[])
+        WHERE u.shop_id IN (${shopIdsSql})
           AND u.role IN ('commercial', 'manager', 'store_manager')
         GROUP BY u.id, u.username, u.role, u.shop_id
         ORDER BY "totalTradeIns" DESC

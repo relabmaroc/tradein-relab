@@ -3966,30 +3966,44 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         }
       }
       
-      // Generate password setup token (24h expiry) and set a temporary random password
-      const setupToken = crypto.randomBytes(32).toString('hex');
-      const setupExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
-      const tempPassword = crypto.randomBytes(16).toString('hex');
-      
+      const { hashPassword } = await import('./auth');
+      const providedPassword = req.body.password as string | undefined;
+
+      let finalPassword: string;
+      let setupToken: string | null = null;
+      let setupExpiry: Date | null = null;
+
+      if (providedPassword && providedPassword.trim().length > 0) {
+        // Admin provided a password — use it directly (hashed)
+        finalPassword = hashPassword(providedPassword.trim());
+      } else {
+        // No password provided — generate a temp one and send setup email
+        setupToken = crypto.randomBytes(32).toString('hex');
+        setupExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        finalPassword = crypto.randomBytes(16).toString('hex');
+      }
+
       const newUser = await storage.createUser({
         ...userData,
-        password: tempPassword, // Will be replaced when user sets their password
-        passwordSetupToken: setupToken,
-        passwordSetupTokenExpiry: setupExpiry,
+        password: finalPassword,
+        passwordSetupToken: setupToken as any,
+        passwordSetupTokenExpiry: setupExpiry as any,
         timezone: (req.body.timezone as string) || 'Africa/Casablanca',
         assignedStores: req.body.assignedStores || [],
         workingHoursStart: (req.body.workingHoursStart as string) || '00:00',
         workingHoursEnd: (req.body.workingHoursEnd as string) || '23:59',
       });
-      
-      // Send password setup email (non-blocking)
-      const shop = await storage.getShop(shopId);
-      sendPasswordSetupEmail(
-        newUser.email,
-        newUser.username,
-        setupToken,
-        shop?.name
-      ).catch((err: Error) => console.error('[CreateUser] Email send failed:', err));
+
+      // Send password setup email only when no password was provided
+      if (setupToken) {
+        const shop = await storage.getShop(shopId);
+        sendPasswordSetupEmail(
+          newUser.email,
+          newUser.username,
+          setupToken,
+          shop?.name
+        ).catch((err: Error) => console.error('[CreateUser] Email send failed:', err));
+      }
       
       // Remove password from response
       const { password, passwordSetupToken, ...userWithoutSensitive } = newUser;
@@ -3997,8 +4011,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       res.status(201).json({
         ok: true,
         user: userWithoutSensitive,
-        message: 'User created successfully. A password setup email has been sent.',
-        setupUrl: `/setup-password?token=${setupToken}`, // Included for dev/testing fallback
+        message: providedPassword ? 'Utilisateur créé avec succès.' : 'Utilisateur créé. Un email de configuration a été envoyé.',
+        ...(setupToken ? { setupUrl: `/setup-password?token=${setupToken}` } : {}),
       });
     } catch (error) {
       if (error instanceof ZodError) {
@@ -4086,6 +4100,14 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       // Prevent role elevation to admin or global_admin
       if (updateData.role && !['commercial', 'manager', 'store_manager', 'brand_manager'].includes(updateData.role)) {
         return res.status(400).json({ ok: false, error: 'Can only set role to commercial, manager, store_manager, or brand_manager' });
+      }
+
+      // Hash password if provided
+      if (updateData.password && updateData.password.trim().length > 0) {
+        const { hashPassword } = await import('./auth');
+        updateData.password = hashPassword(updateData.password.trim());
+      } else {
+        delete updateData.password;
       }
       
       // Include timezone, assignedStores, shopId, brandId and working hours if provided

@@ -3623,6 +3623,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         timezone: string; phone?: string; workingHoursStart: string; workingHoursEnd: string;
         posSellerCode?: string; storeCode?: string; rib?: string; orangeMoneyNumber?: string;
         rowNum: number;
+        isBDD?: boolean; // BDD format: boutique introuvable = warning, pas échec
       };
 
       const normRows: NormRow[] = [];
@@ -3678,7 +3679,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
             workingHoursStart: '00:00', workingHoursEnd: '23:59',
             posSellerCode, storeCode: ctxStoreCode || undefined, rib,
             orangeMoneyNumber: undefined,
-            rowNum,
+            rowNum, isBDD: true,
           });
         }
       } else {
@@ -3709,7 +3710,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       for (let i = 0; i < normRows.length; i++) {
         const { username, email, role, shopName: shopNameRaw, brandName: brandNameRaw,
                 timezone, phone, workingHoursStart, workingHoursEnd,
-                posSellerCode, storeCode, rib, orangeMoneyNumber, rowNum } = normRows[i];
+                posSellerCode, storeCode, rib, orangeMoneyNumber, rowNum, isBDD } = normRows[i];
         try {
           if (!username || !email) {
             results.push({ row: rowNum, username: username || '?', status: 'error', error: 'username et email requis' });
@@ -3722,13 +3723,28 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
           // Resolve shopId
           let shopId: number | undefined;
+          let shopWarning: string | undefined;
           if (shopNameRaw) {
-            const shop = allShops.find(s => s.name.toLowerCase() === shopNameRaw.toLowerCase());
-            if (!shop) {
+            // 1) Try exact name match
+            let shop = allShops.find(s => s.name.toLowerCase() === shopNameRaw.toLowerCase());
+            // 2) For BDD format: also try partial name match or storeCode match
+            if (!shop && isBDD) {
+              shop = allShops.find(s => s.name.toLowerCase().includes(shopNameRaw.toLowerCase()) || shopNameRaw.toLowerCase().includes(s.name.toLowerCase()));
+            }
+            if (!shop && isBDD && storeCode) {
+              shop = allShops.find(s => String((s as any).storeCode || '').toLowerCase() === storeCode.toLowerCase());
+            }
+            if (shop) {
+              shopId = shop.id;
+            } else if (isBDD) {
+              // BDD format: boutique non trouvée → utilise la boutique de l'admin par défaut, log un avertissement
+              shopId = req.user!.shopId ?? undefined;
+              shopWarning = `Boutique "${shopNameRaw}" non trouvée, rattaché à la boutique par défaut`;
+            } else {
+              // Internal format: boutique obligatoire
               results.push({ row: rowNum, username, status: 'error', error: `Boutique introuvable: "${shopNameRaw}"` });
               continue;
             }
-            shopId = shop.id;
           } else {
             shopId = req.user!.shopId ?? undefined;
           }
@@ -3775,7 +3791,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
           sendPasswordSetupEmail(newUser.email, newUser.username, setupToken, shop?.name)
             .catch((err: Error) => console.error('[ImportUser] Email failed:', err));
 
-          results.push({ row: rowNum, username, status: 'ok' });
+          results.push({ row: rowNum, username, status: 'ok', ...(shopWarning ? { error: shopWarning } : {}) });
         } catch (err: any) {
           results.push({ row: rowNum, username: username || '?', status: 'error', error: err.message });
         }

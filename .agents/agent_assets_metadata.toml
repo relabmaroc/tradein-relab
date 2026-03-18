@@ -6,3 +6,9 @@ id = "yqvw4rIwgU3A0ojQVs21C"
 uri = "file://contrat_orange_exemple.pdf"
 type = "pdf"
 title = "Exemple contrat — iPhone 13 Pro avec codes POS"
+
+[[outputs]]
+id = "A54-whTds_-B1NEEXYfjF"
+uri = "file://contrat_example.pdf"
+type = "pdf"
+title = "Contrat de rachat — BERRADA MOHAMED (iPhone 14 Pro Max, 6 000 MAD)"

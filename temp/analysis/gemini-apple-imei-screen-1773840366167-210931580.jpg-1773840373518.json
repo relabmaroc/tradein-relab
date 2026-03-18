@@ -1,0 +1,11 @@
+{
+  "imei_number": "354828357468210",
+  "imei2": "354828358539910",
+  "meid": null,
+  "iccid": "8933150023081939625",
+  "extraction_confidence": "high",
+  "notes": "Two ICCID numbers are visible, one for each SIM. The primary ICCID is extracted. The second ICCID is 8921200384000386230.",
+  "executionTime": 7218,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773840366167-210931580.jpg"
+}

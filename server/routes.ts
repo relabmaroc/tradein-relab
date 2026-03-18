@@ -2958,11 +2958,16 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const currentUser = await storage.getUser(sessionUser!.id);
       const assignedStores: number[] = (currentUser?.assignedStores as number[]) || [];
 
-      // Admin/global_admin can see all shops; manager sees only assigned
+      // Determine shop scope:
+      // - admin/global_admin → all shops
+      // - store_manager → only their own shopId
+      // - manager → their assignedStores
       let shopIds: number[];
       if (['admin', 'global_admin'].includes(role)) {
         const allShops = await storage.getAllShops({ limit: 1000 });
         shopIds = allShops.items.map((s: any) => s.id);
+      } else if (role === 'store_manager') {
+        shopIds = currentUser?.shopId ? [currentUser.shopId] : [];
       } else {
         shopIds = assignedStores;
       }

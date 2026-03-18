@@ -582,6 +582,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Buyer Profile Routes
+  const REFURB_TECH_PROFILE = {
+    companyName: 'Refurb Tech Sarl',
+    ice: '003073462000026',
+    address: {
+      line1: '46 boulevard zerktouni',
+      line2: '',
+      postalCode: '',
+      city: 'Casablanca',
+      country: 'Maroc',
+    },
+    signerName: '',
+    signerTitle: '',
+  };
+
   app.get('/api/user/profile/buyer', authenticate, async (req: Request, res: Response) => {
     try {
       const userId = req.session.user.id;
@@ -593,35 +607,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const isAdmin = ['admin', 'global_admin'].includes((user as any).role);
 
-      // 1. Admin's own buyer profile (the global config for the company)
-      let companyProfile = (user as any).buyerProfile || null;
-
-      // 2. If not admin (or admin without profile), try the shop's buyer profile
-      if (!companyProfile) {
-        const shop = (user as any).shopId ? await storage.getShop((user as any).shopId) : null;
-        companyProfile = (shop as any)?.buyerProfile || null;
-      }
-
-      // 3. Global fallback: find the first admin user who has a buyerProfile configured
-      if (!companyProfile) {
-        const allUsers = await storage.getAllUsersForAdmin({ role: 'admin' });
-        const adminWithProfile = allUsers.find((u: any) => u.buyerProfile);
-        if (!adminWithProfile) {
-          const allGlobalAdmins = await storage.getAllUsersForAdmin({ role: 'global_admin' });
-          const globalAdminWithProfile = allGlobalAdmins.find((u: any) => u.buyerProfile);
-          companyProfile = (globalAdminWithProfile as any)?.buyerProfile || null;
-        } else {
-          companyProfile = (adminWithProfile as any)?.buyerProfile || null;
-        }
-      }
-
-      const mergedProfile = companyProfile ? {
-        ...companyProfile,
-        posSellerCode: (user as any).posSellerCode || companyProfile.posSellerCode || null,
-        storeCode: (user as any).storeCode || companyProfile.storeCode || null,
-        rib: (user as any).rib || companyProfile.rib || null,
-        orangeMoneyNumber: (user as any).orangeMoneyNumber || companyProfile.orangeMoneyNumber || null,
-      } : null;
+      const mergedProfile = {
+        ...REFURB_TECH_PROFILE,
+        posSellerCode: (user as any).posSellerCode || null,
+        storeCode: (user as any).storeCode || null,
+        rib: (user as any).rib || null,
+        orangeMoneyNumber: (user as any).orangeMoneyNumber || null,
+      };
 
       res.status(200).json({ buyerProfile: mergedProfile, isAdmin });
     } catch (error) {

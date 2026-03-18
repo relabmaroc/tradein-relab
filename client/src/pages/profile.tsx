@@ -5,20 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { useAuth } from "@/components/auth/auth-provider";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { buyerProfileInsertSchema, BuyerProfileInsert, BuyerProfile } from "@shared/schema";
-import { zodResolver } from "@hookform/resolvers/zod";
 import {
   User,
   Mail,
   Calendar,
   Briefcase,
   CheckCircle,
-  AlertCircle,
   Loader2,
   Edit,
   CreditCard,
@@ -41,52 +37,18 @@ const TIMEZONES = [
   { value: "UTC", label: "UTC (GMT+0)" },
 ];
 
-const ADMIN_ROLES = ['admin', 'global_admin'];
-
 export default function Profile() {
   const { toast } = useToast();
   const { user } = useAuth();
-  const isAdmin = ADMIN_ROLES.includes((user as any)?.role);
-  const [isEditingBuyerProfile, setIsEditingBuyerProfile] = useState(false);
   const [isEditingPosCodes, setIsEditingPosCodes] = useState(false);
 
-  const { data: buyerProfileData, isLoading: isBuyerProfileLoading } = useQuery<{ buyerProfile: BuyerProfile | null; isAdmin: boolean }>({
+  const { data: buyerProfileData } = useQuery<{ buyerProfile: any | null }>({
     queryKey: ['/api/user/profile/buyer'],
     retry: 1
   });
 
-  const buyerProfile = buyerProfileData?.buyerProfile;
-  const posSellerCode = (user as any)?.posSellerCode || buyerProfile?.posSellerCode || '';
-  const storeCode = (user as any)?.storeCode || buyerProfile?.storeCode || '';
-
-  const buyerProfileForm = useForm<BuyerProfileInsert>({
-    resolver: zodResolver(buyerProfileInsertSchema),
-    defaultValues: {
-      companyName: buyerProfile?.companyName || '',
-      address: {
-        line1: buyerProfile?.address?.line1 || '',
-        line2: buyerProfile?.address?.line2 || '',
-        postalCode: buyerProfile?.address?.postalCode || '',
-        city: buyerProfile?.address?.city || '',
-        country: buyerProfile?.address?.country || 'Maroc',
-      },
-      ice: buyerProfile?.ice || '',
-      signerName: buyerProfile?.signerName || '',
-      signerTitle: buyerProfile?.signerTitle || '',
-    }
-  });
-
-  const saveBuyerProfileMutation = useMutation({
-    mutationFn: (data: BuyerProfileInsert) => apiRequest('PUT', '/api/user/profile/buyer', data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/user/profile/buyer'] });
-      setIsEditingBuyerProfile(false);
-      toast({ title: "Profil acheteur sauvegardé", description: "Ces informations seront utilisées dans tous les contrats de rachat." });
-    },
-    onError: (error: any) => {
-      toast({ title: "Erreur", description: error.message, variant: "destructive" });
-    }
-  });
+  const posSellerCode = buyerProfileData?.buyerProfile?.posSellerCode || (user as any)?.posSellerCode || '';
+  const storeCode = buyerProfileData?.buyerProfile?.storeCode || (user as any)?.storeCode || '';
 
   const posCodesForm = useForm<{ posSellerCode: string; storeCode: string }>({
     defaultValues: { posSellerCode, storeCode }
@@ -116,23 +78,6 @@ export default function Profile() {
       toast({ title: "Erreur", description: "Impossible de mettre à jour le fuseau horaire", variant: "destructive" });
     }
   });
-
-  const handleStartEditingBuyerProfile = () => {
-    buyerProfileForm.reset({
-      companyName: buyerProfile?.companyName || '',
-      address: {
-        line1: buyerProfile?.address?.line1 || '',
-        line2: buyerProfile?.address?.line2 || '',
-        postalCode: buyerProfile?.address?.postalCode || '',
-        city: buyerProfile?.address?.city || '',
-        country: buyerProfile?.address?.country || 'Maroc',
-      },
-      ice: buyerProfile?.ice || '',
-      signerName: buyerProfile?.signerName || '',
-      signerTitle: buyerProfile?.signerTitle || '',
-    });
-    setIsEditingBuyerProfile(true);
-  };
 
   return (
     <div className="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
@@ -192,243 +137,40 @@ export default function Profile() {
         </CardContent>
       </Card>
 
-      {/* Profil acheteur — ADMINS UNIQUEMENT (config globale pour tous les contrats) */}
-      {isAdmin && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Building2 className="h-5 w-5" />
-              Profil acheteur (L'Acquéreur)
-              {buyerProfile?.companyName ? (
-                <Badge variant="outline" className="text-green-600 border-green-200">
-                  <CheckCircle className="h-3 w-3 mr-1" />
-                  Configuré
-                </Badge>
-              ) : (
-                <Badge variant="outline" className="text-orange-600 border-orange-200">
-                  <AlertCircle className="h-3 w-3 mr-1" />
-                  Non configuré
-                </Badge>
-              )}
-            </CardTitle>
-            <CardDescription>
-              Ces informations apparaissent dans tous les contrats de rachat en tant qu'"Acquéreur"
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isBuyerProfileLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin mr-2" />
-                <span>Chargement...</span>
-              </div>
-            ) : !isEditingBuyerProfile ? (
-              <div className="space-y-4">
-                {buyerProfile?.companyName ? (
-                  <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Raison sociale</p>
-                        <p className="text-base">{buyerProfile.companyName}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">ICE</p>
-                        <p className="text-base font-mono">{buyerProfile.ice || '—'}</p>
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Adresse</p>
-                      <div className="text-base space-y-0.5">
-                        <p>{buyerProfile.address?.line1}</p>
-                        {buyerProfile.address?.line2 && <p>{buyerProfile.address.line2}</p>}
-                        <p>{buyerProfile.address?.postalCode} {buyerProfile.address?.city}</p>
-                        <p>{buyerProfile.address?.country}</p>
-                      </div>
-                    </div>
-                    {buyerProfile.signerName && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Signataire</p>
-                          <p className="text-base">{buyerProfile.signerName}</p>
-                        </div>
-                        {buyerProfile.signerTitle && (
-                          <div>
-                            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Fonction</p>
-                            <p className="text-base">{buyerProfile.signerTitle}</p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    <div className="pt-2">
-                      <Button variant="outline" onClick={handleStartEditingBuyerProfile}>
-                        <Edit className="mr-2 h-4 w-4" />
-                        Modifier
-                      </Button>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center py-6 space-y-4">
-                    <div className="mx-auto w-14 h-14 bg-orange-100 dark:bg-orange-900/20 rounded-full flex items-center justify-center">
-                      <Building2 className="h-7 w-7 text-orange-600" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-gray-900 dark:text-white">Profil acheteur non configuré</p>
-                      <p className="text-sm text-gray-500 mt-1">Ces informations seront utilisées dans tous les contrats de rachat</p>
-                    </div>
-                    <Button onClick={handleStartEditingBuyerProfile}>
-                      <Building2 className="mr-2 h-4 w-4" />
-                      Configurer le profil acheteur
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <Form {...buyerProfileForm}>
-                <form onSubmit={buyerProfileForm.handleSubmit((data) => saveBuyerProfileMutation.mutate(data))} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="companyName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Raison sociale *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Ex: Refurb Tech SARL" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="ice"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>ICE</FormLabel>
-                          <FormControl>
-                            <Input placeholder="15 chiffres" {...field} value={field.value ?? ''} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="address.line1"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Adresse *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Numéro et rue" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={buyerProfileForm.control}
-                    name="address.line2"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Complément d'adresse</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Bâtiment, étage..." {...field} value={field.value ?? ''} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="address.postalCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Code postal *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="20000" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="address.city"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Ville *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Casablanca" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="address.country"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Pays *</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <Separator />
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="signerName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nom du signataire</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Prénom Nom" {...field} value={field.value ?? ''} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={buyerProfileForm.control}
-                      name="signerTitle"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Titre / Fonction</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Directeur général, Gérant..." {...field} value={field.value ?? ''} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="flex justify-end gap-2 pt-2">
-                    <Button type="button" variant="outline" onClick={() => setIsEditingBuyerProfile(false)}>
-                      <X className="mr-2 h-4 w-4" />
-                      Annuler
-                    </Button>
-                    <Button type="submit" disabled={saveBuyerProfileMutation.isPending}>
-                      {saveBuyerProfileMutation.isPending ? (
-                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sauvegarde...</>
-                      ) : (
-                        <><Save className="mr-2 h-4 w-4" />Sauvegarder</>
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            )}
-          </CardContent>
-        </Card>
-      )}
+      {/* Profil acheteur — informations fixes */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Building2 className="h-5 w-5" />
+            Profil acheteur
+            <Badge variant="outline" className="text-green-600 border-green-200">
+              <CheckCircle className="h-3 w-3 mr-1" />
+              Configuré
+            </Badge>
+          </CardTitle>
+          <CardDescription>
+            Informations de l'acquéreur utilisées dans tous les contrats de rachat
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <p className="font-medium text-gray-500 dark:text-gray-400">Raison sociale</p>
+              <p className="text-base">Refurb Tech Sarl</p>
+            </div>
+            <div>
+              <p className="font-medium text-gray-500 dark:text-gray-400">ICE</p>
+              <p className="text-base font-mono">003073462000026</p>
+            </div>
+            <div className="md:col-span-2">
+              <p className="font-medium text-gray-500 dark:text-gray-400">Adresse</p>
+              <p className="text-base">46 boulevard zerktouni, Casablanca, Maroc</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-      {/* Codes POS — tous les utilisateurs */}
+      {/* Codes POS */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">

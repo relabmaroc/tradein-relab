@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { Link, Redirect } from "wouter";
 import { useAuth } from "@/components/auth/auth-provider";
 import { 
   Camera, 
@@ -14,7 +14,11 @@ import {
 } from "lucide-react";
 
 export default function Home() {
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const { isAuthenticated, user, openLoginModal } = useAuth();
+
+  if (isAuthenticated && (user?.role === "manager" || user?.role === "store_manager")) {
+    return <Redirect to="/manager/reporting" />;
+  }
 
   return (
     <div id="home-page" className="page">

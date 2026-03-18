@@ -2820,16 +2820,23 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   // GET /api/brand-manager/dashboard - Reporting détaillé pour le brand_manager (filtré par brand)
   app.get('/api/brand-manager/dashboard', authenticate, async (req: Request, res: Response) => {
     try {
-      const role = req.user!.role;
-      if (!['brand_manager', 'admin', 'global_admin'].includes(role)) {
-        return res.status(403).json({ ok: false, error: 'Access denied' });
+      const sessionUser = req.user;
+      const role = sessionUser?.role;
+
+      if (!role || !['brand_manager', 'admin', 'global_admin'].includes(role)) {
+        console.warn('[brand-manager/dashboard] Access denied - role:', role, 'userId:', sessionUser?.id);
+        return res.status(403).json({ ok: false, error: 'Accès refusé. Rôle insuffisant.' });
       }
 
-      const currentUser = await storage.getUser(req.user!.id);
-      const brandId = currentUser?.brandId;
+      // Fetch fresh user from DB to get latest brandId (session may be stale)
+      const currentUser = await storage.getUser(sessionUser!.id);
+      // Fallback to session brandId if DB fetch didn't return the user
+      const brandId = currentUser?.brandId ?? (sessionUser as any)?.brandId;
+
+      console.log('[brand-manager/dashboard] userId:', sessionUser?.id, 'role:', role, 'brandId from DB:', currentUser?.brandId, 'brandId final:', brandId);
 
       if (!brandId && role === 'brand_manager') {
-        return res.status(400).json({ ok: false, error: 'No brand assigned to this account' });
+        return res.status(400).json({ ok: false, error: 'Aucune marque associée à ce compte. Contactez votre administrateur.' });
       }
 
       const { db } = await import('./db');

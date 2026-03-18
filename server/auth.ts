@@ -72,23 +72,27 @@ export async function loginUser(credentials: LoginUserInput) {
  * Middleware d'authentification
  */
 export function authenticate(req: Request, res: Response, next: NextFunction) {
-  // Debug: Check session state
-  console.log('[Auth Debug] Session check:', {
-    sessionId: req.session.id,
-    userId: req.session.userId,
-    userExists: !!req.session.user,
-    path: req.path,
-    method: req.method
-  });
-  
   if (!req.session.userId) {
-    console.log('[Auth] Authentication failed - no userId in session');
     return res.status(401).json({ message: "Authentication required" });
   }
-  
-  // Ajouter l'utilisateur à l'objet req pour faciliter l'accès dans les routes
-  req.user = req.session.user as User;
-  
+
+  const sessionUser = req.session.user as User | undefined;
+
+  // If session user is missing or stale (no id), refresh from DB
+  if (!sessionUser || !sessionUser.id) {
+    storage.getUser(req.session.userId).then(user => {
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+      const { password, ...userWithoutPassword } = user as any;
+      req.session.user = userWithoutPassword;
+      req.user = userWithoutPassword as User;
+      next();
+    }).catch(() => res.status(500).json({ message: "Authentication error" }));
+    return;
+  }
+
+  req.user = sessionUser;
   next();
 }
 

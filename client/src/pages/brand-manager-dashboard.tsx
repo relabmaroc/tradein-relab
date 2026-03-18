@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -115,8 +115,9 @@ export default function BrandManagerDashboard() {
   const { user } = useAuth();
   const [period, setPeriod] = useState<Period>("all");
   const [selectedShop, setSelectedShop] = useState<ShopStat | null>(null);
+  const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery<DashboardData>({
+  const { data, isLoading, refetch } = useQuery<DashboardData>({
     queryKey: ["/api/brand-manager/dashboard", period],
     queryFn: async () => {
       const res = await fetch(`/api/brand-manager/dashboard?period=${period}`, {
@@ -124,6 +125,8 @@ export default function BrandManagerDashboard() {
       });
       return res.json();
     },
+    refetchOnMount: true,
+    staleTime: 0,
   });
 
   const brand = data?.brand;
@@ -153,11 +156,22 @@ export default function BrandManagerDashboard() {
   }
 
   if (data && !data.ok) {
+    const errMsg: string = (data as any).error || '';
+    const isBrandMissing = errMsg.includes('No brand') || errMsg.includes('brand');
     return (
       <div className="container mx-auto py-12 text-center">
         <Store className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-        <h2 className="text-lg font-semibold">Aucune marque associée</h2>
-        <p className="text-sm text-muted-foreground mt-1">Contactez votre administrateur pour associer une marque à votre compte.</p>
+        <h2 className="text-lg font-semibold">
+          {isBrandMissing ? 'Aucune marque associée' : 'Erreur d\'accès'}
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          {isBrandMissing
+            ? 'Contactez votre administrateur pour associer une marque à votre compte.'
+            : errMsg || 'Une erreur est survenue. Veuillez réessayer.'}
+        </p>
+        <Button variant="outline" className="mt-4" onClick={() => refetch()}>
+          Réessayer
+        </Button>
       </div>
     );
   }

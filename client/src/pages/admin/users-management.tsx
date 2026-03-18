@@ -70,6 +70,7 @@ interface User {
   workingHoursStart?: string;
   workingHoursEnd?: string;
   buyerProfile?: { posSellerCode?: string; storeCode?: string } | null;
+  assignedStores?: number[];
 }
 
 const TIME_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -135,6 +136,8 @@ export default function UsersManagement() {
   const [newCreateShopName, setNewCreateShopName] = useState('');
   const [editShopMode, setEditShopMode] = useState<'select' | 'new'>('select');
   const [newEditShopName, setNewEditShopName] = useState('');
+  const [createAssignedStores, setCreateAssignedStores] = useState<number[]>([]);
+  const [editAssignedStores, setEditAssignedStores] = useState<number[]>([]);
   const [isImporting, setIsImporting] = useState(false);
   const [importResults, setImportResults] = useState<null | { total: number; successCount: number; errorCount: number; results: { row: number; username: string; status: 'ok' | 'error'; error?: string }[] }>(null);
   const [isImportResultsOpen, setIsImportResultsOpen] = useState(false);
@@ -264,6 +267,7 @@ export default function UsersManagement() {
         payload.shopId = shopData.shop?.id ?? shopData.id;
         queryClient.invalidateQueries({ queryKey: ['/api/shops'] });
       }
+      payload.assignedStores = createAssignedStores;
       if (createBrandMode === 'new' && newCreateBrandName.trim()) {
         const brandRes = await apiRequest('POST', '/api/brands', { name: newCreateBrandName.trim() });
         const brandData = await brandRes.json();
@@ -281,6 +285,7 @@ export default function UsersManagement() {
       setNewCreateBrandName('');
       setCreateShopMode('select');
       setNewCreateShopName('');
+      setCreateAssignedStores([]);
       toast({
         title: "Utilisateur créé",
         description: "L'utilisateur a été créé avec succès",
@@ -315,6 +320,7 @@ export default function UsersManagement() {
       } else if (shopId !== undefined) {
         payload.shopId = shopId;
       }
+      payload.assignedStores = editAssignedStores;
       if (editBrandMode === 'new' && newEditBrandName.trim()) {
         const brandRes = await apiRequest('POST', '/api/brands', { name: newEditBrandName.trim() });
         const brandData = await brandRes.json();
@@ -339,6 +345,7 @@ export default function UsersManagement() {
       setNewEditBrandName('');
       setEditShopMode('select');
       setNewEditShopName('');
+      setEditAssignedStores([]);
       toast({
         title: "Utilisateur modifié",
         description: "L'utilisateur a été modifié avec succès",
@@ -401,6 +408,7 @@ export default function UsersManagement() {
 
   const handleEditClick = (user: User) => {
     setEditingUser(user);
+    setEditAssignedStores(user.assignedStores ?? []);
     editForm.reset({
       username: user.username,
       email: user.email,
@@ -617,6 +625,32 @@ export default function UsersManagement() {
                     />
                   )}
                 </FormItem>
+                {['manager', 'store_manager'].includes(createForm.watch('role')) && (
+                  <FormItem>
+                    <FormLabel>Boutiques gérées (multi-sélection)</FormLabel>
+                    <div className="border rounded-md p-3 space-y-2 max-h-40 overflow-y-auto">
+                      {shops.length === 0 && <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>}
+                      {shops.map((s) => (
+                        <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1">
+                          <input
+                            type="checkbox"
+                            className="accent-primary"
+                            checked={createAssignedStores.includes(s.id)}
+                            onChange={(e) => {
+                              setCreateAssignedStores(prev =>
+                                e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                              );
+                            }}
+                          />
+                          <span className="text-sm">{s.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {createAssignedStores.length > 0 && (
+                      <p className="text-xs text-muted-foreground mt-1">{createAssignedStores.length} boutique(s) sélectionnée(s)</p>
+                    )}
+                  </FormItem>
+                )}
                 <FormItem>
                   <FormLabel>Marque (Top Management Team)</FormLabel>
                   <Select
@@ -1087,6 +1121,32 @@ export default function UsersManagement() {
                     />
                   )}
                 </FormItem>
+                {['manager', 'store_manager'].includes(editForm.watch('role') ?? '') && (
+                  <FormItem>
+                    <FormLabel>Boutiques gérées (multi-sélection)</FormLabel>
+                    <div className="border rounded-md p-3 space-y-2 max-h-40 overflow-y-auto">
+                      {shops.length === 0 && <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>}
+                      {shops.map((s) => (
+                        <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1">
+                          <input
+                            type="checkbox"
+                            className="accent-primary"
+                            checked={editAssignedStores.includes(s.id)}
+                            onChange={(e) => {
+                              setEditAssignedStores(prev =>
+                                e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                              );
+                            }}
+                          />
+                          <span className="text-sm">{s.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {editAssignedStores.length > 0 && (
+                      <p className="text-xs text-muted-foreground mt-1">{editAssignedStores.length} boutique(s) sélectionnée(s)</p>
+                    )}
+                  </FormItem>
+                )}
                 <FormItem>
                   <FormLabel>Marque (Top Management Team)</FormLabel>
                   <Select

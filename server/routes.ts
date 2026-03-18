@@ -1209,6 +1209,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PATCH /api/trade-ins/:id/progress - Save draft progress at each evaluation step
+  app.patch('/api/trade-ins/:id/progress', authenticate, async (req: Request, res: Response) => {
+    try {
+      const tradeInId = parseInt(req.params.id);
+      const userId = req.session.user.id;
+
+      if (isNaN(tradeInId)) {
+        return res.status(400).json({ error: 'Invalid trade-in ID' });
+      }
+
+      const tradeIn = await storage.getTradeInById(tradeInId);
+      if (!tradeIn) return res.status(404).json({ error: 'Trade-in not found' });
+      if (tradeIn.userId !== userId) return res.status(403).json({ error: 'Forbidden' });
+
+      // Allowed fields for progress saving
+      const allowed = [
+        'deviceModel', 'deviceType', 'serialNumber', 'deviceStorage',
+        'photoUrl', 'ocrResults', 'screenGrade', 'caseGrade', 'screenCracked',
+        'cosmeticMedia', 'featureChecklist', 'evaluationValue', 'pricingFactors',
+        'evaluationStatus', 'status', 'businessMeta',
+        'rightSideGrade', 'leftSideGrade', 'topSideGrade', 'bottomSideGrade',
+      ];
+
+      const updateData: any = {};
+      for (const field of allowed) {
+        if (req.body[field] !== undefined) updateData[field] = req.body[field];
+      }
+
+      // Merge draftStep into existing businessMeta (don't overwrite other meta)
+      if (req.body.draftStep !== undefined) {
+        const existingMeta = (tradeIn.businessMeta as any) || {};
+        updateData.businessMeta = { ...existingMeta, draftStep: req.body.draftStep };
+      }
+
+      const updated = await storage.updateTradeIn(tradeInId, updateData);
+
+      // Si le draft vient d'être finalisé en "pending", envoyer les notifications admin
+      const wasDraft = tradeIn.evaluationStatus === 'draft';
+      const isNowPending = updateData.evaluationStatus === 'pending';
+      if (wasDraft && isNowPending && updated?.evaluationValue) {
+        const shopId = (await storage.getUser(userId))?.shopId;
+        if (shopId) {
+          const appUrl = process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS}` : 'http://localhost:5000';
+          const msg =
+            `🔎 Nouvelle estimation à valider\n` +
+            `Partner: User #${userId} | Appareil: ${updated.deviceType} ${updated.deviceModel}\n` +
+            `Prix estimé: ${updated.evaluationValue} ${updated.currency || 'MAD'}\n` +
+            `➡️ Vérifier : ${appUrl}/admin/estimations/${updated.id}`;
+          notifySlackMinimal(msg);
+
+          try {
+            const shopUsers = await storage.getUsersByShopId(shopId);
+            const directAdmins = shopUsers.filter(u => u.role === 'admin' || u.role === 'mid_admin');
+            const allUsers = await storage.getAllUsersForAdmin();
+            const multiAdmins = allUsers.filter(u =>
+              (u.role === 'admin' || u.role === 'mid_admin') &&
+              u.shopId !== shopId &&
+              Array.isArray(u.assignedStores) && (u.assignedStores as number[]).includes(shopId)
+            );
+            for (const admin of [...directAdmins, ...multiAdmins]) {
+              await notificationService.createNotification({
+                userId: admin.id, tradeInId: updated.id, type: 'estimation_pending',
+                title: 'Nouvelle estimation à valider',
+                message: `${updated.deviceType} ${updated.deviceModel} - ${updated.evaluationValue} ${updated.currency || 'MAD'}`,
+                iconName: 'alert-circle', priority: 'high',
+              });
+            }
+          } catch (notifError) {
+            console.error('[Progress] Erreur notification:', notifError);
+          }
+        }
+      }
+
+      res.json(updated);
+    } catch (error: any) {
+      console.error('[PATCH /api/trade-ins/:id/progress] Error:', error);
+      res.status(500).json({ error: error.message || 'Internal server error' });
+    }
+  });
+
   // Customer info update endpoint  
   app.patch('/api/trade-ins/:id/customer-info', authenticate, async (req: Request, res: Response) => {
     try {

@@ -375,6 +375,14 @@ export default function Evaluation() {
     return id ? parseInt(id, 10) : null;
   }, []);
 
+  // Gestion du paramètre resumeDraft pour reprendre un trade-in en cours
+  const resumeDraftRef = useRef(false);
+  const resumeDraftId = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('resumeDraft');
+    return id ? parseInt(id, 10) : null;
+  }, []);
+
   const { data: continueTradeIn } = useQuery({
     queryKey: [`/api/trade-ins/${continueWithIdParam}`],
     enabled: !!continueWithIdParam && !isNaN(continueWithIdParam!),
@@ -449,6 +457,50 @@ export default function Evaluation() {
       description: `Estimation #${data.id} validée - veuillez accepter ou refuser le prix proposé.`,
     });
   }, [continueTradeIn, continueWithIdParam, workflowSteps]);
+
+  // Chargement du draft à reprendre
+  const { data: draftTradeIn } = useQuery({
+    queryKey: [`/api/trade-ins/${resumeDraftId}`],
+    enabled: !!resumeDraftId && !isNaN(resumeDraftId!),
+    staleTime: 0,
+    refetchOnMount: true,
+  });
+
+  useEffect(() => {
+    if (resumeDraftRef.current || !draftTradeIn || !resumeDraftId) return;
+    resumeDraftRef.current = true;
+    const data = draftTradeIn as any;
+
+    if (!data?.id || data.evaluationStatus !== 'draft') {
+      toast({ title: "Erreur", description: "Ce trade-in ne peut pas être repris.", variant: "destructive" });
+      setLocation('/mes-estimations');
+      return;
+    }
+
+    // Restaurer les données du draft
+    setSelectedBrand((data.deviceType === 'Samsung' ? 'Samsung' : 'Apple') as 'Apple' | 'Samsung');
+    setTradeInData(prev => ({
+      ...prev,
+      tradeInId: data.id,
+      evaluationStatus: 'draft',
+      deviceInfo: {
+        deviceType: data.deviceType || 'Apple',
+        deviceModel: data.deviceModel || '',
+        serialNumber: data.serialNumber || '',
+        imei: data.ocrResults?.specifications?.IMEI || '',
+        specifications: data.ocrResults?.specifications || {},
+        condition: data.ocrResults?.condition || 'Good',
+      },
+      photoUrl: data.photoUrl,
+      ocrText: data.ocrResults?.text,
+    }));
+
+    // Déterminer l'étape à reprendre à partir de businessMeta.draftStep
+    const savedStep = (data.businessMeta as any)?.draftStep ?? 1;
+    setCurrentStep(savedStep);
+
+    toast({ title: "Draft repris", description: `Reprise de l'évaluation — ${data.deviceType} ${data.deviceModel}` });
+  }, [draftTradeIn, resumeDraftId]);
 
   // Corriger currentStep si on est sur une étape désactivée une fois les données chargées
   useEffect(() => {
@@ -1871,6 +1923,41 @@ export default function Evaluation() {
     }
   });
   
+  // Mutation pour créer un draft dès l'identification terminée
+  const createDraftMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/trade-ins', data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setTradeInData(prev => ({ ...prev, tradeInId: data.id, evaluationStatus: 'draft' }));
+      queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
+      console.log('[Draft] Trade-in draft créé #', data.id);
+      // Sauvegarder l'étape actuelle dans le draft juste créé
+      apiRequest('PATCH', `/api/trade-ins/${data.id}/progress`, { draftStep: currentStep })
+        .catch(() => {});
+    },
+    onError: (error: Error) => {
+      console.warn('[Draft] Impossible de créer le draft:', error.message);
+    }
+  });
+
+  // Mutation pour sauvegarder la progression à chaque étape
+  const saveProgressMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const id = tradeInData.tradeInId;
+      if (!id) return null;
+      const response = await apiRequest('PATCH', `/api/trade-ins/${id}/progress`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
+    },
+    onError: (error: Error) => {
+      console.warn('[Progress] Erreur sauvegarde progression:', error.message);
+    }
+  });
+
   // Mutation pour mettre à jour les informations client
   const updateCustomerInfoMutation = useMutation({
     mutationFn: async (data: CustomerInfoInsert) => {
@@ -2206,6 +2293,14 @@ export default function Evaluation() {
         ? `${failedTests.length} test(s) échoué(s) - Prix ajusté de -${totalRepairCost} DHS`
         : "Toutes les étapes d'évaluation ont été complétées avec succès."
     });
+
+    // Sauvegarder les tests fonctionnels dans le draft
+    if (tradeInData.tradeInId) {
+      saveProgressMutation.mutate({
+        featureChecklist: mergedChecklist,
+        draftStep: 4,
+      });
+    }
   };
   
   // Handle app mode diagnostic completion
@@ -2249,11 +2344,31 @@ export default function Evaluation() {
       return;
     }
     
+    // Si un draft existe déjà, on le finalise (PATCH progress) au lieu de créer un nouveau
     if (tradeInData.tradeInId && tradeInData.tradeInId !== 99999) {
-      toast({
-        title: "✅ Offre acceptée !",
-        description: "Passage aux informations client...",
-      });
+      if (tradeInData.evaluationStatus === 'draft') {
+        // Finaliser le draft : mettre à jour toutes les données + passer en "pending"
+        apiRequest('PATCH', `/api/trade-ins/${tradeInData.tradeInId}/progress`, {
+          featureChecklist: checklist,
+          evaluationValue: evaluationValue,
+          pricingFactors: tradeInData.pricingFactors,
+          evaluationStatus: 'pending',
+          screenCracked: screenCracked,
+          screenGrade: screenGrade,
+          caseGrade: caseGrade,
+          draftStep: 5,
+        }).then(() => {
+          setTradeInData(prev => ({ ...prev, evaluationStatus: 'pending' }));
+          queryClient.invalidateQueries({ queryKey: ['/api/trade-ins'] });
+          toast({ title: "✅ Offre acceptée !", description: "Passage aux informations client..." });
+          setCurrentStep(5);
+        }).catch((err) => {
+          console.error('[AcceptOffer] Erreur finalisation draft:', err);
+          toast({ title: "Erreur", description: "Impossible de finaliser l'estimation.", variant: "destructive" });
+        });
+        return;
+      }
+      toast({ title: "✅ Offre acceptée !", description: "Passage aux informations client..." });
       setCurrentStep(5);
       return;
     }
@@ -2804,6 +2919,23 @@ export default function Evaluation() {
                     title: "Identification terminée",
                     description: `${data.brand} ${data.device_model || ''} identifié. Passons à l'analyse cosmétique.`
                   });
+
+                  // Créer le draft immédiatement si l'utilisateur est connecté et pas déjà en reprise
+                  if (isAuthenticated && !tradeInData.tradeInId) {
+                    createDraftMutation.mutate({
+                      deviceType: data.brand || 'Apple',
+                      deviceModel: data.device_model || 'Unknown',
+                      serialNumber: data.serial_number || null,
+                      deviceStorage: data.storage_capacity || null,
+                      ocrResults: {
+                        text: null,
+                        specifications: deviceInfoData.specifications,
+                        condition: deviceInfoData.condition
+                      },
+                      evaluationStatus: 'draft',
+                      status: 'pending',
+                    });
+                  }
                 }}
               />
             </div>
@@ -2933,6 +3065,39 @@ export default function Evaluation() {
                     skippedCosmeticSteps: skippedSteps || [],
                   }));
                   setCurrentStep(2);
+
+                  // Sauvegarder la progression cosmétique dans le draft
+                  if (tradeInData.tradeInId) {
+                    saveProgressMutation.mutate({
+                      screenGrade,
+                      caseGrade,
+                      screenCracked,
+                      draftStep: 2,
+                    });
+
+                    // Uploader les photos cosmétiques si draft déjà créé
+                    (async () => {
+                      try {
+                        const { compressImage } = await import('@/lib/image-analyzer');
+                        const formData = new FormData();
+                        const metadata: Array<{ label: string; grade?: string; analysisResult?: any }> = [];
+                        for (let i = 0; i < photos.length; i++) {
+                          const photo = photos[i];
+                          const { blob, metadata: compressionMeta } = await compressImage(photo.file, { maxDimension: 1200, quality: 0.7, format: 'jpeg' });
+                          formData.append('photos', blob, `photo-${i}.jpg`);
+                          formData.append(`originalSize_${i}`, compressionMeta.originalSize.toString());
+                          metadata.push({ label: photo.label, grade: photo.analysisResult?.overall_grade || photo.analysisResult?.grade, analysisResult: photo.analysisResult });
+                        }
+                        formData.append('metadata', JSON.stringify(metadata));
+                        formData.append('screenGrade', screenGrade || '');
+                        formData.append('caseGrade', caseGrade || '');
+                        await fetch(`/api/trade-ins/${tradeInData.tradeInId}/cosmetic-photos`, { method: 'POST', body: formData, credentials: 'include' });
+                        console.log('[Draft] Photos cosmétiques uploadées');
+                      } catch (err) {
+                        console.warn('[Draft] Erreur upload photos cosmétiques:', err);
+                      }
+                    })();
+                  }
                 }
               }}
               deviceType={tradeInData.deviceInfo?.deviceType}

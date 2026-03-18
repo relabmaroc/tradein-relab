@@ -1,0 +1,26 @@
+{
+  "color_verification": {
+    "detected_color": "Gris foncé / Noir",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "titane brossé",
+  "material_justification": "La surface présente une finition mate avec des reflets diffus et atténués, typique du titane brossé. On peut distinguer de très fines lignes parallèles, caractéristiques du brossage, notamment sur le bord supérieur. L'absence de brillance miroir (acier inoxydable) ou de surface satinée uniforme (aluminium anodisé) renforce cette identification. De légères traces de doigts sont également visibles, ce qui est courant sur ce matériau.",
+  "overall_grade": "A+",
+  "grade_justification": "Le côté droit du smartphone est en excellent état. Aucune rayure permanente, fissure, décoloration ou dommage structurel n'est visible. Les traces de doigts ou marques superficielles sont considérées comme temporaires et inhérentes au titane brossé, et ne déclassent pas le produit. La finition est uniforme et intacte.",
+  "damages": {
+    "scratches": "Aucun (les très légères marques visibles sont superficielles et probablement temporaires, non considérées comme des défauts permanents sur le titane brossé)",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition mate est intacte et uniforme, sans signe d'abrasion ou d'altération de la couleur.",
+  "button_condition": "Le bouton power est en parfait état, affleurant la tranche et sans aucun signe d'usure ou de dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont nettes, bien définies et sans aucun signe d'usure ou de décoloration.",
+  "protective_film": "Absent",
+  "assessment_notes": "L'appareil est un modèle avec une tranche en titane brossé (probablement un iPhone 15 Pro/Pro Max). L'évaluation a pris en compte les spécificités du matériau, notamment l'exclusion des traces de doigts et des reflets huileux comme défauts. L'état général est impeccable.",
+  "executionTime": 9729,
+  "partType": "right",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773833979706-592788568.jpg"
+}

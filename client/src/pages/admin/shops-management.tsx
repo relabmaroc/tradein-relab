@@ -1,11 +1,16 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Store, Users, BarChart3, TrendingUp, ChevronRight, ArrowLeft, Loader2, Search, CheckCircle, Clock, XCircle } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Store, Users, BarChart3, TrendingUp, ChevronRight, ArrowLeft, Loader2, Search, CheckCircle, Clock, XCircle, Plus } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 type ShopStat = {
   id: number;
@@ -64,6 +69,142 @@ const StatusBadge = ({ count, type }: { count: number; type: "signed" | "pending
   );
 };
 
+function CreateShopDialog({ brands }: { brands: { id: number; name: string }[] }) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({
+    name: "",
+    address: "",
+    phone: "",
+    email: "",
+    currency: "EUR",
+    brandId: "",
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: any) => apiRequest("POST", "/api/shops", data),
+    onSuccess: () => {
+      toast({ title: "Boutique créée", description: `La boutique "${form.name}" a été créée avec succès.` });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/shops-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/shops'] });
+      setOpen(false);
+      setForm({ name: "", address: "", phone: "", email: "", currency: "EUR", brandId: "" });
+    },
+    onError: (err: any) => {
+      toast({ title: "Erreur", description: err.message || "Impossible de créer la boutique.", variant: "destructive" });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.name.trim()) return;
+    const payload: any = {
+      name: form.name.trim(),
+      currency: form.currency,
+    };
+    if (form.address.trim()) payload.address = form.address.trim();
+    if (form.phone.trim()) payload.phone = form.phone.trim();
+    if (form.email.trim()) payload.email = form.email.trim();
+    if (form.brandId) payload.brandId = parseInt(form.brandId);
+    createMutation.mutate(payload);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" className="gap-2">
+          <Plus className="h-4 w-4" />
+          Nouvelle boutique
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Créer une boutique</DialogTitle>
+          <DialogDescription>Ajoutez une nouvelle boutique à la plateforme.</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-name">Nom de la boutique *</Label>
+            <Input
+              id="shop-name"
+              placeholder="ex: Boutique Paris Centre"
+              value={form.name}
+              onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-brand">Marque (optionnel)</Label>
+            <Select value={form.brandId} onValueChange={v => setForm(f => ({ ...f, brandId: v }))}>
+              <SelectTrigger id="shop-brand">
+                <SelectValue placeholder="Aucune marque" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">Aucune marque</SelectItem>
+                {brands.map(b => (
+                  <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-currency">Devise</Label>
+            <Select value={form.currency} onValueChange={v => setForm(f => ({ ...f, currency: v }))}>
+              <SelectTrigger id="shop-currency">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="EUR">EUR (€)</SelectItem>
+                <SelectItem value="DHS">DHS (Dirham)</SelectItem>
+                <SelectItem value="USD">USD ($)</SelectItem>
+                <SelectItem value="GBP">GBP (£)</SelectItem>
+                <SelectItem value="XOF">XOF (CFA)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-address">Adresse (optionnel)</Label>
+            <Input
+              id="shop-address"
+              placeholder="ex: 12 rue de la Paix, Paris"
+              value={form.address}
+              onChange={e => setForm(f => ({ ...f, address: e.target.value }))}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="shop-phone">Téléphone (optionnel)</Label>
+              <Input
+                id="shop-phone"
+                placeholder="+33600000000"
+                value={form.phone}
+                onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="shop-email">Email (optionnel)</Label>
+              <Input
+                id="shop-email"
+                type="email"
+                placeholder="contact@boutique.fr"
+                value={form.email}
+                onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+              />
+            </div>
+          </div>
+          <DialogFooter className="pt-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Annuler</Button>
+            <Button type="submit" disabled={createMutation.isPending || !form.name.trim()}>
+              {createMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Créer la boutique
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function ShopsManagement() {
   const [selectedShop, setSelectedShop] = useState<ShopStat | null>(null);
   const [search, setSearch] = useState("");
@@ -91,10 +232,8 @@ export default function ShopsManagement() {
     ? commercials.filter(c => c.shopId === selectedShop.id)
     : [];
 
-  // Global totals
   const totalTradeIns = shops.reduce((s, x) => s + x.totalTradeIns, 0);
   const totalValue = shops.reduce((s, x) => s + x.totalValue, 0);
-  const totalSigned = shops.reduce((s, x) => s + x.signed, 0);
 
   if (isLoading) {
     return (
@@ -234,9 +373,12 @@ export default function ShopsManagement() {
   /* ── MAIN DASHBOARD ── */
   return (
     <div className="container mx-auto py-8 space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Dashboard Boutiques</h1>
-        <p className="text-muted-foreground">Vue d'ensemble des boutiques et activité trade-in</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Dashboard Boutiques</h1>
+          <p className="text-muted-foreground">Vue d'ensemble des boutiques et activité trade-in</p>
+        </div>
+        <CreateShopDialog brands={brands} />
       </div>
 
       {/* Global KPIs */}
@@ -276,7 +418,7 @@ export default function ShopsManagement() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <CardTitle>Boutiques</CardTitle>
-              <CardDescription>Clique sur une boutique pour voir le détail par commercial</CardDescription>
+              <CardDescription>Cliquez sur une boutique pour voir le détail par commercial</CardDescription>
             </div>
             <div className="relative w-56">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />

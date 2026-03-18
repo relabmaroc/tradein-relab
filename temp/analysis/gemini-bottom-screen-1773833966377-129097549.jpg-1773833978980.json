@@ -1,0 +1,28 @@
+{
+  "color_verification": {
+    "detected_color": "Gris foncé / Noir mat",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "titane brossé",
+  "material_justification": "La surface présente un aspect mat avec des reflets diffus. Une texture très fine, composée de lignes parallèles (brossage), est visible. La teinte est un gris foncé caractéristique du titane, et il n'y a pas l'effet miroir de l'acier inoxydable ni les reflets vifs de l'aluminium anodisé.",
+  "overall_grade": "A+",
+  "grade_justification": "La tranche inférieure du smartphone est en parfait état. Aucune rayure, aucun impact, aucune déformation ou signe d'usure de la finition n'est visible. Le port de charge et les grilles des haut-parleurs sont impeccables.",
+  "damages": {
+    "scratches": "Aucun",
+    "impacts": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucune. La couleur est uniforme et la finition mate est intacte sur toute la surface visible.",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition mate du titane est en parfait état, sans aucune altération, abrasion, décoloration ou signe d'usure de la peinture/finition.",
+  "port_condition": "Le port de charge est propre, sans poussière ni débris, et ses bords sont intacts, sans rayures ni signes d'usure.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres, non obstruées et en parfait état, sans déformation ni dommage.",
+  "microphone_condition": "Le microphone est visuellement net et non obstrué.",
+  "protective_film": "Présence incertaine",
+  "assessment_notes": "Le matériau a été identifié comme du titane brossé. Conformément aux règles, les éventuelles traces de doigts ou reflets superficiels n'ont pas été considérés comme des défauts. L'état général de la tranche inférieure est exceptionnel, justifiant la note A+.",
+  "executionTime": 12599,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773833966377-129097549.jpg"
+}

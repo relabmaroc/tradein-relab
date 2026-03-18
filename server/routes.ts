@@ -909,10 +909,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'User not found' });
       }
       
+      // Get the shop to get its buyerProfile if needed
+      const shop = user.shopId ? await storage.getShop(user.shopId) : null;
+
+      // Build enriched buyerProfile: shop profile > user profile, + user POS codes
+      const rawBuyerProfile = (shop as any)?.buyerProfile || user.buyerProfile || {};
+      const enrichedBuyerProfile = {
+        ...rawBuyerProfile,
+        posSellerCode: (user as any).posSellerCode || rawBuyerProfile.posSellerCode,
+        storeCode: (user as any).storeCode || rawBuyerProfile.storeCode,
+        rib: (user as any).rib || rawBuyerProfile.rib,
+        orangeMoneyNumber: (user as any).orangeMoneyNumber || rawBuyerProfile.orangeMoneyNumber,
+      };
+
       // Generate the contract PDF
       const pdfBuffer = await generateContractDocument(
         tradeIn,
-        user.buyerProfile || {},
+        enrichedBuyerProfile,
         tradeIn.customerInfo || {},
         { currency: tradeIn.currency || 'MAD' }
       );

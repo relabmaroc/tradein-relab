@@ -393,19 +393,19 @@ export async function generateContractDocument(
          .text("Le vendeur certifie l'exactitude des informations ci-dessus.", MARGIN, doc.y, { width: CONTENT_W, align: 'center' });
       doc.y += 10;
 
-      // ── Article 4 : Affectation ───────────────────────────────────────
-      sectionTitle("Article 4 : Affectation de la valeur de reprise");
+      // ── Article 4 : Règlement ─────────────────────────────────────────
+      sectionTitle("Article 4 : Modalités de règlement");
       bodyText(
-        "Le client accepte expressément que le montant de la valeur de reprise, tel que défini après expertise technique du Terminal Cédé, soit exclusivement et intégralement affecté à l'acquisition simultanée d'un nouveau terminal neuf au sein de la boutique Orange. Cette valeur de reprise constitue un avoir immédiat non remboursable, non fractionnable et non convertible en numéraire."
+        `Le montant de la valeur de reprise sera versé au vendeur selon les modalités convenues entre les parties (virement bancaire sur le RIB indiqué, ou tout autre moyen de paiement accepté par ${bp?.companyName || "l'acquéreur"}). Le transfert de propriété est effectif à la signature du présent bon de cession.`
       );
       bodyText(
-        "Dans l'éventualité où le prix du nouveau terminal est supérieur à la valeur de reprise, le Client s'engage à régler la différence (l'apport) par tout moyen de paiement accepté en boutique ou via une solution de financement partenaire, sous réserve d'acceptation de son dossier."
+        `${bp?.companyName || "L'acquéreur"} se réserve le droit de modifier le montant de la valeur de reprise si l'état réel de l'appareil ne correspond pas aux informations déclarées par le vendeur lors de l'expertise.`
       );
 
       // ── Article 5 : Données personnelles ─────────────────────────────
       sectionTitle("Article 5 : Effacement des données personnelles");
       bodyText(
-        "L'effacement des données personnelles contenues dans le Terminal Cédé est de la responsabilité exclusive du client. Le commercial Orange peut, à la demande du client, l'accompagner dans cette démarche, sans que cela n'engage la responsabilité de la boutique Orange en cas de données résiduelles."
+        `L'effacement des données personnelles contenues dans le Terminal Cédé est de la responsabilité exclusive du vendeur. ${bp?.companyName || "L'acquéreur"} peut, à la demande du vendeur, l'accompagner dans cette démarche, sans que cela n'engage sa responsabilité en cas de données résiduelles non effacées.`
       );
 
       // ── Payment info (if any) ─────────────────────────────────────────

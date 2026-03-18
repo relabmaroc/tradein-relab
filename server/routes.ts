@@ -3075,25 +3075,10 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       
       const newShop = await storage.createShop(shopData);
       
-      // Create default subscription for the shop
-      const subscriptionData = insertSubscriptionSchema.parse({
-        shopId: newShop.id,
-        plan: req.body.initialPlan || 'starter',
-        status: 'trial',
-        startDate: new Date(),
-        endDate: null,
-        renewalDate: null,
-        graceUntil: null,
-        meta: null,
-      });
-      
-      const subscription = await storage.createSubscription(subscriptionData);
-      
       res.status(201).json({
         ok: true,
         shop: newShop,
-        subscription,
-        message: 'Shop created successfully with trial subscription',
+        message: 'Shop created successfully',
       });
     } catch (error) {
       if (error instanceof ZodError) {

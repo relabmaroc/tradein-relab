@@ -45,24 +45,8 @@ export function SubscriptionProtectedRoute({
       return;
     }
 
-    // Internal management roles always have access (no subscription needed)
-    const internalRoles = ["admin", "mid_admin", "manager", "store_manager", "brand_manager"];
-    if (user?.role && internalRoles.includes(user.role)) {
-      return;
-    }
-
-    // If user is authenticated but has no access (no subscription AND no credits), redirect to plan selection
-    // Exception: allow access to subscription-related pages
-    const allowedPaths = ["/select-plan", "/subscription/success", "/subscription/cancel"];
-    
-    if (subscriptionData) {
-      console.log(`[SubscriptionProtectedRoute] User access check - role: ${user?.role}, hasAccess: ${subscriptionData.hasAccess}, shopCredits: ${subscriptionData.shopCredits}, hasActiveSubscription: ${subscriptionData.hasActiveSubscription}, location: ${location}`);
-      
-      if (!allowedPaths.includes(location) && !subscriptionData.hasAccess) {
-        console.log(`[SubscriptionProtectedRoute] Redirecting to /select-plan - no access`);
-        setLocation("/select-plan");
-      }
-    }
+    // All authenticated roles always have access (no subscription check)
+    return;
   }, [isAuthenticated, authLoading, subLoading, subscriptionData, setLocation, location, user?.role]);
 
   return (
@@ -77,19 +61,10 @@ export function SubscriptionProtectedRoute({
           );
         }
 
-        // Internal management roles always have access
-        const internalRoles = ["admin", "mid_admin", "manager", "store_manager", "brand_manager", "global_admin"];
-        const isInternalRole = user?.role && internalRoles.includes(user.role);
+        // If not authenticated, show nothing (redirect in useEffect)
+        if (!isAuthenticated) return null;
 
-        // If not authenticated or no access (no subscription AND no credits), show nothing (redirect in useEffect)
-        if (!isAuthenticated || (!isInternalRole && subscriptionData && !subscriptionData.hasAccess)) {
-          const allowedPaths = ["/select-plan", "/subscription/success", "/subscription/cancel"];
-          if (!allowedPaths.includes(location)) {
-            return null;
-          }
-        }
-
-        // Render component
+        // All authenticated users can access the dashboard
         return <Component />;
       }}
     </Route>

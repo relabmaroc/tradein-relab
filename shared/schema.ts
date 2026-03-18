@@ -21,6 +21,7 @@ export const shops = pgTable("shops", {
   currency: text("currency").notNull().default("EUR"), // Currency code (EUR, DHS, etc.)
   stripeCustomerId: text("stripe_customer_id"), // Stripe customer ID for billing
   brandId: integer("brand_id").references(() => brands.id, { onDelete: "set null" }), // Brand this shop belongs to
+  buyerProfile: jsonb("buyer_profile"), // Legal entity info used as "Acquéreur" in contracts
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

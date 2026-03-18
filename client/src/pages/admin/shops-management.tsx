@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Store, Users, BarChart3, TrendingUp, ChevronRight, ArrowLeft, Loader2, Search, CheckCircle, Clock, XCircle, Plus } from "lucide-react";
+import { Store, Users, BarChart3, TrendingUp, ChevronRight, ArrowLeft, Loader2, Search, CheckCircle, Clock, XCircle, Plus, Building2, Save, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -205,6 +205,165 @@ function CreateShopDialog({ brands }: { brands: { id: number; name: string }[] }
   );
 }
 
+// ── Panel de configuration du Profil Acheteur (Acquéreur contrat) ──────────────
+function ShopBuyerProfilePanel({ shopId }: { shopId: number }) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+
+  const { data: shopData, isLoading } = useQuery<any>({
+    queryKey: ['/api/shops', shopId],
+    enabled: open,
+  });
+
+  const existingProfile = shopData?.buyerProfile || null;
+
+  const [form, setForm] = useState({
+    companyName: '',
+    ice: '',
+    address_line1: '',
+    address_postalCode: '',
+    address_city: '',
+    address_country: 'Maroc',
+    signerName: '',
+    signerTitle: '',
+  });
+
+  // Pre-fill when data loads
+  const [prefilled, setPrefilled] = useState(false);
+  if (shopData && !prefilled) {
+    const bp = shopData.buyerProfile;
+    if (bp) {
+      setForm({
+        companyName: bp.companyName || '',
+        ice: bp.ice || '',
+        address_line1: bp.address?.line1 || '',
+        address_postalCode: bp.address?.postalCode || '',
+        address_city: bp.address?.city || '',
+        address_country: bp.address?.country || 'Maroc',
+        signerName: bp.signerName || '',
+        signerTitle: bp.signerTitle || '',
+      });
+    }
+    setPrefilled(true);
+  }
+
+  const updateMutation = useMutation({
+    mutationFn: (data: any) => apiRequest('PATCH', `/api/shops/${shopId}`, data),
+    onSuccess: () => {
+      toast({ title: "Profil sauvegardé", description: "Le profil acheteur a été mis à jour pour cette boutique." });
+      queryClient.invalidateQueries({ queryKey: ['/api/shops', shopId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/shops-dashboard'] });
+    },
+    onError: (err: any) => {
+      toast({ title: "Erreur", description: err.message || "Impossible de sauvegarder.", variant: "destructive" });
+    },
+  });
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    const buyerProfile = {
+      companyName: form.companyName.trim(),
+      ice: form.ice.trim(),
+      address: {
+        line1: form.address_line1.trim(),
+        postalCode: form.address_postalCode.trim(),
+        city: form.address_city.trim(),
+        country: form.address_country.trim(),
+      },
+      signerName: form.signerName.trim(),
+      signerTitle: form.signerTitle.trim(),
+    };
+    updateMutation.mutate({ buyerProfile });
+  };
+
+  const f = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm(prev => ({ ...prev, [field]: e.target.value }));
+
+  return (
+    <Card className="border-blue-200 dark:border-blue-800">
+      <CardHeader
+        className="cursor-pointer select-none"
+        onClick={() => { setOpen(o => !o); setPrefilled(false); }}
+      >
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Building2 className="h-4 w-4 text-blue-600" />
+            Profil Acheteur (Acquéreur des contrats)
+          </CardTitle>
+          <div className="flex items-center gap-2">
+            {existingProfile?.companyName ? (
+              <span className="text-sm text-green-600 font-medium">{existingProfile.companyName}</span>
+            ) : (
+              <span className="text-sm text-orange-500">Non configuré</span>
+            )}
+            {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </div>
+        </div>
+        <CardDescription>
+          Ces informations apparaissent comme "L'Acquéreur" sur tous les contrats de cette boutique.
+        </CardDescription>
+      </CardHeader>
+
+      {open && (
+        <CardContent>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-6">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <form onSubmit={handleSave} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="bp-company">Raison sociale *</Label>
+                  <Input id="bp-company" placeholder="Orange SA" value={form.companyName} onChange={f('companyName')} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="bp-ice">ICE *</Label>
+                  <Input id="bp-ice" placeholder="000000000000000" value={form.ice} onChange={f('ice')} required />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bp-addr1">Adresse</Label>
+                <Input id="bp-addr1" placeholder="12, Boulevard Mohammed V" value={form.address_line1} onChange={f('address_line1')} />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="bp-cp">Code postal</Label>
+                  <Input id="bp-cp" placeholder="20000" value={form.address_postalCode} onChange={f('address_postalCode')} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="bp-city">Ville</Label>
+                  <Input id="bp-city" placeholder="Casablanca" value={form.address_city} onChange={f('address_city')} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="bp-country">Pays</Label>
+                  <Input id="bp-country" placeholder="Maroc" value={form.address_country} onChange={f('address_country')} />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="bp-signer">Nom du signataire</Label>
+                  <Input id="bp-signer" placeholder="Mohamed Alaoui" value={form.signerName} onChange={f('signerName')} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="bp-title">Titre</Label>
+                  <Input id="bp-title" placeholder="Directeur Régional" value={form.signerTitle} onChange={f('signerTitle')} />
+                </div>
+              </div>
+              <div className="flex justify-end pt-2">
+                <Button type="submit" disabled={updateMutation.isPending} className="gap-2">
+                  {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  Sauvegarder le profil
+                </Button>
+              </div>
+            </form>
+          )}
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
 export default function ShopsManagement() {
   const [selectedShop, setSelectedShop] = useState<ShopStat | null>(null);
   const [search, setSearch] = useState("");
@@ -305,6 +464,9 @@ export default function ShopsManagement() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Profil Acheteur */}
+        <ShopBuyerProfilePanel shopId={selectedShop.id} />
 
         {/* Commerciaux table */}
         <Card>

@@ -909,13 +909,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'User not found' });
       }
       
-      // Get the shop to get its buyerProfile if needed
+      // Get the shop to get its buyerProfile (shop-level takes priority over user-level)
       const shop = user.shopId ? await storage.getShop(user.shopId) : null;
 
-      // Build enriched buyerProfile: shop profile > user profile, + user POS codes
+      // Priority: shop.buyerProfile → user.buyerProfile → empty
       const rawBuyerProfile = (shop as any)?.buyerProfile || user.buyerProfile || {};
       const enrichedBuyerProfile = {
         ...rawBuyerProfile,
+        // POS codes always come from the individual commercial's user record
         posSellerCode: (user as any).posSellerCode || rawBuyerProfile.posSellerCode,
         storeCode: (user as any).storeCode || rawBuyerProfile.storeCode,
         rib: (user as any).rib || rawBuyerProfile.rib,
@@ -3339,9 +3340,10 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
       }
       
-      // Check permissions: global admin or shop admin for this shop
-      if (req.user!.role !== 'admin' && 
-          (req.user!.shopId !== shopId || !['mid_admin', 'manager'].includes(req.user!.role))) {
+      // Check permissions: global_admin / admin or shop manager for this shop
+      const isTopAdmin = ['admin', 'global_admin'].includes(req.user!.role);
+      const isShopManager = req.user!.shopId === shopId && ['mid_admin', 'manager'].includes(req.user!.role);
+      if (!isTopAdmin && !isShopManager) {
         return res.status(403).json({ ok: false, error: 'Access denied' });
       }
       

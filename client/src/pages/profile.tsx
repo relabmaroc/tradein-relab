@@ -42,13 +42,13 @@ export default function Profile() {
   const { user } = useAuth();
   const [isEditingPosCodes, setIsEditingPosCodes] = useState(false);
 
-  const { data: buyerProfileData } = useQuery<{ buyerProfile: any | null }>({
-    queryKey: ['/api/user/profile/buyer'],
+  const { data: posCodesData } = useQuery<{ posSellerCode: string | null; storeCode: string | null }>({
+    queryKey: ['/api/user/pos-codes'],
     retry: 1
   });
 
-  const posSellerCode = buyerProfileData?.buyerProfile?.posSellerCode || (user as any)?.posSellerCode || '';
-  const storeCode = buyerProfileData?.buyerProfile?.storeCode || (user as any)?.storeCode || '';
+  const posSellerCode = posCodesData?.posSellerCode || (user as any)?.posSellerCode || '';
+  const storeCode = posCodesData?.storeCode || (user as any)?.storeCode || '';
 
   const posCodesForm = useForm<{ posSellerCode: string; storeCode: string }>({
     defaultValues: { posSellerCode, storeCode }
@@ -56,11 +56,11 @@ export default function Profile() {
 
   const savePosCodesMutation = useMutation({
     mutationFn: (data: { posSellerCode: string; storeCode: string }) =>
-      apiRequest('PUT', '/api/user/profile/buyer', data),
+      apiRequest('PUT', '/api/user/pos-codes', data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/user/profile/buyer'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user/pos-codes'] });
       setIsEditingPosCodes(false);
-      toast({ title: "Codes POS sauvegardés" });
+      toast({ title: "Codes vendeur sauvegardés" });
     },
     onError: (error: any) => {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });

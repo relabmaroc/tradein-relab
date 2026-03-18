@@ -596,80 +596,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     signerTitle: '',
   };
 
-  app.get('/api/user/profile/buyer', authenticate, async (req: Request, res: Response) => {
-    try {
-      const userId = req.session.user.id;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(404).json({ message: 'User not found' });
-      }
-
-      const isAdmin = ['admin', 'global_admin'].includes((user as any).role);
-
-      const mergedProfile = {
-        ...REFURB_TECH_PROFILE,
-        posSellerCode: (user as any).posSellerCode || null,
-        storeCode: (user as any).storeCode || null,
-        rib: (user as any).rib || null,
-        orangeMoneyNumber: (user as any).orangeMoneyNumber || null,
-      };
-
-      res.status(200).json({ buyerProfile: mergedProfile, isAdmin });
-    } catch (error) {
-      console.error('[Buyer Profile] Error fetching buyer profile:', error instanceof Error ? error.message : 'Unknown error');
-      res.status(500).json({ message: 'Failed to fetch buyer profile' });
-    }
+  // GET buyer profile — hardcoded Refurb Tech info only (no POS codes)
+  app.get('/api/user/profile/buyer', authenticate, async (_req: Request, res: Response) => {
+    res.status(200).json({ buyerProfile: REFURB_TECH_PROFILE });
   });
 
-  // PUT /api/user/profile/buyer
-  // Admins: save the full buyer profile (global company info)
-  // All users: save per-user POS codes
-  app.put('/api/user/profile/buyer', authenticate, async (req: Request, res: Response) => {
+  // GET POS codes for the current user (seller codes, not buyer info)
+  app.get('/api/user/pos-codes', authenticate, async (req: Request, res: Response) => {
     try {
       const userId = req.session.user.id;
       const user = await storage.getUser(userId);
       if (!user) return res.status(404).json({ message: 'User not found' });
-
-      const isAdmin = ['admin', 'global_admin'].includes((user as any).role);
-      const { posSellerCode, storeCode, rib, orangeMoneyNumber, ...companyFields } = req.body;
-
-      const updatePayload: any = {
-        posSellerCode: posSellerCode || null,
-        storeCode: storeCode || null,
-        rib: rib || null,
-        orangeMoneyNumber: orangeMoneyNumber || null,
-      };
-
-      // Admins also save the company info as the global buyer profile
-      if (isAdmin && companyFields.companyName) {
-        updatePayload.buyerProfile = companyFields;
-      }
-
-      const updatedUser = await storage.updateUser(userId, updatePayload);
-      
-      if (!updatedUser) {
-        return res.status(404).json({ message: 'User not found' });
-      }
-
-      res.status(200).json({ 
-        success: true,
-        buyerProfile: (updatedUser as any).buyerProfile,
-        posSellerCode: (updatedUser as any).posSellerCode,
-        storeCode: (updatedUser as any).storeCode,
+      res.status(200).json({
+        posSellerCode: (user as any).posSellerCode || null,
+        storeCode: (user as any).storeCode || null,
       });
     } catch (error) {
-      if (error instanceof ZodError) {
-        console.log('[Buyer Profile] Validation error:', error.issues);
-        res.status(400).json({ 
-          message: 'Invalid buyer profile data', 
-          errors: error.issues 
-        });
-      } else {
-        console.error('[Buyer Profile] Error updating buyer profile:', error instanceof Error ? error.message : 'Unknown error');
-        res.status(500).json({ message: 'Failed to update buyer profile' });
-      }
+      res.status(500).json({ message: 'Failed to fetch POS codes' });
     }
+  });
+
+  // PUT POS codes for the current user
+  app.put('/api/user/pos-codes', authenticate, async (req: Request, res: Response) => {
+    try {
+      const userId = req.session.user.id;
+      const { posSellerCode, storeCode } = req.body;
+      const updatedUser = await storage.updateUser(userId, {
+        posSellerCode: posSellerCode || null,
+        storeCode: storeCode || null,
+      } as any);
+      if (!updatedUser) return res.status(404).json({ message: 'User not found' });
+      res.status(200).json({ success: true, posSellerCode: (updatedUser as any).posSellerCode, storeCode: (updatedUser as any).storeCode });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to update POS codes' });
+    }
+  });
+
+  // PUT /api/user/profile/buyer — no-op (Refurb Tech is hardcoded)
+  app.put('/api/user/profile/buyer', authenticate, async (_req: Request, res: Response) => {
+    res.status(200).json({ success: true, buyerProfile: REFURB_TECH_PROFILE });
   });
 
   // Test Configuration Routes
@@ -949,18 +914,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'User not found' });
       }
       
-      // Get the shop to get its buyerProfile (shop-level takes priority over user-level)
-      const shop = user.shopId ? await storage.getShop(user.shopId) : null;
-
-      // Priority: shop.buyerProfile → user.buyerProfile → empty
-      const rawBuyerProfile = (shop as any)?.buyerProfile || user.buyerProfile || {};
+      // Buyer = Refurb Tech (hardcoded). POS/RIB codes come from the individual user.
       const enrichedBuyerProfile = {
-        ...rawBuyerProfile,
-        // POS codes always come from the individual commercial's user record
-        posSellerCode: (user as any).posSellerCode || rawBuyerProfile.posSellerCode,
-        storeCode: (user as any).storeCode || rawBuyerProfile.storeCode,
-        rib: (user as any).rib || rawBuyerProfile.rib,
-        orangeMoneyNumber: (user as any).orangeMoneyNumber || rawBuyerProfile.orangeMoneyNumber,
+        ...REFURB_TECH_PROFILE,
+        posSellerCode: (user as any).posSellerCode || null,
+        storeCode: (user as any).storeCode || null,
+        rib: (user as any).rib || null,
+        orangeMoneyNumber: (user as any).orangeMoneyNumber || null,
       };
 
       // Generate the contract PDF

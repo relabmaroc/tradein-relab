@@ -67,9 +67,15 @@ export default function ContractGenerationStep({
   const [showRejectionForm, setShowRejectionForm] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
 
-  // Récupérer le profil acheteur
+  // Récupérer le profil acheteur (Refurb Tech — hardcodé)
   const { data: buyerProfileData, isLoading: isBuyerProfileLoading, error: buyerProfileError } = useQuery<{buyerProfile: BuyerProfile | null}>({
     queryKey: ['/api/user/profile/buyer'],
+    retry: 1
+  });
+
+  // Récupérer les codes vendeur (codes POS propres au commercial, distincts de l'acheteur)
+  const { data: posCodesData } = useQuery<{ posSellerCode: string | null; storeCode: string | null }>({
+    queryKey: ['/api/user/pos-codes'],
     retry: 1
   });
 
@@ -458,8 +464,8 @@ export default function ContractGenerationStep({
         {/* Modalités de paiement */}
         {(displayedCustomerInfo?.rib ||
           displayedCustomerInfo?.orangeMoneyNumber ||
-          buyerProfile?.posSellerCode ||
-          buyerProfile?.storeCode) && (
+          posCodesData?.posSellerCode ||
+          posCodesData?.storeCode) && (
           <div>
             <h4 className="flex items-center gap-2 font-semibold mb-3">
               <CreditCard className="h-4 w-4" />
@@ -472,11 +478,11 @@ export default function ContractGenerationStep({
               {displayedCustomerInfo?.orangeMoneyNumber && (
                 <p><span className="font-medium">Orange Money :</span> {displayedCustomerInfo.orangeMoneyNumber}</p>
               )}
-              {buyerProfile?.posSellerCode && (
-                <p><span className="font-medium">Code vendeur POS :</span> {buyerProfile.posSellerCode}</p>
+              {posCodesData?.posSellerCode && (
+                <p><span className="font-medium">Code vendeur POS :</span> {posCodesData.posSellerCode}</p>
               )}
-              {buyerProfile?.storeCode && (
-                <p><span className="font-medium">Code magasin :</span> {buyerProfile.storeCode}</p>
+              {posCodesData?.storeCode && (
+                <p><span className="font-medium">Code magasin :</span> {posCodesData.storeCode}</p>
               )}
             </div>
           </div>

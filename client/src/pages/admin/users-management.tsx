@@ -590,6 +590,32 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                {['manager', 'store_manager'].includes(createForm.watch('role') ?? '') && (
+                  <FormItem>
+                    <FormLabel>Boutiques gérées</FormLabel>
+                    <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">
+                      {shops.length === 0 && <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>}
+                      {shops.map((s) => (
+                        <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
+                          <input
+                            type="checkbox"
+                            className="accent-primary w-4 h-4"
+                            checked={createAssignedStores.includes(s.id)}
+                            onChange={(e) => {
+                              setCreateAssignedStores(prev =>
+                                e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                              );
+                            }}
+                          />
+                          <span className="text-sm">{s.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {createAssignedStores.length > 0 ? `${createAssignedStores.length} boutique(s) sélectionnée(s)` : 'Aucune boutique sélectionnée'}
+                    </p>
+                  </FormItem>
+                )}
                 <FormItem>
                   <FormLabel>Boutique</FormLabel>
                   <Select
@@ -625,32 +651,6 @@ export default function UsersManagement() {
                     />
                   )}
                 </FormItem>
-                {['manager', 'store_manager'].includes(createForm.watch('role')) && (
-                  <FormItem>
-                    <FormLabel>Boutiques gérées (multi-sélection)</FormLabel>
-                    <div className="border rounded-md p-3 space-y-2 max-h-40 overflow-y-auto">
-                      {shops.length === 0 && <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>}
-                      {shops.map((s) => (
-                        <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1">
-                          <input
-                            type="checkbox"
-                            className="accent-primary"
-                            checked={createAssignedStores.includes(s.id)}
-                            onChange={(e) => {
-                              setCreateAssignedStores(prev =>
-                                e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
-                              );
-                            }}
-                          />
-                          <span className="text-sm">{s.name}</span>
-                        </label>
-                      ))}
-                    </div>
-                    {createAssignedStores.length > 0 && (
-                      <p className="text-xs text-muted-foreground mt-1">{createAssignedStores.length} boutique(s) sélectionnée(s)</p>
-                    )}
-                  </FormItem>
-                )}
                 <FormItem>
                   <FormLabel>Marque (Top Management Team)</FormLabel>
                   <Select
@@ -1086,6 +1086,32 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
+                {['manager', 'store_manager'].includes(editForm.watch('role') ?? '') && (
+                  <FormItem>
+                    <FormLabel>Boutiques gérées</FormLabel>
+                    <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">
+                      {shops.length === 0 && <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>}
+                      {shops.map((s) => (
+                        <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
+                          <input
+                            type="checkbox"
+                            className="accent-primary w-4 h-4"
+                            checked={editAssignedStores.includes(s.id)}
+                            onChange={(e) => {
+                              setEditAssignedStores(prev =>
+                                e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                              );
+                            }}
+                          />
+                          <span className="text-sm">{s.name}</span>
+                        </label>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {editAssignedStores.length > 0 ? `${editAssignedStores.length} boutique(s) sélectionnée(s)` : 'Aucune boutique sélectionnée'}
+                    </p>
+                  </FormItem>
+                )}
                 <FormItem>
                   <FormLabel>Boutique</FormLabel>
                   <Select
@@ -1121,32 +1147,6 @@ export default function UsersManagement() {
                     />
                   )}
                 </FormItem>
-                {['manager', 'store_manager'].includes(editForm.watch('role') ?? '') && (
-                  <FormItem>
-                    <FormLabel>Boutiques gérées (multi-sélection)</FormLabel>
-                    <div className="border rounded-md p-3 space-y-2 max-h-40 overflow-y-auto">
-                      {shops.length === 0 && <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>}
-                      {shops.map((s) => (
-                        <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1">
-                          <input
-                            type="checkbox"
-                            className="accent-primary"
-                            checked={editAssignedStores.includes(s.id)}
-                            onChange={(e) => {
-                              setEditAssignedStores(prev =>
-                                e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
-                              );
-                            }}
-                          />
-                          <span className="text-sm">{s.name}</span>
-                        </label>
-                      ))}
-                    </div>
-                    {editAssignedStores.length > 0 && (
-                      <p className="text-xs text-muted-foreground mt-1">{editAssignedStores.length} boutique(s) sélectionnée(s)</p>
-                    )}
-                  </FormItem>
-                )}
                 <FormItem>
                   <FormLabel>Marque (Top Management Team)</FormLabel>
                   <Select

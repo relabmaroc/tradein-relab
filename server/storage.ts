@@ -3575,26 +3575,20 @@ class DrizzleStorage extends MemStorage {
   }
 
   async createUser(userData: InsertUser): Promise<User> {
-    try {
-      // Vérifier si l'utilisateur existe déjà par nom d'utilisateur
-      const existingUser = await this.getUserByUsername(userData.username);
-      if (existingUser) {
-        console.log(`[DrizzleStorage] User ${userData.username} already exists, skipping creation`);
-        return existingUser;
-      }
-
-      const result = await db.insert(users).values(userData).returning();
-      return result[0];
-    } catch (error) {
-      console.error('[DrizzleStorage] Error creating user:', error);
-      // En cas d'erreur, vérifier si l'utilisateur existe déjà
-      const existingUser = await this.getUserByUsername(userData.username);
-      if (existingUser) {
-        return existingUser;
-      }
-      // Fallback sur MemStorage en cas d'erreur
-      return super.createUser(userData);
+    // Vérifier si l'utilisateur existe déjà par nom d'utilisateur
+    const existingByUsername = await this.getUserByUsername(userData.username);
+    if (existingByUsername) {
+      throw new Error(`Ce nom d'utilisateur est déjà utilisé: "${userData.username}"`);
     }
+    // Vérifier si l'email est déjà utilisé
+    if (userData.email) {
+      const existingByEmail = await db.select().from(users).where(eq(users.email, userData.email)).limit(1);
+      if (existingByEmail.length > 0) {
+        throw new Error(`Cet email est déjà utilisé: "${userData.email}"`);
+      }
+    }
+    const result = await db.insert(users).values(userData).returning();
+    return result[0];
   }
 
   async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {

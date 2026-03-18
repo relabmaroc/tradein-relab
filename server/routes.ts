@@ -3885,8 +3885,12 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       if (error instanceof ZodError) {
         return res.status(400).json({ ok: false, error: error.errors });
       }
+      const msg = (error as Error).message || '';
+      if (msg.includes('déjà utilisé') || msg.includes('already exists') || msg.includes('duplicate')) {
+        return res.status(409).json({ ok: false, error: msg });
+      }
       console.error('Error creating user:', error);
-      res.status(500).json({ ok: false, error: (error as Error).message });
+      res.status(500).json({ ok: false, error: msg });
     }
   });
 

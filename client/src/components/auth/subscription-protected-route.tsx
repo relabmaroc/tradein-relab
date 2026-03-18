@@ -30,29 +30,28 @@ export function SubscriptionProtectedRoute({
   });
 
   useEffect(() => {
-    // Wait for both auth and subscription to load
     if (authLoading || subLoading) return;
 
-    // If not authenticated, redirect to auth
     if (!isAuthenticated) {
       setLocation("/auth");
       return;
     }
 
-    // If user is global_admin, redirect to global-admin (no dashboard access)
     if (user?.role === "global_admin") {
       setLocation("/global-admin");
       return;
     }
 
-    // All authenticated roles always have access (no subscription check)
-    return;
+    // manager and store_manager only have access to reporting
+    if (user?.role === "manager" || user?.role === "store_manager") {
+      setLocation("/manager/reporting");
+      return;
+    }
   }, [isAuthenticated, authLoading, subLoading, subscriptionData, setLocation, location, user?.role]);
 
   return (
     <Route path={path}>
       {() => {
-        // Show loading state while checking auth or subscription
         if (authLoading || subLoading) {
           return (
             <div className="flex items-center justify-center min-h-screen">
@@ -61,10 +60,10 @@ export function SubscriptionProtectedRoute({
           );
         }
 
-        // If not authenticated, show nothing (redirect in useEffect)
         if (!isAuthenticated) return null;
 
-        // All authenticated users can access the dashboard
+        if (user?.role === "manager" || user?.role === "store_manager") return null;
+
         return <Component />;
       }}
     </Route>

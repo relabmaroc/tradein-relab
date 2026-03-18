@@ -591,37 +591,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'User not found' });
       }
 
-      // Buyer profile = shop-level profile (company info) + user-level POS codes
-      const shop = (user as any).shopId ? await storage.getShop((user as any).shopId) : null;
-      const shopBuyerProfile = (shop as any)?.buyerProfile || null;
+      const isAdmin = ['admin', 'global_admin'].includes((user as any).role);
 
-      const mergedProfile = shopBuyerProfile ? {
-        ...shopBuyerProfile,
-        posSellerCode: (user as any).posSellerCode || shopBuyerProfile.posSellerCode || null,
-        storeCode: (user as any).storeCode || shopBuyerProfile.storeCode || null,
-        rib: (user as any).rib || shopBuyerProfile.rib || null,
-        orangeMoneyNumber: (user as any).orangeMoneyNumber || shopBuyerProfile.orangeMoneyNumber || null,
+      // 1. Admin's own buyer profile (the global config for the company)
+      let companyProfile = (user as any).buyerProfile || null;
+
+      // 2. If not admin (or admin without profile), try the shop's buyer profile
+      if (!companyProfile) {
+        const shop = (user as any).shopId ? await storage.getShop((user as any).shopId) : null;
+        companyProfile = (shop as any)?.buyerProfile || null;
+      }
+
+      // 3. Global fallback: find the first admin user who has a buyerProfile configured
+      if (!companyProfile) {
+        const allUsers = await storage.getAllUsersForAdmin({ role: 'admin' });
+        const adminWithProfile = allUsers.find((u: any) => u.buyerProfile);
+        if (!adminWithProfile) {
+          const allGlobalAdmins = await storage.getAllUsersForAdmin({ role: 'global_admin' });
+          const globalAdminWithProfile = allGlobalAdmins.find((u: any) => u.buyerProfile);
+          companyProfile = (globalAdminWithProfile as any)?.buyerProfile || null;
+        } else {
+          companyProfile = (adminWithProfile as any)?.buyerProfile || null;
+        }
+      }
+
+      const mergedProfile = companyProfile ? {
+        ...companyProfile,
+        posSellerCode: (user as any).posSellerCode || companyProfile.posSellerCode || null,
+        storeCode: (user as any).storeCode || companyProfile.storeCode || null,
+        rib: (user as any).rib || companyProfile.rib || null,
+        orangeMoneyNumber: (user as any).orangeMoneyNumber || companyProfile.orangeMoneyNumber || null,
       } : null;
 
-      res.status(200).json({ buyerProfile: mergedProfile });
+      res.status(200).json({ buyerProfile: mergedProfile, isAdmin });
     } catch (error) {
       console.error('[Buyer Profile] Error fetching buyer profile:', error instanceof Error ? error.message : 'Unknown error');
       res.status(500).json({ message: 'Failed to fetch buyer profile' });
     }
   });
 
-  // PUT /api/user/profile/buyer - Save only per-user POS codes (company info is shop-level)
+  // PUT /api/user/profile/buyer
+  // Admins: save the full buyer profile (global company info)
+  // All users: save per-user POS codes
   app.put('/api/user/profile/buyer', authenticate, async (req: Request, res: Response) => {
     try {
       const userId = req.session.user.id;
-      const { posSellerCode, storeCode, rib, orangeMoneyNumber } = req.body;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ message: 'User not found' });
 
-      const updatedUser = await storage.updateUser(userId, {
+      const isAdmin = ['admin', 'global_admin'].includes((user as any).role);
+      const { posSellerCode, storeCode, rib, orangeMoneyNumber, ...companyFields } = req.body;
+
+      const updatePayload: any = {
         posSellerCode: posSellerCode || null,
         storeCode: storeCode || null,
         rib: rib || null,
         orangeMoneyNumber: orangeMoneyNumber || null,
-      } as any);
+      };
+
+      // Admins also save the company info as the global buyer profile
+      if (isAdmin && companyFields.companyName) {
+        updatePayload.buyerProfile = companyFields;
+      }
+
+      const updatedUser = await storage.updateUser(userId, updatePayload);
       
       if (!updatedUser) {
         return res.status(404).json({ message: 'User not found' });
@@ -629,6 +662,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.status(200).json({ 
         success: true,
+        buyerProfile: (updatedUser as any).buyerProfile,
         posSellerCode: (updatedUser as any).posSellerCode,
         storeCode: (updatedUser as any).storeCode,
       });

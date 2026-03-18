@@ -483,6 +483,23 @@ export async function generateContractDocument(
       doc.font('Helvetica');
       doc.moveDown(1.5);
 
+      // Article 5 - Effacement des données
+      doc.fontSize(12)
+         .font('Helvetica-Bold')
+         .fillColor(colors.primary)
+         .text('Article 5 : Effacement des données personnelles');
+
+      doc.fontSize(9)
+         .font('Helvetica')
+         .fillColor(colors.text)
+         .text(
+           'L\'effacement des données personnelles contenues dans le Terminal Cédé est de la responsabilité exclusive du client. Le commercial Orange peut, à la demande du client, l\'accompagner dans cette démarche, sans que cela n\'engage la responsabilité de la boutique Orange en cas de données résiduelles.',
+           { align: 'justify', width: doc.page.width - 50 }
+         );
+
+      doc.font('Helvetica');
+      doc.moveDown(1.5);
+
       // Modern signatures section with boxes
       const sigSectionY = doc.y;
       const sigBoxHeight = 60;

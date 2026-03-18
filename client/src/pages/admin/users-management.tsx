@@ -79,7 +79,7 @@ const createUserSchema = z.object({
   username: z.string().min(3, "Le nom d'utilisateur doit contenir au moins 3 caractères"),
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
-  role: z.enum(["commercial", "manager", "store_manager", "brand_manager"]),
+  role: z.enum(["commercial", "manager", "store_manager", "brand_manager", "admin"]),
   shopId: z.number().optional(),
   brandId: z.number().optional(),
   phone: z.string().optional(),
@@ -95,7 +95,7 @@ const createUserSchema = z.object({
 const updateUserSchema = z.object({
   username: z.string().min(3).optional(),
   email: z.string().email().optional(),
-  role: z.enum(["commercial", "manager", "store_manager", "brand_manager"]).optional(),
+  role: z.enum(["commercial", "manager", "store_manager", "brand_manager", "admin"]).optional(),
   isActive: z.boolean().optional(),
   shopId: z.number().optional(),
   brandId: z.number().optional(),
@@ -113,7 +113,7 @@ const bulkEditSchema = z.object({
   timezone: z.string().optional(),
   workingHoursStart: z.string().regex(TIME_REGEX, "Format HH:mm").optional().or(z.literal('')),
   workingHoursEnd: z.string().regex(TIME_REGEX, "Format HH:mm").optional().or(z.literal('')),
-  role: z.enum(["commercial", "manager", "store_manager", "brand_manager", ""]).optional(),
+  role: z.enum(["commercial", "manager", "store_manager", "brand_manager", "admin", ""]).optional(),
   shopId: z.number().optional(),
   isActive: z.enum(["true", "false", ""]).optional(),
 });
@@ -412,7 +412,7 @@ export default function UsersManagement() {
     editForm.reset({
       username: user.username,
       email: user.email,
-      role: user.role as "commercial" | "manager" | "store_manager" | "brand_manager",
+      role: user.role as "commercial" | "manager" | "store_manager" | "brand_manager" | "admin",
       isActive: user.isActive,
       shopId: user.shopId ?? undefined,
       brandId: user.brandId ?? undefined,
@@ -591,7 +591,7 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
-                {['manager', 'store_manager'].includes(createForm.watch('role') ?? '') && (
+                {['manager', 'store_manager', 'admin'].includes(createForm.watch('role') ?? '') && (
                   <FormItem>
                     <FormLabel>Boutiques gérées</FormLabel>
                     <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">
@@ -932,9 +932,9 @@ export default function UsersManagement() {
                     <TableCell className="font-medium">{user.username}</TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
-                      <Badge variant={user.role === 'brand_manager' ? 'outline' : user.role === 'manager' || user.role === 'store_manager' ? 'default' : 'secondary'}
-                        className={user.role === 'brand_manager' ? 'border-purple-400 text-purple-700 bg-purple-50' : ''}>
-                        {user.role === 'brand_manager' ? 'Top Management Team' : user.role === 'store_manager' ? 'Store Manager' : user.role === 'manager' ? 'Manager' : 'Commercial'}
+                      <Badge variant={user.role === 'brand_manager' ? 'outline' : user.role === 'admin' ? 'outline' : user.role === 'manager' || user.role === 'store_manager' ? 'default' : 'secondary'}
+                        className={user.role === 'brand_manager' ? 'border-purple-400 text-purple-700 bg-purple-50' : user.role === 'admin' ? 'border-blue-400 text-blue-700 bg-blue-50' : ''}>
+                        {user.role === 'brand_manager' ? 'Top Management Team' : user.role === 'admin' ? 'Admin' : user.role === 'store_manager' ? 'Store Manager' : user.role === 'manager' ? 'Manager' : 'Commercial'}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -1088,7 +1088,7 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
-                {['manager', 'store_manager'].includes(editForm.watch('role') ?? '') && (
+                {['manager', 'store_manager', 'admin'].includes(editForm.watch('role') ?? '') && (
                   <FormItem>
                     <FormLabel>Boutiques gérées</FormLabel>
                     <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">

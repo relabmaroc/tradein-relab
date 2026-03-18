@@ -739,10 +739,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         notifySlackMinimal(msg);
         
-        // Create in-app notification for admin/mid_admin users of the same shop
+        // Create in-app notification for admin/mid_admin users of the same shop (or with shop in assignedStores)
         try {
           const shopUsers = await storage.getUsersByShopId(shopId);
-          const adminUsers = shopUsers.filter(u => u.role === 'admin' || u.role === 'mid_admin');
+          const directAdmins = shopUsers.filter(u => u.role === 'admin' || u.role === 'mid_admin');
+          // Also notify admins who have this shop in their assignedStores (multi-boutique admins)
+          const allUsers = await storage.getAllUsersForAdmin();
+          const multiAdmins = allUsers.filter(u =>
+            (u.role === 'admin' || u.role === 'mid_admin') &&
+            u.shopId !== shopId &&
+            Array.isArray(u.assignedStores) && (u.assignedStores as number[]).includes(shopId)
+          );
+          const adminUsers = [...directAdmins, ...multiAdmins];
           for (const admin of adminUsers) {
             await notificationService.createNotification({
               userId: admin.id,
@@ -795,7 +803,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else if (role === 'brand_manager' && userBrandId) {
         tradeIns = await storage.getTradeInsByBrandId(userBrandId);
       } else if (role === 'admin' || role === 'mid_admin') {
-        if (shopId) {
+        const assignedStores = (currentUser?.assignedStores as number[]) || [];
+        if (assignedStores.length > 0) {
+          tradeIns = await storage.getTradeInsByAssignedStores(assignedStores);
+        } else if (shopId) {
           tradeIns = await storage.getTradeInsByShopId(shopId);
         } else {
           tradeIns = await storage.getAllTradeIns();

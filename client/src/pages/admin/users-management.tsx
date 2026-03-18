@@ -552,7 +552,7 @@ export default function UsersManagement() {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="commercial">Commercial</SelectItem>
-                          <SelectItem value="manager">Manager (Responsable Boutique)</SelectItem>
+                          <SelectItem value="manager">Manager</SelectItem>
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
                           <SelectItem value="brand_manager">Top Management Team</SelectItem>
                         </SelectContent>
@@ -1013,7 +1013,7 @@ export default function UsersManagement() {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="commercial">Commercial</SelectItem>
-                          <SelectItem value="manager">Manager (Responsable Boutique)</SelectItem>
+                          <SelectItem value="manager">Manager</SelectItem>
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
                           <SelectItem value="brand_manager">Top Management Team</SelectItem>
                         </SelectContent>

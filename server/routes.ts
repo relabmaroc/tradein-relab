@@ -896,13 +896,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Trade-in not found' });
       }
       
-      // Check authorization
-      if (tradeIn.userId !== userId) {
+      // Check authorization: owner, admin, mid_admin, or global_admin can generate
+      const reqRole = req.session.user.role;
+      const isAdminRole = ['admin', 'mid_admin', 'global_admin'].includes(reqRole);
+      if (tradeIn.userId !== userId && !isAdminRole) {
         return res.status(403).json({ message: 'Forbidden: You can only generate contracts for your own trade-ins' });
       }
       
-      // Get the user with buyer profile
-      const user = await storage.getUser(userId);
+      // Get the user with buyer profile (owner of the trade-in)
+      const user = await storage.getUser(tradeIn.userId);
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }

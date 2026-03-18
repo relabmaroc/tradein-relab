@@ -459,7 +459,30 @@ export async function generateContractDocument(
       
       doc.font('Helvetica');
       doc.moveDown(1.5);
-      
+
+      // Article 4 - Affectation de la valeur de reprise
+      doc.fontSize(12)
+         .font('Helvetica-Bold')
+         .fillColor(colors.primary)
+         .text('Article 4 : Affectation de la valeur de reprise');
+
+      doc.fontSize(9)
+         .font('Helvetica')
+         .fillColor(colors.text)
+         .text(
+           'Le client accepte expressément que le montant de la valeur de reprise, tel que défini après expertise technique du Terminal Cédé, soit exclusivement et intégralement affecté à l\'acquisition simultanée d\'un nouveau terminal neuf au sein de la boutique Orange. Cette valeur de reprise constitue un avoir immédiat non remboursable, non fractionnable et non convertible en numéraire.',
+           { align: 'justify', width: doc.page.width - 50 }
+         );
+
+      doc.moveDown(0.5);
+      doc.text(
+        'Dans l\'éventualité où le prix du nouveau terminal est supérieur à la valeur de reprise, le Client s\'engage à régler la différence (l\'apport) par tout moyen de paiement accepté en boutique ou via une solution de financement partenaire, sous réserve d\'acceptation de son dossier.',
+        { align: 'justify', width: doc.page.width - 50 }
+      );
+
+      doc.font('Helvetica');
+      doc.moveDown(1.5);
+
       // Modern signatures section with boxes
       const sigSectionY = doc.y;
       const sigBoxHeight = 60;

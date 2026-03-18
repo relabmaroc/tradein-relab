@@ -59,7 +59,20 @@ export async function sendPasswordSetupEmail(
               </p>
               <p style="color: #555555; font-size: 15px; line-height: 1.6;">
                 Un compte a été créé pour vous sur la plateforme de reprise d'appareils.
-                Cliquez sur le bouton ci-dessous pour configurer votre mot de passe et accéder à votre compte.
+              </p>
+              <div style="background-color: #f8f9ff; border: 1px solid #e0e0f0; border-radius: 6px; padding: 20px; margin: 25px 0;">
+                <p style="color: #333; font-size: 14px; margin: 0 0 8px 0; font-weight: bold;">Vos identifiants de connexion :</p>
+                <p style="color: #555; font-size: 14px; margin: 4px 0;">
+                  <span style="color: #888; display: inline-block; width: 90px;">Login :</span>
+                  <strong>${username}</strong>
+                </p>
+                <p style="color: #555; font-size: 14px; margin: 4px 0;">
+                  <span style="color: #888; display: inline-block; width: 90px;">Email :</span>
+                  <strong>${email}</strong>
+                </p>
+              </div>
+              <p style="color: #555555; font-size: 15px; line-height: 1.6;">
+                Cliquez sur le bouton ci-dessous pour définir votre mot de passe et accéder à votre compte.
               </p>
               <div style="text-align: center; margin: 35px 0;">
                 <a href="${setupUrl}"
@@ -83,12 +96,96 @@ export async function sendPasswordSetupEmail(
         </body>
         </html>
       `,
-      text: `Bonjour ${username},\n\nUn compte a été créé pour vous. Configurez votre mot de passe en visitant ce lien (valable 48h) :\n${setupUrl}\n\nSi vous n'avez pas demandé ce compte, ignorez cet e-mail.`
+      text: `Bonjour ${username},\n\nUn compte a été créé pour vous.\nLogin : ${username}\nEmail : ${email}\n\nConfigurez votre mot de passe en visitant ce lien (valable 48h) :\n${setupUrl}\n\nSi vous n'avez pas demandé ce compte, ignorez cet e-mail.`
     });
     console.log('[Email] Password setup email sent to:', email);
     return true;
   } catch (error) {
     console.error('[Email] Failed to send password setup email:', error);
+    return false;
+  }
+}
+
+export async function sendWelcomeEmailWithPassword(
+  email: string,
+  username: string,
+  password: string,
+  shopName?: string
+): Promise<boolean> {
+  if (!transporter) {
+    console.log('[Email] No email transport configured. Welcome email (dev mode) for:', username);
+    return false;
+  }
+
+  const loginUrl = APP_URL;
+
+  try {
+    await transporter.sendMail({
+      to: email,
+      from: `"Trade-In Platform" <${FROM_EMAIL}>`,
+      subject: `Votre compte a été créé - ${shopName || 'Trade-In Platform'}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px;">
+          <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div style="background-color: #1a1a2e; padding: 30px; text-align: center;">
+              <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Bienvenue sur la plateforme</h1>
+              ${shopName ? `<p style="color: #a0a0c0; margin: 10px 0 0 0;">${shopName}</p>` : ''}
+            </div>
+            <div style="padding: 40px 30px;">
+              <p style="color: #333333; font-size: 16px; line-height: 1.6;">
+                Bonjour <strong>${username}</strong>,
+              </p>
+              <p style="color: #555555; font-size: 15px; line-height: 1.6;">
+                Un compte a été créé pour vous sur la plateforme de reprise d'appareils.
+                Voici vos identifiants de connexion :
+              </p>
+              <div style="background-color: #f8f9ff; border: 1px solid #e0e0f0; border-radius: 6px; padding: 24px; margin: 25px 0;">
+                <p style="color: #333; font-size: 15px; margin: 0 0 12px 0; font-weight: bold;">Vos identifiants :</p>
+                <p style="color: #555; font-size: 15px; margin: 8px 0;">
+                  <span style="color: #888; display: inline-block; width: 110px;">Login :</span>
+                  <strong style="color: #1a1a2e;">${username}</strong>
+                </p>
+                <p style="color: #555; font-size: 15px; margin: 8px 0;">
+                  <span style="color: #888; display: inline-block; width: 110px;">Email :</span>
+                  <strong style="color: #1a1a2e;">${email}</strong>
+                </p>
+                <p style="color: #555; font-size: 15px; margin: 8px 0;">
+                  <span style="color: #888; display: inline-block; width: 110px;">Mot de passe :</span>
+                  <strong style="color: #6366f1; font-family: monospace; font-size: 16px;">${password}</strong>
+                </p>
+              </div>
+              <p style="color: #e55; font-size: 13px; line-height: 1.6; background: #fff5f5; border: 1px solid #fdd; border-radius: 4px; padding: 10px 14px;">
+                🔒 Pour votre sécurité, nous vous recommandons de changer votre mot de passe après votre première connexion.
+              </p>
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="${loginUrl}"
+                   style="background-color: #6366f1; color: #ffffff; padding: 14px 32px;
+                          text-decoration: none; border-radius: 6px; font-size: 16px;
+                          font-weight: bold; display: inline-block;">
+                  Accéder à la plateforme
+                </a>
+              </div>
+              <hr style="border: none; border-top: 1px solid #eeeeee; margin: 25px 0;">
+              <p style="color: #aaaaaa; font-size: 12px;">
+                Lien de connexion : <a href="${loginUrl}" style="color: #6366f1;">${loginUrl}</a>
+              </p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `,
+      text: `Bonjour ${username},\n\nUn compte a été créé pour vous.\n\nVos identifiants :\nLogin : ${username}\nEmail : ${email}\nMot de passe : ${password}\n\nConnectez-vous sur : ${loginUrl}\n\nNous vous recommandons de changer votre mot de passe après votre première connexion.`
+    });
+    console.log('[Email] Welcome email with credentials sent to:', email);
+    return true;
+  } catch (error) {
+    console.error('[Email] Failed to send welcome email:', error);
     return false;
   }
 }

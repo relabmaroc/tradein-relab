@@ -21,7 +21,7 @@ import { analyzePhoneImageWithGemini } from "./gemini";
 import { geminiService } from "./gemini-service";
 import { imeiVerificationService } from './imei-verification-service';
 import { inventoryService } from "./inventory-service";
-import { sendPasswordSetupEmail } from "./email-service";
+import { sendPasswordSetupEmail, sendWelcomeEmailWithPassword } from "./email-service";
 import { generateTradeInsExcel } from "./excel-export";
 import crypto from "crypto";
 
@@ -3942,8 +3942,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       });
       
       // Only allow creating non-admin roles
-      if (!['commercial', 'manager', 'store_manager', 'brand_manager'].includes(userData.role)) {
-        return res.status(400).json({ ok: false, error: 'Can only create commercial, manager, store_manager, or brand_manager users' });
+      if (!['commercial', 'manager', 'store_manager', 'brand_manager', 'admin', 'mid_admin'].includes(userData.role)) {
+        return res.status(400).json({ ok: false, error: 'Rôle invalide' });
       }
       
       // If managerId is provided, verify the manager exists and belongs to the shop
@@ -3961,9 +3961,11 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       let setupToken: string | null = null;
       let setupExpiry: Date | null = null;
 
+      let plainPassword: string | null = null;
       if (providedPassword && providedPassword.trim().length > 0) {
-        // Admin provided a password — use it directly (hashed)
-        finalPassword = hashPassword(providedPassword.trim());
+        // Admin provided a password — save plain text for email, then hash
+        plainPassword = providedPassword.trim();
+        finalPassword = hashPassword(plainPassword);
       } else {
         // No password provided — generate a temp one and send setup email
         setupToken = crypto.randomBytes(32).toString('hex');
@@ -3982,15 +3984,24 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         workingHoursEnd: (req.body.workingHoursEnd as string) || '23:59',
       });
 
-      // Send password setup email only when no password was provided
-      if (setupToken) {
-        const shop = await storage.getShop(shopId);
+      const shop = await storage.getShop(shopId);
+
+      if (plainPassword) {
+        // Password provided — send welcome email with credentials
+        sendWelcomeEmailWithPassword(
+          newUser.email,
+          newUser.username,
+          plainPassword,
+          shop?.name
+        ).catch((err: Error) => console.error('[CreateUser] Welcome email send failed:', err));
+      } else if (setupToken) {
+        // No password — send setup link email
         sendPasswordSetupEmail(
           newUser.email,
           newUser.username,
           setupToken,
           shop?.name
-        ).catch((err: Error) => console.error('[CreateUser] Email send failed:', err));
+        ).catch((err: Error) => console.error('[CreateUser] Setup email send failed:', err));
       }
       
       // Remove password from response

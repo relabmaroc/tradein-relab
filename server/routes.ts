@@ -2945,6 +2945,125 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
+  // GET /api/manager/dashboard - Reporting pour manager/store_manager (filtré sur assignedStores)
+  app.get('/api/manager/dashboard', authenticate, async (req: Request, res: Response) => {
+    try {
+      const sessionUser = req.user;
+      const role = sessionUser?.role;
+
+      if (!role || !['manager', 'store_manager', 'admin', 'global_admin'].includes(role)) {
+        return res.status(403).json({ ok: false, error: 'Accès refusé. Rôle insuffisant.' });
+      }
+
+      const currentUser = await storage.getUser(sessionUser!.id);
+      const assignedStores: number[] = (currentUser?.assignedStores as number[]) || [];
+
+      // Admin/global_admin can see all shops; manager sees only assigned
+      let shopIds: number[];
+      if (['admin', 'global_admin'].includes(role)) {
+        const allShops = await storage.getAllShops({ limit: 1000 });
+        shopIds = allShops.items.map((s: any) => s.id);
+      } else {
+        shopIds = assignedStores;
+      }
+
+      if (shopIds.length === 0) {
+        return res.json({ ok: true, shops: [], commercials: [], period: req.query.period || 'all' });
+      }
+
+      const { db } = await import('./db');
+      const { sql: sqlTag } = await import('drizzle-orm');
+
+      const period = (req.query.period as string) || 'all';
+      let dateFilter = sqlTag``;
+      if (period === 'month') {
+        dateFilter = sqlTag`AND t.created_at >= date_trunc('month', NOW())`;
+      } else if (period === 'quarter') {
+        dateFilter = sqlTag`AND t.created_at >= NOW() - INTERVAL '3 months'`;
+      }
+
+      const shopIdsSql = sqlTag.raw(shopIds.join(', '));
+
+      const shopStats: any[] = await db.execute(sqlTag`
+        SELECT
+          u.shop_id AS "shopId",
+          COUNT(t.id) AS "totalTradeIns",
+          COALESCE(SUM(t.evaluation_value), 0) AS "totalValue",
+          COUNT(CASE WHEN t.status = 'signed' THEN 1 END) AS "signed",
+          COUNT(CASE WHEN t.status = 'pending' THEN 1 END) AS "pending",
+          COUNT(CASE WHEN t.status = 'declined' THEN 1 END) AS "declined",
+          MAX(t.created_at) AS "lastTradeIn"
+        FROM users u
+        LEFT JOIN trade_ins t ON t.user_id = u.id ${dateFilter}
+        WHERE u.shop_id IN (${shopIdsSql})
+        GROUP BY u.shop_id
+      `);
+
+      const commercialStats: any[] = await db.execute(sqlTag`
+        SELECT
+          u.id AS "userId",
+          u.username,
+          u.role,
+          u.shop_id AS "shopId",
+          COUNT(t.id) AS "totalTradeIns",
+          COALESCE(SUM(t.evaluation_value), 0) AS "totalValue",
+          COUNT(CASE WHEN t.status = 'signed' THEN 1 END) AS "signed",
+          COUNT(CASE WHEN t.status = 'pending' THEN 1 END) AS "pending",
+          COUNT(CASE WHEN t.status = 'declined' THEN 1 END) AS "declined",
+          MAX(t.created_at) AS "lastTradeIn"
+        FROM users u
+        LEFT JOIN trade_ins t ON t.user_id = u.id ${dateFilter}
+        WHERE u.shop_id IN (${shopIdsSql})
+          AND u.role IN ('commercial', 'manager', 'store_manager')
+        GROUP BY u.id, u.username, u.role, u.shop_id
+        ORDER BY "totalTradeIns" DESC
+      `);
+
+      const toNum = (v: any) => Number(v ?? 0);
+
+      // Fetch shop details for all assigned store IDs
+      const shopsDetails = await Promise.all(shopIds.map((id: number) => storage.getShop(id)));
+
+      const shopStatsMap = new Map(
+        (shopStats.rows || shopStats).map((r: any) => [toNum(r.shopId), {
+          totalTradeIns: toNum(r.totalTradeIns),
+          totalValue: toNum(r.totalValue),
+          signed: toNum(r.signed),
+          pending: toNum(r.pending),
+          declined: toNum(r.declined),
+          lastTradeIn: r.lastTradeIn,
+        }])
+      );
+
+      const shops = shopsDetails
+        .filter(Boolean)
+        .map((shop: any) => ({
+          id: shop.id,
+          name: shop.name,
+          address: shop.address,
+          ...(shopStatsMap.get(shop.id) || { totalTradeIns: 0, totalValue: 0, signed: 0, pending: 0, declined: 0, lastTradeIn: null }),
+        }));
+
+      const commercials = (commercialStats.rows || commercialStats).map((r: any) => ({
+        userId: toNum(r.userId),
+        username: r.username,
+        role: r.role,
+        shopId: r.shopId ? toNum(r.shopId) : null,
+        totalTradeIns: toNum(r.totalTradeIns),
+        totalValue: toNum(r.totalValue),
+        signed: toNum(r.signed),
+        pending: toNum(r.pending),
+        declined: toNum(r.declined),
+        lastTradeIn: r.lastTradeIn,
+      }));
+
+      res.json({ ok: true, shops, commercials, period });
+    } catch (error) {
+      console.error('[manager/dashboard] Error:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // GET /api/global-admin/dashboard - Get all dashboard data in one request (optimized loading)
   app.get('/api/global-admin/dashboard', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
     try {

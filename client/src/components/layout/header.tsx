@@ -133,6 +133,18 @@ export default function Header() {
           </NavigationMenuItem>
         );
       }
+
+      if (user?.role === "manager" || user?.role === "store_manager") {
+        links.push(
+          <NavigationMenuItem key="manager-reporting">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/manager/reporting">
+                Reporting
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+      }
       
       links.push(
         <NavigationMenuItem key="support">
@@ -306,6 +318,19 @@ export default function Header() {
                             <div className="flex items-center">
                               <Smartphone className="mr-2 h-4 w-4" />
                               Nouvelle évaluation
+                            </div>
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
+
+                    {(user?.role === "manager" || user?.role === "store_manager") && (
+                      <SheetClose asChild>
+                        <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                          <Link href="/manager/reporting">
+                            <div className="flex items-center">
+                              <BarChart className="mr-2 h-4 w-4" />
+                              Reporting
                             </div>
                           </Link>
                         </Button>

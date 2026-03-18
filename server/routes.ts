@@ -3602,7 +3602,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const XLSX = await import('xlsx');
       const wb = XLSX.read(req.file.buffer, { type: 'buffer' });
       const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows: any[] = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+      // ── Detect format ──────────────────────────────────────────────────────────
+      // BDD Orange format: first header row contains "Canal", "Code Boutique", etc.
+      // Our internal format: headers are "username", "email", "role", etc.
+      const rawRows: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      const headerRow0: string[] = (rawRows[0] || []).map(h => String(h).trim().toLowerCase());
+      const isBDDFormat = headerRow0.includes('canal') || headerRow0.includes('code boutique');
 
       // Load shops + brands for name→id resolution
       const shopsResult = await storage.getAllShops({ limit: 1000 });
@@ -3611,24 +3617,100 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
       const results: { row: number; username: string; status: 'ok' | 'error'; error?: string }[] = [];
 
-      for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        const rowNum = i + 2; // 1-indexed + header row
-        try {
-          const username = String(row['username'] || '').trim();
-          const email = String(row['email'] || '').trim();
-          const role = String(row['role'] || 'commercial').trim();
-          const shopNameRaw = String(row['shopName'] || '').trim();
-          const brandNameRaw = String(row['brandName'] || '').trim();
-          const timezone = String(row['timezone'] || 'Africa/Casablanca').trim();
-          const phone = String(row['phone'] || '').trim() || undefined;
-          const workingHoursStart = String(row['workingHoursStart'] || '').trim() || '00:00';
-          const workingHoursEnd = String(row['workingHoursEnd'] || '').trim() || '23:59';
-          const posSellerCode = String(row['posSellerCode'] || '').trim() || undefined;
-          const storeCode = String(row['storeCode'] || '').trim() || undefined;
-          const rib = String(row['rib'] || '').trim() || undefined;
-          const orangeMoneyNumber = String(row['orangeMoneyNumber'] || '').trim() || undefined;
+      // ── Normalise to a unified structure ───────────────────────────────────────
+      type NormRow = {
+        username: string; email: string; role: string; shopName: string; brandName: string;
+        timezone: string; phone?: string; workingHoursStart: string; workingHoursEnd: string;
+        posSellerCode?: string; storeCode?: string; rib?: string; orangeMoneyNumber?: string;
+        rowNum: number;
+      };
 
+      const normRows: NormRow[] = [];
+
+      if (isBDDFormat) {
+        // BDD Orange format: col indices based on detected headers
+        const hdr = rawRows[0].map((h: any) => String(h).trim());
+
+        const findCol = (keywords: string[]) => {
+          for (let ki = 0; ki < keywords.length; ki++) {
+            const kw = keywords[ki].toLowerCase();
+            const idx = hdr.findIndex((h: string) => h.toLowerCase().includes(kw));
+            if (idx !== -1) return idx;
+          }
+          return -1;
+        };
+
+        const iCodeBoutique = findCol(['code boutique']);
+        // "Boutique" must NOT match "Code Boutique" — use exact match
+        const iBoutique = hdr.findIndex((h: string) => h.trim().toLowerCase() === 'boutique');
+        const iCodeVendeur = findCol(['code/vendeur', 'code vendeur', 'code_vendeur']);
+        const iUsername = findCol(['vendeurs', "nom d'utilisateur", 'username']);
+        const iEmail = findCol(['email']);
+        const iRib = findCol(['rib orange', 'rib']);
+        const iPhone = findCol(['téléphone', 'telephone', 'phone']);
+
+        // Fill-down context
+        let ctxShopName = '';
+        let ctxStoreCode = '';
+
+        for (let i = 1; i < rawRows.length; i++) {
+          const r = rawRows[i];
+          const rowNum = i + 1;
+
+          // Fill-down boutique context when row has boutique info
+          const boutique = iCodeBoutique >= 0 ? String(r[iCodeBoutique] ?? '').trim() : '';
+          const shopNameCell = iBoutique >= 0 ? String(r[iBoutique] ?? '').trim() : '';
+          if (boutique) ctxStoreCode = boutique;
+          if (shopNameCell) ctxShopName = shopNameCell;
+
+          const username = iUsername >= 0 ? String(r[iUsername] ?? '').replace(/[\r\n]+/g, ' ').trim() : '';
+          const email = iEmail >= 0 ? String(r[iEmail] ?? '').trim() : '';
+          if (!username && !email) continue; // blank row
+
+          const posSellerCode = iCodeVendeur >= 0 ? String(r[iCodeVendeur] ?? '').trim() || undefined : undefined;
+          const rib = iRib >= 0 ? String(r[iRib] ?? '').trim() || undefined : undefined;
+          const phone = iPhone >= 0 ? String(r[iPhone] ?? '').trim() || undefined : undefined;
+
+          normRows.push({
+            username, email, role: 'commercial',
+            shopName: ctxShopName, brandName: '',
+            timezone: 'Africa/Casablanca', phone,
+            workingHoursStart: '00:00', workingHoursEnd: '23:59',
+            posSellerCode, storeCode: ctxStoreCode || undefined, rib,
+            orangeMoneyNumber: undefined,
+            rowNum,
+          });
+        }
+      } else {
+        // Internal template format: use sheet_to_json with named headers
+        const rows: any[] = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i];
+          const rowNum = i + 2;
+          normRows.push({
+            username: String(row['username'] || '').trim(),
+            email: String(row['email'] || '').trim(),
+            role: String(row['role'] || 'commercial').trim(),
+            shopName: String(row['shopName'] || '').trim(),
+            brandName: String(row['brandName'] || '').trim(),
+            timezone: String(row['timezone'] || 'Africa/Casablanca').trim(),
+            phone: String(row['phone'] || '').trim() || undefined,
+            workingHoursStart: String(row['workingHoursStart'] || '').trim() || '00:00',
+            workingHoursEnd: String(row['workingHoursEnd'] || '').trim() || '23:59',
+            posSellerCode: String(row['posSellerCode'] || '').trim() || undefined,
+            storeCode: String(row['storeCode'] || '').trim() || undefined,
+            rib: String(row['rib'] || '').trim() || undefined,
+            orangeMoneyNumber: String(row['orangeMoneyNumber'] || '').trim() || undefined,
+            rowNum,
+          });
+        }
+      }
+
+      for (let i = 0; i < normRows.length; i++) {
+        const { username, email, role, shopName: shopNameRaw, brandName: brandNameRaw,
+                timezone, phone, workingHoursStart, workingHoursEnd,
+                posSellerCode, storeCode, rib, orangeMoneyNumber, rowNum } = normRows[i];
+        try {
           if (!username || !email) {
             results.push({ row: rowNum, username: username || '?', status: 'error', error: 'username et email requis' });
             continue;
@@ -3695,13 +3777,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
           results.push({ row: rowNum, username, status: 'ok' });
         } catch (err: any) {
-          results.push({ row: rowNum, username: String(row['username'] || '?'), status: 'error', error: err.message });
+          results.push({ row: rowNum, username: username || '?', status: 'error', error: err.message });
         }
       }
 
       const successCount = results.filter(r => r.status === 'ok').length;
       const errorCount = results.filter(r => r.status === 'error').length;
-      res.json({ ok: true, total: rows.length, successCount, errorCount, results });
+      res.json({ ok: true, total: normRows.length, successCount, errorCount, results });
     } catch (error) {
       res.status(500).json({ ok: false, error: (error as Error).message });
     }

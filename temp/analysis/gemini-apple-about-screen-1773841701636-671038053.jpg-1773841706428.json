@@ -1,0 +1,12 @@
+{
+  "device_model": "iPhone 13 Pro",
+  "storage_capacity": null,
+  "serial_number": "J7X9V7N7TL",
+  "software_version": "26.0.1",
+  "model_number": "MLVD3ZD/A",
+  "extraction_confidence": "medium",
+  "notes": "Storage capacity is not visible on the screen. The iOS version '26.0.1' appears unusual for a standard iOS release, but is extracted exactly as shown.",
+  "executionTime": 4539,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773841701636-671038053.jpg"
+}

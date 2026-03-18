@@ -1,0 +1,27 @@
+{
+  "color_verification": {
+    "detected_color": "Bleu foncé / Graphite",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "acier inoxydable poli",
+  "material_justification": "La tranche présente une surface très brillante avec un effet miroir prononcé et des reflets nets, caractéristiques de l'acier inoxydable poli utilisé sur les modèles iPhone Pro (avant le 15 Pro). La couleur est un gris-bleu foncé typique de ce matériau. L'absence du bouton Action confirme qu'il ne s'agit pas de titane brossé.",
+  "overall_grade": "B",
+  "grade_justification": "Le côté gauche du smartphone est en très bon état général. Cependant, la surface en acier inoxydable poli présente plusieurs micro-rayures superficielles et des marques d'usure très légères, visibles sous lumière rasante, qui sont inhérentes à ce type de finition brillante. Il n'y a pas de rayures profondes, de fissures, de décoloration ou d'enfoncements.",
+  "damages": {
+    "scratches": "Plusieurs micro-rayures superficielles et légères marques d'usure sont visibles sur la surface polie de l'acier inoxydable, particulièrement sous un éclairage direct. Aucune rayure profonde n'est présente.",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition polie de l'acier inoxydable est globalement intacte, avec seulement des micro-abrasions superficielles dues à l'usage normal. Aucune altération majeure ou écaillage n'est visible.",
+  "button_condition": "Les boutons de volume et le commutateur silencieux sont en excellent état, affleurants à la tranche et sans signes d'usure ou de dommage.",
+  "sim_tray_condition": "Le tiroir SIM est visible, affleurant à la tranche et semble en parfait état, sans déformation ni dommage.",
+  "antenna_lines_condition": "Les lignes d'antenne sont propres, intactes et bien définies, sans aucune altération.",
+  "protective_film": "Absent",
+  "assessment_notes": "Le téléphone est un modèle iPhone Pro (probablement 12, 13 ou 14 Pro) en raison de son cadre en acier inoxydable poli et de la présence du commutateur silencieux (non bouton Action). La nature très brillante de l'acier inoxydable rend les micro-rayures très visibles, même si elles sont superficielles. L'appareil est très bien entretenu malgré ces marques d'usage minimes.",
+  "executionTime": 14428,
+  "partType": "left",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773841809059-234134285.jpg"
+}

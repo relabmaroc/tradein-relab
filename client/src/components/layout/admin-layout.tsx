@@ -7,7 +7,6 @@ import {
   CardContent 
 } from "@/components/ui/card";
 import {
-  Coins,
   LineChart,
   LayoutDashboard,
   FileCheck, 
@@ -84,12 +83,6 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   </SidebarLink>
                 )}
                 
-                {/* Rapports Crédits - Admin seulement */}
-                {isAdmin && (
-                  <SidebarLink href="/admin/credit-report" icon={Coins}>
-                    Rapports Crédits
-                  </SidebarLink>
-                )}
               </nav>
             </CardContent>
           </Card>

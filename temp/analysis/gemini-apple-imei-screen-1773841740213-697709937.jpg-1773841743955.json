@@ -1,0 +1,11 @@
+{
+  "imei_number": "350060428843544",
+  "imei2": "350060429325442",
+  "meid": "35006042884354",
+  "iccid": "8921201014764721083",
+  "extraction_confidence": "high",
+  "notes": "All fields are clearly visible and readable from the iPhone's 'About' screen. The screen is in French, but the field labels are universally recognizable.",
+  "executionTime": 3730,
+  "partType": "apple-imei",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773841740213-697709937.jpg"
+}

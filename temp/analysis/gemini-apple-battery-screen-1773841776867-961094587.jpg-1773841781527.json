@@ -1,0 +1,11 @@
+{
+  "battery_health_percentage": 100,
+  "battery_condition": "Unknown Peak Performance",
+  "optimized_charging": true,
+  "maximum_capacity": "100 %",
+  "extraction_confidence": "high",
+  "notes": "The iPhone states it is unable to determine the battery health ('Cet iPhone n'est pas en mesure de déterminer l'état de santé de la batterie') and cannot verify if the battery is a genuine Apple battery, suggesting the battery information may be inaccurate ('Impossible de vérifier si cet iPhone possède une batterie Apple d'origine. Il se peut que les informations concernant sa batterie soient inexactes.').",
+  "executionTime": 4654,
+  "partType": "apple-battery",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773841776867-961094587.jpg"
+}

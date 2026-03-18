@@ -1,0 +1,28 @@
+{
+  "color_verification": {
+    "detected_color": "Bleu foncé / Violet",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "material": "acier inoxydable poli",
+  "material_justification": "La tranche inférieure présente une surface très brillante avec un effet miroir prononcé. Les reflets sont nets mais montrent une légère déformation, caractéristique de l'acier inoxydable poli. L'aspect général est 'massif' et la finition est lisse, sans texture brossée visible, ce qui exclut le titane brossé et l'aluminium anodisé typique des modèles non-Pro.",
+  "overall_grade": "A",
+  "grade_justification": "L'ensemble de la tranche inférieure est en très bon état. Aucune rayure marquée, impact, enfoncement ou déformation n'est visible. La finition et la couleur sont uniformes, sans signe de décoloration ou d'usure. La surface est très propre. Une note A est attribuée car il est difficile d'exclure la présence de micro-rayures superficielles sous lumière rasante sur une surface aussi réfléchissante sans une inspection plus rapprochée et sous différents angles, mais aucun défaut majeur n'est apparent.",
+  "damages": {
+    "scratches": "Aucun (pas de rayures marquées ou profondes visibles)",
+    "impacts": "Aucun (pas d'enfoncements, coups ou bords écrasés visibles)",
+    "cracks": "Aucun",
+    "discoloration": "Aucun (la couleur est uniforme et intacte)",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "paint_condition": "La finition de la peinture est excellente, sans aucune altération, abrasion ou signe d'usure visible. La couleur est uniforme sur toute la tranche.",
+  "port_condition": "Le port de charge est propre et ne présente pas de signes d'usure excessive, de rayures ou d'oxydation visible.",
+  "speaker_grills_condition": "Les grilles des haut-parleurs sont propres, dégagées et ne montrent aucun signe de dommage ou d'obstruction.",
+  "microphone_condition": "Le microphone (petit trou à côté du port) semble propre et intact.",
+  "protective_film": "Absent",
+  "assessment_notes": "La surface en acier inoxydable poli est très réfléchissante, ce qui peut rendre l'identification de micro-rayures extrêmement fines difficile sur cette image. Cependant, l'état général est excellent, sans aucun défaut majeur visible à l'œil nu.",
+  "executionTime": 12503,
+  "partType": "bottom",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773841803820-962098972.jpg"
+}

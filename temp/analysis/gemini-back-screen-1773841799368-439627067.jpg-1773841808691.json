@@ -1,0 +1,24 @@
+{
+  "material": "verre",
+  "material_justification": "La coque arrière présente une finition mate/givrée, caractéristique du verre dépoli utilisé sur les modèles iPhone Pro. Les reflets sont nets mais diffus sur la surface arrière, et le cadre visible sur le bord supérieur est brillant et réfléchissant, ce qui est typique de l'acier inoxydable poli des iPhone 12 Pro, 13 Pro ou 14 Pro. Le matériau principal de la coque arrière est donc le verre.",
+  "overall_grade": "A+",
+  "grade_justification": "La coque arrière est en excellent état. Aucune rayure, fissure, éclat, décoloration ou autre dommage n'est visible sur la surface du verre. L'aspect général est impeccable et comme neuf.",
+  "damages": {
+    "scratches": "Aucun",
+    "cracks": "Aucun",
+    "discoloration": "Aucun",
+    "oxidation": "Aucun",
+    "other_damages": "Aucun"
+  },
+  "camera_lens_condition": "Lentilles de caméra propres et sans dommage, sans rayures ni poussière visible.",
+  "protective_film": "Non",
+  "assessment_notes": "Le téléphone est un modèle iPhone Pro (probablement 12 Pro, 13 Pro ou 14 Pro) en raison de son dos en verre mat et de son cadre brillant. L'identification du matériau comme du verre de haute qualité et l'absence totale de défauts visibles ont directement mené à la note A+.",
+  "color_verification": {
+    "detected_color": "Bleu",
+    "color_match": true,
+    "mismatch_warning": null
+  },
+  "executionTime": 9093,
+  "partType": "back",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773841799368-439627067.jpg"
+}

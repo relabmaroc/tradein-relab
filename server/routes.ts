@@ -691,36 +691,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId
       });
       
-      // Atomically deduct 1 credit (will fail if insufficient credits)
-      let newBalance: number;
-      try {
-        newBalance = await storage.deductShopCredits(shopId, 1, userId, `Estimation créée par utilisateur #${userId}`);
-        console.log('[Credits] 1 crédit déduit de la boutique #', shopId, '| Solde restant:', newBalance);
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        if (errorMessage.includes('Insufficient')) {
-          return res.status(403).json({ 
-            message: 'Crédits insuffisants. Veuillez recharger votre compte ou souscrire à un abonnement.'
-          });
-        }
-        console.error('[Credits] Erreur lors de la déduction des crédits:', error);
-        return res.status(500).json({ message: 'Erreur lors de la déduction des crédits' });
-      }
-      
-      // Create trade-in after successful credit deduction
+      // Create trade-in
       let newTradeIn;
       try {
         console.log('[TradeIn] Création d\'un nouveau trade-in pour user:', userId);
         newTradeIn = await storage.createTradeIn(tradeInData);
         console.log('[TradeIn] Trade-in créé #', newTradeIn.id, '| evaluationValue:', newTradeIn.evaluationValue, '| evaluationStatus:', newTradeIn.evaluationStatus);
       } catch (error) {
-        // Rollback: Refund the credit if trade-in creation fails
-        console.error('[TradeIn] Échec de création du trade-in, remboursement du crédit');
-        try {
-          await storage.addShopCredits(shopId, 1, 'refund', `Remboursement après échec création trade-in`);
-        } catch (refundError) {
-          console.error('[Credits] Erreur lors du remboursement:', refundError);
-        }
         throw error;
       }
       
@@ -4329,31 +4306,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         });
       }
       
-      const shop = await storage.getShop(req.user!.shopId);
       const subscription = await storage.getSubscriptionByShopId(req.user!.shopId);
-      
-      // Ensure shopCredits is always a non-negative number
-      const shopCredits = Math.max(0, shop?.credits ?? 0);
-      
-      // Check if shop has access via subscription OR credits
-      let hasActiveSubscription = false;
-      if (subscription) {
-        const now = new Date();
-        hasActiveSubscription = 
-          subscription.status === 'active' || 
-          (subscription.graceUntil && now <= subscription.graceUntil);
-      }
-      
-      // Shop has access if they have an active subscription OR credits
-      const hasAccess = hasActiveSubscription || shopCredits > 0;
-      
-      console.log(`[/api/user/subscription] User ${req.user!.username} - shopId: ${req.user!.shopId}, shopCredits: ${shopCredits}, hasActiveSubscription: ${hasActiveSubscription}, hasAccess: ${hasAccess}`);
-      
+
       res.status(200).json({ 
         subscription, 
-        hasActiveSubscription,
-        shopCredits,
-        hasAccess
+        hasActiveSubscription: true,
+        shopCredits: 0,
+        hasAccess: true
       });
     } catch (error) {
       console.error('[API] Error fetching user subscription:', error);

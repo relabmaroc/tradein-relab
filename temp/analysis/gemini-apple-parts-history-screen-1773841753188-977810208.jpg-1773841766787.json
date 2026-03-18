@@ -1,0 +1,15 @@
+{
+  "repair_history_status": "Unknown",
+  "screen_status": null,
+  "battery_status": "Changed",
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [
+    "Batterie: Inconnu"
+  ],
+  "extraction_confidence": "medium",
+  "notes": "Image is blurry and overexposed, especially on the left side. Only 'Batterie: Inconnu' (Battery: Unknown) is clearly visible under 'HISTORIQUE DES RÉPARATIONS' (Repair History). The overall status is 'Unknown' because the battery status is 'Inconnu', meaning its authenticity or history cannot be verified by the device. For the individual battery_status, 'Changed' is selected as 'Inconnu' implies it's not an original, verifiable part.",
+  "executionTime": 13595,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773841753188-977810208.jpg"
+}

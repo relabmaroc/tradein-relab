@@ -22,7 +22,6 @@ import {
   Smartphone,
   User,
   ChevronDown,
-  CreditCard,
   LogOut,
   Settings,
   Menu,
@@ -51,13 +50,6 @@ import { NotificationBell } from "@/components/notifications/notification-bell";
 export default function Header() {
   const { user, isAuthenticated, logout } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
-  // Récupérer les crédits de la boutique
-  const { data: creditsData } = useQuery<{ balance: number; shopId: number | null; shopName: string | null }>({
-    queryKey: ['/api/user/credits'],
-    enabled: isAuthenticated,
-    refetchInterval: 30000,
-  });
-
   // Vérifier la taille de l'écran pour le mode mobile
   useEffect(() => {
     const checkIsMobile = () => {
@@ -440,16 +432,6 @@ export default function Header() {
                       </Button>
                     </SheetClose>
                     
-                    <SheetClose asChild>
-                      <Button variant="ghost" className="w-full justify-start" asChild>
-                        <Link href="/admin/credits">
-                          <div className="flex items-center">
-                            <CreditCard className="mr-2 h-4 w-4" />
-                            Crédits
-                          </div>
-                        </Link>
-                      </Button>
-                    </SheetClose>
                   </>
                 )}
                 
@@ -492,10 +474,6 @@ export default function Header() {
         <DropdownMenuItem disabled>
           <ShieldAlert className="mr-2 h-4 w-4" />
           <span>Rôle: {user?.role}</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled>
-          <CreditCard className="mr-2 h-4 w-4" />
-          <span>Crédits: {creditsData?.balance ?? 0}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>

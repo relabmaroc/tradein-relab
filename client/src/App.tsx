@@ -11,13 +11,11 @@ import History from "@/pages/history";
 import Support from "@/pages/support";
 import SupportSlack from "@/pages/support-slack";
 import SupportTawk from "@/pages/support-tawk";
-import Credits from "@/pages/credits";
 import Profile from "@/pages/profile";
 import AdminDashboard from "@/pages/admin/admin-dashboard";
 import MidAdminDashboard from "@/pages/admin/mid-admin-dashboard";
 import ManagerDashboard from "@/pages/admin/manager-dashboard";
 import GlobalAdminDashboard from "@/pages/admin/global-admin-dashboard";
-import CreditReport from "@/pages/admin/credit-report";
 
 import PricingManagement from "@/pages/admin/pricing-management";
 import PricingParameters from "@/pages/admin/pricing-parameters";
@@ -116,7 +114,6 @@ function Router() {
       <ProtectedRoute path="/support/chat" component={ChatSupport} />
       <ProtectedRoute path="/support/slack" component={SupportSlack} />
       <ProtectedRoute path="/support/tawk" component={SupportTawk} />
-      <ProtectedRoute path="/credits" component={Credits} />
       <ProtectedRoute path="/select-role" component={SelectUserRole} />
       <ProtectedRoute path="/demo-images" component={DemoImages} />
       <ProtectedRoute path="/camera-grading" component={CameraGrading} />
@@ -154,19 +151,10 @@ function Router() {
         component={ShopsManagement} 
         roles={["admin"]} 
       />
-      <RoleProtectedRoute 
-        path="/admin/credit-report" 
-        component={CreditReport} 
-        roles={["admin"]} 
-      />
+
       <RoleProtectedRoute 
         path="/admin/trade-ins" 
         component={AdminDashboard} 
-        roles={["admin", "mid_admin"]} 
-      />
-      <RoleProtectedRoute 
-        path="/admin/credits" 
-        component={CreditReport} 
         roles={["admin", "mid_admin"]} 
       />
       <RoleProtectedRoute 

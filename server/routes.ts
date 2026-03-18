@@ -590,33 +590,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
-      
-      res.status(200).json({ buyerProfile: user.buyerProfile || null });
+
+      // Buyer profile = shop-level profile (company info) + user-level POS codes
+      const shop = (user as any).shopId ? await storage.getShop((user as any).shopId) : null;
+      const shopBuyerProfile = (shop as any)?.buyerProfile || null;
+
+      const mergedProfile = shopBuyerProfile ? {
+        ...shopBuyerProfile,
+        posSellerCode: (user as any).posSellerCode || shopBuyerProfile.posSellerCode || null,
+        storeCode: (user as any).storeCode || shopBuyerProfile.storeCode || null,
+        rib: (user as any).rib || shopBuyerProfile.rib || null,
+        orangeMoneyNumber: (user as any).orangeMoneyNumber || shopBuyerProfile.orangeMoneyNumber || null,
+      } : null;
+
+      res.status(200).json({ buyerProfile: mergedProfile });
     } catch (error) {
       console.error('[Buyer Profile] Error fetching buyer profile:', error instanceof Error ? error.message : 'Unknown error');
       res.status(500).json({ message: 'Failed to fetch buyer profile' });
     }
   });
 
+  // PUT /api/user/profile/buyer - Save only per-user POS codes (company info is shop-level)
   app.put('/api/user/profile/buyer', authenticate, async (req: Request, res: Response) => {
     try {
       const userId = req.session.user.id;
-      
-      // Validate request body with Zod schema
-      const validatedData = buyerProfileInsertSchema.parse(req.body);
-      console.log('[Buyer Profile] Updating buyer profile for user:', userId);
-      
-      // Update user with new buyer profile
-      const updatedUser = await storage.updateUser(userId, { buyerProfile: validatedData });
+      const { posSellerCode, storeCode, rib, orangeMoneyNumber } = req.body;
+
+      const updatedUser = await storage.updateUser(userId, {
+        posSellerCode: posSellerCode || null,
+        storeCode: storeCode || null,
+        rib: rib || null,
+        orangeMoneyNumber: orangeMoneyNumber || null,
+      } as any);
       
       if (!updatedUser) {
         return res.status(404).json({ message: 'User not found' });
       }
-      
-      console.log('[Buyer Profile] Buyer profile updated successfully for user:', userId);
+
       res.status(200).json({ 
-        success: true, 
-        buyerProfile: updatedUser.buyerProfile 
+        success: true,
+        posSellerCode: (updatedUser as any).posSellerCode,
+        storeCode: (updatedUser as any).storeCode,
       });
     } catch (error) {
       if (error instanceof ZodError) {

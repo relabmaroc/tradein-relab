@@ -495,7 +495,7 @@ export default function ContractGenerationStep({
           Profil d'entreprise requis
         </CardTitle>
         <CardDescription>
-          Vous devez configurer votre profil d'entreprise avant de pouvoir générer un contrat
+          Le profil acheteur de votre boutique n'est pas encore configuré
         </CardDescription>
       </CardHeader>
       <CardContent className="text-center space-y-4">
@@ -507,16 +507,9 @@ export default function ContractGenerationStep({
             Profil d'entreprise non configuré
           </p>
           <p className="text-orange-600 dark:text-orange-400 text-sm mt-1">
-            Configurez une seule fois les informations de votre entreprise dans votre profil
+            Contactez votre administrateur pour configurer le profil acheteur de votre boutique (raison sociale, ICE, adresse)
           </p>
         </div>
-        <Link href="/profile">
-          <Button data-testid="button-go-to-profile" size="lg" className="bg-orange-600 hover:bg-orange-700 text-white">
-            <Building2 className="mr-2 h-4 w-4" />
-            Configurer mon profil d'entreprise
-            <ExternalLink className="ml-2 h-4 w-4" />
-          </Button>
-        </Link>
       </CardContent>
     </Card>
   );

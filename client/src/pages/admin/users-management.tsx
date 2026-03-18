@@ -584,6 +584,7 @@ export default function UsersManagement() {
                           <SelectItem value="manager">Manager</SelectItem>
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
                           <SelectItem value="brand_manager">Top Management Team</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -1080,6 +1081,7 @@ export default function UsersManagement() {
                           <SelectItem value="manager">Manager</SelectItem>
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
                           <SelectItem value="brand_manager">Top Management Team</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -1365,6 +1367,7 @@ export default function UsersManagement() {
                           <SelectItem value="manager">Manager</SelectItem>
                           <SelectItem value="store_manager">Store Manager</SelectItem>
                           <SelectItem value="brand_manager">Top Management Team</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

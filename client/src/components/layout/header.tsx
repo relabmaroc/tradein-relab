@@ -99,18 +99,22 @@ export default function Header() {
     
     // Liens communs à tous les utilisateurs authentifiés
     if (isAuthenticated && user?.role !== "global_admin") {
-      const dashboardHref = "/dashboard";
-      links.push(
-        <NavigationMenuItem key="dashboard">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href={dashboardHref}>
-              Tableau de bord
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
+      const isManagerRole = user?.role === "manager" || user?.role === "store_manager";
+
+      if (!isManagerRole) {
+        const dashboardHref = "/dashboard";
+        links.push(
+          <NavigationMenuItem key="dashboard">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href={dashboardHref}>
+                Tableau de bord
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+      }
       
-      if (user?.role !== "brand_manager") {
+      if (user?.role !== "brand_manager" && !isManagerRole) {
         links.push(
           <NavigationMenuItem key="trade-ins">
             <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
@@ -287,18 +291,20 @@ export default function Header() {
                 
                 {user?.role !== "global_admin" && (
                   <>
-                    <SheetClose asChild>
-                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                        <Link href="/dashboard">
-                          <div className="flex items-center">
-                            <BarChart className="mr-2 h-4 w-4" />
-                            Tableau de bord
-                          </div>
-                        </Link>
-                      </Button>
-                    </SheetClose>
+                    {user?.role !== "manager" && user?.role !== "store_manager" && (
+                      <SheetClose asChild>
+                        <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                          <Link href="/dashboard">
+                            <div className="flex items-center">
+                              <BarChart className="mr-2 h-4 w-4" />
+                              Tableau de bord
+                            </div>
+                          </Link>
+                        </Button>
+                      </SheetClose>
+                    )}
                 
-                    {user?.role !== "brand_manager" && (
+                    {user?.role !== "brand_manager" && user?.role !== "manager" && user?.role !== "store_manager" && (
                       <SheetClose asChild>
                         <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
                           <Link href="/trade-ins">

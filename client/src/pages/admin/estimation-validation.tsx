@@ -26,7 +26,8 @@ import {
   Calendar,
   FileText,
   Edit3,
-  RefreshCw
+  RefreshCw,
+  Send
 } from 'lucide-react';
 
 export default function EstimationValidation() {
@@ -156,27 +157,45 @@ export default function EstimationValidation() {
     },
   });
 
-  const handleUpdateGrades = () => {
+  const validateWithNewGradesMutation = useMutation({
+    mutationFn: async (grades: Record<string, string>) => {
+      await apiRequest('PATCH', `/api/estimations/${id}/update-grades`, grades);
+      return apiRequest('PATCH', `/api/estimations/${id}/validate`, {});
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Estimation validée avec le nouveau prix',
+        description: 'Les grades ont été mis à jour et l\'estimation validée',
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/estimations/pending'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/trade-ins/${id}`] });
+      setLocation('/admin/estimations');
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Erreur',
+        description: error.message || 'Une erreur est survenue',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const buildGradePayload = () => {
     const currentGrades = getEffectiveGrades();
     const grades: Record<string, string> = {};
-    if (editScreenGrade && editScreenGrade !== currentGrades.screen) {
-      grades.screenGrade = editScreenGrade;
-    }
-    if (editCaseGrade && editCaseGrade !== currentGrades.case) {
-      grades.caseGrade = editCaseGrade;
-    }
-    if (editRightSideGrade && editRightSideGrade !== currentGrades.rightSide) {
-      grades.rightSideGrade = editRightSideGrade;
-    }
-    if (editLeftSideGrade && editLeftSideGrade !== currentGrades.leftSide) {
-      grades.leftSideGrade = editLeftSideGrade;
-    }
-    if (editTopSideGrade && editTopSideGrade !== currentGrades.topSide) {
-      grades.topSideGrade = editTopSideGrade;
-    }
-    if (editBottomSideGrade && editBottomSideGrade !== currentGrades.bottomSide) {
-      grades.bottomSideGrade = editBottomSideGrade;
-    }
+    if (editScreenGrade && editScreenGrade !== currentGrades.screen) grades.screenGrade = editScreenGrade;
+    if (editCaseGrade && editCaseGrade !== currentGrades.case) grades.caseGrade = editCaseGrade;
+    if (editRightSideGrade && editRightSideGrade !== currentGrades.rightSide) grades.rightSideGrade = editRightSideGrade;
+    if (editLeftSideGrade && editLeftSideGrade !== currentGrades.leftSide) grades.leftSideGrade = editLeftSideGrade;
+    if (editTopSideGrade && editTopSideGrade !== currentGrades.topSide) grades.topSideGrade = editTopSideGrade;
+    if (editBottomSideGrade && editBottomSideGrade !== currentGrades.bottomSide) grades.bottomSideGrade = editBottomSideGrade;
+    return grades;
+  };
+
+  const hasUnsavedGradeChanges = showGradeEditor && Object.keys(buildGradePayload()).length > 0;
+
+  const handleUpdateGrades = () => {
+    const grades = buildGradePayload();
     if (Object.keys(grades).length === 0) {
       toast({
         title: 'Aucun changement',
@@ -185,6 +204,17 @@ export default function EstimationValidation() {
       return;
     }
     updateGradesMutation.mutate(grades);
+  };
+
+  const handleValidateWithNewGrades = () => {
+    const grades = buildGradePayload();
+    if (Object.keys(grades).length === 0) {
+      validateMutation.mutate();
+      return;
+    }
+    if (window.confirm('Appliquer les nouveaux grades et valider l\'estimation avec le nouveau prix ?')) {
+      validateWithNewGradesMutation.mutate(grades);
+    }
   };
 
   const handleValidate = () => {
@@ -607,21 +637,53 @@ export default function EstimationValidation() {
           </Card>
 
           {estimation.evaluationStatus === 'pending' && (
-            <Card className="border-2 border-green-200 bg-green-50">
+            <Card className={`border-2 ${hasUnsavedGradeChanges ? 'border-blue-200 bg-blue-50' : 'border-green-200 bg-green-50'}`}>
               <CardHeader>
-                <CardTitle className="text-green-800">Actions de validation</CardTitle>
-                <CardDescription>Choisissez une action pour cette estimation</CardDescription>
+                <CardTitle className={hasUnsavedGradeChanges ? 'text-blue-800' : 'text-green-800'}>
+                  Actions de validation
+                </CardTitle>
+                <CardDescription>
+                  {hasUnsavedGradeChanges
+                    ? 'Des grades ont été modifiés — envoyez le nouveau prix'
+                    : 'Choisissez une action pour cette estimation'}
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Button
-                  onClick={handleValidate}
-                  disabled={validateMutation.isPending}
-                  className="w-full bg-green-600 hover:bg-green-700"
-                  data-testid="button-validate"
-                >
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  {validateMutation.isPending ? 'Validation...' : 'Valider l\'estimation'}
-                </Button>
+                {hasUnsavedGradeChanges ? (
+                  <>
+                    <Button
+                      onClick={handleValidateWithNewGrades}
+                      disabled={validateWithNewGradesMutation.isPending}
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                    >
+                      <Send className="h-4 w-4 mr-2" />
+                      {validateWithNewGradesMutation.isPending ? 'Envoi...' : 'Envoyer nouveau prix et valider'}
+                    </Button>
+                    <div className="text-xs text-blue-700 bg-blue-100 rounded p-2">
+                      Les grades modifiés seront appliqués, le prix recalculé, puis l'estimation validée en une seule action.
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={handleValidate}
+                      disabled={validateMutation.isPending}
+                      className="w-full border-green-400 text-green-700 hover:bg-green-50"
+                      data-testid="button-validate"
+                    >
+                      <CheckCircle className="h-4 w-4 mr-2" />
+                      {validateMutation.isPending ? 'Validation...' : 'Valider sans changer le grade'}
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    onClick={handleValidate}
+                    disabled={validateMutation.isPending}
+                    className="w-full bg-green-600 hover:bg-green-700"
+                    data-testid="button-validate"
+                  >
+                    <CheckCircle className="h-4 w-4 mr-2" />
+                    {validateMutation.isPending ? 'Validation...' : 'Valider l\'estimation'}
+                  </Button>
+                )}
 
                 {!showRevisionForm ? (
                   <Button

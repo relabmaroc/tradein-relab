@@ -305,7 +305,7 @@ const ANALYSIS_PROMPTS: Record<string, string> = {
   `
 };
 
-export function createGeminiAnalysisRoutes(): Router {
+export function createGeminiAnalysisRoutes(authenticateMiddleware: (req: Request, res: Response, next: () => void) => void): Router {
   const router = express.Router();
   
   // Pour enregistrer un résultat d'analyse (utilisé pour la journalisation et le débogage)
@@ -365,7 +365,7 @@ Common test names you might see (translate/normalize them to standard names):
 Extract ALL test names EXACTLY as displayed in the app. Do not skip any colored tile.`;
 
   // Endpoint: Analyser la photo d'un rapport de diagnostic fonctionnel
-  router.post('/api/gemini/analyze-diagnostic-report', geminiUpload.single('photo'), async (req: Request, res: Response) => {
+  router.post('/api/gemini/analyze-diagnostic-report', authenticateMiddleware as any, geminiUpload.single('photo'), async (req: Request, res: Response) => {
     console.log(`🔍 [Diagnostic Report] Nouvelle demande d'analyse de rapport reçue`);
     const startTime = Date.now();
 
@@ -403,7 +403,7 @@ Extract ALL test names EXACTLY as displayed in the app. Do not skip any colored 
     }
   });
 
-  router.post('/api/gemini-analyze', geminiUpload.single('photo'), async (req: Request, res: Response) => {
+  router.post('/api/gemini-analyze', authenticateMiddleware as any, geminiUpload.single('photo'), async (req: Request, res: Response) => {
     console.log(`🔍 [Gemini Analysis] Nouvelle demande d'analyse reçue`);
     const startTime = Date.now();
     

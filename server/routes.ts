@@ -380,8 +380,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(currentUser);
   
   // Ajouter les routes d'analyse Gemini optimisées (APRÈS session+auth middleware)
-  const geminiAnalysisRoutes = createGeminiAnalysisRoutes();
-  app.use(authenticate, geminiAnalysisRoutes);
+  const geminiAnalysisRoutes = createGeminiAnalysisRoutes(authenticate);
+  app.use(geminiAnalysisRoutes);
   console.log("Routes d'analyse Gemini initialisées");
   
   // Ajouter les routes du module réparations V1

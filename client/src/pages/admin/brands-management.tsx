@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Edit, Trash2, Loader2, Building2, Store } from 'lucide-react';
+import { Plus, Edit, Trash2, Loader2, Building2, Store, CheckSquare } from 'lucide-react';
 
 const brandSchema = z.object({
   name: z.string().min(2, 'Le nom doit contenir au moins 2 caractères'),
@@ -28,6 +28,9 @@ export default function BrandsManagement() {
   const [editingBrand, setEditingBrand] = useState<Brand | null>(null);
   const [expandedBrandId, setExpandedBrandId] = useState<number | null>(null);
 
+  const [createSelectedShops, setCreateSelectedShops] = useState<number[]>([]);
+  const [editSelectedShops, setEditSelectedShops] = useState<number[]>([]);
+
   const { data: brandsData, isLoading } = useQuery<{ ok: boolean; brands: Brand[] }>({
     queryKey: ['/api/brands'],
   });
@@ -41,15 +44,38 @@ export default function BrandsManagement() {
   const createForm = useForm<BrandInput>({ resolver: zodResolver(brandSchema), defaultValues: { name: '' } });
   const editForm = useForm<BrandInput>({ resolver: zodResolver(brandSchema) });
 
+  const assignShopsToBrand = async (brandId: number, shopIds: number[]) => {
+    await Promise.all(
+      shopIds.map(shopId =>
+        apiRequest('PATCH', `/api/shops/${shopId}`, { brandId })
+      )
+    );
+    queryClient.invalidateQueries({ queryKey: ['/api/shops'] });
+  };
+
+  const unassignShopsFromBrand = async (shopIds: number[]) => {
+    await Promise.all(
+      shopIds.map(shopId =>
+        apiRequest('PATCH', `/api/shops/${shopId}`, { brandId: null })
+      )
+    );
+    queryClient.invalidateQueries({ queryKey: ['/api/shops'] });
+  };
+
   const createMutation = useMutation({
     mutationFn: async (data: BrandInput) => {
       const res = await apiRequest('POST', '/api/brands', data);
-      return res.json();
+      const result = await res.json();
+      if (createSelectedShops.length > 0 && result.brand?.id) {
+        await assignShopsToBrand(result.brand.id, createSelectedShops);
+      }
+      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/brands'] });
       setIsCreateOpen(false);
       createForm.reset();
+      setCreateSelectedShops([]);
       toast({ title: 'Marque créée', description: 'La marque a été créée avec succès' });
     },
     onError: (e: any) => toast({ title: 'Erreur', description: e.message, variant: 'destructive' }),
@@ -58,7 +84,16 @@ export default function BrandsManagement() {
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: BrandInput }) => {
       const res = await apiRequest('PATCH', `/api/brands/${id}`, data);
-      return res.json();
+      const result = await res.json();
+
+      const currentShops = allShops.filter(s => s.brandId === id).map(s => s.id);
+      const toAdd = editSelectedShops.filter(sid => !currentShops.includes(sid));
+      const toRemove = currentShops.filter(sid => !editSelectedShops.includes(sid));
+
+      if (toAdd.length > 0) await assignShopsToBrand(id, toAdd);
+      if (toRemove.length > 0) await unassignShopsFromBrand(toRemove);
+
+      return result;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/brands'] });
@@ -83,6 +118,8 @@ export default function BrandsManagement() {
   const handleEdit = (brand: Brand) => {
     setEditingBrand(brand);
     editForm.reset({ name: brand.name });
+    const currentShopIds = allShops.filter(s => s.brandId === brand.id).map(s => s.id);
+    setEditSelectedShops(currentShopIds);
   };
 
   const handleDelete = (brand: Brand) => {
@@ -90,6 +127,11 @@ export default function BrandsManagement() {
       deleteMutation.mutate(brand.id);
     }
   };
+
+  const availableShopsForCreate = allShops.filter(s => s.brandId === null);
+  const availableShopsForEdit = editingBrand
+    ? allShops.filter(s => s.brandId === null || s.brandId === editingBrand.id)
+    : [];
 
   return (
     <div className="container mx-auto py-8">
@@ -102,7 +144,7 @@ export default function BrandsManagement() {
             Groupez vos boutiques sous des marques ou franchises
           </p>
         </div>
-        <Button onClick={() => setIsCreateOpen(true)}>
+        <Button onClick={() => { setCreateSelectedShops([]); setIsCreateOpen(true); }}>
           <Plus className="h-4 w-4 mr-2" /> Nouvelle marque
         </Button>
       </div>
@@ -115,7 +157,7 @@ export default function BrandsManagement() {
             <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
             <p className="text-lg font-medium">Aucune marque</p>
             <p className="text-sm text-muted-foreground mt-1">Créez votre première marque pour regrouper des boutiques</p>
-            <Button className="mt-4" onClick={() => setIsCreateOpen(true)}>
+            <Button className="mt-4" onClick={() => { setCreateSelectedShops([]); setIsCreateOpen(true); }}>
               <Plus className="h-4 w-4 mr-2" /> Créer une marque
             </Button>
           </CardContent>
@@ -193,8 +235,9 @@ export default function BrandsManagement() {
         </div>
       )}
 
+      {/* Dialog Créer une marque */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Nouvelle marque</DialogTitle></DialogHeader>
           <Form {...createForm}>
             <form onSubmit={createForm.handleSubmit(d => createMutation.mutate(d))} className="space-y-4">
@@ -209,6 +252,55 @@ export default function BrandsManagement() {
                   </FormItem>
                 )}
               />
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium">Boutiques à rattacher</label>
+                  {availableShopsForCreate.length > 0 && (
+                    <button
+                      type="button"
+                      className="text-xs text-primary underline"
+                      onClick={() => {
+                        if (createSelectedShops.length === availableShopsForCreate.length) {
+                          setCreateSelectedShops([]);
+                        } else {
+                          setCreateSelectedShops(availableShopsForCreate.map(s => s.id));
+                        }
+                      }}
+                    >
+                      {createSelectedShops.length === availableShopsForCreate.length ? 'Tout désélectionner' : 'Tout sélectionner'}
+                    </button>
+                  )}
+                </div>
+                <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">
+                  {availableShopsForCreate.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">Aucune boutique disponible (toutes sont déjà rattachées à une marque)</p>
+                  ) : (
+                    availableShopsForCreate.map((s) => (
+                      <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
+                        <input
+                          type="checkbox"
+                          className="accent-primary w-4 h-4"
+                          checked={createSelectedShops.includes(s.id)}
+                          onChange={(e) => {
+                            setCreateSelectedShops(prev =>
+                              e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                            );
+                          }}
+                        />
+                        <Store className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span className="text-sm">{s.name}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {createSelectedShops.length > 0
+                    ? `${createSelectedShops.length} boutique(s) sélectionnée(s)`
+                    : 'Aucune boutique sélectionnée'}
+                </p>
+              </div>
+
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>Annuler</Button>
                 <Button type="submit" disabled={createMutation.isPending}>
@@ -221,8 +313,9 @@ export default function BrandsManagement() {
         </DialogContent>
       </Dialog>
 
+      {/* Dialog Modifier une marque */}
       <Dialog open={!!editingBrand} onOpenChange={(o) => !o && setEditingBrand(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-lg">
           <DialogHeader><DialogTitle>Modifier la marque</DialogTitle></DialogHeader>
           <Form {...editForm}>
             <form onSubmit={editForm.handleSubmit(d => editingBrand && updateMutation.mutate({ id: editingBrand.id, data: d }))} className="space-y-4">
@@ -237,6 +330,55 @@ export default function BrandsManagement() {
                   </FormItem>
                 )}
               />
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-medium">Boutiques rattachées</label>
+                  {availableShopsForEdit.length > 0 && (
+                    <button
+                      type="button"
+                      className="text-xs text-primary underline"
+                      onClick={() => {
+                        if (editSelectedShops.length === availableShopsForEdit.length) {
+                          setEditSelectedShops([]);
+                        } else {
+                          setEditSelectedShops(availableShopsForEdit.map(s => s.id));
+                        }
+                      }}
+                    >
+                      {editSelectedShops.length === availableShopsForEdit.length ? 'Tout désélectionner' : 'Tout sélectionner'}
+                    </button>
+                  )}
+                </div>
+                <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">
+                  {availableShopsForEdit.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>
+                  ) : (
+                    availableShopsForEdit.map((s) => (
+                      <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
+                        <input
+                          type="checkbox"
+                          className="accent-primary w-4 h-4"
+                          checked={editSelectedShops.includes(s.id)}
+                          onChange={(e) => {
+                            setEditSelectedShops(prev =>
+                              e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                            );
+                          }}
+                        />
+                        <Store className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span className="text-sm">{s.name}</span>
+                      </label>
+                    ))
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {editSelectedShops.length > 0
+                    ? `${editSelectedShops.length} boutique(s) rattachée(s)`
+                    : 'Aucune boutique rattachée'}
+                </p>
+              </div>
+
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setEditingBrand(null)}>Annuler</Button>
                 <Button type="submit" disabled={updateMutation.isPending}>

@@ -585,13 +585,15 @@ export default function UsersManagement() {
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
                           <SelectItem value="brand_manager">Top Management Team</SelectItem>
                           <SelectItem value="admin">Admin</SelectItem>
+                          <SelectItem value="mid_admin">Mid Admin</SelectItem>
+                          <SelectItem value="validation_admin">Validation Admin</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                {['manager', 'store_manager', 'admin'].includes(createForm.watch('role') ?? '') && (
+                {['manager', 'store_manager', 'admin', 'mid_admin', 'validation_admin'].includes(createForm.watch('role') ?? '') && (
                   <FormItem>
                     <FormLabel>Boutiques gérées</FormLabel>
                     <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">
@@ -1082,13 +1084,15 @@ export default function UsersManagement() {
                           <SelectItem value="store_manager">Responsable de boutique</SelectItem>
                           <SelectItem value="brand_manager">Top Management Team</SelectItem>
                           <SelectItem value="admin">Admin</SelectItem>
+                          <SelectItem value="mid_admin">Mid Admin</SelectItem>
+                          <SelectItem value="validation_admin">Validation Admin</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                {['manager', 'store_manager', 'admin'].includes(editForm.watch('role') ?? '') && (
+                {['manager', 'store_manager', 'admin', 'mid_admin', 'validation_admin'].includes(editForm.watch('role') ?? '') && (
                   <FormItem>
                     <FormLabel>Boutiques gérées</FormLabel>
                     <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">

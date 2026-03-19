@@ -355,11 +355,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Configurer les nouvelles routes API pour l'analyse d'écran
   registerApiRoutes(app);
   
-  // Ajouter les routes d'analyse Gemini optimisées
-  const geminiAnalysisRoutes = createGeminiAnalysisRoutes();
-  app.use(geminiAnalysisRoutes);
-  console.log("Routes d'analyse Gemini initialisées");
-  
   // Ajouter les routes pour les tests fonctionnels séquentiels
   const featureTestRoutes = createFeatureTestRoutes();
   app.use(featureTestRoutes);
@@ -383,6 +378,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Add current user middleware
   app.use(currentUser);
+  
+  // Ajouter les routes d'analyse Gemini optimisées (APRÈS session+auth middleware)
+  const geminiAnalysisRoutes = createGeminiAnalysisRoutes();
+  app.use(authenticate, geminiAnalysisRoutes);
+  console.log("Routes d'analyse Gemini initialisées");
   
   // Ajouter les routes du module réparations V1
   setupRepairRoutes(app);

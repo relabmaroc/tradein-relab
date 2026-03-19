@@ -3547,19 +3547,6 @@ export default function Evaluation() {
                         </div>
                       )}
 
-                      {/* Résumé prix */}
-                      <div className="p-4 bg-white border border-purple-200 rounded-lg">
-                        <div className="flex justify-between items-center">
-                          <span className="text-sm text-gray-600">Décote totale estimée :</span>
-                          <span className="font-bold text-red-700">
-                            -{Object.entries(appModeResults).filter(([,v]) => v === false).reduce((sum, [id]) => {
-                              const comp = ({ battery:'battery', display:'screen', touchscreen:'screen', cameras:'camera', flash:'camera', speaker:'button', microphone:'button', wifi:'button', usb:'button', network:'button', gps:'button', rotation:'button', vibration:'button', proximity:'button' } as Record<string,string>)[id] || 'button';
-                              return sum + getDefaultRepairCost(comp);
-                            }, 0)} DHS
-                          </span>
-                        </div>
-                      </div>
-
                       {/* Actions */}
                       <div className="flex justify-between">
                         <Button variant="outline" onClick={() => setCurrentStep(2)}>

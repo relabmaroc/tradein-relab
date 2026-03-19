@@ -49,6 +49,7 @@ interface EvaluationResultsProps {
   skippedCosmeticSteps?: string[]; // Étapes cosmétiques ignorées
   skippedFunctionalTests?: string[]; // Tests fonctionnels ignorés
   onRedoSkippedSteps?: () => void; // Callback pour refaire les étapes ignorées
+  onRetakeCosmeticPhoto?: () => void; // Callback pour reprendre les photos cosmétiques
   onStatusChange?: (newStatus: string, newValue?: number) => void;
 }
 
@@ -80,6 +81,7 @@ export default function EvaluationResults({
   skippedCosmeticSteps = [],
   skippedFunctionalTests = [],
   onRedoSkippedSteps,
+  onRetakeCosmeticPhoto,
   onStatusChange
 }: EvaluationResultsProps) {
   const lastKnownStatusRef = useRef(evaluationStatus);
@@ -325,6 +327,20 @@ export default function EvaluationResults({
             )}
           </div>
           
+          {/* Bouton reprendre photo cosmétique — toujours disponible */}
+          {onRetakeCosmeticPhoto && (
+            <div className="mt-4 flex justify-end">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onRetakeCosmeticPhoto}
+                className="text-blue-700 border-blue-300 hover:bg-blue-50"
+              >
+                📸 Reprendre la photo de l'écran
+              </Button>
+            </div>
+          )}
+
           {/* Boutons d'action selon l'état */}
           {!tradeInId && shouldHidePrice ? (
             /* Nouvelle évaluation avec validation requise - bouton pour soumettre */

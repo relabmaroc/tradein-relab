@@ -3993,6 +3993,10 @@ export default function Evaluation() {
                   setCurrentStep(2); // Étape 3: Tests fonctionnels (SequentialFeatureTest)
                 }
               }}
+              onRetakeCosmeticPhoto={() => {
+                setCosmeticStepsToRetake([]); // Toutes les étapes disponibles
+                setCurrentStep(1);
+              }}
             />
           )}
           

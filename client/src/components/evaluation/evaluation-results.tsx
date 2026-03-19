@@ -272,17 +272,39 @@ export default function EvaluationResults({
             ) : !tradeInId ? (
               /* Nouvelle évaluation - validation non requise - afficher le prix */
               <>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-gray-500">Valeur Trade-In :</span>
-                  <span className="text-3xl font-bold text-primary-600">{currentValue.toFixed(0)} DHS</span>
+                <div className="flex justify-between items-center flex-wrap gap-2">
+                  <div>
+                    <span className="text-sm font-medium text-gray-500">
+                      {isPriceConditional ? 'Prix maximum estimé :' : 'Valeur Trade-In :'}
+                    </span>
+                    {isPriceConditional && (
+                      <p className="text-xs text-amber-600 mt-0.5">
+                        ⚠️ Sous réserve de l'analyse de l'écran et de validation
+                      </p>
+                    )}
+                  </div>
+                  <span className={`text-3xl font-bold ${isPriceConditional ? 'text-amber-600' : 'text-primary-600'}`}>
+                    {currentValue.toFixed(0)} DHS
+                  </span>
                 </div>
               </>
             ) : (
               /* Trade-in validé - afficher le prix final */
               <>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-gray-500">Valeur Trade-In :</span>
-                  <span className="text-3xl font-bold text-primary-600">{currentValue.toFixed(0)} DHS</span>
+                <div className="flex justify-between items-center flex-wrap gap-2">
+                  <div>
+                    <span className="text-sm font-medium text-gray-500">
+                      {isPriceConditional ? 'Prix maximum estimé :' : 'Valeur Trade-In :'}
+                    </span>
+                    {isPriceConditional && (
+                      <p className="text-xs text-amber-600 mt-0.5">
+                        ⚠️ Sous réserve de l'analyse de l'écran et de validation
+                      </p>
+                    )}
+                  </div>
+                  <span className={`text-3xl font-bold ${isPriceConditional ? 'text-amber-600' : 'text-primary-600'}`}>
+                    {currentValue.toFixed(0)} DHS
+                  </span>
                 </div>
               </>
             )}

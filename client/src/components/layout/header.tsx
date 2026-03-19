@@ -436,7 +436,7 @@ export default function Header() {
                         </Link>
                       </Button>
                     </SheetClose>
-                    </>}
+                    </>)}
                     
                   </>
                 )}

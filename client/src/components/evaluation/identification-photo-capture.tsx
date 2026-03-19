@@ -39,6 +39,7 @@ interface PhotoStep {
   instruction: string;
   navigationPath: string;
   partType: string;
+  optional?: boolean;
 }
 
 interface CapturedPhoto {
@@ -73,7 +74,8 @@ const APPLE_STEPS: PhotoStep[] = [
     label: 'Historique des pièces et services',
     instruction: 'Allez dans Réglages → Général → Informations → Historique des pièces et services. Photographiez l\'écran montrant l\'état d\'origine des composants.',
     navigationPath: 'Réglages → Général → Informations → Historique des pièces',
-    partType: 'apple-parts-history'
+    partType: 'apple-parts-history',
+    optional: true
   },
   {
     id: 'apple-battery',
@@ -213,7 +215,8 @@ export default function IdentificationPhotoCapture({
 
   const currentStep = steps[currentStepIndex];
   const capturedForCurrentStep = capturedPhotos[currentStep.id];
-  const allPhotosTaken = steps.every(s => !!capturedPhotos[s.id]);
+  // Les steps optionnels sont considérés comme "faits" même sans photo
+  const allPhotosTaken = steps.every(s => !!capturedPhotos[s.id] || !!s.optional);
   const [isFinishing, setIsFinishing] = useState(false);
   const finishIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   capturedPhotosRef.current = capturedPhotos;
@@ -473,8 +476,15 @@ export default function IdentificationPhotoCapture({
                 <div className="p-2 rounded-lg bg-blue-50">
                   <Smartphone className="h-5 w-5 text-blue-600" />
                 </div>
-                <div>
-                  <p className="font-semibold text-gray-900">{currentStep.label}</p>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-semibold text-gray-900">{currentStep.label}</p>
+                    {currentStep.optional && (
+                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 border border-gray-200">
+                        Optionnel
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-blue-600 mt-0.5">{currentStep.navigationPath}</p>
                 </div>
               </div>
@@ -483,6 +493,12 @@ export default function IdentificationPhotoCapture({
                 <Info className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
                 <p className="text-sm text-amber-800">{currentStep.instruction}</p>
               </div>
+
+              {currentStep.optional && !capturedForCurrentStep && (
+                <div className="p-2.5 rounded-lg bg-gray-50 border border-gray-200 text-xs text-gray-500">
+                  Ce menu n'est pas disponible sur tous les appareils. S'il est absent, utilisez le bouton <strong>Ignorer</strong> ci-dessous.
+                </div>
+              )}
 
               {/* Capture buttons */}
               {!capturedForCurrentStep ? (
@@ -631,27 +647,41 @@ export default function IdentificationPhotoCapture({
           {currentStepIndex > 0 ? 'Étape précédente' : 'Retour marque'}
         </Button>
 
-        {currentStepIndex < steps.length - 1 ? (
-          <Button
-            onClick={() => setCurrentStepIndex(i => i + 1)}
-            disabled={!capturedForCurrentStep || isFinishing}
-          >
-            Étape suivante
-            <ChevronRight className="h-4 w-4 ml-1" />
-          </Button>
-        ) : (
-          <Button
-            className="bg-green-600 hover:bg-green-700 text-white"
-            onClick={handleFinish}
-            disabled={!allPhotosTaken || isFinishing}
-          >
-            {isFinishing ? (
-              <><Loader className="h-4 w-4 mr-2 animate-spin" /> Finalisation...</>
-            ) : (
-              <><Check className="h-4 w-4 mr-2" /> Terminer l'identification</>
-            )}
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {/* Bouton "Ignorer" uniquement pour les étapes optionnelles sans photo */}
+          {currentStep.optional && !capturedForCurrentStep && (
+            <Button
+              variant="ghost"
+              className="text-gray-400 hover:text-gray-600 text-sm"
+              onClick={() => setCurrentStepIndex(i => i + 1)}
+              disabled={isFinishing}
+            >
+              Ignorer
+            </Button>
+          )}
+
+          {currentStepIndex < steps.length - 1 ? (
+            <Button
+              onClick={() => setCurrentStepIndex(i => i + 1)}
+              disabled={(!capturedForCurrentStep && !currentStep.optional) || isFinishing}
+            >
+              Étape suivante
+              <ChevronRight className="h-4 w-4 ml-1" />
+            </Button>
+          ) : (
+            <Button
+              className="bg-green-600 hover:bg-green-700 text-white"
+              onClick={handleFinish}
+              disabled={!allPhotosTaken || isFinishing}
+            >
+              {isFinishing ? (
+                <><Loader className="h-4 w-4 mr-2 animate-spin" /> Finalisation...</>
+              ) : (
+                <><Check className="h-4 w-4 mr-2" /> Terminer l'identification</>
+              )}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

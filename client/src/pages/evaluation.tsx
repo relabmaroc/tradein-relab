@@ -2851,19 +2851,18 @@ export default function Evaluation() {
                     ? `${data.battery_health_percentage}%`
                     : 'Non extrait';
 
-                  const repairHistory = data.repair_history_status || 'Non vérifié';
-
                   const testResults: TestResult[] = [
                     {
                       name: 'Santé batterie',
                       status: (data.battery_health_percentage ?? 0) >= 80 ? 'success' : 'failure',
                       details: batteryHealth
                     },
-                    {
+                    // Seulement si la photo "Historique des pièces" a été analysée (step 1)
+                    ...(data.repair_history_status !== null ? [{
                       name: 'Historique réparations',
-                      status: data.repair_history_status === 'Original' ? 'success' : data.repair_history_status ? 'failure' : 'pending',
-                      details: repairHistory
-                    },
+                      status: data.repair_history_status === 'Original' ? 'success' as const : 'failure' as const,
+                      details: data.repair_history_status
+                    }] : []),
                     ...(data.imei_number ? [{
                       name: 'IMEI',
                       status: 'success' as const,
@@ -2898,7 +2897,7 @@ export default function Evaluation() {
                       'Numéro de série': data.serial_number || '',
                       'IMEI': data.imei_number || '',
                       'Batterie': batteryHealth,
-                      'Réparations': repairHistory,
+                      ...(data.repair_history_status !== null ? { 'Réparations': data.repair_history_status } : {}),
                       ...(data.android_version ? { 'Android': data.android_version } : {}),
                       ...(data.knox_status ? { 'Knox': data.knox_status } : {}),
                       ...(data.root_status ? { 'Root': data.root_status } : {})

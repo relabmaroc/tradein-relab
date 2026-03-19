@@ -4359,22 +4359,25 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
 
       // Calculate prices for each grade using configured grade discounts from DB
       const allGradeDiscounts = await storage.getAllGradeDiscounts();
-      const gradeRules: Record<string, { screen: number; case: number }> = {
-        'A+': { screen: 0, case: 0 },
-        'A': { screen: 0, case: 0 },
-        'B': { screen: 5, case: 3 },
-        'C': { screen: 10, case: 8 },
-        'D': { screen: 15, case: 12 }
+      // gradeRules: general = total discount %, screen+case = component-specific discounts
+      const gradeRules: Record<string, { screen: number; case: number; general: number }> = {
+        'A+': { screen: 0, case: 0, general: 0 },
+        'A':  { screen: 0, case: 0, general: 5 },
+        'B':  { screen: 0, case: 0, general: 15 },
+        'C':  { screen: 0, case: 0, general: 25 },
+        'D':  { screen: 0, case: 0, general: 40 },
       };
       
       for (const gd of allGradeDiscounts) {
         if (!gradeRules[gd.grade]) {
-          gradeRules[gd.grade] = { screen: 0, case: 0 };
+          gradeRules[gd.grade] = { screen: 0, case: 0, general: 0 };
         }
         if (gd.type === 'ecran') {
           gradeRules[gd.grade].screen = gd.discountPercentage;
         } else if (gd.type === 'coque') {
           gradeRules[gd.grade].case = gd.discountPercentage;
+        } else if (gd.type === 'general') {
+          gradeRules[gd.grade].general = gd.discountPercentage;
         }
       }
       
@@ -4382,9 +4385,12 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const priceByGrade: Record<string, number> = {};
       
       for (const grade of grades) {
-        const screenDiscount = gradeRules[grade]?.screen || 0;
-        const caseDiscount = gradeRules[grade]?.case || 0;
-        const totalDiscount = screenDiscount + caseDiscount;
+        const rule = gradeRules[grade] || { screen: 0, case: 0, general: 0 };
+        // Prefer 'general' total discount; fall back to screen+case sum if no general configured
+        const hasSpecific = rule.screen > 0 || rule.case > 0;
+        const totalDiscount = rule.general > 0
+          ? rule.general
+          : hasSpecific ? rule.screen + rule.case : 0;
         
         const deduction = Math.round(basePrice * (totalDiscount / 100));
         const finalPrice = Math.max(0, basePrice - deduction);

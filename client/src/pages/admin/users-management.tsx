@@ -595,24 +595,83 @@ export default function UsersManagement() {
                 />
                 {['manager', 'store_manager', 'admin', 'mid_admin', 'validation_admin'].includes(createForm.watch('role') ?? '') && (
                   <FormItem>
-                    <FormLabel>Boutiques gérées</FormLabel>
-                    <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">
+                    <div className="flex items-center justify-between mb-1">
+                      <FormLabel className="mb-0">Boutiques gérées</FormLabel>
+                      <button
+                        type="button"
+                        className="text-xs text-primary underline"
+                        onClick={() => setCreateAssignedStores(
+                          createAssignedStores.length === shops.length ? [] : shops.map(s => s.id)
+                        )}
+                      >
+                        {createAssignedStores.length === shops.length ? 'Tout désélectionner' : 'Tout sélectionner'}
+                      </button>
+                    </div>
+                    <div className="border rounded-md p-3 space-y-3 max-h-56 overflow-y-auto bg-muted/20">
                       {shops.length === 0 && <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>}
-                      {shops.map((s) => (
-                        <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
-                          <input
-                            type="checkbox"
-                            className="accent-primary w-4 h-4"
-                            checked={createAssignedStores.includes(s.id)}
-                            onChange={(e) => {
-                              setCreateAssignedStores(prev =>
-                                e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
-                              );
-                            }}
-                          />
-                          <span className="text-sm">{s.name}</span>
-                        </label>
-                      ))}
+                      {brands.filter(b => shops.some(s => s.brandId === b.id)).map((brand) => {
+                        const brandShops = shops.filter(s => s.brandId === brand.id);
+                        const allChecked = brandShops.every(s => createAssignedStores.includes(s.id));
+                        return (
+                          <div key={brand.id} className="space-y-1">
+                            <label className="flex items-center gap-2 cursor-pointer font-semibold text-sm text-primary hover:bg-primary/5 rounded px-1 py-0.5">
+                              <input
+                                type="checkbox"
+                                className="accent-primary w-4 h-4"
+                                checked={allChecked}
+                                onChange={(e) => {
+                                  const ids = brandShops.map(s => s.id);
+                                  setCreateAssignedStores(prev =>
+                                    e.target.checked
+                                      ? [...new Set([...prev, ...ids])]
+                                      : prev.filter(id => !ids.includes(id))
+                                  );
+                                }}
+                              />
+                              <Building2 className="h-3.5 w-3.5" />
+                              {brand.name}
+                              <span className="font-normal text-muted-foreground text-xs">({brandShops.length})</span>
+                            </label>
+                            <div className="pl-6 space-y-1">
+                              {brandShops.map(s => (
+                                <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
+                                  <input
+                                    type="checkbox"
+                                    className="accent-primary w-4 h-4"
+                                    checked={createAssignedStores.includes(s.id)}
+                                    onChange={(e) => setCreateAssignedStores(prev =>
+                                      e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                                    )}
+                                  />
+                                  <Store className="h-3 w-3 text-muted-foreground" />
+                                  <span className="text-sm">{s.name}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {shops.filter(s => !s.brandId).length > 0 && (
+                        <div className="space-y-1">
+                          {brands.some(b => shops.some(s => s.brandId === b.id)) && (
+                            <p className="text-xs text-muted-foreground px-1 pt-1">Sans marque</p>
+                          )}
+                          {shops.filter(s => !s.brandId).map(s => (
+                            <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
+                              <input
+                                type="checkbox"
+                                className="accent-primary w-4 h-4"
+                                checked={createAssignedStores.includes(s.id)}
+                                onChange={(e) => setCreateAssignedStores(prev =>
+                                  e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                                )}
+                              />
+                              <Store className="h-3 w-3 text-muted-foreground" />
+                              <span className="text-sm">{s.name}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
                       {createAssignedStores.length > 0 ? `${createAssignedStores.length} boutique(s) sélectionnée(s)` : 'Aucune boutique sélectionnée'}
@@ -1094,24 +1153,83 @@ export default function UsersManagement() {
                 />
                 {['manager', 'store_manager', 'admin', 'mid_admin', 'validation_admin'].includes(editForm.watch('role') ?? '') && (
                   <FormItem>
-                    <FormLabel>Boutiques gérées</FormLabel>
-                    <div className="border rounded-md p-3 space-y-2 max-h-48 overflow-y-auto bg-muted/20">
+                    <div className="flex items-center justify-between mb-1">
+                      <FormLabel className="mb-0">Boutiques gérées</FormLabel>
+                      <button
+                        type="button"
+                        className="text-xs text-primary underline"
+                        onClick={() => setEditAssignedStores(
+                          editAssignedStores.length === shops.length ? [] : shops.map(s => s.id)
+                        )}
+                      >
+                        {editAssignedStores.length === shops.length ? 'Tout désélectionner' : 'Tout sélectionner'}
+                      </button>
+                    </div>
+                    <div className="border rounded-md p-3 space-y-3 max-h-56 overflow-y-auto bg-muted/20">
                       {shops.length === 0 && <p className="text-xs text-muted-foreground">Aucune boutique disponible</p>}
-                      {shops.map((s) => (
-                        <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
-                          <input
-                            type="checkbox"
-                            className="accent-primary w-4 h-4"
-                            checked={editAssignedStores.includes(s.id)}
-                            onChange={(e) => {
-                              setEditAssignedStores(prev =>
-                                e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
-                              );
-                            }}
-                          />
-                          <span className="text-sm">{s.name}</span>
-                        </label>
-                      ))}
+                      {brands.filter(b => shops.some(s => s.brandId === b.id)).map((brand) => {
+                        const brandShops = shops.filter(s => s.brandId === brand.id);
+                        const allChecked = brandShops.every(s => editAssignedStores.includes(s.id));
+                        return (
+                          <div key={brand.id} className="space-y-1">
+                            <label className="flex items-center gap-2 cursor-pointer font-semibold text-sm text-primary hover:bg-primary/5 rounded px-1 py-0.5">
+                              <input
+                                type="checkbox"
+                                className="accent-primary w-4 h-4"
+                                checked={allChecked}
+                                onChange={(e) => {
+                                  const ids = brandShops.map(s => s.id);
+                                  setEditAssignedStores(prev =>
+                                    e.target.checked
+                                      ? [...new Set([...prev, ...ids])]
+                                      : prev.filter(id => !ids.includes(id))
+                                  );
+                                }}
+                              />
+                              <Building2 className="h-3.5 w-3.5" />
+                              {brand.name}
+                              <span className="font-normal text-muted-foreground text-xs">({brandShops.length})</span>
+                            </label>
+                            <div className="pl-6 space-y-1">
+                              {brandShops.map(s => (
+                                <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
+                                  <input
+                                    type="checkbox"
+                                    className="accent-primary w-4 h-4"
+                                    checked={editAssignedStores.includes(s.id)}
+                                    onChange={(e) => setEditAssignedStores(prev =>
+                                      e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                                    )}
+                                  />
+                                  <Store className="h-3 w-3 text-muted-foreground" />
+                                  <span className="text-sm">{s.name}</span>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {shops.filter(s => !s.brandId).length > 0 && (
+                        <div className="space-y-1">
+                          {brands.some(b => shops.some(s => s.brandId === b.id)) && (
+                            <p className="text-xs text-muted-foreground px-1 pt-1">Sans marque</p>
+                          )}
+                          {shops.filter(s => !s.brandId).map(s => (
+                            <label key={s.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 rounded px-1 py-0.5">
+                              <input
+                                type="checkbox"
+                                className="accent-primary w-4 h-4"
+                                checked={editAssignedStores.includes(s.id)}
+                                onChange={(e) => setEditAssignedStores(prev =>
+                                  e.target.checked ? [...prev, s.id] : prev.filter(id => id !== s.id)
+                                )}
+                              />
+                              <Store className="h-3 w-3 text-muted-foreground" />
+                              <span className="text-sm">{s.name}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
                       {editAssignedStores.length > 0 ? `${editAssignedStores.length} boutique(s) sélectionnée(s)` : 'Aucune boutique sélectionnée'}

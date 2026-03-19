@@ -1,0 +1,13 @@
+{
+  "device_model": "iPhone 15 Pro Max",
+  "storage_capacity": "256 GB",
+  "serial_number": "M2X200M0QCF7",
+  "software_version": null,
+  "model_number": "MUBR3J/A",
+  "has_repair_history_section": false,
+  "extraction_confidence": "medium",
+  "notes": "The text '26.2' is visible next to 'Version d'iOS', but it does not correspond to a valid or recognized iOS version format, so the software_version field has been set to null. The image is slightly blurry and at an angle.",
+  "executionTime": 10067,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773919734127-316190731.jpg"
+}

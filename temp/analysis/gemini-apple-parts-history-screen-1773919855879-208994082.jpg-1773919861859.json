@@ -1,0 +1,15 @@
+{
+  "repair_history_status": "Changed",
+  "screen_status": null,
+  "battery_status": "Changed",
+  "camera_status": null,
+  "biometric_status": null,
+  "parts_list": [
+    "Batterie: Changed"
+  ],
+  "extraction_confidence": "medium",
+  "notes": "Only the battery status is visible under 'HISTORIQUE DES RÉPARATIONS'. A warning icon next to 'Batterie' indicates it is not an original Apple component or has an issue, thus marked as 'Changed'.",
+  "executionTime": 5853,
+  "partType": "apple-parts-history",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773919855879-208994082.jpg"
+}

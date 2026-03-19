@@ -215,6 +215,12 @@ interface TradeInData {
   isPriceConditional?: boolean; // true si des étapes sont ignorées
   // Image du rapport uploadée pour restauration
   lastUploadedReportImage?: string | null;
+  // Statuts des pièces Apple depuis l'OCR "Historique des pièces et services"
+  partsHistoryStatus?: {
+    battery_status: string | null;
+    screen_status: string | null;
+    camera_status: string | null;
+  } | null;
 }
 
 export default function Evaluation() {
@@ -908,6 +914,60 @@ export default function Evaluation() {
     }
     // ====================================================================
     
+    // ========== DÉCOTES HISTORIQUE DES PIÈCES (OCR Apple) ==========
+    if (tradeInData.partsHistoryStatus) {
+      const { battery_status, screen_status, camera_status } = tradeInData.partsHistoryStatus;
+
+      // Batterie changée → si pas de données batterie déjà, appliquer décote comme si 80%
+      if (battery_status === 'Changed' || battery_status === 'Unknown') {
+        if (tradeInData.reportData?.batteryCapacity === undefined) {
+          const batteryDiscountRate = rules ? PricingRulesUtil.getBatteryDiscountRate(rules) : 0.7;
+          const assumedMissing = 20; // 100 - 80
+          const discountPercentage = assumedMissing * batteryDiscountRate;
+          adjustments.push({
+            factor: 'Batterie non originale',
+            impact: discountPercentage,
+            isPercentage: true,
+            description: `Batterie remplacée (${battery_status}) — santé supposée à 80% (${assumedMissing}% manquant × ${batteryDiscountRate}% = ${discountPercentage.toFixed(2)}%)`,
+            category: 'technical'
+          });
+        }
+      }
+
+      // Écran changé → coût de remplacement écran
+      if (screen_status === 'Changed' || screen_status === 'Unknown') {
+        const screenRepairCost = rules
+          ? PricingRulesUtil.getRepairCost(rules, 'screen')
+          : getRepairCostSync('screen', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+        if (screenRepairCost > 0) {
+          adjustments.push({
+            factor: 'Écran non original',
+            impact: screenRepairCost,
+            isPercentage: false,
+            description: `Écran remplacé (${screen_status}) — déduction coût remplacement écran`,
+            category: 'repair'
+          });
+        }
+      }
+
+      // Caméra changée → coût de remplacement caméra
+      if (camera_status === 'Changed' || camera_status === 'Unknown') {
+        const cameraRepairCost = rules
+          ? PricingRulesUtil.getRepairCost(rules, 'camera')
+          : getRepairCostSync('camera', tradeInData.deviceInfo?.deviceType, tradeInData.deviceInfo?.deviceModel);
+        if (cameraRepairCost > 0) {
+          adjustments.push({
+            factor: 'Caméra non originale',
+            impact: cameraRepairCost,
+            isPercentage: false,
+            description: `Caméra remplacée (${camera_status}) — déduction coût remplacement caméra`,
+            category: 'repair'
+          });
+        }
+      }
+    }
+    // ====================================================================
+
     // Calculer le prix final après ajustements
     console.log('💰 [Calcul Prix] Prix de base:', basePrice, 'DHS');
     console.log('📊 [Calcul Prix] Nombre d\'ajustements:', adjustments.length);
@@ -2922,7 +2982,19 @@ export default function Evaluation() {
                     ...prev,
                     deviceInfo: deviceInfoData,
                     testResults,
-                    structuredTestResults
+                    structuredTestResults,
+                    partsHistoryStatus: {
+                      battery_status: data.battery_status ?? null,
+                      screen_status: data.screen_status ?? null,
+                      camera_status: data.camera_status ?? null,
+                    },
+                    // Si la santé batterie a été extraite par OCR, l'utiliser pour le calcul de prix
+                    ...(data.battery_health_percentage !== null ? {
+                      reportData: {
+                        ...prev.reportData,
+                        batteryCapacity: data.battery_health_percentage
+                      }
+                    } : {})
                   }));
 
                   const nextStep = findNextEnabledStep(0);

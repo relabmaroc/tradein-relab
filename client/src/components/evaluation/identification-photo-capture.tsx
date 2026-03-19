@@ -27,6 +27,9 @@ export interface IdentificationData {
   imei_number: string | null;
   battery_health_percentage: number | null;
   repair_history_status: string | null;
+  battery_status?: string | null;
+  screen_status?: string | null;
+  camera_status?: string | null;
   android_version?: string | null;
   knox_status?: string | null;
   root_status?: string | null;
@@ -165,6 +168,9 @@ function extractIdentificationData(
     data.serial_number = about.serial_number || null;
     data.imei_number = imei.imei_number || null;
     data.repair_history_status = parts.repair_history_status || null;
+    data.battery_status = parts.battery_status || null;
+    data.screen_status = parts.screen_status || null;
+    data.camera_status = parts.camera_status || null;
     const bhp = battery.battery_health_percentage;
     data.battery_health_percentage = typeof bhp === 'number' ? bhp : (bhp ? parseInt(bhp, 10) : null);
   } else {

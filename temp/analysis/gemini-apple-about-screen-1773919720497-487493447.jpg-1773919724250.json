@@ -1,0 +1,13 @@
+{
+  "device_model": null,
+  "storage_capacity": null,
+  "serial_number": null,
+  "software_version": null,
+  "model_number": null,
+  "has_repair_history_section": false,
+  "extraction_confidence": "low",
+  "notes": "The iPhone screen is completely dark and unreadable. No information can be extracted from the device's display.",
+  "executionTime": 3258,
+  "partType": "apple-about",
+  "imageUrl": "/uploads/gemini-analysis/screen-1773919720497-487493447.jpg"
+}

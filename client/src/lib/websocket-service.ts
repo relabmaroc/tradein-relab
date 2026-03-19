@@ -8,7 +8,7 @@ export class WebSocketService {
   private socket: WebSocket | null = null;
   private reconnectTimeout: NodeJS.Timeout | null = null;
   private reconnectAttempts = 0;
-  private readonly MAX_RECONNECT_ATTEMPTS = 5;
+  private readonly MAX_RECONNECT_ATTEMPTS = Infinity;
   private listeners: Map<string, WebSocketCallback[]> = new Map();
   private errorCallback: ErrorCallback | null = null;
   private autoReconnect = true;
@@ -111,12 +111,12 @@ export class WebSocketService {
       clearInterval(this.pingInterval);
     }
     
-    // Envoyer un ping toutes les 30 secondes pour maintenir la connexion active
+    // Envoyer un ping toutes les 25 secondes pour maintenir la connexion active
     this.pingInterval = setInterval(() => {
       if (this.socket && this.socket.readyState === WebSocket.OPEN) {
         this.send({ type: 'ping' });
       }
-    }, 30000);
+    }, 25000);
   }
 
   /**
@@ -131,8 +131,8 @@ export class WebSocketService {
     this.reconnectAttempts++;
     console.log(`Attempting to reconnect (${this.reconnectAttempts}/${this.MAX_RECONNECT_ATTEMPTS})...`);
     
-    // Délai exponentiel avec un maximum de 10 secondes
-    const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts - 1), 10000);
+    // Délai exponentiel plafonné à 5 secondes
+    const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts - 1), 5000);
     
     this.reconnectTimeout = setTimeout(() => {
       this.connect(path, this.autoReconnect)

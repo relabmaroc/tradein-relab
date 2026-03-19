@@ -32,6 +32,20 @@ class NotificationService {
         
         // Send unread notifications to the user
         this.sendUnreadNotifications(userId);
+
+        // Respond to application-level pings to keep the connection alive through proxies
+        ws.on('message', (raw) => {
+          try {
+            const data = JSON.parse(raw.toString());
+            if (data.type === 'ping') {
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'pong' }));
+              }
+            }
+          } catch {
+            // ignore non-JSON messages
+          }
+        });
         
         // Handle disconnection
         ws.on('close', () => {

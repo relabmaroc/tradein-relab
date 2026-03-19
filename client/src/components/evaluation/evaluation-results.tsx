@@ -312,7 +312,7 @@ export default function EvaluationResults({
               </>
             )}
             
-            {!shouldHidePrice && valuationFactors && (
+            {!shouldHidePrice && valuationFactors && isAdminUser && (
               <PriceCalculationDetails
                 basePrice={valuationFactors.basePrice}
                 adjustments={valuationFactors.adjustments}

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useRoute, useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/components/auth/auth-provider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,8 @@ import { TradeIn, TradeInEvent, TradeInLogistics, CustomerInfo } from "@shared/s
 export default function TradeInDetail() {
   const [, params] = useRoute("/trade-in/:id");
   const [, navigate] = useLocation();
+  const { user } = useAuth();
+  const isAdminUser = user?.role === 'admin' || user?.role === 'mid_admin' || user?.role === 'global_admin';
   const tradeInId = params?.id ? parseInt(params.id) : null;
 
   const { data: tradeIn, isLoading, error, refetch } = useQuery({
@@ -346,8 +349,8 @@ export default function TradeInDetail() {
                 </div>
               )}
               
-              {/* Détail des décotes appliquées */}
-              {(tradeIn as any).pricingFactors && (
+              {/* Détail des décotes appliquées - uniquement pour les admins */}
+              {isAdminUser && (tradeIn as any).pricingFactors && (
                 <div className="mt-4 pt-4 border-t border-gray-200">
                   <label className="text-sm font-medium text-gray-500 mb-3 block">Détail du calcul</label>
                   <div className="bg-gray-50 rounded-lg p-4 space-y-3">

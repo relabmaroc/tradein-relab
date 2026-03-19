@@ -255,8 +255,12 @@ export default function SequentialFeatureTest({ onBack, onContinue, deviceInfo, 
       }
       
       console.log('[Camera] Requesting camera access...');
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      const videoConstraints = isMobile
+        ? { facingMode: 'environment', width: { ideal: 1080 }, height: { ideal: 1920 } }
+        : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } };
       const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: true
+        video: videoConstraints
       });
       console.log('[Camera] Camera access granted, stream obtained');
       

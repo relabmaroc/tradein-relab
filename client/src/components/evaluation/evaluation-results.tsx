@@ -3,6 +3,7 @@ import { ArrowLeft, Check, AlertTriangle, CheckCircle2, XCircle } from 'lucide-r
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { PriceCalculationDetails } from './price-calculation-details';
+import { useAuth } from '@/components/auth/auth-provider';
 // Commentons la ligne qui provoque l'erreur car ce composant n'existe pas
 // import { ProcessingModeSelector } from '@/components/trade-in/processing-mode-selector';
 
@@ -82,6 +83,8 @@ export default function EvaluationResults({
   onStatusChange
 }: EvaluationResultsProps) {
   const lastKnownStatusRef = useRef(evaluationStatus);
+  const { user } = useAuth();
+  const isAdminUser = user?.role === 'admin' || user?.role === 'mid_admin' || user?.role === 'global_admin';
 
   const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({
     queryKey: ["/api/config/require-validation"],

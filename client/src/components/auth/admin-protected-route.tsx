@@ -14,7 +14,7 @@ export default function AdminProtectedRoute({ children }: AdminProtectedRoutePro
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       setLocation("/");
-    } else if (!isLoading && isAuthenticated && user && user.role !== "admin" && user.role !== "mid_admin") {
+    } else if (!isLoading && isAuthenticated && user && user.role !== "admin" && user.role !== "mid_admin" && user.role !== "validation_admin") {
       setLocation("/dashboard");
     }
   }, [isLoading, isAuthenticated, user, setLocation]);
@@ -28,7 +28,7 @@ export default function AdminProtectedRoute({ children }: AdminProtectedRoutePro
     );
   }
 
-  if (!isAuthenticated || (user && user.role !== "admin" && user.role !== "mid_admin")) {
+  if (!isAuthenticated || (user && user.role !== "admin" && user.role !== "mid_admin" && user.role !== "validation_admin")) {
     return null;
   }
 

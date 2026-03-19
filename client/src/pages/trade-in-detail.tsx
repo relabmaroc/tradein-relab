@@ -39,7 +39,7 @@ export default function TradeInDetail() {
   const [, params] = useRoute("/trade-in/:id");
   const [, navigate] = useLocation();
   const { user } = useAuth();
-  const isAdminUser = user?.role === 'admin' || user?.role === 'mid_admin' || user?.role === 'global_admin';
+  const isAdminUser = user?.role === 'admin' || user?.role === 'mid_admin' || user?.role === 'global_admin' || user?.role === 'validation_admin';
   const tradeInId = params?.id ? parseInt(params.id) : null;
 
   const { data: tradeIn, isLoading, error, refetch } = useQuery({

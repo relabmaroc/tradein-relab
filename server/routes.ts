@@ -784,6 +784,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tradeIns = await storage.getAllTradeIns();
       } else if (role === 'brand_manager' && userBrandId) {
         tradeIns = await storage.getTradeInsByBrandId(userBrandId);
+      } else if (role === 'validation_admin') {
+        // validation_admin sees all trade-ins for validation purposes
+        tradeIns = await storage.getAllTradeIns();
       } else if (role === 'admin' || role === 'mid_admin') {
         const assignedStores = (currentUser?.assignedStores as number[]) || [];
         if (assignedStores.length > 0) {
@@ -839,7 +842,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else {
           return res.status(403).json({ message: 'Forbidden: No assigned stores' });
         }
-      } else if (role !== 'admin' && role !== 'mid_admin' && tradeIn.userId !== userId) {
+      } else if (role !== 'admin' && role !== 'mid_admin' && role !== 'validation_admin' && tradeIn.userId !== userId) {
         return res.status(403).json({ message: 'Forbidden: You can only view your own trade-ins' });
       }
       
@@ -2169,7 +2172,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   // ===== EVALUATION VALIDATION ROUTES =====
   
   // PATCH /api/estimations/:id/validate - Admin validates an estimation (makes price visible to client)
-  app.patch('/api/estimations/:id/validate', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+  app.patch('/api/estimations/:id/validate', authenticate, authorize(['admin', 'mid_admin', 'validation_admin']), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
       if (isNaN(tradeInId)) {
@@ -2214,7 +2217,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   });
   
   // PATCH /api/estimations/:id/revise - Admin requests revision for an estimation
-  app.patch('/api/estimations/:id/revise', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+  app.patch('/api/estimations/:id/revise', authenticate, authorize(['admin', 'mid_admin', 'validation_admin']), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
       if (isNaN(tradeInId)) {
@@ -2264,7 +2267,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   });
   
   // PATCH /api/estimations/:id/update-grades - Admin updates grades and recalculates price
-  app.patch('/api/estimations/:id/update-grades', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+  app.patch('/api/estimations/:id/update-grades', authenticate, authorize(['admin', 'mid_admin', 'validation_admin']), async (req: Request, res: Response) => {
     try {
       const tradeInId = parseInt(req.params.id);
       if (isNaN(tradeInId)) {
@@ -2469,7 +2472,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
   });
 
   // GET /api/estimations/pending - Get all estimations requiring admin attention
-  app.get('/api/estimations/pending', authenticate, authorize(['admin', 'mid_admin']), async (req: Request, res: Response) => {
+  app.get('/api/estimations/pending', authenticate, authorize(['admin', 'mid_admin', 'validation_admin']), async (req: Request, res: Response) => {
     try {
       res.set({
         'Cache-Control': 'no-cache, no-store, must-revalidate',

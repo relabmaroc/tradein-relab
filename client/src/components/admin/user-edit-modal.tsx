@@ -129,6 +129,7 @@ export function UserEditModal({ userId, isOpen, onClose }: UserEditModalProps) {
                 <SelectContent>
                   <SelectItem value="admin">Admin</SelectItem>
                   <SelectItem value="mid_admin">Manager</SelectItem>
+                  <SelectItem value="validation_admin">Admin Validation</SelectItem>
                   <SelectItem value="user">User</SelectItem>
                 </SelectContent>
               </Select>

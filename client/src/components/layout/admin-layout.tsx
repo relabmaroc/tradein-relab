@@ -35,6 +35,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const userRole = user?.role || 'client';
   const isAdmin = userRole === 'admin';
   const isManager = userRole === 'mid_admin';
+  const isValidationAdmin = userRole === 'validation_admin';
   const isAdminOrManager = isAdmin || isManager;
 
   return (
@@ -62,8 +63,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   </SidebarLink>
                 )}
                 
-                {/* Estimations - Admin et Manager */}
-                {isAdminOrManager && (
+                {/* Estimations - Admin, Manager et Validation Admin */}
+                {(isAdminOrManager || isValidationAdmin) && (
                   <SidebarLink href="/admin/estimations" icon={FileCheck}>
                     Estimations en attente
                   </SidebarLink>

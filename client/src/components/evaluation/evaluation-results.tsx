@@ -86,7 +86,7 @@ export default function EvaluationResults({
 }: EvaluationResultsProps) {
   const lastKnownStatusRef = useRef(evaluationStatus);
   const { user } = useAuth();
-  const isAdminUser = user?.role === 'admin' || user?.role === 'mid_admin' || user?.role === 'global_admin';
+  const isAdminUser = user?.role === 'admin' || user?.role === 'mid_admin' || user?.role === 'global_admin' || user?.role === 'validation_admin';
 
   const { data: validationConfig } = useQuery<{ requireAdminValidation: boolean }>({
     queryKey: ["/api/config/require-validation"],

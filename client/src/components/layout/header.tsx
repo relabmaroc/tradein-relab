@@ -154,8 +154,8 @@ export default function Header() {
 
     }
     
-    // Liens pour les administrateurs et middle-admins
-    if (user?.role === "admin" || user?.role === "mid_admin") {
+    // Liens pour les administrateurs, middle-admins et admin validation
+    if (user?.role === "admin" || user?.role === "mid_admin" || user?.role === "validation_admin") {
       links.push(
         <NavigationMenuItem key="admin-validations">
           <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
@@ -166,33 +166,35 @@ export default function Header() {
         </NavigationMenuItem>
       );
       
-      links.push(
-        <NavigationMenuItem key="admin-pricing">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/pricing">Prix & Décotes</Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
-      
-      links.push(
-        <NavigationMenuItem key="admin-market-kpi">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/market-kpi">
-              KPI Marché
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
-      
-      links.push(
-        <NavigationMenuItem key="admin-test-config">
-          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-            <Link href="/admin/mid">
-              Configuration des Tests
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-      );
+      if (user?.role !== "validation_admin") {
+        links.push(
+          <NavigationMenuItem key="admin-pricing">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/admin/pricing">Prix & Décotes</Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+        
+        links.push(
+          <NavigationMenuItem key="admin-market-kpi">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/admin/market-kpi">
+                KPI Marché
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+        
+        links.push(
+          <NavigationMenuItem key="admin-test-config">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/admin/mid">
+                Configuration des Tests
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+      }
     }
     
     // Liens spécifiques aux admins uniquement
@@ -359,7 +361,7 @@ export default function Header() {
                   </>
                 )}
                 
-                {(user?.role === "admin" || user?.role === "mid_admin") && (
+                {(user?.role === "admin" || user?.role === "mid_admin" || user?.role === "validation_admin") && (
                   <>
                     <div className="pt-2 pb-2">
                       <div className="text-sm font-medium text-header-foreground/70 pl-1">Administration</div>
@@ -376,6 +378,7 @@ export default function Header() {
                       </Button>
                     </SheetClose>
                     
+                    {user?.role !== "validation_admin" && (
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start" asChild>
                         <Link href="/admin/mid?tab=tests">
@@ -386,8 +389,10 @@ export default function Header() {
                         </Link>
                       </Button>
                     </SheetClose>
+                    )}
                     
-                    {/* La tarification est accessible aux administrateurs et aux gestionnaires */}
+                    {/* La tarification et KPI sont réservés aux admin et manager */}
+                    {user?.role !== "validation_admin" && (<>
                     <SheetClose asChild>
                       <Button variant="ghost" className="w-full justify-start" asChild>
                         <Link href="/admin/pricing">
@@ -431,6 +436,7 @@ export default function Header() {
                         </Link>
                       </Button>
                     </SheetClose>
+                    </>}
                     
                   </>
                 )}

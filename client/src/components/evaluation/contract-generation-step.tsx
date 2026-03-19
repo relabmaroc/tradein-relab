@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
+import ChatSupportModal from "@/components/chat/chat-support-modal";
 import { useUserCurrency } from "@/hooks/use-user-currency";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,7 @@ export default function ContractGenerationStep({
   const [signature, setSignature] = useState<string | null>(null);
   const [showRejectionForm, setShowRejectionForm] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [showSupportChat, setShowSupportChat] = useState(false);
 
   // Récupérer le profil acheteur (Refurb Tech — hardcodé)
   const { data: buyerProfileData, isLoading: isBuyerProfileLoading, error: buyerProfileError } = useQuery<{buyerProfile: BuyerProfile | null}>({
@@ -214,6 +216,7 @@ export default function ContractGenerationStep({
     mutationFn: (signatureData: string) => apiRequest('POST', `/api/trade-ins/${selectedTradeIn.id}/contract/sign`, { signature: signatureData }),
     onSuccess: () => {
       setCurrentState('generation');
+      setShowSupportChat(true);
       toast({
         title: "Contrat signé",
         description: "Le contrat a été signé avec succès. Générez maintenant le contrat final.",
@@ -907,6 +910,12 @@ export default function ContractGenerationStep({
           </CardContent>
         </Card>
       )}
+
+      {/* Popup chat Slack automatique après signature du contrat */}
+      <ChatSupportModal
+        isOpen={showSupportChat}
+        onClose={() => setShowSupportChat(false)}
+      />
     </div>
   );
 }

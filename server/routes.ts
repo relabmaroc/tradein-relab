@@ -979,7 +979,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!updatedTradeIn) {
         return res.status(404).json({ message: 'Failed to save signature' });
       }
-      
+
+      // Slack notification – same channel as estimation validation
+      try {
+        const appUrl = process.env.REPLIT_DOMAINS
+          ? `https://${process.env.REPLIT_DOMAINS}`
+          : 'http://localhost:5000';
+        const msg =
+          `✅ Contrat signé — Trade-In #${tradeInId}\n` +
+          `Appareil: ${tradeIn.deviceType} ${tradeIn.deviceModel}\n` +
+          `Valeur: ${tradeIn.evaluationValue ?? '—'} ${tradeIn.currency || 'MAD'}\n` +
+          `➡️ Voir le dossier : ${appUrl}/admin/estimations/${tradeInId}`;
+        notifySlackMinimal(msg);
+      } catch (_) {}
+
       res.status(200).json(updatedTradeIn);
       
     } catch (error) {

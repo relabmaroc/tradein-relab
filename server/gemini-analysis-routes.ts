@@ -333,6 +333,76 @@ export function createGeminiAnalysisRoutes(): Router {
   };
   
   // Route optimisée pour l'analyse d'image avec Gemini API
+  // Prompt pour analyser une photo d'un rapport de diagnostic fonctionnel (app tierce)
+  const DIAGNOSTIC_REPORT_PROMPT = `You are an expert at reading mobile device diagnostic app screenshots. The user has photographed the results screen of a diagnostic app (like Phone Diagnostics, TestM, or similar) showing which tests passed or failed.
+
+Analyze the image and identify the test results. Tests are typically displayed as colored tiles or list items:
+- GREEN tiles/items = PASSED
+- RED tiles/items = FAILED
+- ORANGE/YELLOW tiles/items = WARNING or PARTIAL FAILURE
+- GREY tiles/items = NOT TESTED (skip these)
+
+Return ONLY valid JSON, no extra text:
+{
+  "passed_tests": ["list of test names that are GREEN/passed"],
+  "failed_tests": ["list of test names that are RED/failed"],
+  "warning_tests": ["list of test names that are ORANGE/yellow/warning"],
+  "total_tests_detected": number,
+  "app_name": "name of the diagnostic app if visible, otherwise null",
+  "analysis_confidence": "high|medium|low",
+  "notes": "Any relevant observations"
+}
+
+Common test names you might see (translate/normalize them to standard names):
+- Screen/Écran, Touch/Tactile, Display/Affichage, Pixel mort/Dead pixel
+- Speaker/Haut-parleur, Microphone/Micro, Headphone/Écouteurs/Casque
+- WiFi/Wi-Fi, Bluetooth, NFC, GPS
+- Camera/Caméra, Flash, Autofocus, TrueDepth Camera/Caméra frontale
+- Battery/Batterie, Charge/Charging
+- Vibration/Vibreur, Gyroscope, Capteur de proximité/Proximity
+- Boutons matériels/Hardware buttons, Volume
+
+Extract ALL test names EXACTLY as displayed in the app. Do not skip any colored tile.`;
+
+  // Endpoint: Analyser la photo d'un rapport de diagnostic fonctionnel
+  router.post('/api/gemini/analyze-diagnostic-report', geminiUpload.single('photo'), async (req: Request, res: Response) => {
+    console.log(`🔍 [Diagnostic Report] Nouvelle demande d'analyse de rapport reçue`);
+    const startTime = Date.now();
+
+    try {
+      if (!req.file) {
+        return res.status(400).json({ success: false, error: 'Aucun fichier fourni' });
+      }
+
+      if (!geminiService.isAvailable()) {
+        return res.status(503).json({ success: false, error: 'Service Gemini non disponible' });
+      }
+
+      const uploadedFilePath = req.file.path;
+      console.log(`📂 [Diagnostic Report] Fichier: ${req.file.originalname} (${req.file.size} octets)`);
+
+      const result = await geminiService.analyzeImageWithJSON(uploadedFilePath, DIAGNOSTIC_REPORT_PROMPT, 'diagnostic-report');
+
+      const executionTime = Date.now() - startTime;
+      console.log(`✅ [Diagnostic Report] Analyse terminée en ${executionTime}ms`);
+      console.log(`📊 [Diagnostic Report] Résultats:`, JSON.stringify(result).substring(0, 300));
+
+      return res.status(200).json({
+        success: true,
+        data: result,
+        executionTime,
+        imageUrl: `/uploads/gemini-analysis/${req.file.filename}`
+      });
+    } catch (error) {
+      console.error(`❌ [Diagnostic Report] Erreur:`, error);
+      return res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Erreur inconnue',
+        executionTime: Date.now() - startTime
+      });
+    }
+  });
+
   router.post('/api/gemini-analyze', geminiUpload.single('photo'), async (req: Request, res: Response) => {
     console.log(`🔍 [Gemini Analysis] Nouvelle demande d'analyse reçue`);
     const startTime = Date.now();

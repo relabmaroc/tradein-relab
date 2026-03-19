@@ -45,7 +45,9 @@ import {
   CheckCircle,
   AlertCircle,
   Upload,
-  QrCode
+  QrCode,
+  Loader2,
+  Sparkles
 } from "lucide-react";
 import { availableTests } from "@shared/test-definitions";
 import { customerInfoInsertSchema, CustomerInfoInsert } from "@shared/schema";
@@ -263,7 +265,18 @@ export default function Evaluation() {
   const [functionalTestsToRetake, setFunctionalTestsToRetake] = useState<string[]>([]);
   
   // State pour le mode de diagnostic (étape 4) - permet de choisir entre tests manuels et scan QR
-  const [diagnosticModeOverride, setDiagnosticModeOverride] = useState<'manual' | 'app'>('app');
+  const [diagnosticModeOverride, setDiagnosticModeOverride] = useState<'manual' | 'app' | 'photo-ai'>('app');
+  const [diagnosticReportPhoto, setDiagnosticReportPhoto] = useState<string | null>(null);
+  const [diagnosticReportAnalysis, setDiagnosticReportAnalysis] = useState<{
+    passed_tests: string[];
+    failed_tests: string[];
+    warning_tests: string[];
+    total_tests_detected: number;
+    app_name: string | null;
+    analysis_confidence: string;
+    notes: string;
+  } | null>(null);
+  const [isAnalyzingDiagnosticReport, setIsAnalyzingDiagnosticReport] = useState(false);
 
   // Fonctions utilitaires pour le checkbox "tout sélectionner"
   const getAllTestsCount = () => {
@@ -3203,9 +3216,17 @@ export default function Evaluation() {
                 <h3 className="text-lg font-medium mb-4">Mode de diagnostic</h3>
                 <RadioGroup
                   value={diagnosticModeOverride}
-                  onValueChange={(value) => setDiagnosticModeOverride(value as 'manual' | 'app')}
+                  onValueChange={(value) => setDiagnosticModeOverride(value as 'manual' | 'app' | 'photo-ai')}
                   className="flex flex-col space-y-3"
                 >
+                  <div className="flex items-center space-x-2" data-testid="radio-photo-ai-mode">
+                    <RadioGroupItem value="photo-ai" id="photo-ai-mode" />
+                    <Label htmlFor="photo-ai-mode" className="flex items-center cursor-pointer">
+                      <Camera className="w-4 h-4 mr-2 text-purple-600" />
+                      <span className="font-medium">Analyse IA du rapport</span>
+                      <span className="ml-2 text-sm text-gray-500">Photographier l'écran de résultats de l'app de diagnostic</span>
+                    </Label>
+                  </div>
                   <div className="flex items-center space-x-2" data-testid="radio-qr-mode">
                     <RadioGroupItem value="app" id="app-mode" />
                     <Label htmlFor="app-mode" className="flex items-center cursor-pointer">
@@ -3225,8 +3246,299 @@ export default function Evaluation() {
                 </RadioGroup>
               </div>
               
-              {/* Mode configurable : Tests manuels ou Application */}
-              {diagnosticModeOverride === 'manual' ? (
+              {/* Mode configurable : Tests manuels, Analyse IA ou Application QR */}
+              {diagnosticModeOverride === 'photo-ai' ? (
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-6 mb-6">
+                  <h3 className="text-lg font-semibold text-purple-800 mb-2">🤖 Analyse IA du rapport de diagnostic</h3>
+                  <p className="text-purple-600 text-sm mb-4">
+                    Lancez l'application de diagnostic sur le téléphone, attendez la fin des tests, puis photographiez l'écran de résultats.
+                  </p>
+
+                  {/* Zone de capture de photo */}
+                  {!diagnosticReportPhoto && !diagnosticReportAnalysis && (
+                    <div className="space-y-3">
+                      <div className="border-2 border-dashed border-purple-300 rounded-lg p-8 text-center bg-white">
+                        <Camera className="mx-auto h-12 w-12 text-purple-400 mb-3" />
+                        <p className="text-purple-700 font-medium mb-1">Photographier le rapport</p>
+                        <p className="text-sm text-purple-500 mb-4">L'IA identifiera automatiquement les tests échoués</p>
+                        <div className="flex justify-center gap-3">
+                          <label className="cursor-pointer">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              capture="environment"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const reader = new FileReader();
+                                reader.onload = (ev) => setDiagnosticReportPhoto(ev.target?.result as string);
+                                reader.readAsDataURL(file);
+                              }}
+                            />
+                            <span className="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium">
+                              <Camera className="w-4 h-4 mr-2" />
+                              Prendre une photo
+                            </span>
+                          </label>
+                          <label className="cursor-pointer">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const reader = new FileReader();
+                                reader.onload = (ev) => setDiagnosticReportPhoto(ev.target?.result as string);
+                                reader.readAsDataURL(file);
+                              }}
+                            />
+                            <span className="inline-flex items-center px-4 py-2 bg-white border border-purple-300 text-purple-700 rounded-lg hover:bg-purple-50 text-sm font-medium">
+                              <Upload className="w-4 h-4 mr-2" />
+                              Importer depuis la galerie
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Aperçu de la photo + bouton d'analyse */}
+                  {diagnosticReportPhoto && !diagnosticReportAnalysis && (
+                    <div className="space-y-4">
+                      <div className="relative">
+                        <img
+                          src={diagnosticReportPhoto}
+                          alt="Rapport diagnostic"
+                          className="w-full max-h-64 object-contain rounded-lg border border-purple-200"
+                        />
+                        <button
+                          onClick={() => setDiagnosticReportPhoto(null)}
+                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                        >✕</button>
+                      </div>
+                      <Button
+                        onClick={async () => {
+                          if (!diagnosticReportPhoto) return;
+                          setIsAnalyzingDiagnosticReport(true);
+                          try {
+                            const blob = await fetch(diagnosticReportPhoto).then(r => r.blob());
+                            const formData = new FormData();
+                            formData.append('photo', blob, 'diagnostic-report.jpg');
+                            const response = await fetch('/api/gemini/analyze-diagnostic-report', {
+                              method: 'POST',
+                              body: formData,
+                            });
+                            const json = await response.json();
+                            if (json.success && json.data) {
+                              setDiagnosticReportAnalysis(json.data);
+
+                              // Mapper les résultats IA → IDs tests
+                              const normalize = (s: string) => s.toLowerCase()
+                                .replace(/[éèê]/g, 'e').replace(/[àâ]/g, 'a')
+                                .replace(/[ùû]/g, 'u').replace(/[îï]/g, 'i')
+                                .replace(/[ôö]/g, 'o').replace(/[-_\s]+/g, ' ').trim();
+
+                              const testNameToId: Record<string, string> = {
+                                'ecran': 'display', 'affichage': 'display', 'display': 'display',
+                                'tactile': 'touchscreen', 'touch': 'touchscreen', 'ecran tactile': 'touchscreen',
+                                'pixel mort': 'display', 'dead pixel': 'display',
+                                'haut-parleur': 'speaker', 'haut parleur': 'speaker', 'speaker': 'speaker',
+                                'microphone': 'microphone', 'micro': 'microphone',
+                                'ecouteurs': 'speaker', 'casque': 'speaker', 'headphone': 'speaker',
+                                'wifi': 'wifi', 'wi-fi': 'wifi', 'bluetooth': 'wifi',
+                                'nfc': 'wifi',
+                                'gps': 'gps',
+                                'camera': 'cameras', 'caméra': 'cameras', 'cameras': 'cameras',
+                                'truedepth camera': 'cameras', 'camera frontale': 'cameras',
+                                'autofocus': 'cameras',
+                                'flash': 'flash',
+                                'batterie': 'battery', 'battery': 'battery',
+                                'charge': 'usb', 'chargement': 'usb', 'port charge': 'usb',
+                                'vibration': 'vibration', 'vibreur': 'vibration',
+                                'gyroscope': 'rotation', 'rotation': 'rotation',
+                                'capteur de proximite': 'proximity', 'proximity': 'proximity',
+                                'reseau': 'network', 'reseau mobile': 'network', 'sim': 'network',
+                                'boutons materiels': 'usb', 'bouton materiel': 'usb',
+                                'capteur magnetique': 'rotation', 'magnetique': 'rotation',
+                                'appel': 'network', 'capteur de lumiere': 'rotation',
+                              };
+
+                              const mapTestNameToId = (name: string): string | null => {
+                                const norm = normalize(name);
+                                if (testNameToId[norm]) return testNameToId[norm];
+                                for (const [key, id] of Object.entries(testNameToId)) {
+                                  if (norm.includes(key) || key.includes(norm)) return id;
+                                }
+                                const fromDef = availableTests.find(t =>
+                                  normalize(t.name).includes(norm) || norm.includes(normalize(t.name))
+                                );
+                                return fromDef?.id || null;
+                              };
+
+                              const results: Record<string, boolean> = {};
+                              (json.data.passed_tests || []).forEach((name: string) => {
+                                const id = mapTestNameToId(name);
+                                if (id) results[id] = true;
+                              });
+                              (json.data.failed_tests || []).forEach((name: string) => {
+                                const id = mapTestNameToId(name);
+                                if (id) results[id] = false;
+                              });
+                              (json.data.warning_tests || []).forEach((name: string) => {
+                                const id = mapTestNameToId(name);
+                                if (id && results[id] === undefined) results[id] = false;
+                              });
+                              setAppModeResults(results);
+
+                              const failedCount = (json.data.failed_tests || []).length + (json.data.warning_tests || []).length;
+                              toast({
+                                title: "✅ Rapport analysé",
+                                description: `${json.data.passed_tests?.length || 0} tests réussis, ${failedCount} échecs/avertissements détectés`,
+                              });
+                            } else {
+                              toast({ title: "❌ Erreur d'analyse", description: json.error || "Impossible d'analyser l'image", variant: "destructive" });
+                            }
+                          } catch (err) {
+                            toast({ title: "❌ Erreur réseau", description: "Impossible de contacter le serveur d'analyse", variant: "destructive" });
+                          } finally {
+                            setIsAnalyzingDiagnosticReport(false);
+                          }
+                        }}
+                        disabled={isAnalyzingDiagnosticReport}
+                        className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                      >
+                        {isAnalyzingDiagnosticReport ? (
+                          <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Analyse en cours...</>
+                        ) : (
+                          <><Sparkles className="w-4 h-4 mr-2" />Analyser avec l'IA</>
+                        )}
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Résultats de l'analyse IA */}
+                  {diagnosticReportAnalysis && (
+                    <div className="space-y-4">
+                      {/* Header résumé */}
+                      <div className="flex items-center justify-between p-3 bg-white rounded-lg border border-purple-200">
+                        <div>
+                          <p className="font-semibold text-gray-900">
+                            {diagnosticReportAnalysis.app_name ? `App : ${diagnosticReportAnalysis.app_name}` : 'Rapport de diagnostic'}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {diagnosticReportAnalysis.total_tests_detected} tests détectés · Confiance : {diagnosticReportAnalysis.analysis_confidence}
+                          </p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => { setDiagnosticReportAnalysis(null); setDiagnosticReportPhoto(null); setAppModeResults({}); }}
+                          className="text-gray-500"
+                        >
+                          Refaire
+                        </Button>
+                      </div>
+
+                      {/* Tests échoués avec décotes */}
+                      {diagnosticReportAnalysis.failed_tests.length > 0 && (
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                          <h4 className="font-semibold text-red-800 mb-3">❌ Tests échoués</h4>
+                          <div className="space-y-2">
+                            {diagnosticReportAnalysis.failed_tests.map((name, i) => {
+                              const normalize = (s: string) => s.toLowerCase().replace(/[éèê]/g, 'e').replace(/[àâ]/g, 'a').replace(/[-_\s]+/g, ' ').trim();
+                              const testId = Object.keys(appModeResults).find(id => appModeResults[id] === false);
+                              const cost = (() => {
+                                const norm = normalize(name);
+                                const mapping: Record<string, string> = {
+                                  'ecran': 'screen', 'affichage': 'screen', 'display': 'screen', 'tactile': 'screen', 'touch': 'screen', 'pixel mort': 'screen',
+                                  'haut-parleur': 'button', 'speaker': 'button', 'microphone': 'button', 'micro': 'button',
+                                  'camera': 'camera', 'caméra': 'camera', 'flash': 'camera', 'autofocus': 'camera',
+                                  'batterie': 'battery', 'battery': 'battery',
+                                };
+                                for (const [key, comp] of Object.entries(mapping)) {
+                                  if (norm.includes(key)) return getDefaultRepairCost(comp);
+                                }
+                                return 0;
+                              })();
+                              return (
+                                <div key={i} className="flex items-center justify-between bg-white rounded p-2 border border-red-100">
+                                  <span className="text-sm text-red-800 flex items-center">
+                                    <span className="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
+                                    {name}
+                                  </span>
+                                  {cost > 0 && (
+                                    <span className="text-sm font-medium text-red-700">-{cost} DHS</span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Tests en avertissement */}
+                      {diagnosticReportAnalysis.warning_tests.length > 0 && (
+                        <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                          <h4 className="font-semibold text-orange-800 mb-3">⚠️ Avertissements</h4>
+                          <div className="space-y-2">
+                            {diagnosticReportAnalysis.warning_tests.map((name, i) => (
+                              <div key={i} className="flex items-center bg-white rounded p-2 border border-orange-100">
+                                <span className="w-2 h-2 bg-orange-400 rounded-full mr-2"></span>
+                                <span className="text-sm text-orange-800">{name}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Tests réussis */}
+                      {diagnosticReportAnalysis.passed_tests.length > 0 && (
+                        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                          <h4 className="font-semibold text-green-800 mb-3">✅ Tests réussis ({diagnosticReportAnalysis.passed_tests.length})</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {diagnosticReportAnalysis.passed_tests.map((name, i) => (
+                              <span key={i} className="inline-flex items-center px-2 py-1 rounded-full bg-green-100 text-green-800 text-xs">
+                                <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span>
+                                {name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Résumé prix */}
+                      <div className="p-4 bg-white border border-purple-200 rounded-lg">
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Décote totale estimée :</span>
+                          <span className="font-bold text-red-700">
+                            -{Object.entries(appModeResults).filter(([,v]) => v === false).reduce((sum, [id]) => {
+                              const comp = ({ battery:'battery', display:'screen', touchscreen:'screen', cameras:'camera', flash:'camera', speaker:'button', microphone:'button', wifi:'button', usb:'button', network:'button', gps:'button', rotation:'button', vibration:'button', proximity:'button' } as Record<string,string>)[id] || 'button';
+                              return sum + getDefaultRepairCost(comp);
+                            }, 0)} DHS
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex justify-between">
+                        <Button variant="outline" onClick={() => setCurrentStep(2)}>
+                          <ChevronLeft className="w-4 h-4 mr-2" />Retour
+                        </Button>
+                        <Button
+                          onClick={() => { handleStep4Complete(); setCurrentStep(4); }}
+                          className="bg-purple-600 hover:bg-purple-700 text-white"
+                          disabled={Object.keys(appModeResults).length === 0}
+                        >
+                          Valider et continuer
+                          <ChevronRight className="w-4 h-4 ml-2" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : diagnosticModeOverride === 'manual' ? (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
                   <h3 className="text-lg font-semibold text-blue-800 mb-4">📋 Tests de diagnostic manuels</h3>
                   <p className="text-blue-600 mb-4">Veuillez effectuer les tests suivants et cocher ceux qui sont réussis :</p>

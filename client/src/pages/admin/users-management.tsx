@@ -42,7 +42,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store, Building2, Upload, Download, FileSpreadsheet, CheckCircle2, XCircle, Users, Settings2 } from "lucide-react";
+import { UserPlus, Edit, Trash2, Ban, CheckCircle, Loader2, Mail, Globe, Store, Building2, Upload, Download, FileSpreadsheet, CheckCircle2, XCircle, Users, Settings2, Plus } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const TIMEZONES = [
@@ -264,10 +264,14 @@ export default function UsersManagement() {
       if (createShopMode === 'new' && newCreateShopName.trim()) {
         const shopRes = await apiRequest('POST', '/api/shops', { name: newCreateShopName.trim(), currency: 'EUR' });
         const shopData = await shopRes.json();
-        payload.shopId = shopData.shop?.id ?? shopData.id;
+        const newShopId = shopData.shop?.id ?? shopData.id;
+        payload.shopId = newShopId;
+        payload.assignedStores = [...createAssignedStores, newShopId];
         queryClient.invalidateQueries({ queryKey: ['/api/shops'] });
+      } else {
+        if (createAssignedStores.length > 0) payload.shopId = createAssignedStores[0];
+        payload.assignedStores = createAssignedStores;
       }
-      payload.assignedStores = createAssignedStores;
       if (createBrandMode === 'new' && newCreateBrandName.trim()) {
         const brandRes = await apiRequest('POST', '/api/brands', { name: newCreateBrandName.trim() });
         const brandData = await brandRes.json();
@@ -315,12 +319,15 @@ export default function UsersManagement() {
       if (editShopMode === 'new' && newEditShopName.trim()) {
         const shopRes = await apiRequest('POST', '/api/shops', { name: newEditShopName.trim(), currency: 'EUR' });
         const shopData = await shopRes.json();
-        payload.shopId = shopData.shop?.id ?? shopData.id;
+        const newShopId = shopData.shop?.id ?? shopData.id;
+        payload.shopId = newShopId;
+        payload.assignedStores = [...editAssignedStores, newShopId];
         queryClient.invalidateQueries({ queryKey: ['/api/shops'] });
-      } else if (shopId !== undefined) {
-        payload.shopId = shopId;
+      } else {
+        if (editAssignedStores.length > 0) payload.shopId = editAssignedStores[0];
+        else if (shopId !== undefined) payload.shopId = shopId;
+        payload.assignedStores = editAssignedStores;
       }
-      payload.assignedStores = editAssignedStores;
       if (editBrandMode === 'new' && newEditBrandName.trim()) {
         const brandRes = await apiRequest('POST', '/api/brands', { name: newEditBrandName.trim() });
         const brandData = await brandRes.json();
@@ -593,10 +600,10 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
-                {['manager', 'store_manager', 'admin', 'mid_admin', 'validation_admin'].includes(createForm.watch('role') ?? '') && (
+                {!!createForm.watch('role') && (
                   <FormItem>
                     <div className="flex items-center justify-between mb-1">
-                      <FormLabel className="mb-0">Boutiques gérées</FormLabel>
+                      <FormLabel className="mb-0">Boutiques</FormLabel>
                       <button
                         type="button"
                         className="text-xs text-primary underline"
@@ -673,46 +680,38 @@ export default function UsersManagement() {
                         </div>
                       )}
                     </div>
+                    <div className="border-t mt-2 pt-2">
+                      {createShopMode !== 'new' ? (
+                        <button
+                          type="button"
+                          className="text-xs text-primary flex items-center gap-1 hover:underline"
+                          onClick={() => setCreateShopMode('new')}
+                        >
+                          <Plus className="h-3 w-3" /> Créer une nouvelle boutique...
+                        </button>
+                      ) : (
+                        <div className="space-y-1">
+                          <Input
+                            className="h-7 text-sm"
+                            placeholder="Nom de la nouvelle boutique"
+                            value={newCreateShopName}
+                            onChange={(e) => setNewCreateShopName(e.target.value)}
+                          />
+                          <button type="button" className="text-xs text-muted-foreground hover:underline" onClick={() => { setCreateShopMode('select'); setNewCreateShopName(''); }}>
+                            Annuler
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {createAssignedStores.length > 0 ? `${createAssignedStores.length} boutique(s) sélectionnée(s)` : 'Aucune boutique sélectionnée'}
+                      {createAssignedStores.length > 0
+                        ? `${createAssignedStores.length} boutique(s) · la 1ère sera la boutique principale`
+                        : createShopMode === 'new' && newCreateShopName.trim()
+                          ? 'Nouvelle boutique sera créée et assignée'
+                          : 'Aucune boutique sélectionnée'}
                     </p>
                   </FormItem>
                 )}
-                <FormItem>
-                  <FormLabel>Boutique</FormLabel>
-                  <Select
-                    value={createShopMode === 'new' ? '__new__' : (createForm.watch('shopId')?.toString() ?? 'none')}
-                    onValueChange={(v) => {
-                      if (v === '__new__') {
-                        setCreateShopMode('new');
-                        createForm.setValue('shopId', undefined);
-                      } else {
-                        setCreateShopMode('select');
-                        setNewCreateShopName('');
-                        createForm.setValue('shopId', v === 'none' ? undefined : Number(v));
-                      }
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Sélectionner une boutique" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">— Boutique par défaut —</SelectItem>
-                      {shops.map((s) => (
-                        <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
-                      ))}
-                      <SelectItem value="__new__">➕ Créer une nouvelle boutique...</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {createShopMode === 'new' && (
-                    <Input
-                      className="mt-2"
-                      placeholder="Nom de la nouvelle boutique"
-                      value={newCreateShopName}
-                      onChange={(e) => setNewCreateShopName(e.target.value)}
-                    />
-                  )}
-                </FormItem>
                 <FormItem>
                   <FormLabel>Marque (Top Management Team)</FormLabel>
                   <Select
@@ -1151,10 +1150,10 @@ export default function UsersManagement() {
                     </FormItem>
                   )}
                 />
-                {['manager', 'store_manager', 'admin', 'mid_admin', 'validation_admin'].includes(editForm.watch('role') ?? '') && (
+                {!!editForm.watch('role') && (
                   <FormItem>
                     <div className="flex items-center justify-between mb-1">
-                      <FormLabel className="mb-0">Boutiques gérées</FormLabel>
+                      <FormLabel className="mb-0">Boutiques</FormLabel>
                       <button
                         type="button"
                         className="text-xs text-primary underline"
@@ -1231,46 +1230,38 @@ export default function UsersManagement() {
                         </div>
                       )}
                     </div>
+                    <div className="border-t mt-2 pt-2">
+                      {editShopMode !== 'new' ? (
+                        <button
+                          type="button"
+                          className="text-xs text-primary flex items-center gap-1 hover:underline"
+                          onClick={() => setEditShopMode('new')}
+                        >
+                          <Plus className="h-3 w-3" /> Créer une nouvelle boutique...
+                        </button>
+                      ) : (
+                        <div className="space-y-1">
+                          <Input
+                            className="h-7 text-sm"
+                            placeholder="Nom de la nouvelle boutique"
+                            value={newEditShopName}
+                            onChange={(e) => setNewEditShopName(e.target.value)}
+                          />
+                          <button type="button" className="text-xs text-muted-foreground hover:underline" onClick={() => { setEditShopMode('select'); setNewEditShopName(''); }}>
+                            Annuler
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {editAssignedStores.length > 0 ? `${editAssignedStores.length} boutique(s) sélectionnée(s)` : 'Aucune boutique sélectionnée'}
+                      {editAssignedStores.length > 0
+                        ? `${editAssignedStores.length} boutique(s) · la 1ère sera la boutique principale`
+                        : editShopMode === 'new' && newEditShopName.trim()
+                          ? 'Nouvelle boutique sera créée et assignée'
+                          : 'Aucune boutique sélectionnée'}
                     </p>
                   </FormItem>
                 )}
-                <FormItem>
-                  <FormLabel>Boutique</FormLabel>
-                  <Select
-                    value={editShopMode === 'new' ? '__new__' : (editForm.watch('shopId')?.toString() ?? 'none')}
-                    onValueChange={(v) => {
-                      if (v === '__new__') {
-                        setEditShopMode('new');
-                        editForm.setValue('shopId', undefined);
-                      } else {
-                        setEditShopMode('select');
-                        setNewEditShopName('');
-                        editForm.setValue('shopId', v === 'none' ? undefined : Number(v));
-                      }
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Sélectionner une boutique" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">— Boutique par défaut —</SelectItem>
-                      {shops.map((s) => (
-                        <SelectItem key={s.id} value={s.id.toString()}>{s.name}</SelectItem>
-                      ))}
-                      <SelectItem value="__new__">➕ Créer une nouvelle boutique...</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {editShopMode === 'new' && (
-                    <Input
-                      className="mt-2"
-                      placeholder="Nom de la nouvelle boutique"
-                      value={newEditShopName}
-                      onChange={(e) => setNewEditShopName(e.target.value)}
-                    />
-                  )}
-                </FormItem>
                 <FormItem>
                   <FormLabel>Marque (Top Management Team)</FormLabel>
                   <Select

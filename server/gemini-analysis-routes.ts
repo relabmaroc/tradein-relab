@@ -83,6 +83,7 @@ Extract the following fields from the image. Return ONLY valid JSON, no extra te
   "serial_number": "Serial number exactly as shown",
   "software_version": "iOS version if visible, otherwise null",
   "model_number": "Model number if visible (e.g. MQ9Y3ZD/A), otherwise null",
+  "has_repair_history_section": true or false — set to true if the text 'Historique des pièces et services', 'Pièces et service', 'Parts & Service History', or any similar repair history menu entry is visible anywhere on screen; false otherwise,
   "extraction_confidence": "high|medium|low",
   "notes": "Any relevant notes or issues with reading the screen"
 }

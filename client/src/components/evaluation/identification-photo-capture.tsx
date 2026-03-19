@@ -39,7 +39,6 @@ interface PhotoStep {
   instruction: string;
   navigationPath: string;
   partType: string;
-  optional?: boolean;
 }
 
 interface CapturedPhoto {
@@ -74,8 +73,7 @@ const APPLE_STEPS: PhotoStep[] = [
     label: 'Historique des pièces et services',
     instruction: 'Allez dans Réglages → Général → Informations → Historique des pièces et services. Photographiez l\'écran montrant l\'état d\'origine des composants.',
     navigationPath: 'Réglages → Général → Informations → Historique des pièces',
-    partType: 'apple-parts-history',
-    optional: true
+    partType: 'apple-parts-history'
   },
   {
     id: 'apple-battery',
@@ -202,25 +200,39 @@ export default function IdentificationPhotoCapture({
   onBack
 }: IdentificationPhotoCaptureProps) {
   const { toast } = useToast();
-  const steps = brand === 'Apple' ? APPLE_STEPS : SAMSUNG_STEPS;
+  const allSteps = brand === 'Apple' ? APPLE_STEPS : SAMSUNG_STEPS;
 
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [capturedPhotos, setCapturedPhotos] = useState<Record<string, CapturedPhoto>>({});
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
 
+  // Détermine si le step "apple-parts-history" doit être affiché.
+  // L'OCR de "apple-about" retourne has_repair_history_section = true/false.
+  // Si explicitement false → on masque ce step. Tant que non analysé → on le garde.
+  const aboutResult = capturedPhotos['apple-about']?.analysisResult;
+  const hasRepairHistorySection = aboutResult
+    ? aboutResult.has_repair_history_section !== false
+    : true; // par défaut, on garde le step jusqu'à analyse
+
+  const steps = brand === 'Apple' && !hasRepairHistorySection
+    ? allSteps.filter(s => s.id !== 'apple-parts-history')
+    : allSteps;
+
+  // Si le step courant a été supprimé, on recule d'un cran
+  const safeCurrentStepIndex = Math.min(currentStepIndex, steps.length - 1);
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const capturedPhotosRef = useRef(capturedPhotos);
 
-  const currentStep = steps[currentStepIndex];
+  const currentStep = steps[safeCurrentStepIndex];
   const capturedForCurrentStep = capturedPhotos[currentStep.id];
-  // Les steps optionnels sont considérés comme "faits" même sans photo
-  const allPhotosTaken = steps.every(s => !!capturedPhotos[s.id] || !!s.optional);
+  const allPhotosTaken = steps.every(s => !!capturedPhotos[s.id]);
   const [isFinishing, setIsFinishing] = useState(false);
   const finishIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   capturedPhotosRef.current = capturedPhotos;
-  const progress = Math.round((Object.keys(capturedPhotos).length / steps.length) * 100);
+  const progress = Math.round((Object.keys(capturedPhotos).filter(k => steps.some(s => s.id === k)).length / steps.length) * 100);
 
   // ── Camera management ──────────────────────────────────────────────────────
 
@@ -241,12 +253,12 @@ export default function IdentificationPhotoCapture({
 
   // Auto-ouvrir la caméra à chaque nouvelle étape si pas encore de photo capturée
   useEffect(() => {
-    const step = steps[currentStepIndex];
+    const step = steps[safeCurrentStepIndex];
     if (step && !capturedPhotos[step.id]) {
       openCamera();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStepIndex]);
+  }, [safeCurrentStepIndex, steps.length]);
 
   const openCamera = async () => {
     try {
@@ -362,7 +374,8 @@ export default function IdentificationPhotoCapture({
     }
     const latest = capturedPhotosRef.current;
     const rawResults: Record<string, any> = {};
-    steps.forEach(s => {
+    // On collecte sur allSteps pour que les steps masqués donnent {} → repair_history_status = null
+    allSteps.forEach(s => {
       rawResults[s.partType] = latest[s.id]?.analysisResult || {};
     });
     const identificationData = extractIdentificationData(brand, rawResults);
@@ -380,11 +393,11 @@ export default function IdentificationPhotoCapture({
             Identification — {brand}
           </h2>
           <Badge variant="outline" className="text-blue-600 border-blue-300">
-            Photo {currentStepIndex + 1} / {steps.length}
+            Photo {safeCurrentStepIndex + 1} / {steps.length}
           </Badge>
         </div>
         <p className="text-sm text-gray-500">
-          Photographiez les 4 écrans d'identification avant l'analyse cosmétique.
+          Photographiez les {steps.length} écrans d'identification avant l'analyse cosmétique.
         </p>
         <Progress value={progress} className="mt-3 h-2" />
       </div>
@@ -395,7 +408,7 @@ export default function IdentificationPhotoCapture({
           const photo = capturedPhotos[step.id];
           const isDone = photo?.analysisResult !== null && photo?.analysisResult !== undefined;
           const hasError = photo?.error !== null && photo?.error !== undefined;
-          const isCurrent = idx === currentStepIndex;
+          const isCurrent = idx === safeCurrentStepIndex;
           return (
             <button
               key={step.id}
@@ -477,14 +490,7 @@ export default function IdentificationPhotoCapture({
                   <Smartphone className="h-5 w-5 text-blue-600" />
                 </div>
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-semibold text-gray-900">{currentStep.label}</p>
-                    {currentStep.optional && (
-                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 border border-gray-200">
-                        Optionnel
-                      </span>
-                    )}
-                  </div>
+                  <p className="font-semibold text-gray-900">{currentStep.label}</p>
                   <p className="text-xs text-blue-600 mt-0.5">{currentStep.navigationPath}</p>
                 </div>
               </div>
@@ -493,12 +499,6 @@ export default function IdentificationPhotoCapture({
                 <Info className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
                 <p className="text-sm text-amber-800">{currentStep.instruction}</p>
               </div>
-
-              {currentStep.optional && !capturedForCurrentStep && (
-                <div className="p-2.5 rounded-lg bg-gray-50 border border-gray-200 text-xs text-gray-500">
-                  Ce menu n'est pas disponible sur tous les appareils. S'il est absent, utilisez le bouton <strong>Ignorer</strong> ci-dessous.
-                </div>
-              )}
 
               {/* Capture buttons */}
               {!capturedForCurrentStep ? (
@@ -535,7 +535,7 @@ export default function IdentificationPhotoCapture({
                     <Button variant="outline" size="sm" onClick={() => handleRetake(currentStep.id)} disabled={isFinishing}>
                       <RefreshCw className="h-4 w-4 mr-2" /> Reprendre
                     </Button>
-                    {currentStepIndex < steps.length - 1 ? (
+                    {safeCurrentStepIndex < steps.length - 1 ? (
                       <Button size="sm" onClick={() => setCurrentStepIndex(i => i + 1)} disabled={isFinishing}>
                         Étape suivante
                         <ChevronRight className="h-4 w-4 ml-1" />
@@ -610,7 +610,7 @@ export default function IdentificationPhotoCapture({
                 <div
                   key={step.id}
                   className={`relative rounded-lg overflow-hidden border-2 cursor-pointer transition-all ${
-                    idx === currentStepIndex ? 'border-blue-500' : photo?.analysisResult ? 'border-green-400' : 'border-gray-200'
+                    idx === safeCurrentStepIndex ? 'border-blue-500' : photo?.analysisResult ? 'border-green-400' : 'border-gray-200'
                   }`}
                   onClick={() => setCurrentStepIndex(idx)}
                 >
@@ -642,28 +642,16 @@ export default function IdentificationPhotoCapture({
 
       {/* Navigation */}
       <div className="flex justify-between items-center pt-2">
-        <Button variant="outline" onClick={currentStepIndex > 0 ? () => setCurrentStepIndex(i => i - 1) : onBack} disabled={isFinishing}>
+        <Button variant="outline" onClick={safeCurrentStepIndex > 0 ? () => setCurrentStepIndex(i => i - 1) : onBack} disabled={isFinishing}>
           <ChevronLeft className="h-4 w-4 mr-1" />
-          {currentStepIndex > 0 ? 'Étape précédente' : 'Retour marque'}
+          {safeCurrentStepIndex > 0 ? 'Étape précédente' : 'Retour marque'}
         </Button>
 
         <div className="flex items-center gap-2">
-          {/* Bouton "Ignorer" uniquement pour les étapes optionnelles sans photo */}
-          {currentStep.optional && !capturedForCurrentStep && (
-            <Button
-              variant="ghost"
-              className="text-gray-400 hover:text-gray-600 text-sm"
-              onClick={() => setCurrentStepIndex(i => i + 1)}
-              disabled={isFinishing}
-            >
-              Ignorer
-            </Button>
-          )}
-
-          {currentStepIndex < steps.length - 1 ? (
+          {safeCurrentStepIndex < steps.length - 1 ? (
             <Button
               onClick={() => setCurrentStepIndex(i => i + 1)}
-              disabled={(!capturedForCurrentStep && !currentStep.optional) || isFinishing}
+              disabled={!capturedForCurrentStep || isFinishing}
             >
               Étape suivante
               <ChevronRight className="h-4 w-4 ml-1" />

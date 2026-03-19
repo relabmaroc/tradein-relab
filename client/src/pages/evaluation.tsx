@@ -271,7 +271,7 @@ export default function Evaluation() {
   const [functionalTestsToRetake, setFunctionalTestsToRetake] = useState<string[]>([]);
   
   // State pour le mode de diagnostic (étape 4) - permet de choisir entre tests manuels et scan QR
-  const [diagnosticModeOverride, setDiagnosticModeOverride] = useState<'manual' | 'app' | 'photo-ai'>('app');
+  const [diagnosticModeOverride, setDiagnosticModeOverride] = useState<'manual' | 'app' | 'photo-ai'>('photo-ai');
   const [diagnosticReportPhoto, setDiagnosticReportPhoto] = useState<string | null>(null);
   const [diagnosticReportAnalysis, setDiagnosticReportAnalysis] = useState<{
     passed_tests: string[];
@@ -3283,40 +3283,7 @@ export default function Evaluation() {
                 </div>
               ) : null}
               
-              {/* Sélecteur de mode de diagnostic */}
-              <div className="mb-6 p-4 bg-gray-50 rounded-lg border">
-                <h3 className="text-lg font-medium mb-4">Mode de diagnostic</h3>
-                <RadioGroup
-                  value={diagnosticModeOverride}
-                  onValueChange={(value) => setDiagnosticModeOverride(value as 'manual' | 'app' | 'photo-ai')}
-                  className="flex flex-col space-y-3"
-                >
-                  <div className="flex items-center space-x-2" data-testid="radio-photo-ai-mode">
-                    <RadioGroupItem value="photo-ai" id="photo-ai-mode" />
-                    <Label htmlFor="photo-ai-mode" className="flex items-center cursor-pointer">
-                      <Camera className="w-4 h-4 mr-2 text-purple-600" />
-                      <span className="font-medium">Analyse IA du rapport</span>
-                      <span className="ml-2 text-sm text-gray-500">Photographier l'écran de résultats de l'app de diagnostic</span>
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2" data-testid="radio-qr-mode">
-                    <RadioGroupItem value="app" id="app-mode" />
-                    <Label htmlFor="app-mode" className="flex items-center cursor-pointer">
-                      <QrCode className="w-4 h-4 mr-2 text-green-600" />
-                      <span className="font-medium">Scan QR Code</span>
-                      <span className="ml-2 text-sm text-gray-500">Scanner le QR de l'application de diagnostic</span>
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2" data-testid="radio-manual-tests-mode">
-                    <RadioGroupItem value="manual" id="manual-mode" />
-                    <Label htmlFor="manual-mode" className="flex items-center cursor-pointer">
-                      <FileText className="w-4 h-4 mr-2 text-blue-600" />
-                      <span className="font-medium">Tests manuels</span>
-                      <span className="ml-2 text-sm text-gray-500">Cocher les tests effectués manuellement</span>
-                    </Label>
-                  </div>
-                </RadioGroup>
-              </div>
+              {/* Sélecteur de mode de diagnostic — masqué, seul le mode Analyse IA est actif */}
               
               {/* Mode configurable : Tests manuels, Analyse IA ou Application QR */}
               {diagnosticModeOverride === 'photo-ai' ? (

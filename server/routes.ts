@@ -3969,15 +3969,15 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
             shopId = req.user!.shopId ?? undefined;
           }
 
-          // Resolve brandId
+          // Resolve brandId — only match existing brands, never auto-create
           let brandId: number | undefined;
           if (brandNameRaw) {
-            let brand = allBrands.find(b => b.name.toLowerCase() === brandNameRaw.toLowerCase());
-            if (!brand) {
-              brand = await storage.createBrand({ name: brandNameRaw });
-              allBrands.push(brand);
+            const brand = allBrands.find(b => b.name.toLowerCase() === brandNameRaw.toLowerCase());
+            if (brand) {
+              brandId = brand.id;
             }
-            brandId = brand.id;
+            // If no matching brand found, silently skip brand assignment.
+            // Auto-creating brands from import data caused boutique names to appear as brands.
           }
 
           const setupToken = crypto.randomBytes(32).toString('hex');

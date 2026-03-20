@@ -715,37 +715,22 @@ export default function UsersManagement() {
                 <FormItem>
                   <FormLabel>Marque (Top Management Team)</FormLabel>
                   <Select
-                    value={createBrandMode === 'new' ? '__new__' : (createForm.watch('brandId')?.toString() ?? 'none')}
+                    value={createForm.watch('brandId')?.toString() ?? 'none'}
                     onValueChange={(v) => {
-                      if (v === '__new__') {
-                        setCreateBrandMode('new');
-                        createForm.setValue('brandId', undefined);
-                      } else {
-                        setCreateBrandMode('select');
-                        setNewCreateBrandName('');
-                        createForm.setValue('brandId', v === 'none' ? undefined : Number(v));
-                      }
+                      createForm.setValue('brandId', v === 'none' ? undefined : Number(v));
                     }}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Sélectionner ou créer une marque" />
+                      <SelectValue placeholder="Sélectionner une marque" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">— Sans marque —</SelectItem>
                       {brands.map((b) => (
                         <SelectItem key={b.id} value={b.id.toString()}>{b.name}</SelectItem>
                       ))}
-                      <SelectItem value="__new__">➕ Créer une nouvelle marque...</SelectItem>
                     </SelectContent>
                   </Select>
-                  {createBrandMode === 'new' && (
-                    <Input
-                      className="mt-2"
-                      placeholder="Nom de la nouvelle marque"
-                      value={newCreateBrandName}
-                      onChange={(e) => setNewCreateBrandName(e.target.value)}
-                    />
-                  )}
+                  <p className="text-xs text-muted-foreground mt-1">Pour créer une marque, utilisez la page "Gestion des marques".</p>
                 </FormItem>
                 <FormField
                   control={createForm.control}
@@ -1265,37 +1250,22 @@ export default function UsersManagement() {
                 <FormItem>
                   <FormLabel>Marque (Top Management Team)</FormLabel>
                   <Select
-                    value={editBrandMode === 'new' ? '__new__' : (editForm.watch('brandId')?.toString() ?? 'none')}
+                    value={editForm.watch('brandId')?.toString() ?? 'none'}
                     onValueChange={(v) => {
-                      if (v === '__new__') {
-                        setEditBrandMode('new');
-                        editForm.setValue('brandId', undefined);
-                      } else {
-                        setEditBrandMode('select');
-                        setNewEditBrandName('');
-                        editForm.setValue('brandId', v === 'none' ? undefined : Number(v));
-                      }
+                      editForm.setValue('brandId', v === 'none' ? undefined : Number(v));
                     }}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Sélectionner ou créer une marque" />
+                      <SelectValue placeholder="Sélectionner une marque" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">— Sans marque —</SelectItem>
                       {brands.map((b) => (
                         <SelectItem key={b.id} value={b.id.toString()}>{b.name}</SelectItem>
                       ))}
-                      <SelectItem value="__new__">➕ Créer une nouvelle marque...</SelectItem>
                     </SelectContent>
                   </Select>
-                  {editBrandMode === 'new' && (
-                    <Input
-                      className="mt-2"
-                      placeholder="Nom de la nouvelle marque"
-                      value={newEditBrandName}
-                      onChange={(e) => setNewEditBrandName(e.target.value)}
-                    />
-                  )}
+                  <p className="text-xs text-muted-foreground mt-1">Pour créer une marque, utilisez la page "Gestion des marques".</p>
                 </FormItem>
                 <FormField
                   control={editForm.control}

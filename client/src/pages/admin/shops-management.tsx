@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Store, Users, BarChart3, TrendingUp, ChevronRight, ArrowLeft, Loader2, Search, CheckCircle, Clock, XCircle, Plus, Building2, Save, ChevronDown, ChevronUp } from "lucide-react";
+import { Store, Users, BarChart3, TrendingUp, ChevronRight, ArrowLeft, Loader2, Search, CheckCircle, Clock, XCircle, Plus, Building2, Save, ChevronDown, ChevronUp, UserPlus, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -365,8 +365,12 @@ function ShopBuyerProfilePanel({ shopId }: { shopId: number }) {
 }
 
 export default function ShopsManagement() {
+  const { toast } = useToast();
   const [selectedShop, setSelectedShop] = useState<ShopStat | null>(null);
   const [search, setSearch] = useState("");
+  const [isAssignOpen, setIsAssignOpen] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
+  const [userSearch, setUserSearch] = useState("");
 
   const { data, isLoading } = useQuery<DashboardData>({
     queryKey: ['/api/admin/shops-dashboard'],
@@ -376,11 +380,35 @@ export default function ShopsManagement() {
     queryKey: ['/api/brands'],
   });
 
+  const { data: allUsersData } = useQuery<{ ok: boolean; users: any[] }>({
+    queryKey: ['/api/shop/users'],
+    enabled: isAssignOpen,
+  });
+
   const brands = brandsData?.brands || [];
   const getBrandName = (id?: number | null) => brands.find(b => b.id === id)?.name;
 
   const shops = data?.shops || [];
   const commercials = data?.commercials || [];
+
+  const assignMutation = useMutation({
+    mutationFn: async (userIds: number[]) => {
+      await Promise.all(
+        userIds.map(uid => apiRequest('PATCH', `/api/shop/users/${uid}`, { shopId: selectedShop?.id }))
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/shops-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/shop/users'] });
+      setIsAssignOpen(false);
+      setSelectedUserIds([]);
+      setUserSearch("");
+      toast({ title: "Utilisateurs assignés", description: `${selectedUserIds.length} utilisateur(s) assigné(s) à la boutique.` });
+    },
+    onError: (err: any) => {
+      toast({ title: "Erreur", description: err.message, variant: "destructive" });
+    },
+  });
 
   const filteredShops = shops.filter(s =>
     s.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -468,20 +496,129 @@ export default function ShopsManagement() {
         {/* Profil Acheteur */}
         <ShopBuyerProfilePanel shopId={selectedShop.id} />
 
+        {/* Assign users dialog */}
+        <Dialog open={isAssignOpen} onOpenChange={(o) => { setIsAssignOpen(o); if (!o) { setSelectedUserIds([]); setUserSearch(""); } }}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UserPlus className="h-5 w-5" />
+                Assigner des utilisateurs — {selectedShop.name}
+              </DialogTitle>
+              <DialogDescription>
+                Sélectionnez les utilisateurs à rattacher à cette boutique comme boutique principale.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  className="pl-8"
+                  placeholder="Rechercher un utilisateur..."
+                  value={userSearch}
+                  onChange={e => setUserSearch(e.target.value)}
+                />
+              </div>
+              {(() => {
+                const allUsers = allUsersData?.users || [];
+                const currentShopUserIds = new Set(shopCommerciaux.map(c => c.userId));
+                const filtered = allUsers.filter(u =>
+                  !currentShopUserIds.has(u.id) &&
+                  (u.username?.toLowerCase().includes(userSearch.toLowerCase()) ||
+                   u.email?.toLowerCase().includes(userSearch.toLowerCase()))
+                );
+                if (!allUsersData) return <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>;
+                if (filtered.length === 0) return <p className="text-center text-sm text-muted-foreground py-4">{userSearch ? "Aucun résultat" : "Tous les utilisateurs sont déjà dans cette boutique"}</p>;
+                return (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs text-muted-foreground">{filtered.length} utilisateur(s) disponible(s)</span>
+                      <button
+                        type="button"
+                        className="text-xs text-primary underline"
+                        onClick={() => setSelectedUserIds(
+                          selectedUserIds.length === filtered.length ? [] : filtered.map(u => u.id)
+                        )}
+                      >
+                        {selectedUserIds.length === filtered.length ? 'Tout désélectionner' : 'Tout sélectionner'}
+                      </button>
+                    </div>
+                    <div className="border rounded-md divide-y max-h-64 overflow-y-auto">
+                      {filtered.map(u => (
+                        <label key={u.id} className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-muted/50">
+                          <input
+                            type="checkbox"
+                            className="accent-primary w-4 h-4 shrink-0"
+                            checked={selectedUserIds.includes(u.id)}
+                            onChange={e => setSelectedUserIds(prev =>
+                              e.target.checked ? [...prev, u.id] : prev.filter(id => id !== u.id)
+                            )}
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium truncate">{u.username}</p>
+                            <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+                          </div>
+                          <Badge variant="secondary" className="text-xs shrink-0">
+                            {ROLE_LABELS[u.role] || u.role}
+                          </Badge>
+                          {u.shopId && u.shopId !== selectedShop?.id && (
+                            <span className="text-xs text-orange-600 shrink-0">
+                              (autre boutique)
+                            </span>
+                          )}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+              {selectedUserIds.length > 0 && (
+                <p className="text-xs text-primary font-medium">
+                  {selectedUserIds.length} utilisateur(s) sélectionné(s)
+                </p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsAssignOpen(false)}>Annuler</Button>
+              <Button
+                disabled={selectedUserIds.length === 0 || assignMutation.isPending}
+                onClick={() => assignMutation.mutate(selectedUserIds)}
+              >
+                {assignMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Assigner {selectedUserIds.length > 0 ? `(${selectedUserIds.length})` : ''}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         {/* Commerciaux table */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5" />
-              Commerciaux & Trade-ins
-            </CardTitle>
-            <CardDescription>
-              {shopCommerciaux.length} utilisateur{shopCommerciaux.length !== 1 ? "s" : ""} dans cette boutique
-            </CardDescription>
+            <div className="flex items-start justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="h-5 w-5" />
+                  Utilisateurs
+                </CardTitle>
+                <CardDescription>
+                  {shopCommerciaux.length} utilisateur{shopCommerciaux.length !== 1 ? "s" : ""} dans cette boutique
+                </CardDescription>
+              </div>
+              <Button size="sm" variant="outline" className="gap-2 shrink-0" onClick={() => setIsAssignOpen(true)}>
+                <UserPlus className="h-4 w-4" />
+                Assigner des utilisateurs
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             {shopCommerciaux.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">Aucun commercial dans cette boutique</p>
+              <div className="text-center py-8 space-y-3">
+                <Users className="h-10 w-10 mx-auto text-muted-foreground/40" />
+                <p className="text-muted-foreground">Aucun utilisateur dans cette boutique</p>
+                <Button size="sm" variant="outline" className="gap-2" onClick={() => setIsAssignOpen(true)}>
+                  <UserPlus className="h-4 w-4" />
+                  Assigner des utilisateurs
+                </Button>
+              </div>
             ) : (
               <Table>
                 <TableHeader>

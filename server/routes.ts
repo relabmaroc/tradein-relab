@@ -3969,15 +3969,26 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
             shopId = req.user!.shopId ?? undefined;
           }
 
-          // Resolve brandId — only match existing brands, never auto-create
+          // Resolve brandId — find or create brand, then also link the shop to that brand
           let brandId: number | undefined;
           if (brandNameRaw) {
-            const brand = allBrands.find(b => b.name.toLowerCase() === brandNameRaw.toLowerCase());
+            let brand = allBrands.find(b => b.name.toLowerCase() === brandNameRaw.toLowerCase());
+            if (!brand) {
+              // Only auto-create if the name doesn't match any existing shop name
+              // (prevents boutique names from accidentally becoming brands)
+              const matchesShop = allShops.some(s => s.name.toLowerCase() === brandNameRaw.toLowerCase());
+              if (!matchesShop) {
+                brand = await storage.createBrand({ name: brandNameRaw });
+                allBrands.push(brand);
+              }
+            }
             if (brand) {
               brandId = brand.id;
+              // Also assign this brand to the shop so the shop is linked to the brand
+              if (shopId) {
+                await storage.updateShop(shopId, { brandId: brand.id });
+              }
             }
-            // If no matching brand found, silently skip brand assignment.
-            // Auto-creating brands from import data caused boutique names to appear as brands.
           }
 
           const setupToken = crypto.randomBytes(32).toString('hex');

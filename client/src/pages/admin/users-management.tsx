@@ -989,8 +989,8 @@ export default function UsersManagement() {
                           {brands.find(b => b.id === user.brandId)?.name ?? `Marque #${user.brandId}`}
                         </span>
                       ) : user.shopId ? (
-                        <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                          <Store className="h-3 w-3" />
+                        <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                          <Store className="h-3 w-3 text-muted-foreground" />
                           {shops.find(s => s.id === user.shopId)?.name ?? `#${user.shopId}`}
                         </span>
                       ) : (

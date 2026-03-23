@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Store, Users, BarChart3, TrendingUp, ChevronRight, ArrowLeft, Loader2, Search, CheckCircle, Clock, XCircle, Plus, Building2, Save, ChevronDown, ChevronUp, UserPlus, X } from "lucide-react";
+import { Store, Users, BarChart3, TrendingUp, ChevronRight, ArrowLeft, Loader2, Search, CheckCircle, Clock, XCircle, Plus, Building2, Save, ChevronDown, ChevronUp, UserPlus, X, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
@@ -371,6 +371,8 @@ export default function ShopsManagement() {
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
   const [userSearch, setUserSearch] = useState("");
+  const [selectedShopIds, setSelectedShopIds] = useState<number[]>([]);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const { data, isLoading } = useQuery<DashboardData>({
     queryKey: ['/api/admin/shops-dashboard'],
@@ -410,10 +412,28 @@ export default function ShopsManagement() {
     },
   });
 
+  const bulkDeleteMutation = useMutation({
+    mutationFn: async (ids: number[]) => {
+      await Promise.all(ids.map(id => apiRequest('DELETE', `/api/shops/${id}`)));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/shops-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/shops'] });
+      toast({ title: "Boutiques supprimées", description: `${selectedShopIds.length} boutique(s) supprimée(s).` });
+      setSelectedShopIds([]);
+      setConfirmDeleteOpen(false);
+    },
+    onError: (err: any) => {
+      toast({ title: "Erreur", description: err.message, variant: "destructive" });
+      setConfirmDeleteOpen(false);
+    },
+  });
+
   const filteredShops = shops.filter(s =>
     s.name.toLowerCase().includes(search.toLowerCase()) ||
     (s.city || "").toLowerCase().includes(search.toLowerCase())
   );
+  const allFilteredSelected = filteredShops.length > 0 && filteredShops.every(s => selectedShopIds.includes(s.id));
 
   const shopCommerciaux = selectedShop
     ? commercials.filter(c => c.shopId === selectedShop.id)
@@ -711,6 +731,29 @@ export default function ShopsManagement() {
         </Card>
       </div>
 
+      {/* Confirm delete dialog */}
+      <Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Supprimer {selectedShopIds.length} boutique(s) ?</DialogTitle>
+            <DialogDescription>
+              Cette action est irréversible. Les boutiques sélectionnées seront supprimées définitivement.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmDeleteOpen(false)}>Annuler</Button>
+            <Button
+              variant="destructive"
+              disabled={bulkDeleteMutation.isPending}
+              onClick={() => bulkDeleteMutation.mutate(selectedShopIds)}
+            >
+              {bulkDeleteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Supprimer {selectedShopIds.length > 0 ? `(${selectedShopIds.length})` : ''}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Shops table */}
       <Card>
         <CardHeader>
@@ -719,14 +762,27 @@ export default function ShopsManagement() {
               <CardTitle>Boutiques</CardTitle>
               <CardDescription>Cliquez sur une boutique pour voir le détail par commercial</CardDescription>
             </div>
-            <div className="relative w-56">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Rechercher..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                className="pl-8"
-              />
+            <div className="flex items-center gap-2">
+              {selectedShopIds.length > 0 && (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  className="gap-2"
+                  onClick={() => setConfirmDeleteOpen(true)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Supprimer ({selectedShopIds.length})
+                </Button>
+              )}
+              <div className="relative w-56">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Rechercher..."
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
             </div>
           </div>
         </CardHeader>
@@ -734,6 +790,16 @@ export default function ShopsManagement() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  <input
+                    type="checkbox"
+                    className="accent-primary w-4 h-4"
+                    checked={allFilteredSelected}
+                    onChange={e => {
+                      setSelectedShopIds(e.target.checked ? filteredShops.map(s => s.id) : []);
+                    }}
+                  />
+                </TableHead>
                 <TableHead>Boutique</TableHead>
                 <TableHead>Marque</TableHead>
                 <TableHead>Localisation</TableHead>
@@ -748,51 +814,66 @@ export default function ShopsManagement() {
             <TableBody>
               {filteredShops.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center text-muted-foreground py-10">
+                  <TableCell colSpan={10} className="text-center text-muted-foreground py-10">
                     Aucune boutique trouvée
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredShops.map(shop => {
                   const brand = getBrandName(shop.brandId);
+                  const isChecked = selectedShopIds.includes(shop.id);
                   return (
                     <TableRow
                       key={shop.id}
-                      className="cursor-pointer hover:bg-muted/50"
-                      onClick={() => setSelectedShop(shop)}
+                      className={`hover:bg-muted/50 ${isChecked ? 'bg-muted/30' : ''}`}
                     >
-                      <TableCell>
+                      <TableCell onClick={e => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          className="accent-primary w-4 h-4"
+                          checked={isChecked}
+                          onChange={e => {
+                            setSelectedShopIds(prev =>
+                              e.target.checked ? [...prev, shop.id] : prev.filter(id => id !== shop.id)
+                            );
+                          }}
+                        />
+                      </TableCell>
+                      <TableCell
+                        className="cursor-pointer"
+                        onClick={() => setSelectedShop(shop)}
+                      >
                         <div className="flex items-center gap-2">
                           <Store className="h-4 w-4 text-muted-foreground shrink-0" />
                           <span className="font-medium">{shop.name}</span>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell onClick={() => setSelectedShop(shop)} className="cursor-pointer">
                         {brand ? (
                           <Badge variant="outline" className="border-purple-300 text-purple-700 bg-purple-50 text-xs">
                             {brand}
                           </Badge>
                         ) : <span className="text-xs text-gray-400">—</span>}
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell onClick={() => setSelectedShop(shop)} className="cursor-pointer text-sm text-muted-foreground">
                         {[shop.city, shop.country].filter(Boolean).join(", ") || "—"}
                       </TableCell>
-                      <TableCell className="text-center font-bold">
+                      <TableCell onClick={() => setSelectedShop(shop)} className="cursor-pointer text-center font-bold">
                         {shop.totalTradeIns}
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell onClick={() => setSelectedShop(shop)} className="cursor-pointer text-center">
                         <StatusBadge count={shop.signed} type="signed" />
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell onClick={() => setSelectedShop(shop)} className="cursor-pointer text-center">
                         <StatusBadge count={shop.pending} type="pending" />
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell onClick={() => setSelectedShop(shop)} className="cursor-pointer text-center">
                         <StatusBadge count={shop.declined} type="declined" />
                       </TableCell>
-                      <TableCell className="text-right font-medium">
+                      <TableCell onClick={() => setSelectedShop(shop)} className="cursor-pointer text-right font-medium">
                         {formatValue(shop.totalValue)}
                       </TableCell>
-                      <TableCell>
+                      <TableCell onClick={() => setSelectedShop(shop)} className="cursor-pointer">
                         <ChevronRight className="h-4 w-4 text-muted-foreground" />
                       </TableCell>
                     </TableRow>

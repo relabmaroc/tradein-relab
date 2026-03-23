@@ -3384,6 +3384,20 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
     }
   });
 
+  // DELETE /api/shops/:id - Delete a shop (global admin or admin only)
+  app.delete('/api/shops/:id', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
+    try {
+      const shopId = parseInt(req.params.id, 10);
+      if (isNaN(shopId)) return res.status(400).json({ ok: false, error: 'Invalid shop ID' });
+      const success = await storage.deleteShop(shopId);
+      if (!success) return res.status(404).json({ ok: false, error: 'Shop not found' });
+      return res.json({ ok: true });
+    } catch (error) {
+      console.error('Error deleting shop:', error);
+      res.status(500).json({ ok: false, error: (error as Error).message });
+    }
+  });
+
   // POST /api/shops/:shopId/credits - Update shop credits (global admin only)
   app.post('/api/shops/:shopId/credits', authenticate, requireRole('admin'), async (req: Request, res: Response) => {
     try {

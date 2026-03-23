@@ -57,6 +57,7 @@ export interface IStorage {
   getAllShops(filters?: { query?: string; page?: number; limit?: number }): Promise<{ items: Shop[]; total: number }>;
   createShop(shop: InsertShop): Promise<Shop>;
   updateShop(id: number, shopData: Partial<Shop>): Promise<Shop | undefined>;
+  deleteShop(id: number): Promise<boolean>;
   
   // Plan Config operations
   getPlanConfig(planId: string): Promise<PlanConfig | undefined>;
@@ -768,6 +769,13 @@ export class MemStorage implements IStorage {
     this.shops[shopIndex] = updatedShop;
     
     return updatedShop;
+  }
+
+  async deleteShop(id: number): Promise<boolean> {
+    const idx = this.shops.findIndex(s => s.id === id);
+    if (idx === -1) return false;
+    this.shops.splice(idx, 1);
+    return true;
   }
   
   // Plan Config operations (stubs - not used in memory storage)
@@ -3828,6 +3836,16 @@ class DrizzleStorage extends MemStorage {
     } catch (error) {
       console.error('[DrizzleStorage] Error updating shop:', error);
       return undefined;
+    }
+  }
+
+  async deleteShop(id: number): Promise<boolean> {
+    try {
+      const result = await db.delete(shops).where(eq(shops.id, id)).returning();
+      return result.length > 0;
+    } catch (error) {
+      console.error('[DrizzleStorage] Error deleting shop:', error);
+      return false;
     }
   }
 

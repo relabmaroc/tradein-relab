@@ -2873,8 +2873,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         ORDER BY "totalTradeIns" DESC
       `);
 
-      // Get all shops
-      const shops = await storage.getAllShops({ limit: 1000 }).then(r => r.items);
+      // Get all shops (high limit to ensure all shops are included)
+      const shops = await storage.getAllShops({ limit: 5000 }).then(r => r.items);
 
       // Map rows (pg returns BigInt for COUNT, so cast to Number)
       const toNum = (v: any) => Number(v ?? 0);
@@ -3274,7 +3274,8 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
       const filters = {
         query: query as string | undefined,
         page: page ? parseInt(page as string, 10) : undefined,
-        limit: limit ? parseInt(limit as string, 10) : undefined,
+        // Default to 2000 so admin pages always see all shops without pagination
+        limit: limit ? parseInt(limit as string, 10) : 2000,
       };
       
       const result = await storage.getAllShops(filters);
@@ -3284,7 +3285,7 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
         shops: result.items,
         total: result.total,
         page: filters.page || 1,
-        limit: filters.limit || 20,
+        limit: filters.limit,
       });
     } catch (error) {
       console.error('Error fetching shops:', error);
@@ -3971,9 +3972,13 @@ Si l'image n'est pas une pièce d'identité valide ou est illisible:
             if (shop) {
               shopId = shop.id;
             } else if (isBDD) {
-              // BDD format: boutique non trouvée → utilise la boutique de l'admin par défaut, log un avertissement
-              shopId = req.user!.shopId ?? undefined;
-              shopWarning = `Boutique "${shopNameRaw}" non trouvée, rattaché à la boutique par défaut`;
+              // BDD format: boutique non trouvée → créer automatiquement
+              const shopPayload: any = { name: shopNameRaw, currency: 'MAD' };
+              if (storeCode) shopPayload.storeCode = storeCode;
+              const newShop = await storage.createShop(shopPayload);
+              allShops.push(newShop);
+              shopId = newShop.id;
+              shopWarning = `Boutique "${shopNameRaw}" créée automatiquement`;
             } else {
               // Internal format: boutique obligatoire
               results.push({ row: rowNum, username, status: 'error', error: `Boutique introuvable: "${shopNameRaw}"` });

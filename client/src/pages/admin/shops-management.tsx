@@ -393,6 +393,24 @@ export default function ShopsManagement() {
   const shops = data?.shops || [];
   const commercials = data?.commercials || [];
 
+  const [editingBrand, setEditingBrand] = useState(false);
+
+  const updateBrandMutation = useMutation({
+    mutationFn: (brandId: number | null) =>
+      apiRequest('PATCH', `/api/shops/${selectedShop?.id}`, { brandId }),
+    onSuccess: (_, brandId) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/shops-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/shops'] });
+      const brandName = brandId ? brands.find(b => b.id === brandId)?.name : null;
+      setSelectedShop(prev => prev ? { ...prev, brandId } : prev);
+      setEditingBrand(false);
+      toast({ title: "Marque mise à jour", description: brandName ? `La boutique est maintenant liée à "${brandName}".` : "La marque a été retirée." });
+    },
+    onError: (err: any) => {
+      toast({ title: "Erreur", description: err.message, variant: "destructive" });
+    },
+  });
+
   const assignMutation = useMutation({
     mutationFn: async (userIds: number[]) => {
       await Promise.all(
@@ -454,7 +472,7 @@ export default function ShopsManagement() {
   if (selectedShop) {
     return (
       <div className="container mx-auto py-8 space-y-6">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <Button variant="ghost" size="sm" onClick={() => setSelectedShop(null)}>
             <ArrowLeft className="h-4 w-4 mr-1" /> Retour
           </Button>
@@ -466,10 +484,48 @@ export default function ShopsManagement() {
               </p>
             )}
           </div>
-          {getBrandName(selectedShop.brandId) && (
-            <Badge variant="outline" className="border-purple-300 text-purple-700 bg-purple-50">
-              {getBrandName(selectedShop.brandId)}
-            </Badge>
+
+          {/* Brand editor */}
+          {editingBrand ? (
+            <div className="flex items-center gap-2">
+              <Select
+                defaultValue={selectedShop.brandId ? String(selectedShop.brandId) : "none"}
+                onValueChange={val => {
+                  updateBrandMutation.mutate(val === "none" ? null : parseInt(val));
+                }}
+                disabled={updateBrandMutation.isPending}
+              >
+                <SelectTrigger className="w-44 h-8 text-sm">
+                  <SelectValue placeholder="Choisir une marque..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">— Aucune marque —</SelectItem>
+                  {brands.map(b => (
+                    <SelectItem key={b.id} value={String(b.id)}>{b.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button variant="ghost" size="sm" onClick={() => setEditingBrand(false)} className="h-8 px-2">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setEditingBrand(true)}
+              className="flex items-center gap-1.5 group"
+              title="Modifier la marque"
+            >
+              {getBrandName(selectedShop.brandId) ? (
+                <Badge variant="outline" className="border-purple-300 text-purple-700 bg-purple-50 group-hover:bg-purple-100 transition-colors cursor-pointer">
+                  {getBrandName(selectedShop.brandId)}
+                  <Save className="h-3 w-3 ml-1 opacity-0 group-hover:opacity-60 transition-opacity" />
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-muted-foreground border-dashed group-hover:border-purple-300 group-hover:text-purple-600 transition-colors cursor-pointer">
+                  + Assigner une marque
+                </Badge>
+              )}
+            </button>
           )}
         </div>
 

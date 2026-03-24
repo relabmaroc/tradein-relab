@@ -133,7 +133,7 @@ export default function Header() {
         );
       }
       
-      if (user?.role === "commercial" || user?.role === "admin" || user?.role === "mid_admin") {
+      if (user?.role === "commercial" || user?.role === "admin" || user?.role === "mid_admin" || user?.role === "brand_manager") {
         links.push(
           <NavigationMenuItem key="evaluation">
             <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
@@ -353,7 +353,7 @@ export default function Header() {
                       </SheetClose>
                     )}
                     
-                    {(user?.role === "commercial" || user?.role === "admin" || user?.role === "mid_admin") && (
+                    {(user?.role === "commercial" || user?.role === "admin" || user?.role === "mid_admin" || user?.role === "brand_manager") && (
                       <>
                         <SheetClose asChild>
                           <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>

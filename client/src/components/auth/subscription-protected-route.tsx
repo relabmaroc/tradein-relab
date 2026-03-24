@@ -37,11 +37,6 @@ export function SubscriptionProtectedRoute({
       return;
     }
 
-    if (user?.role === "global_admin") {
-      setLocation("/global-admin");
-      return;
-    }
-
     // manager and store_manager only have access to reporting
     if (user?.role === "manager" || user?.role === "store_manager") {
       setLocation("/manager/reporting");

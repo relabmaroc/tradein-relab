@@ -36,6 +36,7 @@ import {
   Wrench,
   Building2,
   Store,
+  Zap,
 } from "lucide-react";
 import {
   Sheet,
@@ -87,6 +88,20 @@ export default function Header() {
           </NavigationMenuLink>
         </NavigationMenuItem>
       );
+      links.push(
+        <NavigationMenuItem key="global-evaluation">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/evaluation">Nouvelle évaluation</Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
+      links.push(
+        <NavigationMenuItem key="global-quick-estimate">
+          <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+            <Link href="/quick-estimate">Estimation rapide</Link>
+          </NavigationMenuLink>
+        </NavigationMenuItem>
+      );
     }
     
     // Liens communs à tous les utilisateurs authentifiés
@@ -118,13 +133,20 @@ export default function Header() {
         );
       }
       
-      if (user?.role === "commercial") {
+      if (user?.role === "commercial" || user?.role === "admin" || user?.role === "mid_admin") {
         links.push(
           <NavigationMenuItem key="evaluation">
             <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
               <Link href="/evaluation">
                 Nouvelle évaluation
               </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        );
+        links.push(
+          <NavigationMenuItem key="quick-estimate">
+            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
+              <Link href="/quick-estimate">Estimation rapide</Link>
             </NavigationMenuLink>
           </NavigationMenuItem>
         );
@@ -280,6 +302,26 @@ export default function Header() {
                         </Link>
                       </Button>
                     </SheetClose>
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                        <Link href="/evaluation">
+                          <div className="flex items-center">
+                            <Smartphone className="mr-2 h-4 w-4" />
+                            Nouvelle évaluation
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    <SheetClose asChild>
+                      <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                        <Link href="/quick-estimate">
+                          <div className="flex items-center">
+                            <Zap className="mr-2 h-4 w-4" />
+                            Estimation rapide
+                          </div>
+                        </Link>
+                      </Button>
+                    </SheetClose>
                   </>
                 )}
                 
@@ -311,17 +353,29 @@ export default function Header() {
                       </SheetClose>
                     )}
                     
-                    {user?.role === "commercial" && (
-                      <SheetClose asChild>
-                        <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
-                          <Link href="/evaluation">
-                            <div className="flex items-center">
-                              <Smartphone className="mr-2 h-4 w-4" />
-                              Nouvelle évaluation
-                            </div>
-                          </Link>
-                        </Button>
-                      </SheetClose>
+                    {(user?.role === "commercial" || user?.role === "admin" || user?.role === "mid_admin") && (
+                      <>
+                        <SheetClose asChild>
+                          <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                            <Link href="/evaluation">
+                              <div className="flex items-center">
+                                <Smartphone className="mr-2 h-4 w-4" />
+                                Nouvelle évaluation
+                              </div>
+                            </Link>
+                          </Button>
+                        </SheetClose>
+                        <SheetClose asChild>
+                          <Button variant="ghost" className="w-full justify-start text-header-foreground hover:text-header-foreground hover:bg-header-accent" asChild>
+                            <Link href="/quick-estimate">
+                              <div className="flex items-center">
+                                <Zap className="mr-2 h-4 w-4" />
+                                Estimation rapide
+                              </div>
+                            </Link>
+                          </Button>
+                        </SheetClose>
+                      </>
                     )}
 
                     {(user?.role === "manager" || user?.role === "store_manager") && (

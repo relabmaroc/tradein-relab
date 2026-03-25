@@ -12,3 +12,9 @@ id = "A54-whTds_-B1NEEXYfjF"
 uri = "file://contrat_example.pdf"
 type = "pdf"
 title = "Contrat corrigé — Refurb Tech Sarl (sans mention Orange)"
+
+[[outputs]]
+id = "bHjEK0tQau7Px99kQuJ0W"
+uri = "file://source-code.zip"
+type = "unspecified"
+title = "Code source (client + server + shared + config)"
